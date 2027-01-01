@@ -1,15 +1,12 @@
 = Camel CLI - Managing Integrations
 
 Once your Camel integrations run, the Camel CLI manages and watches them from the terminal: list and stop them, see
-the state of their routes, endpoints and health, start and stop routes, tail their logs and trace their messages.
+the state of their routes, endpoints and health, and start and stop routes.
 
 TIP: Prefer a visual dashboard over individual commands?
 Just type `camel tui` — the plugin auto-installs on first use.
 It shows routes, messages, health, traces, and more in a single terminal view.
 See xref:camel-jbang-tui.adoc[Camel TUI] for details.
-
-For looking deeper into a misbehaving integration -- captured errors, blocked messages, memory leaks, heap and thread dumps,
-startup timing, SQL and Kafka -- see xref:camel-jbang-diagnostics.adoc[Diagnostics].
 
 [summary="Table of common commands: camel ps, status, get route, top route, cmd stop-route, cmd browse, cmd send, log, trace, stop; --json, --watch",summary-hash=d6a0a052]
 == Cheat sheet
@@ -34,6 +31,31 @@ The commands take the name or the PID of an integration (`myapp` above). Most of
 when you leave the name out. Add `--json` for output that a script reads, and `--watch` to refresh the output every two
 seconds, until you press Enter (or for as long as `--duration` says).
 
+[summary="The pages for logs and tracing, record and replay, diagnostics, chaos and semantic commands",summary-hash=80186e94]
+=== More Commands
+
+These have a page of their own:
+
+[cols="2,3",options="header"]
+|===
+| Page | Commands
+
+| [[_message_history]][[_interactive_mode]][[_tailing_logs]][[_the_log_of_the_previous_run]][[_configuring_logging_levels]][[_per_category_logging]][[_tracing_messages]][[_opentelemetry_spans]]xref:camel-jbang-tracing.adoc[Logs, History and Tracing]
+| `camel log`, `camel get history`, `camel trace`, `camel cmd logger`, `camel cmd span`
+
+| [[_saving_the_messages_of_a_route]][[_replaying_recorded_messages_and_comparing_the_answers]][[_what_the_replay_is_for]][[_replaying_http_requests]][[_replaying_messages_of_external_systems]][[_replaying_the_answers_of_external_systems]][[_developing_with_recorded_answers]][[_comparing_what_a_route_sends]]xref:camel-jbang-replay.adoc[Record and Replay Messages]
+| `camel trace --save`, `camel cmd replay`, `camel run --stub-answers`
+
+| xref:camel-jbang-diagnostics.adoc[Diagnostics]
+| Errors, blocked messages, memory leaks, heap and thread dumps, startup time, SQL and Kafka
+
+| [[_chaos_rules]][[_chaos_explorations]][[_chaos_scenarios]]xref:camel-jbang-chaos.adoc[Chaos Commands]
+| `camel cmd chaos-add` and the others, `camel get chaos`
+
+| [[_semantic_definitions_and_evaluation]][[_semantic_audit_history]][[_semantic_monitoring]][[_semantic_command_output_and_exit_codes]]xref:camel-jbang-semantic.adoc[Semantic Commands]
+| `camel semantic`
+|===
+
 [summary="The CLI connector exchanges files in ~/.camel: pid-status.json every second, action and output files for camel cmd; same machine and user only",summary-hash=7b5f2c7b]
 == How the CLI reaches a running integration
 
@@ -51,7 +73,7 @@ The connector only works on the same machine and for the same user. It needs no 
 
 image::camel-cli-connector-files.svg["How the Camel CLI reaches a running integration through files in ~/.camel: the CLI connector writes the PID-status.json file every second, which camel ps, get, top and the TUI read; camel cmd writes a PID-action file that the connector reads and answers in a PID-output file; camel stop deletes the PID file, and the integration stops"]
 
-[summary="camel ps columns; camel stop by name prefix or PID, --timeout, --kill, --no-wait, --all, exit codes 2, 3, 124; camel restart",summary-hash=1360803e]
+[summary="camel ps columns; camel stop by name prefix or PID, --timeout, --kill, --no-wait, --all, exit codes 2, 3, 124; camel restart",summary-hash=a42db5c5]
 == Controlling local Camel integrations
 
 List running integrations with `ps`:
@@ -79,7 +101,7 @@ stopped in time, it exits with code `124`, and `--kill` stops it at once. Use `-
 
 NOTE: The name is matched as a prefix — `camel stop d` stops all integrations starting with _d_ — unless an
 integration has exactly that name: with `dude` and `dude2` running, `camel stop dude` stops only `dude`, and
-`camel stop dude*` stops both. Append `!` to match only that name (`camel stop dude!`), or give the PID.
+`+camel stop dude*+` stops both. Append `!` to match only that name (`camel stop dude!`), or give the PID.
 A PID can be a running Camel integration or its launcher, such as the JBang launcher of `camel run`, whose pid test
 tools like Citrus keep. `camel stop` then stops the Camel integrations the launcher started, without signalling the
 launcher. A name or PID that matches nothing exits with code `3`
@@ -199,7 +221,7 @@ Use `--remote` to break down TOTAL into remote/total pairs.
 TIP: Use `camel get --watch` for continuous updates. To pick one integration, give its name to `camel get context`,
 such as `camel get context cheese`: `camel get` itself takes no name.
 
-[summary="Table of camel get subcommands: route, processor, endpoint, consumer, properties, variable, bean, health, metric, history, chaos, error and more",summary-hash=39f041ab]
+[summary="Table of camel get subcommands: route, processor, endpoint, consumer, properties, variable, bean, health, metric, history, chaos, error and more",summary-hash=0dd21428]
 === The camel get commands
 
 `camel get` has a subcommand for each part of an integration. All of them take the name or PID of an integration (all
@@ -226,8 +248,8 @@ integrations without it), `--json` and, except `camel get bean` and `camel get s
 | camel get health | The health checks (see <<Health checks>>)
 | camel get metric | The Micrometer metrics (see <<Observability with metrics>>)
 | camel get circuit-breaker | The circuit breakers (see <<Circuit breaker status>>)
-| camel get history | The steps of the last completed message (see <<Message history>>)
-| camel get chaos | The camel-chaos rules and report (see <<Chaos rules>>)
+| camel get history | The steps of the last completed message (see xref:camel-jbang-tracing.adoc#_message_history[Message history])
+| camel get chaos | The camel-chaos rules and report (see xref:camel-jbang-chaos.adoc#_chaos_rules[Chaos rules])
 | camel get sanitizer | The violations the exchange sanitizer found (see <<Exchange sanitizer>>)
 | camel get error, about, timeline, inflight, blocked, event | Errors, what happened, inflight and blocked messages, events (see xref:camel-jbang-diagnostics.adoc[Diagnostics])
 | camel get startup-recorder, route-controller, internal-task, transformer, groovy | Startup, route controller, internal tasks, data type transformers, Groovy (see xref:camel-jbang-diagnostics.adoc[Diagnostics])
@@ -270,7 +292,7 @@ With `--json` it prints one document: `problems` is an empty list when all is we
 Without a name it shows the only integration that runs. `--log-lines` and `--errors` set how many log records and
 errors to show (20 and 5 by default).
 
-[summary="camel get route columns REMOTE, COVER, MSG/S, MEAN, SINCE-LAST; --wide-uri, --filter, --running, --remote, --checksum; camel get processor",summary-hash=7498ff8f]
+[summary="camel get route columns REMOTE, COVER, MSG/S, MEAN, SINCE-LAST; --wide-uri, --filter, --running, --remote, --checksum; camel get processor",summary-hash=51c5c5e0]
 == Route status
 
 See the routes of all running integrations, with their counters and timings:
@@ -298,7 +320,7 @@ camel get route
 |===
 
 Use `--wide-uri` to show the full endpoint URIs, `--filter` to show only some routes (by id, or a pattern such as
-`order*`), and `--running` to show only the routes that run.
+`+order*+`), and `--running` to show only the routes that run.
 
 Use `--remote` to break down TOTAL, FAIL and INFLIGHT into remote/total pairs: the exchanges that came from a remote
 endpoint, such as Kafka or HTTP, of all the exchanges of the route. A route with a remote consumer has only remote
@@ -324,7 +346,7 @@ camel get processor md-shop
                  to2             to                     Started    132     0         0     0    0    0     0      0        2s/-
 ----
 
-[summary="camel get endpoint (direction, scope, sizes, STUB, --filter-direction), camel get consumer with polls, get producer, get count --total, --fail",summary-hash=9d7c8aa0]
+[summary="camel get endpoint (direction, scope, sizes, STUB, --filter-direction), camel get consumer with polls, get producer, get count --total, --fail",summary-hash=aed688c8]
 == Endpoints, consumers and producers
 
 `camel get endpoint` lists the endpoints of an integration, in (consumed) and out (sent to), with how often each was
@@ -342,7 +364,7 @@ camel get endpoint md-shop
  92468  md-shop  4m19s  out    128        internal        8 B      81 B  seda://orders
 ----
 
-Use `--filter` to show the endpoints whose URI matches, such as `--filter=kafka*`, `--filter-direction=in` or `out`,
+Use `--filter` to show the endpoints whose URI matches, such as `+--filter=kafka*+`, `--filter-direction=in` or `out`,
 and `--verbose` for the smallest and largest message sizes. The STUB column marks the endpoints that
 `camel run --stub` replaced.
 
@@ -693,7 +715,7 @@ what is shown, and `--json` for a script.
 TIP: The endpoints that `camel run --stub` replaced are browsed with `camel cmd stub`
 (see xref:camel-jbang-tips.adoc[Tips]).
 
-[summary="Table of camel cmd actions: route and group control, processors, reset-stats, browse, send, replay, logger, reload, diagrams, span, chaos, heap-dump, sql",summary-hash=47b0d64f]
+[summary="Table of camel cmd actions: route and group control, processors, reset-stats, browse, send, replay, logger, reload, diagrams, span, chaos, heap-dump, sql",summary-hash=c6028aee]
 == The camel cmd commands
 
 `camel cmd` performs an action in a running integration. The commands take the name or PID of the integration.
@@ -708,190 +730,19 @@ TIP: The endpoints that `camel run --stub` replaced are browsed with `camel cmd 
 | camel cmd browse | Show the messages waiting in endpoints (see <<Browsing pending messages>>)
 | camel cmd stub | Show the endpoints that `camel run --stub` replaced, and their messages
 | camel cmd send, receive | Send messages to endpoints, and receive messages from them (see xref:camel-jbang-devtools.adoc[Development Tools])
-| camel cmd replay | Send recorded messages again, and compare the answers (see <<Replaying recorded messages and comparing the answers>>)
-| camel cmd logger | Show or change the logging levels (see <<Configuring logging levels>>)
+| camel cmd replay | Send recorded messages again, and compare the answers (see xref:camel-jbang-replay.adoc#_replaying_recorded_messages_and_comparing_the_answers[Replaying recorded messages and comparing the answers])
+| camel cmd logger | Show or change the logging levels (see xref:camel-jbang-tracing.adoc#_configuring_logging_levels[Configuring logging levels])
 | camel cmd reload, load | Reload the routes, or load more routes (see xref:camel-jbang-running.adoc[Running])
 | camel cmd route-diagram, route-topology | Draw the routes, and how they connect (see <<Visualizing routes>>)
 | camel cmd route-structure, route-dump | Show the routes as a tree, or dump them as YAML, XML or Java (see xref:camel-jbang-diagnostics.adoc[Diagnostics])
-| camel cmd span | Show the OpenTelemetry spans (see <<OpenTelemetry spans>>)
-| camel cmd chaos-add, chaos-change, chaos-remove, chaos-clear, chaos-load, chaos-suggest | Work with camel-chaos rules (see <<Chaos rules>>)
-| camel cmd chaos-explore, chaos-explore-start, chaos-explore-finish, chaos-experiment | Explore with camel-chaos (see <<Chaos explorations>>)
+| camel cmd span | Show the OpenTelemetry spans (see xref:camel-jbang-tracing.adoc#_opentelemetry_spans[OpenTelemetry spans])
+| camel cmd chaos-add, chaos-change, chaos-remove, chaos-clear, chaos-load, chaos-suggest | Work with camel-chaos rules (see xref:camel-jbang-chaos.adoc#_chaos_rules[Chaos rules])
+| camel cmd chaos-explore, chaos-explore-start, chaos-explore-finish, chaos-experiment | Explore with camel-chaos (see xref:camel-jbang-chaos.adoc#_chaos_explorations[Chaos explorations])
 | camel cmd thread-dump, heap-dump, heap-histogram, memory-leak, gc | Look into the JVM (see xref:camel-jbang-diagnostics.adoc[Diagnostics])
 | camel cmd sql | Run a SQL statement on a DataSource (see xref:camel-jbang-diagnostics.adoc[Diagnostics])
 |===
 
 See xref:jbang-commands/camel-jbang-cmd.adoc[camel cmd] for the options of each command.
-
-[summary="camel semantic get lists definitions and experts; semantic eval with --evaluation, or --expert --operation --input; json:, file:, image: values",summary-hash=eb2b893b]
-== Semantic definitions and evaluation
-
-The CLI can inspect and try the running application's
-xref:next@components:languages:semantic-language.adoc[semantic definitions and experts].
-The application must run Camel 4.23 or newer, include `camel-semantic` with the
-`semantic-metadata`, `semantic-evaluate` and `semantic-audit` developer consoles, and have the local
-CLI connector enabled.
-These commands use the connector; enabling the HTTP console is unnecessary.
-
-[source,bash]
-----
-camel semantic my-app
-camel semantic get my-app
-camel semantic get my-app --json
-camel semantic get my-app --expert=guard
-----
-
-`camel semantic` defaults to `camel semantic get`. The text output uses tables listing
-definition names, experts, operations, state selectors, result types and resolution
-errors, followed by the registered experts. Each evaluation declares its own expert;
-there is no default expert. Configuration and contract-resolution errors appear alongside
-the affected definition or expert. `--expert`
-shows one expert's operations, input and result semantics, and parameter contract.
-Inspection does not perform inference. Use `--json` for machine-readable output.
-
-Evaluate a named definition with a sample exchange:
-
-[source,bash]
-----
-camel semantic eval my-app --evaluation=safe \
-  --body='Please summarize this message' --header=subject=example \
-  --variable=language=en --json
-----
-
-The definition's state selector reads the supplied body, headers and exchange-local
-variables. Variables with repository prefixes such as `global:` are rejected. The
-sample is evaluated directly; it is not sent through the application's routes.
-
-Alternatively, invoke an expert operation directly. Use `semantic get --expert` to
-find the operation names and parameters supported by that expert:
-
-[source,bash]
-----
-camel semantic eval my-app --expert=guard --operation=detect \
-  --input='Please summarize this message' --json
-camel semantic eval my-app --expert=grader --operation=score \
-  --input='Sample answer' --parameter='criteria=json:["poor","good","excellent"]' --json
-----
-
-Choose either a named evaluation or a direct expert call. Direct calls require
-`--expert`, `--operation` and `--input`. Repeat `--header`, `--variable` or `--parameter`
-for multiple entries; duplicate keys are rejected.
-
-Values are text by default. Prefix a value with `json:` for a typed JSON value, for
-example `--parameter=threshold=json:0.7`, `--variable=enabled=json:true`, or
-`--input='json:["first","second"]'`. Use a JSON string to pass literal text beginning
-with `json:` or `file:`. `--body=file:sample.txt` and `--input=file:sample.txt` read the
-file as UTF-8 text.
-
-For an expert accepting images, `--body=image:/path/picture.png` or
-`--input=image:/path/picture.png` reads a local PNG, JPEG, GIF or WebP file. Before reading,
-the CLI queries the selected expert's runtime metadata for its `maxImageBytes` limit.
-It checks both the file size and the actual read, and checks inline images before submitting
-an evaluation. Configure the limit on the expert bean; the OpenAI Decisions expert defaults
-to 10 MB (10,000,000 bytes) per image before base64 encoding. Both the CLI and TUI use that
-same configuration. Missing image support or limit metadata prevents local image loading;
-no evaluation is submitted. Use a JSON string to pass a literal `image:` prefix.
-
-Evaluation prints the value, available probability or probabilities, confidence,
-provider metadata, elapsed milliseconds and any error. It invokes the configured
-provider and may incur charges. `--evaluation-timeout` bounds runtime evaluation
-(default and maximum: 50000 milliseconds). `--timeout` bounds the CLI's wait for the
-reply (default: 60000 milliseconds). A CLI timeout removes its request and asks the
-connector to cancel unfinished work. Provider interruption is cooperative; remote or
-native inference may continue. Configure provider-specific request timeouts as well.
-
-Semantic commands use readable text by default: expert operations include a parameter table,
-evaluation results use labelled fields, and audit events show the record and captured interpretation
-in separate sections. Add `--json` to any semantic command to receive the complete JSON response
-for scripts.
-
-All semantic commands accept an integration name or PID. With no name they select the only
-running integration; ambiguous selection fails and lists the matching PIDs.
-Known versions older than 4.23 fail immediately with exit code 3. If the runtime version
-is unavailable, the CLI attempts the request and applies the normal timeout.
-Each request has its own reply file, so concurrent commands do not consume each
-other's results.
-
-[summary="camel semantic audit filters --category, --expert, --route-id, --since, --until, --result-type, --score-min; --event-id, --max-records, cursors",summary-hash=52d32d02]
-=== Semantic audit history
-
-`camel semantic audit` reads retained evaluations and request outcomes from the configured reader.
-Querying performs no inference and does not change capture configuration.
-
-[source,bash]
-----
-camel semantic audit my-app
-camel semantic audit my-app --category=evaluation --executing-route-id=assess --limit=20
-camel semantic audit my-app --expert="team expert" --since=2026-10-10T08:00:00Z --json
-camel semantic audit my-app --event-id=EVENT_ID --json
-camel semantic audit my-app --case-event-id=EVENT_ID --max-records=200 --json
-camel semantic audit my-app --event-ids=EVENT_1,EVENT_2 --max-records=200 --json
-----
-
-Tables separate typed Result from Execution and show captured route provenance and breadcrumb association.
-Detail retains fractional Score values, captured labels and declared meanings. Missing interpretation is
-shown explicitly; current definitions do not reconstruct old results. Stored input is available only when
-capture was explicitly enabled. Detail responses label it as untrusted data. Lists omit input; case/export
-output requires `--include-input` to include it. The full response is available with `--json`.
-
-Pages are newest first, default 50 and maximum 200. Exact filters are `--category` (`evaluation` or `request`),
-`--expert`, `--definition`, `--operation`, entry `--route-id`, `--executing-route-id`, `--exchange-id` and `--breadcrumb-id`.
-`--since` is inclusive and `--until` is exclusive, using ISO-8601 event/completion timestamps with a UTC offset.
-Together they select `[since, until)`; the lower bound must precede the upper bound.
-`--result-type` selects `BOOLEAN`, `CHOICE`, `SCORE` or `CLASSIFICATION`. With that explicit type,
-`--result-value` matches a Boolean (`true`/`false`), an exact Choice label or numeric Score equality;
-`--result-label` tests Classification membership; `--score-min`/`--score-max` specify inclusive finite Score bounds.
-Missing or omitted values do not match value predicates. These filters apply before pagination, to retained
-records only. Use the returned `nextCursor` with the same filters and both time bounds.
-Unsupported filters produce an error. `--event-id` is an exclusive detail selector and returns exit code 3
-when the record is absent. Persisted legacy decision records remain retrievable by ID and bulk export.
-
-Cases associate records within one reader by breadcrumb, exchange, invocation and supported batch/request
-relationships. Association is not proven causality; completeness remains unknown. `--max-records` bounds
-case and bulk responses to 1..1000 (default 200), with a 4 MiB response budget. Missing IDs, bounded retrieval,
-cursor expiry and backend failures remain distinct. Backend failures return exit code 1 without partial success.
-
-[summary="camel semantic monitoring reads latest cached measurements of semantic metric producers, --source; no history, cleared on restart",summary-hash=fba7f90d]
-=== Semantic monitoring
-
-`camel semantic monitoring` reads current cached measurements supplied by semantic metric producers.
-It works independently of audit retention and JMX. It performs no inference or backend query.
-
-[source,bash]
-----
-camel semantic monitoring my-app --json
-camel semantic monitoring my-app --source=departmentMetrics
-----
-
-Producers supply meaning, units, bounded dimensions, observation times, counts, distributions and durations.
-The response includes collection health, omitted sources and evicted series. The cache contains the latest
-values only and is cleared on restart. Historical queries, comparisons, alerting and dashboards belong in
-external monitoring systems. See xref:next@components:languages:semantic-language.adoc[Semantic evaluation]
-for the measurement contract and Micrometer follow-up scope.
-
-[summary="--json prints one document, errors with status, code and message; exit codes 0, 1, 2, 3, 4 (CLI timeout) and 70",summary-hash=c6b4c58d]
-=== Semantic command output and exit codes
-
-With `--json`, stdout contains exactly one JSON document. Inspection returns the
-runtime metadata object, including empty `evaluations` and `experts` arrays when
-nothing is published. Successful evaluations retain the runtime result fields.
-Errors use `{"status":"error","code":N,"message":"..."}` and retain any runtime
-result fields, such as `error` and `elapsedMillis`. Diagnostics go to stderr.
-
-[cols="1,4",options="header"]
-|===
-| Exit code | Meaning
-| 0 | Successful inspection, audit retrieval (including empty history) or evaluation, including a boolean result of `false`.
-| 1 | The integration rejected the action, evaluation or audit query failed, or an audit cursor expired.
-| 2 | Invalid command arguments or sample values.
-| 3 | No matching integration, ambiguous selection, unavailable semantic tooling, expert operations or selected audit event.
-| 4 | No reply before the CLI timeout.
-| 70 | Unexpected local CLI error; stderr includes the stack trace.
-|===
-
-See xref:jbang-commands/camel-jbang-semantic-get.adoc[camel semantic get],
-xref:jbang-commands/camel-jbang-semantic-eval.adoc[camel semantic eval] and
-xref:jbang-commands/camel-jbang-semantic-audit.adoc[camel semantic audit]
-for the complete option reference.
 
 [summary="camel run --console serves /q/dev on 8080; URLs per runtime and with --observe; dev only, camel export --console; GET and POST examples",summary-hash=830646af]
 == Developer Console
@@ -957,633 +808,6 @@ You can combine this with REST routes defined in Java, YAML, or XML DSL. The fla
 `camel run --dev` and adds `camel-openapi-java`, `camel-platform-http-main` and the `org.webjars:swagger-ui` webjar
 (with the Swagger UI assets) to the runtime classpath when needed.
 
-[summary="camel get history --source shows each step of the last completed message, with a Java example of split, filter and HTTP call output",summary-hash=5913a8a6]
-== Message history
-
-The `camel get history` command shows a step-by-step summary of the last completed message
-— what each EIP did, with curated details at each step.
-
-Example route that reads a file, splits by line, filters, calls HTTP, and logs:
-
-._Java-only: route with split, filter, and HTTP call_
-[source,java]
-----
-import org.apache.camel.builder.RouteBuilder;
-
-public class foo extends RouteBuilder {
-
-    @Override
-    public void configure() throws Exception {
-        from("file:inbox?noop=true")
-            .log("Incoming file")
-            .split(body().tokenize("\n"))
-              .filter(body().contains("world"))
-                .log("Stop the world")
-                .stop()
-              .end()
-              .to("log:line")
-            .end()
-            .to("https://camel.apache.org/xxx?throwExceptionOnFailure=false")
-            .to("log:after-http")
-            .log("complete");
-    }
-}
-----
-
-With a 4-line input file (`hello`, `world`, `from`, `me`), the history shows:
-
-[source,bash]
-----
-$ camel get history --source
-Message History of last completed (id:32E020F6050C165-0000000000000000 status:success ago:4s pid:91133 name:foo)
-       ID           PROCESSOR                                              ELAPSED   EXCHANGE
- *-->  foo.java:7   from[file://inbox?noop=true]                                 0       0000  File: foo.txt (19 bytes)
-       foo.java:8     log[Incoming file]                                         0       0000
-       foo.java:9     split[tokenize(body, \n)]                                  8       0000  Split (4)
-       foo.java:10      filter[{body contains world}]                            0  0001/0000  Filter: false
-       foo.java:14      to[log:line]                                             0  0001/0000
-       foo.java:10      filter[{body contains world}]                            0  0002/0000  Filter: true
-       foo.java:11        log[Stop the world]                                    0  0002/0000
-       foo.java:12        stop                                                   0  0002/0000
-       foo.java:10      filter[{body contains world}]                            0  0003/0000  Filter: false
-       foo.java:14      to[log:line]                                             0  0003/0000
-       foo.java:10      filter[{body contains world}]                            0  0004/0000  Filter: false
-       foo.java:14      to[log:line]                                             0  0004/0000
-       foo.java:16    to[https:\/\/camel.apache.org\/xxx?throwExceptionO…      143       0000  404=Not Found Content-Type=text/html; charset=utf-8
-       foo.java:17    to[log:after-http]                                         1       0000
-       foo.java:18    log[complete]                                              0       0000
- *<--  foo.java:7   from[file://inbox?noop=true]                               157       0000  Success
-----
-
-Each split message gets its own exchange id linked to the parent. The HTTP call shows the 404 status and content type.
-
-[summary="camel get history --it steps through the message history with headers and body; ENTER to advance, P+ENTER to go back",summary-hash=17088e2e]
-=== Interactive mode
-
-Use `camel get history --it` for an interactive step-through view (similar to `camel debug`),
-showing full message details including headers and body. Press ENTER to advance, P+ENTER to go back.
-
-TIP: Run `camel get history --help` for all options.
-
-[summary="camel log for one, several or all integrations; --find highlights, --grep filters, --follow=false; not for Spring Boot or Quarkus",summary-hash=c3cca624]
-== Tailing logs
-
-Tail logs from one, several, or all integrations:
-
-NOTE: The `camel log` command is not supported in Spring Boot or Quarkus runtimes.
-
-[source,bash]
-----
-camel log chuck
-camel log bar,chuck
-camel log
-----
-
-Highlight keywords with `--find` (repeatable) or filter lines with `--grep` (case-insensitive):
-
-[source,bash]
-----
-camel log chuck --find=invoice --find=order
-camel log chuck --grep=error
-----
-
-By default, `log` tails continuously. Use `--follow=false` to output matching lines and exit.
-
-[summary="camel log --previous shows why the last run ended (exit code 130, 143); kept as ~/.camel name-previous.log, last 10 MB, also on Maven runtimes",summary-hash=108b9d17]
-=== The log of the previous run
-
-When an integration stops, its log is kept as the log of its previous run, like `kubectl logs --previous` in Kubernetes.
-Use `--previous` to see why an integration stopped, such as one that failed to start:
-
-[source,bash]
-----
-$ camel log chuck --previous
-The previous run of chuck (pid 80093) ended at 2026-10-19 10:32:01 (2m3s ago) with exit code 70: Failed to create route: route1 ...
-2026-10-19 10:32:00.912  INFO 80093 --- [           main] org.apache.camel.main.MainSupport   : Apache Camel (JBang) 4.24.0 is starting
-...
-----
-
-The first line, on stderr, says which run it was and how it ended. The log follows on stdout.
-A run that Ctrl+C or SIGTERM stopped ended with exit code 130 or 143 (`(SIGINT)` or `(SIGTERM)` follows the code): the
-JVM exits with 128 and the number of the signal, as a shell and Kubernetes show it.
-The options `--tail`, `--since`, `--grep`, `--find` and `--startup` work as they do for a running integration.
-When you run `camel log` with the name of an integration that is not running, the error says how its previous run ended.
-
-Each name keeps the log of its last run that ended, as `~/.camel/<name>-previous.log`.
-The next run of that name that ends replaces it. Like Kubernetes, at most the last 10 MB of a log are kept.
-An integration that was killed, or whose JVM crashed, leaves its log behind.
-That log becomes the log of its previous run the next time you look one up.
-
-The log is kept for every runtime: `jbang`, the default (also with `--background`), and the runtimes that run with
-Maven (`--runtime=spring-boot`, `quarkus` or `main`, and `camel run pom.xml` of an existing project).
-With `quarkus` and `spring-boot`, Maven runs the app in a process of its own, so the first line has no pid and no exit
-code of the app: it says how Maven ended when it failed, such as `Maven ended with exit code 1`.
-A run on a Maven runtime that was killed leaves its log behind as `~/.camel/<name>.log`. That log becomes the log of the
-previous run when the next run of that name starts.
-
-[summary="camel cmd logger shows levels; --logging-level=DEBUG changes them at runtime, for one or all integrations",summary-hash=2e7c0d26]
-== Configuring logging levels
-
-View and change logging levels at runtime:
-
-[source,bash]
-----
-camel cmd logger
-camel cmd logger --logging-level=DEBUG foo
-----
-
-TIP: Omit the integration name to change levels for all running integrations.
-
-[summary="camel run --logging-category=org.apache.kafka=DEBUG, or logging.level.* and quarkus.log.category keys in application.properties",summary-hash=60d6c8cd]
-=== Per-category logging
-
-Set category-specific levels from the CLI (repeatable):
-
-[source,bash]
-----
-$ camel run myapp.yaml --logging-category=org.apache.kafka=DEBUG --logging-category=com.foo.something=TRACE
-----
-
-Or in `application.properties` (both Camel/Spring Boot and Quarkus styles are supported):
-
-[source,properties]
-----
-
-# make it easy to configure individual logging levels
-logging.level.org.apache.kafka = DEBUG
-logging.level.com.foo.something = TRACE
-
-# you can also use quarkus style naming
-quarkus.log.category."org.apache.kafka".level = DEBUG
-quarkus.log.category."com.foo.something".level = TRACE
-----
-
-[summary="camel trace standby in dev profile; --action=start, dump, stop, clear; --backlog-trace, camel.trace.enabled; --tail, --since, --grep, --latest",summary-hash=a902226e]
-== Tracing messages
-
-The `camel trace` command shows every step a message takes through your routes, with the message at each step.
-Exchange ids are colour-grouped for correlation when traces are interleaved.
-
-With the `dev` profile, which `camel run` uses by default, the tracer is installed in standby mode: it costs nothing
-until you start it. Check the status of tracing, then start it:
-
-[source,bash]
-----
-camel trace md-shop
-  PID   NAME      AGE   STATUS   TOTAL  QUEUE  FILTER  PATTERN
- 92468  md-shop  2m19s  Standby    694      0
-
-camel trace md-shop --action=start
-----
-
-To trace from the start, run with `camel run --backlog-trace`, or set `camel.trace.enabled=true` in
-`application.properties`.
-
-Dump the traced messages, and stop tracing:
-
-[source,bash]
-----
-camel trace md-shop --action=dump
-camel trace md-shop --action=stop
-----
-
-Each step shows the message as it was after the step:
-
-[source,text]
-----
-2026-12-26 18:18:06.865  92468 --- [thread #6 - seda://orders]                              orders/log1 :   702 - Processed (0ms)
-  Exchange    (DefaultExchange)       InOnly       8D297A82552E2CF-000000000000008D
-  Variable    (Long)                                     count  70
-  Message     (DefaultMessage)
-  Header      (Long)                     CamelMessageTimestamp  1798305486865 (2026-12-26 18:18:06 / 2s ago)
-  Header      (Date)                       CamelTimerFiredTime  Sat Dec 26 18:18:06 CET 2026
-  Body        (String) (size: 8 bytes)
-  Order 70
-----
-
-The dump keeps following new traces until you press Enter; `--follow=false` prints what is there and exits.
-`--tail=10` shows only the last 10 traces, `--since=5m` the traces of the last 5 minutes, `--grep` only the traces with
-a text, and `--latest` only the last message, from start to end. `--source` shows the source file and line of each
-step instead of its id. Use `--action=clear` to discard the traces kept so far.
-
-The `--show-...` options choose what is shown of each message, such as `--show-headers=false` or
-`--show-exchange-properties`; they are the same for `camel debug`, `camel cmd send` and `camel cmd receive` (see
-xref:camel-jbang-debugging.adoc#_what_is_shown_of_a_message[What is shown of a message]).
-
-[summary="camel trace --save=folder --route --count --mask writes 001.json and 001.properties per message to replay with camel cmd send; bodyMaxChars limits",summary-hash=4cea2b79]
-=== Saving the messages of a route
-
-`--save` writes the messages that entered a route, as the tracer traced them, to a folder that `camel cmd send` sends
-again. Use the folder to replay real messages after a change, or to feed a chaos experiment with messages of the real
-shape:
-
-[source,bash]
-----
-camel trace md-shop --save=feeds/orders --route=orders --count=20 --mask
-Saved 3 messages of route orders in feeds/orders
-Send them again: camel cmd send md-shop --endpoint=orders --body=file:feeds/orders
-WARN: The messages may hold personal data and secrets: do not commit feeds/orders (--mask hid the values of sensitive headers, not the data in a body)
-----
-
-The folder has a file per message, in the order they came: `001.json` (or `.xml`, or `.txt` for any other body) with
-the body, and `001.properties` with its headers. A body that is a `Map` or a `List` is saved as JSON. The headers of
-Camel (`Camel*`) are left out, as they would change what a send does. `--mask` replaces the values of sensitive headers, such as `Authorization` or an API key, with `xxxxxx`.
-This includes any header whose name ends with a word such as `key` or `token`, for example `partitionKey`. To send such a
-message with a real value, edit it in the `.properties` file first.
-
-Of a message that came in over HTTP, to a route that starts from `platform-http` or is one of the Rest DSL, the folder
-also has the request: `001.request.properties` with the `method`, the `path` and the `query` that the client sent. Only
-`camel cmd replay` uses it.
-
-* `--save` takes the messages traced so far, and with `--follow` (the default in a terminal) waits for more, until
-`--count` messages (default 20) are saved, `--duration` ends, or you press Enter. Tracing must be started first.
-* An integration writes its traces every 2 seconds, so the command waits up to 2.5 seconds at the end for the last
-messages and their answers.
-* The folder must not hold messages already, so two recordings do not mix.
-* A message whose body the tracer did not keep in full is not saved, and the command says why: a body longer than
-`camel.trace.bodyMaxChars` (32768 by default) is cut, and a stream or a file is not read unless
-`camel.trace.bodyIncludeStreams` or `camel.trace.bodyIncludeFiles` is set.
-* An exchange that enters the route twice, such as a loop back over `direct`, is saved once, as it came in the first
-time.
-
-The messages are real data: they may hold personal data and secrets. Keep the folder out of version control, or check
-and edit the files before you commit them.
-
-A chaos experiment sends such a folder with `--body=file:<folder>` (see xref:next@components:others:chaos.adoc[Chaos]).
-
-[summary="camel trace --save --with-reply records answers; camel cmd replay sends the messages again and compares: --ignore JSON paths, stubs or --allow-remote, exit codes",summary-hash=4b4ae667]
-=== Replaying recorded messages and comparing the answers
-
-Record what a route answers today, change the route, and check that it still answers the same, and still sends the same
-to other systems. This also compares an application that you migrated with the behavior you recorded before.
-
-First record the messages with their answers. `--with-reply` saves what the route answered next to each message:
-`001.reply.json` has the body and `001.reply.properties` the headers. When the route failed, `001.reply.properties` has
-the exception:
-
-[source,bash]
-----
-camel run shop.camel.yaml --backlog-trace
-camel trace shop --save=recordings/orders --route=orders --with-reply --mask
-Saved 3 messages of route orders in recordings/orders
-Send them again: camel cmd send shop --endpoint=orders --body=file:recordings/orders
-Compare the answers: camel cmd replay shop --endpoint=orders --from=recordings/orders
-----
-
-Then change the route, run it again with stubs in the place of the external systems that it calls, and replay the
-messages:
-
-[source,bash]
-----
-camel run shop.camel.yaml --stub=sql
-camel cmd replay shop --endpoint=orders --from=recordings/orders --ignore=/createdAt,/lines/*/id
-001  same
-002  same
-003  different
-     body /total
-       recorded  120.50
-       now       99.00
-2 of 3 the same
-----
-
-The command exits with `1` when a message is different, and with `2` when it refuses to replay, so a build can use it.
-The xref:camel-jbang-tui-testing.adoc#_replay[Replay tab] of the Camel TUI does the same with the report on the screen, and its
-xref:camel-jbang-tui-observe.adoc#_recording_messages[Inspect tab] records the messages.
-`--json` prints the outcome as JSON.
-
-* JSON is compared by its structure, so the order of the keys and the whitespace do not matter. Any other body is
-compared as text.
-* `--ignore` leaves out what is different each time, such as a time or a generated id. `+/lines/*/id+` is a value in JSON,
-where a `+*+` stands for any key or index. `header:orderTime` is a header.
-* What the route sends to external systems is compared as well (see <<Comparing what a route sends>>).
-* Of the headers of an answer, only `Content-Type` and the HTTP status code (`CamelHttpResponseCode`) are compared, when they were
-recorded.
-* When every message was skipped, such as when no answer was recorded, the command exits with `1` as well.
-
-A replay really runs the route. The command therefore refuses when the route, or a route or Kamelet that it calls,
-sends to an external system that is not stubbed:
-
-[source,bash]
-----
-ERROR: Route orders calls systems that are not stubbed, and a replay would call them for real:
-  sql:insert into orders ...
-Start the integration with --stub=sql, or add --allow-remote to call them
-----
-
-The check reads the endpoints of the routes: it does not see what the code of a bean or a processor calls.
-
-How a message gets to the route depends on where the route starts from:
-
-* `platform-http` and the Rest DSL: the command sends the recorded request over HTTP to the running integration (see
-<<Replaying HTTP requests>>).
-* `direct` and `seda`: the message is sent to the endpoint.
-* An external system, such as Kafka or a queue in the cloud: the message is not sent to that system. Start the
-integration with a stub in its place, such as `--stub=kafka`, and the message goes to the same route through the stub
-(see <<Replaying messages of external systems>>).
-* A timer makes its own messages, so there is nothing to replay: replay to a route that it calls.
-
-A stubbed system gives the answer that was recorded (see <<Replaying the answers of external systems>>).
-
-==== What the replay is for
-
-The replay is made to run the same messages over and over again: to check a change or a migration, to repeat a problem
-on your own machine, and to let an AI agent work on it with the same data each time, without the real systems.
-An AI agent that is connected to the Camel CLI MCP server has tools for it (see
-xref:camel-jbang-mcp.adoc#_recording_and_replaying_messages[Recording and replaying messages]).
-
-To keep a check with the project, make a Citrus test of recorded HTTP requests, see
-xref:camel-jbang-test.adoc#_make_a_test_of_recorded_messages[Make a test of recorded messages].
-
-It is not made to cover every route. It does not run the real components and connections, some calls cannot be recorded,
-and a route that depends on the time, on random values or on the order of messages can answer differently each time. The
-sections below list the limits. Use it next to your tests, and not in the place of an integration test.
-
-[summary="camel cmd replay sends recorded HTTP requests to platform-http and Rest DSL routes: 001.request.properties, status code, Content-Type and body, credentials",summary-hash=c36f3d0b]
-=== Replaying HTTP requests
-
-A route that starts from `platform-http`, or is one of the Rest DSL, gets the recorded request over HTTP, as a client
-sends it. The command finds the port of the running integration by itself:
-
-[source,bash]
-----
-camel run api.camel.yaml --backlog-trace
-camel trace api --save=recordings/orders --route=get-order --with-reply
-camel cmd replay api --endpoint=get-order --from=recordings/orders
-001  same  GET /orders/42
-002  different  GET /orders/43
-     status code
-       recorded  200
-       now       404
-     body
-       recorded  {"id": 43, "total": 120.50}
-       now       {"error": "No such order"}
-1 of 2 the same
-----
-
-The status code, the `Content-Type` and the body of the response are compared. When the route failed with an exception,
-only the status code is compared, as the HTTP server makes the body of such a response.
-
-* A request is only sent when its method and path are those of the route. Otherwise another route could run, so the
-command shows it as different.
-* With `--mask`, and when Camel itself checks the credentials of the client, the recording does not have them. The
-answer is then `401`: add the header, such as `Authorization`, to the `001.properties` file first.
-* A form is sent again with its fields. A multipart form, such as an upload, is skipped.
-* You can edit the files, or write them yourself, for example with requests to the application you migrate from.
-
-[summary="camel cmd replay through --stub: 001.source.json has the Camel headers and Java types (Map row, Timestamp, byte[]) of SQS, Kafka, SQL or file; limits",summary-hash=57830107]
-=== Replaying messages of external systems
-
-Record from the real system, and replay without it. This works for a queue in the cloud, a broker, a database or a
-folder of files. Record while the route runs against the real system:
-
-[source,bash]
-----
-camel run shop.camel.yaml --backlog-trace
-camel trace shop --save=recordings/orders --route=orders --with-reply
-----
-
-Then run the integration with a stub in the place of that system, and replay:
-
-[source,bash]
-----
-camel run shop.camel.yaml --stub=aws2-sqs
-camel cmd replay shop --endpoint=orders --from=recordings/orders
-001  same
-002  same
-2 of 2 the same
-----
-
-The stub gives the route the message as the real component gave it. For this, `--with-reply` also saves
-`001.source.json`, with the headers of Camel, such as `CamelAwsSqsMessageId` or `CamelFileName`, and the Java types of
-the body and the headers. For a row of a database, with the columns in `001.json`, it is:
-
-[source,json]
-----
-{
-  "types": {
-    "body": "CaseInsensitiveMap",
-    "body/TOTAL": "java.math.BigDecimal",
-    "body/CREATED": "java.sql.Timestamp"
-  }
-}
-----
-
-The route then gets a `Map` with a `BigDecimal` and a `Timestamp` in it, and finds the columns in any case. The same
-happens for a route that starts from `direct` or `seda`.
-
-* Text, numbers, booleans, dates and times, bytes, and a `Map` or a `List` of them are given back with their types. Any
-other object, such as the manual commit of Kafka, is given as its text, or left out when it has none. When the answer is
-different, the command lists these.
-* A `Map` or a `List` that holds other objects, such as the `ObjectId` of MongoDB, is given as text.
-* The connection to the real system is not tested, nor what its component does after the route, such as to delete the
-message from the queue or to move the file.
-* Exchange properties, such as `CamelBatchIndex`, are not recorded.
-* The integration must run with Camel 4.25 or newer. An older one gets the text of the message only.
-
-[summary="001.calls.json has the answers of SQL, HTTP, Kafka calls and the time they took; stubs play them back on camel cmd replay; --delay; limits",summary-hash=46762632]
-=== Replaying the answers of external systems
-
-A route often needs what another system answers, such as a customer from a database. `--with-reply` therefore also saves
-the calls that the route made for each message as `001.calls.json`: what was sent, what the system answered, or the
-exception, and how long it took in milliseconds:
-
-[source,json]
-----
-[
-  {
-    "step": "lookup",
-    "endpoint": "sql://select%20*%20from%20customer%20where%20id%20=%20:%23id",
-    "request": { "headers": { "id": "7" }, "body": "7" },
-    "elapsed": 38,
-    "answer": {
-      "headers": { "CamelSqlRowCount": 1 },
-      "body": [ { "ID": 7, "NAME": "Ann" } ],
-      "types": {
-        "header/CamelSqlRowCount": "java.lang.Integer",
-        "body": "List",
-        "body/*": "org.springframework.util.LinkedCaseInsensitiveMap"
-      }
-    }
-  }
-]
-----
-
-Run the integration with stubs in the place of these systems. When you replay, each stub waits as long as the real system
-took, and then gives its answer or throws its exception. A circuit breaker, a timeout or a `multicast` with parallel
-processing then acts as it did. `--delay` changes the time:
-
-[source,bash]
-----
-camel run shop.camel.yaml --stub=sql,http
-camel cmd replay shop --endpoint=orders --from=recordings/orders
-camel cmd replay shop --endpoint=orders --from=recordings/orders --delay=none
-camel cmd replay shop --endpoint=orders --from=recordings/orders --delay=3
-----
-
-With `none` the stubs do not wait, for a fast run. A number is a factor: with `3` every system is three times as slow,
-which shows how the route copes with it.
-
-The route can have changed since the recording:
-
-* A stub gives the answer that was recorded for the same endpoint and the same message. When the route now sends something
-else to that endpoint, it still gets the recorded answer.
-* When the route calls an endpoint that was not recorded, the stub has no answer, and the route goes on with the message
-that it sent.
-
-The command reports both as different (see <<Comparing what a route sends>>).
-
-You can edit the file, or write it yourself, for example to see what the route does when a system fails.
-
-The limits are:
-
-* The calls of the steps that send are recorded, such as `to`, `toD`, `enrich`, `wireTap`, `multicast` and
-`recipientList`. A `poll` or `pollEnrich`, and what the code of a bean or a processor calls, are not.
-* A call that the route does not wait for, such as one after an `aggregate`, can be missing when the route was done
-before it.
-* An answer that the tracer did not read in full, such as a large one, is not recorded. The command says so when you
-record: raise `camel.trace.bodyMaxChars`.
-* An exception is thrown with its class when that class can be made of a message only, as most can, and else as the
-nearest class that it extends. When the message is then different, the command lists it.
-* Calls at the same time, with the same endpoint and the same message, can get the answer of each other.
-* Only passwords in an endpoint are hidden, and with `--mask` sensitive headers. The answers are real data of your
-systems: do not commit them.
-
-[summary="camel run --stub-answers=folder: the stubs answer any message with the closest recorded call; --stub-delay=recorded, none or a factor; which answer, log, limits",summary-hash=83824a2e]
-=== Developing with recorded answers
-
-You can also use the recorded answers without a replay, to develop a route on your own machine without its database,
-queue and HTTP services. Start the integration with the folder of a recording:
-
-[source,bash]
-----
-camel run shop.camel.yaml --dev --stub-answers=recordings/orders
-----
-
-Then send it any message, such as with `curl` or `camel cmd send`. Each stub answers with what was recorded.
-
-* Without `--stub` all remote components are stubs. With `--stub=sql,http` only those are, and the route calls the other
-systems for real.
-* The folder can also hold several recordings: `--stub-answers=recordings` uses `recordings/orders` and
-`recordings/returns`.
-* A stub waits as long as the real system took. `--stub-delay=none` turns that off, and with `--stub-delay=3` every system
-is three times as slow.
-
-A stub looks at the recorded calls to the same endpoint, and gives the answer of the closest one. These count, in this
-order:
-
-. The headers that the endpoint refers to, such as `id` in `where id = :#id`.
-. The body.
-. The headers that the route had set, and then any other header.
-
-When several are as close, they take turns. A recorded exception is thrown.
-
-The log says when an answer is not for the message that was sent, and when an endpoint has no recorded answer. The route
-then goes on with the message that it sent. It says so once for each endpoint:
-
-----
-sql://select * from customer where id = :#id was not recorded with this message: it gives the answer of the closest one, in 002.calls.json
-No recorded answer for http:stock/items/HAT: the route goes on with the message it sent
-----
-
-* You can edit the files, for example to add a customer, or to see what the route does when a system fails. Start the
-integration again to use the changes.
-* The limits of a recording count here too (see <<Replaying the answers of external systems>>): a `pollEnrich` or a `poll`
-gets no answer.
-* It needs the default runtime, `--runtime=jbang`, and Camel 4.25 or newer.
-* `camel cmd replay` works as before: a replayed message gets the answers that were recorded with it.
-
-[summary="camel cmd replay compares the calls of a route to external systems: body, headers the route set, calls that are new or gone; --ignore=header:name or calls",summary-hash=16d8d07e]
-=== Comparing what a route sends
-
-Many routes give no answer that tells much: they end by sending to a queue, or with an insert into a database. The
-command therefore also compares what the route sends to external systems with the calls that were recorded:
-
-[source,bash]
-----
-camel cmd replay shop --endpoint=orders --from=recordings/orders --ignore=/sentAt,header:orderTime
-001  same
-002  different
-     sent to kafka://shipping: body /country
-       recorded  "DK"
-       now       (none)
-     sent to kafka://shipping: header priority
-       recorded  high
-       now       low
-     now calls http://payments/charge, which was not recorded
-     no longer calls sql://insert into audit (id) values (:#id)
-1 of 2 the same
-----
-
-* The body is compared as the body of an answer is.
-* Of the headers, those that the route sets, changes or removes are compared. A header that came with the message, such as
-the `Host` of an HTTP request, is not.
-* `--ignore` works for these messages too. `--ignore=calls` compares the answers only. A call that was not recorded is
-then still reported, as the route got no answer for it.
-* With `--allow-remote` the real systems are called and give their own answers. What the route sends to them is compared
-in the same way.
-
-With `--json` a script or an AI agent gets all of it, with the values in full:
-
-[source,json]
-----
-{
-  "route": "orders", "messages": 2, "same": 1, "different": 1, "skipped": 0,
-  "results": [
-    { "message": "001", "status": "same" },
-    {
-      "message": "002",
-      "status": "different",
-      "differences": [
-        { "where": "body /total", "recorded": "120.50", "now": "99.00" },
-        { "call": "kafka://shipping", "where": "header priority", "recorded": "high", "now": "low" }
-      ],
-      "calls": [
-        { "endpoint": "http://payments/charge", "change": "new" },
-        { "endpoint": "sql://insert%20into%20audit%20(id)%20values%20(:%23id)", "change": "gone" }
-      ]
-    }
-  ]
-}
-----
-
-A difference with a `call` is in what the route sent to that endpoint, and one without is in the answer of the route.
-The `change` of a call is `new`, `gone`, `more` or `less` than recorded.
-
-The limits are:
-
-* When a part of the endpoint is different each time, such as an id in the address of a `toD`, the call is reported as
-new, and the recorded one as gone.
-* A value that is different each time in a body that is not JSON cannot be left out.
-* Calls to the same endpoint are matched by what is sent. When the route sends something else in many of them, such as
-in a `split`, a call can be compared with the recorded one of another item.
-* The order of the calls is not compared.
-
-[summary="camel cmd span lists OpenTelemetry spans; --filter by trace, route, component or exchange; --trace waterfall; --flat",summary-hash=7300abc0]
-=== OpenTelemetry spans
-
-When OpenTelemetry tracing is enabled, view collected spans:
-
-[source,bash]
-----
-camel cmd span myApp
-----
-
-Filter by trace ID, route, component, or exchange ID:
-
-[source,bash]
-----
-camel cmd span myApp --filter=route1
-----
-
-Show a waterfall timeline for a specific trace:
-
-[source,bash]
-----
-camel cmd span myApp --trace=abc123
-----
-
-Use `--flat` for a flat list of individual spans instead of grouped traces.
-
 [summary="camel get health columns RL (readiness, liveness), RATE, SINCE; --level=full for consumer and route checks; --trace for stack traces",summary-hash=e29fa512]
 == Health checks
 
@@ -1608,7 +832,6 @@ camel get health --trace
   PID   NAME      AGE   ID                                        RL  STATUS   RATE       SINCE     MESSAGE
  61038  mykafka  6m19s  camel/context                             R   UP    187/187/-  1s/6m16s/-
  61038  mykafka  6m19s  camel/kafka-consumer-kafka-not-secure...  R  DOWN   187/-/187  1s/-/6m16s  KafkaConsumer is not ready - Error: Invalid url in bootstrap.servers: value
-
 
 ------------------------------------------------------------------------------------------------------------------------
                                                        STACK-TRACE
@@ -1669,7 +892,7 @@ that have them.
 
 NOTE: Components must advertise services via the xref:camel-console.adoc[Developer Console] to appear here.
 
-[summary="--observe or camel.metrics.enabled and camel.management.metricsEnabled; /observe/metrics; camel get metric --filter, --custom, --all",summary-hash=f8df242d]
+[summary="--observe or camel.metrics.enabled and camel.management.metricsEnabled; /observe/metrics; camel get metric --filter, --custom, --all",summary-hash=2d6a3d38]
 == Observability with metrics
 
 Enable Micrometer metrics with `--observe` or configure in `application.properties`:
@@ -1709,7 +932,7 @@ $ camel get metric --filter='camel*'
 The ID column has the route (and step) of the metric, when it has one.
 
 Use `--filter` for the metrics of a type, or with a name or tags that contain the text or match a pattern such as
-`timer*`, `--custom` to leave out the metrics of Camel itself, and `--all` to include the metrics that are still `0`.
+`+timer*+`, `--custom` to leave out the metrics of Camel itself, and `--all` to include the metrics that are still `0`.
 
 [summary="camel get circuit-breaker: state, PENDING, SUCCESS, FAIL, REJECT, FALLBACK, TIMEOUT and BULKHEAD columns; --watch",summary-hash=37b56057]
 == Circuit breaker status
@@ -1729,175 +952,6 @@ the configured timeout, which the breaker otherwise counts as plain failures. A 
 the calls rejected by a full bulkhead is shown when a bulkhead is configured.
 
 TIP: Use `camel get circuit-breaker --watch` for continuous updates.
-
-[summary="camel run --chaos; camel cmd chaos-add --rule --dry-run, chaos-change, chaos-remove, chaos-clear, chaos-suggest; camel get chaos --report",summary-hash=1b000df7]
-== Chaos rules
-
-With xref:next@components:others:chaos.adoc[camel-chaos] (`camel run --chaos`), turn on faults in a running integration
-and see how its routes cope:
-
-[source,bash]
-----
-camel cmd chaos-add --rule='endpoint=kafka:orders* error rate=0.3 until=1m'
-camel get chaos
-camel get chaos myapp --report
-camel cmd chaos-clear
-----
-
-`chaos-add`, `chaos-change` and `chaos-remove` take the name or pid of the integration; without it they act on the
-only integration that runs, or the only one with chaos switched on, and otherwise fail with the list of the running
-integrations. `chaos-add` prints the rule in plain words too (`fail 30% of the sends to kafka:orders*, for 1 minute`),
-and with `--dry-run` it adds nothing, and prints what the rule would hit now: the sends, polls, routes or steps, with
-their route.
-`camel cmd chaos-suggest` suggests rules to try per route from what the routes do (an HTTP call without a circuit
-breaker, a dead letter channel, a hand-off over seda, an input from outside), the most worth trying first, each with
-why and the `chaos-add` command that adds it, with an expectation of what should hold despite the faults.
-`camel get chaos` lists the current rules with their id, version, state, matches and the faults that fired, and
-`--report` shows the report: the verdict, the seed, every version of every rule, the counts per route, and what has
-been tried per route (the kinds of fault, how it went, and what the suggestions offer that no rule tried yet). Chaos is for
-development only: it stays off with profile `prod`, and the commands cannot switch it on.
-
-[summary="chaos-explore-start --budget, chaos-experiment --hypothesis --rule --feed (direct, seda, HTTP, file, replay:, brokers), verdicts; AI chaos-explore",summary-hash=d27bbdd8]
-=== Chaos explorations
-
-An exploration is a time to try chaos rules in, which camel-chaos enforces: at its deadline the rules are removed,
-whatever happens. In it, `camel cmd chaos-experiment` runs one experiment in one call. It adds the rules (one with an
-expectation that decides the hypothesis), sends the messages of `--feed` as `camel cmd send` does, waits until the
-expectations are decided (at most `--wait`), ends the experiment and prints what came of it:
-
-[source,bash]
-----
-camel cmd chaos-explore-start --budget=10m --focus=refunds
-camel cmd chaos-experiment --hypothesis='a failed refund is read again' \
-    --rule='route=refunds error rate=every:5 expect=refunds:failed<=0 within=30s' \
-    --feed=refunds --body=file:test/chaos/refunds-fails/ --repeat=20 --interval=200ms
-camel cmd chaos-explore-finish
-----
-
-[source,text]
-----
-Experiment 1 FAIL  a failed refund is read again (r1, ended after 6s)
-  expect refunds:failed<=0: unmet, 4 failed
-  routes: refunds 16 completed, 4 failed
-  traffic: 20 messages sent to direct://refunds in 4s
-  waited 1s for the verdict; 9m51s left of the exploration
-----
-
-The verdict is `FAIL` when an expectation is unmet (exit code 1), `PASS` when all are met, and `INCONCLUSIVE` when the
-wait was up before an expectation was decided. `--feed` takes the endpoint, or the id of the route, as the `feed:` line
-of `chaos-suggest` has it. `camel get chaos --report` shows the exploration with its experiments.
-
-The messages of `--feed` are sent to the endpoint the route starts from, so they reach a route that starts from
-`direct`, `seda`, a stub (`camel run --stub=kafka`) or a broker. An experiment refuses a feed that cannot reach its
-route, with the reason: a route that starts from a timer, scheduler, cron or quartz makes its own messages (leave
-`--feed` out), and a route that starts from a component that only consumes cannot be fed this way. It also refuses a
-feed whose route does not lead to a route of its expectations, as the experiment would say nothing: the route the feed
-reaches, and the routes it sends to (over `direct`, `seda`, a broker, or HTTP to the integration's own server), must
-include one, unless a route that makes its own messages, such as a timer, sends to it. For example `--feed=parked` for
-`expect=refunds:failed<=0`:
-
-[source,text]
-----
-ERROR: The feed goes to route parked, but not to route refunds of the expectations, so the experiment would say
-nothing: feed refunds instead (its id as the feed)
-----
-
-A route that serves HTTP over the server of Camel (`platform-http`, or the REST DSL) is fed with HTTP requests to that
-server, on localhost and its port, with the path and method of the route, `--body` as the request body and `--header`
-as HTTP headers. They are sent while the experiment waits for its verdict, and its traffic counts the status codes the
-clients got, so a hypothesis such as "a client gets a 503, not a 500" has its evidence:
-
-[source,bash]
-----
-camel cmd chaos-experiment --hypothesis='a client of payment gets an error, nothing is lost' \
-    --rule='route=payment error rate=every:4 until=30s expect=payment:failed<=0 within=20s' \
-    --feed=payment --body='{"orderId": "O-1", "amount": 10}' --repeat=12 --interval=100..300
-----
-
-[source,text]
-----
-  traffic: 5 messages sent to POST http://localhost:8080/payment in 1s, answered 200 x4, 500 x1 (of 12: the experiment ended first)
-----
-
-For a path with a parameter, `--feed` is the path to call, with an optional method: `--feed='PUT /orders/42'`. An HTTP
-server with its own address on this machine (netty-http, undertow, jetty) is fed at that address, called as localhost;
-one on another host is not fed.
-
-A route that starts from `file:<folder>` is fed with files: each message is written as a file into the folder the route
-polls, named so the route takes it: `chaos-<time>.json`, numbered as `chaos-<time>-<n>.json` when the messages are
-repeated, with the extension of its `include` or `antInclude` filter, else of the body. A `CamelFileName` in `--header` names the files instead.
-With `--body=replay:` nothing is sent: the files the route took, which it moved to `.camel` (or the folder of its `move`
-option), are put back into its folder under their own names, and again while the experiment runs, as the route takes
-them, so a rule with a rate meets enough messages. The route moves them over the ones there, so an experiment that is
-run again has the same messages. A route with `noop=true` never takes a file of
-the same name again, so it cannot be replayed.
-
-A feed to a remote system that is not stubbed, such as a Kafka broker, has a warning, as the messages go to that system:
-use a local one (`camel infra run kafka`), or stub it. A broker that `camel infra run` started on this machine is such a
-local one: when the input of the route is on it (its address, as the integration reports it, is on a port of a service
-that `camel infra ps` lists), there is no warning, and the traffic says so:
-
-[source,text]
-----
-  traffic: 6 messages sent to kafka://refunds?brokers=localhost:9092&groupId=shop (the local kafka from camel infra) in 199ms
-----
-
-A real broker tests what a stub cannot, such as a consumer that reads a failed message again or goes on without it.
-
-`camel cmd chaos-explore` lets the AI of `camel ask` do it all: let there be chaos. It starts the exploration with the
-budget, and the AI reads the suggestions, runs one experiment per call, reads each verdict, and goes on while there is
-time. It asks nothing on the way, as starting the command is the consent, and it never changes the routes. When it is
-done the exploration is finished, and its report and the journal of the experiments are printed (exit code 1 when an
-experiment failed):
-
-[source,bash]
-----
-camel cmd chaos-explore --budget=10m
-camel cmd chaos-explore myApp --budget=1h --focus=refunds --api-type=anthropic
-----
-
-It saves what it found in the project: the report and the journal in `test/chaos/reports/explore-<time>.md` (and
-`.json`), and each experiment that failed as a scenario, `test/chaos/explore-<time>-<n>.chaos`, which
-`camel run * --chaos=<file>` or `camel cmd chaos-load` replays (`--no-save` leaves them out). Run the integration with
-`--stub=remote`, so the experiments do not reach real systems. A route fed over HTTP or from
-files cannot be fed by an experiment yet. MCP clients have the same playbook as the prompt `camel_chaos_explore`. See
-xref:next@components:others:chaos.adoc#_an_exploration[An exploration] in the camel-chaos documentation.
-
-[summary=".chaos files with one rule per line, seed=, from= and until= phases; camel run --chaos=file, chaos-load, --chaos-report; exit code 1 on FAIL",summary-hash=f71a7241]
-=== Chaos scenarios
-
-A scenario keeps the rules of an experiment in a file of the project, such as `test/chaos/outage.chaos`: one rule per line,
-`#` comments, and an optional `seed=` line so it fails the same messages each time. The phases come from `from=` and
-`until=` of its rules.
-
-[source]
-----
-# the stock service is down for a minute, then slow
-seed=42
-endpoint=http:stock* error status=503 until=1m
-endpoint=http:stock* delay duration=2s from=1m until=1m
-endpoint=http:stock* error rate=0.01 expect=orders:50 within=3m
-----
-
-Start with it, or load it into an integration that runs (which removes the rules there are and starts a new report):
-
-[source,bash]
-----
-camel run * --chaos=test/chaos/outage.chaos
-camel cmd chaos-load test/chaos/outage.chaos
-----
-
-`camel run *` and `camel export` leave `.chaos` files out. A run with chaos ends with exit code 1 when the verdict is
-FAIL, so a scenario can gate a pipeline; `--chaos-report` writes the report as JSON when the run ends:
-
-[source,bash]
-----
-camel run * --chaos=test/chaos/outage.chaos --max-seconds=240 --chaos-report=target/chaos-report.json
-----
-
-Without an expectation (`expect=`) there is no verdict, and the run ends with exit code 0 and a line that says so. See
-xref:next@components:others:chaos.adoc#_scenarios[Scenarios] and
-xref:next@components:others:chaos.adoc#_chaos_in_a_pipeline[Chaos in a pipeline] in the camel-chaos documentation.
 
 [summary="camel run --sanitizer reports AsyncProcessor callback violations (R1, R3) and consumer commits (R2, camel.sanitizer.checks); get sanitizer",summary-hash=0a93230a]
 == Exchange sanitizer

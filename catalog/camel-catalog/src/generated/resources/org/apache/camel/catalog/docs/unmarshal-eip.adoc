@@ -127,7 +127,7 @@ YAML::
 ----
 ====
 
-[summary="allowNullBody=true skips unmarshalling a null body and leaves the message as is; variableReceive set to null, in Java, XML and YAML",summary-hash=a928a69b]
+[summary="allowNullBody=true skips unmarshalling a null body and leaves the message as is; variableReceive set to null, in Java, XML and YAML",summary-hash=f900923e]
 == Allow Null Body
 
 Without a body, Unmarshal fails. When `null` is a normal value, set `allowNullBody`: then a message without a body stays as it is,
@@ -141,7 +141,7 @@ Java::
 [source,java]
 ----
 from("file:inbox/xml")
-  .unmarshal().allowNullBody().jaxb()
+  .unmarshal().allowNullBody().jaxb("com.acme.model")
   .to("bean:validateOrder");
 ----
 

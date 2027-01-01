@@ -1,0 +1,209 @@
+= File - Files from Other Applications
+:tabs-sync-option:
+
+xref:ROOT:file-component.adoc[Back to the File component]
+
+Another application puts files in your folder, and Camel must not read a file that is not complete.
+
+NOTE: This page is about files on disk. Most of it is the same for xref:ROOT:ftp-component.adoc[FTP], xref:ROOT:sftp-component.adoc[SFTP] and the other components for remote files.
+
+[summary="Table to choose: write elsewhere and move, a done file, readLock=changed, or fileLock and rename",summary-hash=6f6fdc43]
+== [[_consuming_files_from_folders_where_others_drop_files_directly]]Which Way Is Right
+
+Java cannot know for sure that another application is still writing a file. So choose what you and the other application can do. The first one is the best:
+
+[cols="2,3",options="header"]
+|===
+| The other application can | What to do
+
+| Write the file in another folder, and then move it
+| Nothing. A move on the same disk is done at once, so your folder has only complete files
+
+| Write a second, empty file when it is done
+| Use a <<_done_files,done file>>
+
+| Do nothing special
+| Use <<_the_changed_read_lock,`readLock=changed`>>, which waits until the file does not grow any more
+|===
+
+[summary="Consumer doneFileName reads a file only when its done file exists, with the name as prefix or suffix; or one done file for the folder",summary-hash=c626d0d1]
+== [[_using_done_files]]Done Files
+
+Camel reads `order.txt` only when `order.txt.done` is there too. After the route, it deletes the done file:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:inbox?doneFileName=${file:name}.done")
+    .to("direct:order");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:inbox?doneFileName=${file:name}.done"/>
+  <to uri="direct:order"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      parameters:
+        doneFileName: "${file:name}.done"
+      steps:
+        - to:
+            uri: direct:order
+----
+====
+
+[cols="2,3",options="header"]
+|===
+| `doneFileName` | The done file for `order.txt`
+| `+${file:name}.done+` | `order.txt.done`
+| `+ready-${file:name}+` | `ready-order.txt`
+| `+${file:name.noext}.done+` | `order.done`
+| `done` | `done`, one for the whole folder
+|===
+
+Only `+${file:name}+` and `+${file:name.noext}+` are possible, with a text before *or* after them.
+
+With one done file for the folder, Camel reads all files as long as it is there. It is deleted after the last file, and not before when some files are left for the next look, such as with `maxMessagesPerPoll` or when a read lock was not
+given. With `recursive=true`, each subfolder has its own.
+
+With `noop=true`, done files are not deleted.
+
+Camel can also xref:file-writing.adoc#_writing_done_files[write done files] for others.
+
+[summary="Table of readLock: changed, markerFile, fileLock, rename, idempotent; readLockCheckInterval, readLockTimeout; one file after the other",summary-hash=36dda7cb]
+== Read Locks
+
+With the option `readLock`, Camel first checks that it can have the file. Then it runs the route.
+
+[cols="1,3",options="header"]
+|===
+| readLock | How it works
+| `none` | No read lock is used.
+| `markerFile` | Camel creates a marker file (the file name with the `.camelLock` extension), and does not pick up a
+file that already has one.
+| `changed` | Checks the length and the modification time of the file, until they stay the same between two checks.
+| `fileLock` | Uses `java.nio.channels.FileLock`. Not supported on Windows.
+| `rename` | Tries to rename the file, to test whether another process still holds it.
+| `idempotent` | Adds the file to the `idempotentRepository`, and skips the file when it is there already. See
+<<_consuming_from_several_nodes,Several Instances>>.
+| `idempotent-changed` | `idempotent` and `changed` together.
+| `idempotent-rename` | `idempotent` and `rename` together.
+|===
+
+`changed`, `fileLock` and `rename` try again every `readLockCheckInterval`, by default one second. After `readLockTimeout`, by default 10 seconds, they skip the file until the next look. The timeout must be longer than the interval, or the route does not start.
+
+Camel does this for one file after the other. So a file that waits for its lock holds up the ones after it. A `threads()` in the route does not help, as the lock comes before the route.
+
+[summary="readLock=changed gotchas: readLockMinLength=0 for empty files, readLockMinAge, readLockCheckInterval and readLockTimeout for slow writers",summary-hash=84ce7a60]
+=== [[_the_changed_read_lock]]Wait Until the File Does Not Change
+
+With `readLock=changed`, Camel looks at the size and the time of the file twice. When they are the same, the file is complete. Here it waits up to 30 seconds for this, and also takes empty files:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:inbox?readLock=changed&readLockCheckInterval=2000&readLockTimeout=30000&readLockMinLength=0")
+    .to("direct:order");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:inbox?readLock=changed&amp;readLockCheckInterval=2000&amp;readLockTimeout=30000&amp;readLockMinLength=0"/>
+  <to uri="direct:order"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      parameters:
+        readLock: changed
+        readLockCheckInterval: 2000
+        readLockTimeout: 30000
+        readLockMinLength: 0
+      steps:
+        - to:
+            uri: direct:order
+----
+====
+
+* Each file takes as long as `readLockCheckInterval`, at least. With many files, this adds up.
+* Empty files are never read, and hold up the others for 10 seconds at each look. To read them, set `readLockMinLength=0`.
+* For an application that writes slowly, make the interval longer than its longest break. The timeout should be 2 or 3 times as long.
+* `readLockMinAge=60000` takes a file only when it has not changed for a minute, and then without looking twice. This is faster for many files.
+
+[summary="Shared directory across nodes: readLock=idempotent with a shared repository (JDBC, Hazelcast, Redis), readLockRemoveOnCommit, Master",summary-hash=bc658017]
+== [[_consuming_from_several_nodes]]Several Instances of Your Application
+
+When several instances of your application read the same shared folder, two of them can take the same file. `markerFile` does not always prevent this, and `fileLock` only when the shared file system has such locks. There are two good ways.
+
+*One instance reads.* The xref:ROOT:master-component.adoc[Master] component, or a clustered route policy, runs the route in one instance only, and another one takes over when this one stops. See xref:manual::clustering.adoc[Clustering].
+
+*All instances read, and share a list* of the files that are taken. This is `readLock=idempotent`:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:/shared/inbox?readLock=idempotent&idempotentRepository=#myRepo")
+    .to("direct:order");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:/shared/inbox?readLock=idempotent&amp;idempotentRepository=#myRepo"/>
+  <to uri="direct:order"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:/shared/inbox
+      parameters:
+        readLock: idempotent
+        idempotentRepository: "#myRepo"
+      steps:
+        - to:
+            uri: direct:order
+----
+====
+
+The list must be outside of the application, such as in a database, Redis, Infinispan or Hazelcast. `MemoryIdempotentRepository` and `FileIdempotentRepository` are only for one instance. See
+xref:eips:idempotentConsumer-eip.adoc[Idempotent Consumer] for how to set up a repository. Without `idempotentRepository`, the route does not start.
+
+* After the route has worked, the name stays in the list, so that no other instance takes the file at the last moment. To change this, set `readLockRemoveOnCommit=true`.
+* After it has failed, the name is removed, and the file can be read again. To change this, set `readLockRemoveOnRollback=false`.
+* When other applications write the files, use `idempotent-changed`, which also waits until the file does not change.

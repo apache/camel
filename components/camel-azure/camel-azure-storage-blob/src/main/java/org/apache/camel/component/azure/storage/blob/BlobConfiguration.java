@@ -51,7 +51,8 @@ public class BlobConfiguration implements Cloneable {
     private StorageSharedKeyCredential credentials;
     @UriParam(label = "security", security = "secret",
               description = "The shared access signature (SAS) token that authenticates the client when credentialType is"
-                            + " AZURE_SAS. Not used when serviceClient is set.")
+                            + " AZURE_SAS. If credentialType is not set, AZURE_SAS is inferred when this option is non-empty."
+                            + " Not used when serviceClient is set.")
     private String sasToken;
     @UriParam(description = "To use a custom com.azure.storage.blob.BlobServiceClient for the requests to the Blob Storage"
                             + " service. When this option is set or autowired, the client brings the address and the"
@@ -61,8 +62,9 @@ public class BlobConfiguration implements Cloneable {
     private BlobServiceClient serviceClient;
     @UriParam(label = "security", security = "secret",
               description = "The account key of the storage account, which authenticates the client together with"
-                            + " accountName when credentialType is SHARED_ACCOUNT_KEY, for which it is required. Not used"
-                            + " when the credentials option or the serviceClient option is set.")
+                            + " accountName when credentialType is SHARED_ACCOUNT_KEY, for which it is required. If"
+                            + " credentialType is not set, SHARED_ACCOUNT_KEY is inferred when this option is non-empty."
+                            + " Not used when the credentials option or the serviceClient option is set.")
     private String accessKey;
     @UriParam(label = "producer", defaultValue = "listBlobContainers",
               description = "The operation that the producer performs. The CamelAzureStorageBlobOperation header replaces"
@@ -234,9 +236,12 @@ public class BlobConfiguration implements Cloneable {
                             + " uses the credentials option. AZURE_SAS uses sasToken. AZURE_IDENTITY uses azureClientId,"
                             + " azureClientSecret and azureTenantId when all three are set, and otherwise the"
                             + " DefaultAzureCredential of azure-identity, which takes the identity from environment"
-                            + " variables, a managed identity or a developer tool login. If not set, SHARED_KEY_CREDENTIAL"
-                            + " is used when credentials is set, and otherwise AZURE_IDENTITY. The endpoint fails to"
-                            + " start with any other value.")
+                            + " variables, a managed identity or a developer tool login. If credentialType is not set,"
+                            + " AZURE_IDENTITY is inferred when all three client identity options are set; otherwise"
+                            + " SHARED_KEY_CREDENTIAL is inferred when credentials is set, otherwise SHARED_ACCOUNT_KEY"
+                            + " when accessKey is not empty, otherwise AZURE_SAS when sasToken is not empty, and otherwise"
+                            + " AZURE_IDENTITY. If both accessKey and sasToken are set, accessKey takes precedence."
+                            + " The endpoint fails to start with any other credentialType value.")
     private CredentialType credentialType;
     @UriParam(label = "common",
               description = "Whether the producer acquires a lease on the blob before uploadBlockBlob,"
@@ -353,8 +358,9 @@ public class BlobConfiguration implements Cloneable {
 
     /**
      * The account key of the storage account, which authenticates the client together with accountName when
-     * credentialType is SHARED_ACCOUNT_KEY, for which it is required. Not used when the credentials option or the
-     * serviceClient option is set.
+     * credentialType is SHARED_ACCOUNT_KEY, for which it is required. If credentialType is not set, SHARED_ACCOUNT_KEY
+     * is inferred when this option is non-empty. Not used when the credentials option or the serviceClient option is
+     * set.
      */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
@@ -749,8 +755,11 @@ public class BlobConfiguration implements Cloneable {
      * the credentials option if it is set. SHARED_KEY_CREDENTIAL uses the credentials option. AZURE_SAS uses sasToken.
      * AZURE_IDENTITY uses azureClientId, azureClientSecret and azureTenantId when all three are set, and otherwise the
      * DefaultAzureCredential of azure-identity, which takes the identity from environment variables, a managed identity
-     * or a developer tool login. If not set, SHARED_KEY_CREDENTIAL is used when credentials is set, and otherwise
-     * AZURE_IDENTITY. The endpoint fails to start with any other value.
+     * or a developer tool login. If credentialType is not set, AZURE_IDENTITY is inferred when all three client
+     * identity options are set; otherwise SHARED_KEY_CREDENTIAL is inferred when credentials is set, otherwise
+     * SHARED_ACCOUNT_KEY when accessKey is not empty, otherwise AZURE_SAS when sasToken is not empty, and otherwise
+     * AZURE_IDENTITY. If both accessKey and sasToken are set, accessKey takes precedence. The endpoint fails to start
+     * with any other credentialType value.
      */
     public void setCredentialType(CredentialType credentialType) {
         this.credentialType = credentialType;
@@ -769,8 +778,9 @@ public class BlobConfiguration implements Cloneable {
     }
 
     /**
-     * The shared access signature (SAS) token that authenticates the client when credentialType is AZURE_SAS. Not used
-     * when serviceClient is set.
+     * The shared access signature (SAS) token that authenticates the client when credentialType is AZURE_SAS. If
+     * credentialType is not set, AZURE_SAS is inferred when this option is non-empty. Not used when serviceClient is
+     * set.
      */
     public void setSasToken(String sasToken) {
         this.sasToken = sasToken;

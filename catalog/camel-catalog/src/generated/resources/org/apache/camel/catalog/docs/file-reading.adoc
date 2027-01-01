@@ -1,0 +1,678 @@
+= File - Reading Files
+:tabs-sync-option:
+
+xref:ROOT:file-component.adoc[Back to the File component]
+
+What happens to a file after the route, which files Camel reads, and in which order.
+
+NOTE: This page is about files on disk. Most of it is the same for xref:ROOT:ftp-component.adoc[FTP], xref:ROOT:sftp-component.adoc[SFTP] and the other components for remote files.
+
+[summary="delete, move and noop after the route worked; the move happens at the end; a dated backup folder with an expression; Java, XML and YAML",summary-hash=e82f5eba]
+== [[_move_pre_move_and_delete_operations]][[_move_delete_and_the_routing_process]]After the Route
+
+When the route worked, Camel moves the file to the folder `.camel`, next to where it was. Choose another place with `move`, here a folder for each day:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:inbox?move=backup/${date:now:yyyyMMdd}/${file:name}")
+    .to("direct:order");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:inbox?move=backup/${date:now:yyyyMMdd}/${file:name}"/>
+  <to uri="direct:order"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      parameters:
+        move: "backup/${date:now:yyyyMMdd}/${file:name}"
+      steps:
+        - to:
+            uri: direct:order
+----
+====
+
+[cols="2,3",options="header"]
+|===
+| Option | What happens to the file
+
+| `move=.done`
+| It goes to the folder `.done`, next to the file. This is short for `+${file:parent}/.done/${file:onlyname}+`
+
+| `+move=backup/${file:name}+`
+| With an expression, the value is the complete new name. When it is relative, it starts at the folder of the address
+
+| `delete=true`
+| It is deleted
+
+| `noop=true`
+| It stays where it is, see <<_avoiding_reading_the_same_file_more_than_once_idempotent_consumer,Each File Only Once>>
+|===
+
+This happens at the very end of the route. Until then, the file is where it was.
+
+* Use only one of these options. `delete=true` with `move` does not start. `noop=true` with `delete=true` deletes the files, and `noop=true` with `move` does not move them. Camel writes a warning for both.
+* When the file cannot be deleted, such as on Windows when your route still has it open, Camel tries 3 times, one second apart. Then there is the warning `Cannot delete file` in the log, the file stays, and is read again. So close the
+streams that you open. An `onCompletionExceptionHandler` gets this error too.
+
+[summary="moveFailed puts a failed file in a folder of its own; without it the file is read again and again; a handled exception counts as success; handled(false) example",summary-hash=e2e75f24]
+== [[_about_movefailed]]When the Route Fails
+
+Without `moveFailed`, a file whose route failed stays in its folder, also with `move` or `delete=true`. The next look takes it again, for as long as it fails. With `moveFailed`, it goes to a folder of its own:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+onException(ValidationException.class)
+    .handled(false)
+    .log("Invalid file ${file:name}: ${exception.message}");
+
+from("file:inbox?moveFailed=.error")
+    .validate(simple("${bodyAs(String)} contains 'item'"))
+    .to("direct:order");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:inbox?moveFailed=.error"/>
+  <onException>
+    <exception>org.apache.camel.ValidationException</exception>
+    <handled>
+      <constant>false</constant>
+    </handled>
+    <log message="Invalid file ${file:name}: ${exception.message}"/>
+  </onException>
+  <validate>
+    <simple>${bodyAs(String)} contains 'item'</simple>
+  </validate>
+  <to uri="direct:order"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- onException:
+    exception:
+      - org.apache.camel.ValidationException
+    handled:
+      constant:
+        expression: "false"
+    steps:
+      - log:
+          message: "Invalid file ${file:name}: ${exception.message}"
+- route:
+    from:
+      uri: file:inbox
+      parameters:
+        moveFailed: .error
+      steps:
+        - validate:
+            expression:
+              simple:
+                expression: "${bodyAs(String)} contains 'item'"
+        - to:
+            uri: direct:order
+----
+====
+
+`moveFailed` can have an expression too, such as `+moveFailed=error/${file:name.noext}-${date:now:yyyyMMddHHmmssSSS}.${file:ext}+`.
+
+The file goes there only when the route has failed at its end. An exception that is _handled_ is not a failure, so the file is moved as if all went well. This is the case when:
+
+* an `onException` has `handled(true)` or `continued(true)`
+* a `doTry` with a `doCatch` catches it
+* the xref:eips:dead-letter-channel.adoc[Dead Letter Channel] sends the message to its dead letter endpoint
+
+So the example has `handled(false)`. In a `doCatch`, throw the exception again.
+
+To try again in the route before the file counts as failed, use the redelivery of the error handler, with both `maximumRedeliveries` and `redeliveryDelay`. See
+xref:manual::exception-redelivery.adoc[Exception Clause redelivery].
+
+[summary="A file cut off by a stop of the route stays in place and is read again after the start; the same when a called route is stopped; preMove is different",summary-hash=2c750df8]
+=== When the Application Stops in the Middle
+
+When the route or the application stops before the route is done, this is not a failure. The file is not moved to `moveFailed`. It stays, and is read again after the start, so the steps that were
+done before run again. With `preMove`, the file does go to `moveFailed`, as it is no longer in its folder.
+
+The same applies when the exchange is cut off by a stop or reload of another route that the route of the file calls, such
+as with xref:ROOT:direct-component.adoc[direct]. The route of the file is still running then, so the file is consumed again
+at the next poll, and the steps before the call run again. If the other route is not started again, the call fails (with
+`direct`, after waiting for the `timeout` of the endpoint), which is a failure, so the file is then moved to
+`moveFailed`.
+
+[summary="preMove moves the file to another folder before the route runs; where it is after success, failure and a stop; moveFailed back to the folder",summary-hash=9aa5f384]
+== [[_move_and_pre_move_operations]][[_fine_grained_control_over_move_and_premove_option]]Move the File Before the Route
+
+With `preMove`, the file is moved before the route starts. So everybody can see which files are in progress:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:inbox?preMove=.work&move=.done&moveFailed=.error/${file:onlyname}")
+    .to("direct:order");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:inbox?preMove=.work&amp;move=.done&amp;moveFailed=.error/${file:onlyname}"/>
+  <to uri="direct:order"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      parameters:
+        preMove: .work
+        move: .done
+        moveFailed: ".error/${file:onlyname}"
+      steps:
+        - to:
+            uri: direct:order
+----
+====
+
+[cols="1,2",options="header"]
+|===
+| When | Where the file is
+| The route runs | `inbox/.work`
+| It worked | `inbox/.work/.done`, as `.done` is next to where the file is now. For `inbox/.done`, use `+move=.done/${file:onlyname}+`
+| It failed | `inbox/.error`. Without `moveFailed`, it stays in `inbox/.work`, and is not read again
+|===
+
+In the route, the headers say where the file is now. With `recursive=true`, `CamelFileName` has only the name then, without the subfolder.
+
+To read a failed file again, move it back with `+moveFailed=${file:onlyname}+`. This is done for as long as it fails.
+
+[summary="Table of the options to read only some files: fileName, includeExt, antInclude, include, filterFile, maxMessagesPerPoll; all must accept a file",summary-hash=211015be]
+== [[_filtering_strategies]][[_filtering_using_ant_path_matcher]]Only Some Files
+
+[cols="2,2",options="header"]
+|===
+| You want | Option
+
+| One file
+| `fileName=order.txt`. This is a name, and not a pattern
+
+| Files with these extensions
+| `includeExt=csv,txt`, or not these with `excludeExt`
+
+| Files that match a wildcard
+| `+antInclude=**/order-*.txt+`, or not these with `antExclude`
+
+| Files that match a regular expression
+| `+include=order-.*\.txt+`, or not these with `exclude`
+
+| The files of the last 24 hours
+| `+filterFile=${file:modified} > ${date:now-24h}+`. This can be any condition in the xref:languages:file-language.adoc[File Language]
+
+| Not more than 100 files each time
+| `maxMessagesPerPoll=100`
+
+| Something else
+| `filter=#myFilter`, a class of your own
+|===
+
+In `antInclude`, a `+?+` is one character, a `+*+` is any number of characters, and `+**+` is any number of folders. Several patterns are possible, with a comma between them. Upper and lower case are different, which you can change with
+`antFilterCaseSensitive=false`. In `include`, upper and lower case are the same, and a wildcard such as `+*.xml+` is an error, as it is not a regular expression.
+
+WARNING: Do not write a plus sign in a regular expression here. In an address, it means a space, so `[0-9]{plus}` finds nothing, and there is no error. Write `+[0-9]{1,}+`, or put the value in `RAW()`, such as `include=RAW(order-[0-9]{plus}\.txt)`.
+
+A file must pass all the options that you set.
+
+[summary="A class that implements GenericFileFilter decides which files and folders are read; it runs before the other options",summary-hash=9ab5501b]
+=== [[_filter_using_the_genericfilter]][[_implementing_a_genericfilter]][[_using_the_genericfilter]]Your Own Filter
+
+._Java-only: skip the files whose name starts with skip_
+[source,java]
+----
+import org.apache.camel.BindToRegistry;
+import org.apache.camel.component.file.GenericFile;
+import org.apache.camel.component.file.GenericFileFilter;
+
+@BindToRegistry("myFilter")
+public class MyFileFilter implements GenericFileFilter<Object> {
+
+    @Override
+    public boolean accept(GenericFile<Object> file) {
+        // with recursive=true, this is called for the subfolders too
+        return file.isDirectory() || !file.getFileNameOnly().startsWith("skip");
+    }
+}
+----
+
+Use it with `file:inbox?filter=#myFilter`.
+
+Your filter runs first, so it also sees the files that the other options skip. Check the name before you do something slow, such as a call to a database.
+
+[summary="recursive=true reads subfolders and keeps them when writing; hidden folders are skipped, so move to a name with a dot; minDepth, maxDepth, flatten",summary-hash=8428b692]
+== [[_reading_recursively_from_a_directory_and_writing_to_another]]Subfolders
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:inbox?recursive=true")
+    .to("file:outbox");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:inbox?recursive=true"/>
+  <to uri="file:outbox"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      parameters:
+        recursive: true
+      steps:
+        - to:
+            uri: file:outbox
+----
+====
+
+The subfolders are kept, as they are part of `CamelFileName`:
+
+[cols="1,1",options="header"]
+|===
+| Before | After
+| `inbox/foo.txt` | `outbox/foo.txt` and `inbox/.camel/foo.txt`
+| `inbox/sub/bar.txt` | `outbox/sub/bar.txt` and `inbox/sub/.camel/bar.txt`
+|===
+
+WARNING: Folders whose name starts with a dot are skipped, and all others are read. So with `move=done`, Camel reads the files that it has moved again. Use `move=.done`, or a folder outside.
+
+Use `minDepth` and `maxDepth` for only some levels, `filterDirectory` for only some folders, and `flatten=true` to leave out the folders from `CamelFileName`.
+
+[summary="sortBy with file:name, file:modified, file:length, date:file:yyyyMMdd, reverse: and ignoreCase:, several with a semicolon",summary-hash=d3b57463]
+== [[_sorting_strategies]][[_sorting_using_sortby]]The Order
+
+By default, the files come in the order that the file system gives them. Use `sortBy` for another one:
+
+[cols="2,2",options="header"]
+|===
+| Order | Option
+| By name | `sortBy=file:name`
+| By name, from Z to A | `sortBy=reverse:file:name`
+| By name, upper and lower case are the same | `sortBy=ignoreCase:file:name`
+| Both of them | `sortBy=reverse:ignoreCase:file:name`, with `reverse` first
+| The oldest first | `sortBy=file:modified`
+| The smallest first | `sortBy=file:length`
+| By day, and then by name | `sortBy=date:file:yyyyMMdd;file:name`
+| By day, and then by name from Z to A | `sortBy=date:file:yyyyMMdd;reverse:file:name`
+|===
+
+With `maxMessagesPerPoll`, Camel first takes this number of files, and then sorts them. To sort all files first, add `eagerMaxMessagesPerPoll=false`.
+
+The order is only the one in which the files *enter* the route. When the route goes on in other threads, such as after `threads()`, with `parallelProcessing`, or with a `seda` that has several consumers, a later file can be done before an
+earlier one. When the order matters, do not use these, and set `synchronous=true`. Then Camel waits until a file is done before it takes the next one.
+
+[summary="sorter=#mySorter, a java.util.Comparator of GenericFile",summary-hash=487b45c4]
+=== [[_sorting_using_comparator]]Your Own Order
+
+._Java-only: sort by the length of the name_
+[source,java]
+----
+import java.util.Comparator;
+
+import org.apache.camel.BindToRegistry;
+import org.apache.camel.component.file.GenericFile;
+
+@BindToRegistry("mySorter")
+public class MyFileSorter implements Comparator<GenericFile<Object>> {
+
+    @Override
+    public int compare(GenericFile<Object> a, GenericFile<Object> b) {
+        return Integer.compare(a.getFileNameOnly().length(), b.getFileNameOnly().length());
+    }
+}
+----
+
+Use it with `file:inbox?sorter=#mySorter`.
+
+[summary="noop=true and idempotent=true remember the files that were read; in memory and only the last 1000, or in a file with FileIdempotentRepository",summary-hash=b763a379]
+== [[_avoiding_reading_the_same_file_more_than_once_idempotent_consumer]][[_idempotent_repository]][[_using_a_file_based_idempotent_repository]]Each File Only Once
+
+With `noop=true`, the files stay, and Camel remembers which ones it has read. But only in memory, and only the last 1000. So after a start of the application, or with more files in the folder, it reads files again. To remember them in
+a file, use a `FileIdempotentRepository`:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+@BindToRegistry("readFiles")
+public IdempotentRepository readFiles() {
+    return FileIdempotentRepository.fileIdempotentRepository("/var/data/read-files.dat");
+}
+
+@Override
+public void configure() {
+    from("file:/var/data/in?noop=true&idempotentRepository=#bean:readFiles")
+        .log("${header.CamelFileName}");
+}
+----
+
+XML::
++
+[source,xml]
+----
+<camel>
+  <bean name="readFiles" type="org.apache.camel.support.processor.idempotent.FileIdempotentRepository">
+    <properties>
+      <property key="fileName" value="/var/data/read-files.dat"/>
+    </properties>
+  </bean>
+  <route>
+    <from uri="file:/var/data/in?noop=true&amp;idempotentRepository=#bean:readFiles"/>
+    <log message="${header.CamelFileName}"/>
+  </route>
+</camel>
+----
+
+YAML::
++
+[source,yaml]
+----
+- beans:
+    - name: readFiles
+      type: "#class:org.apache.camel.support.processor.idempotent.FileIdempotentRepository"
+      properties:
+        fileName: /var/data/read-files.dat
+- route:
+    from:
+      uri: file:/var/data/in
+      parameters:
+        noop: true
+        idempotentRepository: "#bean:readFiles"
+      steps:
+        - log:
+            message: "${header.CamelFileName}"
+----
+====
+
+The `fileName` property of the repository takes the file name as plain text. Use `fileStore` instead when you have a `java.io.File`.
+
+The option `idempotent=true` does the same for files that do not stay, such as when a file with the same name comes again. `noop=true` turns it on.
+
+[cols="1,2",options="header"]
+|===
+| Repository | Where the names are
+
+| The default
+| In memory, the last 1000. For more, use `MemoryIdempotentRepository.memoryIdempotentRepository(10000)`
+
+| `FileIdempotentRepository`
+| In a file, and a part of them in memory. When the file is larger than 32 MB, the 1000 oldest names are removed
+
+| SQL, JPA, Redis, Infinispan and others
+| In a database or cache, which several instances of your application can use. See xref:eips:idempotentConsumer-eip.adoc[Idempotent Consumer]
+|===
+
+With the log level `DEBUG`, the log says `FileConsumer is idempotent and the file has been consumed before` for each file that is skipped.
+
+NOTE: `idempotentKey` and `idempotentRepository` do nothing without `noop=true`, `idempotent=true` or one of the xref:file-locks.adoc[read locks] with `idempotent` in the name. Camel writes a warning then.
+
+[summary="idempotentKey with the name and file:modified or file:size reads a file again when it has changed; Java, XML and YAML",summary-hash=d9ec180d]
+=== [[_consuming_a_changed_file_again]]Read a File Again When It Has Changed
+
+Camel remembers the complete name of a file. So a changed file is skipped too. To read it again, make the time of the change a part of what Camel remembers:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:inbox?noop=true&idempotentKey=${file:name}-${file:modified}")
+    .to("direct:order");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:inbox?noop=true&amp;idempotentKey=${file:name}-${file:modified}"/>
+  <to uri="direct:order"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      parameters:
+        noop: true
+        idempotentKey: "${file:name}-${file:modified}"
+      steps:
+        - to:
+            uri: direct:order
+----
+====
+
+In the same way, `+${file:name}-${file:size}+` uses the size.
+
+[summary="JpaMessageIdRepository with a persistence.xml unit using MessageProcessed; bean and idempotentRepository=#jpaStore",summary-hash=731b565a]
+=== [[_using_a_jpa_based_idempotent_repository]]Remember the Files in a Database with JPA
+
+Add the class `org.apache.camel.processor.idempotent.jpa.MessageProcessed` to a persistence unit in `META-INF/persistence.xml`:
+
+[source,xml]
+----
+<persistence-unit name="idempotentDb" transaction-type="RESOURCE_LOCAL">
+  <class>org.apache.camel.processor.idempotent.jpa.MessageProcessed</class>
+
+  <properties>
+    <property name="openjpa.ConnectionURL" value="jdbc:h2:./target/idempotentTest"/>
+    <property name="openjpa.ConnectionDriverName" value="org.h2.Driver"/>
+    <property name="openjpa.jdbc.SynchronizeMappings" value="buildSchema"/>
+    <property name="openjpa.Log" value="DefaultLevel=WARN, Tool=INFO"/>
+    <property name="openjpa.Multithreaded" value="true"/>
+  </properties>
+</persistence-unit>
+----
+
+Then add the repository as a bean:
+
+._XML-only: bean definition for JPA-based idempotent repository_
+[source,xml]
+----
+<!-- we define our jpa based idempotent repository we want to use in the file consumer -->
+<bean name="jpaStore" type="org.apache.camel.processor.idempotent.jpa.JpaMessageIdRepository">
+  <constructors>
+    <!-- Here we refer to the entityManagerFactory -->
+    <constructor index="0" value="#bean:entityManagerFactory"/>
+    <!-- This 2nd parameter is the name (= a category name).
+         You can have different repositories with different names -->
+    <constructor index="1" value="FileConsumer"/>
+  </constructors>
+</bean>
+----
+
+Use it with `file:inbox?idempotent=true&idempotentRepository=#jpaStore`.
+
+[summary="The producer never reads; use pollEnrich with a simple file uri and a timeout, check for a null body; delete=true, noop=true",summary-hash=1814766a]
+== [[_reading_a_file_in_the_middle_of_a_route]]A File in the Middle of a Route
+
+`to("file:...")` only writes. To read a file while the route runs, use xref:eips:pollEnrich-eip.adoc[Poll Enrich]. The content of the file is then the body:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:start")
+    .pollEnrich().simple("file:inbox?fileName=${header.name}&delete=true").timeout(5000)
+    .choice()
+        .when(simple("${body} == null"))
+            .log("File ${header.name} not found")
+        .otherwise()
+            .to("direct:process")
+    .end();
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:start"/>
+    <pollEnrich timeout="5000">
+        <simple>file:inbox?fileName=${header.name}&amp;delete=true</simple>
+    </pollEnrich>
+    <choice>
+        <when>
+            <simple>${body} == null</simple>
+            <log message="File ${header.name} not found"/>
+        </when>
+        <otherwise>
+            <to uri="direct:process"/>
+        </otherwise>
+    </choice>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - pollEnrich:
+            expression:
+              simple:
+                expression: "file:inbox?fileName=${header.name}&delete=true"
+            timeout: "5000"
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${body} == null"
+                steps:
+                  - log:
+                      message: "File ${header.name} not found"
+            otherwise:
+              steps:
+                - to:
+                    uri: direct:process
+----
+====
+
+Set a `timeout`, as Camel waits for the file without an end otherwise. When there is no file, the body is `null`, so check this as in the example.
+
+`delete=true` deletes the file once the message is done. Without it, the file is moved into the `.camel` folder.
+To leave the file where it is, use `noop=true&idempotent=false`, as explained in
+xref:eips:pollEnrich-eip.adoc#_poll_enrich_with_dynamic_endpoints[Poll Enrich with Dynamic Endpoints].
+
+[summary="bridgeErrorHandler=true sends errors of the look into the folder to onException; interceptors and onCompletion do not run",summary-hash=6f0e8b51]
+== [[_using_bridgeerrorhandler]]Errors While Camel Looks for Files
+
+An error while Camel looks into the folder, such as a missing permission, is only in the log, as no route runs yet. With `bridgeErrorHandler=true`, your `onException` gets it:
+
+._Java-only: handle errors of the consumer_
+[source,java]
+----
+onException(IOException.class)
+    .handled(true)
+    .log("Cannot read the folder: ${exception.message}");
+
+from("file:inbox?bridgeErrorHandler=true")
+    .to("direct:order");
+----
+
+Then interceptors and `onCompletion` do not run.
+
+[summary="processStrategy, a GenericFileProcessStrategy of your own with begin, abort, commit and rollback",summary-hash=be296f98]
+== [[_using_genericfileprocessstrategy]]Your Own Steps Before and After
+
+With `processStrategy=#myStrategy`, a class of your own decides when a file is ready and what happens to it after the route. It implements `GenericFileProcessStrategy`:
+
+[cols="1,3",options="header"]
+|===
+| Method | When Camel calls it
+| `begin` | Before the route. Return `false` to skip the file, such as when another file that must come first is not there
+| `abort` | When `begin` returned `false`, or a stop of the route cut off the message. Clean up here
+| `commit` | After the route has worked. Move or delete the file here
+| `rollback` | After the route has failed
+|===
+
+[summary="Symbolic links to places outside the folder are skipped; checks of preMove, move, moveFailed targets; expressions run one extra time",summary-hash=ad3a5150]
+== [[_symbolic_links_and_the_starting_directory]]Symbolic Links
+
+With `jailStartingDirectory` enabled (the default), symbolic links are resolved when checking that a file stays within
+the starting directory. The consumer skips a file, or with `recursive=true` a directory, that is a link resolving
+outside the starting directory (logged at WARN the first time), and the producer fails to write through such a link.
+
+The consumer also checks where it would move a file: the targets of `preMove`, `move` and `moveFailed`, including the
+default `.camel` folder. It checks them before the file is processed (and before the read lock is acquired), so the
+expressions of these options are evaluated one extra time per file: for a file processed without error, `move` is
+evaluated twice and `moveFailed` once. Keep this in mind for an expression with side effects, such as a bean that hands
+out a sequence number. When a target is inside the starting directory but resolves outside of it through a link, the
+consumer skips the file (logged at WARN the first time). The file is not processed and stays in the folder. This applies to
+`moveFailed` too, even when the file would be processed without errors. A target that depends on what the route sets,
+such as an exchange property, can only be checked when the file is moved. When such a target resolves outside, the move
+fails like any other failed move, and the file is consumed again on the next poll.
+
+The producer checks the files it deletes or renames onto in the same way: with `fileExist=Move` and `moveExisting`, and
+when it renames a file written with `tempFileName`. Such a write fails.
+
+A target configured outside the starting directory (such as `move=../archive`) is not checked. Links that resolve inside
+the starting directory, and a starting directory that is itself a link, work as usual. When a folder such as `.camel`
+is linked to another volume on purpose, point the option at the folder the link resolves to, such as
+`move=/mnt/volume2/${file:name}`. Setting `jailStartingDirectory=false` also keeps following such links, but then the
+consumer also reads a file in the starting directory that is a link to a file outside of it, and the producer writes
+through such links. The check and the read or write that follows are not atomic, so the permissions of the directories
+still matter.

@@ -39,8 +39,10 @@ include::partial$component-options-links.adoc[]
 Where _someId_ can be any string to uniquely identify the endpoint.
 
 
-[summary="The consuming route runs in the producer thread like a method call; requestBody of ProducerTemplate; input endpoints are not calls",summary-hash=f7444312]
+[summary="The consuming route runs in the producer thread like a method call; requestBody of ProducerTemplate; input endpoints are not calls",summary-hash=6cef04e2]
 == Usage
+
+image::ROOT:direct-seda-threads.svg["Direct and SEDA: with Direct, one thread runs your route, the other route and your next step. With SEDA and InOnly, your next step runs at once, and another thread takes the message from the queue. With SEDA and InOut, your route waits for the answer of the other route",900]
 
 The route that consumes from a direct endpoint runs in the thread of the producer, and the producer continues with the
 message as that route leaves it.

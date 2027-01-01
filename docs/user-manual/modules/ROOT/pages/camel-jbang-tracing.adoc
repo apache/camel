@@ -1,0 +1,260 @@
+= Camel CLI - Logs, History and Tracing
+
+See what happened to a message: the log of an integration, the steps of the last message, and the messages that are traced through the routes.
+
+The commands take the name or the PID of a running integration, such as `myapp`. See xref:camel-jbang-managing.adoc[Managing Integrations] for how the CLI reaches it.
+
+[summary="Table of the commands for logs and messages: camel log, log --previous, get history --source, trace --action=start, cmd logger, cmd span",summary-hash=2fa264ff]
+== Cheat sheet
+
+[cols="2,3m",options="header"]
+|===
+| To | Run
+| Follow the log | camel log myapp
+| See why the last run ended | camel log myapp --previous
+| See each step of the last message, with the line in the source | camel get history myapp --source
+| Start to trace the messages, and then see them | camel trace myapp --action=start
+| Change the log level while it runs | camel cmd logger myapp --logging-level=DEBUG
+| See the spans of OpenTelemetry | camel cmd span myapp
+|===
+
+TIP: The xref:camel-jbang-tui-observe.adoc[Camel TUI] shows all of these in tabs.
+
+[summary="camel get history --source shows each step of the last completed message, with a Java example of split, filter and HTTP call output",summary-hash=5913a8a6]
+== Message history
+
+The `camel get history` command shows a step-by-step summary of the last completed message
+— what each EIP did, with curated details at each step.
+
+Example route that reads a file, splits by line, filters, calls HTTP, and logs:
+
+._Java-only: route with split, filter, and HTTP call_
+[source,java]
+----
+import org.apache.camel.builder.RouteBuilder;
+
+public class foo extends RouteBuilder {
+
+    @Override
+    public void configure() throws Exception {
+        from("file:inbox?noop=true")
+            .log("Incoming file")
+            .split(body().tokenize("\n"))
+              .filter(body().contains("world"))
+                .log("Stop the world")
+                .stop()
+              .end()
+              .to("log:line")
+            .end()
+            .to("https://camel.apache.org/xxx?throwExceptionOnFailure=false")
+            .to("log:after-http")
+            .log("complete");
+    }
+}
+----
+
+With a 4-line input file (`hello`, `world`, `from`, `me`), the history shows:
+
+[source,bash]
+----
+$ camel get history --source
+Message History of last completed (id:32E020F6050C165-0000000000000000 status:success ago:4s pid:91133 name:foo)
+       ID           PROCESSOR                                              ELAPSED   EXCHANGE
+ *-->  foo.java:7   from[file://inbox?noop=true]                                 0       0000  File: foo.txt (19 bytes)
+       foo.java:8     log[Incoming file]                                         0       0000
+       foo.java:9     split[tokenize(body, \n)]                                  8       0000  Split (4)
+       foo.java:10      filter[{body contains world}]                            0  0001/0000  Filter: false
+       foo.java:14      to[log:line]                                             0  0001/0000
+       foo.java:10      filter[{body contains world}]                            0  0002/0000  Filter: true
+       foo.java:11        log[Stop the world]                                    0  0002/0000
+       foo.java:12        stop                                                   0  0002/0000
+       foo.java:10      filter[{body contains world}]                            0  0003/0000  Filter: false
+       foo.java:14      to[log:line]                                             0  0003/0000
+       foo.java:10      filter[{body contains world}]                            0  0004/0000  Filter: false
+       foo.java:14      to[log:line]                                             0  0004/0000
+       foo.java:16    to[https:\/\/camel.apache.org\/xxx?throwExceptionO…      143       0000  404=Not Found Content-Type=text/html; charset=utf-8
+       foo.java:17    to[log:after-http]                                         1       0000
+       foo.java:18    log[complete]                                              0       0000
+ *<--  foo.java:7   from[file://inbox?noop=true]                               157       0000  Success
+----
+
+Each split message gets its own exchange id linked to the parent. The HTTP call shows the 404 status and content type.
+
+[summary="camel get history --it steps through the message history with headers and body; ENTER to advance, P+ENTER to go back",summary-hash=17088e2e]
+=== Interactive mode
+
+Use `camel get history --it` for an interactive step-through view (similar to `camel debug`),
+showing full message details including headers and body. Press ENTER to advance, P+ENTER to go back.
+
+TIP: Run `camel get history --help` for all options.
+
+[summary="camel log for one, several or all integrations; --find highlights, --grep filters, --follow=false; not for Spring Boot or Quarkus",summary-hash=c3cca624]
+== Tailing logs
+
+Tail logs from one, several, or all integrations:
+
+NOTE: The `camel log` command is not supported in Spring Boot or Quarkus runtimes.
+
+[source,bash]
+----
+camel log chuck
+camel log bar,chuck
+camel log
+----
+
+Highlight keywords with `--find` (repeatable) or filter lines with `--grep` (case-insensitive):
+
+[source,bash]
+----
+camel log chuck --find=invoice --find=order
+camel log chuck --grep=error
+----
+
+By default, `log` tails continuously. Use `--follow=false` to output matching lines and exit.
+
+[summary="camel log --previous shows why the last run ended (exit code 130, 143); kept as ~/.camel name-previous.log, last 10 MB, also on Maven runtimes",summary-hash=108b9d17]
+=== The log of the previous run
+
+When an integration stops, its log is kept as the log of its previous run, like `kubectl logs --previous` in Kubernetes.
+Use `--previous` to see why an integration stopped, such as one that failed to start:
+
+[source,bash]
+----
+$ camel log chuck --previous
+The previous run of chuck (pid 80093) ended at 2026-10-19 10:32:01 (2m3s ago) with exit code 70: Failed to create route: route1 ...
+2026-10-19 10:32:00.912  INFO 80093 --- [           main] org.apache.camel.main.MainSupport   : Apache Camel (JBang) 4.24.0 is starting
+...
+----
+
+The first line, on stderr, says which run it was and how it ended. The log follows on stdout.
+A run that Ctrl+C or SIGTERM stopped ended with exit code 130 or 143 (`(SIGINT)` or `(SIGTERM)` follows the code): the
+JVM exits with 128 and the number of the signal, as a shell and Kubernetes show it.
+The options `--tail`, `--since`, `--grep`, `--find` and `--startup` work as they do for a running integration.
+When you run `camel log` with the name of an integration that is not running, the error says how its previous run ended.
+
+Each name keeps the log of its last run that ended, as `~/.camel/<name>-previous.log`.
+The next run of that name that ends replaces it. Like Kubernetes, at most the last 10 MB of a log are kept.
+An integration that was killed, or whose JVM crashed, leaves its log behind.
+That log becomes the log of its previous run the next time you look one up.
+
+The log is kept for every runtime: `jbang`, the default (also with `--background`), and the runtimes that run with
+Maven (`--runtime=spring-boot`, `quarkus` or `main`, and `camel run pom.xml` of an existing project).
+With `quarkus` and `spring-boot`, Maven runs the app in a process of its own, so the first line has no pid and no exit
+code of the app: it says how Maven ended when it failed, such as `Maven ended with exit code 1`.
+A run on a Maven runtime that was killed leaves its log behind as `~/.camel/<name>.log`. That log becomes the log of the
+previous run when the next run of that name starts.
+
+[summary="camel cmd logger shows levels; --logging-level=DEBUG changes them at runtime, for one or all integrations",summary-hash=2e7c0d26]
+== Configuring logging levels
+
+View and change logging levels at runtime:
+
+[source,bash]
+----
+camel cmd logger
+camel cmd logger --logging-level=DEBUG foo
+----
+
+TIP: Omit the integration name to change levels for all running integrations.
+
+[summary="camel run --logging-category=org.apache.kafka=DEBUG, or logging.level.* and quarkus.log.category keys in application.properties",summary-hash=60d6c8cd]
+=== Per-category logging
+
+Set category-specific levels from the CLI (repeatable):
+
+[source,bash]
+----
+$ camel run myapp.yaml --logging-category=org.apache.kafka=DEBUG --logging-category=com.foo.something=TRACE
+----
+
+Or in `application.properties` (both Camel/Spring Boot and Quarkus styles are supported):
+
+[source,properties]
+----
+
+# make it easy to configure individual logging levels
+logging.level.org.apache.kafka = DEBUG
+logging.level.com.foo.something = TRACE
+
+# you can also use quarkus style naming
+quarkus.log.category."org.apache.kafka".level = DEBUG
+quarkus.log.category."com.foo.something".level = TRACE
+----
+
+[summary="camel trace standby in dev profile; --action=start, dump, stop, clear; --backlog-trace, camel.trace.enabled; --tail, --since, --grep, --latest",summary-hash=a902226e]
+== Tracing messages
+
+The `camel trace` command shows every step a message takes through your routes, with the message at each step.
+Exchange ids are colour-grouped for correlation when traces are interleaved.
+
+With the `dev` profile, which `camel run` uses by default, the tracer is installed in standby mode: it costs nothing
+until you start it. Check the status of tracing, then start it:
+
+[source,bash]
+----
+camel trace md-shop
+  PID   NAME      AGE   STATUS   TOTAL  QUEUE  FILTER  PATTERN
+ 92468  md-shop  2m19s  Standby    694      0
+
+camel trace md-shop --action=start
+----
+
+To trace from the start, run with `camel run --backlog-trace`, or set `camel.trace.enabled=true` in
+`application.properties`.
+
+Dump the traced messages, and stop tracing:
+
+[source,bash]
+----
+camel trace md-shop --action=dump
+camel trace md-shop --action=stop
+----
+
+Each step shows the message as it was after the step:
+
+[source,text]
+----
+2026-12-26 18:18:06.865  92468 --- [thread #6 - seda://orders]                              orders/log1 :   702 - Processed (0ms)
+  Exchange    (DefaultExchange)       InOnly       8D297A82552E2CF-000000000000008D
+  Variable    (Long)                                     count  70
+  Message     (DefaultMessage)
+  Header      (Long)                     CamelMessageTimestamp  1798305486865 (2026-12-26 18:18:06 / 2s ago)
+  Header      (Date)                       CamelTimerFiredTime  Sat Dec 26 18:18:06 CET 2026
+  Body        (String) (size: 8 bytes)
+  Order 70
+----
+
+The dump keeps following new traces until you press Enter; `--follow=false` prints what is there and exits.
+`--tail=10` shows only the last 10 traces, `--since=5m` the traces of the last 5 minutes, `--grep` only the traces with
+a text, and `--latest` only the last message, from start to end. `--source` shows the source file and line of each
+step instead of its id. Use `--action=clear` to discard the traces kept so far.
+
+The `--show-...` options choose what is shown of each message, such as `--show-headers=false` or
+`--show-exchange-properties`; they are the same for `camel debug`, `camel cmd send` and `camel cmd receive` (see
+xref:camel-jbang-debugging.adoc#_what_is_shown_of_a_message[What is shown of a message]).
+
+[summary="camel cmd span lists OpenTelemetry spans; --filter by trace, route, component or exchange; --trace waterfall; --flat",summary-hash=7300abc0]
+== OpenTelemetry spans
+
+When OpenTelemetry tracing is enabled, view collected spans:
+
+[source,bash]
+----
+camel cmd span myApp
+----
+
+Filter by trace ID, route, component, or exchange ID:
+
+[source,bash]
+----
+camel cmd span myApp --filter=route1
+----
+
+Show a waterfall timeline for a specific trace:
+
+[source,bash]
+----
+camel cmd span myApp --trace=abc123
+----
+
+Use `--flat` for a flat list of individual spans instead of grouped traces.

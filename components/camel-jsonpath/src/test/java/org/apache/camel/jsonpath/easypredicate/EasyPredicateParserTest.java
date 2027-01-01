@@ -26,7 +26,7 @@ public class EasyPredicateParserTest {
 
     @Test
     public void testWithoutRoot() {
-        assertEquals("$..*[?(@.price < 10)]", parser.parse("price < 10"));
+        assertEquals("$..[?(@.price < 10)]", parser.parse("price < 10"));
         assertEquals("$.store.book[?(@.price < 10)]", parser.parse("store.book.price < 10"));
     }
 
@@ -35,19 +35,22 @@ public class EasyPredicateParserTest {
         // CAMEL-24841: the comparison written on the path, the way people write it first
         assertEquals("$[?(@.status == 'paid')]", parser.parse("$.status == 'paid'"));
         assertEquals("$.store.book[?(@.price < 10)]", parser.parse("$.store.book.price < 10"));
+        // CAMEL-28715: keep deep scan (..) on rooted predicates
+        assertEquals("$..[?(@.price < 10)]", parser.parse("$..price < 10"));
+        assertEquals("$..a[?(@.b < 1)]", parser.parse("$..a.b < 1"));
     }
 
     @Test
     void testOperatorsThatStartWithAnotherOperator() {
         // <= and >= start with < and >: the whole operator must be read
-        assertEquals("$..*[?(@.price <= 10)]", parser.parse("price <= 10"));
-        assertEquals("$..*[?(@.price >= 10)]", parser.parse("price >= 10"));
+        assertEquals("$..[?(@.price <= 10)]", parser.parse("price <= 10"));
+        assertEquals("$..[?(@.price >= 10)]", parser.parse("price >= 10"));
         assertEquals("$.store.book[?(@.price <= 10)]", parser.parse("store.book.price <= 10"));
         assertEquals("$.store.book[?(@.price >= 10)]", parser.parse("$.store.book.price >= 10"));
         assertEquals("$.store.book[?(@.category nin ['fiction'])]", parser.parse("store.book.category nin ['fiction']"));
         // without a space after the operator: the value is kept whole
-        assertEquals("$..*[?(@.price < 20)]", parser.parse("price <20"));
-        assertEquals("$..*[?(@.price >= 20)]", parser.parse("price >=20"));
+        assertEquals("$..[?(@.price < 20)]", parser.parse("price <20"));
+        assertEquals("$..[?(@.price >= 20)]", parser.parse("price >=20"));
     }
 
     @Test
@@ -62,8 +65,8 @@ public class EasyPredicateParserTest {
     @Test
     void testTypeSafeOperators() {
         // === and !== start with == and !=: the whole operator must be read
-        assertEquals("$..*[?(@.a === 1)]", parser.parse("a === 1"));
-        assertEquals("$..*[?(@.a !== 1)]", parser.parse("a !== 1"));
+        assertEquals("$..[?(@.a === 1)]", parser.parse("a === 1"));
+        assertEquals("$..[?(@.a !== 1)]", parser.parse("a !== 1"));
         assertEquals("$.store.book[?(@.price === 8.95)]", parser.parse("store.book.price === 8.95"));
         assertEquals("$[?(@.status !== 'paid')]", parser.parse("$.status !== 'paid'"));
     }

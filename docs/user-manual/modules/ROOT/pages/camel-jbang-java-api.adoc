@@ -157,7 +157,7 @@ The `RunningIntegration` handle has:
 * `waitFor()`: waits for the integration to end, and returns its exit code, as `camel run` exits with it.
 * `stop()`: stops the integration and the processes it started; with a Maven runtime, it also removes the files of the run.
 
-[summary="Runtimes main, springBoot, quarkus export to a Maven project in its own JVM; pom.xml runs as is; jbang runs in the tool JVM; logFile, keepPreviousLog",summary-hash=47b39d92]
+[summary="Runtimes main, springBoot, quarkus export to a Maven project in its own JVM; pom.xml runs as is; jbang runs in the tool JVM; logFile, keepPreviousLog",summary-hash=96b9b195]
 === How the integration runs
 
 The runtime of the request decides where the integration runs:
@@ -174,7 +174,7 @@ Starting the jbang runtime in a JVM of its own is not part of the API yet.
 
 As with `camel run`, a directory as the file to run (`camel run .`) runs the files of that directory, and the run reads `application.properties` (and the one of the profile) and completes the request with what they configure, such as the name of the integration and the files it found.
 
-When a run with the jbang runtime ends, its log can be kept as the log of the previous run of the integration (`~/.camel/<name>-previous.log`), which `camel log <name> --previous` shows, for example to see why an integration failed to start (see xref:camel-jbang-managing.adoc#_the_log_of_the_previous_run[The log of the previous run]).
+When a run with the jbang runtime ends, its log can be kept as the log of the previous run of the integration (`~/.camel/<name>-previous.log`), which `camel log <name> --previous` shows, for example to see why an integration failed to start (see xref:camel-jbang-tracing.adoc#_the_log_of_the_previous_run[The log of the previous run]).
 `camel run` does this on the command line; set `RunRequest.logFile` (the log file of the run) and `RunRequest.keepPreviousLog` for the same with the API.
 
 [summary="ProjectRunner.configure returns a ConfiguredRun (work dir, properties, files, KameletMain) to inspect before run.start(), jbang runtime only",summary-hash=46861a12]

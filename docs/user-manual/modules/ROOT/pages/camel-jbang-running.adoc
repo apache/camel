@@ -150,7 +150,7 @@ The route file did not load. camel validate yaml says what to write:
   (camel validate yaml <file> for the full report; the loader's error follows)
 ----
 
-[summary="--source-dir or a directory runs and watches its subfolders, not target, test, hidden folders or other projects; no mixing with files; only Citrus tests exits with 2",summary-hash=5dc97058]
+[summary="--source-dir or a directory runs and watches its subfolders, not target, test, hidden folders or other projects; no mixing with files; only Citrus tests exits with 2",summary-hash=b7b1da05]
 === Source directory
 
 Use `--source-dir` for more flexibility — Camel watches the entire directory (including subfolders)
@@ -173,7 +173,7 @@ The following folders of the directory are not run, as xref:camel-jbang-projects
 * a folder with a Maven or Gradle project of its own, such as an earlier export
 
 Name such a folder to run it, for example `camel run test`. Use `--exclude` to leave out more, such as
-`camel run . --exclude='old/**'`.
+`+camel run . --exclude='old/**'+`.
 
 Without `--source-dir`, Camel only watches the specific files you listed on the command line.
 
@@ -182,10 +182,10 @@ NOTE: You cannot combine files and source dir: `camel run abc.java --source-dir=
 A Citrus test, such as `test/orders.citrus.it.yaml`, is not a route. A run of nothing but Citrus tests,
 `camel run test/orders.citrus.it.yaml` or `camel run test/` of a folder that holds only Citrus tests, exits with
 code `2` and says to run them with `camel test run` (see xref:camel-jbang-test.adoc[Testing Plugin]).
-Citrus tests given with routes, such as by `camel run *`, are skipped with a line each, and the routes run.
+Citrus tests given with routes, such as by `+camel run *+`, are skipped with a line each, and the routes run.
 A directory or `--source-dir` with a `test` folder runs as before.
 
-[summary="--data-dir or camel.jbang.dataDir stops dev mode reload loops for folders the routes write; test folder, logs, target and .camel are not watched",summary-hash=d5d1e1b3]
+[summary="--data-dir or camel.jbang.dataDir stops dev mode reload loops for folders the routes write; test folder, logs, target and .camel are not watched",summary-hash=ee1f4b77]
 === Data folders in the source directory
 
 Routes often read and write files in folders of their own, such as an `inbox` they consume and an `archive` they
@@ -212,7 +212,7 @@ The `test` folder of the source directory holds the Citrus tests of the project 
 run with `camel test run`) and their data, which are not routes either: dev mode does not watch it, so editing a test
 does not reload the routes. Keep the routes out of `test`.
 
-Neither does dev mode watch the files that a run and the tools write in the source directory: log files (`*.log`, such
+Neither does dev mode watch the files that a run and the tools write in the source directory: log files (`+*.log+`, such
 as the output of `camel dev > run.log`), the build output in `target`, `.git`, and the `.camel-jbang` and `.camel`
 folders of the Camel CLI and the file consumer.
 
@@ -454,7 +454,7 @@ it (`camel run --example=openapi-server`), or as `camel init my-api.rest-dsl.yam
       specification: greetings-api.yaml
 ----
 
-[summary="Options --logging-level, --logging-category, --logging-json (ECS), --logging-color, --logging-config-path and --logging=false; log file in ~/.camel",summary-hash=acc9fcd9]
+[summary="Options --logging-level, --logging-category, --logging-json (ECS), --logging-color, --logging-config-path and --logging=false; log file in ~/.camel",summary-hash=9da61585]
 == Logging
 
 `camel run` logs to the console with colors in a terminal, and to a log file in `~/.camel` that `camel log` and
@@ -469,7 +469,7 @@ the TUI read. These options change the logging:
 
 | `--logging-category=org.apache.kafka=DEBUG`
 | The level of one category; repeat it for more (see
-  xref:camel-jbang-managing.adoc#_per_category_logging[Per-category logging]).
+  xref:camel-jbang-tracing.adoc#_per_category_logging[Per-category logging]).
 
 | `--logging-json`
 | Logs as JSON lines (ECS layout), for a log collector.
@@ -486,7 +486,7 @@ the TUI read. These options change the logging:
 |===
 
 To change the levels of a running integration, use `camel cmd logger` (see
-xref:camel-jbang-managing.adoc#_configuring_logging_levels[Configuring logging levels]).
+xref:camel-jbang-tracing.adoc#_configuring_logging_levels[Configuring logging levels]).
 
 [summary="--max-seconds, --max-messages and --max-idle-seconds stop the integration with exit code 0; camel.main.durationHitExitCode",summary-hash=e29d7108]
 == Stopping after a while
@@ -555,7 +555,7 @@ camel run tools.yaml --mcp-stdio --mcp-tags=crm,agent
 See xref:next@components:others:mcp-server.adoc#_stdio_local_ide_agent_subprocess[MCP Server] for the `ai-tool`
 routes, and xref:camel-jbang-mcp.adoc[Camel CLI MCP Server] for the MCP server of the Camel CLI itself.
 
-[summary="--dep with Maven GAV or camel- shorthand, camel.jbang.dependencies per runtime, added in dev mode on reload; local JAR files on the command line",summary-hash=89136b4a]
+[summary="--dep with Maven GAV or camel- shorthand, camel.jbang.dependencies per runtime, added in dev mode on reload; local JAR files on the command line",summary-hash=e750a195]
 == Adding custom JARs
 
 Camel CLI automatically detects and downloads dependencies for Camel components, and for the
@@ -597,7 +597,7 @@ camel.jbang.dependencies=camel:sql,com.foo:acme:1.0
 
 They are read from the `application.properties` (and `application-<profile>.properties`) of the current directory
 or of `--source-dir`, and from the properties files given on the command line or with `--properties`,
-for example `camel run camel/*.yaml camel/application.properties` run from the parent directory of `camel`.
+for example `+camel run camel/*.yaml camel/application.properties+` run from the parent directory of `camel`.
 They are added to the dependencies given with `--dep`.
 
 In dev mode (`--dev`), a dependency that is added to `camel.jbang.dependencies` (or `camel.jbang.dependencies.main`)
@@ -753,16 +753,16 @@ change the timeouts:
 export JAVA_TOOL_OPTIONS="-Daether.transport.http.requestTimeout=180000"
 ----
 
-[summary="Class lookup in the main, component and third-party known-dependencies files by class then package; activemq and debezium extras; --dep wins",summary-hash=1833f0c2]
+[summary="Class lookup in the main, component and third-party known-dependencies files by class then package; activemq and debezium extras; --dep wins",summary-hash=890bf5dc]
 === Advanced: how a class becomes a dependency
 
-When a route, a bean declaration, a `#class:` value in `application.properties`, or an `import`
+When a route, a bean declaration, a `+#class:+` value in `application.properties`, or an `import`
 in a Java file next to the route names a class that is not on the classpath, Camel CLI looks the
 class up in three mapping files shipped in `camel-kamelet-main` and downloads the dependency it
 maps to. The files are read into one table, in this order (a later file wins for an identical key):
 
 1. `camel-main-known-dependencies.properties`, hand-written: Spring and Quarkus annotations,
-   `camel.*` switches, the LangChain4j model providers.
+   `+camel.*+` switches, the LangChain4j model providers.
 2. `camel-component-known-dependencies.properties`, generated from the catalog: every Camel
    component class maps to its `camel-` artifact.
 3. `camel-thirdparty-known-dependencies.properties`, generated at build time from the curated
@@ -816,7 +816,7 @@ mapping, with an optional Maven Central search for the rest.
 A library that is missing from the mapping can be added in `known-third-party-libraries.properties` of
 `camel-kamelet-main` in the Camel source; the file explains the format.
 
-[summary="In-process jbang runtime vs --runtime=main, spring-boot or quarkus in a separate JVM via export and Maven; passed options, log files and limitations",summary-hash=16b3a493]
+[summary="In-process jbang runtime vs --runtime=main, spring-boot or quarkus in a separate JVM via export and Maven; passed options, log files and limitations",summary-hash=6ee54eb2]
 == Runtimes
 
 By default `camel run` runs the integration in-process, inside the JVM of the Camel CLI itself.
@@ -866,7 +866,7 @@ Limitations compared to the `jbang` runtime:
 - Dev mode reloads YAML and XML route files from the original source directory; Java sources cannot
   be live-reloaded (Spring Boot uses dev-tools and Quarkus its dev mode instead). With Camel Main, a reload also removes
   the routes of Java `RouteBuilder` classes (stop and run again to get them back), and it does not work for a route file
-  whose path contains a character such as `+`, `,`, `*`, `?`, `{{` or a URL escape like `%20`.
+  whose path contains a character such as `+`, `,`, `+*+`, `?`, `{{` or a URL escape like `%20`.
 - Quarkus versions are locked to a specific Camel version (`camel version list --runtime=quarkus`)
 - Spring Boot is more flexible — you can choose different versions:
 

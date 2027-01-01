@@ -42,7 +42,7 @@ public class RecipientListReifier extends ProcessorReifier<RecipientListDefiniti
 
     @Override
     public Processor createProcessor() throws Exception {
-        final Expression expression = createExpression(definition.getExpression());
+        final Expression expression = createUriExpression(definition.getExpression());
 
         boolean isParallelProcessing = parseBoolean(definition.getParallelProcessing(), false);
         boolean isSynchronous = parseBoolean(definition.getSynchronous(), false);

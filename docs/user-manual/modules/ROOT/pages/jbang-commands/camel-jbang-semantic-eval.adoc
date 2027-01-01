@@ -4,7 +4,7 @@
 
 Evaluate a semantic definition or expert operation
 
-Guide: xref:camel-jbang-managing.adoc[Camel CLI - Managing Integrations]
+Guide: xref:camel-jbang-semantic.adoc[Camel CLI - Semantic Commands]
 
 == Usage
 

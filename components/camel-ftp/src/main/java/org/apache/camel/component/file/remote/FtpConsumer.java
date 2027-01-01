@@ -316,8 +316,7 @@ public class FtpConsumer extends RemoteFileConsumer<FTPFile> {
         FTPFile[] files = null;
         // we cannot use the LIST command(s) so we can only poll a named
         // file so created a pseudo file with that name
-        Exchange dummy = GenericFileHelper.createDummy(getEndpoint(), dynamic);
-        String name = evaluateFileExpression(dummy);
+        String name = evaluateNamedFile(dynamic);
         if (name != null) {
             FTPFile file = new FTPFile();
             file.setType(FTPFile.FILE_TYPE);

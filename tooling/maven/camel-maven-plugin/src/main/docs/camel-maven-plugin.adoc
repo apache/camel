@@ -197,7 +197,7 @@ the first messages.
 WARNING: When the environment variable `CAMEL_DEBUGGER_SUSPEND` is set, and its value differs from the `suspend`
 option, the goal fails. Remove the variable, or set `suspend` to the same value.
 
-[summary="Two ways to one runnable jar: the repackager plugin keeps each dependency as a jar; camel:prepare-fatjar with the assembly plugin merges them",summary-hash=413b05a3]
+[summary="Two ways to one runnable jar: the repackager plugin keeps each dependency as a jar; camel:prepare-fatjar with the assembly plugin merges them",summary-hash=c0905358]
 == camel:prepare-fatjar
 
 A fat jar is one file with your application and everything it needs, which you run with `java -jar`. There are two ways to build one:
@@ -207,7 +207,7 @@ A fat jar is one file with your application and everything it needs, which you r
 | Plugin | The jar | Use it
 | <<_alternative_camel_repackager_maven_plugin,camel-repackager-maven-plugin>> | Has each dependency as a jar of its own | For a new project.
 `camel export` uses it too.
-| `maven-assembly-plugin`+ | Has the classes of all dependencies, unpacked | When your project has it already, *together with* +`camel:prepare-fatjar`
+| `maven-assembly-plugin` | Has the classes of all dependencies, unpacked | When your project has it already, *together with* `camel:prepare-fatjar`
 | `maven-shade-plugin` | The same | When your project has it already, with its `ServicesResourceTransformer`
 |===
 

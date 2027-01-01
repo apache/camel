@@ -45,7 +45,7 @@ public class EnrichReifier extends ExpressionReifier<EnrichDefinition> {
             uri = definition.getEndpointProducerBuilder().getRawUri();
             exp = definition.getEndpointProducerBuilder().expr(camelContext);
         } else if (definition.getExpression() instanceof ConstantExpression) {
-            exp = createExpression(definition.getExpression());
+            exp = createUriExpression(definition.getExpression());
             Exchange ex = new DefaultExchange(camelContext);
             uri = exp.evaluate(ex, String.class);
         } else {
