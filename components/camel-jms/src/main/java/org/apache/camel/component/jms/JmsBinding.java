@@ -38,6 +38,7 @@ import java.util.Set;
 import java.util.TreeSet;
 
 import jakarta.jms.BytesMessage;
+import jakarta.jms.DeliveryMode;
 import jakarta.jms.Destination;
 import jakarta.jms.JMSException;
 import jakarta.jms.MapMessage;
@@ -638,8 +639,7 @@ public class JmsBinding {
             LOG.trace("Option transferExchange=true so we use JmsMessageType: Object");
             Serializable holder = DefaultExchangeHolder.marshal(exchange, true, endpoint.isAllowSerializedHeaders(), false);
             Message answer = session.createObjectMessage(holder);
-            // ensure default delivery mode is used by default
-            answer.setJMSDeliveryMode(Message.DEFAULT_DELIVERY_MODE);
+            setDefaultQos(answer);
             return answer;
         }
 
@@ -669,8 +669,7 @@ public class JmsBinding {
             }
             LOG.trace("Using JmsMessageType: {}", type);
             Message answer = createJmsMessageForType(exchange, body, session, context, type);
-            // ensure default delivery mode is used by default
-            answer.setJMSDeliveryMode(Message.DEFAULT_DELIVERY_MODE);
+            setDefaultQos(answer);
             return answer;
         }
 
@@ -692,9 +691,27 @@ public class JmsBinding {
 
         // return a default message for a null body
         Message answer = session.createMessage();
-        // ensure default delivery mode is used by default
-        answer.setJMSDeliveryMode(Message.DEFAULT_DELIVERY_MODE);
+        setDefaultQos(answer);
         return answer;
+    }
+
+    /**
+     * Sets the delivery mode and priority of a new message, before the headers that can override them. They are only
+     * sent with preserveMessageQos, which takes the values of the message, so the options of the endpoint are set here.
+     */
+    private void setDefaultQos(Message message) throws JMSException {
+        int deliveryMode = Message.DEFAULT_DELIVERY_MODE;
+        if (endpoint != null && endpoint.isPreserveMessageQos() && endpoint.isExplicitQosEnabled()) {
+            if (endpoint.getDeliveryMode() != null) {
+                deliveryMode = endpoint.getDeliveryMode();
+            } else if (!endpoint.isDeliveryPersistent()) {
+                deliveryMode = DeliveryMode.NON_PERSISTENT;
+            }
+            if (endpoint.getPriority() >= 0) {
+                message.setJMSPriority(endpoint.getPriority());
+            }
+        }
+        message.setJMSDeliveryMode(deliveryMode);
     }
 
     /**

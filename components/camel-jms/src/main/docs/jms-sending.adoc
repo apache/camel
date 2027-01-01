@@ -91,7 +91,7 @@ YAML::
 
 The header is removed when the message is sent, so the next JMS step is not changed by it. When you have a `jakarta.jms.Destination` object, such as from the header `JMSReplyTo`, use the header `CamelJmsDestination`. It wins over the name.
 
-[summary="priority, timeToLive, deliveryPersistent on the endpoint; preserveMessageQos=true to use the JMSPriority, JMSExpiration and JMSDeliveryMode headers",summary-hash=203e465b]
+[summary="priority, timeToLive, deliveryPersistent on the endpoint; preserveMessageQos=true to use the JMSPriority, JMSExpiration and JMSDeliveryMode headers",summary-hash=848d52db]
 == [[_quality_of_service]]Priority, Expiry and Persistence
 
 For all messages of an endpoint, use its options:
@@ -158,7 +158,7 @@ YAML::
 | `JMSDeliveryMode` | `PERSISTENT` or `NON_PERSISTENT`
 |===
 
-NOTE: With `preserveMessageQos=true`, the options `priority`, `deliveryPersistent` and `deliveryDelay` of the endpoint are not used (https://issues.apache.org/jira/browse/CAMEL-27885[CAMEL-27885]).
+Without one of these headers, the option of the endpoint is used. A JMS message that your route received and did not change keeps its own priority and persistence.
 
 [summary="The step fails and the error handler takes over; redelivery with maximumRedeliveries; keep the message in its source",summary-hash=8a3ab9d3]
 == [[_sending_while_the_broker_cannot_be_reached]]When the Broker Is Down

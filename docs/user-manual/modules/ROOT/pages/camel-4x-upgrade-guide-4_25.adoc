@@ -4520,6 +4520,31 @@ access token or the OAuth signature) only to the requests for the scheme, host a
 `addIssue` now fails the exchange with an `IllegalStateException`, and sends no further request, when Jira returns a key
 for the created issue that is not an issue key or a numeric issue id.
 
+=== camel-jms - preserveMessageQos uses the options of the endpoint, and consumerType=Simple runs the route on the JMS thread
+
+[.upgrade-impact-behavior]#Behavior change#
+
+This is also for the components built on camel-jms, such as camel-activemq, camel-activemq6 and camel-amqp.
+
+With `preserveMessageQos=true`, the `deliveryDelay` of the endpoint is now used. Its `deliveryPersistent`, `deliveryMode`
+and `priority` are used for a message without a `JMSDeliveryMode` or `JMSPriority` header. Before, they were ignored, and
+such a message was sent as persistent and with the default priority. So with `deliveryPersistent=false`, the broker can
+now lose these messages when it stops. Remove the option to keep them persistent. A received JMS message that is sent on
+unchanged keeps its own values, as before, and so does a message that a custom `messageConverter` creates. The options
+of a consumer are used in the same way for the replies that it sends.
+
+A consumer with `consumerType=Simple` no longer uses a thread pool of its own. The route now runs on the thread of the
+JMS session, one message at a time for each of the `concurrentConsumers` (or `maxConcurrentConsumers` when set), which
+is 1 by default. Before, the thread pool processed all messages that arrived at the same time, whatever the value of
+`concurrentConsumers`, and they shared a JMS session. So with `transacted=true` or `CLIENT_ACKNOWLEDGE`, a message that
+was done also committed or acknowledged the others in progress, and one of them that failed later was lost. Increase
+`concurrentConsumers` when you need more messages at the same time. Stopping the consumer now waits for the message in
+progress. To get the thread pool back, set a `taskExecutor`. This is also for a custom listener container that extends
+the `SimpleMessageListenerContainer` of Spring.
+
+The reply consumer of request/reply no longer ignores `idleReceivesPerTaskLimit=0`. This value is not valid and now
+fails, as it already did for a consumer.
+
 === camel-jmx - a required serverURL
 
 [.upgrade-impact-behavior]#Behavior change#

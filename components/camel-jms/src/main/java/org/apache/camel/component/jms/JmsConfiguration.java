@@ -177,7 +177,9 @@ public class JmsConfiguration implements Cloneable {
     private boolean exposeListenerSession = true;
     @UriParam(label = "consumer,advanced",
               description = "A custom Spring TaskExecutor that the listener container of the consumer (and of the reply consumer "
-                            + "of request/reply) runs its consumers with. When not set, see defaultTaskExecutorType.")
+                            + "of request/reply) runs its consumers with. When not set, see defaultTaskExecutorType. Without it, "
+                            + "a SimpleMessageListenerContainer runs the route on the thread of the JMS session; with a thread "
+                            + "pool, a message can be acknowledged or committed before the route is done.")
     private TaskExecutor taskExecutor;
     @UriParam(label = "advanced",
               description = "Specifies whether to inhibit the delivery of messages published by its own connection.")
@@ -398,9 +400,9 @@ public class JmsConfiguration implements Cloneable {
                             + "endpoint: the JMSPriority, JMSDeliveryMode and JMSExpiration headers, of which you can set all or "
                             + "only some. JMSExpiration is the time in milliseconds at which the message expires, which is turned "
                             + "into the time to live. Without a JMSExpiration header the timeToLive of the endpoint (or the "
-                            + "requestTimeout of request/reply) is used. Without a JMSDeliveryMode or JMSPriority header the values"
-                            + " of the JMS message are used: PERSISTENT and the default priority of the JMS provider, or those of a"
-                            + " received JMS message that is sent on. Also keeps the JMSReplyTo of a message sent as InOnly. In "
+                            + "requestTimeout of request/reply) is used. Without a JMSDeliveryMode or JMSPriority header the"
+                            + " deliveryMode (or deliveryPersistent) and priority of the endpoint are used, or those of a received"
+                            + " JMS message that is sent on. Also keeps the JMSReplyTo of a message sent as InOnly. In "
                             + "contrast, explicitQosEnabled uses the options of the endpoint.")
     private boolean preserveMessageQos;
     @UriParam(description = "Whether to disable request/reply. A consumer then ignores the JMSReplyTo of the received messages "
@@ -899,6 +901,9 @@ public class JmsConfiguration implements Cloneable {
                 if (LOG.isDebugEnabled()) {
                     LOG.debug("Sending JMS message to: {} with message: {}", producer.getDestination(), message);
                 }
+                if (getDeliveryDelay() >= 0) {
+                    producer.setDeliveryDelay(getDeliveryDelay());
+                }
                 producer.send(message, deliveryMode, priority, ttl);
             } else {
                 // need to log just before so the message is 100% correct when logged
@@ -1314,7 +1319,9 @@ public class JmsConfiguration implements Cloneable {
 
     /**
      * A custom Spring TaskExecutor that the listener container of the consumer (and of the reply consumer of
-     * request/reply) runs its consumers with. When not set, see defaultTaskExecutorType.
+     * request/reply) runs its consumers with. When not set, see defaultTaskExecutorType. Without it, a
+     * SimpleMessageListenerContainer runs the route on the thread of the JMS session; with a thread pool, a message can
+     * be acknowledged or committed before the route is done.
      */
     public void setTaskExecutor(TaskExecutor taskExecutor) {
         this.taskExecutor = taskExecutor;
@@ -1847,9 +1854,9 @@ public class JmsConfiguration implements Cloneable {
      * JMSPriority, JMSDeliveryMode and JMSExpiration headers, of which you can set all or only some. JMSExpiration is
      * the time in milliseconds at which the message expires, which is turned into the time to live. Without a
      * JMSExpiration header the timeToLive of the endpoint (or the requestTimeout of request/reply) is used. Without a
-     * JMSDeliveryMode or JMSPriority header the values of the JMS message are used: PERSISTENT and the default priority
-     * of the JMS provider, or those of a received JMS message that is sent on. Also keeps the JMSReplyTo of a message
-     * sent as InOnly. In contrast, explicitQosEnabled uses the options of the endpoint.
+     * JMSDeliveryMode or JMSPriority header the deliveryMode (or deliveryPersistent) and priority of the endpoint are
+     * used, or those of a received JMS message that is sent on. Also keeps the JMSReplyTo of a message sent as InOnly.
+     * In contrast, explicitQosEnabled uses the options of the endpoint.
      */
     public void setPreserveMessageQos(boolean preserveMessageQos) {
         this.preserveMessageQos = preserveMessageQos;

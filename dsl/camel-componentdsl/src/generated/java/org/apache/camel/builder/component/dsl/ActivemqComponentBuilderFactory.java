@@ -780,7 +780,10 @@ public interface ActivemqComponentBuilderFactory {
         /**
          * A custom Spring TaskExecutor that the listener container of the
          * consumer (and of the reply consumer of request/reply) runs its
-         * consumers with. When not set, see defaultTaskExecutorType.
+         * consumers with. When not set, see defaultTaskExecutorType. Without
+         * it, a SimpleMessageListenerContainer runs the route on the thread of
+         * the JMS session; with a thread pool, a message can be acknowledged or
+         * committed before the route is done.
          * 
          * The option is a:
          * &lt;code&gt;org.springframework.core.task.TaskExecutor&lt;/code&gt;
@@ -929,11 +932,11 @@ public interface ActivemqComponentBuilderFactory {
          * message expires, which is turned into the time to live. Without a
          * JMSExpiration header the timeToLive of the endpoint (or the
          * requestTimeout of request/reply) is used. Without a JMSDeliveryMode
-         * or JMSPriority header the values of the JMS message are used:
-         * PERSISTENT and the default priority of the JMS provider, or those of
-         * a received JMS message that is sent on. Also keeps the JMSReplyTo of
-         * a message sent as InOnly. In contrast, explicitQosEnabled uses the
-         * options of the endpoint.
+         * or JMSPriority header the deliveryMode (or deliveryPersistent) and
+         * priority of the endpoint are used, or those of a received JMS message
+         * that is sent on. Also keeps the JMSReplyTo of a message sent as
+         * InOnly. In contrast, explicitQosEnabled uses the options of the
+         * endpoint.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 

@@ -40,6 +40,7 @@ import org.apache.camel.support.DefaultConsumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.task.SyncTaskExecutor;
+import org.springframework.core.task.TaskExecutor;
 import org.springframework.jms.listener.AbstractMessageListenerContainer;
 import org.springframework.jms.listener.DefaultMessageListenerContainer;
 import org.springframework.jms.listener.SimpleMessageListenerContainer;
@@ -595,13 +596,14 @@ public class JmsConsumer extends DefaultConsumer implements Suspendable {
 
     /**
      * The message listener of the listener container when the JMS client calls the route itself, and so stops the
-     * connection only once the route returns: a simple listener container with a synchronous task executor. With a
-     * thread pool (the one that Camel creates by default, or one of the application), the route runs on its threads,
-     * which the JMS client does not wait for.
+     * connection only once the route returns: a simple listener container without a task executor (the default) or with
+     * a synchronous one. With a thread pool of the application, the route runs on its threads, which the JMS client
+     * does not wait for.
      */
     private EndpointMessageListener getListenerCalledByTheJmsClient(AbstractMessageListenerContainer container) {
+        TaskExecutor taskExecutor = getEndpoint().getConfiguration().getTaskExecutor();
         if (container instanceof SimpleMessageListenerContainer
-                && getEndpoint().getConfiguration().getTaskExecutor() instanceof SyncTaskExecutor
+                && (taskExecutor == null || taskExecutor instanceof SyncTaskExecutor)
                 && container.getMessageListener() instanceof EndpointMessageListener listener) {
             return listener;
         }

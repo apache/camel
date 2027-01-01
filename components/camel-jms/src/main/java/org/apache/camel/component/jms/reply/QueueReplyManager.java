@@ -288,7 +288,7 @@ public class QueueReplyManager extends ReplyManagerSupport {
         if (endpoint.getMaxMessagesPerTask() >= 0) {
             answer.setMaxMessagesPerTask(endpoint.getMaxMessagesPerTask());
         }
-        if (endpoint.getIdleReceivesPerTaskLimit() != 0) {
+        if (endpoint.getIdleReceivesPerTaskLimit() != Integer.MIN_VALUE) {
             answer.setIdleReceivesPerTaskLimit(endpoint.getIdleReceivesPerTaskLimit());
         }
         answer.setMessageListener(this);

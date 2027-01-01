@@ -288,6 +288,10 @@ public class JmsEndpoint extends DefaultEndpoint
             if (configuration.getTaskExecutor() instanceof ExecutorService executorService) {
                 consumer.setListenerContainerExecutorService(executorService, false);
             }
+        } else if (listenerContainer instanceof SimpleMessageListenerContainer) {
+            // no task executor: with one, Spring hands over each message to it, so a session has several messages in
+            // progress, and to acknowledge or commit one of them includes the others
+            LOG.debug("Using no TaskExecutor on listener container: {}", listenerContainer);
         } else if (!(listenerContainer instanceof DefaultJmsMessageListenerContainer)
                 || configuration.getDefaultTaskExecutorType() == null) {
             // preserve backwards compatibility if an explicit Default TaskExecutor Type was not set;
