@@ -118,6 +118,13 @@ public class SimpleNullSafeTest extends LanguageTestSupport {
         assertExpression("${header.H?[${header.unknown}]}", null);
         assertExpression("${body?[${header.unknown}]}", null);
         assertExpression("${body?[${header.unknown}].size}", null);
+        // also when the operator is after the key, or not used: size must not be read from the body itself
+        assertExpression("${body[${header.key}]?.n}", 5);
+        assertExpression("${body[${header.unknown}]?.size}", null);
+        assertExpression("${body[${header.unknown}]}", null);
+        assertExpression("${header.H[${header.unknown}]}", null);
+        assertThrows(RuntimeBeanExpressionException.class,
+                () -> assertExpression("${body[${header.unknown}].size}", null));
     }
 
     @Test

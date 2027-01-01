@@ -858,7 +858,9 @@ before a key (`?[key]`) anywhere in the expression:
   goes for variables and exchange properties.
 * `+${body.address?[city]}+` reads the key `city` when the address is a `Map`, and gives `null` when the address is `null`,
   has no such key, or is not a `Map`. Before, it failed.
-* `+${body?[${header.id}]}+` gives `null` when there is no header `id`. Before, it gave the whole body.
+* `+${body[${header.id}]}+`, with or without the operator, gives `null` when there is no header `id`. Before, it gave the
+  whole body, so `+${body[${header.id}]?.name}+` read `name` from the body itself. Now that also gives `null`, and
+  `+${body[${header.id}].name}+` fails.
 
 A route that relies on the failure, for example to reject a message without the key, must check for `null` instead.
 This also applies to the bean language, and to `method(..)` of a value builder in the Java DSL.

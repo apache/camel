@@ -697,7 +697,7 @@ public class BeanExpression implements Expression, Predicate {
             Expression exp = simple.createExpression(key);
             exp.init(exchange.getContext());
             key = exp.evaluate(exchange, String.class);
-            if (key == null && nullSafe) {
+            if (key == null) {
                 // there is no key to read, so do not return the object the key is for
                 return null;
             }
