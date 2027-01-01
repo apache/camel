@@ -26,8 +26,8 @@ import org.jspecify.annotations.Nullable;
  * {@link RestProducerFactory}, and {@link RestApiConsumerFactory} implementations.
  * <p>
  * An instance of this class is held on {@link org.apache.camel.CamelContext} and controls every aspect of REST service
- * hosting and client invocation: the HTTP component to use (e.g. {@code platform-http}, {@code jetty},
- * {@code netty-http}, {@code servlet}), the server host and port, the binding mode ({@link RestBindingMode#off},
+ * hosting and client invocation: the HTTP component to use (e.g. {@code platform-http}, {@code servlet}, {@code jetty},
+ * {@code undertow}), the server host and port, the binding mode ({@link RestBindingMode#off},
  * {@link RestBindingMode#json}, {@link RestBindingMode#xml}, or {@link RestBindingMode#json_xml}), CORS headers, JSON
  * and XML data-format class names, and additional {@code Map<String, Object>} property overrides for the component,
  * consumer, and producer tiers. The configuration is typically expressed via the {@code restConfiguration()} builder in
@@ -66,7 +66,7 @@ public class RestConfiguration {
     }
 
     @Metadata(description = "The Camel component that hosts the REST services (the REST consumer), such as platform-http,"
-                            + " netty-http, jetty, servlet or undertow. When not set, Camel looks up a component that supports"
+                            + " servlet, jetty or undertow. When not set, Camel looks up a component that supports"
                             + " the Rest DSL in the registry or on the classpath.")
     private @Nullable String component;
 
@@ -74,8 +74,8 @@ public class RestConfiguration {
                             + " (the default, from camel-openapi-java).")
     private @Nullable String apiComponent;
 
-    @Metadata(description = "The Camel component the REST producer uses to call REST services, such as http, vertx-http,"
-                            + " undertow or netty-http. When not set, Camel looks up a component that supports REST producers"
+    @Metadata(description = "The Camel component the REST producer uses to call REST services, such as http, vertx-http"
+                            + " or undertow. When not set, Camel looks up a component that supports REST producers"
                             + " in the registry or on the classpath.")
     private @Nullable String producerComponent;
 
@@ -104,13 +104,13 @@ public class RestConfiguration {
     private @Nullable String apiHost;
 
     @Metadata(description = "The port number to use for exposing the REST services, with components that run their own HTTP"
-                            + " server, such as jetty, netty-http and undertow. Components that serve the REST services on a"
+                            + " server, such as jetty and undertow. Components that serve the REST services on a"
                             + " shared HTTP server, such as platform-http (camel.server.port) and servlet, do not use it.")
     private int port;
 
     @Metadata(description = "Sets a leading context-path the REST services will be using. This can be used when using"
                             + " components such as camel-servlet where the deployed web application is deployed using a"
-                            + " context-path. Or for components such as camel-jetty or camel-netty-http that includes a HTTP"
+                            + " context-path. Or for components such as camel-jetty or camel-undertow that includes a HTTP"
                             + " server.")
     private @Nullable String contextPath;
 
@@ -233,12 +233,11 @@ public class RestConfiguration {
     }
 
     /**
-     * The Camel component that hosts the REST services (the REST consumer), such as platform-http, netty-http, jetty,
-     * servlet or undertow. When not set, Camel looks up a component that supports the Rest DSL in the registry or on
-     * the classpath.
+     * The Camel component that hosts the REST services (the REST consumer), such as platform-http, servlet, jetty or
+     * undertow. When not set, Camel looks up a component that supports the Rest DSL in the registry or on the
+     * classpath.
      *
-     * @param componentName the name of the component (such as platform-http, netty-http, jetty, servlet, undertow,
-     *                      etc.)
+     * @param componentName the name of the component (such as platform-http, servlet, jetty, undertow, etc.)
      */
     public void setComponent(String componentName) {
         this.component = Objects.requireNonNull(componentName, "componentName");
@@ -263,11 +262,10 @@ public class RestConfiguration {
     }
 
     /**
-     * The Camel component the REST producer uses to call REST services, such as http, vertx-http, undertow or
-     * netty-http. When not set, Camel looks up a component that supports REST producers in the registry or on the
-     * classpath.
+     * The Camel component the REST producer uses to call REST services, such as http, vertx-http or undertow. When not
+     * set, Camel looks up a component that supports REST producers in the registry or on the classpath.
      *
-     * @param componentName the name of the component (such as http, netty-http, undertow, etc.)
+     * @param componentName the name of the component (such as http, vertx-http, undertow, etc.)
      */
     public void setProducerComponent(String componentName) {
         this.producerComponent = Objects.requireNonNull(componentName, "componentName");
@@ -346,8 +344,8 @@ public class RestConfiguration {
 
     /**
      * The port number to use for exposing the REST services, with components that run their own HTTP server, such as
-     * jetty, netty-http and undertow. Components that serve the REST services on a shared HTTP server, such as
-     * platform-http (camel.server.port) and servlet, do not use it.
+     * jetty and undertow. Components that serve the REST services on a shared HTTP server, such as platform-http
+     * (camel.server.port) and servlet, do not use it.
      *
      * @param port the port number
      */
@@ -362,7 +360,7 @@ public class RestConfiguration {
     /**
      * Sets a leading context-path the REST services will be using. This can be used when using components such as
      * camel-servlet where the deployed web application is deployed using a context-path. Or for components such as
-     * camel-jetty or camel-netty-http that includes a HTTP server.
+     * camel-jetty or camel-undertow that includes a HTTP server.
      *
      * @param contextPath the context path
      */

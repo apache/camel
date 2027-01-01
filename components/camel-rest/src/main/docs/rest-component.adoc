@@ -26,23 +26,23 @@ rest://method:path[:uriTemplate]?[options]
 
 include::partial$component-options-links.adoc[]
 
-[summary="Consumer transports: netty-http, jetty, servlet, undertow, platform-http; producers: http, netty-http, undertow, vertx-http",summary-hash=ca36eda9]
+[summary="Consumer transports: platform-http, servlet, jetty, undertow, netty-http; producers: http, vertx-http, undertow, netty-http",summary-hash=1d9d4456]
 == Supported REST components
 
 The following components support the REST consumer (Rest DSL):
 
-* camel-netty-http
-* camel-jetty
+* camel-platform-http (recommended)
 * camel-servlet
+* camel-jetty
 * camel-undertow
-* camel-platform-http
+* camel-netty-http
 
 The following components support the REST producer:
 
 * camel-http
-* camel-netty-http
-* camel-undertow
 * camel-vertx-http
+* camel-undertow
+* camel-netty-http
 
 [summary="Rest DSL vs a plain rest: endpoint, and the path and uriTemplate syntax with parameters",summary-hash=e3b0c442]
 == Usage
