@@ -3758,6 +3758,22 @@ naming the missing file instead of falling back to streaming the body and failin
 that replaces the body with another `File` while keeping the `CamelFileLocalWorkPath` header used to write that file,
 and now gets this exception; remove the header when setting the new body (`removeHeader(Exchange.FILE_LOCAL_WORK_PATH)`).
 
+=== camel-file - the download stream and the local work file are released without their message headers
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The consumers that download files (`ftp`, `ftps`, `sftp`, `mina-sftp`, `azure-files` and `smb`) now always close the
+stream of `streamDownload=true`, and delete the local work file of `localWorkDirectory`, when the exchange is done.
+Before, the stream could stay open, and the local work file was left behind, when the message no longer had the header
+with the stream or the path of the file: after `removeHeaders("*")`, or with `pollEnrich` when the aggregation strategy
+returns the original exchange. With `ftp` and `ftps`, and `streamDownload=true`, the file could then also fail to be moved
+or deleted, and be consumed again.
+
+A route that relied on this to keep the local work file, by removing the `CamelFileLocalWorkPath` header, or with an
+aggregation strategy that only copies the body to the original exchange, must now copy the file, or write it with a
+`file` producer. To use the content after the exchange is done, convert the body in the route, for example with
+`convertBodyTo(byte[].class)`.
+
 === camel-file - readLock=fileLock deletes orphaned marker files on startup
 
 [.upgrade-impact-behavior]#Behavior change#

@@ -651,6 +651,10 @@ public class FtpOperations implements RemoteFileOperations<FTPFile> {
             if (is != null) {
                 try {
                     IOHelper.close(is);
+                    if (!client.isConnected()) {
+                        // the consumer was stopped or disconnected meanwhile, so there is no reply left to read
+                        return;
+                    }
                     boolean ok = client.completePendingCommand();
                     if (!ok) {
                         throw new GenericFileOperationFailedException(

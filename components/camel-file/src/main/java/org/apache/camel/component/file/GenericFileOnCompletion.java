@@ -17,12 +17,15 @@
 package org.apache.camel.component.file;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.ExchangePropertyKey;
+import org.apache.camel.Message;
 import org.apache.camel.RollbackExchangeException;
 import org.apache.camel.RouteStoppingException;
 import org.apache.camel.spi.ExceptionHandler;
@@ -43,6 +46,10 @@ import org.slf4j.LoggerFactory;
 public class GenericFileOnCompletion<T> implements Synchronization {
 
     private static final Logger LOG = LoggerFactory.getLogger(GenericFileOnCompletion.class);
+    // the headers that the remote file components set when they retrieve a file, and that are needed to release it: the
+    // local work file (localWorkDirectory), and the download stream (streamDownload), where camel-smb has its own header
+    private static final List<String> RETRIEVED_FILE_HEADERS = List.of(
+            FileConstants.FILE_LOCAL_WORK_PATH, "CamelRemoteFileInputStream", "CamelSmbFileInputStream");
     private final GenericFileEndpoint<T> endpoint;
     private final GenericFileOperations<T> operations;
     private final GenericFileProcessStrategy<T> processStrategy;
@@ -53,6 +60,8 @@ public class GenericFileOnCompletion<T> implements Synchronization {
     private boolean lastOfDoneFile;
     private Map<String, Object> readLockProperties = Map.of();
     private String idempotentKey;
+    // null when created by a custom consumer, and then the headers of the message are used as they are
+    private Map<String, Object> retrievedFileHeaders;
 
     public GenericFileOnCompletion(GenericFileEndpoint<T> endpoint, GenericFileOperations<T> operations,
                                    GenericFileProcessStrategy processStrategy, GenericFile<T> file,
@@ -111,6 +120,15 @@ public class GenericFileOnCompletion<T> implements Synchronization {
         this.idempotentKey = idempotentKey;
     }
 
+    /**
+     * Keeps the headers of the polled message that are needed to release the retrieved file. They are not read from the
+     * message when the file is completed, as the route can remove them, and the completion can be handed over to
+     * another exchange (such as by pollEnrich), which does not have them, or has those of another file.
+     */
+    void setRetrievedFileHeaders(Message message) {
+        this.retrievedFileHeaders = retrievedFileHeaders(message);
+    }
+
     public ExceptionHandler getExceptionHandler() {
         return exceptionHandler;
     }
@@ -126,6 +144,59 @@ public class GenericFileOnCompletion<T> implements Synchronization {
         // read lock, which are needed to release it; the exchange can also have those of an earlier file with the same path
         readLockProperties.forEach(exchange::setProperty);
 
+        if (retrievedFileHeaders == null) {
+            completeFile(exchange);
+            return;
+        }
+        Message message = exchange.getIn();
+        Map<String, Object> previous = null;
+        try {
+            previous = retrievedFileHeaders(message);
+            Map<String, Object> headers = new HashMap<>(retrievedFileHeaders);
+            if (previous.containsKey(FileConstants.FILE_LOCAL_WORK_PATH)
+                    && previous.get(FileConstants.FILE_LOCAL_WORK_PATH) == null) {
+                // a file producer has moved the local work file, so a file with that path is no longer ours to delete
+                headers.remove(FileConstants.FILE_LOCAL_WORK_PATH);
+            }
+            replaceRetrievedFileHeaders(message, headers);
+        } catch (Exception e) {
+            // a message can load its headers when they are read, and fail: the file must be completed anyway
+            handleException("Error preparing to release the retrieved file: " + file, exchange, e);
+        }
+        try {
+            completeFile(exchange);
+        } finally {
+            // the result of the route keeps its own headers
+            if (previous != null) {
+                replaceRetrievedFileHeaders(message, previous);
+            }
+        }
+    }
+
+    private static Map<String, Object> retrievedFileHeaders(Message message) {
+        Map<String, Object> answer = new HashMap<>();
+        for (String name : RETRIEVED_FILE_HEADERS) {
+            if (message.getHeaders().containsKey(name)) {
+                answer.put(name, message.getHeader(name));
+            }
+        }
+        return answer;
+    }
+
+    /**
+     * Sets the headers, and removes those without a value, so the resources of another file are not released.
+     */
+    private static void replaceRetrievedFileHeaders(Message message, Map<String, Object> headers) {
+        for (String name : RETRIEVED_FILE_HEADERS) {
+            if (headers.containsKey(name)) {
+                message.setHeader(name, headers.get(name));
+            } else {
+                message.removeHeader(name);
+            }
+        }
+    }
+
+    private void completeFile(Exchange exchange) {
         // with preMove the file is no longer where it is polled from, so roll back, as moveFailed can move it back
         if (endpoint.getPreMove() == null && exchange.getException() != null
                 && isCutOffByRouteStop(exchange, exchange.getException(), Collections.newSetFromMap(new IdentityHashMap<>()))) {
