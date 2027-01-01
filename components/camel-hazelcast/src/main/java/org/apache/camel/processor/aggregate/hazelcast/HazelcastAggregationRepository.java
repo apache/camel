@@ -17,11 +17,16 @@
 package org.apache.camel.processor.aggregate.hazelcast;
 
 import java.util.Collections;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.UUID;
+import java.util.WeakHashMap;
 import java.util.concurrent.TimeUnit;
 
 import com.hazelcast.config.Config;
 import com.hazelcast.config.XmlConfigBuilder;
+import com.hazelcast.core.EntryView;
 import com.hazelcast.core.Hazelcast;
 import com.hazelcast.core.HazelcastInstance;
 import com.hazelcast.map.IMap;
@@ -111,6 +116,22 @@ public class HazelcastAggregationRepository extends ServiceSupport
                             + " Serializable Java objects. By default only values of simple types such as String, numbers, Boolean"
                             + " and Date are stored, and the others are left out.")
     protected boolean allowSerializedHeaders;
+
+    /**
+     * The exchange property of the stored group with its version, a new random text for each optimistic write. Two
+     * reads of the same group have the same version, whatever the body is. The values cannot be compared themselves: an
+     * object that is read and serialized again does not always give the same bytes (such as a {@code HashSet} of
+     * objects without {@code hashCode}), and {@link DefaultExchangeHolder} does not have {@code equals}.
+     */
+    private static final String VERSION = "CamelAggregationRepositoryVersion";
+
+    /**
+     * Optimistic locking: the version of the group that each exchange stands for, of the exchanges that
+     * {@link #get(CamelContext, String)} returned and {@code add} stored. The keys are exchanges, which do not override
+     * {@code equals}, so an entry is found only for the same exchange instance. Weak, so a group that is never updated
+     * or removed does not stay.
+     */
+    private final Map<Exchange, GroupVersion> versions = Collections.synchronizedMap(new WeakHashMap<>());
 
     public HazelcastAggregationRepository() {
     }
@@ -224,26 +245,26 @@ public class HazelcastAggregationRepository extends ServiceSupport
             throw new UnsupportedOperationException();
         }
         LOG.trace("Adding an Exchange with ID {} for key {} in an optimistic manner.", newExchange.getExchangeId(), key);
+        String version = UUID.randomUUID().toString();
+        DefaultExchangeHolder newHolder = marshalVersion(newExchange, version);
         if (oldExchange == null) {
-            DefaultExchangeHolder holder = DefaultExchangeHolder.marshalAggregate(newExchange, allowSerializedHeaders);
-            final DefaultExchangeHolder misbehaviorHolder = cache.putIfAbsent(key, holder);
+            final DefaultExchangeHolder misbehaviorHolder = cache.putIfAbsent(key, newHolder);
             if (misbehaviorHolder != null) {
                 Exchange misbehaviorEx = unmarshallExchange(camelContext, misbehaviorHolder);
-                LOG.error(
-                        "Optimistic locking failed for exchange with key {}: IMap#putIfAbsend returned Exchange with ID {}, while it's expected no exchanges to be returned",
+                LOG.debug(
+                        "Optimistic locking failed for exchange with key {}: IMap#putIfAbsent returned Exchange with ID {}, while it's expected no exchanges to be returned",
                         key, misbehaviorEx != null ? misbehaviorEx.getExchangeId() : "<null>");
                 throw new OptimisticLockingException();
             }
         } else {
-            DefaultExchangeHolder oldHolder = DefaultExchangeHolder.marshalAggregate(oldExchange, allowSerializedHeaders);
-            DefaultExchangeHolder newHolder = DefaultExchangeHolder.marshalAggregate(newExchange, allowSerializedHeaders);
-            if (!cache.replace(key, oldHolder, newHolder)) {
-                LOG.error(
-                        "Optimistic locking failed for exchange with key {}: IMap#replace returned no Exchanges, while it's expected to replace one",
+            if (!replaceGroup(key, oldExchange, newHolder)) {
+                LOG.debug(
+                        "Optimistic locking failed for exchange with key {}: the stored group is not the one that was read",
                         key);
                 throw new OptimisticLockingException();
             }
         }
+        versions.put(newExchange, new GroupVersion(key, version));
         LOG.trace("Added an Exchange with ID {} for key {} in optimistic manner.", newExchange.getExchangeId(), key);
         return oldExchange;
     }
@@ -334,7 +355,110 @@ public class HazelcastAggregationRepository extends ServiceSupport
 
     @Override
     public Exchange get(CamelContext camelContext, String key) {
-        return unmarshallExchange(camelContext, cache.get(key));
+        DefaultExchangeHolder holder = cache.get(key);
+        Exchange exchange = unmarshallExchange(camelContext, holder);
+        if (optimistic && exchange != null) {
+            versions.put(exchange, new GroupVersion(key, versionOf(holder)));
+        }
+        return exchange;
+    }
+
+    /**
+     * The version of the group that the exchange stands for, or {@code null} when the exchange is not from this
+     * repository.
+     */
+    private GroupVersion takeVersion(String key, Exchange exchange) {
+        GroupVersion version = versions.remove(exchange);
+        return version != null && version.key().equals(key) ? version : null;
+    }
+
+    private static String versionOf(DefaultExchangeHolder holder) {
+        return (String) DefaultExchangeHolder.getProperty(holder, VERSION);
+    }
+
+    /**
+     * Whether the stored group is still the one with this version. A group of an older Camel release has no version.
+     */
+    private static boolean isSameGroup(GroupVersion version, DefaultExchangeHolder stored) {
+        return stored != null && Objects.equals(version.version(), versionOf(stored));
+    }
+
+    /** The version of a group when it was read or written, {@code null} for a group of an older Camel release. */
+    private record GroupVersion(String key, String version) {
+    }
+
+    /**
+     * Creates the value to store for an optimistic write, with its new version.
+     */
+    private DefaultExchangeHolder marshalVersion(Exchange exchange, String version) {
+        DefaultExchangeHolder holder = DefaultExchangeHolder.marshalAggregate(exchange, allowSerializedHeaders);
+        DefaultExchangeHolder.addProperty(holder, VERSION, version);
+        return holder;
+    }
+
+    /**
+     * For an exchange that is not from this repository, and so has no known version: the value to compare the whole
+     * stored group with.
+     */
+    private DefaultExchangeHolder marshalToCompare(String key, Exchange exchange) {
+        DefaultExchangeHolder stored = cache.get(key);
+        return marshalVersion(exchange, stored != null ? versionOf(stored) : null);
+    }
+
+    /**
+     * The stored group from the member that owns the key. {@code IMap#get} can answer from a near cache, which can
+     * still have an older version of the group, also while the key is locked.
+     */
+    private DefaultExchangeHolder ownerValue(String key) {
+        EntryView<String, DefaultExchangeHolder> view = cache.getEntryView(key);
+        return view != null ? view.getValue() : null;
+    }
+
+    private boolean replaceGroup(String key, Exchange oldExchange, DefaultExchangeHolder newHolder) {
+        GroupVersion version = takeVersion(key, oldExchange);
+        if (version == null) {
+            return cache.replace(key, marshalToCompare(key, oldExchange), newHolder);
+        }
+        cache.lock(key);
+        try {
+            if (!isSameGroup(version, ownerValue(key))) {
+                return false;
+            }
+            cache.set(key, newHolder);
+            return true;
+        } finally {
+            cache.unlock(key);
+        }
+    }
+
+    private boolean removeGroup(String key, Exchange exchange) {
+        GroupVersion version = takeVersion(key, exchange);
+        if (version == null) {
+            return cache.remove(key, marshalToCompare(key, exchange));
+        }
+        cache.lock(key);
+        try {
+            if (!isSameGroup(version, ownerValue(key))) {
+                return false;
+            }
+            cache.delete(key);
+            return true;
+        } finally {
+            cache.unlock(key);
+        }
+    }
+
+    private boolean removeGroup(TransactionalMap<String, DefaultExchangeHolder> map, String key, Exchange exchange) {
+        GroupVersion version = takeVersion(key, exchange);
+        if (version == null) {
+            return map.remove(key, marshalToCompare(key, exchange));
+        }
+        // locks the key until the end of the transaction
+        if (!isSameGroup(version, map.getForUpdate(key))) {
+            return false;
+        }
+        map.delete(key);
+        return true;
     }
 
     /**
@@ -370,10 +494,10 @@ public class HazelcastAggregationRepository extends ServiceSupport
      * Removes the {@code exchange} from the operational storage and moves it into the persistent one if the
      * {@link HazelcastAggregationRepository} runs in recoverable mode. Both operations are applied atomically inside a
      * Hazelcast transaction (ONE_PHASE): when {@code optimistic} is {@code true} and {@code useRecovery} is
-     * {@code true}, a {@link com.hazelcast.transaction.TransactionalMap#remove(Object, Object)} is used as the
-     * conditional compare-and-delete, so the losing thread's transaction sees the entry already gone, rolls back, and
-     * never touches the persistent map. When {@code optimistic} is {@code false} and {@code useRecovery} is
-     * {@code true}, the same transactional pattern is used without the conditional check.
+     * {@code true}, the entry is only removed when it is still the group that {@link #get(CamelContext, String)} read,
+     * so the losing thread's transaction sees the entry already gone or changed, rolls back, and never touches the
+     * persistent map. When {@code optimistic} is {@code false} and {@code useRecovery} is {@code true}, the same
+     * transactional pattern is used without the conditional check.
      *
      * @param camelContext the current CamelContext
      * @param key          the correlation key
@@ -392,9 +516,9 @@ public class HazelcastAggregationRepository extends ServiceSupport
                 //      thread's recovery entry during its own cleanup on the compare-and-remove failure (CAMEL-26796).
                 //   2. remove-then-put: if the JVM stops or persistedCache.put() throws after a successful
                 //      cache.remove(), the group is in neither map (CAMEL-26663).
-                // TransactionalMap.remove(key, value) is a compare-and-delete that enrolls the entry in the
-                // transaction: the entry is gone or holds a different value from the loser's perspective, so
-                // its remove returns false, and it never reaches the recovery write.
+                // The entry is compared and deleted under the lock that the transaction holds on the key: the entry
+                // is gone or holds a different value from the loser's perspective, so it is not removed, and the
+                // loser never reaches the recovery write.
                 TransactionOptions tOpts = new TransactionOptions();
                 tOpts.setTransactionType(TransactionOptions.TransactionType.ONE_PHASE);
                 TransactionContext tCtx = hazelcastInstance.newTransactionContext(tOpts);
@@ -404,10 +528,10 @@ public class HazelcastAggregationRepository extends ServiceSupport
                     TransactionalMap<String, DefaultExchangeHolder> tCache = tCtx.getMap(cache.getName());
                     TransactionalMap<String, DefaultExchangeHolder> tPersistentCache = tCtx.getMap(persistedCache.getName());
 
-                    if (!tCache.remove(key, holder)) {
+                    if (!removeGroup(tCache, key, exchange)) {
                         tCtx.rollbackTransaction();
-                        LOG.error(
-                                "Optimistic locking failed for exchange with key {}: TransactionalMap#remove returned false (compare-and-delete found no matching entry).",
+                        LOG.debug(
+                                "Optimistic locking failed for exchange with key {}: the stored group is not the one that was read",
                                 key);
                         throw new OptimisticLockingException();
                     }
@@ -434,9 +558,9 @@ public class HazelcastAggregationRepository extends ServiceSupport
                     throw new RuntimeCamelException(msg, exception);
                 }
             } else {
-                if (!cache.remove(key, holder)) {
-                    LOG.error(
-                            "Optimistic locking failed for exchange with key {}: IMap#remove returned false (compare-and-delete found no matching entry).",
+                if (!removeGroup(key, exchange)) {
+                    LOG.debug(
+                            "Optimistic locking failed for exchange with key {}: the stored group is not the one that was read",
                             key);
                     throw new OptimisticLockingException();
                 }
@@ -545,6 +669,7 @@ public class HazelcastAggregationRepository extends ServiceSupport
 
     @Override
     protected void doStop() throws Exception {
+        versions.clear();
         if (useLocalHzInstance) {
             hazelcastInstance.getLifecycleService().shutdown();
             hazelcastInstance = null;
@@ -556,6 +681,7 @@ public class HazelcastAggregationRepository extends ServiceSupport
         if (holder != null) {
             exchange = new DefaultExchange(camelContext);
             DefaultExchangeHolder.unmarshal(exchange, holder);
+            exchange.removeProperty(VERSION);
         }
         return exchange;
     }

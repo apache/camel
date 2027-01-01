@@ -62,6 +62,19 @@ public class DefaultExchangeHolderTest extends ContextTestSupport {
     }
 
     @Test
+    public void testGetProperty() {
+        DefaultExchangeHolder holder = createHolder(true);
+        assertEquals(444, DefaultExchangeHolder.getProperty(holder, "bar"));
+        assertNull(DefaultExchangeHolder.getProperty(holder, "unknown"));
+
+        DefaultExchangeHolder.addProperty(holder, "added", "later");
+        assertEquals("later", DefaultExchangeHolder.getProperty(holder, "added"));
+
+        // a payload that is stored without the properties of the exchange
+        assertNull(DefaultExchangeHolder.getProperty(createHolder(false), "bar"));
+    }
+
+    @Test
     public void testUnmarshal() {
         id = null;
         Exchange exchange = new DefaultExchange(context);

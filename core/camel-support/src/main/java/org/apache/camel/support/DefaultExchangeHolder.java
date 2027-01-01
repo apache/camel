@@ -232,6 +232,18 @@ public class DefaultExchangeHolder implements Serializable {
     }
 
     /**
+     * Gets a property of the payload, such as one that was added with
+     * {@link #addProperty(DefaultExchangeHolder, String, Serializable)}.
+     *
+     * @param  payload the serialized payload
+     * @param  key     the property key
+     * @return         the property value, or <tt>null</tt> if the payload does not have the property
+     */
+    public static Object getProperty(DefaultExchangeHolder payload, String key) {
+        return payload.properties != null ? payload.properties.get(key) : null;
+    }
+
+    /**
      * Adds the group that an {@link org.apache.camel.AggregationStrategy} keeps in the exchange property
      * {@link Exchange#GROUPED_EXCHANGE} to the payload, such as the list of bodies, or the text of the group.
      * <p>
