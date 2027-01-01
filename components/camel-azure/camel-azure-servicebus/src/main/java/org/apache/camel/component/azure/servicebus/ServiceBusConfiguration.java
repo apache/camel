@@ -96,7 +96,10 @@ public class ServiceBusConfiguration implements Cloneable, HeaderFilterStrategyA
                             + " messages to the processMessage callback it was built with, not to the route, and the"
                             + " consumer options (such as serviceBusReceiveMode, maxAutoLockRenewDuration or"
                             + " enableDeadLettering) do not apply to it.")
-    @Metadata(autowired = true)
+    @Metadata(deprecationNote = "The route gets no message from this client. Remove the option and set the connection"
+                                + " options on the endpoint: the consumer then builds a client that hands its messages to"
+                                + " the route.")
+    @Deprecated
     private ServiceBusProcessorClient processorClient;
     @UriParam(label = "consumer",
               description = "Sets the name of the subscription in the topic to listen to. topicOrQueueName and "
@@ -152,7 +155,6 @@ public class ServiceBusConfiguration implements Cloneable, HeaderFilterStrategyA
               description = "A ServiceBusSenderClient to use instead of one that the producer builds. It sends to the queue"
                             + " or topic it was built for, so the connection options (such as connectionString,"
                             + " serviceBusType and topicOrQueueName) do not apply to it, and the producer does not close it.")
-    @Metadata(autowired = true)
     private ServiceBusSenderClient senderClient;
     @UriParam(label = "producer",
               description = "The ServiceBusTransactionContext (the id of a transaction created with createTransaction() of a"
@@ -188,7 +190,7 @@ public class ServiceBusConfiguration implements Cloneable, HeaderFilterStrategyA
     private boolean sessionEnabled;
     @UriParam(label = "producer",
               description = "The session id that the producer sets on every message it sends, as a session-enabled queue or"
-                            + " topic needs one. The CamelAzureServiceBusSessionId header is not used.")
+                            + " topic needs one. The CamelAzureServiceBusSessionId header overrides it.")
     private String sessionId;
     @UriParam(label = "consumer", defaultValue = "1",
               description = "The maximum number of sessions the consumer processes at the same time, each with up to"
@@ -247,7 +249,7 @@ public class ServiceBusConfiguration implements Cloneable, HeaderFilterStrategyA
 
     /**
      * The session id that the producer sets on every message it sends, as a session-enabled queue or topic needs one.
-     * The CamelAzureServiceBusSessionId header is not used.
+     * The CamelAzureServiceBusSessionId header overrides it.
      */
     public void setSessionId(String sessionId) {
         this.sessionId = sessionId;
@@ -367,6 +369,7 @@ public class ServiceBusConfiguration implements Cloneable, HeaderFilterStrategyA
         this.headerFilterStrategy = headerFilterStrategy;
     }
 
+    @Deprecated
     public ServiceBusProcessorClient getProcessorClient() {
         return processorClient;
     }
@@ -377,6 +380,7 @@ public class ServiceBusConfiguration implements Cloneable, HeaderFilterStrategyA
      * callback it was built with, not to the route, and the consumer options (such as serviceBusReceiveMode,
      * maxAutoLockRenewDuration or enableDeadLettering) do not apply to it.
      */
+    @Deprecated
     public void setProcessorClient(ServiceBusProcessorClient processorClient) {
         this.processorClient = processorClient;
     }

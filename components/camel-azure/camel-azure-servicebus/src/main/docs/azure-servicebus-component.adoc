@@ -33,7 +33,7 @@ include::partial$component-options-links.adoc[]
 
 This component implements the Consumer and Producer.
 
-[summary="credentialType CONNECTION_STRING (wrap in RAW() to avoid InvalidSignature), TOKEN_CREDENTIAL with fullyQualifiedNamespace, AZURE_IDENTITY",summary-hash=106d8c94]
+[summary="credentialType CONNECTION_STRING (wrap in RAW() to avoid InvalidSignature), TOKEN_CREDENTIAL with fullyQualifiedNamespace, AZURE_IDENTITY",summary-hash=5a42ca41]
 === Authentication Information
 
 There are three different Credential Types: `AZURE_IDENTITY`, `TOKEN_CREDENTIAL` and `CONNECTION_STRING`.
@@ -64,7 +64,7 @@ See xref:manual::endpoint.adoc#_configuring_parameter_values_using_raw_values_su
 - Provide an implementation of `com.azure.core.credential.TokenCredential` into the Camel's Registry, e.g., using the `com.azure.identity.DefaultAzureCredentialBuilder().build();` API.
 See the documentation https://docs.microsoft.com/en-us/azure/active-directory/authentication/overview-authentication[here about Azure-AD authentication].
 - Set `fullyQualifiedNamespace` to the namespace of the Service Bus, such as `mynamespace.servicebus.windows.net`.
-A credential has no namespace of its own (unlike a connection string), so without it the client fails to build with `'fullyQualifiedNamespace' cannot be null`.
+A credential has no namespace of its own (unlike a connection string), so without it the endpoint fails to start.
 
 For example, with a service principal (a client secret of an app registration in Microsoft Entra ID):
 
@@ -121,16 +121,26 @@ YAML::
 
 - This will use `com.azure.identity.DefaultAzureCredentialBuilder().build();` instance. This will follow the Default Azure Credential Chain.
 See the documentation https://docs.microsoft.com/en-us/azure/active-directory/authentication/overview-authentication[here about Azure-AD authentication].
+- Set `fullyQualifiedNamespace`, as with `TOKEN_CREDENTIAL`, and `credentialType=AZURE_IDENTITY`: with `fullyQualifiedNamespace` alone, the credential type is `CONNECTION_STRING`, and the endpoint fails to start without a `connectionString`.
 
-[summary="Your own ServiceBusSenderClient or ServiceBusProcessorClient, autowired from the registry; a custom processor client bypasses the route",summary-hash=b1274a93]
+[summary="Your own ServiceBusSenderClient with the senderClient option, not autowired; the deprecated processorClient bypasses the route",summary-hash=3ceb6a62]
 === Custom Client Instance
 
-It is possible to provide a custom client instance on either the consumer or producer endpoints.
-`com.azure.messaging.servicebus.ServiceBusSenderClient` for sending messages and `com.azure.messaging.servicebus.ServiceBusProcessorClient` to receive messages.
-A custom `ServiceBusProcessorClient` hands its messages to the `processMessage` callback it was built with, not to the route: the consumer only starts and stops it.
-When clients are bound to the Camel registry, they will be autowired into the Service Bus component.
+The producer can send with your own `com.azure.messaging.servicebus.ServiceBusSenderClient`. Bind it to the Camel registry, and refer to it with the `senderClient` option:
 
-[summary="Producer body String, byte[], BinaryData or lists of them for batches; consumer body BinaryData; which headers are sent as application properties",summary-hash=253231ec]
+[source,java]
+----
+from("direct:start")
+    .to("azure-servicebus:orders?senderClient=#mySenderClient");
+----
+
+The client sends to the queue or topic it was built for, whatever the endpoint URI names, so it is not autowired: a client in the registry is used only by the endpoints that refer to it.
+
+The `processorClient` option of the consumer is deprecated.
+A `com.azure.messaging.servicebus.ServiceBusProcessorClient` hands its messages to the `processMessage` callback it was built with, not to the route: the consumer only starts and stops it.
+Set the connection options on the endpoint instead, and the consumer builds a client that hands its messages to the route.
+
+[summary="Producer body String, byte[], BinaryData or lists of them for batches; consumer body BinaryData; which headers and properties are sent; the session id",summary-hash=5e3c1304]
 === Message Body
 In the producer, this component accepts a message body of `String`, `byte[]` and `BinaryData` types. Or `List<String>`, `List<byte[]>` and `List<BinaryData>` to send batch messages.
 
@@ -138,6 +148,14 @@ In the consumer, the returned message body will be of type `com.azure.core.util.
 
 The producer sends the message headers as application properties of the Service Bus message, but only headers with a value of type `String`, `Boolean`, `Byte`, `Short`, `Integer`, `Long`, `Float`, `Double`, `Character`, `Date` or `UUID`.
 Headers of other types, and headers whose names start with `Camel` or `camel`, are not sent.
+
+The entries of the `CamelAzureServiceBusApplicationProperties` header, a `Map`, are sent as application properties too.
+Entries whose names start with `Camel` or `camel` are not sent, but values of any type that the Azure SDK supports are, such as an `OffsetDateTime`.
+The `headerFilterStrategy` option changes which headers and which entries of this map are sent.
+
+For a session-enabled queue or topic, set the session id with the `sessionId` option, or per message with the `CamelAzureServiceBusSessionId` header, which overrides the option.
+The consumer sets this header too, so a route from one session-enabled queue to another keeps the session of each message.
+Remove the header before the producer to use the `sessionId` option instead.
 
 [summary="serviceBusReceiveMode PEEK_LOCK or RECEIVE_AND_DELETE, enableDeadLettering, maxAutoLockRenewDuration, maxConcurrentCalls/Sessions, prefetchCount",summary-hash=b9998641]
 === Consumer: settlement and concurrency
@@ -167,7 +185,7 @@ With `sessionEnabled=true`, the consumer processes up to `maxConcurrentSessions`
 |`scheduleMessages`  | Sends a scheduled message to the Azure Service Bus queue or topic. A scheduled message is enqueued and made available to receivers only at the scheduled time.
 |===
 
-[summary="sendMessages batches with sessionId, scheduleMessages with SCHEDULED_ENQUEUE_TIME or scheduledEnqueueTime (ISO-8601), receive with sessionEnabled",summary-hash=025e6d94]
+[summary="sendMessages batches with sessionId, scheduleMessages with scheduledEnqueueTime (ISO-8601) and the sequence numbers to cancel by, receive with sessionEnabled",summary-hash=e53e391f]
 == Examples
 
 - `sendMessages`
@@ -235,6 +253,15 @@ with an offset, such as `2026-11-18T22:00:00Z` or `2026-11-18T23:00:00+01:00`. T
 ----
 from("direct:start")
   .to("azure-servicebus:test?connectionString=test&producerOperation=scheduleMessages&scheduledEnqueueTime=2026-11-18T23:00:00+01:00");
+----
+
+After `scheduleMessages`, the `CamelAzureServiceBusScheduledSequenceNumbers` header has the sequence numbers of the scheduled messages, as a `List<Long>` with one number per message.
+Keep them to cancel the messages before they are enqueued, for example with a `ServiceBusSenderClient` of the same queue or topic in the registry:
+
+[source,java]
+----
+from("direct:cancel")
+  .bean("mySenderClient", "cancelScheduledMessages(${header.CamelAzureServiceBusScheduledSequenceNumbers})");
 ----
 
 - `receiveMessages`

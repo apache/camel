@@ -28,7 +28,12 @@ import com.azure.messaging.servicebus.ServiceBusMessage;
 import com.azure.messaging.servicebus.ServiceBusProcessorClient;
 import com.azure.messaging.servicebus.ServiceBusSenderClient;
 import org.apache.camel.Exchange;
+import org.apache.camel.component.azure.common.CredentialType;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.NullSource;
+import reactor.core.publisher.Mono;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
@@ -204,11 +209,58 @@ public class ServiceBusUtilsTest {
         assertDoesNotThrow(() -> ServiceBusUtils.validateConfiguration(configuration, false));
     }
 
-    @Test
-    void validateConfigurationFQNSProvided() {
+    @ParameterizedTest
+    @NullSource
+    @EnumSource(value = CredentialType.class, names = "CONNECTION_STRING")
+    void validateConfigurationConnectionStringMissing(CredentialType credentialType) {
         ServiceBusConfiguration configuration = new ServiceBusConfiguration();
+        configuration.setCredentialType(credentialType);
+        configuration.setFullyQualifiedNamespace("test");
+        assertInvalid(configuration, "connectionString must be set");
+    }
+
+    @Test
+    void validateConfigurationTokenCredential() {
+        ServiceBusConfiguration configuration = new ServiceBusConfiguration();
+        configuration.setCredentialType(CredentialType.TOKEN_CREDENTIAL);
+        configuration.setConnectionString("test");
+        assertInvalid(configuration, "fullyQualifiedNamespace must be set");
+
+        configuration.setFullyQualifiedNamespace("test");
+        assertInvalid(configuration, "tokenCredential must be set");
+
+        configuration.setTokenCredential(tokenRequestContext -> Mono.empty());
+        assertDoesNotThrow(() -> ServiceBusUtils.validateConfiguration(configuration, false));
+        assertDoesNotThrow(() -> ServiceBusUtils.validateConfiguration(configuration, true));
+    }
+
+    @Test
+    void validateConfigurationAzureIdentity() {
+        ServiceBusConfiguration configuration = new ServiceBusConfiguration();
+        configuration.setCredentialType(CredentialType.AZURE_IDENTITY);
+        configuration.setConnectionString("test");
+        assertInvalid(configuration, "fullyQualifiedNamespace must be set");
+
         configuration.setFullyQualifiedNamespace("test");
         assertDoesNotThrow(() -> ServiceBusUtils.validateConfiguration(configuration, false));
+        assertDoesNotThrow(() -> ServiceBusUtils.validateConfiguration(configuration, true));
+    }
+
+    @Test
+    void validateConfigurationUnsupportedCredentialType() {
+        ServiceBusConfiguration configuration = new ServiceBusConfiguration();
+        configuration.setCredentialType(CredentialType.CLIENT_SECRET);
+        configuration.setConnectionString("test");
+        configuration.setFullyQualifiedNamespace("test");
+        assertInvalid(configuration, "credentialType CLIENT_SECRET is not supported");
+    }
+
+    private static void assertInvalid(ServiceBusConfiguration configuration, String message) {
+        for (boolean consumer : new boolean[] { true, false }) {
+            IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                    () -> ServiceBusUtils.validateConfiguration(configuration, consumer));
+            assertTrue(e.getMessage().contains(message), e.getMessage());
+        }
     }
 
     @Test

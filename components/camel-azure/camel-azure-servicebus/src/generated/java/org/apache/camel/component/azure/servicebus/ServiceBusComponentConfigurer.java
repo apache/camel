@@ -93,7 +93,7 @@ public class ServiceBusComponentConfigurer extends PropertyConfigurerSupport imp
 
     @Override
     public String[] getAutowiredNames() {
-        return new String[]{"processorClient", "senderClient", "tokenCredential"};
+        return new String[]{"tokenCredential"};
     }
 
     @Override

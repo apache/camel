@@ -58,6 +58,10 @@ public class ServiceBusConfigurationOptionsProxy {
                 ServiceBusProducerOperationDefinition.class);
     }
 
+    public String getSessionId(final Exchange exchange) {
+        return getOption(exchange, ServiceBusConstants.SESSION_ID, configuration::getSessionId, String.class);
+    }
+
     private <R> R getOption(
             final Exchange exchange, final String headerName, final Supplier<R> fallbackFn, final Class<R> type) {
         // we first try to look if our value in exchange otherwise fallback to fallbackFn which could be either a function or constant

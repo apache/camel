@@ -331,6 +331,9 @@ public interface AzureServicebusComponentBuilderFactory {
          * processMessage callback it was built with, not to the route, and the
          * consumer options (such as serviceBusReceiveMode,
          * maxAutoLockRenewDuration or enableDeadLettering) do not apply to it.
+         * Deprecation note: The route gets no message from this client. Remove
+         * the option and set the connection options on the endpoint: the
+         * consumer then builds a client that hands its messages to the route.
          * 
          * The option is a:
          * &lt;code&gt;com.azure.messaging.servicebus.ServiceBusProcessorClient&lt;/code&gt; type.
@@ -340,6 +343,7 @@ public interface AzureServicebusComponentBuilderFactory {
          * &#64;param processorClient the value to set
          * &#64;return the dsl builder
          */
+        @Deprecated
         default AzureServicebusComponentBuilder processorClient(com.azure.messaging.servicebus.ServiceBusProcessorClient processorClient) {
             doSetProperty("processorClient", processorClient);
             return this;
@@ -580,7 +584,7 @@ public interface AzureServicebusComponentBuilderFactory {
         /**
          * The session id that the producer sets on every message it sends, as a
          * session-enabled queue or topic needs one. The
-         * CamelAzureServiceBusSessionId header is not used.
+         * CamelAzureServiceBusSessionId header overrides it.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
