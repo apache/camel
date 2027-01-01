@@ -82,6 +82,7 @@ public class MllpTcpServerConsumerAutoAcknowledgementWithBridgeErrorHandlerTest
         result.expectedBodiesReceived(testMessage);
         complete.expectedMessageCount(1);
         ackGenerationEx.expectedMessageCount(1);
+        failure.expectedMessageCount(1);
 
         unparsableMessage(testMessage);
 

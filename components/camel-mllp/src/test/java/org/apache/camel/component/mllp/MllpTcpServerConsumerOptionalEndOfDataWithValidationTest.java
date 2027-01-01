@@ -103,6 +103,14 @@ public class MllpTcpServerConsumerOptionalEndOfDataWithValidationTest
 
     @Override
     @Test
+    public void testInitialMessageWithoutEndOfDataByte() {
+        expectedCompleteCount = 1;
+
+        super.testInitialMessageWithoutEndOfDataByte();
+    }
+
+    @Override
+    @Test
     public void testMessageWithoutEndOfDataByte() {
         expectedCompleteCount = 2;
 
