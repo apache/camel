@@ -242,9 +242,10 @@ public class PGPDataFormat extends PGPKeyAccessDataFormat implements PGPPublicKe
 
     @Override
     public List<PGPPublicKey> getEncryptionKeys(Exchange exchange, List<String> useridParts) throws Exception {
-        return PGPDataFormatUtil.findPublicKeys(exchange.getContext(), findKeyFileName(exchange),
-                findEncryptionKeyRing(exchange),
-                useridParts, true);
+        String keyFileName = findKeyFileName(exchange);
+        byte[] keyRing = findEncryptionKeyRing(exchange);
+        checkEncryptionKeyRing("encrypt", keyFileName, keyRing);
+        return PGPDataFormatUtil.findPublicKeys(exchange.getContext(), keyFileName, keyRing, useridParts, true);
     }
 
     @Override
@@ -272,9 +273,19 @@ public class PGPDataFormat extends PGPKeyAccessDataFormat implements PGPPublicKe
 
     @Override
     public PGPPrivateKey getPrivateKey(Exchange exchange, long keyId) throws Exception {
-        return PGPDataFormatUtil.findPrivateKeyWithKeyId(exchange.getContext(), findKeyFileName(exchange),
-                findEncryptionKeyRing(exchange),
+        String keyFileName = findKeyFileName(exchange);
+        byte[] keyRing = findEncryptionKeyRing(exchange);
+        checkEncryptionKeyRing("decrypt", keyFileName, keyRing);
+        return PGPDataFormatUtil.findPrivateKeyWithKeyId(exchange.getContext(), keyFileName, keyRing,
                 keyId, findKeyPassword(exchange), getPassphraseAccessor(), getProvider());
+    }
+
+    private static void checkEncryptionKeyRing(String operation, String keyFileName, byte[] keyRing) {
+        if (keyFileName == null && keyRing == null) {
+            throw new IllegalArgumentException(
+                    "Cannot PGP " + operation
+                                               + " message: Neither keyFileName nor encryptionKeyRing is set. Set one of them.");
+        }
     }
 
     @Override

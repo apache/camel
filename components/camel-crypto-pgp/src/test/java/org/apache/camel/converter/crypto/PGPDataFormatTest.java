@@ -472,6 +472,34 @@ public class PGPDataFormatTest extends AbstractPGPDataFormatTest {
     }
 
     @Test
+    void testExceptionForEncryptionWithoutKeyRing() throws Exception {
+
+        encryptor.setKeyFileName(null); // no public keyring! --> no encryption possible
+
+        MockEndpoint mock = getMockEndpoint("mock:exception");
+        mock.expectedMessageCount(1);
+        template.sendBody("direct:subkey", "Test Message");
+        MockEndpoint.assertIsSatisfied(context);
+
+        checkThrownException(mock, IllegalArgumentException.class, null,
+                "Cannot PGP encrypt message: Neither keyFileName nor encryptionKeyRing is set");
+    }
+
+    @Test
+    void testExceptionForDecryptionWithoutKeyRing() throws Exception {
+
+        decryptor.setKeyFileName(null); // no secret keyring! --> no decryption possible
+
+        MockEndpoint mock = getMockEndpoint("mock:exception");
+        mock.expectedMessageCount(1);
+        template.sendBody("direct:subkey", "Test Message");
+        MockEndpoint.assertIsSatisfied(context);
+
+        checkThrownException(mock, IllegalArgumentException.class, null,
+                "Cannot PGP decrypt message: Neither keyFileName nor encryptionKeyRing is set");
+    }
+
+    @Test
     void testExceptionForSignatureVerificationOptionRequired() throws Exception {
 
         encryptor.setSignatureKeyUserid(null); // no signature
