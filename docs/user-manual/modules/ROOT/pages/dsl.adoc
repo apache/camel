@@ -1,23 +1,78 @@
 = DSL
 :description: The domain-specific languages for writing Camel routes: Java, XML, Spring XML and YAML, the Rest DSL, and annotations in Java beans.
+:tabs-sync-option:
 
-Camel has several _Domain Specific Languages_ (DSL) for creating
-xref:components:eips:enterprise-integration-patterns.adoc[Enterprise Integration
-Patterns] or xref:routes.adoc[Routes], as listed below:
+You write a xref:routes.adoc[route] in a _Domain Specific Language_ (DSL): in Java, XML or YAML. All of them have the
+same xref:components:eips:enterprise-integration-patterns.adoc[Enterprise Integration Patterns], components and options,
+and Camel runs the same route.
 
-* xref:java-dsl.adoc[Java DSL]: a Java-based DSL using the fluent builder style.
-* xref:components:others:java-xml-io-dsl.adoc[XML DSL]: an XML-based DSL in Camel XML files only.
-* xref:spring-xml-extensions.adoc[Spring XML]: an XML-based DSL in classic Spring XML files.
-* xref:components:others:yaml-dsl.adoc[YAML DSL]: for creating routes using YAML format.
-* xref:rest-dsl.adoc[Rest DSL]: a DSL to define REST services using REST verbs.
-** xref:rest-dsl-openapi.adoc[Rest DSL contract first]: the Rest DSL with an OpenAPI specification (_contract-first_).
-* xref:bean-integration.adoc[Annotation DSL]: Use annotations in Java beans.
+[summary="The same route in Java, XML and YAML: read JSON files, keep the orders above 100 with jsonpath, and log them; run with camel run",summary-hash=6ceb0fdc]
+== The Same Route in Three DSLs
 
-[summary="Table comparing Java DSL, YAML DSL, XML DSL and Spring XML: what each is good for and what to keep in mind; DSLs can be mixed",summary-hash=600fb306]
+This route reads the files of a folder, and logs the orders with an amount above 100:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+import org.apache.camel.builder.RouteBuilder;
+
+public class BigOrders extends RouteBuilder {
+
+    @Override
+    public void configure() {
+        from("file:orders?noop=true")
+            .filter(jsonpath("$[?(@.amount > 100)]"))
+                .log("Big order: ${body}")
+            .end();
+    }
+}
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:orders?noop=true"/>
+  <filter>
+    <jsonpath>$[?(@.amount > 100)]</jsonpath>
+    <log message="Big order: ${body}"/>
+  </filter>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:orders
+      parameters:
+        noop: true
+      steps:
+        - filter:
+            expression:
+              jsonpath:
+                expression: $[?(@.amount > 100)]
+            steps:
+              - log:
+                  message: "Big order: ${body}"
+----
+====
+
+Each tab is a complete file. You can run it with the xref:camel-jbang.adoc[Camel CLI], such as
+`camel run big-orders.camel.yaml`.
+
+[summary="Table comparing Java DSL, YAML DSL, XML DSL and Spring XML: what each is good for and what to keep in mind; DSLs can be mixed",summary-hash=4a718e67]
 == Which DSL to choose
 
-All the DSLs build the same routes, with the same EIPs and components: pick the one that suits your team and tools.
-You can also mix them in one application, such as Java beans with routes in YAML.
+Pick the one that suits your team and tools. You can also mix them in one application, such as Java beans with routes
+in YAML. To change your mind later, the command xref:camel-jbang-transforming.adoc#_transforming_route_dsl_format[`camel transform route`]
+converts the files of one DSL to another.
 
 [cols="1,3,3",options="header"]
 |===
@@ -44,15 +99,33 @@ an XML schema for the IDE. Teams used to XML.
 | It needs Spring. For XML routes without Spring XML files, use the XML DSL.
 |===
 
-[summary="Links: CamelContext, Routes, Java DSL, Endpoint DSL, type-safe builders, Route Template, Route Reload",summary-hash=da77d6ac]
+[summary="Rest DSL for REST services, the contract-first Rest DSL with OpenAPI, annotations in Java beans, and route templates",summary-hash=bafb8247]
+== More Than Routes
+
+[cols="1,3",options="header"]
+|===
+| DSL | Use it to
+
+| xref:rest-dsl.adoc[Rest DSL]
+| Define a REST service with its paths, in Java, XML or YAML. Each path calls a route.
+
+| xref:rest-dsl-openapi.adoc[Rest DSL, contract first]
+| Start from an OpenAPI specification, which has the paths already. You write a route for each operation.
+
+| xref:bean-integration.adoc[Annotations]
+| Receive and send messages in a Java class, such as with `@Consume` and `@Produce`, without a route.
+
+| xref:route-template.adoc[Route templates]
+| Write a route once, and create several routes from it with other parameters.
+|===
+
+[summary="Links: Routes, CamelContext, Endpoint DSL, type-safe builders, Java DSL Model Writer, Route Diagram, Route Reload",summary-hash=ceb9b6c5]
 == See Also
 
-* xref:camelcontext.adoc[CamelContext] the main entry for Camel is the `CamelContext`
-* xref:routes.adoc[Routes] for general information about a Camel route
-* xref:java-dsl.adoc[Java DSL] for creating routes with a `RouteBuilder`, or in Java lambda style.
-* xref:Endpoint-dsl.adoc[Endpoint DSL] for creating routes using type-safe Camel endpoints in Java.
-* xref:java-dsl-builders.adoc[Type-Safe Builders] for components, data formats and languages in Java.
-* xref:java-dsl-model-writer.adoc[Java DSL Model Writer] for writing routes as Java DSL source code.
-* xref:route-template.adoc[Route Template] for creating reusable route templates.
-* xref:route-diagram.adoc[Route Diagram] for generating visual route diagrams for documentation purposes.
-* xref:route-reload.adoc[Route Reload] for hot-reloading routes in a running Camel application.
+* xref:routes.adoc[Routes]: the parts and the options of a route
+* xref:camelcontext.adoc[CamelContext]: what runs the routes
+* xref:Endpoint-dsl.adoc[Endpoint DSL]: endpoints with code completion in Java, instead of URIs
+* xref:java-dsl-builders.adoc[Type-Safe Builders]: components, data formats and languages in Java
+* xref:java-dsl-model-writer.adoc[Java DSL Model Writer]: for tools that write routes as Java source code
+* xref:route-diagram.adoc[Route Diagram]: a picture of your routes
+* xref:route-reload.adoc[Route Reload]: change a route while Camel runs

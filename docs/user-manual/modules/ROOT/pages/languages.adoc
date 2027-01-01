@@ -1,26 +1,134 @@
 = Languages
+:description: The languages for expressions and predicates in a route, such as Simple, jq, JSONPath, XPath, Groovy and Python, and how to choose one.
+:tabs-sync-option:
 
-To support flexible and powerful xref:components:eips:enterprise-integration-patterns.adoc[Enterprise Integration Patterns],
-Camel supports various Languages to create an xref:expression.adoc[Expression] or xref:predicate.adoc[Predicate]
-within the xref:routes.adoc[Routes] and xref:dsl.adoc[DSL].
+A language reads or calculates a value from the message, such as the country of an order. You use it in the places where
+a route takes an xref:expression.adoc[expression] (a value) or a xref:predicate.adoc[predicate] (true or false).
 
-[summary="More than 25 languages: Groovy, Python, JsonPath, JQ, XPath, HL7 Terser; template engines are components; annotation based expressions in beans",summary-hash=0a3662cc]
-== Supported languages
+[summary="One route with four languages: constant, jsonpath, jq and simple, in Java, XML and YAML, and the log",summary-hash=dd17eb85]
+== Example
 
-There are more than 25 different xref:components:languages:index.adoc[Languages] such
-as scripting languages like Groovy and Python, JSON and XML languages like JsonPath, JQ and XPath, and
-industry specifics such as Health Care (HL7 Terser), and many others.
-See xref:choosing.adoc#_reading_a_value_from_a_message[Which one should I use] for help to pick one.
+This route uses four languages: _constant_ for the body, _jsonpath_ for the id and in the filter, _jq_ to add up the
+pieces, and _simple_ in the text of the log:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("timer:orders?repeatCount=1")
+    .setBody(constant("{\"id\": \"ORD-1001\", \"country\": \"DK\", \"items\": [{\"sku\": \"A1\", \"qty\": 2}, {\"sku\": \"B7\", \"qty\": 1}]}"))
+    .setHeader("orderId", jsonpath("$.id"))
+    .setHeader("pieces", jq("[.items[].qty] | add"))
+    .filter(jsonpath("$[?(@.country == 'DK')]"))
+        .log("${header.orderId}: ${header.pieces} pieces")
+    .end();
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="timer:orders?repeatCount=1"/>
+  <setBody>
+    <constant>{"id": "ORD-1001", "country": "DK", "items": [{"sku": "A1", "qty": 2}, {"sku": "B7", "qty": 1}]}</constant>
+  </setBody>
+  <setHeader name="orderId">
+    <jsonpath>$.id</jsonpath>
+  </setHeader>
+  <setHeader name="pieces">
+    <jq>[.items[].qty] | add</jq>
+  </setHeader>
+  <filter>
+    <jsonpath>$[?(@.country == 'DK')]</jsonpath>
+    <log message="${header.orderId}: ${header.pieces} pieces"/>
+  </filter>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: timer:orders
+      parameters:
+        repeatCount: 1
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: '{"id": "ORD-1001", "country": "DK", "items": [{"sku": "A1", "qty": 2}, {"sku": "B7", "qty": 1}]}'
+        - setHeader:
+            name: orderId
+            expression:
+              jsonpath:
+                expression: $.id
+        - setHeader:
+            name: pieces
+            expression:
+              jq:
+                expression: "[.items[].qty] | add"
+        - filter:
+            expression:
+              jsonpath:
+                expression: $[?(@.country == 'DK')]
+            steps:
+              - log:
+                  message: "${header.orderId}: ${header.pieces} pieces"
+----
+====
+
+[source,text]
+----
+ORD-1001: 3 pieces
+----
+
+[summary="Table: simple, jq, jsonpath, xpath, groovy, python, java method, hl7terser, tokenize by what you have; more than 25 languages; template engines are components",summary-hash=1a32fede]
+== [[_supported_languages]]Which Language
+
+There are more than 25, see the xref:components:languages:index.adoc[list of languages]. These are the usual ones:
+
+[cols="3,2",options="header"]
+|===
+| You need | Language
+| Headers, properties, variables, simple comparisons, text with values in it | xref:components:languages:simple-language.adoc[simple], which needs no extra dependency
+| A value from JSON | xref:components:languages:jq-language.adoc[jq] or xref:components:languages:jsonpath-language.adoc[jsonpath]
+| A value from XML | xref:components:languages:xpath-language.adoc[xpath]
+| A few lines of code | xref:components:languages:groovy-language.adoc[groovy] or xref:components:languages:python-language.adoc[python]
+| A Java method | xref:components:languages:bean-language.adoc[bean method]
+| To split a large file by line or by a token | xref:components:languages:tokenize-language.adoc[tokenize] or xref:components:languages:xtokenize-language.adoc[xtokenize]
+| A field of an HL7 message | xref:components:languages:hl7terser-language.adoc[hl7terser]
+|===
+
+The guide xref:choosing.adoc#_reading_a_value_from_a_message[Which one should I use] compares those that read JSON and
+XML, with the dependency of each. xref:expression.adoc[Expression] has the rest: the type of the result, what happens when
+there is no value, and how to keep a long expression in a file.
+
 Template engines, such as Velocity and Freemarker, are components: see xref:template-engines.adoc[Template Engines].
 
-Most of these languages are also supported as
-xref:bean-binding.adoc#_expressions_as_parameters[annotations on parameters] in Java beans.
+[summary="Annotations such as @JsonPath, @XPath and @Simple on method parameters of a Java bean; camel.language.* options in application.properties",summary-hash=73e45f14]
+== Outside of a Route
 
+Most languages also have xref:bean-binding.adoc#_expressions_as_parameters[annotations for the parameters] of a Java
+method, such as `@Simple`, `@JsonPath` and `@XPath`.
 
-[summary="Register with @Language modelName language and @Metadata to use the generic LanguageExpression; language() in Java, XML, YAML; camel.language.* config",summary-hash=25a74e09]
-== Component-provided languages and tooling
+Some languages have options that you can set for all routes in `application.properties`, with `camel.language.` and the
+name of the language. For example, a message fails when _jsonpath_ does not find the field. With this line, the result is
+empty instead:
 
-A language can use the existing generic `LanguageExpression` without adding a dedicated
+[source,properties]
+----
+camel.language.jsonpath.suppressExceptions = true
+----
+
+[summary="Register with @Language modelName language and @Metadata to use the generic LanguageExpression; language() in Java, XML, YAML; camel.language.* config",summary-hash=ad36da1b]
+== [[_component_provided_languages_and_tooling]]Your Own Language
+
+This section is for authors of components. A language can use the existing generic `LanguageExpression` without adding a dedicated
 expression model to Camel core. Register its implementation with
 `@Language(value = "myLanguage", modelName = "language")` and provide class-level
 `@Metadata` with `title`, `description`, `label`, and `firstVersion`.
@@ -30,7 +138,7 @@ model. Existing languages retain their named core models by default.
 Use `language("myLanguage", "expression")` in Java, `<language language="myLanguage">`
 in XML, or the generic `language:` expression in YAML. This registration does not add a
 native XML element, YAML key or Java builder method for the language. Configure language
-settings separately through Camel Main's `camel.language.myLanguage.*` binding or its Language SPI.
+settings separately through Camel Main's `+camel.language.myLanguage.*+` binding or its Language SPI.
 
 The catalog entry describes the generic expression model, not the implementation's global
 configuration properties. Downstream generators that derive configuration classes from
