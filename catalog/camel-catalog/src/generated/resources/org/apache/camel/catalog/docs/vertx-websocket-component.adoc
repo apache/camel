@@ -128,7 +128,7 @@ URI, Camel decodes the URI before the component reads it, so write a value that 
 token or a signature) as a raw value, for example `token=RAW(a+b/c=)`. It then reaches the server as written. See
 xref:manual::endpoint.adoc#_configuring_parameter_values_using_raw_values_such_as_passwords[raw values].
 
-[summary="Producer and consumeAsClient as clients; wss: and default ports; handshake. header options; reconnectInterval, maxReconnectAttempts",summary-hash=887ffc15]
+[summary="Producer and consumeAsClient as clients; wss: and default ports; handshake. header options; reconnectInterval, maxReconnectAttempts",summary-hash=252fda65]
 === Connecting to a remote WebSocket server
 
 The producer and a consumer with `consumeAsClient=true` are WebSocket clients. They connect to the server at the host,
@@ -161,14 +161,16 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="vertx-websocket:wss://example.com/feed?consumeAsClient=true&amp;reconnectInterval=5000&amp;handshake.Authorization=RAW(Bearer {{api.token}})"/>
-  <log message="Got WebSocket message ${body}"/>
-</route>
-<route>
-  <from uri="direct:send"/>
-  <to uri="vertx-websocket:wss://example.com/chat?handshake.Authorization=RAW(Bearer {{api.token}})"/>
-</route>
+<routes>
+  <route>
+    <from uri="vertx-websocket:wss://example.com/feed?consumeAsClient=true&amp;reconnectInterval=5000&amp;handshake.Authorization=RAW(Bearer {{api.token}})"/>
+    <log message="Got WebSocket message ${body}"/>
+  </route>
+  <route>
+    <from uri="direct:send"/>
+    <to uri="vertx-websocket:wss://example.com/chat?handshake.Authorization=RAW(Bearer {{api.token}})"/>
+  </route>
+</routes>
 ----
 
 YAML::
@@ -196,7 +198,7 @@ YAML::
 ----
 ====
 
-[summary="Path parameters in the server path and client query parameters as exchange headers, in Java, XML, YAML; producer continues on a Vert.x worker thread",summary-hash=e9f34a0c]
+[summary="Path parameters in the server path and client query parameters as exchange headers, in Java, XML, YAML; producer continues on a Vert.x worker thread",summary-hash=3a1dfd86]
 === Path & query parameters
 
 The WebSocket server consumer supports the configuration of parameterized paths. The path parameter value will be set
@@ -254,15 +256,16 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="direct:sendChatMessage"/>
-  <to uri="vertx-websocket:localhost:8080/chat/camel?role=admin"/>
-</route>
-
-<route>
-  <from uri="vertx-websocket:localhost:8080/chat/{user}"/>
-  <log message="New message from ${header.user} (${header.role}) >>> ${body}"/>
-</route>
+<routes>
+  <route>
+    <from uri="direct:sendChatMessage"/>
+    <to uri="vertx-websocket:localhost:8080/chat/camel?role=admin"/>
+  </route>
+  <route>
+    <from uri="vertx-websocket:localhost:8080/chat/{user}"/>
+    <log message="New message from ${header.user} (${header.role}) >>> ${body}"/>
+  </route>
+</routes>
 ----
 
 YAML::
@@ -290,7 +293,7 @@ A message the producer sends completes on a Vert.x event loop thread. The route 
 Vert.x worker pool, so a step after the producer may block (such as an HTTP call, or another `vertx-websocket` producer
 that connects to a server) without stalling the WebSocket I/O of that event loop.
 
-[summary="Broadcast with sendToAll=true or CamelVertxWebsocket.sendToAll; CamelVertxWebsocket.connectionKey for specific peers, WARN if none connected",summary-hash=712481ff]
+[summary="Broadcast with sendToAll=true or CamelVertxWebsocket.sendToAll; CamelVertxWebsocket.connectionKey for specific peers, WARN if none connected",summary-hash=c36fcccc]
 === Sending messages to peers connected to the vertx-websocket server consumer
 
 NOTE: This section only applies when producing messages to a WebSocket hosted by the camel-vertx-websocket consumer.
@@ -317,18 +320,19 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="vertx-websocket:localhost:8080/chat"/>
-  <log message="Got WebSocket message ${body}"/>
-</route>
-
-<route>
-  <from uri="direct:broadcastMessage"/>
-  <setBody>
-    <constant>This is a broadcast message!</constant>
-  </setBody>
-  <to uri="vertx-websocket:localhost:8080/chat?sendToAll=true"/>
-</route>
+<routes>
+  <route>
+    <from uri="vertx-websocket:localhost:8080/chat"/>
+    <log message="Got WebSocket message ${body}"/>
+  </route>
+  <route>
+    <from uri="direct:broadcastMessage"/>
+    <setBody>
+      <constant>This is a broadcast message!</constant>
+    </setBody>
+    <to uri="vertx-websocket:localhost:8080/chat?sendToAll=true"/>
+  </route>
+</routes>
 ----
 
 YAML::
@@ -386,21 +390,22 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="vertx-websocket:localhost:8080/chat"/>
-  <log message="Got WebSocket message ${body}"/>
-</route>
-
-<route>
-  <from uri="direct:broadcastMessage"/>
-  <setBody>
-    <constant>This is a broadcast message!</constant>
-  </setBody>
-  <setHeader name="CamelVertxWebsocket.connectionKey">
-    <constant>key-1,key-2,key-3</constant>
-  </setHeader>
-  <to uri="vertx-websocket:localhost:8080/chat"/>
-</route>
+<routes>
+  <route>
+    <from uri="vertx-websocket:localhost:8080/chat"/>
+    <log message="Got WebSocket message ${body}"/>
+  </route>
+  <route>
+    <from uri="direct:broadcastMessage"/>
+    <setBody>
+      <constant>This is a broadcast message!</constant>
+    </setBody>
+    <setHeader name="CamelVertxWebsocket.connectionKey">
+      <constant>key-1,key-2,key-3</constant>
+    </setHeader>
+    <to uri="vertx-websocket:localhost:8080/chat"/>
+  </route>
+</routes>
 ----
 
 YAML::

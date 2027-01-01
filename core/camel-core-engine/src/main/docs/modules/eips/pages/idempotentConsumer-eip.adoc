@@ -387,7 +387,7 @@ messages with the same key that are in progress at the same time are both proces
 
 See xref:manual::delivery-guarantees.adoc[Delivery Guarantees] for an example with a queue, a database and Kafka.
 
-[summary="skipDuplicate=false lets the duplicate through with the exchange property CamelDuplicateMessage, and a choice decides; Java, XML and YAML",summary-hash=63873c10]
+[summary="skipDuplicate=false lets the duplicate through with the exchange property CamelDuplicateMessage, and a choice decides; Java, XML and YAML",summary-hash=6e74b5c0]
 == Handling the duplicates in the route
 
 To do something with a duplicate, such as to log it or to send the old answer again, set `skipDuplicate` to `false`. The duplicate then goes through the block, too, and
@@ -415,23 +415,24 @@ XML::
 +
 [source,xml]
 ----
-<bean name="myRepo" type="org.apache.camel.support.KeyValueIdempotentRepository"/>
-
-<route>
-    <from uri="direct:start"/>
-    <idempotentConsumer idempotentRepository="myRepo" skipDuplicate="false">
-        <header>messageId</header>
-        <choice>
-            <when>
-                <simple>${exchangeProperty.CamelDuplicateMessage} == true</simple>
-                <log message="Message ${header.messageId} is a duplicate"/>
-            </when>
-            <otherwise>
-                <to uri="mock:result"/>
-            </otherwise>
-        </choice>
-    </idempotentConsumer>
-</route>
+<camel>
+  <bean name="myRepo" type="org.apache.camel.support.KeyValueIdempotentRepository"/>
+  <route>
+      <from uri="direct:start"/>
+      <idempotentConsumer idempotentRepository="myRepo" skipDuplicate="false">
+          <header>messageId</header>
+          <choice>
+              <when>
+                  <simple>${exchangeProperty.CamelDuplicateMessage} == true</simple>
+                  <log message="Message ${header.messageId} is a duplicate"/>
+              </when>
+              <otherwise>
+                  <to uri="mock:result"/>
+              </otherwise>
+          </choice>
+      </idempotentConsumer>
+  </route>
+</camel>
 ----
 
 YAML::

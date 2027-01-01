@@ -4,7 +4,7 @@
 
 A route policy watches a route, and can start, stop or suspend it. For example, it stops taking orders from a queue while the order service is down, so that the orders wait in the queue instead of failing.
 
-[summary="ThrottlingExceptionRoutePolicy on a JMS route: suspend after 5 failures, try again after 10 seconds",summary-hash=24ddfe5a]
+[summary="ThrottlingExceptionRoutePolicy on a JMS route: suspend after 5 failures, try again after 10 seconds",summary-hash=79ab9385]
 == Example
 
 When 5 orders fail within a minute because there is no connection, this route takes no more orders. After 10 seconds, it tries again:
@@ -30,20 +30,21 @@ XML::
 +
 [source,xml]
 ----
-<bean name="ordersPolicy"
-      type="org.apache.camel.throttling.ThrottlingExceptionRoutePolicy">
-    <properties>
-        <property key="failureThreshold" value="5"/>
-        <property key="failureWindow" value="60000"/>
-        <property key="halfOpenAfter" value="10000"/>
-        <property key="exceptions" value="java.net.ConnectException"/>
-    </properties>
-</bean>
-
-<route id="orders" routePolicyRef="ordersPolicy">
-    <from uri="jms:queue:orders"/>
-    <to uri="http:orders.example.com/orders"/>
-</route>
+<camel>
+  <bean name="ordersPolicy"
+        type="org.apache.camel.throttling.ThrottlingExceptionRoutePolicy">
+      <properties>
+          <property key="failureThreshold" value="5"/>
+          <property key="failureWindow" value="60000"/>
+          <property key="halfOpenAfter" value="10000"/>
+          <property key="exceptions" value="java.net.ConnectException"/>
+      </properties>
+  </bean>
+  <route id="orders" routePolicyRef="ordersPolicy">
+      <from uri="jms:queue:orders"/>
+      <to uri="http:orders.example.com/orders"/>
+  </route>
+</camel>
 ----
 
 YAML::

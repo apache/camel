@@ -157,7 +157,7 @@ You can also set headers, which are used instead of what is in the endpoint. Thi
 | `CamelSpringRabbitmqRoutingOverrideKey` | The routing key
 |===
 
-[summary="Request and reply with pattern InOut and direct reply-to; replyTimeout 30 seconds; HTTP routes also wait, use InOnly or disableReplyTo; Java, XML, YAML",summary-hash=0dd1f9ae]
+[summary="Request and reply with pattern InOut and direct reply-to; replyTimeout 30 seconds; HTTP routes also wait, use InOnly or disableReplyTo; Java, XML, YAML",summary-hash=4ec9522d]
 == [[_request_reply]]Wait for a Reply
 
 With the pattern `InOut`, your route waits for an answer. The answer is the body at the end of the other route:
@@ -181,15 +181,17 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="direct:stock"/>
-  <to uri="spring-rabbitmq:stock?routingKey=ask" pattern="InOut"/>
-  <log message="The answer is ${body}"/>
-</route>
-<route>
-  <from uri="spring-rabbitmq:stock?queues=stock-questions&amp;routingKey=ask"/>
-  <to uri="bean:warehouse?method=stockAsJson"/>
-</route>
+<routes>
+  <route>
+    <from uri="direct:stock"/>
+    <to uri="spring-rabbitmq:stock?routingKey=ask" pattern="InOut"/>
+    <log message="The answer is ${body}"/>
+  </route>
+  <route>
+    <from uri="spring-rabbitmq:stock?queues=stock-questions&amp;routingKey=ask"/>
+    <to uri="bean:warehouse?method=stockAsJson"/>
+  </route>
+</routes>
 ----
 
 YAML::
@@ -226,7 +228,7 @@ YAML::
 * *The answer must be text or bytes*, as everything that you send. With a number or a `Map`, the other route fails, and your route gets no answer.
 * *The content type* of the answer is the one of the question, when the answer is text. Set `CamelSpringRabbitmqContentType` for another one.
 
-[summary="CamelSpringRabbitmqDeliveryTime is a point in time, needs a quorum queue and RabbitMQ 4.4; other queues deliver at once without an error",summary-hash=1347302a]
+[summary="CamelSpringRabbitmqDeliveryTime is a point in time, needs a quorum queue and RabbitMQ 4.4; other queues deliver at once without an error",summary-hash=ec0a3bc6]
 == [[_delayed_delivery]]Send a Message for Later
 
 RabbitMQ 4.4 and newer can keep a message until a certain time. Here, the reminder comes 15 minutes later:
@@ -249,17 +251,19 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="direct:order"/>
-  <setHeader name="CamelSpringRabbitmqDeliveryTime">
-    <simple>${date:now+15m}</simple>
-  </setHeader>
-  <to uri="spring-rabbitmq:orders?routingKey=reminder"/>
-</route>
-<route>
-  <from uri="spring-rabbitmq:orders?routingKey=reminder&amp;queues=reminders&amp;arg.queue.x-queue-type=quorum"/>
-  <to uri="bean:reminder"/>
-</route>
+<routes>
+  <route>
+    <from uri="direct:order"/>
+    <setHeader name="CamelSpringRabbitmqDeliveryTime">
+      <simple>${date:now+15m}</simple>
+    </setHeader>
+    <to uri="spring-rabbitmq:orders?routingKey=reminder"/>
+  </route>
+  <route>
+    <from uri="spring-rabbitmq:orders?routingKey=reminder&amp;queues=reminders&amp;arg.queue.x-queue-type=quorum"/>
+    <to uri="bean:reminder"/>
+  </route>
+</routes>
 ----
 
 YAML::

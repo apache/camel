@@ -202,7 +202,7 @@ You can also let only one instance read, with xref:ROOT:master-component.adoc[Ma
 
 `skipLockedEntity` needs Hibernate, and a database that knows `SKIP LOCKED`, such as PostgreSQL, MySQL, Oracle and H2. With another JPA provider, Camel tries the lock without waiting. On PostgreSQL, a lock that fails then rolls back the whole poll. OpenJPA 4.1 waits for the lock anyway.
 
-[summary="The poll marks jobs as CLAIMED and sends the ids to seda; a second route loads each with findEntity=true; Java, XML, YAML",summary-hash=9b7a9c38]
+[summary="The poll marks jobs as CLAIMED and sends the ids to seda; a second route loads each with findEntity=true; Java, XML, YAML",summary-hash=8ea25715]
 == [[_claiming_the_entities_and_processing_them_after_the_poll]]Work for a Long Time on a Row
 
 A poll holds its locks and its transaction until all its rows are done. When your work takes long, only mark the rows in the poll, and work on them in a second route.
@@ -229,19 +229,21 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="jpa:com.example.Ticket?namedQuery=newTickets&amp;maximumResults=10"/>
-  <setBody>
-    <simple>${body.id}</simple>
-  </setBody>
-  <to uri="seda:tickets"/>
-</route>
-<route>
-  <from uri="seda:tickets"/>
-  <to uri="jpa:com.example.Ticket?findEntity=true"/>
-  <to uri="bean:helpDesk?method=assign"/>
-  <to uri="jpa:com.example.Ticket"/>
-</route>
+<routes>
+  <route>
+    <from uri="jpa:com.example.Ticket?namedQuery=newTickets&amp;maximumResults=10"/>
+    <setBody>
+      <simple>${body.id}</simple>
+    </setBody>
+    <to uri="seda:tickets"/>
+  </route>
+  <route>
+    <from uri="seda:tickets"/>
+    <to uri="jpa:com.example.Ticket?findEntity=true"/>
+    <to uri="bean:helpDesk?method=assign"/>
+    <to uri="jpa:com.example.Ticket"/>
+  </route>
+</routes>
 ----
 
 YAML::

@@ -23,16 +23,18 @@ XML::
 +
 [source,xml]
 ----
-<route id="validate" group="order">
-    <from uri="jms:queue:orders"/>
-    <to uri="bean:orderService?method=validate"/>
-    <to uri="direct:process"/>
-</route>
-<route id="process" group="order">
-    <from uri="direct:process"/>
-    <to uri="bean:orderService?method=process"/>
-    <to uri="jms:queue:invoices"/>
-</route>
+<routes>
+  <route id="validate" group="order">
+      <from uri="jms:queue:orders"/>
+      <to uri="bean:orderService?method=validate"/>
+      <to uri="direct:process"/>
+  </route>
+  <route id="process" group="order">
+      <from uri="direct:process"/>
+      <to uri="bean:orderService?method=process"/>
+      <to uri="jms:queue:invoices"/>
+  </route>
+</routes>
 ----
 
 YAML::

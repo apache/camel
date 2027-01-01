@@ -837,7 +837,7 @@ AiAgentBody body = new AiAgentBody()
 String response = template.requestBody("direct:chat", body, String.class);
 ----
 
-[summary="ai-tool routes with tags, description and parameter. options, called by the agent through tags; Java, XML, YAML; camel-ai-tool dependency",summary-hash=10fe00b3]
+[summary="ai-tool routes with tags, description and parameter. options, called by the agent through tags; Java, XML, YAML; camel-ai-tool dependency",summary-hash=8fb61f19]
 === Chat with Tools
 
 Integrate with Camel routes as tools. The LangChain4j Agent component integrates with Camel Routes defined using the `ai-tool` component via the `tags` parameter.
@@ -864,26 +864,26 @@ XML::
 +
 [source,xml]
 ----
-<!-- Define tool routes -->
-<route>
-  <from uri="ai-tool:userDb?tags=users&amp;description=Query user database&amp;parameter.userId=string"/>
-  <setBody>
-    <constant>{"name": "John Doe", "id": "123"}</constant>
-  </setBody>
-</route>
-
-<route>
-  <from uri="ai-tool:weather?tags=weather&amp;description=Get weather information&amp;parameter.city=string"/>
-  <setBody>
-    <constant>{"weather": "sunny", "temperature": "22°C"}</constant>
-  </setBody>
-</route>
-
-<!-- Agent with tools -->
-<route>
-  <from uri="direct:chat"/>
-  <to uri="langchain4j-agent:tools?agent=#simpleAgent&amp;tags=users,weather"/>
-</route>
+<routes>
+  <!-- Define tool routes -->
+  <route>
+    <from uri="ai-tool:userDb?tags=users&amp;description=Query user database&amp;parameter.userId=string"/>
+    <setBody>
+      <constant>{"name": "John Doe", "id": "123"}</constant>
+    </setBody>
+  </route>
+  <route>
+    <from uri="ai-tool:weather?tags=weather&amp;description=Get weather information&amp;parameter.city=string"/>
+    <setBody>
+      <constant>{"weather": "sunny", "temperature": "22°C"}</constant>
+    </setBody>
+  </route>
+  <!-- Agent with tools -->
+  <route>
+    <from uri="direct:chat"/>
+    <to uri="langchain4j-agent:tools?agent=#simpleAgent&amp;tags=users,weather"/>
+  </route>
+</routes>
 ----
 
 YAML::

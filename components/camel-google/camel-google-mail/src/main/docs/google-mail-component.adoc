@@ -210,7 +210,7 @@ The transformer:
 * Sets `In-Reply-To` and `References` headers when `messageId` is present
 * Associates the draft with the correct thread when `threadId` is present
 
-[summary="drafts/create with inBody=content: a draft reply to a received message and a new draft from headers; Java, YAML and XML",summary-hash=e8cf445a]
+[summary="drafts/create with inBody=content: a draft reply to a received message and a new draft from headers; Java, YAML and XML",summary-hash=88ff6ca9]
 === Examples
 
 [tabs]
@@ -293,34 +293,35 @@ XML::
 +
 [source,xml]
 ----
-<!-- Create a draft reply from a received message -->
-<route>
-    <from uri="google-mail-stream:0"/>
-    <setBody>
-        <constant>Thank you for your message. I will respond soon.</constant>
-    </setBody>
-    <transformDataType toType="google-mail:draft"/>
-    <to uri="google-mail:drafts/create?userId=me&amp;inBody=content"/>
-</route>
-
-<!-- Create a new draft (no threading) -->
-<route>
-    <from uri="direct:newDraft"/>
-    <setBody>
-        <constant>This is a new draft message</constant>
-    </setBody>
-    <setHeader name="CamelGoogleMailStreamFrom">
-        <constant>sender@example.com</constant>
-    </setHeader>
-    <setHeader name="CamelGoogleMailStreamTo">
-        <constant>recipient@example.com</constant>
-    </setHeader>
-    <setHeader name="CamelGoogleMailStreamSubject">
-        <constant>New Draft</constant>
-    </setHeader>
-    <transformDataType toType="google-mail:draft"/>
-    <to uri="google-mail:drafts/create?userId=me&amp;inBody=content"/>
-</route>
+<routes>
+  <!-- Create a draft reply from a received message -->
+  <route>
+      <from uri="google-mail-stream:0"/>
+      <setBody>
+          <constant>Thank you for your message. I will respond soon.</constant>
+      </setBody>
+      <transformDataType toType="google-mail:draft"/>
+      <to uri="google-mail:drafts/create?userId=me&amp;inBody=content"/>
+  </route>
+  <!-- Create a new draft (no threading) -->
+  <route>
+      <from uri="direct:newDraft"/>
+      <setBody>
+          <constant>This is a new draft message</constant>
+      </setBody>
+      <setHeader name="CamelGoogleMailStreamFrom">
+          <constant>sender@example.com</constant>
+      </setHeader>
+      <setHeader name="CamelGoogleMailStreamTo">
+          <constant>recipient@example.com</constant>
+      </setHeader>
+      <setHeader name="CamelGoogleMailStreamSubject">
+          <constant>New Draft</constant>
+      </setHeader>
+      <transformDataType toType="google-mail:draft"/>
+      <to uri="google-mail:drafts/create?userId=me&amp;inBody=content"/>
+  </route>
+</routes>
 ----
 ====
 

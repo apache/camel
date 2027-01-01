@@ -5,7 +5,7 @@ xref:ROOT:spring-rabbitmq-component.adoc[Back to Spring RabbitMQ Component]
 
 How Camel makes the exchanges and queues, and how to use the ones that you have already.
 
-[summary="exchangeType direct, fanout, topic or headers; routingKey with star and hash wildcards; arg.binding for headers",summary-hash=8eefdc41]
+[summary="exchangeType direct, fanout, topic or headers; routingKey with star and hash wildcards; arg.binding for headers",summary-hash=91706b1d]
 == The Kinds of Exchanges
 
 The option `exchangeType` says which queues get a message:
@@ -39,14 +39,16 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="direct:order"/>
-  <to uri="spring-rabbitmq:all-orders?routingKey=orders.eu.new"/>
-</route>
-<route>
-  <from uri="spring-rabbitmq:all-orders?exchangeType=topic&amp;queues=eu-all&amp;routingKey=orders.eu.#"/>
-  <log message="Got ${body}"/>
-</route>
+<routes>
+  <route>
+    <from uri="direct:order"/>
+    <to uri="spring-rabbitmq:all-orders?routingKey=orders.eu.new"/>
+  </route>
+  <route>
+    <from uri="spring-rabbitmq:all-orders?exchangeType=topic&amp;queues=eu-all&amp;routingKey=orders.eu.#"/>
+    <log message="Got ${body}"/>
+  </route>
+</routes>
 ----
 
 YAML::

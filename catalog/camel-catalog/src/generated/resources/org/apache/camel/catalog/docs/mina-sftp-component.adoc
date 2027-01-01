@@ -100,7 +100,7 @@ If the SSH config file exists but does not contain a `User` directive for the ta
 
 IMPORTANT: The OS username fallback only occurs when the SSH config file exists. If no `~/.ssh/config` file exists at all, the connection will fail with "No username specified when the session was created".
 
-[summary="Put the username in the URI for production, such as mina-sftp://deployuser@host/path; Java, XML and YAML examples",summary-hash=5f30152f]
+[summary="Put the username in the URI for production, such as mina-sftp://deployuser@host/path; Java, XML and YAML examples",summary-hash=0208e36f]
 === Explicit Username Recommended
 
 For production deployments, always specify the username explicitly in the URI to ensure predictable behavior across different environments:
@@ -124,17 +124,18 @@ XML::
 +
 [source,xml]
 ----
-<!-- Recommended: explicit username -->
-<route>
-  <from uri="mina-sftp://deployuser@host/path?password=secret"/>
-  <to uri="file:local"/>
-</route>
-
-<!-- Not recommended: relies on SSH config or OS username -->
-<route>
-  <from uri="mina-sftp://host/path?password=secret"/>
-  <to uri="file:local"/>
-</route>
+<routes>
+  <!-- Recommended: explicit username -->
+  <route>
+    <from uri="mina-sftp://deployuser@host/path?password=secret"/>
+    <to uri="file:local"/>
+  </route>
+  <!-- Not recommended: relies on SSH config or OS username -->
+  <route>
+    <from uri="mina-sftp://host/path?password=secret"/>
+    <to uri="file:local"/>
+  </route>
+</routes>
 ----
 
 YAML::

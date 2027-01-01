@@ -172,7 +172,7 @@ An `onException` for all routes of a class or a file runs in the called route, a
 
 NOTE: A `direct` route that a REST service calls is usually made a part of the REST route, see xref:rest-dsl.adoc[Rest DSL]. They are then one route, and an exception that leaves a Do Try in it is not handled by any `onException`.
 
-[summary="doTry around direct catches the exception after the redeliveries of the called route; Java, XML and YAML",summary-hash=3822291a]
+[summary="doTry around direct catches the exception after the redeliveries of the called route; Java, XML and YAML",summary-hash=ed2c2794]
 === Catch the Error of a Called Route
 
 With a Do Try, the calling route gets the exception after the last attempt of the called route:
@@ -200,27 +200,29 @@ XML::
 +
 [source,xml]
 ----
-<route>
-    <from uri="direct:order"/>
-    <doTry>
-        <to uri="direct:inventory"/>
-        <doCatch>
-            <exception>java.io.IOException</exception>
-            <setBody>
-                <constant>Inventory not available</constant>
-            </setBody>
-        </doCatch>
-    </doTry>
-</route>
-<route>
-    <errorHandler>
-        <defaultErrorHandler>
-            <redeliveryPolicy maximumRedeliveries="3" redeliveryDelay="1000"/>
-        </defaultErrorHandler>
-    </errorHandler>
-    <from uri="direct:inventory"/>
-    <to uri="bean:inventory"/>
-</route>
+<routes>
+  <route>
+      <from uri="direct:order"/>
+      <doTry>
+          <to uri="direct:inventory"/>
+          <doCatch>
+              <exception>java.io.IOException</exception>
+              <setBody>
+                  <constant>Inventory not available</constant>
+              </setBody>
+          </doCatch>
+      </doTry>
+  </route>
+  <route>
+      <errorHandler>
+          <defaultErrorHandler>
+              <redeliveryPolicy maximumRedeliveries="3" redeliveryDelay="1000"/>
+          </defaultErrorHandler>
+      </errorHandler>
+      <from uri="direct:inventory"/>
+      <to uri="bean:inventory"/>
+  </route>
+</routes>
 ----
 
 YAML::
@@ -256,7 +258,7 @@ YAML::
             uri: bean:inventory
 ----
 ====
-[summary="Put the steps in a route with noErrorHandler and call it with direct, so that a redelivery runs all of them",summary-hash=5a4b4673]
+[summary="Put the steps in a route with noErrorHandler and call it with direct, so that a redelivery runs all of them",summary-hash=e961a588]
 === [[_how_do_i_retry_processing_a_message_from_a_certain_point_back_or_an_entire_route]]Try Several Steps Again
 
 To run several steps again, and not only the one that failed, put them in a route without an error handler. When a step in `direct:book` fails here, the calling route tries again, and both steps run again:
@@ -283,24 +285,26 @@ XML::
 +
 [source,xml]
 ----
-<route>
-    <errorHandler>
-        <defaultErrorHandler>
-            <redeliveryPolicy maximumRedeliveries="2" redeliveryDelay="1000"/>
-        </defaultErrorHandler>
-    </errorHandler>
-    <from uri="direct:trip"/>
-    <to uri="direct:book"/>
-    <to uri="bean:sendTicket"/>
-</route>
-<route>
-    <errorHandler>
-        <noErrorHandler/>
-    </errorHandler>
-    <from uri="direct:book"/>
-    <to uri="bean:findSeat"/>
-    <to uri="bean:reserveSeat"/>
-</route>
+<routes>
+  <route>
+      <errorHandler>
+          <defaultErrorHandler>
+              <redeliveryPolicy maximumRedeliveries="2" redeliveryDelay="1000"/>
+          </defaultErrorHandler>
+      </errorHandler>
+      <from uri="direct:trip"/>
+      <to uri="direct:book"/>
+      <to uri="bean:sendTicket"/>
+  </route>
+  <route>
+      <errorHandler>
+          <noErrorHandler/>
+      </errorHandler>
+      <from uri="direct:book"/>
+      <to uri="bean:findSeat"/>
+      <to uri="bean:reserveSeat"/>
+  </route>
+</routes>
 ----
 
 YAML::

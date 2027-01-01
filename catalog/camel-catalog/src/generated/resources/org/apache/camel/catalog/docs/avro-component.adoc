@@ -166,7 +166,7 @@ resolution in the JVM: for every Avro RPC endpoint, every xref:dataformats:avro-
 every Camel context in the same JVM. A trusted package stays trusted until the JVM is restarted; stopping the endpoint
 or the route does not remove it. Only add packages that hold your own Avro model classes.
 
-[summary="http producer with CamelAvroMessageName or message in the URI; netty consumer with choice; a route per message, singleParameter; Java, XML, YAML",summary-hash=1b0f31c2]
+[summary="http producer with CamelAvroMessageName or message in the URI; netty consumer with choice; a route per message, singleParameter; Java, XML, YAML",summary-hash=a074cb0b]
 == Examples
 
 An example of using camel avro producers via http:
@@ -334,14 +334,16 @@ XML::
 +
 [source,xml]
 ----
-        <route>
-            <from uri="avro:netty:localhost:{{avroport}}/put?protocolClassName=org.apache.camel.avro.generated.KeyValueProtocol"/>
-            <process ref="putProcessor"/>
-        </route>
-        <route>
-            <from uri="avro:netty:localhost:{{avroport}}/get?protocolClassName=org.apache.camel.avro.generated.KeyValueProtocol&amp;singleParameter=true"/>
-            <process ref="getProcessor"/>
-        </route>
+<routes>
+          <route>
+              <from uri="avro:netty:localhost:{{avroport}}/put?protocolClassName=org.apache.camel.avro.generated.KeyValueProtocol"/>
+              <process ref="putProcessor"/>
+          </route>
+          <route>
+              <from uri="avro:netty:localhost:{{avroport}}/get?protocolClassName=org.apache.camel.avro.generated.KeyValueProtocol&amp;singleParameter=true"/>
+              <process ref="getProcessor"/>
+          </route>
+</routes>
 ----
 
 YAML::

@@ -24,7 +24,7 @@ include::partial$dataformat-facts.adoc[]
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
-[summary="BeanIODataFormat with a mapping file and streamName (employeeFile); unmarshal CSV to List of Employee and split, marshal back; Java, XML, YAML",summary-hash=fc12d1eb]
+[summary="BeanIODataFormat with a mapping file and streamName (employeeFile); unmarshal CSV to List of Employee and split, marshal back; Java, XML, YAML",summary-hash=be801f01]
 == Usage
 
 An example of a
@@ -63,24 +63,25 @@ XML::
 +
 [source,xml]
 ----
-<route>
-    <from uri="direct:unmarshal"/>
-    <unmarshal>
-        <beanio mapping="org/apache/camel/dataformat/beanio/mappings.xml" streamName="employeeFile"/>
-    </unmarshal>
-    <split>
-        <simple>${body}</simple>
-        <to uri="mock:beanio-unmarshal"/>
-    </split>
-</route>
-
-<route>
-    <from uri="direct:marshal"/>
-    <marshal>
-        <beanio mapping="org/apache/camel/dataformat/beanio/mappings.xml" streamName="employeeFile"/>
-    </marshal>
-    <to uri="mock:beanio-marshal"/>
-</route>
+<routes>
+  <route>
+      <from uri="direct:unmarshal"/>
+      <unmarshal>
+          <beanio mapping="org/apache/camel/dataformat/beanio/mappings.xml" streamName="employeeFile"/>
+      </unmarshal>
+      <split>
+          <simple>${body}</simple>
+          <to uri="mock:beanio-unmarshal"/>
+      </split>
+  </route>
+  <route>
+      <from uri="direct:marshal"/>
+      <marshal>
+          <beanio mapping="org/apache/camel/dataformat/beanio/mappings.xml" streamName="employeeFile"/>
+      </marshal>
+      <to uri="mock:beanio-marshal"/>
+  </route>
+</routes>
 ----
 
 YAML::

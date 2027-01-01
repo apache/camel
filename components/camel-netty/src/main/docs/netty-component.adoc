@@ -96,9 +96,8 @@ so Camel knows it should look up.
 Read below about using non-shareable encoders/decoders.
 ====
 
-[[Netty-NonShareableEncodersOrDecoders]]
 [summary="Encoders or decoders without @Shareable must implement ChannelHandlerFactory and newChannelHandler, else a WARN; ChannelHandlerFactories helper",summary-hash=6ae1f02b]
-==== Using non-shareable encoders or decoders
+==== [[Netty-NonShareableEncodersOrDecoders]]Using non-shareable encoders or decoders
 
 If your encoders or decoders are not shareable (e.g., they don't have the
 @Shareable class annotation), then your encoder/decoder must implement
@@ -242,7 +241,7 @@ and is at most `decoderMaxLineLength` bytes long (1024 by default).
 `ChannelHandlerFactories.newDelimiterBasedFrameDecoder(...)`, followed by a decoder of the payload, as in
 <<_using_multiple_codecs,Using Multiple Codecs>>.
 
-[summary="encoders and decoders lists in the registry: LengthFieldBasedFrameDecoder, StringDecoder, LengthFieldPrepender; Spring setup; Java, XML, YAML",summary-hash=efcaf780]
+[summary="encoders and decoders lists in the registry: LengthFieldBasedFrameDecoder, StringDecoder, LengthFieldPrepender; Spring setup; Java, XML, YAML",summary-hash=bce600ad]
 ==== Using Multiple Codecs
 
 In certain cases, it may be necessary to add chains of encoders and
@@ -330,14 +329,16 @@ XML::
 +
 [source,xml]
 ----
-<route>
-    <from uri="direct:multiple-codec"/>
-    <to uri="netty:tcp://0.0.0.0:5150?encoders=#encoders&amp;sync=false"/>
-</route>
-<route>
-    <from uri="netty:tcp://0.0.0.0:5150?decoders=#length-decoder,#string-decoder&amp;sync=false"/>
-    <to uri="mock:multiple-codec"/>
-</route>
+<routes>
+  <route>
+      <from uri="direct:multiple-codec"/>
+      <to uri="netty:tcp://0.0.0.0:5150?encoders=#encoders&amp;sync=false"/>
+  </route>
+  <route>
+      <from uri="netty:tcp://0.0.0.0:5150?decoders=#length-decoder,#string-decoder&amp;sync=false"/>
+      <to uri="mock:multiple-codec"/>
+  </route>
+</routes>
 ----
 
 YAML::
