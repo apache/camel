@@ -60,5 +60,13 @@ public interface CxfProducerOutHolderService {
             @WebParam(name = "second") String second,
             @WebParam(name = "output", mode = WebParam.Mode.OUT) Holder<String> output);
 
+    @RequestWrapper(
+                    localName = "echoWithInOutSoapHeader",
+                    targetNamespace = NAMESPACE,
+                    className = "org.apache.camel.component.cxf.jaxws.CxfProducerInOutSoapHeaderRequest")
+    String echoWithInOutSoapHeader(
+            @WebParam(name = "amount") int amount,
+            @WebParam(mode = WebParam.Mode.INOUT, name = "ENVELOPE_HEADER", header = true) Holder<String> envelopeHeader);
+
     void outOnly(@WebParam(name = "output", mode = WebParam.Mode.OUT) Holder<String> output);
 }

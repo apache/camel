@@ -211,6 +211,24 @@ public class CxfProducerOutHolderTest extends CamelTestSupport {
     }
 
     @Test
+    public void testInOutHoldersArePopulatedWhenUnwrapped() {
+        int invocationCount = SERVICE.getInvocationCount();
+        Holder<String> part = new Holder<>("part");
+        Holder<String> customer = new Holder<>("customer");
+        List<Object> parameters = new ArrayList<>();
+        parameters.add(part);
+        parameters.add(2);
+        parameters.add(customer);
+
+        Exchange exchange = invoke("echoWithInOutHolders", parameters);
+
+        assertNull(exchange.getException());
+        assertEquals(invocationCount + 1, SERVICE.getInvocationCount());
+        assertEquals("updated part", part.value);
+        assertEquals("updated customer", customer.value);
+    }
+
+    @Test
     public void testMissingInOutArgumentIsRejectedWhenWrapped() {
         int invocationCount = SERVICE.getInvocationCount();
 
@@ -225,6 +243,63 @@ public class CxfProducerOutHolderTest extends CamelTestSupport {
         assertTrue(exchange.getException().getMessage().contains("Holder at argument position 3"),
                 exchange.getException().getMessage());
         assertEquals(invocationCount, SERVICE.getInvocationCount());
+    }
+
+    @Test
+    public void testInOutHoldersArePopulatedWhenWrapped() {
+        int invocationCount = SERVICE.getInvocationCount();
+        CxfProducerInOutHoldersRequest request = new CxfProducerInOutHoldersRequest();
+        request.setPart("part");
+        request.setAmount(2);
+        request.setCustomer("customer");
+
+        Holder<String> customer = new Holder<>();
+        List<Object> parameters = new ArrayList<>();
+        parameters.add(request);
+        parameters.add(new Holder<>());
+        parameters.add(customer);
+
+        Exchange exchange = invokeWrapped("echoWithInOutHolders", parameters);
+
+        assertNull(exchange.getException());
+        assertEquals(invocationCount + 1, SERVICE.getInvocationCount());
+        assertEquals("updated customer", customer.value);
+
+        MessageContentsList result = exchange.getMessage().getBody(MessageContentsList.class);
+        assertNotNull(result);
+        assertTrue(result.contains("updated part"), result.toString());
+    }
+
+    @Test
+    public void testMissingInOutSoapHeaderHolderIsRejectedWhenWrapped() {
+        int invocationCount = SERVICE.getInvocationCount();
+        CxfProducerInOutSoapHeaderRequest request = new CxfProducerInOutSoapHeaderRequest();
+        request.setAmount(2);
+
+        Exchange exchange = invokeWrapped("echoWithInOutSoapHeader", request);
+
+        assertInstanceOf(IllegalArgumentException.class, exchange.getException());
+        assertTrue(exchange.getException().getMessage().contains("wrong parameter size to invoke the out service"),
+                exchange.getException().getMessage());
+        assertEquals(invocationCount, SERVICE.getInvocationCount());
+    }
+
+    @Test
+    public void testInOutSoapHeaderHolderIsPopulatedWhenWrapped() {
+        int invocationCount = SERVICE.getInvocationCount();
+        CxfProducerInOutSoapHeaderRequest request = new CxfProducerInOutSoapHeaderRequest();
+        request.setAmount(2);
+
+        Holder<String> envelopeHeader = new Holder<>("input header");
+        List<Object> parameters = new ArrayList<>();
+        parameters.add(request);
+        parameters.add(envelopeHeader);
+
+        Exchange exchange = invokeWrapped("echoWithInOutSoapHeader", parameters);
+
+        assertNull(exchange.getException());
+        assertEquals(invocationCount + 1, SERVICE.getInvocationCount());
+        assertEquals("updated input header", envelopeHeader.value);
     }
 
     @Test

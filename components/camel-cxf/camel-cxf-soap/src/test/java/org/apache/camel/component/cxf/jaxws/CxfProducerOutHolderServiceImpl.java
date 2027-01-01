@@ -43,6 +43,13 @@ public class CxfProducerOutHolderServiceImpl implements CxfProducerOutHolderServ
     }
 
     @Override
+    public String echoWithInOutSoapHeader(int amount, Holder<String> envelopeHeader) {
+        invocationCount.incrementAndGet();
+        envelopeHeader.value = "updated " + envelopeHeader.value;
+        return "amount " + amount;
+    }
+
+    @Override
     public void outBeforeInput(Holder<String> output, String input) {
         invocationCount.incrementAndGet();
         output.value = "out before " + input;

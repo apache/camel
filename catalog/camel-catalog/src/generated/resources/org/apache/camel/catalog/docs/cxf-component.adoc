@@ -628,7 +628,7 @@ method, converts one of its elements: the first non-null element that is of that
 convert to it. With several parameters, this can be another parameter than the one you want. Take the parameter from
 the list by its index instead, such as `${body[1]}` in Simple, or `list.get(1)` in Java.
 
-[summary="POJO producer: CamelCxfOperationName, a List or Object[] of parameters, wrapped=true for wrapper objects, defaultOperationName; reply list",summary-hash=db139cd2]
+[summary="POJO producer: CamelCxfOperationName, a List or Object[] of parameters, wrapped=true for wrapper objects, defaultOperationName; reply list",summary-hash=5a8603c4]
 === How to prepare the message for the Camel CXF endpoint in POJO data format
 
 The Camel CXF endpoint producer is based on the
@@ -650,13 +650,16 @@ at the corresponding output position. Add a separate `Holder` for each `OUT` par
 For example, for a method declared as `String lookup(String id, @WebParam(mode = WebParam.Mode.OUT) Holder<String> details)`,
 add the input value first and then the holder: `params.add(id); params.add(new Holder<String>());`.
 
-When using `wrapped=true`, the request wrapper object occupies the first Java method-argument position. If the first
-Java method parameter is `OUT` or `INOUT`, do not add a `Holder` for it because the wrapper occupies that position; read its output
-value from the reply `MessageContentsList`. For an `OUT` or `INOUT` parameter at a later position, add a `Holder` at the matching
-method-argument position. For `INOUT`, the input value is already in the request wrapper,
-and the `Holder` receives the updated value. If the wrapper contains multiple input
+When using `wrapped=true`, the request wrapper object occupies the first Java method-argument position. For a body
+`OUT` or `INOUT` parameter in that first position, do not add a `Holder`: the wrapper represents it, and its output value
+is read from the reply `MessageContentsList`. For a body `OUT` or `INOUT` parameter at a later position, add a `Holder`
+at the matching method-argument position. For a later body `INOUT` parameter, the input value is already in the request
+wrapper, and the `Holder` receives the updated value. An `INOUT` SOAP header (`header = true`) is not in the request
+wrapper: set the input header value on its `Holder`. If the wrapper contains multiple input
 parameters before that output parameter, fill each intervening position with an empty
-`Holder`. For example, an operation declared as
+`Holder`.
+
+For example, an operation declared as
 `op(String first, String second, @WebParam(mode = WebParam.Mode.OUT) Holder<String> output)` uses
 `params.add(requestWrapper); params.add(new Holder<String>()); params.add(new Holder<String>());`.
 

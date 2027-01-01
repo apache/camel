@@ -2866,7 +2866,7 @@ failed with a `NullPointerException` when no password was set. Code that wants t
 
 The CXF POJO producer now requires a `jakarta.xml.ws.Holder` argument for every
 pure `OUT` parameter at its Java method-argument position. With `wrapped=true`,
-the request wrapper occupies the first position, so an `OUT` or `INOUT` parameter
+the request wrapper occupies the first position, so a body `OUT` or `INOUT` parameter
 in that position is represented by the wrapper and its updated value is read
 from the reply `MessageContentsList`.
 
@@ -2886,7 +2886,9 @@ empty `Holder` instances.
 For `INOUT` parameters with `wrapped=false`, a plain value remains valid.
 Supplying a `Holder` is optional and allows the updated value to be copied
 into it. With `wrapped=true`, a later `INOUT` parameter requires a `Holder`
-because its input value is already in the request wrapper.
+because its input value is already in the request wrapper. An `INOUT` SOAP
+header (`header = true`) is not part of the request wrapper: set the input
+header value on its `Holder`.
 
 === camel-cxf, camel-cxfrs - the continuation timeout error names the continuationTimeout option
 

@@ -344,7 +344,8 @@ public class CxfProducer extends DefaultAsyncProducer {
             if (parameterIndex >= parameters.length
                     || (!inputParameter && !(parameters[parameterIndex] instanceof Holder<?>))) {
                 // A plain INOUT value is valid only when the request is unwrapped.
-                // With wrapped=true, its input value is already in the wrapper, so a Holder is needed.
+                // With wrapped=true, a body INOUT value comes from the wrapper.
+                // A SOAP-header INOUT value is not in the wrapper and its Holder must contain the input header value.
                 boolean plainValueAllowed = inputParameter && !wrapped;
                 String requiredArgument = plainValueAllowed
                         ? "an argument at position " + (parameterIndex + 1)
