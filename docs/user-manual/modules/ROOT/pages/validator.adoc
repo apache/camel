@@ -290,7 +290,7 @@ YAML::
 ====
 
 [summary="Links: Transformer, Validate EIP, contract-first Rest DSL validation",summary-hash=3a7e545e]
-== [[_see_also]]See also
+== See also
 
 * xref:transformer.adoc[Transformer]: transform the message to the declared type
 * xref:components:eips:validate-eip.adoc[Validate]: check a message as a step
