@@ -2962,6 +2962,24 @@ The consumer now reads the `update_seq` of the database when it starts, not when
 between are no longer skipped. The new `since` option sets the start point instead, for example `since=0` to read all
 the changes of the database.
 
+=== camel-cron - cronService works in the configuration, and a wrong name fails
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The `cronService` option of the component had no effect when it was set in the configuration, such as
+`camel.component.cron.cron-service=quartz` in `application.properties`. Camel had chosen the cron service before it set
+the option. The option now works. An application that has set it may therefore use another cron service than before, and
+it no longer starts when the name is neither a `CamelCronService` bean nor the id of a cron service on the classpath
+(`quartz` for camel-quartz, `spring` for camel-spring). Check the value, or remove the option to get the same cron
+service as before.
+
+Without the option, Camel uses the same cron service as before, and now logs a WARN when there is more than one on the
+classpath. This is the case for a Spring Boot application with camel-quartz, as it always has camel-spring. Set
+`cronService` to choose one. They read a number for the day of the week in different ways: `5` is Friday with
+camel-spring, and Thursday with camel-quartz.
+
+`CronComponent.getService()` now returns `null` until the component is started, or has created its first endpoint.
+
 === camel-crypto - an unknown bean name in keystoreName, privateKeyName, publicKeyName or certificateName fails at startup
 
 [.upgrade-impact-behavior]#Behavior change#
