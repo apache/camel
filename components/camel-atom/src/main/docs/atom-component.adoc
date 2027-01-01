@@ -9,55 +9,16 @@
 :component-header: Only consumer is supported
 :category: document
 
-The Atom component is used for polling Atom feeds.
-
-Camel will poll the feed every 500 milliseconds by default (the `delay` option). +
- *Note:* The component currently only supports polling (consuming)
-feeds.
+Your route gets a message for each new entry of an Atom feed, such as a blog or the releases of a project on GitHub. It reads RSS feeds too.
 
 include::partial$component-facts.adoc[]
 
-[summary="The atom://atomUri form, where atomUri is the feed to poll; the tables of options and headers",summary-hash=79bbb691]
-== URI format
-
-----
-atom://atomUri[?options]
-----
-
 include::partial$component-options-links.adoc[]
 
-Where *atomUri* is the URI to the Atom feed to poll.
+[summary="Route from atom that polls the releases feed of apache/camel on GitHub each hour with throttleEntries=false; Java, XML and YAML",summary-hash=5be593ae]
+== [[_uri_format]][[_usage]][[_examples]][[_consumer_example]]Example
 
-
-[summary="splitEntries=true sets one rssreader Item as body, false a List of Item; the CamelAtomFeed header holds all entries, disabled by feedHeader",summary-hash=d837b546]
-== Exchange data format
-
-Camel will set the In body on the returned `Exchange` with the entries.
-Depending on the `splitEntries` flag Camel will either return one
-entry (a `com.apptasticsoftware.rssreader.Item`) or a `List<Item>`.
-
-[width="100%",cols="10%,10%,80%",options="header",]
-|=======================================================================
-|Option |Value |Behavior
-|`splitEntries` |`true` |Only a single entry from the currently being processed feed is set:
-`exchange.in.body(Item)`
-
-|`splitEntries` |`false` |The entire list of entries from the feed is set:
-`exchange.in.body(List<Item>)`
-|=======================================================================
-
-Camel sets the `List<Item>` of all the entries of the feed on the `CamelAtomFeed` header (see the `feedHeader`
-option to disable this).
-
-[summary="Idempotent consumer of feed entries: the default timestamp strategy, idempotent=false, custom and repository strategies",summary-hash=e3b0c442]
-== Usage
-
-[summary="Idempotency on by default, idempotent=false; published and updated timestamps, oldest first; idempotentStrategy with a custom AtomIdempotentStrategy",summary-hash=4b76a6f8]
-=== Avoid reading the same entry more than once (idempotent consumer)
-
-Camel supports Idempotent Consumer
-directly within the component, so it will skip already processed entries.
-This feature is enabled by default, but can be disabled by setting the `idempotent=false` option.
+This route looks for new Git tags of Camel once an hour:
 
 [tabs]
 ====
@@ -65,7 +26,9 @@ Java::
 +
 [source,java]
 ----
-from("atom://http://macstrac.blogspot.com/feeds/posts/default?idempotent=false").to("...");
+from("atom:https://github.com/apache/camel/tags.atom?delay=1h"
+    + "&throttleEntries=false")
+    .log("${body.title.orElse('')} ${body.link.orElse('')}");
 ----
 
 XML::
@@ -73,8 +36,9 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="atom://http://macstrac.blogspot.com/feeds/posts/default?idempotent=false"/>
-  <to uri="..."/>
+  <from uri="atom:https://github.com/apache/camel/tags.atom?delay=1h&amp;
+             throttleEntries=false"/>
+  <log message="${body.title.orElse('')} ${body.link.orElse('')}"/>
 </route>
 ----
 
@@ -84,146 +48,140 @@ YAML::
 ----
 - route:
     from:
-      uri: atom://http://macstrac.blogspot.com/feeds/posts/default
+      uri: atom:https://github.com/apache/camel/tags.atom
       parameters:
+        delay: 1h
+        throttleEntries: false
+      steps:
+        - log:
+            message: "${body.title.orElse('')} ${body.link.orElse('')}"
+----
+====
+
+At the first start, you get all entries that are in the feed, and after that only new ones, and those that were changed.
+
+* *The default is twice a second.* Set `delay`, and be kind to the server.
+* *You get one entry for each `delay`.* With `delay=1h`, that is one entry per hour. Set `throttleEntries=false` to get all of them at once.
+
+[summary="Body is an Item of the library RSS Reader; its getters return Optional; title, link, guid, description, content, author, updated; header CamelAtomFeed; splitEntries=false",summary-hash=0ee47575]
+== [[_exchange_data_format]]What You Get
+
+The body is an `Item` of the library https://github.com/w3stling/rssreader[RSS Reader]. Most of its values are a Java `Optional`, as an entry may not have them:
+
+[cols="2,3",options="header"]
+|===
+| Simple | What it is
+
+| `${body.title.orElse('')}`
+| The title
+
+| `${body.link.orElse('')}`
+| The address of its page
+
+| `${body.guid.orElse('')}`
+| Its ID
+
+| `${body.description.orElse('')}`
+| The summary, or the content when there is no summary
+
+| `${body.author.orElse('')}`
+| The name of the author
+
+| `${body.updated.orElse('')}`
+| When it was changed the last time
+|===
+
+The header `CamelAtomFeed` has a `List` with all entries of the feed. Turn it off with `feedHeader=false`. With `splitEntries=false`, this list is the body, and you get one message for the whole feed each time.
+
+To work with the feed as an object of the whole feed, or to make one, use the xref:dataformats:rss-dataformat.adoc[RSS data format].
+
+[summary="idempotent is on by default and keeps the date of the last entry in memory; idempotentStrategy=repository; idempotent=false with an idempotentConsumer and a file remembers entries after a restart; Java, XML and YAML",summary-hash=6c532827]
+== [[_avoid_reading_the_same_entry_more_than_once_idempotent_consumer]][[_repository_idempotent_strategy]]Get Each Entry Only Once
+
+The component remembers the date of the last entry, and skips the older ones. The entries come from the oldest to the newest, so that it does not miss one.
+
+NOTE: It remembers this in memory. After a restart, you get all entries of the feed again.
+
+When you do not want this, turn it off, and use an xref:eips:idempotentConsumer-eip.adoc[Idempotent Consumer] that keeps the IDs in a file:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("atom:https://github.com/apache/camel/tags.atom?delay=1h"
+    + "&throttleEntries=false&idempotent=false")
+    .idempotentConsumer(simple("${body.guid.orElse('')}"))
+        .idempotentRepository("seen")
+        .log("${body.title.orElse('')}")
+    .end();
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="atom:https://github.com/apache/camel/tags.atom?delay=1h&amp;
+             throttleEntries=false&amp;idempotent=false"/>
+  <idempotentConsumer idempotentRepository="seen">
+    <simple>${body.guid.orElse('')}</simple>
+    <log message="${body.title.orElse('')}"/>
+  </idempotentConsumer>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: atom:https://github.com/apache/camel/tags.atom
+      parameters:
+        delay: 1h
+        throttleEntries: false
         idempotent: false
       steps:
-        - to:
-            uri: "..."
+        - idempotentConsumer:
+            idempotentRepository: seen
+            expression:
+              simple:
+                expression: "${body.guid.orElse('')}"
+            steps:
+              - log:
+                  message: "${body.title.orElse('')}"
 ----
 ====
 
-The default Idempotency strategy uses Atom published and updated timestamps to identify already
-read entries, by filtering all entries older that the _last read_ entry.
-So that no entry is skipped, the consumer routes the entries with this strategy from the oldest to the newest updated
-date (the published date for an entry without an updated date), as with `sortEntries=true`. An entry with the same
-date as the _last read_ entry is distinguished by its id (the `atom:id`, else its link).
-
-The idempotency strategy can be changed by setting the `idempotentStrategy` option. The components support two
-strategies _out-of-the-box_, but custom strategies can be used, by referencing a subclass
-of `org.apache.camel.component.atom.AtomIdempotentStrategy`, with Apache Camel's # notation.
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("atom://http://macstrac.blogspot.com/feeds/posts/default?idempotentStrategy=#myIdempotentStrategy").to("...");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="atom://http://macstrac.blogspot.com/feeds/posts/default?idempotentStrategy=#myIdempotentStrategy"/>
-  <to uri="..."/>
-</route>
-----
-
-YAML::
-+
 [source,yaml]
 ----
-- route:
-    from:
-      uri: atom://http://macstrac.blogspot.com/feeds/posts/default
-      parameters:
-        idempotentStrategy: "#myIdempotentStrategy"
-      steps:
-        - to:
-            uri: "..."
-----
-====
-
-[summary="idempotentStrategy=repository stores the entry GUID in an IdempotentRepository, MemoryIdempotentRepository by default, set with idempotentRepository",summary-hash=3a4ab73a]
-==== Repository idempotent strategy
-As an alternative to the default idempotent strategy, a repository based strategy can be use:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("atom://http://macstrac.blogspot.com/feeds/posts/default?idempotentStrategy=repository").to("...");
+- beans:
+    - name: seen
+      type: org.apache.camel.support.processor.idempotent.FileIdempotentRepository
+      properties:
+        fileName: data/seen.dat
 ----
 
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="atom://http://macstrac.blogspot.com/feeds/posts/default?idempotentStrategy=repository"/>
-  <to uri="..."/>
-</route>
-----
+There are two differences:
 
-YAML::
-+
-[source,yaml]
+* You do not get an entry again when it was changed, as its ID stays the same. To get it, use `${body.guid.orElse('')}-${body.updated.orElse('')}`.
+* When your route fails for an entry, it comes again at the next poll. With the component alone, it does not.
+
+The option `idempotentStrategy=repository` also looks at the ID, and keeps the last 1000 of them in memory. For your own rule, write a class that implements `org.apache.camel.component.atom.AtomIdempotentStrategy`, and use it with `idempotentStrategy=#myStrategy`.
+
+[summary="A feed that does not answer logs a WARN at each poll and is tried again; bridgeErrorHandler; proxy by Java system properties",summary-hash=423d1636]
+== When Something Goes Wrong
+
+* *The server does not answer.* Camel logs a warning, and tries again after the next `delay`. With `bridgeErrorHandler=true`, the error goes to the error handler of your route.
+* *The address has parameters of its own.* Write them in the same way as the options. What the component does not know goes to the server.
+* *You are behind a proxy.* Start Java with its address:
+
+[source,bash]
 ----
-- route:
-    from:
-      uri: atom://http://macstrac.blogspot.com/feeds/posts/default
-      parameters:
-        idempotentStrategy: repository
-      steps:
-        - to:
-            uri: "..."
+java -Dhttps.proxyHost=proxy.example.com -Dhttps.proxyPort=3128 -jar app.jar
 ----
-====
-
-This strategy checks for idempotency by storing the Atom Entry GUID in an `IdempotentRepository`. The strategy defaults
-a MemoryIdempotentRepository, but the repository can be changes to any subclass of `IdempotentRepository`, using the
-`idempotentRepository` option.
-
-
-[summary="A consumer example polling a blog feed into a SEDA queue, in Java, XML and YAML",summary-hash=e3b0c442]
-== Examples
-
-[summary="Polls a blog Atom feed and sends the entries to seda:feeds, in Java, XML and YAML",summary-hash=5a08e925]
-=== Consumer Example
-
-In this sample, we poll James Strachan's blog.
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("atom://http://macstrac.blogspot.com/feeds/posts/default").to("seda:feeds");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="atom://http://macstrac.blogspot.com/feeds/posts/default"/>
-  <to uri="seda:feeds"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: atom://http://macstrac.blogspot.com/feeds/posts/default
-      steps:
-        - to:
-            uri: seda:feeds
-----
-====
-
-In this sample, we want to filter only good blogs we like to a SEDA
-queue.
-The sample also shows how to set up Camel standalone, not running
-in any Container or using Spring.
 
 // component options: START
 include::partial$component-configure-options.adoc[]
