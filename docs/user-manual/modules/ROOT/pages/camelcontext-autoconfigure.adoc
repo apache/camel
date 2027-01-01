@@ -80,21 +80,24 @@ main.run(args);
 
 On Quarkus, use a CDI bean, see link:/camel-quarkus/latest/[Camel Quarkus].
 
-[summary="A WARN is logged when a @BindToRegistry or camel.beans bean is too late, such as a RouteController, or when two beans are of a type that allows one",summary-hash=0a7a7c12]
+[summary="A WARN is logged when a @BindToRegistry or camel.beans bean is too late, such as a RouteController, or when two beans are of a type that allows one",summary-hash=0dab99ae]
 === When the Bean Is Not Used
 
 With Camel Main and the Camel CLI, a bean from `@BindToRegistry` or `camel.beans` is used too, but Camel creates it later
-than the ones above. Camel logs a WARN with the name of the bean in these cases:
+than the ones above. Camel logs a WARN with the name of the bean when it is not used:
 
-* *The bean comes too late.* With `@BindToRegistry` and `camel.beans`, these types are already in use when Camel creates the
-bean: `BacklogDebugger`, `BacklogTracer`, `ClassResolver`, `CliConnectorFactory`, `DevConsoleRegistry`,
-`ExecutorServiceManager`, `FactoryFinderResolver`, `GlobalSSLContextParametersSupplier`, `HealthCheckRegistry`,
-`ManagementStrategy`, `PropertiesComponent`, `RouteController`, `StartupStepRecorder` and the vault configurations. Use
-`main.bind`, or the `beans` of a YAML file, for them.
-* *Two beans of a type that allows only one*, such as two `UuidGenerator` beans. Camel then uses none of them, and keeps the
-default. But when one is from `main.bind` and the other one comes later, Camel keeps the first.
+* *The bean comes too late.* With `@BindToRegistry` and `camel.beans`, Camel has already used or set up these services when
+it creates the bean: `ClassResolver`, `DevConsoleRegistry`, `ExecutorServiceManager`, `FactoryFinderResolver`,
+`GlobalSSLContextParametersSupplier`, `HealthCheckRegistry`, `ManagementStrategy`, `PropertiesComponent`,
+`RouteController`, `StartupStepRecorder`, `VariableRepositoryFactory` and the vault configurations. Use `main.bind`, or
+declare the bean in a YAML or XML file. With `camel run`, a `CliConnectorFactory` bean is always too late.
+* *The service is already set*, in a `CamelConfiguration` class or with an option such as `camel.context.uuidGenerator` or
+`camel.threadpool.maxPoolSize`. This wins over the bean.
+* *Two beans of a type that allows only one*, such as two `UuidGenerator` beans, also on Spring Boot and Quarkus. Camel then uses
+none of them, and keeps the service it has. But when one is from `main.bind` and the other one comes later, Camel keeps the first.
 
-A bean with `@BindToRegistry(lazy = true)` is not used as a service, and nothing is logged about it.
+Camel does not use a bean that is created lazily, and logs nothing about it, such as with `@BindToRegistry(lazy = true)` or
+`camel run --lazy-bean`.
 
 [summary="Types of which the registry can have one bean, such as UuidGenerator, ShutdownStrategy, UnitOfWorkFactory and the vault configurations",summary-hash=c904d9f9]
 == Services with One Bean

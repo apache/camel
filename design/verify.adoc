@@ -470,7 +470,7 @@ parameters where the files give them (a templated route), and is outside the mod
 channel.
 
 Some beans act on every route with no route naming them: Camel takes them from the registry by their type. Camel Main
-looks most of them up once, while it configures the `CamelContext` (`DefaultConfigurationConfigurer.afterConfigure`: an
+looks most of them up while it configures the `CamelContext` (`DefaultConfigurationConfigurer.afterConfigure`: an
 `InterceptStrategy`, a `RoutePolicyFactory`, a `ProcessorFactory`, an `EndpointStrategy`, an `EventNotifier` or
 `ManagementStrategy`, a `LogListener`, a `LifecycleStrategy` or `ModelLifecycleStrategy`, a `UnitOfWorkFactory`, an
 `ExchangeFactory`, a `CamelContextCustomizer`, a `MainListener`, a `RouteController`, a `ShutdownStrategy`, an
@@ -484,9 +484,9 @@ redirect a message, configure a component or stop a route, which no model has. W
 runtime and the DSL. Camel Main binds the beans of an XML DSL file while it reads the route files for their modelines,
 before the lookup, so `camel run` applies them; a 4.25 Camel Main given an XML DSL `bean` of class
 `InterceptSendToEndpointCallback` with `skip` set skipped a failing send and moved the file to `.camel`. It binds the
-`@BindToRegistry` methods of a Java route builder when it loads the routes, after the lookup, so there only the types
-that Camel looks up later apply (in a run: `ComponentCustomizer`, `OnCamelContextStarted`,
-`RouteBuilderLifecycleStrategy`). `verify` does not know the runtime, so its rule holds however the bean is declared.
+`@BindToRegistry` methods of a Java route builder when it loads the routes, after that lookup. It looks most of the types
+up again after the routes are loaded (`DefaultConfigurationConfigurer.configureBoundServices`), so these apply too, apart
+from those that can no longer change, such as a `RouteController`. `verify` does not know the runtime, so its rule holds however the bean is declared.
 
 The rule is an allow-list, as the list of such types is long and grows. A bean of the route files leaves the routes
 checked only when `verify` can tell its class (from `return new X(...)`, a field `= new X(...)`, or the `type` of a bean

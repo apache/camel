@@ -17,6 +17,7 @@
 package org.apache.camel.main;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
@@ -31,6 +32,10 @@ public final class MainRegistry extends DefaultRegistry {
 
     // the beans that Camel Main has looked up as a service of the CamelContext, by type and name
     private final Map<Class<?>, Map<String, Object>> lookedUp = new HashMap<>();
+    // the service of each type that was in use after the last lookup
+    private final Map<Class<?>, Object> inUse = new HashMap<>();
+    // the types that allow one bean, of which the first lookup found several
+    private final Set<Class<?>> several = new HashSet<>();
 
     public MainRegistry(BeanRepository... repositories) {
         super(repositories);
@@ -44,6 +49,35 @@ public final class MainRegistry extends DefaultRegistry {
      */
     public <T> Set<T> findBindingsByType(Class<T> type) {
         return fallbackRegistry.findByType(type);
+    }
+
+    /**
+     * Forgets the lookups of a previous run, as Camel Main uses the same registry when it is started again.
+     */
+    void clearLookups() {
+        lookedUp.clear();
+        inUse.clear();
+        several.clear();
+    }
+
+    void setInUse(Class<?> type, Object service) {
+        inUse.put(type, service);
+    }
+
+    /**
+     * The service that was in use after the last lookup, which is not the current one when it was set in code or by the
+     * configuration since then.
+     */
+    Object getInUse(Class<?> type) {
+        return inUse.get(type);
+    }
+
+    void addSeveral(Class<?> type) {
+        several.add(type);
+    }
+
+    boolean removeSeveral(Class<?> type) {
+        return several.remove(type);
     }
 
     /**

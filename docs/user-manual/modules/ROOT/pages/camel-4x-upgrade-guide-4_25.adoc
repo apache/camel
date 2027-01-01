@@ -1002,15 +1002,25 @@ Main skipped every variable with a name that ends in `_PORT`. They now set `came
 Camel Main and `camel run` use some beans of the registry as a service of the `CamelContext`, such as a `UuidGenerator`, a
 `CamelContextCustomizer` or a `LogListener`. When such a bean came from `@BindToRegistry` or `camel.beans`, it was in the
 registry, but it was not used, and nothing was logged about it. Now it is used, as when it is bound with `main.bind`. If you
-have such a bean that should not be used, remove it from the registry. The bean also replaces a service that a
-`CamelConfiguration` class has set in code.
+have such a bean that should not be used, remove it from the registry. A bean with `@BindToRegistry(lazy = true)` is still
+not used this way. For the policies and strategies, see _camel-main - policies and strategies with @BindToRegistry are in
+use_.
+
+If you call such a customizer yourself, or add the bean in code in a `CamelConfiguration` class, because it was not used
+before, you can remove that code. Otherwise, the customizer is called twice.
+
+A service that is set in a `CamelConfiguration` class, or with the `camel.context` or `camel.threadpool` options, wins over
+such a bean. But `camel.main` options of the service, such as `camel.main.shutdownTimeout`, are not set on the bean: set them
+on the bean itself.
 
 Some services can no longer change at that point, such as a `RouteController`, an `ExecutorServiceManager` or a vault
-configuration. They are still not used, but a WARN is now logged. Use `main.bind`, or the `beans` of a YAML file, for
-them. The types are listed in xref:camelcontext-autoconfigure.adoc[CamelContext Auto Configuration].
+configuration. They are still not used. Use `main.bind`, or declare the bean in a YAML or XML file. The types are listed in
+xref:camelcontext-autoconfigure.adoc[CamelContext Auto Configuration].
 
-A WARN is now also logged, on Spring Boot too, when there are several beans of a type that allows only one, such as two
-`UuidGenerator` beans. As before, none of them is used. The same bean bound with two names now counts as one bean, and is used.
+A WARN is now logged for a bean that is not used for one of these reasons. It is also logged, on Spring Boot and Quarkus too,
+when there are several beans of a type that allows only one, such as two `UuidGenerator` beans. As before, none of them is used, unless
+one was there before the others were created, such as with `main.bind`: that one stays in use. The same bean bound with two
+names now counts as one bean, and is used.
 
 === camel-main - startup conditions bound with @BindToRegistry or camel.beans are now checked
 

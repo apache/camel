@@ -196,6 +196,8 @@ public abstract class BaseMainSupport extends BaseService {
     private volatile boolean wildcardLifecycleStrategyAdded;
     // whether the type converter registry was created with statistics, when the CamelContext was built
     private boolean typeConverterStatisticsEnabledAtBuild;
+    // the camel.context options, to set them on a service that is replaced later
+    private final OrderedLocationProperties contextOptions = new OrderedLocationProperties();
     protected RoutesCollector routesCollector = new DefaultRoutesCollector();
     protected String propertyPlaceholderLocations;
     protected String defaultPropertyPlaceholderLocation = MainConstants.DEFAULT_PROPERTY_PLACEHOLDER_LOCATION;
@@ -627,6 +629,29 @@ public abstract class BaseMainSupport extends BaseService {
     }
 
     protected void configureLifecycle(CamelContext camelContext) throws Exception {
+    }
+
+    /**
+     * Uses the services that were bound to the registry since the last lookup. The camel.context options of a service
+     * that is replaced were set on the previous one, so they are set again.
+     */
+    private void configureBoundServices(CamelContext camelContext) throws Exception {
+        Set<String> replaced = DefaultConfigurationConfigurer.configureBoundServices(camelContext);
+        OrderedLocationProperties options = new OrderedLocationProperties();
+        for (String key : contextOptions.stringPropertyNames()) {
+            String path = "." + key.toLowerCase(Locale.ENGLISH) + ".";
+            // a message history factory also turns on the message history
+            boolean history = ".messagehistory.".equals(path) && replaced.contains("messageHistoryFactory");
+            if (history || replaced.stream().anyMatch(name -> path.contains("." + name.toLowerCase(Locale.ENGLISH) + "."))) {
+                options.put(contextOptions.getLocation(key), key, contextOptions.getProperty(key));
+            }
+        }
+        if (!options.isEmpty()) {
+            OrderedLocationProperties ignored = new OrderedLocationProperties();
+            setPropertiesOnTarget(camelContext, camelContext, options, "camel.context.", false, true, ignored);
+            setPropertiesOnTarget(camelContext, camelContext.getCamelContextExtension(), options, "camel.context.", false,
+                    true, ignored);
+        }
     }
 
     protected void autoconfigure(CamelContext camelContext) throws Exception {
@@ -1230,7 +1255,7 @@ public abstract class BaseMainSupport extends BaseService {
             autoconfigure(camelContext);
             recorder.endStep(step);
             // the beans from package scan and camel.beans were bound after the SPI beans were looked up
-            DefaultConfigurationConfigurer.configureBoundServices(camelContext);
+            configureBoundServices(camelContext);
         }
 
         configureLifecycle(camelContext);
@@ -1250,7 +1275,7 @@ public abstract class BaseMainSupport extends BaseService {
         // available bean definitions
         postProcessCamelRegistry(camelContext, mainConfigurationProperties);
         // and the routes may have bound more beans
-        DefaultConfigurationConfigurer.configureBoundServices(camelContext);
+        configureBoundServices(camelContext);
 
         if (standalone) {
             // the beans that the routes define (such as the beans section of a YAML or XML DSL file) are not
@@ -1928,6 +1953,8 @@ public abstract class BaseMainSupport extends BaseService {
                     mainConfigurationProperties.isAutoConfigurationFailFast(),
                     mainConfigurationProperties.isAutoConfigurationLogSummary(), true, autoConfiguredProperties);
         }
+        contextOptions.clear();
+        contextOptions.putAll(contextProperties);
         if (!contextProperties.isEmpty()) {
             LOG.debug("Auto-configuring CamelContext from loaded properties: {}", contextProperties.size());
             setPropertiesOnTarget(camelContext, camelContext, contextProperties, "camel.context.",

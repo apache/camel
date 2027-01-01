@@ -19,6 +19,7 @@ package org.apache.camel.main;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
@@ -28,6 +29,7 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.ExtendedCamelContext;
 import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.cluster.CamelClusterView;
 import org.apache.camel.health.HealthCheck;
 import org.apache.camel.health.HealthCheckRegistry;
 import org.apache.camel.health.HealthCheckRepository;
@@ -37,10 +39,10 @@ import org.apache.camel.impl.engine.DefaultEndpointServiceRegistry;
 import org.apache.camel.impl.engine.DefaultInflightRepository;
 import org.apache.camel.impl.engine.DefaultMessageHistoryFactory;
 import org.apache.camel.impl.engine.DefaultReactiveExecutor;
+import org.apache.camel.impl.engine.DefaultRouteController;
 import org.apache.camel.impl.engine.DefaultRuntimeEndpointRegistry;
 import org.apache.camel.impl.engine.DefaultShutdownStrategy;
 import org.apache.camel.impl.engine.DefaultUnitOfWorkFactory;
-import org.apache.camel.impl.engine.DefaultVariableRepositoryFactory;
 import org.apache.camel.impl.engine.PrototypeExchangeFactory;
 import org.apache.camel.impl.event.DefaultEventFactory;
 import org.apache.camel.main.scan5.ScannedServices;
@@ -56,14 +58,18 @@ import org.apache.camel.main.scan5.ScannedServices.TheFirstCustomizer;
 import org.apache.camel.processor.DefaultProcessorFactory;
 import org.apache.camel.spi.AsyncProcessorAwaitManager;
 import org.apache.camel.spi.EndpointServiceRegistry;
+import org.apache.camel.spi.NodeIdFactory;
 import org.apache.camel.spi.ProcessorFactory;
 import org.apache.camel.spi.ThreadPoolProfile;
 import org.apache.camel.spi.UnitOfWorkFactory;
 import org.apache.camel.spi.UuidGenerator;
+import org.apache.camel.spi.VariableRepository;
 import org.apache.camel.spi.VariableRepositoryFactory;
 import org.apache.camel.support.DefaultThreadPoolFactory;
 import org.apache.camel.support.DefaultUuidGenerator;
+import org.apache.camel.support.GlobalVariableRepository;
 import org.apache.camel.support.SimpleUuidGenerator;
+import org.apache.camel.support.cluster.AbstractCamelClusterService;
 import org.apache.camel.vault.AwsVaultConfiguration;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
@@ -79,7 +85,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Isolated;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -187,7 +195,7 @@ public class MainBindToRegistryServiceTest {
         main.bind("ids1", first);
         main.addInitialProperty("camel.beans.ids2", "#class:" + PlainUuidGenerator.class.getName());
         run(main, context -> assertSame(first, context.getUuidGenerator()));
-        assertWarning("UuidGenerator", "ids1", "ids2", "The first one is used");
+        assertWarning("UuidGenerator", "ids1", "ids2", "The bean ids1 is used");
     }
 
     @Test
@@ -214,9 +222,188 @@ public class MainBindToRegistryServiceTest {
     public void testBoundTooLate() throws Exception {
         Main main = new Main();
         main.addInitialProperty("camel.beans.myVault", "#class:" + AwsVaultConfiguration.class.getName());
-        run(main, context -> {
-        });
+        run(main, context -> assertNotSame(context.getRegistry().lookupByName("myVault"),
+                context.getVaultConfiguration().getAwsVaultConfiguration()));
         assertWarning("myVault", "AwsVaultConfiguration", "main.bind");
+    }
+
+    @Test
+    public void testNotTooLateWhenBoundBeforeStart() throws Exception {
+        AwsVaultConfiguration vault = new AwsVaultConfiguration();
+        DefaultRouteController controller = new DefaultRouteController();
+        Main main = new Main();
+        main.bind("myVault", vault);
+        main.bind("myController", controller);
+        run(main, context -> {
+            assertSame(vault, context.getVaultConfiguration().getAwsVaultConfiguration());
+            assertSame(controller, context.getRouteController());
+        });
+        assertEquals(List.of(), warnings);
+    }
+
+    @Test
+    public void testVariablesAreKeptWithLateFactory() throws Exception {
+        Main main = new Main();
+        main.addInitialProperty("camel.variable.greeting", "Hi");
+        main.addInitialProperty("camel.beans.variables", "#class:" + MyVariableRepositoryFactory.class.getName());
+        // the variables are in the repository of the previous factory
+        run(main, context -> assertEquals("Hi", context.getVariable("greeting")));
+        assertWarning("variables", "VariableRepositoryFactory", "main.bind");
+    }
+
+    @Test
+    public void testServiceBoundAndSetInConfiguration() throws Exception {
+        BindAndSet configuration = new BindAndSet();
+        Main main = new Main();
+        main.configure().addConfiguration(configuration);
+        run(main, context -> {
+            assertSame(configuration.controller, context.getRouteController());
+            assertSame(configuration.ids, context.getUuidGenerator());
+        });
+        // the beans are in use, also the one of a type that is too late
+        assertEquals(List.of(), warnings);
+    }
+
+    @Test
+    public void testServiceSetInConfigurationIsNotReplacedByLateBean() throws Exception {
+        Main main = new Main();
+        main.addInitialProperty("camel.beans.ids", "#class:" + PlainUuidGenerator.class.getName());
+        main.configure().addConfiguration(new SetUuidGenerator());
+        run(main, context -> assertInstanceOf(SimpleUuidGenerator.class, context.getUuidGenerator()));
+        assertWarning("The bean ids of type UuidGenerator is not used", "SimpleUuidGenerator");
+    }
+
+    @Test
+    public void testContextOptionChoosesTheBean() throws Exception {
+        for (boolean early : new boolean[] { true, false }) {
+            Main main = new Main();
+            for (String name : List.of("ids1", "ids2")) {
+                if (early) {
+                    main.bind(name, new PlainUuidGenerator());
+                } else {
+                    main.addInitialProperty("camel.beans." + name, "#class:" + PlainUuidGenerator.class.getName());
+                }
+            }
+            main.addInitialProperty("camel.context.uuidGenerator", "#bean:ids2");
+            run(main, context -> assertSame(context.getRegistry().lookupByName("ids2"), context.getUuidGenerator()));
+            assertEquals(List.of(), warnings);
+        }
+    }
+
+    @Test
+    public void testContextOptionsOfReplacedService() throws Exception {
+        Main main = new Main();
+        main.addInitialProperty("camel.beans.history", "#class:" + DefaultMessageHistoryFactory.class.getName());
+        main.addInitialProperty("camel.beans.shutdown", "#class:" + DefaultShutdownStrategy.class.getName());
+        main.addInitialProperty("camel.context.messageHistory", "false");
+        main.addInitialProperty("camel.context.shutdownStrategy.timeout", "7");
+        run(main, context -> {
+            assertBean(context, DefaultMessageHistoryFactory.class, context.getMessageHistoryFactory());
+            assertFalse(context.isMessageHistory());
+            assertBean(context, DefaultShutdownStrategy.class, context.getShutdownStrategy());
+            assertEquals(7, context.getShutdownStrategy().getTimeout());
+        });
+        assertEquals(List.of(), warnings);
+    }
+
+    @Test
+    public void testRestart() throws Exception {
+        Main main = new Main();
+        main.configure().addConfiguration(new BindUuidGenerator());
+        main.configure().addRoutesBuilder(new MyRoute());
+        for (int i = 0; i < 2; i++) {
+            try {
+                main.start();
+                assertInstanceOf(PlainUuidGenerator.class, main.getCamelContext().getUuidGenerator(), "run " + i);
+            } finally {
+                main.stop();
+            }
+        }
+    }
+
+    @Test
+    public void testBoundByRouteBuilder() throws Exception {
+        Main main = new Main();
+        main.addInitialProperty("camel.beans.ids1", "#class:" + PlainUuidGenerator.class.getName());
+        main.configure().addRoutesBuilder(new MyBindingRoute());
+        run(main, context -> {
+            context.createProducerTemplate().sendBody("direct:start", "Hello");
+            assertSame(context.getRegistry().lookupByName("ids1"), context.getUuidGenerator());
+            assertEquals("bean-123", context.getTypeConverter().convertTo(Order.class, "123").id());
+            assertEquals(3, context.getExecutorServiceManager().getThreadPoolProfile("myPool").getPoolSize());
+        });
+        assertEquals(1, count("log:Hello"), "LogListener");
+        assertEquals(List.of("first", "second:PlainUuidGenerator"), customizers());
+        // the bean that the first lookup has used is kept
+        assertWarning("ids1", "ids2", "The bean ids1 is used");
+    }
+
+    @Test
+    public void testServicesWithOneBeanBoundByRouteBuilder() throws Exception {
+        Main main = new Main();
+        main.configure().addRoutesBuilder(new RouteBuilder() {
+            @BindToRegistry
+            public UuidGenerator ids() {
+                return new PlainUuidGenerator();
+            }
+
+            @BindToRegistry
+            public NodeIdFactory nodeIds() {
+                return new MyNodeIdFactory();
+            }
+
+            @Override
+            public void configure() {
+                from("direct:bound").routeId("bound").log("${body}");
+            }
+        });
+        run(main, context -> {
+            assertInstanceOf(PlainUuidGenerator.class, context.getUuidGenerator());
+            // the nodes get their id when the route is started, which is after the lookup
+            assertEquals(1, context.getRoute("bound").filter("my-log*").size());
+        });
+        assertEquals(List.of(), warnings);
+    }
+
+    @Test
+    public void testClusterService() throws Exception {
+        for (boolean early : new boolean[] { true, false }) {
+            MyClusterService.STARTED.set(0);
+            Main main = new Main();
+            if (early) {
+                main.bind("cluster", new MyClusterService());
+            } else {
+                main.addInitialProperty("camel.beans.cluster", "#class:" + MyClusterService.class.getName());
+            }
+            run(main, context -> assertSame(context.getRegistry().lookupByName("cluster"),
+                    context.hasService(MyClusterService.class)));
+            assertEquals(1, MyClusterService.STARTED.get());
+        }
+        assertEquals(List.of(), warnings);
+    }
+
+    @Test
+    public void testTwoDefaultThreadPoolProfiles() throws Exception {
+        Main main = new Main();
+        main.bind("def1", new MyDefaultProfile());
+        main.addInitialProperty("camel.beans.def2", "#class:" + MyDefaultProfile.class.getName());
+        run(main, context -> assertSame(context.getRegistry().lookupByName("def1"),
+                context.getExecutorServiceManager().getDefaultThreadPoolProfile()));
+        assertWarning("default ThreadPoolProfile", "def1", "def2", "The bean def1 is used");
+    }
+
+    @Test
+    public void testDefaultThreadPoolProfileReplacedByName() throws Exception {
+        MyDefaultProfile first = new MyDefaultProfile();
+        Main main = new Main();
+        main.bind("def", first);
+        main.addInitialProperty("camel.beans.def", "#class:" + MyDefaultProfile.class.getName());
+        run(main, context -> {
+            assertNotSame(first, context.getRegistry().lookupByName("def"));
+            assertSame(context.getRegistry().lookupByName("def"),
+                    context.getExecutorServiceManager().getDefaultThreadPoolProfile());
+        });
+        assertEquals(List.of(), warnings);
     }
 
     @Test
@@ -230,6 +417,10 @@ public class MainBindToRegistryServiceTest {
             assertEquals(7, context.getExecutorServiceManager().getThreadPoolProfile("myPool").getPoolSize());
             assertEquals(21, context.getExecutorServiceManager().getDefaultThreadPoolProfile().getMaxPoolSize());
         });
+        assertEquals(2, warnings.size(), warnings.toString());
+        assertTrue(warnings.stream()
+                .anyMatch(w -> w.contains("The bean MyThreadPoolProfile of type ThreadPoolProfile is not used")));
+        assertTrue(warnings.stream().anyMatch(w -> w.contains("The bean def of type ThreadPoolProfile is not used")));
     }
 
     @Test
@@ -274,8 +465,6 @@ public class MainBindToRegistryServiceTest {
             assertBean(context, DefaultThreadPoolFactory.class, context.getExecutorServiceManager().getThreadPoolFactory());
             assertBean(context, DefaultEventFactory.class, context.getManagementStrategy().getEventFactory());
             assertBean(context, DefaultDebugger.class, context.getDebugger());
-            assertBean(context, DefaultVariableRepositoryFactory.class,
-                    ecc.getContextPlugin(VariableRepositoryFactory.class));
             assertBean(context, DefaultEndpointServiceRegistry.class, ecc.getContextPlugin(EndpointServiceRegistry.class));
             assertTrue(HealthCheckRegistry.get(context).getRepository("myRepository").isPresent(), "HealthCheckRepository");
             assertEquals(1, context.createProducerTemplate().requestBody("direct:inflight", null, Integer.class));
@@ -298,15 +487,14 @@ public class MainBindToRegistryServiceTest {
         assertEquals(1, count("log:Hello"), "LogListener");
         assertEquals(1, count("endpoint:direct://start"), "EndpointStrategy");
         assertEquals(List.of("first", "second:MyUuidGenerator"),
-                ScannedServices.CALLS.stream().filter(c -> c.startsWith("first") || c.startsWith("second")).toList(),
-                "CamelContextCustomizer");
+                customizers(), "CamelContextCustomizer");
         assertEquals(List.of(), warnings);
     }
 
     private static void run(Main main, Consumer<CamelContext> assertions) throws Exception {
         main.configure().addRoutesBuilder(new MyRoute());
-        main.start();
         try {
+            main.start();
             assertions.accept(main.getCamelContext());
         } finally {
             main.stop();
@@ -320,6 +508,10 @@ public class MainBindToRegistryServiceTest {
         }
     }
 
+    private static List<String> customizers() {
+        return ScannedServices.CALLS.stream().filter(c -> c.startsWith("first") || c.startsWith("second")).toList();
+    }
+
     private static int count(String call) {
         return Collections.frequency(ScannedServices.CALLS, call);
     }
@@ -331,6 +523,84 @@ public class MainBindToRegistryServiceTest {
         }
     }
 
+    public static class MyBindingRoute extends RouteBuilder {
+        @Override
+        public void configure() {
+            from("direct:other").to("mock:other");
+        }
+
+        @BindToRegistry
+        public UuidGenerator ids2() {
+            return new PlainUuidGenerator();
+        }
+
+        @BindToRegistry
+        public MyLogListener logListener() {
+            return new MyLogListener();
+        }
+
+        @BindToRegistry
+        public MyConverters converters() {
+            return new MyConverters();
+        }
+
+        @BindToRegistry
+        public MyThreadPoolProfile pool() {
+            return new MyThreadPoolProfile();
+        }
+
+        @BindToRegistry
+        public MySecondCustomizer second() {
+            return new MySecondCustomizer();
+        }
+
+        @BindToRegistry
+        public TheFirstCustomizer first() {
+            return new TheFirstCustomizer();
+        }
+    }
+
+    public static class BindUuidGenerator implements CamelConfiguration {
+        @BindToRegistry
+        public UuidGenerator ids = new PlainUuidGenerator();
+    }
+
+    public static class BindAndSet extends BindUuidGenerator {
+        @BindToRegistry
+        public DefaultRouteController controller = new DefaultRouteController();
+
+        @Override
+        public void configure(CamelContext camelContext) {
+            camelContext.setUuidGenerator(ids);
+            camelContext.setRouteController(controller);
+        }
+    }
+
+    /** Does not find the variables that are set with another factory, unlike the default one. */
+    public static class MyVariableRepositoryFactory implements VariableRepositoryFactory {
+        private final VariableRepository repository = new GlobalVariableRepository();
+
+        @Override
+        public VariableRepository getVariableRepository(String id) {
+            return repository;
+        }
+    }
+
+    public static class MyClusterService extends AbstractCamelClusterService<CamelClusterView> {
+        private static final AtomicInteger STARTED = new AtomicInteger();
+
+        @Override
+        protected void doStart() throws Exception {
+            STARTED.incrementAndGet();
+            super.doStart();
+        }
+
+        @Override
+        protected CamelClusterView createView(String namespace) {
+            return null;
+        }
+    }
+
     public static class SetUuidGenerator implements CamelConfiguration {
         @Override
         public void configure(CamelContext camelContext) {
@@ -339,11 +609,6 @@ public class MainBindToRegistryServiceTest {
     }
 
     public static class ContextServices implements CamelConfiguration {
-        @BindToRegistry
-        public DefaultVariableRepositoryFactory variables(CamelContext context) {
-            return new DefaultVariableRepositoryFactory(context);
-        }
-
         @BindToRegistry
         public DefaultEndpointServiceRegistry endpointServices(CamelContext context) {
             return new DefaultEndpointServiceRegistry(context);

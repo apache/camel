@@ -16,12 +16,14 @@
  */
 package org.apache.camel.main;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -29,10 +31,12 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.ExtendedCamelContext;
+import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.TypeConverters;
 import org.apache.camel.cluster.CamelClusterService;
 import org.apache.camel.console.DevConsole;
@@ -56,6 +60,7 @@ import org.apache.camel.spi.BacklogDebugger;
 import org.apache.camel.spi.BeanIntrospection;
 import org.apache.camel.spi.CamelContextCustomizer;
 import org.apache.camel.spi.ClassResolver;
+import org.apache.camel.spi.CliConnector;
 import org.apache.camel.spi.CliConnectorFactory;
 import org.apache.camel.spi.CompileStrategy;
 import org.apache.camel.spi.ContextReloadStrategy;
@@ -111,6 +116,7 @@ import org.apache.camel.support.service.ServiceHelper;
 import org.apache.camel.support.startup.BacklogStartupStepRecorder;
 import org.apache.camel.support.startup.LoggingStartupStepRecorder;
 import org.apache.camel.util.ObjectHelper;
+import org.apache.camel.util.StringHelper;
 import org.apache.camel.util.TimeUtils;
 import org.apache.camel.vault.*;
 import org.slf4j.Logger;
@@ -124,18 +130,11 @@ public final class DefaultConfigurationConfigurer {
 
     public static final Logger LOG = LoggerFactory.getLogger(DefaultConfigurationConfigurer.class);
 
-    // the id of the default profile of BaseExecutorServiceManager
-    private static final String BUILT_IN_THREAD_POOL_PROFILE = "defaultThreadPoolProfile";
-
-    // the services that cannot be replaced after the auto configuration
-    private static final List<Class<?>> TOO_LATE_SERVICES = List.of(
-            StartupStepRecorder.class, CliConnectorFactory.class, PropertiesComponent.class, BacklogTracer.class,
-            BacklogDebugger.class, ManagementStrategy.class, ClassResolver.class, FactoryFinderResolver.class,
-            RouteController.class, ExecutorServiceManager.class, GlobalSSLContextParametersSupplier.class,
-            HealthCheckRegistry.class, DevConsoleRegistry.class, AwsVaultConfiguration.class, GcpVaultConfiguration.class,
-            AzureVaultConfiguration.class, HashicorpVaultConfiguration.class, KubernetesVaultConfiguration.class,
-            KubernetesConfigMapVaultConfiguration.class, IBMSecretsManagerVaultConfiguration.class,
-            CyberArkVaultConfiguration.class, SpringCloudConfigConfiguration.class, SqlVaultConfiguration.class);
+    /**
+     * A service of the CamelContext that can be replaced with a bean of the registry.
+     */
+    private record BoundService<T>(Class<T> type, Supplier<?> current, Consumer<T> setter) {
+    }
 
     private DefaultConfigurationConfigurer() {
     }
@@ -455,6 +454,9 @@ public final class DefaultConfigurationConfigurer {
      */
     public static void afterConfigure(final CamelContext camelContext) throws Exception {
         final Registry registry = camelContext.getRegistry();
+        if (registry instanceof MainRegistry mainRegistry) {
+            mainRegistry.clearLookups();
+        }
 
         StartupStepRecorder ssr = getSingleBeanOfType(registry, StartupStepRecorder.class);
         if (ssr != null) {
@@ -731,6 +733,14 @@ public final class DefaultConfigurationConfigurer {
         }
         configureVaultRefresh(camelContext);
 
+        if (registry instanceof MainRegistry mainRegistry) {
+            // what is set in code or by the configuration from now on is not replaced with a bean that is bound later
+            replaceableServices(camelContext).forEach(s -> mainRegistry.setInUse(s.type(), s.current().get()));
+            otherServices(camelContext, mainRegistry).forEach((type, c) -> mainRegistry.setInUse(type, c.get()));
+            mainRegistry.setInUse(ThreadPoolProfile.class,
+                    camelContext.getExecutorServiceManager().getDefaultThreadPoolProfile());
+        }
+
         // apply custom configurations if any
         Set<CamelContextCustomizer> customizers = findBeansOfType(registry, CamelContextCustomizer.class);
         if (!customizers.isEmpty()) {
@@ -743,40 +753,30 @@ public final class DefaultConfigurationConfigurer {
     /**
      * Uses the services that are bound to the registry after {@link #afterConfigure(CamelContext)}, such as the classes
      * with {@link org.apache.camel.BindToRegistry} and the <tt>camel.beans</tt> properties. Those that are already in
-     * use are not added again. A WARN is logged for a service that can no longer change at this point.
+     * use are not added again. A service that was set in code or by the configuration in the meantime is kept, as when
+     * the bean was there from the beginning. A WARN is logged for a bean that is not used.
      * <p>
      * Only the beans that are bound to the registry itself are used. The beans of a
      * {@link org.apache.camel.spi.BeanRepository} (such as from Spring or CDI) are there from the beginning, and may be
      * a new instance for each lookup.
+     *
+     * @return the names of the services that are replaced, such as <tt>shutdownStrategy</tt>
      */
-    static void configureBoundServices(CamelContext camelContext) throws Exception {
+    static Set<String> configureBoundServices(CamelContext camelContext) throws Exception {
+        Set<String> replaced = new HashSet<>();
         if (camelContext.getRegistry() instanceof MainRegistry registry) {
             ManagementStrategy ms = camelContext.getManagementStrategy();
             ExtendedCamelContext ecc = camelContext.getCamelContextExtension();
             ModelCamelContext mcc = (ModelCamelContext) camelContext;
-            ExecutorServiceManager esm = camelContext.getExecutorServiceManager();
 
             // services with one bean
-            useBoundService(registry, InflightRepository.class, camelContext::setInflightRepository);
-            useBoundService(registry, RuntimeEndpointRegistry.class, camelContext::setRuntimeEndpointRegistry);
-            useBoundService(registry, UuidGenerator.class, camelContext::setUuidGenerator);
-            useBoundService(registry, ThreadPoolFactory.class, esm::setThreadPoolFactory);
-            useBoundService(registry, Debugger.class, camelContext::setDebugger);
-            useBoundService(registry, MessageHistoryFactory.class, camelContext::setMessageHistoryFactory);
-            useBoundService(registry, ShutdownStrategy.class, camelContext::setShutdownStrategy);
-            useBoundService(registry, ReactiveExecutor.class, ecc::setReactiveExecutor);
-            useBoundService(registry, ExchangeFactory.class, ecc::setExchangeFactory);
-            useBoundService(registry, EventFactory.class, ms::setEventFactory);
-            useBoundService(registry, ManagementObjectNameStrategy.class, ms::setManagementObjectNameStrategy);
-            useBoundPlugin(registry, VariableRepositoryFactory.class, ecc);
-            useBoundPlugin(registry, AsyncProcessorAwaitManager.class, ecc);
-            useBoundPlugin(registry, UnitOfWorkFactory.class, ecc);
-            useBoundPlugin(registry, EndpointServiceRegistry.class, ecc);
-            useBoundPlugin(registry, ModelJAXBContextFactory.class, ecc);
-            useBoundPlugin(registry, ProcessorFactory.class, ecc);
-            useBoundPlugin(registry, NodeIdFactory.class, ecc);
-            // services that are already in use, or already configured with the camel.* properties
-            TOO_LATE_SERVICES.forEach(type -> warnBoundTooLate(registry, type));
+            for (BoundService<?> service : replaceableServices(camelContext)) {
+                if (useBoundService(registry, service)) {
+                    replaced.add(StringHelper.decapitalize(service.type().getSimpleName()));
+                }
+            }
+            otherServices(camelContext, registry)
+                    .forEach((type, current) -> warnBoundTooLate(registry, type, current.get()));
 
             // services with several beans
             addBoundStrategies(registry, RoutePolicyFactory.class, camelContext.getRoutePolicyFactories(),
@@ -787,89 +787,243 @@ public final class DefaultConfigurationConfigurer {
                     camelContext::addLifecycleStrategy);
             addBoundStrategies(registry, ModelLifecycleStrategy.class, mcc.getModelLifecycleStrategies(),
                     mcc::addModelLifecycleStrategy);
-            addBoundServices(registry, LogListener.class, ecc::addLogListener);
-            addBoundServices(registry, EndpointStrategy.class, ecc::registerEndpointCallback);
-            addBoundServices(registry, TypeConverters.class, camelContext.getTypeConverterRegistry()::addTypeConverters);
-            for (CamelClusterService css : registry.findNewBindings(CamelClusterService.class).values()) {
-                camelContext.addService(css);
-            }
+            addBoundServices(registry, LogListener.class, bean -> {
+                ecc.addLogListener(bean);
+                return true;
+            });
+            addBoundServices(registry, EndpointStrategy.class, bean -> {
+                ecc.registerEndpointCallback(bean);
+                return true;
+            });
+            addBoundServices(registry, TypeConverters.class, bean -> {
+                camelContext.getTypeConverterRegistry().addTypeConverters(bean);
+                return true;
+            });
+            addBoundServices(registry, CamelClusterService.class, bean -> {
+                try {
+                    camelContext.addService(bean);
+                } catch (Exception e) {
+                    throw RuntimeCamelException.wrapRuntimeCamelException(e);
+                }
+                return true;
+            });
+            // a repository or console with the id of an existing one is rejected
             HealthCheckRegistry hcr = HealthCheckRegistry.get(camelContext);
-            if (hcr != null) {
-                addBoundServices(registry, HealthCheckRepository.class, hcr::register);
-            }
+            addBoundServices(registry, HealthCheckRepository.class, bean -> hcr != null && hcr.register(bean));
             DevConsoleRegistry dcr = DevConsoleRegistry.get(camelContext);
             if (dcr != null) {
                 addBoundServices(registry, DevConsole.class, dcr::register);
             }
-            addBoundThreadPoolProfiles(registry, esm);
+            addBoundThreadPoolProfiles(registry, camelContext.getExecutorServiceManager());
 
             // the customizers are last, as they can change the services above
             registry.findNewBindings(CamelContextCustomizer.class).values().stream()
                     .sorted(Comparator.comparing(CamelContextCustomizer::getOrder))
                     .forEach(c -> c.configure(camelContext));
         }
+        return replaced;
     }
 
-    private static <T> void useBoundPlugin(MainRegistry registry, Class<T> type, ExtendedCamelContext ecc) {
-        useBoundService(registry, type, bean -> ecc.addContextPlugin(type, bean));
+    /**
+     * The services that can still be replaced after the auto configuration.
+     */
+    private static List<BoundService<?>> replaceableServices(CamelContext camelContext) {
+        ExtendedCamelContext ecc = camelContext.getCamelContextExtension();
+        ManagementStrategy ms = camelContext.getManagementStrategy();
+        ExecutorServiceManager esm = camelContext.getExecutorServiceManager();
+        List<BoundService<?>> answer = new ArrayList<>();
+        answer.add(new BoundService<>(
+                InflightRepository.class, camelContext::getInflightRepository, camelContext::setInflightRepository));
+        answer.add(new BoundService<>(
+                RuntimeEndpointRegistry.class, camelContext::getRuntimeEndpointRegistry,
+                camelContext::setRuntimeEndpointRegistry));
+        answer.add(new BoundService<>(UuidGenerator.class, camelContext::getUuidGenerator, camelContext::setUuidGenerator));
+        answer.add(new BoundService<>(ThreadPoolFactory.class, esm::getThreadPoolFactory, esm::setThreadPoolFactory));
+        answer.add(new BoundService<>(Debugger.class, camelContext::getDebugger, camelContext::setDebugger));
+        answer.add(new BoundService<>(
+                MessageHistoryFactory.class, camelContext::getMessageHistoryFactory,
+                camelContext::setMessageHistoryFactory));
+        answer.add(new BoundService<>(
+                ShutdownStrategy.class, camelContext::getShutdownStrategy, camelContext::setShutdownStrategy));
+        answer.add(new BoundService<>(ReactiveExecutor.class, ecc::getReactiveExecutor, ecc::setReactiveExecutor));
+        answer.add(new BoundService<>(ExchangeFactory.class, ecc::getExchangeFactory, ecc::setExchangeFactory));
+        answer.add(new BoundService<>(EventFactory.class, ms::getEventFactory, ms::setEventFactory));
+        answer.add(new BoundService<>(
+                ManagementObjectNameStrategy.class, ms::getManagementObjectNameStrategy,
+                ms::setManagementObjectNameStrategy));
+        answer.add(boundPlugin(ecc, AsyncProcessorAwaitManager.class));
+        answer.add(boundPlugin(ecc, UnitOfWorkFactory.class));
+        answer.add(boundPlugin(ecc, EndpointServiceRegistry.class));
+        answer.add(boundPlugin(ecc, ModelJAXBContextFactory.class));
+        answer.add(boundPlugin(ecc, ProcessorFactory.class));
+        answer.add(boundPlugin(ecc, NodeIdFactory.class));
+        // the routes look up these two in the registry
+        answer.add(boundPlugin(ecc, BacklogTracer.class));
+        answer.add(boundPlugin(ecc, BacklogDebugger.class));
+        if (camelContext.hasService(CliConnector.class) == null) {
+            answer.add(boundPlugin(ecc, CliConnectorFactory.class));
+        }
+        return answer;
     }
 
-    private static <T> void useBoundService(MainRegistry registry, Class<T> type, Consumer<T> setter) {
-        Map<String, Object> others = new HashMap<>(registry.getLookedUp(type));
-        Map<String, T> beans = registry.findNewBindings(type);
-        if (beans.isEmpty()) {
+    /**
+     * The services that Camel has already used, or set up with the camel.* properties, after the auto configuration. So
+     * they are not replaced, as that would lose what was set up.
+     */
+    private static Map<Class<?>, Supplier<?>> otherServices(CamelContext camelContext, MainRegistry registry) {
+        ExtendedCamelContext ecc = camelContext.getCamelContextExtension();
+        VaultConfiguration vault = camelContext.getVaultConfiguration();
+        Map<Class<?>, Supplier<?>> answer = new LinkedHashMap<>();
+        answer.put(StartupStepRecorder.class, ecc::getStartupStepRecorder);
+        answer.put(PropertiesComponent.class, camelContext::getPropertiesComponent);
+        answer.put(ManagementStrategy.class, camelContext::getManagementStrategy);
+        answer.put(ClassResolver.class, camelContext::getClassResolver);
+        answer.put(RouteController.class, camelContext::getRouteController);
+        answer.put(ExecutorServiceManager.class, camelContext::getExecutorServiceManager);
+        answer.put(GlobalSSLContextParametersSupplier.class, () -> registry
+                .findBindingsByType(GlobalSSLContextParametersSupplier.class).stream()
+                .filter(s -> camelContext.getSSLContextParameters() != null
+                        && s.get() == camelContext.getSSLContextParameters())
+                .findFirst().orElse(null));
+        for (Class<?> type : List.of(FactoryFinderResolver.class, VariableRepositoryFactory.class,
+                HealthCheckRegistry.class, DevConsoleRegistry.class)) {
+            answer.put(type, () -> currentPlugin(ecc, type));
+        }
+        if (camelContext.hasService(CliConnector.class) != null) {
+            answer.put(CliConnectorFactory.class, () -> currentPlugin(ecc, CliConnectorFactory.class));
+        }
+        answer.put(AwsVaultConfiguration.class, vault::getAwsVaultConfiguration);
+        answer.put(GcpVaultConfiguration.class, vault::getGcpVaultConfiguration);
+        answer.put(AzureVaultConfiguration.class, vault::getAzureVaultConfiguration);
+        answer.put(HashicorpVaultConfiguration.class, vault::getHashicorpVaultConfiguration);
+        answer.put(KubernetesVaultConfiguration.class, vault::getKubernetesVaultConfiguration);
+        answer.put(KubernetesConfigMapVaultConfiguration.class, vault::getKubernetesConfigMapVaultConfiguration);
+        answer.put(IBMSecretsManagerVaultConfiguration.class, vault::getIBMSecretsManagerVaultConfiguration);
+        answer.put(CyberArkVaultConfiguration.class, vault::getCyberArkVaultConfiguration);
+        answer.put(SpringCloudConfigConfiguration.class, vault::getSpringCloudConfigConfiguration);
+        answer.put(SqlVaultConfiguration.class, vault::getSqlVaultConfiguration);
+        return answer;
+    }
+
+    private static <T> BoundService<T> boundPlugin(ExtendedCamelContext ecc, Class<T> type) {
+        return new BoundService<>(type, () -> currentPlugin(ecc, type), bean -> ecc.addContextPlugin(type, bean));
+    }
+
+    private static Object currentPlugin(ExtendedCamelContext ecc, Class<?> type) {
+        // do not create a lazy plugin
+        return ecc.isContextPluginInUse(type) ? ecc.getContextPlugin(type) : null;
+    }
+
+    /**
+     * Uses the bean when it is the only one of its type, and returns whether the service is replaced.
+     */
+    private static <T> boolean useBoundService(MainRegistry registry, BoundService<T> service) {
+        Class<T> type = service.type();
+        Object current = service.current().get();
+        String name = findNewBoundService(registry, type, current);
+        if (name == null) {
+            return false;
+        }
+        T bean = type.cast(registry.getLookedUp(type).get(name));
+        if (current != registry.getInUse(type)) {
+            LOG.warn("The bean {} of type {} is not used, as another one is set in code or by the configuration: {}", name,
+                    type.getSimpleName(), current);
+            return false;
+        }
+        LOG.info("Using custom {} with id: {} and implementation: {}", type.getSimpleName(), name, bean);
+        service.setter().accept(bean);
+        registry.setInUse(type, bean);
+        return true;
+    }
+
+    private static void warnBoundTooLate(MainRegistry registry, Class<?> type, Object current) {
+        String name = findNewBoundService(registry, type, current);
+        if (name == null) {
             return;
         }
-        // the beans that were there before, of which the only one is in use (a new bean can replace one by its name)
-        others.keySet().removeAll(beans.keySet());
-        int before = countDistinct(others);
-        if (before == 0 && beans.size() == 1) {
-            beans.forEach((name, bean) -> {
-                LOG.info("Using custom {} with id: {} and implementation: {}", type.getSimpleName(), name, bean);
-                setter.accept(bean);
-            });
+        if (type == CliConnectorFactory.class) {
+            LOG.warn("The bean {} of type {} is not used, as the CLI connector is already started", name,
+                    type.getSimpleName());
         } else {
-            LOG.warn("There can only be one bean of type {} in the registry, but there are: {}. {}", type.getSimpleName(),
-                    String.join(", ", registry.getLookedUp(type).keySet()),
-                    before == 1 ? "The first one is used." : "None of them is used.");
+            LOG.warn("The bean {} of type {} is not used, as it was added to the registry after Camel has set up this service"
+                     + " (such as with @BindToRegistry or camel.beans). Use main.bind, or declare it in a YAML or XML file.",
+                    name, type.getSimpleName());
         }
     }
 
-    private static void warnBoundTooLate(MainRegistry registry, Class<?> type) {
-        registry.findNewBindings(type).keySet()
-                .forEach(name -> LOG.warn(
-                        "Camel does not pick up the bean {} of type {}, as it was added to the registry too late (such as with"
-                                          + " @BindToRegistry or camel.beans). Use main.bind, or the beans of a YAML file.",
-                        name, type.getSimpleName()));
+    /**
+     * Finds the name of the only bean of the type, when it is new and not in use yet. Logs a WARN when there are
+     * several, unless one of them was chosen in code or by the configuration.
+     */
+    private static String findNewBoundService(MainRegistry registry, Class<?> type, Object current) {
+        boolean several = registry.removeSeveral(type);
+        if (registry.findNewBindings(type).isEmpty() && !several) {
+            return null;
+        }
+        Map<String, Object> beans = registry.getLookedUp(type);
+        String used = nameOf(beans, current);
+        if (countDistinct(beans) > 1) {
+            if (used == null || current == registry.getInUse(type)) {
+                warnSeveralBeans(type.getSimpleName(), beans, used);
+            }
+            return null;
+        }
+        return used == null ? beans.keySet().iterator().next() : null;
     }
 
-    private static <T> void addBoundServices(MainRegistry registry, Class<T> type, Consumer<T> adder) {
+    private static String nameOf(Map<String, ?> beans, Object bean) {
+        return beans.entrySet().stream().filter(e -> e.getValue() == bean).map(Map.Entry::getKey).findFirst().orElse(null);
+    }
+
+    private static void warnSeveralBeans(String type, Map<String, ?> beans, String used) {
+        LOG.warn("There can only be one bean of type {} in the registry, but there are: {}. {}", type,
+                String.join(", ", beans.keySet()), used != null ? "The bean " + used + " is used." : "None of them is used.");
+    }
+
+    private static <T> void addBoundServices(MainRegistry registry, Class<T> type, Predicate<T> adder) {
         registry.findNewBindings(type).forEach((name, bean) -> {
-            LOG.info("Adding custom {} with id: {} and implementation: {}", type.getSimpleName(), name, bean);
-            adder.accept(bean);
+            if (adder.test(bean)) {
+                LOG.info("Added custom {} with id: {} and implementation: {}", type.getSimpleName(), name, bean);
+            } else {
+                LOG.warn("The bean {} of type {} is not used, as there is no registry for it, or one with the same id", name,
+                        type.getSimpleName());
+            }
         });
     }
 
     private static void addBoundThreadPoolProfiles(MainRegistry registry, ExecutorServiceManager esm) {
+        Map<String, Object> before = new HashMap<>(registry.getLookedUp(ThreadPoolProfile.class));
         Map<String, ThreadPoolProfile> profiles = registry.findNewBindings(ThreadPoolProfile.class);
-        if (profiles.isEmpty()) {
-            return;
+        Map<String, Object> defaults = new LinkedHashMap<>(registry.getLookedUp(ThreadPoolProfile.class));
+        defaults.values().removeIf(p -> !((ThreadPoolProfile) p).isDefaultProfile());
+        boolean several = countDistinct(defaults) > 1;
+        if (several && profiles.values().stream().anyMatch(ThreadPoolProfile::isDefaultProfile)) {
+            warnSeveralBeans("default ThreadPoolProfile", defaults, nameOf(defaults, esm.getDefaultThreadPoolProfile()));
         }
-        Set<String> defaultIds = new LinkedHashSet<>();
-        registry.getLookedUp(ThreadPoolProfile.class).forEach((name, bean) -> {
-            if (((ThreadPoolProfile) bean).isDefaultProfile()) {
-                defaultIds.add(name);
-            }
-        });
-        validateOneDefaultThreadPoolProfile(defaultIds);
         profiles.forEach((name, profile) -> {
-            // the camel.threadpool properties are already applied, and take precedence
+            if (profile.isDefaultProfile() && several) {
+                return;
+            }
+            boolean replace;
             if (profile.isDefaultProfile()) {
-                if (BUILT_IN_THREAD_POOL_PROFILE.equals(esm.getDefaultThreadPoolProfile().getId())) {
-                    LOG.info("Using custom default ThreadPoolProfile with id: {} and implementation: {}", name, profile);
-                    esm.setDefaultThreadPoolProfile(profile);
-                }
-            } else if (esm.getThreadPoolProfile(profile.getId()) == null) {
+                replace = esm.getDefaultThreadPoolProfile() == registry.getInUse(ThreadPoolProfile.class);
+            } else {
+                // a bean without an id is rejected below
+                ThreadPoolProfile existing = profile.getId() != null ? esm.getThreadPoolProfile(profile.getId()) : null;
+                replace = existing == null || existing == before.get(name);
+            }
+            if (!replace) {
+                LOG.warn("The bean {} of type ThreadPoolProfile is not used, as the profile is already set in code or by the"
+                         + " configuration (such as with camel.threadpool)",
+                        name);
+                return;
+            }
+            LOG.info("Using custom {}ThreadPoolProfile with id: {} and implementation: {}",
+                    profile.isDefaultProfile() ? "default " : "", name, profile);
+            if (profile.isDefaultProfile()) {
+                esm.setDefaultThreadPoolProfile(profile);
+                registry.setInUse(ThreadPoolProfile.class, profile);
+            } else {
                 esm.registerThreadPoolProfile(profile);
             }
         });
@@ -1156,15 +1310,21 @@ public final class DefaultConfigurationConfigurer {
         if (count == 1) {
             return beans.values().iterator().next();
         } else if (count > 1) {
-            LOG.warn("There can only be one bean of type {} in the registry, but there are: {}. None of them is used.",
-                    type.getSimpleName(), String.join(", ", beans.keySet()));
+            if (registry instanceof MainRegistry mainRegistry) {
+                // the configuration can still choose one of them, so this is checked in configureBoundServices
+                mainRegistry.addSeveral(type);
+            } else {
+                warnSeveralBeans(type.getSimpleName(), beans, null);
+            }
         }
         return null;
     }
 
     private static <T> Set<T> findBeansOfType(Registry registry, Class<T> type) {
         if (registry instanceof MainRegistry) {
-            addLookedUp(registry, type, registry.findByTypeWithName(type));
+            Map<String, T> beans = registry.findByTypeWithName(type);
+            addLookedUp(registry, type, beans);
+            return new LinkedHashSet<>(beans.values());
         }
         return registry.findByType(type);
     }
@@ -1221,10 +1381,6 @@ public final class DefaultConfigurationConfigurer {
             }
         }
 
-        validateOneDefaultThreadPoolProfile(defaultIds);
-    }
-
-    private static void validateOneDefaultThreadPoolProfile(Set<String> defaultIds) {
         // validate at most one is defined
         if (defaultIds.size() > 1) {
             throw new IllegalArgumentException(
