@@ -45,6 +45,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -154,8 +155,9 @@ class FilesConsumerAutoCreateTest extends CamelTestSupport {
             consumer.run();
         }
 
-        // each refused poll connected again: the current directory is still the share root, held once
-        assertEquals(1, ((ArrayDeque<?>) operations.backup()).size());
+        // each refused poll left the operations disconnected and the directory stack empty
+        assertFalse(operations.isConnected());
+        assertEquals(0, ((ArrayDeque<?>) operations.backup()).size());
     }
 
     @Test

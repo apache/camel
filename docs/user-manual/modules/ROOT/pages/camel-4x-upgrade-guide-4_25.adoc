@@ -2600,6 +2600,14 @@ Before, the time was cut to the second (the last three digits were always 0).
 The `CamelAzureEventHubsOffset` header (a `Long`) is deprecated, because the Azure SDK deprecated the numeric offset,
 which does not work for geo-replicated namespaces. Use the new `CamelAzureEventHubsOffsetString` header (a `String`).
 
+=== camel-azure-files - producer connects lazily instead of at route start
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The `azure-files` producer now connects lazily on the first exchange instead of when the route starts, matching the
+other remote file producers. A route with an `azure-files` producer now starts when the share is unreachable or refuses
+credentials, and fails on the exchange when it tries to write.
+
 === camel-azure-functions - runtimeVersion now defaults to '~4' and is sent to the SDK
 
 [.upgrade-impact-breaking]#Breaking#
