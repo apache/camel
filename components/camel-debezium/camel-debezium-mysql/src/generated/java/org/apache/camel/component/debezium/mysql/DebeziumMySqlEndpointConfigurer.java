@@ -34,6 +34,8 @@ public class DebeziumMySqlEndpointConfigurer extends PropertyConfigurerSupport i
         case "binlogNetReadTimeout": target.getConfiguration().setBinlogNetReadTimeout(property(camelContext, long.class, value)); return true;
         case "binlognetwritetimeout":
         case "binlogNetWriteTimeout": target.getConfiguration().setBinlogNetWriteTimeout(property(camelContext, long.class, value)); return true;
+        case "breakonfirsterror":
+        case "breakOnFirstError": target.getConfiguration().setBreakOnFirstError(property(camelContext, boolean.class, value)); return true;
         case "bridgeerrorhandler":
         case "bridgeErrorHandler": target.setBridgeErrorHandler(property(camelContext, boolean.class, value)); return true;
         case "columnexcludelist":
@@ -344,6 +346,8 @@ public class DebeziumMySqlEndpointConfigurer extends PropertyConfigurerSupport i
         case "binlogNetReadTimeout": return long.class;
         case "binlognetwritetimeout":
         case "binlogNetWriteTimeout": return long.class;
+        case "breakonfirsterror":
+        case "breakOnFirstError": return boolean.class;
         case "bridgeerrorhandler":
         case "bridgeErrorHandler": return boolean.class;
         case "columnexcludelist":
@@ -655,6 +659,8 @@ public class DebeziumMySqlEndpointConfigurer extends PropertyConfigurerSupport i
         case "binlogNetReadTimeout": return target.getConfiguration().getBinlogNetReadTimeout();
         case "binlognetwritetimeout":
         case "binlogNetWriteTimeout": return target.getConfiguration().getBinlogNetWriteTimeout();
+        case "breakonfirsterror":
+        case "breakOnFirstError": return target.getConfiguration().isBreakOnFirstError();
         case "bridgeerrorhandler":
         case "bridgeErrorHandler": return target.isBridgeErrorHandler();
         case "columnexcludelist":

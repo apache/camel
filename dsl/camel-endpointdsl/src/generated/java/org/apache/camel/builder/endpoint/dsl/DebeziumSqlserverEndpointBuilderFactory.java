@@ -91,6 +91,54 @@ public interface DebeziumSqlserverEndpointBuilderFactory {
             return this;
         }
         /**
+         * Whether to stop at a change event that the route failed to process,
+         * without saving its position. The Debezium engine then stops with a
+         * failure. With restartOnFailure, a new engine gets the same event
+         * again after restartDelay, so an event that always fails is tried
+         * again and again, and the events after it wait. Without it, the route
+         * receives no more events until it is restarted, and then gets the same
+         * event again. An exception that the error handler has handled, such as
+         * by a dead letter channel, is not a failure. When false, the exception
+         * handler gets the exception, and the consumer continues with the next
+         * event.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: consumer
+         * 
+         * @param breakOnFirstError the value to set
+         * @return the dsl builder
+         */
+        default DebeziumSqlserverEndpointBuilder breakOnFirstError(boolean breakOnFirstError) {
+            doSetProperty("breakOnFirstError", breakOnFirstError);
+            return this;
+        }
+        /**
+         * Whether to stop at a change event that the route failed to process,
+         * without saving its position. The Debezium engine then stops with a
+         * failure. With restartOnFailure, a new engine gets the same event
+         * again after restartDelay, so an event that always fails is tried
+         * again and again, and the events after it wait. Without it, the route
+         * receives no more events until it is restarted, and then gets the same
+         * event again. An exception that the error handler has handled, such as
+         * by a dead letter channel, is not a failure. When false, the exception
+         * handler gets the exception, and the consumer continues with the next
+         * event.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: consumer
+         * 
+         * @param breakOnFirstError the value to set
+         * @return the dsl builder
+         */
+        default DebeziumSqlserverEndpointBuilder breakOnFirstError(String breakOnFirstError) {
+            doSetProperty("breakOnFirstError", breakOnFirstError);
+            return this;
+        }
+        /**
          * The converter class that Camel passes to Debezium as
          * internal.key.converter. Debezium does not read this property: it
          * always stores the keys of the offsets as JSON, so this option has no

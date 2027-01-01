@@ -3282,6 +3282,24 @@ a number, for example a time in nanoseconds, as a number worked with the rounded
 Use the new `cml.toString` function to write such a number as a string. See the section "Large numbers" of the
 xref:components:languages:datasonnet-language.adoc[DataSonnet language].
 
+=== camel-debezium - a change event that a stop interrupted comes again
+
+[.upgrade-impact-behavior]#Behavior change#
+
+This applies to all the debezium components (camel-debezium-db2, camel-debezium-mongodb, camel-debezium-mysql,
+camel-debezium-oracle, camel-debezium-postgres and camel-debezium-sqlserver). When the route or Camel was stopped while
+the route was still processing a change event, such as while the error handler was waiting for the next redelivery, the
+event failed, but its position was saved. So the event was lost, and the events after it were still routed during the
+stop.
+
+Now the position of such an event is not saved, and no more events are routed once the consumer is stopping. The event
+and the ones after it come again when the route is started again. The steps of the route that ran before the stop run
+again for this event, so they must be able to get the same event twice. An event that the route completes during the stop
+counts as processed, as before.
+
+An event that fails while the route is running is still skipped. To stop at such an event without saving its position,
+set the new option `breakOnFirstError=true`.
+
 === camel-debezium - internalKeyConverter and internalValueConverter deprecated
 
 [.upgrade-impact-deprecation]#Deprecation#
