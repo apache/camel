@@ -94,6 +94,19 @@ the message `Spring Boot detected`. Inject the `CamelContext` and the `ProducerT
 when the `CamelContext` or other beans are injected as constructor parameters. To change the routes before they are
 started, add `@UseAdviceWith` and start the `CamelContext` in the test.
 
+A `@Nested` class with its own Spring configuration (`@NestedTestConfiguration(OVERRIDE)` on the nested or the enclosing
+class, with `@ExtendWith(SpringExtension.class)` and `@ContextConfiguration`) and without `@CamelSpringBootTest` does
+not run the Camel test execution listener, but its `CamelContext` is still started before its test methods, also when
+its Spring context was already loaded and cached before the nested class ran. `@UseAdviceWith` on such a nested class is
+respected as well: its `CamelContext` is not started, also when a test method of the enclosing class ran first or the
+Spring context is loaded again for a later test method, so the routes can be advised and the `CamelContext` started in
+the test, or with `@TestInstance(Lifecycle.PER_CLASS)` in a `@BeforeAll` method of the nested class, unless the
+`CamelContext` was already started before the nested class began, such as a cached context shared with the enclosing
+class, or the Spring context is discarded before each test method (`@DirtiesContext(classMode =
+BEFORE_EACH_TEST_METHOD)`), in which case it is started in a test or `@BeforeEach` method instead. The other Camel
+annotations, such as `@MockEndpoints`, `@ExcludeRoutes`, `@DisableJmx` and `@ShutdownTimeout`, are not applied to
+such a nested class: add `@CamelSpringBootTest` to the nested class for those.
+
 === Camel annotations need a CamelContext
 
 The test fails at setup with an `IllegalStateException` when the test class has one of the annotations

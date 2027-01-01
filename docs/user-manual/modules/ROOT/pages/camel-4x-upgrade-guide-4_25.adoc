@@ -7614,6 +7614,27 @@ to the `PropertiesComponent` of each `SpringCamelContext` before the context sta
 without a message. Placeholders resolved earlier while creating Spring beans still keep their original values; use
 `@SpringBootTest(properties = ...)` or `@TestPropertySource` for those.
 
+=== camel-test-spring-junit5, camel-test-spring-junit6 - a @Nested class with its own Spring configuration starts its CamelContext
+
+[.upgrade-impact-behavior]#Behavior change#
+
+In a `@CamelSpringBootTest` class, a `@Nested` class with its own Spring configuration
+(`@NestedTestConfiguration(OVERRIDE)` on the nested or the enclosing class, `@ExtendWith(SpringExtension.class)` and
+`@ContextConfiguration`, without `@CamelSpringBootTest`) now starts its `CamelContext` before its test methods, also
+when its Spring context was already loaded and cached before the nested class ran. Before, the `CamelContext` was never
+started, and a call to `camelContext.start()` was ignored, when no test method of the enclosing class ran before the
+nested class. A workaround that annotates the nested class with `@CamelSpringBootTest`, or the enclosing class with
+`@TestInstance(Lifecycle.PER_CLASS)`, is no longer needed for this. If the nested test advises the routes in a test
+method, in a `@BeforeEach` method, or with `@TestInstance(Lifecycle.PER_CLASS)` in a `@BeforeAll` method of the
+nested class, add `@UseAdviceWith` to the nested class, as otherwise the routes are already running; `@UseAdviceWith`
+on the nested class is also respected when a test method of the enclosing class ran first and when the Spring context
+is loaded again for a later test method, such as with `@DirtiesContext`, unless the `CamelContext` was already
+started before the nested class began, such as a cached context shared with the enclosing class, or the Spring context
+is discarded before each test method, in which case the `CamelContext` is started in a test or `@BeforeEach` method
+instead of a `@BeforeAll` method. The other Camel annotations, such as `@MockEndpoints`, `@ExcludeRoutes`,
+`@DisableJmx` and `@ShutdownTimeout`, are still not applied to a nested class without `@CamelSpringBootTest`: add
+`@CamelSpringBootTest` to the nested class for those.
+
 === camel-thrift - the consumer uses the exchangeProtocol option
 
 [.upgrade-impact-breaking]#Breaking#

@@ -19,6 +19,8 @@ package org.apache.camel.test.spring.junit5;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Method;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 import org.apache.camel.spring.SpringCamelContext;
@@ -42,6 +44,18 @@ public class CamelSpringBootExecutionListener extends AbstractTestExecutionListe
             = CamelSpringBootExecutionListener.class.getName() + ".reloadedListener";
 
     /**
+     * The test classes this listener is currently running for, recorded in {@link #beforeTestClass(TestContext)} and
+     * removed in {@link #afterTestClass(TestContext)}. {@link CamelSpringBootNestedTestExtension} checks this record
+     * instead of looking for this listener in the annotations of a test class, as only Spring itself knows whether the
+     * listener runs for a class: it does not for a nested class that overrides the configuration of the enclosing
+     * class, also when the override is declared on the enclosing class or with the
+     * {@code spring.test.enclosing.configuration} property, and it does for a subclass of a
+     * {@code @CamelSpringBootTest} base class that declares its own {@code @TestExecutionListeners}, as Spring merges
+     * the listeners of the class hierarchy.
+     */
+    private static final Set<Class<?>> TEST_CLASSES_RUNNING_LISTENER = ConcurrentHashMap.newKeySet();
+
+    /**
      * The annotations that only have an effect on the Camel context(s) of the Spring context.
      */
     private static final List<Class<? extends Annotation>> CAMEL_CONTEXT_ANNOTATIONS = List.of(
@@ -60,6 +74,7 @@ public class CamelSpringBootExecutionListener extends AbstractTestExecutionListe
 
     @Override
     public void beforeTestClass(TestContext testContext) throws Exception {
+        TEST_CLASSES_RUNNING_LISTENER.add(testContext.getTestClass());
         // with PER_CLASS the test instance is prepared before this callback, and preventing the start again
         // would make every later start of the Camel context a noop
         if (!testContext.hasAttribute(ATTRIBUTE_PREPARED)) {
@@ -148,6 +163,25 @@ public class CamelSpringBootExecutionListener extends AbstractTestExecutionListe
     static void allowContextStart() {
         System.clearProperty(PROPERTY_SKIP_STARTING_CAMEL_CONTEXT);
         SpringCamelContext.setNoStart(false);
+    }
+
+    /**
+     * Whether this listener is currently running for the test class, as recorded in
+     * {@link #beforeTestClass(TestContext)}.
+     */
+    static boolean isListenerRunningFor(Class<?> testClass) {
+        return TEST_CLASSES_RUNNING_LISTENER.contains(testClass);
+    }
+
+    /**
+     * Whether starting the Camel context is currently prevented. The no-start flag is thread-local, while the
+     * {@code skipStartingCamelContext} property is global, so a nested class that runs on another thread than the
+     * enclosing class only sees the property; allowing the start there does not allow it on the thread of the enclosing
+     * class, whose no-start flag is still set.
+     */
+    static boolean isContextStartPrevented() {
+        return SpringCamelContext.isNoStart()
+                || "true".equalsIgnoreCase(System.getProperty(PROPERTY_SKIP_STARTING_CAMEL_CONTEXT));
     }
 
     @Override
@@ -244,6 +278,7 @@ public class CamelSpringBootExecutionListener extends AbstractTestExecutionListe
 
     @Override
     public void afterTestClass(TestContext testContext) throws Exception {
+        TEST_CLASSES_RUNNING_LISTENER.remove(testContext.getTestClass());
         // the test instance may never have been prepared, such as when a static BeforeAll method or the injection of
         // constructor parameters fails, and then the start is still prevented. When this happens with PER_CLASS then this
         // callback is not called, and CamelSpringBootPreConstructExtension does the same.
