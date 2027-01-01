@@ -3,11 +3,10 @@
 
 xref:ROOT:aws2-s3-component.adoc[Back to AWS S3 Component]
 
-[summary="Set operation on the URI and the key in CamelAwsS3Key; bucket-level operations need no key; CamelAwsS3OverrideBucketName, keyName; Java, XML, YAML",summary-hash=7ef41e43]
-== Common Pattern
+[summary="Set operation on the endpoint and the key in CamelAwsS3Key or keyName; without an operation the body is stored; CamelAwsS3OverrideBucketName",summary-hash=a06dd686]
+== [[_common_pattern]]How to Use an Operation
 
-Most producer operations follow the same pattern: set the `operation` parameter on the endpoint URI,
-optionally set a key via the `CamelAwsS3Key` header, and send the exchange.
+Without the option `operation`, Camel stores the message body as an object. With it, Camel does something else, such as to get an object:
 
 [tabs]
 ====
@@ -15,10 +14,10 @@ Java::
 +
 [source,java]
 ----
-from("direct:start")
-    .setHeader("CamelAwsS3Key", constant("camelKey"))
-    .to("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&operation=getObject")
-    .to("mock:result");
+from("direct:getLogo")
+    .setHeader("CamelAwsS3Key", constant("images/logo.png"))
+    .to("aws2-s3:my-bucket?operation=getObject")
+    .to("file:downloads?fileName=logo.png");
 ----
 
 XML::
@@ -26,10 +25,12 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelAwsS3Key"><constant>camelKey</constant></setHeader>
-  <to uri="aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&amp;operation=getObject"/>
-  <to uri="mock:result"/>
+  <from uri="direct:getLogo"/>
+  <setHeader name="CamelAwsS3Key">
+    <constant>images/logo.png</constant>
+  </setHeader>
+  <to uri="aws2-s3:my-bucket?operation=getObject"/>
+  <to uri="file:downloads?fileName=logo.png"/>
 </route>
 ----
 
@@ -39,30 +40,29 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:start
+      uri: direct:getLogo
       steps:
         - setHeader:
             name: CamelAwsS3Key
             expression:
               constant:
-                expression: "camelKey"
+                expression: images/logo.png
         - to:
-            uri: aws2-s3://mycamelbucket
+            uri: aws2-s3:my-bucket
             parameters:
-              amazonS3Client: "#amazonS3Client"
               operation: getObject
         - to:
-            uri: mock:result
+            uri: file:downloads
+            parameters:
+              fileName: logo.png
 ----
 ====
 
-Bucket-level operations (`listBuckets`, `deleteBucket`, `listObjects`, `createBucket`, etc.)
-don't require a key header — just set the `operation` parameter.
+* *The key* is in the header `CamelAwsS3Key`, or else in the option `keyName`. Operations for a whole bucket, such as `listObjects`, need no key.
+* *The bucket* is the one of the endpoint, or else of the header `CamelAwsS3OverrideBucketName`.
+* *The operation* can also be in the header `CamelAwsS3Operation`.
 
-The operations take the bucket from the endpoint URI, unless the `CamelAwsS3OverrideBucketName` header is set,
-and the key from the `keyName` option, unless the `CamelAwsS3Key` header is set.
-
-[summary="getObject with a CamelAwsS3Key built from the message; NoSuchKeyException, headObject, headBucket CamelAwsS3BucketExists; listObjects then split",summary-hash=ade68ee6]
+[summary="getObject with a CamelAwsS3Key built from the message; NoSuchKeyException, headObject, headBucket CamelAwsS3BucketExists; listObjects then split",summary-hash=0db3e077]
 === Getting an object whose key is known at runtime
 
 The consumer gets the objects that it lists in the bucket, or the one object of its `fileName` option, whose key is
@@ -77,8 +77,22 @@ Java::
 ----
 from("direct:getInvoice")
     .setHeader("CamelAwsS3Key", simple("invoices/${header.invoiceId}.pdf"))
-    .to("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&operation=getObject")
+    .to("aws2-s3:my-bucket?operation=getObject")
     .to("mock:result");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:getInvoice"/>
+  <setHeader name="CamelAwsS3Key">
+    <simple>invoices/${header.invoiceId}.pdf</simple>
+  </setHeader>
+  <to uri="aws2-s3:my-bucket?operation=getObject"/>
+  <to uri="mock:result"/>
+</route>
 ----
 
 YAML::
@@ -95,9 +109,8 @@ YAML::
               simple:
                 expression: "invoices/${header.invoiceId}.pdf"
         - to:
-            uri: aws2-s3://mycamelbucket
+            uri: aws2-s3:my-bucket
             parameters:
-              amazonS3Client: "#amazonS3Client"
               operation: getObject
         - to:
             uri: mock:result
@@ -120,12 +133,33 @@ Java::
 ----
 from("direct:getInvoices")
     .setHeader("CamelAwsS3Prefix", constant("invoices/"))
-    .to("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&operation=listObjects")
+    .to("aws2-s3:my-bucket?operation=listObjects")
     .split(body())
         .setHeader("CamelAwsS3Key", simple("${body.key()}"))
-        .to("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&operation=getObject")
+        .to("aws2-s3:my-bucket?operation=getObject")
         .to("mock:result")
     .end();
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:getInvoices"/>
+  <setHeader name="CamelAwsS3Prefix">
+    <constant>invoices/</constant>
+  </setHeader>
+  <to uri="aws2-s3:my-bucket?operation=listObjects"/>
+  <split>
+    <simple>${body}</simple>
+    <setHeader name="CamelAwsS3Key">
+      <simple>${body.key()}</simple>
+    </setHeader>
+    <to uri="aws2-s3:my-bucket?operation=getObject"/>
+    <to uri="mock:result"/>
+  </split>
+</route>
 ----
 
 YAML::
@@ -142,9 +176,8 @@ YAML::
               constant:
                 expression: "invoices/"
         - to:
-            uri: aws2-s3://mycamelbucket
+            uri: aws2-s3:my-bucket
             parameters:
-              amazonS3Client: "#amazonS3Client"
               operation: listObjects
         - split:
             expression:
@@ -157,10 +190,9 @@ YAML::
                     simple:
                       expression: "${body.key()}"
               - to:
-                  uri: aws2-s3://mycamelbucket
+                  uri: aws2-s3:my-bucket
                   parameters:
-                    amazonS3Client: "#amazonS3Client"
-                    operation: getObject
+                          operation: getObject
               - to:
                   uri: mock:result
 ----
@@ -296,9 +328,8 @@ YAML::
 
 This section covers operations that require special configuration beyond the common pattern.
 
-[[listPaging]]
-[summary="Pages of 1,000 objects or 10,000 buckets; CamelAwsS3MaxKeys, CamelAwsS3IsTruncated, CamelAwsS3ContinuationToken; loopDoWhile example",summary-hash=a5747681]
-=== Paging listObjects and listBuckets
+[summary="Pages of 1,000 objects or 10,000 buckets; CamelAwsS3MaxKeys, CamelAwsS3IsTruncated, CamelAwsS3ContinuationToken; loopDoWhile example",summary-hash=bcf9b219]
+=== [[listPaging]]Paging listObjects and listBuckets
 
 Amazon S3 answers `listObjects` and `listBuckets` one page at a time: `listObjects` returns at most 1,000 objects per
 page, `listBuckets` at most 10,000 buckets, and both default to that maximum. Set `CamelAwsS3MaxKeys` to ask for a
@@ -313,7 +344,7 @@ from("direct:listAll")
     .loopDoWhile(PredicateBuilder.or(header("CamelAwsS3ContinuationToken").isNotNull(),
             exchangeProperty("firstPass").isNull()))
         .setProperty("firstPass", constant(false))
-        .to("aws2-s3://mybucket?operation=listObjects")
+        .to("aws2-s3:my-bucket?operation=listObjects")
         .log("got ${body.size()} objects, more: ${header.CamelAwsS3IsTruncated}")
     .end();
 ----
@@ -325,9 +356,8 @@ page and the `listObjects` call made for each of its buckets; otherwise S3 rejec
 In POJO mode the token is read from the `ListObjectsV2Request` body, and the producer still sets the two headers on
 the answer.
 
-[[uploadObject]]
-[summary="Upload the body with no operation set and the key in CamelAwsS3Key; tag it after with putObjectTagging and CamelAwsS3ObjectTags",summary-hash=0dff0c9d]
-=== Upload (Single Upload)
+[summary="Upload the body with no operation set and the key in CamelAwsS3Key; tag it after with putObjectTagging and CamelAwsS3ObjectTags",summary-hash=213e425b]
+=== [[uploadObject]]Upload (Single Upload)
 
 Upload a file to S3 based on the body content:
 
@@ -340,7 +370,7 @@ Java::
 from("direct:start")
     .setHeader("CamelAwsS3Key", constant("camel.txt"))
     .setBody(constant("Camel rocks!"))
-    .to("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client")
+    .to("aws2-s3:my-bucket")
     .to("mock:result");
 ----
 
@@ -352,7 +382,7 @@ XML::
   <from uri="direct:start"/>
   <setHeader name="CamelAwsS3Key"><constant>camel.txt</constant></setHeader>
   <setBody><constant>Camel rocks!</constant></setBody>
-  <to uri="aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client"/>
+  <to uri="aws2-s3:my-bucket"/>
   <to uri="mock:result"/>
 </route>
 ----
@@ -375,9 +405,7 @@ YAML::
               constant:
                 expression: "Camel rocks!"
         - to:
-            uri: aws2-s3://mycamelbucket
-            parameters:
-              amazonS3Client: "#amazonS3Client"
+            uri: aws2-s3:my-bucket
         - to:
             uri: mock:result
 ----
@@ -385,35 +413,123 @@ YAML::
 
 The upload sets no tags on the object.
 To tag it, call the `putObjectTagging` operation after the upload.
-It uses the same `CamelAwsS3Key` header, with the tags as a `Map<String, String>` in the `CamelAwsS3ObjectTags` header.
+It uses the same `CamelAwsS3Key` header, with the tags as a `Map` in the `CamelAwsS3ObjectTags` header, here with xref:languages:groovy-language.adoc[Groovy].
 It replaces all the tags of the object.
 
+[tabs]
+====
+Java::
++
 [source,java]
 ----
-from("direct:start")
+from("direct:storeWithTags")
     .setHeader("CamelAwsS3Key", constant("camel.txt"))
-    .to("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client")
+    .to("aws2-s3:my-bucket")
     .setHeader("CamelAwsS3ObjectTags", constant(Map.of("project", "camel", "owner", "team-a")))
-    .to("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&operation=putObjectTagging");
+    .to("aws2-s3:my-bucket?operation=putObjectTagging");
 ----
 
-[[multipartUpload]]
-[summary="Large files with multiPartUpload=true and partSize, plus autoCreateBucket; Java example",summary-hash=215c1bff]
-=== Multipart Upload
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:storeWithTags"/>
+  <setHeader name="CamelAwsS3Key">
+    <constant>camel.txt</constant>
+  </setHeader>
+  <to uri="aws2-s3:my-bucket"/>
+  <setHeader name="CamelAwsS3ObjectTags">
+    <groovy>[project: 'camel', owner: 'team-a']</groovy>
+  </setHeader>
+  <to uri="aws2-s3:my-bucket?operation=putObjectTagging"/>
+</route>
+----
 
-For large files, use multipart upload with configurable part size:
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:storeWithTags
+      steps:
+        - setHeader:
+            name: CamelAwsS3Key
+            expression:
+              constant:
+                expression: camel.txt
+        - to:
+            uri: aws2-s3:my-bucket
+        - setHeader:
+            name: CamelAwsS3ObjectTags
+            expression:
+              groovy:
+                expression: "[project: 'camel', owner: 'team-a']"
+        - to:
+            uri: aws2-s3:my-bucket
+            parameters:
+              operation: putObjectTagging
+----
+====
 
+[summary="multiPartUpload=true uploads in parts of partSize, 25 MB by default and at least 5 MB; files and streams of unknown length; 10,000 parts limit",summary-hash=8583d377]
+=== [[multipartUpload]][[_multipart_upload]]Large Files
+
+S3 takes at most 5 GB in one request. For large files, use `multiPartUpload=true`, which sends them in parts:
+
+[tabs]
+====
+Java::
++
 [source,java]
 ----
-from("direct:start")
-    .setHeader("CamelAwsS3Key", constant("large-file.txt"))
-    .to("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&multiPartUpload=true&autoCreateBucket=true&partSize=1048576")
-    .to("mock:result");
+from("file:videos")
+    .setHeader("CamelAwsS3Key", simple("videos/${file:name}"))
+    .to("aws2-s3:my-bucket?multiPartUpload=true");
 ----
 
-[[copyObject]]
-[summary="Copy between buckets with CamelAwsS3BucketDestinationName, CamelAwsS3Key and CamelAwsS3DestinationKey headers; Java, XML, YAML",summary-hash=8e2e632c]
-=== copyObject
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:videos"/>
+  <setHeader name="CamelAwsS3Key">
+    <simple>videos/${file:name}</simple>
+  </setHeader>
+  <to uri="aws2-s3:my-bucket?multiPartUpload=true"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:videos
+      steps:
+        - setHeader:
+            name: CamelAwsS3Key
+            expression:
+              simple:
+                expression: "videos/${file:name}"
+        - to:
+            uri: aws2-s3:my-bucket
+            parameters:
+              multiPartUpload: true
+----
+====
+
+* *The size of a part* is 25 MB, or what you set with `partSize`, in bytes. S3 wants at least 5 MB, and at most 10,000 parts. So with the default, a file can have 244 GB.
+* *A stream* of unknown length is sent while it is read, with one part in memory. Without `multiPartUpload`, Camel must copy it first to know its length.
+* *When it fails*, Camel tells S3 to delete the parts.
+
+See also xref:manual::large-payloads.adoc[Large Payloads].
+
+[summary="Copy between buckets with CamelAwsS3BucketDestinationName, CamelAwsS3Key and CamelAwsS3DestinationKey headers; Java, XML, YAML",summary-hash=27edbb68]
+=== [[copyObject]]copyObject
 
 Copy an object between buckets using destination headers:
 
@@ -427,7 +543,7 @@ from("direct:start")
     .setHeader("CamelAwsS3BucketDestinationName", constant("camelDestinationBucket"))
     .setHeader("CamelAwsS3Key", constant("camelKey"))
     .setHeader("CamelAwsS3DestinationKey", constant("camelDestinationKey"))
-    .to("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&operation=copyObject")
+    .to("aws2-s3:my-bucket?operation=copyObject")
     .to("mock:result");
 ----
 
@@ -440,7 +556,7 @@ XML::
   <setHeader name="CamelAwsS3BucketDestinationName"><constant>camelDestinationBucket</constant></setHeader>
   <setHeader name="CamelAwsS3Key"><constant>camelKey</constant></setHeader>
   <setHeader name="CamelAwsS3DestinationKey"><constant>camelDestinationKey</constant></setHeader>
-  <to uri="aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&amp;operation=copyObject"/>
+  <to uri="aws2-s3:my-bucket?operation=copyObject"/>
   <to uri="mock:result"/>
 </route>
 ----
@@ -469,16 +585,15 @@ YAML::
               constant:
                 expression: "camelDestinationKey"
         - to:
-            uri: aws2-s3://mycamelbucket
+            uri: aws2-s3:my-bucket
             parameters:
-              amazonS3Client: "#amazonS3Client"
               operation: copyObject
         - to:
             uri: mock:result
 ----
 ====
 
-This copies the object `camelKey` from `mycamelbucket` to `camelDestinationBucket` with the key `camelDestinationKey`.
+This copies the object `camelKey` from `my-bucket` to `camelDestinationBucket` with the key `camelDestinationKey`.
 
 `copyObject` also applies the `CamelAwsS3CannedAcl`, `CamelAwsS3Metadata` (sending `MetadataDirective.REPLACE` when
 the map is non-empty), and `CamelAwsS3StorageClass` headers, as well as the `storageClass` endpoint option. With
@@ -489,176 +604,493 @@ and `Content-Encoding`), so `copyObject` forwards `CamelAwsS3ContentType`, `Came
 operations populate `CamelAwsS3Metadata` and `CamelAwsS3StorageClass`, a consume-then-copy or `getObject`-then-copy
 route will forward those headers onto the copied object unless removed beforehand.
 
-[[getObjectRange]]
-[summary="Download a byte range with the CamelAwsS3RangeStart and CamelAwsS3RangeEnd headers; Java example of the first 10 bytes",summary-hash=20fc038b]
-=== getObjectRange
+[summary="Download a byte range with the CamelAwsS3RangeStart and CamelAwsS3RangeEnd headers; Java example of the first 10 bytes",summary-hash=66f90270]
+=== [[getObjectRange]]getObjectRange
 
 Download a specific byte range from an object using the `CamelAwsS3RangeStart` and `CamelAwsS3RangeEnd` headers:
 
+[tabs]
+====
+Java::
++
 [source,java]
 ----
-from("direct:start")
-    .setHeader("CamelAwsS3Key", constant("camelKey"))
+from("direct:getStart")
+    .setHeader("CamelAwsS3Key", constant("camel.txt"))
     .setHeader("CamelAwsS3RangeStart", constant("0"))
     .setHeader("CamelAwsS3RangeEnd", constant("9"))
-    .to("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&operation=getObjectRange")
-    .to("mock:result");
+    .to("aws2-s3:my-bucket?operation=getObjectRange");
 ----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:getStart"/>
+  <setHeader name="CamelAwsS3Key">
+    <constant>camel.txt</constant>
+  </setHeader>
+  <setHeader name="CamelAwsS3RangeStart">
+    <constant>0</constant>
+  </setHeader>
+  <setHeader name="CamelAwsS3RangeEnd">
+    <constant>9</constant>
+  </setHeader>
+  <to uri="aws2-s3:my-bucket?operation=getObjectRange"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:getStart
+      steps:
+        - setHeader:
+            name: CamelAwsS3Key
+            expression:
+              constant:
+                expression: camel.txt
+        - setHeader:
+            name: CamelAwsS3RangeStart
+            expression:
+              constant:
+                expression: "0"
+        - setHeader:
+            name: CamelAwsS3RangeEnd
+            expression:
+              constant:
+                expression: "9"
+        - to:
+            uri: aws2-s3:my-bucket
+            parameters:
+              operation: getObjectRange
+----
+====
 
 This returns the first 10 bytes (0 to 9) of the object.
 
-[[createDownloadLink]]
-[summary="Presigned download URL; accessKey, secretKey and region required with an autowired client; checksum validation breaks browsers; createUploadLink",summary-hash=b530e8c7]
-=== createDownloadLink
+[summary="A link that works without AWS credentials for one hour; CamelAwsS3DowloadLinkExpirationTime in ms; createUploadLink with CamelAwsS3UploadLinkExpirationTime",summary-hash=d1f65600]
+=== [[createDownloadLink]]createDownloadLink
 
-Generate a presigned download URL. Parameters `accessKey`, `secretKey`, and `region` are mandatory
-for this operation if the S3 client is autowired from the registry:
+Make a link with which anybody can download the object, without an AWS account, for one hour:
 
+[tabs]
+====
+Java::
++
 [source,java]
 ----
-from("direct:start")
-    .setHeader("CamelAwsS3Key", constant("camelKey"))
-    .to("aws2-s3://mycamelbucket?accessKey=xxx&secretKey=yyy&region=eu-west-1&operation=createDownloadLink")
-    .to("mock:result");
+from("direct:link")
+    .setHeader("CamelAwsS3Key", constant("camel.txt"))
+    .setHeader("CamelAwsS3DowloadLinkExpirationTime", constant("600000"))
+    .to("aws2-s3:my-bucket?operation=createDownloadLink")
+    .log("The link is ${body}");
 ----
 
-NOTE: If checksum validations are enabled, the URL will no longer be browser compatible because it adds a signed header that must be included in the HTTP request.
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:link"/>
+  <setHeader name="CamelAwsS3Key">
+    <constant>camel.txt</constant>
+  </setHeader>
+  <setHeader name="CamelAwsS3DowloadLinkExpirationTime">
+    <constant>600000</constant>
+  </setHeader>
+  <to uri="aws2-s3:my-bucket?operation=createDownloadLink"/>
+  <log message="The link is ${body}"/>
+</route>
+----
 
-The same pattern applies to `createUploadLink`.
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:link
+      steps:
+        - setHeader:
+            name: CamelAwsS3Key
+            expression:
+              constant:
+                expression: camel.txt
+        - setHeader:
+            name: CamelAwsS3DowloadLinkExpirationTime
+            expression:
+              constant:
+                expression: "600000"
+        - to:
+            uri: aws2-s3:my-bucket
+            parameters:
+              operation: createDownloadLink
+        - log:
+            message: "The link is ${body}"
+----
+====
 
-[[deleteObjects]]
-[summary="Delete many objects in one request with a List of keys in the CamelAwsS3KeysToDelete header",summary-hash=9e9a2232]
-=== deleteObjects
+For another time, set the header `CamelAwsS3DowloadLinkExpirationTime` (written like this, without the `n`) to the number of milliseconds, here 10 minutes.
+
+`createUploadLink` makes a link to store an object with a `PUT` request. Its header is `CamelAwsS3UploadLinkExpirationTime`.
+
+NOTE: With your own `S3Client`, the link does not use its settings. Also give the region and the credentials as options of Camel, see xref:ROOT:aws2-s3-component.adoc#_connect_to_s3[Connect to S3].
+
+[summary="Delete many objects in one request with a List of keys in the CamelAwsS3KeysToDelete header",summary-hash=a1d3d05d]
+=== [[deleteObjects]]deleteObjects
 
 Delete multiple objects in a single request. Requires a `List<String>` of keys via the `CamelAwsS3KeysToDelete` header:
 
+[tabs]
+====
+Java::
++
 [source,java]
 ----
-from("direct:start")
-    .process(exchange -> {
-        List<String> keys = List.of("key1", "key2", "key3");
-        exchange.getIn().setHeader("CamelAwsS3KeysToDelete", keys);
-    })
-    .to("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&operation=deleteObjects")
-    .to("mock:result");
+from("direct:deleteSome")
+    .setHeader("CamelAwsS3KeysToDelete", constant(List.of("key1", "key2", "key3")))
+    .to("aws2-s3:my-bucket?operation=deleteObjects");
 ----
 
-[[restoreObject]]
-[summary="Restore a Glacier-archived object with the CamelAwsS3RestoreDays and CamelAwsS3RestoreTier headers",summary-hash=393ac081]
-=== restoreObject
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:deleteSome"/>
+  <setHeader name="CamelAwsS3KeysToDelete">
+    <groovy>['key1', 'key2', 'key3']</groovy>
+  </setHeader>
+  <to uri="aws2-s3:my-bucket?operation=deleteObjects"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:deleteSome
+      steps:
+        - setHeader:
+            name: CamelAwsS3KeysToDelete
+            expression:
+              groovy:
+                expression: "['key1', 'key2', 'key3']"
+        - to:
+            uri: aws2-s3:my-bucket
+            parameters:
+              operation: deleteObjects
+----
+====
+
+[summary="Restore a Glacier-archived object with the CamelAwsS3RestoreDays and CamelAwsS3RestoreTier headers",summary-hash=6c64088e]
+=== [[restoreObject]]restoreObject
 
 Restore an archived object from Glacier storage:
 
+[tabs]
+====
+Java::
++
 [source,java]
 ----
-from("direct:start")
-    .setHeader("CamelAwsS3Key", constant("camelKey"))
-    .setHeader("CamelAwsS3RestoreDays", constant(1))
+from("direct:restore")
+    .setHeader("CamelAwsS3Key", constant("old/2019.zip"))
+    .setHeader("CamelAwsS3RestoreDays", constant("1"))
     .setHeader("CamelAwsS3RestoreTier", constant("Expedited"))
-    .to("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&operation=restoreObject")
-    .to("mock:result");
+    .to("aws2-s3:my-bucket?operation=restoreObject");
 ----
 
-[[putBucketPolicy]]
-[summary="Set a bucket policy from a JSON string in the CamelAwsS3BucketPolicy header",summary-hash=7530890d]
-=== putBucketPolicy
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:restore"/>
+  <setHeader name="CamelAwsS3Key">
+    <constant>old/2019.zip</constant>
+  </setHeader>
+  <setHeader name="CamelAwsS3RestoreDays">
+    <constant>1</constant>
+  </setHeader>
+  <setHeader name="CamelAwsS3RestoreTier">
+    <constant>Expedited</constant>
+  </setHeader>
+  <to uri="aws2-s3:my-bucket?operation=restoreObject"/>
+</route>
+----
 
-Set a bucket policy using a JSON policy string via the `CamelAwsS3BucketPolicy` header:
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:restore
+      steps:
+        - setHeader:
+            name: CamelAwsS3Key
+            expression:
+              constant:
+                expression: old/2019.zip
+        - setHeader:
+            name: CamelAwsS3RestoreDays
+            expression:
+              constant:
+                expression: "1"
+        - setHeader:
+            name: CamelAwsS3RestoreTier
+            expression:
+              constant:
+                expression: Expedited
+        - to:
+            uri: aws2-s3:my-bucket
+            parameters:
+              operation: restoreObject
+----
+====
+
+[summary="Set a bucket policy from a JSON string in the CamelAwsS3BucketPolicy header",summary-hash=500ceabe]
+=== [[putBucketPolicy]]putBucketPolicy
+
+Set the policy of the bucket, here from the file `policy.json` of your application:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:policy")
+    .setHeader("CamelAwsS3BucketPolicy", constant("resource:classpath:policy.json"))
+    .to("aws2-s3:my-bucket?operation=putBucketPolicy");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:policy"/>
+  <setHeader name="CamelAwsS3BucketPolicy">
+    <constant>resource:classpath:policy.json</constant>
+  </setHeader>
+  <to uri="aws2-s3:my-bucket?operation=putBucketPolicy"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:policy
+      steps:
+        - setHeader:
+            name: CamelAwsS3BucketPolicy
+            expression:
+              constant:
+                expression: "resource:classpath:policy.json"
+        - to:
+            uri: aws2-s3:my-bucket
+            parameters:
+              operation: putBucketPolicy
+----
+====
+
+NOTE: S3 refuses a policy that makes the bucket public, with `403 AccessDenied`, unless you turn off its Block Public Access first.
+
+[summary="S3 encrypts all objects itself; useAwsKMS with awsKMSKeyId for your own key in AWS KMS; useCustomerKey for a key S3 does not keep",summary-hash=3bfa1d22]
+== Encryption
+
+S3 encrypts all objects by itself. To use your own key, which is in AWS KMS, give its ID. To read the object later, you need no option, only the permission to use the key:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:storeSecret")
+    .setHeader("CamelAwsS3Key", constant("secret.txt"))
+    .to("aws2-s3:my-bucket?useAwsKMS=true"
+        + "&awsKMSKeyId=3f0637ad-296a-3dfe-a796-e60654fb128c");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:storeSecret"/>
+  <setHeader name="CamelAwsS3Key">
+    <constant>secret.txt</constant>
+  </setHeader>
+  <to uri="aws2-s3:my-bucket?useAwsKMS=true&amp;awsKMSKeyId=3f0637ad-296a-3dfe-a796-e60654fb128c"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:storeSecret
+      steps:
+        - setHeader:
+            name: CamelAwsS3Key
+            expression:
+              constant:
+                expression: secret.txt
+        - to:
+            uri: aws2-s3:my-bucket
+            parameters:
+              useAwsKMS: true
+              awsKMSKeyId: 3f0637ad-296a-3dfe-a796-e60654fb128c
+----
+====
+
+[summary="SSE-C with useCustomerKey, customerKeyId, customerKeyMD5 and customerAlgorithm; new buckets block it by default with 403 AccessDenied",summary-hash=acac5e9a]
+=== A Key That AWS Does Not Have
+
+You can also send a key of your own with each request. S3 uses it, and forgets it. Then you need the same key to read the object:
 
 [source,java]
 ----
-from("direct:start")
-    .process(exchange -> {
-        String policy = """
-            {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", \
-            "Principal": "*", "Action": "s3:GetObject", \
-            "Resource": "arn:aws:s3:::mycamelbucket/*"}]}""";
-        exchange.getIn().setHeader("CamelAwsS3BucketPolicy", policy);
-    })
-    .to("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&operation=putBucketPolicy")
-    .to("mock:result");
+byte[] secretKey = generateSecretKey();
+String b64Key = Base64.getEncoder().encodeToString(secretKey);
+String b64KeyMd5 = Md5Utils.md5AsBase64(secretKey);
+
+String awsEndpoint = "aws2-s3:my-bucket?useCustomerKey=true&customerAlgorithm=AES256"
+    + "&customerKeyId=RAW(" + b64Key + ")&customerKeyMD5=RAW(" + b64KeyMd5 + ")";
+
+from("direct:putObject")
+    .setHeader("CamelAwsS3Key", constant("test.txt"))
+    .setBody(constant("Test"))
+    .to(awsEndpoint);
 ----
 
-[summary="The least IAM policy actions the producer and the consumer need, as JSON policies",summary-hash=e3b0c442]
+NOTE: S3 does not allow this for new buckets, from April 2026 on, and answers `403 AccessDenied`. Allow it first in the bucket, with `PutBucketEncryption` and `BlockedEncryptionTypes` set to `NONE`.
+
+[summary="transformDataType aws2-s3:application-json turns listObjects and other SDK answers into JSON with AWS names; files and text stay as they are",summary-hash=d9ef96ce]
+== The Answer as JSON
+
+Operations such as `listObjects` give you Java objects of the AWS library. To have JSON, use the data type `aws2-s3:application-json`:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:list")
+    .to("aws2-s3:my-bucket?operation=listObjects")
+    .transformDataType("aws2-s3:application-json")
+    .log("${body}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:list"/>
+  <to uri="aws2-s3:my-bucket?operation=listObjects"/>
+  <transformDataType toType="aws2-s3:application-json"/>
+  <log message="${body}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:list
+      steps:
+        - to:
+            uri: aws2-s3:my-bucket
+            parameters:
+              operation: listObjects
+        - transformDataType:
+            toType: aws2-s3:application-json
+        - log:
+            message: "${body}"
+----
+====
+
+The names are those of AWS, such as `Key` and `Size`. Empty fields are left out, and a time is in milliseconds. The content of an object, from `getObject`, is not changed.
+
+[summary="pojoRequest=true with a request of the AWS SDK as the body, such as ListObjectsV2Request, for settings without a header; Java only",summary-hash=0cf6c9e5]
+== Requests of the AWS Library
+
+When there is no header for what you need, make the request yourself, with `pojoRequest=true`:
+
+[source,java]
+----
+from("direct:listMany")
+    .setBody(constant(ListObjectsV2Request.builder()
+        .bucket("my-bucket").prefix("invoices/").build()))
+    .to("aws2-s3:my-bucket?operation=listObjects&pojoRequest=true");
+----
+
+[summary="IAM policies for reading and for storing in one bucket: s3:ListBucket, s3:GetObject, s3:DeleteObject, s3:PutObject; table for more",summary-hash=e3b0c442]
 == Minimum IAM Permissions
 
-[summary="IAM policy for the producer: s3:PutObject and s3:ListBucket, plus s3:CreateBucket for bucket auto-creation",summary-hash=5a6fe1a8]
-=== Producer
-
-For making the producer work, you'll need at least PutObject and ListBuckets permissions:
+[summary="IAM policy for the consumer: s3:ListBucket on the bucket, s3:GetObject and s3:DeleteObject on its objects",summary-hash=7d60e0ed]
+=== [[_consumer]]To Read a Bucket
 
 [source,json]
 ----
 {
-    "Version": "2012-10-17",
-    "Statement": [
-        {
-            "Effect": "Allow",
-            "Action": "s3:PutObject",
-            "Resource": "arn:aws:s3:::*/*"
-        },
-        {
-            "Effect": "Allow",
-            "Action": "s3:ListBucket",
-            "Resource": "arn:aws:s3:::*"
-        }
-    ]
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::my-bucket"
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:DeleteObject"],
+      "Resource": "arn:aws:s3:::my-bucket/*"
+    }
+  ]
 }
 ----
 
-If using bucket auto-creation, add the CreateBucket permission:
+With `deleteAfterRead=false`, leave out `s3:DeleteObject`. With `moveAfterRead`, you also need `s3:PutObject` for the objects of the other bucket, and `s3:ListBucket` for that bucket.
+
+[summary="IAM policy for the producer: s3:PutObject on the objects, s3:ListBucket for the check at startup, s3:CreateBucket with autoCreateBucket",summary-hash=30df36b1]
+=== [[_producer]]To Store Objects
 
 [source,json]
 ----
 {
-    "Version": "2012-10-17",
-    "Statement": [
-        {
-            "Effect": "Allow",
-            "Action": "s3:PutObject",
-            "Resource": "arn:aws:s3:::*/*"
-        },
-        {
-            "Effect": "Allow",
-            "Action": "s3:ListBucket",
-            "Resource": "arn:aws:s3:::*"
-        },
-        {
-            "Effect": "Allow",
-            "Action": "s3:CreateBucket",
-            "Resource": "arn:aws:s3:::*"
-        }
-    ]
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::my-bucket"
+    },
+    {
+      "Effect": "Allow",
+      "Action": "s3:PutObject",
+      "Resource": "arn:aws:s3:::my-bucket/*"
+    }
+  ]
 }
 ----
 
-[summary="IAM policy for the consumer: s3:ListBucket, s3:GetObject and s3:DeleteObject, needed because of deleteAfterRead",summary-hash=881ac937]
-=== Consumer
-
-For making the consumer work, you'll need at least GetObject, ListBucket, and DeleteObject permissions:
-
-[source,json]
-----
-{
-    "Version": "2012-10-17",
-    "Statement": [
-        {
-            "Effect": "Allow",
-            "Action": "s3:ListBucket",
-            "Resource": "arn:aws:s3:::*"
-        },
-        {
-            "Effect": "Allow",
-            "Action": "s3:GetObject",
-            "Resource": "arn:aws:s3:::*/*"
-        },
-        {
-            "Effect": "Allow",
-            "Action": "s3:DeleteObject",
-            "Resource": "arn:aws:s3:::*/*"
-        }
-    ]
-}
-----
-
-By default, the consumer uses the `deleteAfterRead` option, meaning the object will be deleted once consumed, which is why the `DeleteObject` permission is required.
+With `autoCreateBucket=true`, you also need `s3:CreateBucket` for the bucket. The operations need the permission of the same name, such as `s3:GetObject` for `getObject`.
