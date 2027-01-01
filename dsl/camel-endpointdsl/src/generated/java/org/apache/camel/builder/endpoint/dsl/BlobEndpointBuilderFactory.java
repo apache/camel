@@ -258,9 +258,13 @@ public interface BlobEndpointBuilderFactory {
          * azureClientSecret and azureTenantId when all three are set, and
          * otherwise the DefaultAzureCredential of azure-identity, which takes
          * the identity from environment variables, a managed identity or a
-         * developer tool login. If not set, SHARED_KEY_CREDENTIAL is used when
-         * credentials is set, and otherwise AZURE_IDENTITY. The endpoint fails
-         * to start with any other value.
+         * developer tool login. If credentialType is not set, AZURE_IDENTITY is
+         * inferred when all three client identity options are set; otherwise
+         * SHARED_KEY_CREDENTIAL is inferred when credentials is set, otherwise
+         * SHARED_ACCOUNT_KEY when accessKey is not empty, otherwise AZURE_SAS
+         * when sasToken is not empty, and otherwise AZURE_IDENTITY. If both
+         * accessKey and sasToken are set, accessKey takes precedence. The
+         * endpoint fails to start with any other credentialType value.
          * 
          * The option is a:
          * <code>org.apache.camel.component.azure.common.CredentialType</code>
@@ -284,9 +288,13 @@ public interface BlobEndpointBuilderFactory {
          * azureClientSecret and azureTenantId when all three are set, and
          * otherwise the DefaultAzureCredential of azure-identity, which takes
          * the identity from environment variables, a managed identity or a
-         * developer tool login. If not set, SHARED_KEY_CREDENTIAL is used when
-         * credentials is set, and otherwise AZURE_IDENTITY. The endpoint fails
-         * to start with any other value.
+         * developer tool login. If credentialType is not set, AZURE_IDENTITY is
+         * inferred when all three client identity options are set; otherwise
+         * SHARED_KEY_CREDENTIAL is inferred when credentials is set, otherwise
+         * SHARED_ACCOUNT_KEY when accessKey is not empty, otherwise AZURE_SAS
+         * when sasToken is not empty, and otherwise AZURE_IDENTITY. If both
+         * accessKey and sasToken are set, accessKey takes precedence. The
+         * endpoint fails to start with any other credentialType value.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.azure.common.CredentialType</code>
@@ -1411,8 +1419,10 @@ public interface BlobEndpointBuilderFactory {
         /**
          * The account key of the storage account, which authenticates the
          * client together with accountName when credentialType is
-         * SHARED_ACCOUNT_KEY, for which it is required. Not used when the
-         * credentials option or the serviceClient option is set.
+         * SHARED_ACCOUNT_KEY, for which it is required. If credentialType is
+         * not set, SHARED_ACCOUNT_KEY is inferred when this option is
+         * non-empty. Not used when the credentials option or the serviceClient
+         * option is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1478,7 +1488,9 @@ public interface BlobEndpointBuilderFactory {
         }
         /**
          * The shared access signature (SAS) token that authenticates the client
-         * when credentialType is AZURE_SAS. Not used when serviceClient is set.
+         * when credentialType is AZURE_SAS. If credentialType is not set,
+         * AZURE_SAS is inferred when this option is non-empty. Not used when
+         * serviceClient is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1906,9 +1918,13 @@ public interface BlobEndpointBuilderFactory {
          * azureClientSecret and azureTenantId when all three are set, and
          * otherwise the DefaultAzureCredential of azure-identity, which takes
          * the identity from environment variables, a managed identity or a
-         * developer tool login. If not set, SHARED_KEY_CREDENTIAL is used when
-         * credentials is set, and otherwise AZURE_IDENTITY. The endpoint fails
-         * to start with any other value.
+         * developer tool login. If credentialType is not set, AZURE_IDENTITY is
+         * inferred when all three client identity options are set; otherwise
+         * SHARED_KEY_CREDENTIAL is inferred when credentials is set, otherwise
+         * SHARED_ACCOUNT_KEY when accessKey is not empty, otherwise AZURE_SAS
+         * when sasToken is not empty, and otherwise AZURE_IDENTITY. If both
+         * accessKey and sasToken are set, accessKey takes precedence. The
+         * endpoint fails to start with any other credentialType value.
          * 
          * The option is a:
          * <code>org.apache.camel.component.azure.common.CredentialType</code>
@@ -1932,9 +1948,13 @@ public interface BlobEndpointBuilderFactory {
          * azureClientSecret and azureTenantId when all three are set, and
          * otherwise the DefaultAzureCredential of azure-identity, which takes
          * the identity from environment variables, a managed identity or a
-         * developer tool login. If not set, SHARED_KEY_CREDENTIAL is used when
-         * credentials is set, and otherwise AZURE_IDENTITY. The endpoint fails
-         * to start with any other value.
+         * developer tool login. If credentialType is not set, AZURE_IDENTITY is
+         * inferred when all three client identity options are set; otherwise
+         * SHARED_KEY_CREDENTIAL is inferred when credentials is set, otherwise
+         * SHARED_ACCOUNT_KEY when accessKey is not empty, otherwise AZURE_SAS
+         * when sasToken is not empty, and otherwise AZURE_IDENTITY. If both
+         * accessKey and sasToken are set, accessKey takes precedence. The
+         * endpoint fails to start with any other credentialType value.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.azure.common.CredentialType</code>
@@ -2865,8 +2885,10 @@ public interface BlobEndpointBuilderFactory {
         /**
          * The account key of the storage account, which authenticates the
          * client together with accountName when credentialType is
-         * SHARED_ACCOUNT_KEY, for which it is required. Not used when the
-         * credentials option or the serviceClient option is set.
+         * SHARED_ACCOUNT_KEY, for which it is required. If credentialType is
+         * not set, SHARED_ACCOUNT_KEY is inferred when this option is
+         * non-empty. Not used when the credentials option or the serviceClient
+         * option is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2932,7 +2954,9 @@ public interface BlobEndpointBuilderFactory {
         }
         /**
          * The shared access signature (SAS) token that authenticates the client
-         * when credentialType is AZURE_SAS. Not used when serviceClient is set.
+         * when credentialType is AZURE_SAS. If credentialType is not set,
+         * AZURE_SAS is inferred when this option is non-empty. Not used when
+         * serviceClient is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3245,9 +3269,13 @@ public interface BlobEndpointBuilderFactory {
          * azureClientSecret and azureTenantId when all three are set, and
          * otherwise the DefaultAzureCredential of azure-identity, which takes
          * the identity from environment variables, a managed identity or a
-         * developer tool login. If not set, SHARED_KEY_CREDENTIAL is used when
-         * credentials is set, and otherwise AZURE_IDENTITY. The endpoint fails
-         * to start with any other value.
+         * developer tool login. If credentialType is not set, AZURE_IDENTITY is
+         * inferred when all three client identity options are set; otherwise
+         * SHARED_KEY_CREDENTIAL is inferred when credentials is set, otherwise
+         * SHARED_ACCOUNT_KEY when accessKey is not empty, otherwise AZURE_SAS
+         * when sasToken is not empty, and otherwise AZURE_IDENTITY. If both
+         * accessKey and sasToken are set, accessKey takes precedence. The
+         * endpoint fails to start with any other credentialType value.
          * 
          * The option is a:
          * <code>org.apache.camel.component.azure.common.CredentialType</code>
@@ -3271,9 +3299,13 @@ public interface BlobEndpointBuilderFactory {
          * azureClientSecret and azureTenantId when all three are set, and
          * otherwise the DefaultAzureCredential of azure-identity, which takes
          * the identity from environment variables, a managed identity or a
-         * developer tool login. If not set, SHARED_KEY_CREDENTIAL is used when
-         * credentials is set, and otherwise AZURE_IDENTITY. The endpoint fails
-         * to start with any other value.
+         * developer tool login. If credentialType is not set, AZURE_IDENTITY is
+         * inferred when all three client identity options are set; otherwise
+         * SHARED_KEY_CREDENTIAL is inferred when credentials is set, otherwise
+         * SHARED_ACCOUNT_KEY when accessKey is not empty, otherwise AZURE_SAS
+         * when sasToken is not empty, and otherwise AZURE_IDENTITY. If both
+         * accessKey and sasToken are set, accessKey takes precedence. The
+         * endpoint fails to start with any other credentialType value.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.azure.common.CredentialType</code>
@@ -3658,8 +3690,10 @@ public interface BlobEndpointBuilderFactory {
         /**
          * The account key of the storage account, which authenticates the
          * client together with accountName when credentialType is
-         * SHARED_ACCOUNT_KEY, for which it is required. Not used when the
-         * credentials option or the serviceClient option is set.
+         * SHARED_ACCOUNT_KEY, for which it is required. If credentialType is
+         * not set, SHARED_ACCOUNT_KEY is inferred when this option is
+         * non-empty. Not used when the credentials option or the serviceClient
+         * option is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3725,7 +3759,9 @@ public interface BlobEndpointBuilderFactory {
         }
         /**
          * The shared access signature (SAS) token that authenticates the client
-         * when credentialType is AZURE_SAS. Not used when serviceClient is set.
+         * when credentialType is AZURE_SAS. If credentialType is not set,
+         * AZURE_SAS is inferred when this option is non-empty. Not used when
+         * serviceClient is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
