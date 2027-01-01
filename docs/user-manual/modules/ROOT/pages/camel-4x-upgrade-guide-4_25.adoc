@@ -819,7 +819,7 @@ With `useOriginalMessage()`, the error handler (`onException` or a dead letter c
 of work's original IN message instead of the original instance itself. The same applies to
 `onCompletion().useOriginalBody()`. Previously, modifying the body or headers inside those steps mutated the original
 message, so subsequent failing parts of a `split` or `multicast` with `shareUnitOfWork()`, a second `onCompletion()`
-with `useOriginalBody()`, or a later `${originalBody}` saw the modified message. They now see the message as it was
+with `useOriginalBody()`, or a later `+${originalBody}+` saw the modified message. They now see the message as it was
 received.
 
 === camel-health - unhealthyOnRestarting=false and unhealthyOnExhausted=false keep the route and consumer checks UP
