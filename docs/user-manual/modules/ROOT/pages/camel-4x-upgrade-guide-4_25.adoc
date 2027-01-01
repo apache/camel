@@ -4449,6 +4449,14 @@ resource endpoints, where it is meant for template components, and it had no eff
 from the URI. The Endpoint DSL builder of `json-validator` no longer has the `allowContextMapAll()` method: remove the
 call.
 
+=== camel-jsonpath - rootless easy predicates also test the root object, and rooted deep scans keep ..
+
+[.upgrade-impact-behavior]#Behavior change#
+
+Rootless easy JSONPath predicates (such as `price < 10`) are now parsed as `$..[?(@.price < 10)]` instead of
+`$..*[?(@.price < 10)]`, so they can now also match the root object (for example `{"price": 5}`). Rooted deep-scan
+predicates (such as `$..price < 10` or `$..a.b < 1`) now keep `..` instead of dropping it.
+
 === camel-jt400 - the component no longer closes the connection pool set on it
 
 [.upgrade-impact-behavior]#Behavior change#
