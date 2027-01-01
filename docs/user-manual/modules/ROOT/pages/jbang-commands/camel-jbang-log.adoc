@@ -4,7 +4,7 @@
 
 Tail logs from running Camel integrations
 
-Guide: xref:camel-jbang-managing.adoc[Camel CLI - Managing Integrations]
+Guide: xref:camel-jbang-tracing.adoc[Camel CLI - Logs, History and Tracing]
 
 == Usage
 

@@ -59,7 +59,7 @@ They combine: chaos rules can run in a test with the sanitizer on, so a fault th
 a broken contract. And in a DST run, the delays, stalls and times of the chaos rules run in virtual time, so a ten
 minute outage takes milliseconds, and the same seed gives the same report.
 
-[summary="Chaos rule syntax (error, delay, duplicate, stall, rate, until, expect, within); camel run --chaos, chaos-add, scenario files; ChaosAssertions",summary-hash=b3b72f52]
+[summary="Chaos rule syntax (error, delay, duplicate, stall, rate, until, expect, within); camel run --chaos, chaos-add, scenario files; ChaosAssertions",summary-hash=d58ba1ee]
 == Inject faults with camel-chaos
 
 A chaos rule is one line: a target, a fault and its parameters, and optionally a rate, a time window and an
@@ -79,7 +79,7 @@ route=poller stall duration=20s
 endpoint=http:stock* error rate=0.01 expect=orders:50 within=3m
 ----
 
-A line that starts with `#` is a comment, as in a scenario file (see below).
+A line that starts with `+#+` is a comment, as in a scenario file (see below).
 
 During development, add the dependency with `camel run --chaos`, and add rules while the application runs:
 
@@ -91,7 +91,7 @@ camel get chaos myapp --report
 ----
 
 `camel cmd chaos-suggest` suggests rules per route from what the routes do. Keep the rules of an experiment in a
-scenario file (`test/chaos/*.chaos`), and run it in a pipeline: a run with chaos ends with the verdict as its exit code.
+scenario file (`+test/chaos/*.chaos+`), and run it in a pipeline: a run with chaos ends with the verdict as its exit code.
 
 [source,bash]
 ----
@@ -149,7 +149,7 @@ something.
 
 See xref:next@components:others:chaos.adoc#_rules[Rules], xref:next@components:others:chaos.adoc#_scenarios[Scenarios] and
 xref:next@components:others:chaos.adoc#_chaos_in_a_test[Chaos in a test], and
-xref:camel-jbang-managing.adoc#_chaos_rules[Chaos rules] for the commands of the Camel CLI.
+xref:camel-jbang-chaos.adoc#_chaos_rules[Chaos rules] for the commands of the Camel CLI.
 
 [summary="Contracts R1 callback once, R2 commit once, R3 one thread per exchange; @CamelSanitizer, @ExpectSanitizerViolation, autodetection, --sanitizer",summary-hash=83f1cddd]
 == Check the contracts with camel-sanitizer
@@ -253,7 +253,7 @@ See xref:next@components:others:test-dst.adoc[Test DST] for the setup, the list 
 xref:next@components:others:test-dst.adoc#_writing_a_fake_world_a_guide_for_ai_agents_and_humans[the guide to writing a
 fake world].
 
-[summary="Default timeouts and what to set for SQL, JDBC, HTTP, FTP, SFTP, Spring RabbitMQ and JMS on a silent backend; test timeouts with a chaos rule",summary-hash=e584b557]
+[summary="Default timeouts and what to set for SQL, JDBC, HTTP, FTP, SFTP, Spring RabbitMQ and JMS on a silent backend; test timeouts with a chaos rule",summary-hash=84f9f604]
 == Resilience checklist: notice a silent backend
 
 The worst failure is often not an error but silence: the host of the database is gone, or a firewall or NAT dropped the
@@ -305,6 +305,6 @@ A consumer that polls should also report DOWN while a poll hangs: see
 xref:health-check.adoc#_detecting_a_poll_that_hangs[Detecting a poll that hangs].
 
 TIP: Once the timeouts are set, test what the route does when a call times out. A chaos rule such as
-`endpoint=http:stock* error after=30s exception=java.net.SocketTimeoutException` waits and then fails the call as a
+`+endpoint=http:stock* error after=30s exception=java.net.SocketTimeoutException+` waits and then fails the call as a
 timeout would, so you can check that the error handler, the redeliveries and the dead letter channel do the right
 thing. Chaos does not test the timeout of the client itself: it does not call the producer.

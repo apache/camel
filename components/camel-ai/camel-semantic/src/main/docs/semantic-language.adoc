@@ -968,11 +968,11 @@ include::partial$language-options.adoc[]
 // language options: END
 
 
-[summary="camel semantic CLI; semantic-metadata and semantic-evaluate consoles; HTTP console exposure, 50000 ms timeout, two concurrent evaluations",summary-hash=958a572d]
+[summary="camel semantic CLI; semantic-metadata and semantic-evaluate consoles; HTTP console exposure, 50000 ms timeout, two concurrent evaluations",summary-hash=4db64e52]
 == Developer consoles
 
 Use `camel semantic` to inspect definitions and `camel semantic eval` to evaluate them from the
-xref:manual::camel-jbang-managing.adoc#_semantic_definitions_and_evaluation[Camel CLI].
+xref:manual::camel-jbang-semantic.adoc#_semantic_definitions_and_evaluation[Camel CLI].
 
 `semantic-metadata` exposes definitions and expert contracts without performing inference.
 With `overview=true`, it lists registered experts and published evaluations, including any

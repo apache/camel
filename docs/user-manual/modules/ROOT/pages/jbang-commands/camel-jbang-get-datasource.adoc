@@ -4,7 +4,7 @@
 
 Get status of DataSource connection pools
 
-Guide: xref:camel-jbang-managing.adoc[Camel CLI - Managing Integrations]
+Guide: xref:camel-jbang-diagnostics.adoc[Camel CLI - Diagnostics]
 
 == Usage
 
