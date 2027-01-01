@@ -11,122 +11,18 @@
 //Manually maintained attributes
 :group: Debezium
 
-The Debezium MySQL component is wrapper around https://debezium.io/[Debezium] using https://debezium.io/documentation/reference/1.9/development/engine.html[Debezium Engine], which enables Change Data Capture from MySQL database using Debezium without the need for Kafka or Kafka Connect.
-
-[NOTE]
-====
-*Note on handling failures:*
-per https://debezium.io/documentation/reference/1.9/development/engine.html#_handling_failures[Debezium Embedded Engine] documentation,
-the engines are actively recording source offsets and periodically flush these offsets to a persistent storage.
-Therefore, when the application is restarted or crashed, the engine will resume from the last recorded offset.
-This means that, at normal operation, your downstream routes will receive each event exactly once.
-However, in case of an application crash (not having a graceful shutdown),
-the application will resume from the last recorded offset,
-which may result in receiving duplicate events immediately after the restart.
-Therefore, your downstream routes should be tolerant enough of such a case and deduplicate events if needed.
-
-Before the engine starts polling, the consumer health check reports the configured initial state
-(`DOWN` by default). It reports `UP` once the connector tasks have started and the engine enters its polling phase,
-even if no change events have arrived. This does not indicate that an initial snapshot has completed.
-
-The consumer starts when the engine has started the connector tasks, which is before an initial snapshot is done,
-so a long snapshot does not delay the start. If the engine fails while it starts, for example because the connector
-cannot reach the database, the database is not set up for change data capture, or the offset store cannot be read,
-the consumer fails to start, and so does the route, with the error of Debezium as the cause.
-Debezium gives each task `internal.task.management.timeout.ms` (40 seconds by default, set with
-`additionalProperties.internal.task.management.timeout.ms`) to start, and the start waits that long for each task and
-once more for the connector; if the engine has not reported back by then, the route starts anyway, with a `WARN` in the log.
-
-If the embedded engine stops with an error later, it is not restarted by default: the route stays started but receives no
-further events. The failure is reported to the consumer exception handler (with `bridgeErrorHandler=true`, to the error handler
-of the route) and turns the route health check `DOWN`, so it can be picked up by a readiness probe.
-
-Set `restartOnFailure=true` to start a new engine `restartDelay` (10 seconds by default) after such a failure. It continues
-from the stored offsets, so events since the last saved offset are received again. It is tried again after each failure
-until it runs, or the route is stopped. Each failure is reported to the exception handler, and the health check stays
-`DOWN` until the new engine polls. An error while the route starts still fails the start.
-====
+Your route gets a message for each row that is added, changed or deleted in a MySQL database. Debezium reads the binlog of MySQL for this.
 
 include::partial$component-facts.adoc[]
 
-[summary="debezium-mysql:name URI; add the mysql-connector-j dependency (the Camel CLI downloads it); options and headers tables; Debezium property links",summary-hash=cc87b092]
-== URI format
-
-----
-debezium-mysql:name[?options]
-----
-
 include::partial$component-options-links.adoc[]
 
-[NOTE]
-====
-Due to licensing issues, you will need to add the dependency for `mysql-connector-j` if you are using MySQL connector, add the following to your POM file:
+TIP: The page xref:ROOT:debezium-summary.adoc[Debezium] is the same for all databases: what is in the message, how to get JSON, where the position is saved, and what happens when something goes wrong. Read it first.
 
-[source,xml]
-----
-<dependency>
-    <groupId>com.mysql</groupId>
-    <artifactId>mysql-connector-j</artifactId>
-    <version>8.0.15</version>
-</dependency>
-----
+[summary="debezium-mysql route with databaseServerId, tableIncludeList, offsetStorageFileName and schemaHistoryInternalFileFilename; connection in application.properties; Java, XML, YAML",summary-hash=f26dd849]
+== [[_uri_format]][[_usage]][[_examples]][[_consuming_events]]Example
 
-The Camel CLI downloads the driver by itself when a route uses this component, and `camel export` adds it to the
-exported project.
-====
-
-For more information about configuration:
-https://debezium.io/documentation/reference/0.10/operations/embedded.html#engine-properties[https://debezium.io/documentation/reference/0.10/operations/embedded.html#engine-properties]
-https://debezium.io/documentation/reference/0.10/connectors/mysql.html#connector-properties[https://debezium.io/documentation/reference/0.10/connectors/mysql.html#connector-properties]
-
-
-[summary="The message body of change events: Struct or Map, and flattening with ExtractNewRecordState",summary-hash=e3b0c442]
-== Usage
-
-[summary="Body is the row after the event as Struct or Map, null for tombstones; ExtractNewRecordState unwrap, CamelDebeziumOperation via add.fields=op",summary-hash=d8975b92]
-=== Message body
-
-If the message body is not `null` (in case of tombstones), it contains the state of the row after the event occurred. It is one of two formats:
-
-- `Struct`
-- `Map` (if you use the included Type Converter from `Struct` to `Map`)
-
-With the Debezium `ExtractNewRecordState` single message transformation (`additionalProperties.transforms=unwrap` and
-`additionalProperties.transforms.unwrap.type=io.debezium.transforms.ExtractNewRecordState`), the event is flattened to
-the row, and the body is that row as a `Struct`. The `CamelDebeziumOperation` header is then set only when the
-transformation adds the operation, with `additionalProperties.transforms.unwrap.add.fields=op` or
-`additionalProperties.transforms.unwrap.add.headers=op` (with the default `__` prefix).
-
-See below for more details.
-
-
-[summary="FileOffsetBackingStore with offsetStorageFileName (folder must exist), FileSchemaHistory file; KafkaOffsetBackingStore with offsetStorageTopic, SASL",summary-hash=8643b817]
-== Where the position is saved
-
-Debezium saves how far the connector got, so that after a restart it goes on from there. With the default
-`offsetStorage` (`org.apache.kafka.connect.storage.FileOffsetBackingStore`), the position is saved to the file of
-`offsetStorageFileName`. The file is created when it does not exist, but its folder must exist and be writable: the
-consumer fails when it starts otherwise, as without it nothing is saved and a restart sends everything again, the
-snapshot included. A relative name is in the folder the integration runs in, such as `data/offset-file-1.dat`.
-
-With the file schema history (`schemaHistoryInternal=io.debezium.storage.file.history.FileSchemaHistory`), the file of
-`schemaHistoryInternalFileFilename` is checked as well; Debezium creates its folders when they do not exist.
-
-To save the position in a Kafka topic instead, such as for an integration that has no lasting disk, set `offsetStorage`
-to `org.apache.kafka.connect.storage.KafkaOffsetBackingStore`, with `offsetStorageTopic`, `offsetStoragePartitions`,
-`offsetStorageReplicationFactor` and the Kafka brokers as `additionalProperties.bootstrap.servers`.
-The Kafka clients of the offset store take their other settings from `additionalProperties` too, such as
-`additionalProperties.security.protocol=SASL_SSL`, `additionalProperties.sasl.mechanism=PLAIN` and
-`additionalProperties.sasl.jaas.config=...` for a broker that requires authentication. The options of the
-xref:kafka-component.adoc[Kafka] component (`camel.component.kafka.*`) do not apply to Debezium.
-
-[summary="Consuming MySQL change events and reading their headers, Struct and Schema",summary-hash=e3b0c442]
-== Examples
-
-[summary="Route logging CamelDebeziumIdentifier, SourceMetadata, Operation, Key, Before, DdlSQL (Java, XML, YAML); Struct to Map converter, Struct schema",summary-hash=64a64cfb]
-=== Consuming events
-
-Here is a basic route that you can use to listen to Debezium events from MySQL connector.
+This route writes each change of the table `orders` in the database `shop` into the log:
 
 [tabs]
 ====
@@ -134,15 +30,12 @@ Java::
 +
 [source,java]
 ----
-from("debezium-mysql:dbz-test-1?offsetStorageFileName=data/offset-file-1.dat&databaseHostname=localhost&databaseUser=debezium&databasePassword=dbz&topicPrefix=my-app-connector&schemaHistoryInternalFileFilename=data/history-file-1.dat")
-    .log("Event received from Debezium : ${body}")
-    .log("    with this identifier ${headers.CamelDebeziumIdentifier}")
-    .log("    with these source metadata ${headers.CamelDebeziumSourceMetadata}")
-    .log("    the event occurred upon this operation '${headers.CamelDebeziumOperation}'")
-    .log("    on this database '${headers.CamelDebeziumSourceMetadata[db]}' and this table '${headers.CamelDebeziumSourceMetadata[table]}'")
-    .log("    with the key ${headers.CamelDebeziumKey}")
-    .log("    the previous value is ${headers.CamelDebeziumBefore}")
-    .log("    the ddl sql text is ${headers.CamelDebeziumDdlSQL}");
+from("debezium-mysql:orders?tableIncludeList=shop.orders"
+    + "&databaseIncludeList=shop"
+    + "&databaseServerId=5401"
+    + "&offsetStorageFileName=data/orders.dat"
+    + "&schemaHistoryInternalFileFilename=data/orders-history.dat")
+    .log("${header.CamelDebeziumOperation}: ${body}");
 ----
 
 XML::
@@ -150,15 +43,12 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="debezium-mysql:dbz-test-1?offsetStorageFileName=data/offset-file-1.dat&amp;databaseHostname=localhost&amp;databaseUser=debezium&amp;databasePassword=dbz&amp;topicPrefix=my-app-connector&amp;schemaHistoryInternalFileFilename=data/history-file-1.dat"/>
-  <log message="Event received from Debezium : ${body}"/>
-  <log message="    with this identifier ${headers.CamelDebeziumIdentifier}"/>
-  <log message="    with these source metadata ${headers.CamelDebeziumSourceMetadata}"/>
-  <log message="    the event occurred upon this operation '${headers.CamelDebeziumOperation}'"/>
-  <log message="    on this database '${headers.CamelDebeziumSourceMetadata[db]}' and this table '${headers.CamelDebeziumSourceMetadata[table]}'"/>
-  <log message="    with the key ${headers.CamelDebeziumKey}"/>
-  <log message="    the previous value is ${headers.CamelDebeziumBefore}"/>
-  <log message="    the ddl sql text is ${headers.CamelDebeziumDdlSQL}"/>
+  <from uri="debezium-mysql:orders?tableIncludeList=shop.orders&amp;
+             databaseIncludeList=shop&amp;
+             databaseServerId=5401&amp;
+             offsetStorageFileName=data/orders.dat&amp;
+             schemaHistoryInternalFileFilename=data/orders-history.dat"/>
+  <log message="${header.CamelDebeziumOperation}: ${body}"/>
 </route>
 ----
 
@@ -168,64 +58,117 @@ YAML::
 ----
 - route:
     from:
-      uri: debezium-mysql:dbz-test-1
+      uri: debezium-mysql:orders
       parameters:
-        offsetStorageFileName: data/offset-file-1.dat
-        databaseHostname: localhost
-        databaseUser: debezium
-        databasePassword: dbz
-        topicPrefix: my-app-connector
-        schemaHistoryInternalFileFilename: data/history-file-1.dat
+        tableIncludeList: shop.orders
+        databaseIncludeList: shop
+        databaseServerId: 5401
+        offsetStorageFileName: data/orders.dat
+        schemaHistoryInternalFileFilename: data/orders-history.dat
       steps:
         - log:
-            message: "Event received from Debezium : ${body}"
-        - log:
-            message: "    with this identifier ${headers.CamelDebeziumIdentifier}"
-        - log:
-            message: "    with these source metadata ${headers.CamelDebeziumSourceMetadata}"
-        - log:
-            message: "    the event occurred upon this operation '${headers.CamelDebeziumOperation}'"
-        - log:
-            message: "    on this database '${headers.CamelDebeziumSourceMetadata[db]}' and this table '${headers.CamelDebeziumSourceMetadata[table]}'"
-        - log:
-            message: "    with the key ${headers.CamelDebeziumKey}"
-        - log:
-            message: "    the previous value is ${headers.CamelDebeziumBefore}"
-        - log:
-            message: "    the ddl sql text is ${headers.CamelDebeziumDdlSQL}"
+            message: "${header.CamelDebeziumOperation}: ${body}"
 ----
 ====
 
-By default, the component will emit the events in the body and `CamelDebeziumBefore` header as https://kafka.apache.org/22/javadoc/org/apache/kafka/connect/data/Struct.html[`Struct`] data type, the reasoning behind this, is to perceive the schema information in case is needed.
-However, the component as well contains a xref:manual::type-converter.adoc[Type Converter] that converts
-from default output type of https://kafka.apache.org/22/javadoc/org/apache/kafka/connect/data/Struct.html[`Struct`] to `Map` in order to leverage Camel's rich xref:manual::data-format.adoc[Data Format] types.
-Many of them work out of box with `Map` data type.
-To use it, you can either add `Map.class` type when you access the message (e.g., `exchange.getIn().getBody(Map.class)`), or you can convert the body always to `Map` from the route builder by adding `.convertBodyTo(Map.class)` to your Camel Route DSL after `from` statement.
+How to connect goes into `application.properties`:
 
-We mentioned above the schema, which can be used in case you need to perform advance data transformation and the schema is needed for that.
-If you choose not to convert your body to `Map`, you can obtain the schema information as https://kafka.apache.org/22/javadoc/org/apache/kafka/connect/data/Schema.html[`Schema`] type from `Struct` like this:
-
-._Java-only: accessing the Struct schema from a processor_
-[source,java]
+[source,properties]
 ----
-from("debezium-mysql:dbz-test")
-    .process(exchange -> {
-        final Struct bodyValue = exchange.getIn().getBody(Struct.class);
-        final Schema schemaValue = bodyValue.schema();
-
-        log.info("Body value is : {}", bodyValue);
-        log.info("With Schema : {}", schemaValue);
-        log.info("And fields of : {}", schemaValue.fields());
-        log.info("Field name has `{}` type", schemaValue.field("name").schema());
-    });
+camel.component.debezium-mysql.database-hostname = localhost
+camel.component.debezium-mysql.database-port = 3306
+camel.component.debezium-mysql.database-user = debezium
+camel.component.debezium-mysql.database-password = {{env:DB_PASSWORD}}
+camel.component.debezium-mysql.topic-prefix = shop
+camel.component.debezium-mysql.include-schema-changes = false
 ----
 
-[IMPORTANT]
-====
-This component is a thin wrapper around Debezium Engine as mentioned.
-Therefore, before using this component in production, you need to understand how Debezium works and how configurations can reflect the expected behavior.
-This is especially true in regard to https://debezium.io/documentation/reference/1.9/operations/embedded.html#_handling_failures[handling failures].
-====
+* `databaseServerId` is a number that you choose. It must be a different one for each route, and for each other server that reads the binlog. When two have the same number, the second one stops the first one: `A replica with the same server_uuid/server_id as this replica has connected`.
+* With `includeSchemaChanges=false`, you only get rows. Otherwise, you also get messages for commands such as `ALTER TABLE`, with the command in the header `CamelDebeziumDdlSQL`.
+
+[summary="GRANT SELECT, RELOAD, SHOW DATABASES, REPLICATION SLAVE, REPLICATION CLIENT; binlog_format ROW and binlog_row_image FULL; binlog_expire_logs_seconds",summary-hash=75844bd8]
+== Prepare the Database
+
+MySQL 8 writes the binlog in the right way by default. So you only need a user who may read it:
+
+[source,sql]
+----
+CREATE USER 'debezium'@'%' IDENTIFIED BY 'secret';
+GRANT SELECT, RELOAD, SHOW DATABASES, REPLICATION SLAVE, REPLICATION CLIENT
+  ON *.* TO 'debezium'@'%';
+----
+
+When you get no changes, look at these settings of the server:
+
+[cols="2,1,3",options="header"]
+|===
+| Setting | Value | What it is for
+
+| `log_bin`
+| `ON`
+| MySQL writes the binlog
+
+| `binlog_format`
+| `ROW`
+| The binlog has the rows, and not the SQL commands
+
+| `binlog_row_image`
+| `FULL`
+| You also get the columns that did not change
+
+| `binlog_expire_logs_seconds`
+| `2592000`
+| How long MySQL keeps the binlog, here 30 days. Your application must not be stopped for longer. Some cloud services keep it for a much shorter time
+|===
+
+[summary="com.mysql:mysql-connector-j is not a dependency because of its license; Maven XML; the Camel CLI downloads it",summary-hash=62c4a40b]
+== The Driver
+
+The JDBC driver of MySQL has a license that Apache projects may not use. So add it yourself:
+
+[source,xml]
+----
+<dependency>
+    <groupId>com.mysql</groupId>
+    <artifactId>mysql-connector-j</artifactId>
+    <version>x.x.x</version>
+</dependency>
+----
+
+The Camel CLI downloads it by itself, and `camel export` adds it to your project.
+
+[summary="offsetStorageFileName and schemaHistoryInternalFileFilename; the folder must exist; link to the shared page",summary-hash=20187e42]
+== [[_where_the_position_is_saved]]The Files
+
+Debezium saves its position in the file of `offsetStorageFileName`, and the history of the tables in the file of `schemaHistoryInternalFileFilename`. Keep both of them, also in a container. The folder must exist before you start. See xref:ROOT:debezium-summary.adoc#_where_the_position_is_saved[Where the Position Is Saved] for what happens when they are lost, and for how to use Kafka instead.
+
+[summary="docker run mysql:8.4, create the table and the user, and run the route; INSERT to see a message",summary-hash=b916a70b]
+== Try It
+
+Start MySQL on your machine, and make a table with the user from above:
+
+[source,bash]
+----
+docker run -d --name mysql -p 3306:3306 \
+  -e MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=shop mysql:8.4
+
+docker exec -it mysql mysql -uroot -proot shop
+----
+
+[source,sql]
+----
+CREATE TABLE orders (id INT AUTO_INCREMENT PRIMARY KEY, product VARCHAR(50), amount INT);
+INSERT INTO orders (product, amount) VALUES ('bike', 1);
+----
+
+Create the folder `data`, and run the route. You see the row with the operation `r`. Then change something, and it comes at once.
+
+[summary="databaseSslMode, snapshotLockingMode, MySQL after a lost connection, link to the Debezium MySQL reference",summary-hash=6ae8b25d]
+== Good to Know
+
+* After MySQL was away, it can take a minute until the changes come again. There is no error in the log in this time.
+* `databaseSslMode` is `preferred` by default. Set it to `verify_identity` to check the certificate of the server.
+* Debezium explains all the details, such as the type of each column, on its page for https://debezium.io/documentation/reference/3.8/connectors/mysql.html[MySQL].
 
 // component options: START
 include::partial$component-configure-options.adoc[]

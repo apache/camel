@@ -291,7 +291,7 @@ A value that has a `)` followed by an `&` ends too early. Use curly brackets for
 You may also see `+RAW($simple{env:FTP_PASSWORD})+` in older routes. This does not work in an address that depends on the message, such as with `toD` or `pollEnrich`. A
 property placeholder does.
 
-[summary="In the XML DSL, write & as &amp; and < as &lt; in a URI, else SAXParseException: The reference to entity must end with the ; delimiter",summary-hash=792ddaa2]
+[summary="In the XML DSL, write & as &amp; and < as &lt; in a URI, else SAXParseException: The reference to entity must end with the ; delimiter; a long URI over several lines breaks after &amp;",summary-hash=5a62ae54]
 == [[_configuring_endpoint_uris_in_xml_escaping_sign]]The & in XML
 
 In XML, write `+&amp;+` for each `&` in a URI, and `+&lt;+` for `<`:
@@ -307,6 +307,17 @@ With only `&`, the file is not valid XML, and the error is:
 ----
 The reference to entity "delay" must end with the ';' delimiter.
 ----
+
+A long URI can have several lines. Start the new line *after* the `+&amp;+`:
+
+[source,xml]
+----
+<from uri="file:data/inbox?delete=true&amp;
+           delay=5000&amp;
+           include=.*[.]csv"/>
+----
+
+When the `+&amp;+` is at the start of the next line, the spaces before it become a part of the value, and the option gets a wrong value, such as `true` with spaces after it.
 
 [summary="The endpoint registry keeps the last 1000 dynamic endpoints; CamelMaximumEndpointCacheSize in camel.main.globalOptions",summary-hash=b249f421]
 == [[_configuring_camelcontext_default_cache_size]]Many different endpoints

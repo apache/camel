@@ -1,19 +1,48 @@
 = Change Data Capture
+:tabs-sync-option:
 
-Camel supports the https://en.wikipedia.org/wiki/Change_data_capture[Change Data Capture] pattern.
+Use Change Data Capture when your route must know about each change in a database, and you cannot change the application that writes it. Each new, changed or deleted row becomes a message.
 
-This pattern allows tracking changes in databases, and then let applications listen to change events,
-and react accordingly.
-For example, this can be used as a xref:messaging-concepts.adoc#_messaging_bridge[Messaging Bridge] to
-bridge two systems.
+image::ROOT:debezium-summary.svg["An application writes to the table orders in a database. The database writes each change into its log. Debezium, which runs inside Camel, reads this log, and the route gets one message for each change. Debezium saves its position in a file, so that it goes on from there after a restart.",900]
 
-image::eip/CDC-Debezium.png["Debezium connectors in Kafka Connect read the changes of a MySQL and a Postgres database into Apache Kafka, from where another connector writes them to Elasticsearch"]
-
-Camel integrates with https://debezium.io/[Debezium], which is a CDC system.
-There are a number of Camel Debezium
-components that work with different databases such as MySQL, Postgres, and MongoDB.
-
-[summary="Link to the Camel Debezium example in camel-examples",summary-hash=c45baa4a]
+[summary="Route from debezium-postgres that gets each insert, update and delete of a table; the operation in CamelDebeziumOperation; Java, XML and YAML",summary-hash=c10b8fb7]
 == Example
 
-The https://github.com/apache/camel-examples/tree/main/debezium-eventhubs-blob[Debezium example] reads the changes of a MySQL database, and sends them through Azure Event Hubs to Azure Blob Storage.
+Camel does this with https://debezium.io/[Debezium]. This route gets each change of the table `orders`:
+
+[tabs]
+====
+
+The header `CamelDebeziumOperation` is `c` for a new row, `u` for a changed one, and `d` for a deleted one. The page xref:ROOT:debezium-summary.adoc[Debezium] explains how to connect, what is in the message, and what happens when something goes wrong.
+
+There is a component for MySQL, PostgreSQL, SQL Server, Oracle, Db2 and MongoDB. A larger example with Azure Event Hubs and Blob Storage is in https://github.com/apache/camel-examples/tree/main/debezium-eventhubs-blob[camel-examples].
+
+[summary="Table: Debezium reads the log of the database; the sql component polls a table and needs a column that marks the done rows, and does not see deletes; the outbox",summary-hash=7c0e195c]
+== Debezium or a Query?
+
+You can also ask the database again and again, with the xref:ROOT:sql-component.adoc[SQL] component. This is simpler, but it sees less:
+
+[cols="2,2,2",options="header"]
+|===
+| | Debezium | SQL query
+
+| Deleted rows
+| Yes
+| No
+
+| Two changes shortly after each other
+| You get both
+| You only see the last one
+
+| The row before the change
+| Yes, when the database has it in its log
+| No
+
+| What the database needs
+| A setting of the server, and a user with more rights
+| A column that tells which rows are new
+
+| Load on the database
+| Small, as Debezium reads the log
+| A query each time
+|===

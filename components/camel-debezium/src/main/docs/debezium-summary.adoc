@@ -1,10 +1,446 @@
 = Camel Components for Debezium Connectors
 //attributes written by hand, not generated
 :doctitle: Debezium
+:tabs-sync-option:
 
-https://debezium.io/[Debezium] is an open source distributed platform for change data capture. Start it up, point it at your databases, and your apps can start responding to all of the inserts, updates, and deletes that other apps commit to your databases. 
-Debezium is durable and fast, so your apps can respond quickly and never miss an event, even when things go wrong.
-Camel includes individual components for each Debezium connector which allows for more flexibility to add more Debezium connectors support in Camel.
+Your route gets a message for each row that somebody adds, changes or deletes in a database. This is called _change data capture_. You do not change the application that writes to the database, and you do not query the tables again and again.
+
+image::ROOT:debezium-summary.svg["An application writes to the table orders in a database. The database writes each change into its log. Debezium, which runs inside Camel, reads this log, and the route gets one message for each change. Debezium saves its position in a file, so that it goes on from there after a restart.",900]
+
+https://debezium.io/[Debezium] reads the log that the database writes for its own use, such as the binlog of MySQL. It runs inside your Camel application. You do not need Kafka or Kafka Connect.
+
+[summary="Table: MySQL, PostgreSQL, SQL Server, Oracle, Db2 and MongoDB with the component and what the database needs first",summary-hash=fa14f8b0]
+== Choose Your Database
+
+Each database needs a setting before Debezium can read its log. The page of each component shows the commands:
+
+[cols="1,2,3",options="header"]
+|===
+| Database | Component | What the database needs
+
+| MySQL
+| xref:ROOT:debezium-mysql-component.adoc[debezium-mysql]
+| A user with the right to read the binlog. MySQL 8 has the binlog by default
+
+| PostgreSQL
+| xref:ROOT:debezium-postgres-component.adoc[debezium-postgres]
+| `wal_level=logical`, and a publication for your tables
+
+| SQL Server
+| xref:ROOT:debezium-sqlserver-component.adoc[debezium-sqlserver]
+| Change data capture switched on, for the database and for each table
+
+| Oracle
+| xref:ROOT:debezium-oracle-component.adoc[debezium-oracle]
+| Archive log mode, supplemental logging, and a user for LogMiner
+
+| Db2
+| xref:ROOT:debezium-db2-component.adoc[debezium-db2]
+| The capture agent of Db2, and each table in capture mode
+
+| MongoDB
+| xref:ROOT:debezium-mongodb-component.adoc[debezium-mongodb]
+| A replica set, also when it has only one server
+|===
+
+[summary="debezium-postgres route with tableIncludeList and offsetStorageFileName; connection, topicPrefix and pluginName in application.properties; the folder must exist",summary-hash=b5ed8eb4]
+== Example
+
+This route writes each change of the table `orders` in a PostgreSQL database into the log. With another database, it is almost the same:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("debezium-postgres:orders?tableIncludeList=public.orders"
+    + "&offsetStorageFileName=data/orders.dat")
+    .log("${header.CamelDebeziumOperation}: ${body}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="debezium-postgres:orders?tableIncludeList=public.orders&amp;
+             offsetStorageFileName=data/orders.dat"/>
+  <log message="${header.CamelDebeziumOperation}: ${body}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: debezium-postgres:orders
+      parameters:
+        tableIncludeList: public.orders
+        offsetStorageFileName: data/orders.dat
+      steps:
+        - log:
+            message: "${header.CamelDebeziumOperation}: ${body}"
+----
+====
+
+The rest goes into `application.properties`:
+
+[source,properties]
+----
+camel.component.debezium-postgres.database-hostname = localhost
+camel.component.debezium-postgres.database-dbname = shop
+camel.component.debezium-postgres.database-user = debezium
+camel.component.debezium-postgres.database-password = {{env:DB_PASSWORD}}
+camel.component.debezium-postgres.plugin-name = pgoutput
+camel.component.debezium-postgres.publication-name = orders_pub
+camel.component.debezium-postgres.topic-prefix = shop
+----
+
+Create the folder `data` before you start, as the route does not start without it.
+
+The first start gives you all rows that are in the table, with the operation `r`. After that, you get each change when it happens:
+
+[source,text]
+----
+r: Struct{id=1,product=bike,amount=1}
+c: Struct{id=2,product=lamp,amount=3}
+u: Struct{id=1,product=bike,amount=5}
+d:
+----
+
+* `orders` after the colon is a name that you choose. Debezium saves its position under this name, so do not change it later.
+* `topicPrefix` is a name for the database. It is required, also without Kafka. When your application has two of these routes for the same kind of database, give each one its own `topicPrefix`. With the same one, the second route waits for about two minutes before it reads anything, as the metrics of both have the same name.
+
+[summary="Table of the operations c, u, d, r and t with body and CamelDebeziumBefore; header CamelDebeziumKey, SourceMetadata, Identifier, DdlSQL; includeSchemaChanges=false",summary-hash=33057bc7]
+== What You Get
+
+The header `CamelDebeziumOperation` tells you what has happened:
+
+[cols="1,3,2,2",options="header"]
+|===
+| Header | What has happened | Body | Old row
+
+| `c`
+| A new row
+| The row
+| Empty
+
+| `u`
+| A row was changed
+| The row after the change
+| The row before the change
+
+| `d`
+| A row was deleted
+| Empty
+| The row that is gone
+
+| `r`
+| The row was there at the first start
+| The row
+| Empty
+
+| `t`
+| The table was emptied with `TRUNCATE`. You only get this with `skippedOperations=none`
+| Empty
+| Empty
+|===
+
+The old row is in the header `CamelDebeziumBefore`. Not every database gives you this row. See the page of your database.
+
+These headers help you too:
+
+[cols="2,3",options="header"]
+|===
+| Header | What is in it
+
+| `CamelDebeziumKey`
+| The primary key of the row, also for a deleted row. Read one column with `${header.CamelDebeziumKey.getInt32('id')}`, or with `getInt64` or `getString` when the column has another type
+
+| `CamelDebeziumSourceMetadata`
+| A `Map` with the place of the change, such as `${header.CamelDebeziumSourceMetadata[table]}`
+
+| `CamelDebeziumIdentifier`
+| The table as one text, such as `shop.public.orders`
+
+| `CamelDebeziumDdlSQL`
+| The SQL command, when somebody has changed the table itself
+|===
+
+MySQL, SQL Server, Oracle and Db2 also send a message when a table is created or changed. Such a message has no operation and no body, and some of them come at the first start too. Set `includeSchemaChanges=false` when you do not want them.
+
+[summary="Body is a Struct: convertBodyTo Map before marshal json, otherwise the JSON is empty; choice for deletes; decimalHandlingMode=string, timePrecisionMode=isostring; the Schema in Java",summary-hash=1144f97b]
+== Use the Row
+
+The body is a `Struct`, a class of Kafka Connect. Convert it to a `Map` first. Then you can read a column with `${body[product]}`, or make JSON from it. This route sends each row to Kafka, and handles deleted rows on their own, as they have no body:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("debezium-postgres:orders?tableIncludeList=public.orders"
+    + "&offsetStorageFileName=data/orders.dat")
+    .choice()
+        .when(header("CamelDebeziumOperation").isEqualTo("d"))
+            .log("Deleted: ${header.CamelDebeziumKey.getInt32('id')}")
+        .otherwise()
+            .convertBodyTo(Map.class)
+            .marshal().json()
+            .to("kafka:orders");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="debezium-postgres:orders?tableIncludeList=public.orders&amp;
+             offsetStorageFileName=data/orders.dat"/>
+  <choice>
+    <when>
+      <simple>${header.CamelDebeziumOperation} == 'd'</simple>
+      <log message="Deleted: ${header.CamelDebeziumKey.getInt32('id')}"/>
+    </when>
+    <otherwise>
+      <convertBodyTo type="java.util.Map"/>
+      <marshal>
+        <json/>
+      </marshal>
+      <to uri="kafka:orders"/>
+    </otherwise>
+  </choice>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: debezium-postgres:orders
+      parameters:
+        tableIncludeList: public.orders
+        offsetStorageFileName: data/orders.dat
+      steps:
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${header.CamelDebeziumOperation} == 'd'"
+                steps:
+                  - log:
+                      message: "Deleted: ${header.CamelDebeziumKey.getInt32('id')}"
+            otherwise:
+              steps:
+                - convertBodyTo:
+                    type: java.util.Map
+                - marshal:
+                    json: {}
+                - to:
+                    uri: kafka:orders
+----
+====
+
+CAUTION: Do not leave out the `Map`. JSON made directly from the `Struct` is `{}` for each row, and there is no error.
+
+MongoDB is different: there, the body is JSON text already.
+
+Numbers and dates look strange at first. These two options make them easy to read:
+
+[cols="2,2,2",options="header"]
+|===
+| Column | By default | With the option
+
+| `DECIMAL`, `NUMERIC`
+| A `BigDecimal`, and a number in JSON
+| `decimalHandlingMode=string`: `"499.50"`
+
+| Date and time
+| A number, such as `1798884000000`. It counts from 1970 in days, milliseconds or microseconds, depending on the type of the column
+| `timePrecisionMode=isostring`: `"2027-01-02T10:00:00Z"`
+|===
+
+._Java-only: the types of the columns_
+[source,java]
+----
+from("debezium-postgres:orders")
+    .process(exchange -> {
+        Struct row = exchange.getMessage().getBody(Struct.class);
+        if (row != null) {
+            Schema schema = row.schema();
+            log.info("Type of amount: {}", schema.field("amount").schema());
+        }
+    });
+----
+
+[summary="tableIncludeList and tableExcludeList with schema or database name and regular expressions; columnExcludeList; skippedOperations c, u, d, t",summary-hash=46eb4f26]
+== Choose Tables and Columns
+
+Without `tableIncludeList`, you get the changes of all tables. Name the ones that you need:
+
+[cols="2,2,3",options="header"]
+|===
+| Option | Example | What it does
+
+| `tableIncludeList`
+| `public.orders,public.items`
+| Only these tables. Write the schema, or for MySQL the database, before the name
+
+| `tableExcludeList`
+| `public.log_.*`
+| All tables except these. All four options take regular expressions
+
+| `columnExcludeList`
+| `public.customers.password`
+| Leaves out a column
+
+| `columnIncludeList`
+| `public.orders.id,public.orders.amount`
+| Only these columns
+
+| `skippedOperations`
+| `u,d`
+| Does not send these operations. The default is `t`. With `none`, you get all
+|===
+
+For MongoDB, the options are `collectionIncludeList` and `collectionExcludeList`.
+
+[summary="snapshotMode: initial, no_data, always, initial_only, when_needed, recovery; what the first start reads",summary-hash=2ec72686]
+== The First Start
+
+At the first start, Debezium reads all rows of your tables. This is called a _snapshot_, and can take long for a big table. Changes that happen in the meantime are not lost: they come after it. Set `snapshotMode` when you want something else:
+
+[cols="1,3",options="header"]
+|===
+| Mode | What it does
+
+| `initial`
+| Reads all rows at the first start, and then only the changes. This is the default
+
+| `no_data`
+| Does not read the rows, and only gives you the changes from now on
+
+| `always`
+| Reads all rows at each start
+
+| `initial_only`
+| Reads all rows, and then stops
+
+| `when_needed`
+| As `initial`, and also reads all rows when the database no longer has the log from the saved position
+
+| `recovery`
+| Makes a lost schema history file again, see below. Only for MySQL, SQL Server, Oracle and Db2
+|===
+
+[summary="offsetStorageFileName keeps the position, the folder must exist; schemaHistoryInternalFileFilename for MySQL, SQL Server, Oracle and Db2; containers; KafkaOffsetBackingStore",summary-hash=ed4aa00e]
+== Where the Position Is Saved
+
+Debezium saves how far it has read, so that it goes on from there after a restart. There are two files:
+
+[cols="2,3,3",options="header"]
+|===
+| Option | What is in the file | When it is lost
+
+| `offsetStorageFileName`
+| The position in the log of the database
+| Debezium starts as for the first time. You get all rows again, and miss the changes between
+
+| `schemaHistoryInternalFileFilename`
+| How the tables looked over time. MySQL, SQL Server, Oracle and Db2 need it
+| The route does not start: `The db history topic is missing`. Start it once with `snapshotMode=recovery`. This only works when no table was changed since the last saved position
+|===
+
+Each route needs its own files. Both are in the folder where the application runs, unless you write a full path. Camel does not create the folder of the first file, and the route fails at the start when it is missing.
+
+CAUTION: In a container, the files are gone after each restart. Put them on a volume that stays, such as a persistent volume of Kubernetes, or save the position in Kafka.
+
+To save the position in a Kafka topic, set these options:
+
+[source,properties]
+----
+camel.component.debezium-postgres.offset-storage = org.apache.kafka.connect.storage.KafkaOffsetBackingStore
+camel.component.debezium-postgres.offset-storage-topic = orders-offsets
+camel.component.debezium-postgres.offset-storage-partitions = 1
+camel.component.debezium-postgres.offset-storage-replication-factor = 3
+camel.component.debezium-postgres.additional-properties[bootstrap.servers] = localhost:9092
+----
+
+When your Kafka needs a login, add its settings in the same way, such as `additional-properties[security.protocol]`. Debezium does not use the options of the Kafka component. For the schema history, there is `schemaHistoryInternal=io.debezium.storage.kafka.history.KafkaSchemaHistory`, with its options `schemaHistoryInternalKafkaTopic` and `schemaHistoryInternalKafkaBootstrapServers`.
+
+[summary="Table: a failed route loses the change, use a dead letter channel; crash gives duplicates, use an idempotent consumer; database away; restartOnFailure; two instances; health check",summary-hash=8d3b9ebe]
+== When Something Goes Wrong
+
+[cols="2,3,3",options="header"]
+|===
+| What happens | What Debezium does | What you can do
+
+| Your route fails for a change
+| Camel logs the error and goes on with the next change. *The failed one does not come again*
+| Keep it with a xref:eips:dead-letter-channel.adoc[Dead Letter Channel], and let Camel try a few times before
+
+| The application is killed
+| It goes on from the last saved position. This is saved about once a minute, so the last changes come again
+| Make sure that a change can come twice, for example with an xref:eips:idempotentConsumer-eip.adoc[Idempotent Consumer]
+
+| You stop the application
+| The position is saved, and nothing comes twice. But a change that is just being tried again is lost
+| Do not try for too long. Send it to another place after a few times
+
+| The database is away for a while
+| It connects again by itself, and you get what you have missed
+| Nothing. `errorsMaxRetries` limits how often it tries, and `-1`, the default, has no limit
+
+| The application is stopped for too long
+| The database no longer has the log, or its disk gets full. This depends on the database
+| See the page of your database. Use `snapshotMode=when_needed` to read all rows again
+
+| The login or the setup is wrong
+| The route does not start, and the error has the reason
+| Look at the last `Caused by` in the log
+
+| Debezium stops with another error
+| Camel logs the error, and you get no more changes. The health check of the route is `DOWN`
+| Set `restartOnFailure=true`. Then Camel starts Debezium again after `restartDelay`, 10 seconds by default
+|===
+
+Work through the changes in the same thread. With xref:ROOT:seda-component.adoc[seda] or another step that goes on in the background, Debezium saves the position before your work is done.
+
+[summary="Only one running instance reads the changes: server ID and replication slot; master component; consumer health check readiness",summary-hash=45cee232]
+=== Several Copies of Your Application
+
+Only one copy may read the changes. Two of them do not share the work. Depending on the database, the second one stops the first one, gets nothing, or gets each change too. Use the xref:ROOT:master-component.adoc[Master] component, so that only one of them runs, and the next one takes over. Then both need the same files, or the position in Kafka.
+
+[summary="ExtractNewRecordState with additionalProperties.transforms; other Debezium and JDBC driver settings with additionalProperties; heartbeatIntervalMs",summary-hash=716ae162]
+== Settings Without an Option
+
+Debezium has more settings than Camel has options. Write `additionalProperties.` before the name. This is also how you use the _transformations_ of Debezium. Here, one of them makes a flat row out of each event, with the operation as the column `__op`:
+
+[source,yaml]
+----
+- route:
+    from:
+      uri: debezium-postgres:orders
+      parameters:
+        tableIncludeList: public.orders
+        offsetStorageFileName: data/orders.dat
+        additionalProperties.transforms: unwrap
+        additionalProperties.transforms.unwrap.type: io.debezium.transforms.ExtractNewRecordState
+        additionalProperties.transforms.unwrap.add.fields: op
+      steps:
+        - log:
+            message: "${body}"
+----
+
+You seldom need this one in Camel, as the body is the row already. With it, the headers `CamelDebeziumBefore` and `CamelDebeziumSourceMetadata` are empty, and a deleted row has no operation.
+
+Look at https://debezium.io/documentation/reference/3.8/development/engine.html#engine-properties[Debezium Engine] for the settings of the engine, and at the page of your database for the others.
 
 [summary="Generated list of the Camel components for each Debezium connector, with their descriptions",summary-hash=eb1d40f9]
 == {doctitle} components

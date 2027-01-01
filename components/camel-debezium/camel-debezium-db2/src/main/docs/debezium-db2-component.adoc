@@ -11,57 +11,93 @@
 //Manually maintained attributes
 :group: Debezium
 
-The Debezium db2 component is wrapper around https://debezium.io/[Debezium] using https://debezium.io/documentation/reference/1.8/operations/embedded.html[Debezium Engine], which enables Change Data Capture from db2 database using Debezium without the need for Kafka or Kafka Connect.
-
-[NOTE]
-====
-*Note on handling failures:*
-per https://debezium.io/documentation/reference/1.9/development/engine.html#_handling_failures[Debezium Embedded Engine] documentation,
-the engines are actively recording source offsets and periodically flush these offsets to a persistent storage.
-Therefore, when the application is restarted or crashed, the engine will resume from the last recorded offset.
-This means that, at normal operation, your downstream routes will receive each event exactly once.
-However, in case of an application crash (not having a graceful shutdown),
-the application will resume from the last recorded offset,
-which may result in receiving duplicate events immediately after the restart.
-Therefore, your downstream routes should be tolerant enough of such a case and deduplicate events if needed.
-
-Before the engine starts polling, the consumer health check reports the configured initial state
-(`DOWN` by default). It reports `UP` once the connector tasks have started and the engine enters its polling phase,
-even if no change events have arrived. This does not indicate that an initial snapshot has completed.
-
-The consumer starts when the engine has started the connector tasks, which is before an initial snapshot is done,
-so a long snapshot does not delay the start. If the engine fails while it starts, for example because the connector
-cannot reach the database, the database is not set up for change data capture, or the offset store cannot be read,
-the consumer fails to start, and so does the route, with the error of Debezium as the cause.
-Debezium gives each task `internal.task.management.timeout.ms` (40 seconds by default, set with
-`additionalProperties.internal.task.management.timeout.ms`) to start, and the start waits that long for each task and
-once more for the connector; if the engine has not reported back by then, the route starts anyway, with a `WARN` in the log.
-
-If the embedded engine stops with an error later, it is not restarted by default: the route stays started but receives no
-further events. The failure is reported to the consumer exception handler (with `bridgeErrorHandler=true`, to the error handler
-of the route) and turns the route health check `DOWN`, so it can be picked up by a readiness probe.
-
-Set `restartOnFailure=true` to start a new engine `restartDelay` (10 seconds by default) after such a failure. It continues
-from the stored offsets, so events since the last saved offset are received again. It is tried again after each failure
-until it runs, or the route is stopped. Each failure is reported to the exception handler, and the health check stays
-`DOWN` until the new engine polls. An error while the route starts still fails the start.
-====
+Your route gets a message for each row that is added, changed or deleted in a Db2 database on Linux. Debezium reads the tables that the capture agent of Db2 fills with the changes.
 
 include::partial$component-facts.adoc[]
 
-[summary="debezium-db2:name; the Db2 JDBC driver com.ibm.db2:jcc must be added (Camel CLI downloads it); tables of options and headers; Debezium links",summary-hash=65cc533f]
-== URI format
-
-----
-debezium-db2:name[?options]
-----
-
 include::partial$component-options-links.adoc[]
 
-[NOTE]
+TIP: The page xref:ROOT:debezium-summary.adoc[Debezium] is the same for all databases: what is in the message, how to get JSON, where the position is saved, and what happens when something goes wrong. Read it first.
+
+[summary="debezium-db2 route with tableIncludeList, offsetStorageFileName and schemaHistoryInternalFileFilename; databaseDbname in application.properties; Java, XML, YAML",summary-hash=d62f8084]
+== [[_uri_format]][[_usage]][[_examples]][[_consuming_events]]Example
+
+This route writes each change of the table `ORDERS` in the schema `SHOP` into the log:
+
+[tabs]
 ====
-The JDBC driver of Db2 is not included, as its license is not the Apache license. Add the dependency for
-`com.ibm.db2:jcc` to your POM file:
+Java::
++
+[source,java]
+----
+from("debezium-db2:orders?tableIncludeList=SHOP.ORDERS"
+    + "&offsetStorageFileName=data/orders.dat"
+    + "&schemaHistoryInternalFileFilename=data/orders-history.dat")
+    .log("${header.CamelDebeziumOperation}: ${body}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="debezium-db2:orders?tableIncludeList=SHOP.ORDERS&amp;
+             offsetStorageFileName=data/orders.dat&amp;
+             schemaHistoryInternalFileFilename=data/orders-history.dat"/>
+  <log message="${header.CamelDebeziumOperation}: ${body}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: debezium-db2:orders
+      parameters:
+        tableIncludeList: SHOP.ORDERS
+        offsetStorageFileName: data/orders.dat
+        schemaHistoryInternalFileFilename: data/orders-history.dat
+      steps:
+        - log:
+            message: "${header.CamelDebeziumOperation}: ${body}"
+----
+====
+
+How to connect goes into `application.properties`:
+
+[source,properties]
+----
+camel.component.debezium-db2.database-hostname = localhost
+camel.component.debezium-db2.database-port = 50000
+camel.component.debezium-db2.database-dbname = SHOPDB
+camel.component.debezium-db2.database-user = db2inst1
+camel.component.debezium-db2.database-password = {{env:DB_PASSWORD}}
+camel.component.debezium-db2.topic-prefix = shop
+camel.component.debezium-db2.include-schema-changes = false
+----
+
+Write the names of the schema and the table in capital letters, as Db2 does.
+
+[summary="ASN capture agent and the Debezium functions ASNCDC.ADDTABLE, ASNCDCSERVICES; link to the Debezium steps",summary-hash=6db4f453]
+== Prepare the Database
+
+Db2 has an agent that collects the changes of your tables. Debezium has some functions for Db2 that make it easier to use. An administrator installs them once, see https://debezium.io/documentation/reference/3.8/connectors/db2.html#setting-up-db2[Setting up Db2].
+
+After that, start the agent, and add each table that you want to watch:
+
+[source,sql]
+----
+VALUES ASNCDC.ASNCDCSERVICES('start','asncdc');
+CALL ASNCDC.ADDTABLE('SHOP', 'ORDERS');
+VALUES ASNCDC.ASNCDCSERVICES('reinit','asncdc');
+----
+
+[summary="com.ibm.db2:jcc is not a dependency because of its license; Maven XML; the Camel CLI downloads it",summary-hash=16218e21]
+== The Driver
+
+The JDBC driver of Db2 does not have an Apache license. So add it yourself:
 
 [source,xml]
 ----
@@ -72,156 +108,14 @@ The JDBC driver of Db2 is not included, as its license is not the Apache license
 </dependency>
 ----
 
-The Camel CLI downloads the driver by itself when a route uses this component, and `camel export` adds it to the
-exported project.
-====
+The Camel CLI downloads it by itself, and `camel export` adds it to your project.
 
-For more information about configuration:
-https://debezium.io/documentation/reference/1.18/operations/embedded.html#engine-properties[https://debezium.io/documentation/reference/1.8/operations/embedded.html#engine-properties]
-https://debezium.io/documentation/reference/1.18/connectors/db2ql.html#connector-properties[https://debezium.io/documentation/reference/1.8/connectors/db2.html#connector-properties]
+[summary="offsetStorageFileName and schemaHistoryInternalFileFilename; the folder must exist; link to the shared page",summary-hash=cce0b0fe]
+== [[_where_the_position_is_saved]]The Files
 
+Debezium saves its position in the file of `offsetStorageFileName`, and the history of the tables in the file of `schemaHistoryInternalFileFilename`. Keep both of them, also in a container. The folder must exist before you start. See xref:ROOT:debezium-summary.adoc#_where_the_position_is_saved[Where the Position Is Saved] for what happens when they are lost, and for how to use Kafka instead.
 
-[summary="The message body: the row after the event as a Struct or Map, and the ExtractNewRecordState transform",summary-hash=e3b0c442]
-== Usage
-
-[summary="Body is the row after the event as Struct, or Map via the type converter; ExtractNewRecordState unwrap and CamelDebeziumOperation with add.fields=op",summary-hash=d8975b92]
-=== Message body
-
-If the message body is not `null` (in case of tombstones), it contains the state of the row after the event occurred. It is one of two formats:
-
-- `Struct`
-- `Map` (if you use the included Type Converter from `Struct` to `Map`)
-
-With the Debezium `ExtractNewRecordState` single message transformation (`additionalProperties.transforms=unwrap` and
-`additionalProperties.transforms.unwrap.type=io.debezium.transforms.ExtractNewRecordState`), the event is flattened to
-the row, and the body is that row as a `Struct`. The `CamelDebeziumOperation` header is then set only when the
-transformation adds the operation, with `additionalProperties.transforms.unwrap.add.fields=op` or
-`additionalProperties.transforms.unwrap.add.headers=op` (with the default `__` prefix).
-
-See below for more details.
-
-
-[summary="Default FileOffsetBackingStore with offsetStorageFileName (folder must exist), schema history file, or KafkaOffsetBackingStore with offsetStorageTopic",summary-hash=8643b817]
-== Where the position is saved
-
-Debezium saves how far the connector got, so that after a restart it goes on from there. With the default
-`offsetStorage` (`org.apache.kafka.connect.storage.FileOffsetBackingStore`), the position is saved to the file of
-`offsetStorageFileName`. The file is created when it does not exist, but its folder must exist and be writable: the
-consumer fails when it starts otherwise, as without it nothing is saved and a restart sends everything again, the
-snapshot included. A relative name is in the folder the integration runs in, such as `data/offset-file-1.dat`.
-
-With the file schema history (`schemaHistoryInternal=io.debezium.storage.file.history.FileSchemaHistory`), the file of
-`schemaHistoryInternalFileFilename` is checked as well; Debezium creates its folders when they do not exist.
-
-To save the position in a Kafka topic instead, such as for an integration that has no lasting disk, set `offsetStorage`
-to `org.apache.kafka.connect.storage.KafkaOffsetBackingStore`, with `offsetStorageTopic`, `offsetStoragePartitions`,
-`offsetStorageReplicationFactor` and the Kafka brokers as `additionalProperties.bootstrap.servers`.
-The Kafka clients of the offset store take their other settings from `additionalProperties` too, such as
-`additionalProperties.security.protocol=SASL_SSL`, `additionalProperties.sasl.mechanism=PLAIN` and
-`additionalProperties.sasl.jaas.config=...` for a broker that requires authentication. The options of the
-xref:kafka-component.adoc[Kafka] component (`camel.component.kafka.*`) do not apply to Debezium.
-
-[summary="A consumer route that logs Debezium events, their headers and the Struct schema",summary-hash=e3b0c442]
-== Examples
-
-[summary="Route logging CamelDebeziumIdentifier, CamelDebeziumSourceMetadata, CamelDebeziumOperation, Key, Before (Java, XML, YAML); Struct to Map; Schema",summary-hash=31ec8d84]
-=== Consuming events
-
-Here is a basic route that you can use to listen to Debezium events from the db2 connector:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("debezium-db2:dbz-test-1?offsetStorageFileName=data/offset-file-1.dat&databaseHostname=localhost&databaseUser=debezium&databasePassword=dbz&topicPrefix=my-app-connector&schemaHistoryInternalFileFilename=data/history-file-1.dat")
-    .log("Event received from Debezium : ${body}")
-    .log("    with this identifier ${headers.CamelDebeziumIdentifier}")
-    .log("    with these source metadata ${headers.CamelDebeziumSourceMetadata}")
-    .log("    the event occurred upon this operation '${headers.CamelDebeziumOperation}'")
-    .log("    on this database '${headers.CamelDebeziumSourceMetadata[db]}' and this table '${headers.CamelDebeziumSourceMetadata[table]}'")
-    .log("    with the key ${headers.CamelDebeziumKey}")
-    .log("    the previous value is ${headers.CamelDebeziumBefore}");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="debezium-db2:dbz-test-1?offsetStorageFileName=data/offset-file-1.dat&amp;databaseHostname=localhost&amp;databaseUser=debezium&amp;databasePassword=dbz&amp;topicPrefix=my-app-connector&amp;schemaHistoryInternalFileFilename=data/history-file-1.dat"/>
-  <log message="Event received from Debezium : ${body}"/>
-  <log message="    with this identifier ${headers.CamelDebeziumIdentifier}"/>
-  <log message="    with these source metadata ${headers.CamelDebeziumSourceMetadata}"/>
-  <log message="    the event occurred upon this operation '${headers.CamelDebeziumOperation}'"/>
-  <log message="    on this database '${headers.CamelDebeziumSourceMetadata[db]}' and this table '${headers.CamelDebeziumSourceMetadata[table]}'"/>
-  <log message="    with the key ${headers.CamelDebeziumKey}"/>
-  <log message="    the previous value is ${headers.CamelDebeziumBefore}"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: debezium-db2:dbz-test-1
-      parameters:
-        offsetStorageFileName: data/offset-file-1.dat
-        databaseHostname: localhost
-        databaseUser: debezium
-        databasePassword: dbz
-        topicPrefix: my-app-connector
-        schemaHistoryInternalFileFilename: data/history-file-1.dat
-      steps:
-        - log:
-            message: "Event received from Debezium : ${body}"
-        - log:
-            message: "    with this identifier ${headers.CamelDebeziumIdentifier}"
-        - log:
-            message: "    with these source metadata ${headers.CamelDebeziumSourceMetadata}"
-        - log:
-            message: "    the event occurred upon this operation '${headers.CamelDebeziumOperation}'"
-        - log:
-            message: "    on this database '${headers.CamelDebeziumSourceMetadata[db]}' and this table '${headers.CamelDebeziumSourceMetadata[table]}'"
-        - log:
-            message: "    with the key ${headers.CamelDebeziumKey}"
-        - log:
-            message: "    the previous value is ${headers.CamelDebeziumBefore}"
-----
-====
-
-By default, the component will emit the events in the body and `CamelDebeziumBefore` header as https://kafka.apache.org/22/javadoc/org/apache/kafka/connect/data/Struct.html[`Struct`] data type, the reasoning behind this, is to perceive the schema information in case is needed.
-However, the component as well contains a xref:manual::type-converter.adoc[Type Converter] that converts
-from default output type of https://kafka.apache.org/22/javadoc/org/apache/kafka/connect/data/Struct.html[`Struct`] to `Map` in order to leverage Camel's rich xref:manual::data-format.adoc[Data Format] types which many of them work out of box with `Map` data type.
-To use it, you can either add `Map.class` type when you access the message (e.g., `exchange.getIn().getBody(Map.class)`), or you can convert the body always to `Map` from the route builder by adding `.convertBodyTo(Map.class)` to your Camel Route DSL after `from` statement.
-
-We mentioned above the schema, which can be used in case you need to perform advance data transformation and the schema is needed for that.
-If you choose not to convert your body to `Map`, you can obtain the schema information as https://kafka.apache.org/22/javadoc/org/apache/kafka/connect/data/Schema.html[`Schema`] type from `Struct` like this:
-
-._Java-only: accessing Kafka Connect Struct schema information_
-[source,java]
-----
-from("debezium-db2:dbz-test")
-    .process(exchange -> {
-        final Struct bodyValue = exchange.getIn().getBody(Struct.class);
-        final Schema schemaValue = bodyValue.schema();
-
-        log.info("Body value is : {}", bodyValue);
-        log.info("With Schema : {}", schemaValue);
-        log.info("And fields of : {}", schemaValue.fields());
-        log.info("Field name has `{}` type", schemaValue.field("name").schema());
-    });
-----
-
-[IMPORTANT]
-====
-This component is a thin wrapper around Debezium Engine as mentioned.
-Therefore, before using this component in production, you need to understand how Debezium works and how configurations can reflect the expected behavior.
-This is especially true in regard to https://debezium.io/documentation/reference/1.8/operations/embedded.html#_handling_failures[handling failures].
-====
+Debezium explains all the details, such as the type of each column, on its page for https://debezium.io/documentation/reference/3.8/connectors/db2.html[Db2].
 
 // component options: START
 include::partial$component-configure-options.adoc[]
