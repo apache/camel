@@ -44,6 +44,9 @@ public class XsltUriResolverExternalAccessTest extends ContextTestSupport {
         TransformerException e = assertThrows(TransformerException.class,
                 () -> resolver.resolve("file:/does-not-exist-camel-24451.xsl", null));
         assertTrue(e.getMessage().contains("ACCESS_EXTERNAL_STYLESHEET"), "unexpected message: " + e.getMessage());
+        assertTrue(e.getMessage().contains("classpath:"), "unexpected remedy: " + e.getMessage());
+        assertTrue(e.getMessage().contains("transformerFactoryConfigurationStrategy"),
+                "unexpected remedy: " + e.getMessage());
     }
 
     @Test
@@ -53,6 +56,9 @@ public class XsltUriResolverExternalAccessTest extends ContextTestSupport {
         TransformerException e = assertThrows(TransformerException.class,
                 () -> resolver.resolve("file:/does-not-exist-camel-24451.xsl", null));
         assertTrue(e.getMessage().contains("ACCESS_EXTERNAL_STYLESHEET"), "unexpected message: " + e.getMessage());
+        assertTrue(e.getMessage().contains("classpath:"), "unexpected remedy: " + e.getMessage());
+        assertTrue(e.getMessage().contains("transformerFactoryConfigurationStrategy"),
+                "unexpected remedy: " + e.getMessage());
     }
 
     @Test

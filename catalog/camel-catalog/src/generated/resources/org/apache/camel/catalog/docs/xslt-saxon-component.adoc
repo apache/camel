@@ -129,7 +129,7 @@ YAML::
 ----
 ====
 
-[summary="Headers and variables become XSLT parameters, declared with xsl:param; external URIs in document() and unparsed-text() denied by default",summary-hash=cec57df4]
+[summary="Headers and variables become XSLT parameters, declared with xsl:param; external URIs in document() and unparsed-text() denied by default",summary-hash=4d9fe302]
 === Getting Usable Parameters into the XSLT
 
 By default, all headers and variables are added as parameters which are then available in
@@ -232,6 +232,20 @@ available:
     <xsl:template ...>
 ----
 
+[WARNING]
+====
+The automatic binding adds *every* message header as a stylesheet parameter, including headers that arrived from outside the route (for example HTTP query parameters, or headers set by an upstream sender). A stylesheet that uses one of these parameters as the URI to `document()` / `doc()`, `unparsed-text()`, `json-doc()` or `collection()` lets an external sender influence which resource the transform reads.
+
+When the `xslt-saxon` endpoint is reachable from an untrusted source and the stylesheet is not meant to take parameters from the wire, strip the incoming headers before the `xslt-saxon` step, keeping only the parameters the stylesheet expects:
+
+[source,java]
+----
+from("jetty:http://0.0.0.0:8080/transform")
+    .removeHeaders("*", "myParam")
+    .to("xslt-saxon:MyTransform.xsl");
+----
+====
+
 [NOTE]
 ====
 The `xslt-saxon` endpoint sets `ACCESS_EXTERNAL_DTD` and `ACCESS_EXTERNAL_STYLESHEET` on the Saxon
@@ -314,6 +328,9 @@ In YAML DSL, declare the bean and refer to it from the endpoint URI:
         - to:
             uri: "xslt-saxon:transform.xsl?transformerFactoryConfigurationStrategy=#allowFileXsltAccess"
 ----
+
+Since allowing `file:` lets the stylesheet read files accessible to the JVM, do not let an untrusted sender choose the URI through a stylesheet parameter. See the WARNING in <<_getting_usable_parameters_into_the_xslt,Getting Usable Parameters into the XSLT>> and strip untrusted headers.
+
 A stylesheet's `xsl:include` / `xsl:import` references are resolved when the stylesheet is compiled and
 are not affected by this runtime restriction.
 ====

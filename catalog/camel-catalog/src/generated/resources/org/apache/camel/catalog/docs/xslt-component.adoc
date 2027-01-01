@@ -197,7 +197,7 @@ YAML::
 ----
 ====
 
-[summary="All headers and variables are stylesheet parameters: declare them with xsl:param; document() and untrusted headers",summary-hash=532ec123]
+[summary="All headers and variables are stylesheet parameters: declare them with xsl:param; document() and untrusted headers",summary-hash=670a9e11]
 == Getting Usable Parameters into the XSLT
 
 By default, all headers and variables are added as parameters which are then available in
@@ -401,6 +401,9 @@ In YAML DSL, declare the bean and refer to it from the endpoint URI:
         - to:
             uri: "xslt:transform.xsl?transformerFactoryConfigurationStrategy=#allowFileXsltAccess"
 ----
+
+Since allowing `file:` lets the stylesheet read files accessible to the JVM, do not let an untrusted sender choose the URI through a stylesheet parameter. See the WARNING in <<_getting_usable_parameters_into_the_xslt,Getting Usable Parameters into the XSLT>> and strip untrusted headers.
+
 A stylesheet's `xsl:include` / `xsl:import` references are resolved when the stylesheet is compiled
 and are not affected by this runtime check.
 ====

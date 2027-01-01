@@ -61,6 +61,9 @@ public class XsltDocumentExternalAccessTest extends ContextTestSupport {
         TransformerFactory factory = new XMLConverterHelper().createTransformerFactory();
         factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_STYLESHEET, "file");
         registry.bind("relaxedFactory", factory);
+        registry.bind("fileStrategy",
+                (TransformerFactoryConfigurationStrategy) (factoryToConfigure, endpoint) -> factoryToConfigure
+                        .setAttribute(XMLConstants.ACCESS_EXTERNAL_STYLESHEET, "file"));
         return registry;
     }
 
@@ -89,6 +92,13 @@ public class XsltDocumentExternalAccessTest extends ContextTestSupport {
         assertTrue(body.contains(MARKER), "expected the external document to be read, got: " + body);
     }
 
+    @Test
+    public void externalDocumentIsAllowedWhenTheStrategyPermitsFile() {
+        String body = template.requestBodyAndHeader("direct:strategy", "<a/>", "externalUri", externalUri(),
+                String.class);
+        assertTrue(body.contains(MARKER), "expected the external document to be read, got: " + body);
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
@@ -96,6 +106,8 @@ public class XsltDocumentExternalAccessTest extends ContextTestSupport {
             public void configure() {
                 from("direct:default").to("xslt:" + XSL);
                 from("direct:relaxed").to("xslt:" + XSL + "?transformerFactory=#relaxedFactory");
+                from("direct:strategy").to("xslt:" + XSL
+                                           + "?transformerFactoryConfigurationStrategy=#fileStrategy");
                 from("direct:fileRelative").to("xslt:" + XSL_FILE_RELATIVE);
             }
         };
