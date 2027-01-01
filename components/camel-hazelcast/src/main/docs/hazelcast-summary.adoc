@@ -252,7 +252,7 @@ until they are removed. To expire them, configure that map in the Hazelcast conf
 </hazelcast>
 ----
 
-[summary="HazelcastAggregationRepository (IMap) and ReplicatedHazelcastAggregationRepository; optimistic=false can lose updates across members",summary-hash=0e7b1a3a]
+[summary="HazelcastAggregationRepository (IMap) and ReplicatedHazelcastAggregationRepository; optimistic=false can lose updates across members, optimistic=true with optimisticLocking does not",summary-hash=5cd6e388]
 == Aggregation repositories
 
 `camel-hazelcast` provides two aggregation repositories for the xref:eips:aggregate-eip.adoc[Aggregate] EIP:
@@ -267,6 +267,25 @@ keeps the other threads of the same aggregator out of these steps. This is safe 
 correlation key at a time, such as a route that runs on one member only. When the aggregators of two members (or two
 routes) update the same correlation key at the same time, one of them can overwrite the group that the other one just
 wrote, and the messages that the other one added are lost. This applies to both repositories.
+
+When several members can get messages of the same group, use `HazelcastAggregationRepository` with optimistic locking. Turn
+it on in both places, the repository and the Aggregate EIP:
+
+[source,java]
+----
+HazelcastAggregationRepository repository
+    = new HazelcastAggregationRepository("orders", true, hazelcastInstance);
+
+from("direct:orders")
+    .aggregate(header("orderId"), new GroupedBodyAggregationStrategy())
+        .aggregationRepository(repository)
+        .optimisticLocking()
+        .completionSize(3)
+    .to("direct:completeOrder");
+----
+
+A group is then only written when it is still the one that was read. If another member has changed it in between, the
+Aggregate EIP reads the group again and retries.
 
 `ReplicatedHazelcastAggregationRepository` does not support optimistic locking: a `ReplicatedMap` has no atomic
 compare-and-set, so the repository fails to start with `optimistic=true`. A lock around the read would not make it safe

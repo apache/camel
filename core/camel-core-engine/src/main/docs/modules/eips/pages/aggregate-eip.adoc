@@ -430,7 +430,7 @@ groups of messages that were still on their way.
 
 With a repository that keeps the groups, you do not need this: they go on after the next start.
 
-[summary="Complete groups run on one thread, or 10 with parallelProcessing; 1000 can wait, then the sender runs them; one lock for adding, optimisticLocking for many keys",summary-hash=5fee3555]
+[summary="Complete groups run on one thread, or 10 with parallelProcessing; 1000 can wait, then the sender runs them; one lock for adding, optimisticLocking for many keys",summary-hash=7f5ed1ae]
 == [[_worker_pools]][[_concurrency]]Threads
 
 Adding a message and sending a group on are two separate jobs:
@@ -456,7 +456,7 @@ So a slow step in the Aggregate does not stop the messages that come in. Up to 1
 see xref:manual::threading-model.adoc[Threading Model].
 
 But a slow _strategy_ stops all others, as only one message is added at a time. With `optimisticLocking`, messages of different groups are added at the same time. The strategy must then be safe for many threads, and the repository must support it: the
-default one does, and so do JDBC and Redis. When two messages change the same group, the second one tries again, see `optimisticLockRetryPolicy`.
+default one does, and so do JDBC, Redis, Hazelcast and JCache. On the last three, also set `optimistic` to `true`. When two messages change the same group, the second one tries again, see `optimisticLockRetryPolicy`.
 
 With an instance of `SynchronousExecutorService` as the `executorService`, there is no other thread: the message that completes the group also runs the steps in the Aggregate. Errors still do not reach its sender.
 

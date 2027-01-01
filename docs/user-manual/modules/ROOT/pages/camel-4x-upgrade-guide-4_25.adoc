@@ -4020,6 +4020,21 @@ Since Hazelcast 5.5, the CP Subsystem (`IAtomicLong`, `FencedLock`, etc.) is an 
 so application code using CP structures on the same `HazelcastInstance` with Hazelcast Community Edition will now fail.
 Running cluster members of different minor versions during a rolling upgrade is also an Enterprise-only feature.
 
+=== camel-hazelcast, camel-jcache - the aggregation repositories work with optimistic locking
+
+[.upgrade-impact-behavior]#Behavior change#
+
+`HazelcastAggregationRepository` and `JCacheAggregationRepository` with `optimistic=true` now complete the groups of an
+Aggregate EIP with `optimisticLocking()`. Before, the same message was tried again and again, and the sender waited
+forever. Each group is now stored with a version in the exchange property `CamelAggregationRepositoryVersion`, which the
+route does not see.
+
+With JCache, `camel-jcache` must now also be on the classpath of the cache nodes that do the update, for example of the
+Hazelcast server when your application is a Hazelcast client. This is only needed with `optimistic=true`.
+
+A conflict between two threads or nodes is normal with optimistic locking, so it is now logged at `DEBUG` and not at
+`ERROR`.
+
 === camel-hivemq - the consumer routes messages in arrival order
 
 [.upgrade-impact-behavior]#Behavior change#
