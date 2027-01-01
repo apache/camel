@@ -103,7 +103,7 @@ camel infra run artemis --background
 camel run orders.camel.yaml application.properties
 ----
 
-[summary="ConnectionFactory bean of the client library with a pooled-jms pool around it: properties, Java, XML; Spring Boot, Quarkus and other brokers",summary-hash=716b0dec]
+[summary="ConnectionFactory bean of the client library with a pooled-jms pool around it: properties, Java, XML; Spring Boot, Quarkus and other brokers",summary-hash=2ceaadfc]
 == [[_using_activemq]]Connecting to a broker
 
 The component needs two things from you: the `ConnectionFactory` from the client library of your broker, and a pool around it. Without the pool, Camel opens a new connection for each message that it sends, which is slow. The example has both in `application.properties`. You can also do it in Java or XML:
@@ -159,7 +159,7 @@ XML::
 | Camel CLI | Nothing. `camel run` downloads the client library of these classes
 | Maven project | `org.apache.artemis:artemis-jakarta-client` and `org.messaginghub:pooled-jms`
 | Spring Boot | The starter of your broker, such as `spring-boot-starter-artemis`. It makes the `ConnectionFactory` from its own properties, such as `spring.artemis.broker-url`, and Camel uses it
-| Quarkus | The extension of your broker, see link:/camel-quarkus/latest/reference/extensions/jms.html[JMS for Camel Quarkus]
+| Quarkus | The extension of your broker, see link:/camel-quarkus/next/reference/extensions/jms.html[JMS for Camel Quarkus]
 | IBM MQ | `com.ibm.mq:com.ibm.mq.jakarta.client`, with the class `com.ibm.mq.jakarta.jms.MQConnectionFactory`. Set `hostName`, `port`, `channel` and `queueManager`, and `transportType` to `1`
 |===
 
