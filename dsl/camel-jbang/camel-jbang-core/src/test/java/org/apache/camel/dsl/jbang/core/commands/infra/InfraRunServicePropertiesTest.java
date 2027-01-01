@@ -16,6 +16,8 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.infra;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
@@ -123,6 +125,55 @@ class InfraRunServicePropertiesTest {
         public void registerProperties() {
             // not a detail of the service
         }
+    }
+
+    /**
+     * A service whose interface also declares the actions on it, as the one of RabbitMQ does.
+     */
+    public interface ActionsInfraService {
+
+        int port();
+
+        void initialize();
+
+        void restart();
+
+        void shutdown();
+    }
+
+    public static class ActionsService implements ActionsInfraService {
+
+        private final List<String> actions = new ArrayList<>();
+
+        @Override
+        public int port() {
+            return 5672;
+        }
+
+        @Override
+        public void initialize() {
+            actions.add("initialize");
+        }
+
+        @Override
+        public void restart() {
+            actions.add("restart");
+        }
+
+        @Override
+        public void shutdown() {
+            actions.add("shutdown");
+        }
+    }
+
+    @Test
+    void theActionsOfTheServiceAreNotCalled() {
+        ActionsService service = new ActionsService();
+
+        Map<String, Object> properties = InfraRun.serviceProperties(ActionsInfraService.class, service);
+
+        assertThat(properties).containsExactly(Map.entry("port", 5672));
+        assertThat(service.actions).isEmpty();
     }
 
     @Test
