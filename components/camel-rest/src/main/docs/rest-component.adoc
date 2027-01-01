@@ -173,7 +173,7 @@ YAML::
 ----
 ====
 
-[summary="bindingMode=json with outType reads the JSON answer as a Java object; POJO body is written as JSON; arrays with []; camel-jackson",summary-hash=b043dcd8]
+[summary="bindingMode=json with outType reads the JSON answer as a Java object; POJO body is written as JSON; arrays with []; camel-jackson",summary-hash=e57930f1]
 == [[_rest_producer_binding]]JSON and Java Objects
 
 With `bindingMode=json`, Camel writes a Java object as JSON, and reads the answer into the class of `outType`. Without it, the body is sent as it is, and a Java object fails:
@@ -196,15 +196,17 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="direct:readOrder"/>
-  <to uri="rest:get:orders/{id}?bindingMode=json&amp;outType=com.example.Order"/>
-  <log message="Title: ${body.title}"/>
-</route>
-<route>
-  <from uri="direct:createOrder"/>
-  <to uri="rest:post:orders?bindingMode=json"/>
-</route>
+<routes>
+  <route>
+    <from uri="direct:readOrder"/>
+    <to uri="rest:get:orders/{id}?bindingMode=json&amp;outType=com.example.Order"/>
+    <log message="Title: ${body.title}"/>
+  </route>
+  <route>
+    <from uri="direct:createOrder"/>
+    <to uri="rest:post:orders?bindingMode=json"/>
+  </route>
+</routes>
 ----
 
 YAML::
