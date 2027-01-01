@@ -6,40 +6,13 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-Camel supports the
-http://www.enterpriseintegrationpatterns.com/MessageTranslator.html[Message
-Translator] from the xref:enterprise-integration-patterns.adoc[EIP
-patterns].
+Change a message from one named data type to another, such as from the order of a partner to your own order. The route says only
+which types. How it is done is in a xref:manual::transformer.adoc[Transformer], which you declare once for all routes.
 
-How can systems using different data formats communicate with each other using messaging?
+[summary="A transformer from json:PartnerOrder to json:Order that calls a route with JQ, used with transformDataType in Java, XML and YAML; the JSON before and after",summary-hash=6327ac89]
+== [[_using_transform_datatype_eip]]Example
 
-image::eip/MessageTranslator.gif["A translator receives an incoming message and sends on the same data in another format"]
-
-Use a special filter, a Message Translator, between other filters or applications to translate one data format into another.
-
-The xref:message-translator.adoc[Message Translator] can be done in different ways in Camel:
-
-* Using xref:transform-eip.adoc[Transform] or xref:setBody-eip.adoc[Set Body] in the DSL
-* Calling a xref:manual::processor.adoc[Processor] or xref:manual::bean-integration.adoc[bean]
-to perform the transformation
-* Using template-based xref:ROOT:index.adoc[Components], with the template being the source for how the message is translated
-* Messages can also be transformed using xref:manual::data-format.adoc[Data Format]
-to marshal and unmarshal messages in different encodings.
-* Using data type based transformation using xref:transformDataType-eip.adoc[Transform DataType]
-
-This page is documenting the last approach by using Transform Data Type EIP.
-
-[summary="The table of options of the Transform Data Type EIP",summary-hash=a2c40cd3]
-== Options
-
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
-[summary="transformDataType with toType myDataType, an org.apache.camel.spi.DataType handled by a Transformer, in Java, XML and YAML; fromType",summary-hash=a47babed]
-== Using Transform DataType EIP
-
-The xref:transformDataType-eip.adoc[Transform DataType] references a given from/to data type (`org.apache.camel.spi.DataType`).
+A partner sends orders with other field names. The transformer calls a route that changes them:
 
 [tabs]
 ====
@@ -47,9 +20,100 @@ Java::
 +
 [source,java]
 ----
-from("direct:cheese")
-    .transformDataType("myDataType")
-    .to("log:hello");
+transformer()
+    .fromType("json:PartnerOrder")
+    .toType("json:Order")
+    .withUri("direct:partner-to-order");
+
+from("direct:orders")
+    .transformDataType("json:PartnerOrder", "json:Order")
+    .log("${body}");
+
+from("direct:partner-to-order")
+    .setBody().jq("{id: .orderNumber, amount: .price}");
+----
+
+XML::
++
+[source,xml]
+----
+<camel>
+  <transformers>
+    <endpointTransformer uri="direct:partner-to-order" fromType="json:PartnerOrder" toType="json:Order"/>
+  </transformers>
+
+  <route>
+    <from uri="direct:orders"/>
+    <transformDataType fromType="json:PartnerOrder" toType="json:Order"/>
+    <log message="${body}"/>
+  </route>
+
+  <route>
+    <from uri="direct:partner-to-order"/>
+    <setBody>
+      <jq>{id: .orderNumber, amount: .price}</jq>
+    </setBody>
+  </route>
+</camel>
+----
+
+YAML::
++
+[source,yaml]
+----
+- transformers:
+    endpointTransformer:
+      uri: direct:partner-to-order
+      fromType: json:PartnerOrder
+      toType: json:Order
+- route:
+    from:
+      uri: direct:orders
+      steps:
+        - transformDataType:
+            fromType: json:PartnerOrder
+            toType: json:Order
+        - log:
+            message: "${body}"
+- route:
+    from:
+      uri: direct:partner-to-order
+      steps:
+        - setBody:
+            expression:
+              jq:
+                expression: "{id: .orderNumber, amount: .price}"
+----
+====
+
+[cols="1,1",options="header"]
+|===
+| Before | After
+
+| `{"orderNumber": "ORD-1001", "price": 50}`
+| `{"id": "ORD-1001", "amount": 50}`
+|===
+
+The names of the types are your own. The part before the colon is the format, and the part after it the name. See
+xref:manual::transformer.adoc#_data_type_format[Data types].
+
+WARNING: There must be a transformer for the types. If not, the route does not start, and the error is
+`No transformer from: json:PartnerOrder to:json:Order`.
+
+[summary="transformDataType with only toType application-json uses a transformer that ships with Camel; camel catalog transformer lists them",summary-hash=cb34ad93]
+== Use a Transformer of Camel
+
+Camel has transformers of its own. This one writes the body as JSON, and sets the header `Content-Type`:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:orders")
+    .transformDataType("application-json")
+    .to("http:example.com/orders");
 ----
 
 XML::
@@ -57,9 +121,9 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="direct:cheese"/>
-    <transformDataType toType="myDataType"/>
-    <to uri="log:hello"/>
+  <from uri="direct:orders"/>
+  <transformDataType toType="application-json"/>
+  <to uri="http:example.com/orders"/>
 </route>
 ----
 
@@ -69,16 +133,41 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:cheese
+      uri: direct:orders
       steps:
         - transformDataType:
-            toType: myDataType
+            toType: application-json
         - to:
-            uri: log:hello
+            uri: http:example.com/orders
 ----
 ====
 
-The example above defines the xref:transformDataType-eip.adoc[Transform DataType] EIP that uses a target data type `myDataType`.
-The given data type may reference a xref:manual::transformer.adoc[Transformer] that is able to handle the data type transformation.
+It needs `camel-jackson`. To see all of them, run `camel catalog transformer` with the Camel CLI, or see
+xref:manual::transformer.adoc#_ready_made_transformers[Ready-made transformers].
 
-NOTE: Users may also specify `fromType` in order to reference a very specific transformation from a given data type to a given data type.
+[summary="Table: inputType and outputType at the edges of a route, transformDataType as a step, and Transform or Set Body for one expression",summary-hash=74f52359]
+== Which One to Use
+
+[cols="1,2",options="header"]
+|===
+| Use | When
+
+| Transform Data Type
+| The type changes at one step in the middle of a route
+
+| `inputType` and `outputType`, see xref:manual::transformer.adoc#_example[Transformer]
+| The route takes or returns a type, and Camel changes the message when it has another one
+
+| xref:transform-eip.adoc[Transform], xref:setBody-eip.adoc[Set Body]
+| One route needs it, and one expression is enough
+
+| xref:message-translator.adoc[Message Translator]
+| You want to see all ways to change a message
+|===
+
+[summary="The table of options of the Transform Data Type EIP",summary-hash=a2c40cd3]
+== Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END
