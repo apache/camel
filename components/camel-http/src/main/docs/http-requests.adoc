@@ -183,7 +183,7 @@ can be read only once: the error or the redirect response is then the result. To
 `Content-Encoding` header of `gzip`, which is never sent again either.
 
 [summary="HttpHeaderFilterStrategy of your own to send Cache-Control or Date, or to leave out Authorization; names in lower case to remove",summary-hash=0bda8513]
-== [[_your_own_header_filter]]Your Own Header Filter
+== Your Own Header Filter
 
 By default, these headers are not sent:
 
