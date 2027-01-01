@@ -253,7 +253,7 @@ See xref:next@components:others:test-dst.adoc[Test DST] for the setup, the list 
 xref:next@components:others:test-dst.adoc#_writing_a_fake_world_a_guide_for_ai_agents_and_humans[the guide to writing a
 fake world].
 
-[summary="Default timeouts and what to set for SQL, JDBC, HTTP, FTP, SFTP, Spring RabbitMQ and JMS on a silent backend; test timeouts with a chaos rule",summary-hash=e584b557]
+[summary="Default timeouts and what to set for SQL, JDBC, HTTP, FTP, SFTP, Spring RabbitMQ and JMS on a silent backend; test timeouts with a chaos rule",summary-hash=12f8c662]
 == Resilience checklist: notice a silent backend
 
 The worst failure is often not an error but silence: the host of the database is gone, or a firewall or NAT dropped the
@@ -274,7 +274,7 @@ connection (on Linux about 15 minutes, or never).
 |The socket timeout of the driver (such as `socketTimeout` for PostgreSQL), a pool that drops broken connections, and
 `healthCheckMaxPollDuration` on the SQL consumer.
 
-|xref:next@components::http-component.adoc#_timeouts_and_dead_or_silent_servers[HTTP]
+|xref:next@components:others:http-connections.adoc#_timeouts_and_dead_or_silent_servers[HTTP]
 |`connectTimeout`, `soTimeout` and `connectionRequestTimeout` are 3 minutes each.
 |Lower timeouts, such as `connectTimeout=5000&soTimeout=30000`, and `connectionIdleTimeout` below the idle timeout of a
 NAT or firewall.

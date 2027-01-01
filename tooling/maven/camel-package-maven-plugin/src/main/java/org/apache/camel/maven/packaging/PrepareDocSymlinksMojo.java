@@ -763,7 +763,7 @@ public class PrepareDocSymlinksMojo extends AbstractMojo {
                         "components/{*,*/*}/src/main/docs/*-guide.adoc"),
                 null, "docs/components/modules/ROOT/pages", null, null, null);
         components.image = new KindSpec(
-                List.of("components/{*,*/*}/src/main/docs/*.png"),
+                List.of("components/{*,*/*}/src/main/docs/*.{png,svg}"),
                 null, "docs/components/modules/ROOT/images", null, null, null);
         components.example = new KindSpec(
                 componentDocAdoc, null,
