@@ -67,7 +67,7 @@
 ** xref:template-engines.adoc[Template Engines]
 ** xref:variables.adoc[Variables]
 ** xref:stream-caching.adoc[Stream caching]
-** xref:large-payloads.adoc[Large payloads]
+** xref:large-payloads.adoc[Large Payloads]
 * xref:bean-integration.adoc[Beans and Java]
 ** xref:bean-binding.adoc[Calling Java Methods]
 ** xref:pojo-producing.adoc[Sending from a Java Class]
