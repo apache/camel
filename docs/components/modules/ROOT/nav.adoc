@@ -456,6 +456,8 @@
 **** xref:others:spring-rabbitmq-consumer.adoc[Receiving Messages]
 **** xref:others:spring-rabbitmq-producer.adoc[Sending Messages]
 *** xref:spring-redis-component.adoc[Spring Redis]
+**** xref:others:spring-redis-commands.adoc[All Commands]
+**** xref:others:spring-redis-json.adoc[JSON Documents]
 *** xref:spring-ws-component.adoc[Spring WebService]
 ** xref:sql-component.adoc[SQL]
 *** xref:others:sql-aggregation-repository.adoc[Aggregation Repository]
