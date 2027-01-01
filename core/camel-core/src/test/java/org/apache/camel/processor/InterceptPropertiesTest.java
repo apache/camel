@@ -134,4 +134,48 @@ public class InterceptPropertiesTest extends ContextTestSupport {
         assertMockEndpointsSatisfied();
     }
 
+    @Test
+    public void testInterceptFromPropertiesInOnWhen() throws Exception {
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() throws Exception {
+                interceptFrom()
+                        .onWhen(simple("${exchangeProperty.CamelInterceptedRouteId} == 'a'"))
+                        .to("mock:interceptFrom");
+
+                from("direct:a").routeId("a").to("mock:result");
+                from("direct:b").routeId("b").to("mock:result");
+            }
+        });
+        getMockEndpoint("mock:interceptFrom").expectedBodiesReceived("A");
+        getMockEndpoint("mock:result").expectedBodiesReceived("A", "B");
+
+        template.sendBody("direct:a", "A");
+        template.sendBody("direct:b", "B");
+
+        assertMockEndpointsSatisfied();
+    }
+
+    @Test
+    public void testInterceptSendToEndpointPropertiesInOnWhen() throws Exception {
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() throws Exception {
+                interceptSendToEndpoint("mock:target")
+                        .onWhen(simple("${exchangeProperty.CamelInterceptedRouteId} == 'a'"))
+                        .to("mock:interceptSendToEndpoint");
+
+                from("direct:a").routeId("a").to("mock:target");
+                from("direct:b").routeId("b").to("mock:target");
+            }
+        });
+        getMockEndpoint("mock:interceptSendToEndpoint").expectedBodiesReceived("A");
+        getMockEndpoint("mock:target").expectedBodiesReceived("A", "B");
+
+        template.sendBody("direct:a", "A");
+        template.sendBody("direct:b", "B");
+
+        assertMockEndpointsSatisfied();
+    }
+
 }

@@ -28,7 +28,6 @@ import org.apache.camel.model.ToDefinition;
 import org.apache.camel.processor.FilterProcessor;
 import org.apache.camel.processor.InterceptSendToEndpointManager;
 import org.apache.camel.processor.InterceptSendToEndpointService;
-import org.apache.camel.processor.Pipeline;
 import org.apache.camel.support.DefaultInterceptSendToEndpoint.Interceptor;
 import org.apache.camel.support.ExchangeHelper;
 import org.apache.camel.support.PluginHelper;
@@ -75,21 +74,25 @@ public class InterceptSendToEndpointReifier extends ProcessorReifier<InterceptSe
         }
 
         final Route registeringRoute = route;
-        Processor p = exchange -> {
-            // other routes may use this interceptor (such as when they have none), so use the route that is sending
-            Route current = ExchangeHelper.getRoute(exchange);
-            if (current == null) {
-                current = registeringRoute;
-            }
-            exchange.setProperty(ExchangePropertyKey.INTERCEPTED_ROUTE_ID, current.getId());
-            exchange.setProperty(ExchangePropertyKey.INTERCEPTED_NODE_ID, definition.getId());
-            exchange.setProperty(ExchangePropertyKey.INTERCEPTED_ROUTE_ENDPOINT_URI, current.getEndpoint().getEndpointUri());
-        };
-
         // the interceptor of this route, which it registers when it starts and unregisters when it stops, so the
         // endpoints are intercepted by the routes that are running (see InterceptSendToEndpointManager)
         Predicate predicate = when != null ? when : exchange -> true;
-        Processor pipeline = new FilterProcessor(camelContext, predicate, Pipeline.newInstance(camelContext, p, before));
+        Processor pipeline = new FilterProcessor(camelContext, predicate, before) {
+            @Override
+            public boolean matches(Exchange exchange) {
+                // other routes may use this interceptor (such as when they have none), so use the route that is sending
+                Route current = ExchangeHelper.getRoute(exchange);
+                if (current == null) {
+                    current = registeringRoute;
+                }
+                // set the properties first, so both the predicate and the steps can use them
+                exchange.setProperty(ExchangePropertyKey.INTERCEPTED_ROUTE_ID, current.getId());
+                exchange.setProperty(ExchangePropertyKey.INTERCEPTED_NODE_ID, definition.getId());
+                exchange.setProperty(ExchangePropertyKey.INTERCEPTED_ROUTE_ENDPOINT_URI,
+                        current.getEndpoint().getEndpointUri());
+                return super.matches(exchange);
+            }
+        };
         Interceptor interceptor = new Interceptor(route.getRouteId(), pipeline, after, skip);
         // the matching endpoints must be wrapped now (before the route resolves its endpoints); the route reifier
         // already did so before the outputs that come first, such as onException (see addPattern)
