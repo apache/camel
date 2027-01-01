@@ -119,7 +119,7 @@ When the other route is too slow, the buffer gets full. By default, the sender w
 Set the number of messages with `size`, and use the same one on all endpoints of the buffer.
 
 [summary="concurrentConsumers; each message belongs to one thread in turn, so a slow message holds up others although threads are free; do not add threads()",summary-hash=d1d6ca99]
-== [[_concurrent_consumers]][[_thread_pools]]Concurrent Consumers
+== [[_thread_pools]]Concurrent Consumers
 
 By default, one thread takes the messages, one after the other. Use `concurrentConsumers` for more:
 
