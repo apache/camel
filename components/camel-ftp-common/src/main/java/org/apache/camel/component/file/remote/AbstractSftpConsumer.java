@@ -366,8 +366,7 @@ public abstract class AbstractSftpConsumer extends RemoteFileConsumer<SftpRemote
 
         // we cannot use the LIST command(s) so we can only poll a named
         // file so created a pseudo file with that name
-        Exchange dummy = GenericFileHelper.createDummy(getEndpoint(), dynamic);
-        String name = evaluateFileExpression(dummy);
+        String name = evaluateNamedFile(dynamic);
         if (name != null) {
             SftpRemoteFile file = new SftpRemoteFileSingle(name);
             files = new SftpRemoteFile[1];
