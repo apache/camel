@@ -101,4 +101,11 @@ public class InfraTest extends CamelCommandBaseTestSupport {
         Assertions.assertThat(json).contains("\"alias\":\"artemis\"")
                 .doesNotContain("serviceData");
     }
+
+    @Test
+    public void stopHintIsOneArgument() {
+        Assertions.assertThat(InfraRun.stopArgument("ftp", null, "123")).isEqualTo("ftp");
+        // camel infra stop azure service-bus is not valid, and the name alone stops all azure services
+        Assertions.assertThat(InfraRun.stopArgument("azure", "service-bus", "123")).isEqualTo("123");
+    }
 }

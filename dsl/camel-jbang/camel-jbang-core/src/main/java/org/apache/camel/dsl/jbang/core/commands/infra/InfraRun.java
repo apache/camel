@@ -276,6 +276,15 @@ public class InfraRun extends InfraBaseCommand {
     }
 
     /**
+     * What to give to <tt>camel infra stop</tt> to stop this service only: its name, or its pid when the service has an
+     * implementation. The command takes one argument, and the name then stops all implementations, such as each azure
+     * service.
+     */
+    static String stopArgument(String testService, String testServiceImplementation, String pid) {
+        return testServiceImplementation == null ? testService : pid;
+    }
+
+    /**
      * The service data the service wrote to its pid file once it started, or null while it has not (the file is created
      * empty, and written after).
      */
@@ -415,7 +424,7 @@ public class InfraRun extends InfraBaseCommand {
         } else if (!jsonOutput) {
             // wait for this process to be stopped
             printer().println("Running (use camel infra stop "
-                              + testService + (testServiceImplementation != null ? " " + testServiceImplementation : "")
+                              + stopArgument(testService, testServiceImplementation, RuntimeUtil.getPid())
                               + " to stop the execution)");
         }
 
