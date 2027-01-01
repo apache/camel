@@ -16,6 +16,7 @@
  */
 package org.apache.camel.support.compile;
 
+import java.lang.reflect.Modifier;
 import java.util.function.Supplier;
 
 import org.apache.camel.BindToRegistry;
@@ -27,6 +28,8 @@ import org.apache.camel.spi.CamelBeanPostProcessor;
 import org.apache.camel.spi.CompilePostProcessor;
 import org.apache.camel.support.PluginHelper;
 import org.apache.camel.util.ObjectHelper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Binds a compiled class annotated with {@link BindToRegistry} or {@link Configuration} (or that is a
@@ -35,6 +38,8 @@ import org.apache.camel.util.ObjectHelper;
  * previous bean is unbound first.
  */
 public class BindToRegistryCompilePostProcessor implements CompilePostProcessor {
+
+    private static final Logger LOG = LoggerFactory.getLogger(BindToRegistryCompilePostProcessor.class);
 
     private final boolean lazyBean;
 
@@ -80,6 +85,13 @@ public class BindToRegistryCompilePostProcessor implements CompilePostProcessor 
                     .createBindToRegistryFactory(id, instance, clazz, beanName, false, bir.initMethod(),
                             bir.destroyMethod());
             task.run();
+        } else if (instance == null && (bir != null || cfg != null)) {
+            LOG.warn("The class {} has @{}, but is not in the registry: Camel cannot create it, as {}.{}",
+                    clazz.getName(), bir != null ? "BindToRegistry" : "Configuration", whyNotCreated(clazz),
+                    bir != null
+                            ? " The bean can also be created in a method with @BindToRegistry, which can have parameters"
+                              + " with @PropertyInject or @BeanInject."
+                            : "");
         } else {
             if (bir != null || cfg != null || instance instanceof CamelConfiguration) {
                 CamelBeanPostProcessor bpp = PluginHelper.getBeanPostProcessor(camelContext);
@@ -103,5 +115,14 @@ public class BindToRegistryCompilePostProcessor implements CompilePostProcessor 
                 }
             }
         }
+    }
+
+    private static String whyNotCreated(Class<?> clazz) {
+        if (clazz.isInterface()) {
+            return "it is an interface";
+        } else if (Modifier.isAbstract(clazz.getModifiers())) {
+            return "it is abstract";
+        }
+        return "it has no public constructor without parameters";
     }
 }
