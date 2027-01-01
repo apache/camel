@@ -397,6 +397,18 @@ without it for these EIPs. `enrich`, `pollEnrich` and `toD` can now fail for eac
 `enrich`, `enrichWith`, `pollEnrich` and `pollEnrichWith` now read the builder again when Camel creates their processor.
 Before, they read it only in the DSL method. So do not change a builder after you pass it to one of them.
 
+=== camel-core - error handler: an invalid delayPattern fails the start
+
+[.upgrade-impact-breaking]#Breaking#
+
+The `delayPattern` of an error handler, an `onException` or a `RedeliveryPolicy` bean is now checked when it is
+configured, so a route with an invalid pattern does not start. Before, a pattern that could not be read, such as
+`5:1000,10:5000` or `5:1s`, failed with a `NumberFormatException` at a redelivery, and with limits that were not in
+ascending order, such as `10:5000;5:1000`, redeliveries 1 to 9 had no delay.
+
+Write the pattern as `limit:delay` groups with a semicolon between them, without spaces, with the delays in milliseconds
+and the limits in ascending order, such as `5:1000;10:5000`.
+
 === camel-core - Failover load balancer in round robin mode waits before it calls all endpoints again
 
 [.upgrade-impact-behavior]#Behavior change#

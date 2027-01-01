@@ -69,11 +69,12 @@ import org.slf4j.LoggerFactory;
  * <li>using delay pattern to declare intervals for delays</li>
  * </ul>
  * <p>
- * <b>Note:</b> If using delay patterns then the following options are not used (delay, backOffMultiplier,
- * useExponentialBackOff, useCollisionAvoidance)
+ * <b>Note:</b> If using delay patterns then the following options are not used (delay, maximumRedeliveryDelay,
+ * backOffMultiplier, useExponentialBackOff, useCollisionAvoidance)
  * <p>
  * <b>Using delay pattern</b>: <br>
- * The delay pattern syntax is: <code>limit:delay;limit 2:delay 2;limit 3:delay 3;...;limit N:delay N</code>.
+ * The delay pattern syntax is: <code>limit:delay;limit 2:delay 2;limit 3:delay 3;...;limit N:delay N</code>. The delays
+ * are in milliseconds, and the limits must be in ascending order.
  * <p>
  * How it works is best illustrated with an example with this pattern: <code>delayPattern=5:1000;10:5000;20:20000</code>
  * <br>
@@ -256,20 +257,50 @@ public class RedeliveryPolicy implements Cloneable, Serializable {
      * Calculates the delay using the delay pattern
      */
     protected static long calculateRedeliverDelayUsingPattern(String delayPattern, int redeliveryCounter) {
-        String[] groups = delayPattern.split(";");
         // find the group where the redelivery counter matches
         long answer = 0;
-        for (String group : groups) {
-            long delay = Long.parseLong(StringHelper.after(group, ":"));
-            int count = Integer.parseInt(StringHelper.before(group, ":"));
-            if (count > redeliveryCounter) {
+        for (long[] group : parseDelayPattern(delayPattern)) {
+            if (group[0] > redeliveryCounter) {
                 break;
             } else {
-                answer = delay;
+                answer = group[1];
             }
         }
 
         return answer;
+    }
+
+    /**
+     * Parses the delay pattern into groups of limit and delay
+     *
+     * @throws IllegalArgumentException is thrown if the syntax is invalid, or the limits are not in ascending order
+     */
+    private static long[][] parseDelayPattern(String delayPattern) {
+        String[] groups = delayPattern.split(";");
+        long[][] answer = new long[groups.length][];
+        for (int i = 0; i < groups.length; i++) {
+            try {
+                long delay = Long.parseLong(StringHelper.after(groups[i], ":"));
+                int limit = Integer.parseInt(StringHelper.before(groups[i], ":"));
+                answer[i] = new long[] { limit, delay };
+            } catch (NumberFormatException e) {
+                // without the cause, so the root cause is the message that shows the syntax
+                throw invalidDelayPattern(delayPattern, "Cannot parse '" + groups[i] + "'");
+            }
+            // the same limit again is accepted, and the last one is used
+            if (i > 0 && answer[i][0] < answer[i - 1][0]) {
+                throw invalidDelayPattern(
+                        delayPattern, "The limit " + answer[i][0] + " is after the higher limit " + answer[i - 1][0]);
+            }
+        }
+        return answer;
+    }
+
+    private static IllegalArgumentException invalidDelayPattern(String delayPattern, String reason) {
+        return new IllegalArgumentException(
+                "Invalid delayPattern: " + delayPattern + ". " + reason
+                                            + ". The syntax is limit:delay;limit2:delay2 with the delays in milliseconds"
+                                            + " and the limits in ascending order, such as 5:1000;10:5000");
     }
 
     // Builder methods
@@ -619,8 +650,14 @@ public class RedeliveryPolicy implements Cloneable, Serializable {
 
     /**
      * Sets an optional delay pattern to use instead of fixed delay.
+     *
+     * @throws IllegalArgumentException is thrown if the delay pattern is invalid
      */
     public void setDelayPattern(String delayPattern) {
+        if (ObjectHelper.isNotEmpty(delayPattern)) {
+            // fail now, and not at the first redelivery
+            parseDelayPattern(delayPattern);
+        }
         this.delayPattern = delayPattern;
     }
 
