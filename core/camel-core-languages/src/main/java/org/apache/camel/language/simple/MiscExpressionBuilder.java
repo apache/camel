@@ -24,6 +24,7 @@ import java.lang.reflect.Constructor;
 import java.security.DigestInputStream;
 import java.security.MessageDigest;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -68,6 +69,32 @@ import org.apache.camel.util.json.Jsonable;
 public final class MiscExpressionBuilder {
 
     private MiscExpressionBuilder() {
+    }
+
+    /**
+     * Converts the value of a number argument. The argument is evaluated once, as Object, and converted here, so the
+     * error can tell what the value was without evaluating it again, as an argument such as a bean call may have side
+     * effects.
+     */
+    static Integer toInteger(Exchange exchange, Object value) {
+        return exchange.getContext().getTypeConverter().convertTo(Integer.class, exchange, value);
+    }
+
+    /**
+     * The error for an argument that did not give a number. A missing value and a value that cannot be converted, such
+     * as a list, are both null as an Integer, and the error tells them apart.
+     *
+     * @param what     the function and its argument, for the error
+     * @param argument the argument as written
+     * @param value    the value of the argument
+     */
+    static IllegalArgumentException notANumber(String what, String argument, Object value) {
+        if (value == null) {
+            return new IllegalArgumentException(what + " expression evaluated to null: " + argument + " has no value");
+        }
+        String found = ObjectHelper.isNaN(value)
+                ? "NaN" : value.getClass().getTypeName() + ", which cannot be converted to a number";
+        return new IllegalArgumentException(what + " expression is not a number: " + argument + " gives " + found);
     }
 
     /**
@@ -148,9 +175,10 @@ public final class MiscExpressionBuilder {
 
             @Override
             public Object evaluate(Exchange exchange) {
-                Integer n = num.evaluate(exchange, Integer.class);
+                Object value = num.evaluate(exchange, Object.class);
+                Integer n = toInteger(exchange, value);
                 if (n == null) {
-                    throw new IllegalArgumentException("collate number expression evaluated to null: " + group);
+                    throw notANumber("collate number", group, value);
                 }
                 Expression grouped = ExpressionBuilder.groupIteratorExpression(exp, null, Integer.toString(n), false);
                 grouped.init(exchange.getContext());
@@ -207,9 +235,10 @@ public final class MiscExpressionBuilder {
 
             @Override
             public Object evaluate(Exchange exchange) {
-                Integer n = num.evaluate(exchange, Integer.class);
+                Object value = num.evaluate(exchange, Object.class);
+                Integer n = toInteger(exchange, value);
                 if (n == null) {
-                    throw new IllegalArgumentException("skip number expression evaluated to null: " + number);
+                    throw notANumber("skip number", number, value);
                 }
                 return skipIteratorExpression(exp, n).evaluate(exchange, Object.class);
             }
@@ -714,9 +743,17 @@ public final class MiscExpressionBuilder {
 
             @Override
             public Object evaluate(Exchange exchange) {
-                Integer num1 = exp1.evaluate(exchange, Integer.class);
-                Integer num2 = exp2.evaluate(exchange, Integer.class);
-                if (num1 == null || num2 == null || num2 <= num1) {
+                Object value1 = exp1.evaluate(exchange, Object.class);
+                Integer num1 = toInteger(exchange, value1);
+                if (num1 == null) {
+                    throw notANumber("random(min,max) min", min, value1);
+                }
+                Object value2 = exp2.evaluate(exchange, Object.class);
+                Integer num2 = toInteger(exchange, value2);
+                if (num2 == null) {
+                    throw notANumber("random(min,max) max", max, value2);
+                }
+                if (num2 <= num1) {
                     throw new IllegalArgumentException(
                             "random(min,max) requires max to be greater than min, was: " + num1 + "," + num2);
                 }
@@ -1015,7 +1052,10 @@ public final class MiscExpressionBuilder {
                                 }
                             }
                             throw CamelExecutionException.wrapCamelExecutionException(exchange,
-                                    new ClassNotFoundException("Cannot find enum: " + after + " on type: " + type));
+                                    new ClassNotFoundException(
+                                            "Cannot find enum: " + after + " on type: " + type + ". Valid values are: "
+                                                               + Arrays.stream(enumClass.getEnumConstants())
+                                                                       .map(Enum::name).toList()));
                         } else {
                             // we assume it is a field constant
                             Object answer = ObjectHelper.lookupConstantFieldValue(type, after);

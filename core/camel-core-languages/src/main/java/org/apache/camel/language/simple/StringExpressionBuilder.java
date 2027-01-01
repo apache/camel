@@ -278,9 +278,10 @@ public final class StringExpressionBuilder {
                 if (answer == null) {
                     return null;
                 }
-                Integer width = len.evaluate(exchange, Integer.class);
+                Object value = len.evaluate(exchange, Object.class);
+                Integer width = MiscExpressionBuilder.toInteger(exchange, value);
                 if (width == null) {
-                    throw new IllegalArgumentException("pad length expression evaluated to null: " + length);
+                    throw MiscExpressionBuilder.notANumber("pad length", length, value);
                 }
                 String sep = separator;
                 if (sep == null || sep.isEmpty()) {
@@ -717,11 +718,15 @@ public final class StringExpressionBuilder {
 
             @Override
             public Object evaluate(Exchange exchange) {
-                Integer num1 = exp1.evaluate(exchange, Integer.class);
-                Integer num2 = exp2.evaluate(exchange, Integer.class);
-                if (num1 == null || num2 == null) {
-                    throw new IllegalArgumentException(
-                            "substring number expression evaluated to null: " + head + "," + tail);
+                Object value1 = exp1.evaluate(exchange, Object.class);
+                Integer num1 = MiscExpressionBuilder.toInteger(exchange, value1);
+                if (num1 == null) {
+                    throw MiscExpressionBuilder.notANumber("substring number", head, value1);
+                }
+                Object value2 = exp2.evaluate(exchange, Object.class);
+                Integer num2 = MiscExpressionBuilder.toInteger(exchange, value2);
+                if (num2 == null) {
+                    throw MiscExpressionBuilder.notANumber("substring number", tail, value2);
                 }
                 if (num1 < 0 && num2 == 0) {
                     // if there is only one value and its negative then we want to clip from tail

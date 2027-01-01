@@ -671,10 +671,15 @@ public final class CollectionExpressionBuilder {
 
             @Override
             public Object evaluate(Exchange exchange) {
-                Integer num1 = exp1.evaluate(exchange, Integer.class);
-                Integer num2 = exp2.evaluate(exchange, Integer.class);
-                if (num1 == null || num2 == null) {
-                    throw new IllegalArgumentException("range expression evaluated to null: " + min + "," + max);
+                Object value1 = exp1.evaluate(exchange, Object.class);
+                Integer num1 = MiscExpressionBuilder.toInteger(exchange, value1);
+                if (num1 == null) {
+                    throw MiscExpressionBuilder.notANumber("range", min, value1);
+                }
+                Object value2 = exp2.evaluate(exchange, Object.class);
+                Integer num2 = MiscExpressionBuilder.toInteger(exchange, value2);
+                if (num2 == null) {
+                    throw MiscExpressionBuilder.notANumber("range", max, value2);
                 }
                 // as Python, the range may start below zero: range(-2,2) is [-2, -1, 0, 1]
                 if (num1 < num2) {

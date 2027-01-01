@@ -23,6 +23,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class TypeFunctionFactoryTest extends AbstractSimpleFunctionFactoryTestSupport {
 
@@ -45,6 +46,14 @@ public class TypeFunctionFactoryTest extends AbstractSimpleFunctionFactoryTestSu
         Exception e2 = assertThrows(Exception.class,
                 () -> evaluate("type:org.apache.camel.ExchangePattern.UNKNOWN", Object.class));
         assertIsInstanceOf(ClassNotFoundException.class, e2.getCause());
+        assertEquals("Cannot find enum: UNKNOWN on type: class org.apache.camel.ExchangePattern."
+                     + " Valid values are: [InOnly, InOut]",
+                e2.getCause().getMessage());
+
+        // the names are listed, not the toString (HalfDays), which is not accepted
+        Exception e3 = assertThrows(Exception.class,
+                () -> evaluate("type:java.time.temporal.ChronoUnit.HALFDAYS", Object.class));
+        assertTrue(e3.getCause().getMessage().contains("HALF_DAYS"), e3.getCause().getMessage());
     }
 
     @Test
