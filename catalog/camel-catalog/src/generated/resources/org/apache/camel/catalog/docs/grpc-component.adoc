@@ -163,7 +163,7 @@ custom strategy, for example a `GrpcHeaderFilterStrategy` with more names added 
 
 It is not possible to create a universal proxy-route for all methods, so you need to divide your gRPC service into several services by method's type: unary, server streaming, client streaming and bidirectional streaming.
 
-[summary="Unary proxy route: grpc consumer to toD of the remote service with method=${header.CamelGrpcMethodName}; Java, XML and YAML",summary-hash=2e3bea45]
+[summary="Unary proxy route: grpc consumer to toD of the remote service with the method of the header CamelGrpcMethodName; Java, XML and YAML",summary-hash=2e3bea45]
 ==== Unary
 
 For unary requests, it is enough to write the following code:
@@ -203,7 +203,7 @@ YAML::
 ----
 ====
 
-[summary="Unaggregated reply streams: routeControlledStreamObserver, streamRepliesTo, forwardOnError, forwardOnCompleted, inheritExchangePropertiesForReplies",summary-hash=53e15327]
+[summary="Unaggregated reply streams: routeControlledStreamObserver, streamRepliesTo, forwardOnError, forwardOnCompleted, inheritExchangePropertiesForReplies",summary-hash=d2d60799]
 === Server streaming
 
 Server streaming may be done by the same approach as unary, but in that configuration Camel route will wait stream for completion and will aggregate all responses to a list before sending that data as response stream.
@@ -234,14 +234,16 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="grpc://localhost:1101/org.apache.camel.component.grpc.PingPong?routeControlledStreamObserver=true"/>
-  <toD uri="grpc://remotehost:1101/org.apache.camel.component.grpc.PingPong?method=${header.CamelGrpcMethodName}&amp;streamRepliesTo=direct:next&amp;forwardOnError=true&amp;forwardOnCompleted=true&amp;inheritExchangePropertiesForReplies=true"/>
-</route>
-<route>
-  <from uri="direct:next"/>
-  <to uri="grpc://dummy:0/?toRouteControlledStreamObserver=true"/>
-</route>
+<routes>
+  <route>
+    <from uri="grpc://localhost:1101/org.apache.camel.component.grpc.PingPong?routeControlledStreamObserver=true"/>
+    <toD uri="grpc://remotehost:1101/org.apache.camel.component.grpc.PingPong?method=${header.CamelGrpcMethodName}&amp;streamRepliesTo=direct:next&amp;forwardOnError=true&amp;forwardOnCompleted=true&amp;inheritExchangePropertiesForReplies=true"/>
+  </route>
+  <route>
+    <from uri="direct:next"/>
+    <to uri="grpc://dummy:0/?toRouteControlledStreamObserver=true"/>
+  </route>
+</routes>
 ----
 
 YAML::
@@ -273,7 +275,7 @@ YAML::
 ----
 ====
 
-[summary="Streamed requests: consumerStrategy PROPAGATION or DELEGATION, forward onError and onCompleted, producerStrategy=STREAMING; Java, XML, YAML",summary-hash=ed7d0b11]
+[summary="Streamed requests: consumerStrategy PROPAGATION or DELEGATION, forward onError and onCompleted, producerStrategy=STREAMING; Java, XML, YAML",summary-hash=559c562b]
 === Client streaming and bidirectional streaming
 
 Both client streaming and bidirectional streaming gRPC methods expose `StreamObserver` as responses' handler.
@@ -306,14 +308,16 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="grpc://localhost:1101/org.apache.camel.component.grpc.PingPong?routeControlledStreamObserver=true&amp;consumerStrategy=DELEGATION&amp;forwardOnError=true&amp;forwardOnCompleted=true"/>
-  <toD uri="grpc://remotehost:1101/org.apache.camel.component.grpc.PingPong?method=${header.CamelGrpcMethodName}&amp;producerStrategy=STREAMING&amp;streamRepliesTo=direct:next&amp;forwardOnError=true&amp;forwardOnCompleted=true&amp;inheritExchangePropertiesForReplies=true"/>
-</route>
-<route>
-  <from uri="direct:next"/>
-  <to uri="grpc://dummy:0/?toRouteControlledStreamObserver=true"/>
-</route>
+<routes>
+  <route>
+    <from uri="grpc://localhost:1101/org.apache.camel.component.grpc.PingPong?routeControlledStreamObserver=true&amp;consumerStrategy=DELEGATION&amp;forwardOnError=true&amp;forwardOnCompleted=true"/>
+    <toD uri="grpc://remotehost:1101/org.apache.camel.component.grpc.PingPong?method=${header.CamelGrpcMethodName}&amp;producerStrategy=STREAMING&amp;streamRepliesTo=direct:next&amp;forwardOnError=true&amp;forwardOnCompleted=true&amp;inheritExchangePropertiesForReplies=true"/>
+  </route>
+  <route>
+    <from uri="direct:next"/>
+    <to uri="grpc://dummy:0/?toRouteControlledStreamObserver=true"/>
+  </route>
+</routes>
 ----
 
 YAML::
@@ -349,7 +353,7 @@ YAML::
 ----
 ====
 
-[summary="Java, XML and YAML examples: sync and async invoke, PROPAGATION consumer, STREAMING producer, consumer and producer TLS, JWT authentication",summary-hash=7812aaab]
+[summary="Java, XML and YAML examples: sync and async invoke, PROPAGATION consumer, STREAMING producer, consumer and producer TLS, JWT authentication",summary-hash=1a8332c0]
 == Examples
 
 Below is a simple synchronous method invoke with host and port parameters
@@ -483,14 +487,16 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="direct:grpc-request-stream"/>
-  <to uri="grpc://remotehost:1101/org.apache.camel.component.grpc.PingPong?method=PingAsyncAsync&amp;producerStrategy=STREAMING&amp;streamRepliesTo=direct:grpc-response-stream"/>
-</route>
-<route>
-  <from uri="direct:grpc-response-stream"/>
-  <log message="Response received: ${body}"/>
-</route>
+<routes>
+  <route>
+    <from uri="direct:grpc-request-stream"/>
+    <to uri="grpc://remotehost:1101/org.apache.camel.component.grpc.PingPong?method=PingAsyncAsync&amp;producerStrategy=STREAMING&amp;streamRepliesTo=direct:grpc-response-stream"/>
+  </route>
+  <route>
+    <from uri="direct:grpc-response-stream"/>
+    <log message="Response received: ${body}"/>
+  </route>
+</routes>
 ----
 
 YAML::

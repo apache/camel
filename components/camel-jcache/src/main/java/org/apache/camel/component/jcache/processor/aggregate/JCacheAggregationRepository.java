@@ -137,7 +137,7 @@ public class JCacheAggregationRepository extends ServiceSupport
 
         LOG.trace("Adding an Exchange with ID {} for key {} in an optimistic manner.", newExchange.getExchangeId(), key);
         if (oldExchange == null) {
-            DefaultExchangeHolder newHolder = DefaultExchangeHolder.marshal(newExchange, true, allowSerializedHeaders);
+            DefaultExchangeHolder newHolder = DefaultExchangeHolder.marshalAggregate(newExchange, allowSerializedHeaders);
             // putIfAbsent, not getAndPut: a group created concurrently (by another thread or node) must be kept, not
             // overwritten
             if (!cache.putIfAbsent(key, newHolder)) {
@@ -147,8 +147,8 @@ public class JCacheAggregationRepository extends ServiceSupport
                 throw new OptimisticLockingException();
             }
         } else {
-            DefaultExchangeHolder oldHolder = DefaultExchangeHolder.marshal(oldExchange, true, allowSerializedHeaders);
-            DefaultExchangeHolder newHolder = DefaultExchangeHolder.marshal(newExchange, true, allowSerializedHeaders);
+            DefaultExchangeHolder oldHolder = DefaultExchangeHolder.marshalAggregate(oldExchange, allowSerializedHeaders);
+            DefaultExchangeHolder newHolder = DefaultExchangeHolder.marshalAggregate(newExchange, allowSerializedHeaders);
             if (!cache.replace(key, oldHolder, newHolder)) {
                 LOG.debug(
                         "Optimistic locking failed for exchange with ID {} and key {}: Cache#replace replaced no Exchange, while it's expected to replace one",
@@ -166,7 +166,7 @@ public class JCacheAggregationRepository extends ServiceSupport
             throw new UnsupportedOperationException();
         }
         LOG.trace("Adding an Exchange with ID {} for key {} in a thread-safe manner.", exchange.getExchangeId(), key);
-        DefaultExchangeHolder newHolder = DefaultExchangeHolder.marshal(exchange, true, allowSerializedHeaders);
+        DefaultExchangeHolder newHolder = DefaultExchangeHolder.marshalAggregate(exchange, allowSerializedHeaders);
         DefaultExchangeHolder oldHolder = cache.getAndPut(key, newHolder);
         return unmarshallExchange(camelContext, oldHolder);
     }
@@ -178,7 +178,7 @@ public class JCacheAggregationRepository extends ServiceSupport
 
     @Override
     public void remove(CamelContext camelContext, String key, Exchange exchange) {
-        DefaultExchangeHolder holder = DefaultExchangeHolder.marshal(exchange, true, allowSerializedHeaders);
+        DefaultExchangeHolder holder = DefaultExchangeHolder.marshalAggregate(exchange, allowSerializedHeaders);
         if (optimistic) {
             LOG.trace("Removing an exchange with ID {} for key {} in an optimistic manner.", exchange.getExchangeId(), key);
             if (!cache.remove(key, holder)) {

@@ -191,7 +191,7 @@ from("direct:projects")
     .to("jdbc:myDataSource?useHeadersAsParameters=true");
 ----
 
-[summary="No network timeout of its own; driver socketTimeout per driver (PostgreSQL, MySQL, MariaDB, SQL Server, Oracle); pool drops broken connections",summary-hash=f6f213e0]
+[summary="No network timeout of its own; driver socketTimeout per driver (PostgreSQL, MySQL, MariaDB, SQL Server, Oracle); pool drops broken connections",summary-hash=20d188ea]
 === Noticing a dead or silent database
 
 The JDBC component has no network timeout of its own: how long the producer waits for a database that stopped
@@ -220,7 +220,7 @@ property of the pool.
 
 After a socket timeout or a reset the connection is broken, and the pool must not hand it out again. HikariCP and the
 Agroal pool that Quarkus configures drop it by default; Agroal used directly needs a connection validator and an
-exception sorter. See xref:sql-component.adoc#_noticing_a_dead_or_silent_database[Noticing a dead or silent database]
+exception sorter. See xref:others:sql-connections.adoc#_when_the_database_does_not_answer[Noticing a dead or silent database]
 in the SQL component for the pool settings, Spring Boot and Quarkus properties, and starting while the database is
 down.
 

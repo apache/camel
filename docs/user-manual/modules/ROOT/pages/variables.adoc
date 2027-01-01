@@ -6,9 +6,8 @@ A variable keeps a value under a name, beside the message. Use it for what the r
 unlike headers, Camel does not send variables to other systems. Which one to use is in
 xref:exchange.adoc#_headers_exchange_properties_or_variables[Headers, exchange properties or variables].
 
-[[_setting_and_getting_variables_from_dsl]]
 [summary="Set two variables from a JSON message and use them with Simple; Java, XML and YAML",summary-hash=f51e0dff]
-== Example
+== [[_setting_and_getting_variables_from_dsl]]Example
 
 This route keeps two values of an order, and writes a text with them:
 
@@ -76,9 +75,8 @@ xref:components:eips:setVariables-eip.adoc[Set Variables], xref:components:eips:
 xref:components:eips:convertVariableTo-eip.adoc[Convert Variable To]. In xref:components:languages:simple-language.adoc[Simple], read a variable with
 `+${variable.name}+`.
 
-[[_variable_repository]]
 [summary="Table of the scopes: exchange (default), route, group and global, with how to write the name and how long the value is kept",summary-hash=e51f6d04]
-== Scopes
+== [[_variable_repository]]Scopes
 
 By default, a variable belongs to one message. With a prefix, messages share it:
 
@@ -131,7 +129,7 @@ Camel can work on several messages at the same time, so the steps "read, change,
 | Are *not* sent. Set a header for what the other side needs.
 |===
 
-[summary="A route variable remembers the last id between two polls; one route sets a variable of another route; Java, XML and YAML",summary-hash=c9380a1b]
+[summary="A route variable remembers the last id between two polls; one route sets a variable of another route; Java, XML and YAML",summary-hash=071b1f90]
 == Remember Something for the Next Message
 
 A route variable is still there when the next message comes. This route asks only for the items that are new since the last time (the
@@ -208,20 +206,21 @@ XML::
 +
 [source,xml]
 ----
-<route id="first">
-    <from uri="direct:start"/>
-    <setVariable name="route:second:foo">
-        <constant>Hello World</constant>
-    </setVariable>
-    <to uri="mock:end"/>
-</route>
-
-<route id="second">
-    <from uri="direct:second"/>
-    <setBody>
-        <variable>route:foo</variable>
-    </setBody>
-</route>
+<routes>
+  <route id="first">
+      <from uri="direct:start"/>
+      <setVariable name="route:second:foo">
+          <constant>Hello World</constant>
+      </setVariable>
+      <to uri="mock:end"/>
+  </route>
+  <route id="second">
+      <from uri="direct:second"/>
+      <setBody>
+          <variable>route:foo</variable>
+      </setBody>
+  </route>
+</routes>
 ----
 
 YAML::
@@ -252,9 +251,8 @@ YAML::
 ----
 ====
 
-[[_configuring_initial_variables_on_startup]]
 [summary="Set global, route and group variables in application.properties with camel.variable; files, beans and types",summary-hash=6449f2f3]
-== Initial Values
+== [[_configuring_initial_variables_on_startup]]Initial Values
 
 The variables of the application, of routes and of groups can have a value from the start, in `application.properties`. After the prefix
 `camel.variable.`, there are dots instead of colons:
@@ -292,9 +290,8 @@ A value of only digits becomes an `int` or a `long`, `true` and `false` become a
 | The value converted to this type
 |===
 
-[[_important_concept_when_using_variables_and_eips]]
 [summary="variableReceive puts the reply of a call in a variable and leaves the message as it is; variableSend sends a variable as the body",summary-hash=54d16465]
-== [[_using_variables_with_eips]]Keep the Message When You Call Something
+== [[_important_concept_when_using_variables_and_eips]][[_using_variables_with_eips]]Keep the Message When You Call Something
 
 When a route calls something, the reply normally replaces the body. With `variableReceive`, the reply goes to a variable, and the message
 stays as it is. In Java, use `toV`:
@@ -379,9 +376,8 @@ They are available in these EIPs:
 | Wire Tap | yes |
 |===
 
-[[_example_using_variable_receive]]
 [summary="The headers of a reply are in variables named header:variable.key; names for the other scopes; old header variables are removed",summary-hash=26726f5a]
-=== The Headers of the Reply
+=== [[_example_using_variable_receive]]The Headers of the Reply
 
 With `variableReceive` set to `customer`, the header `Content-Type` of the reply is in the variable `header:customer.Content-Type`. In
 Simple, read it with `+${variable.header:customer.Content-Type}+`. For the other scopes, the `header:` is after the scope:
@@ -399,9 +395,8 @@ Simple, read it with `+${variable.header:customer.Content-Type}+`. For the other
 When the variable gets another reply, the headers of the previous one are removed first. They are found by the start of their name, so
 do not use a variable `a` together with one named `a.b`: a new reply in `a` also removes the headers of `a.b`.
 
-[[_using_variable_to_store_incoming_message_body]]
 [summary="fromV or variableReceive on from keeps the incoming body in a variable, and the body is empty",summary-hash=ddd5b0ce]
-=== The Incoming Message in a Variable
+=== [[_using_variable_to_store_incoming_message_body]]The Incoming Message in a Variable
 
 With `variableReceive` on the `from`, or `fromV` in Java, the incoming body goes to a variable, and the body of the message is empty:
 
@@ -462,9 +457,8 @@ YAML::
 
 Here, `mock:foo` gets only `Bye`, as the body is empty, and `mock:result` gets the incoming body.
 
-[[_getting_and_setting_variables_from_java_api]]
 [summary="exchange.getVariable and setVariable; CamelContext.getVariable reads global variables; prefix route: and group:",summary-hash=00015ef0]
-== In Java Code
+== [[_getting_and_setting_variables_from_java_api]]In Java Code
 
 [source,java]
 ----
@@ -488,9 +482,8 @@ Integer last = camelContext.getVariable("route:myRouteId:myKey", Integer.class);
 `camel get variable` lists the variables of the application, the routes and the groups. They are also in the Camel TUI, in the
 xref:camel-console.adoc[developer console] and in JMX.
 
-[[_custom_variable_repositories]]
 [summary="Implement VariableRepository to keep variables in a database; reserved ids",summary-hash=6922f644]
-== Your Own Repository
+== [[_custom_variable_repositories]]Your Own Repository
 
 Each scope is a `org.apache.camel.spi.VariableRepository`. To keep variables in a database, for example, implement one with an id of its own, and add
 it to the registry with the id as the name of the bean. The id is then the prefix: with the id `mydb`, use `mydb:name`. Implement `BrowsableVariableRepository` to see the variables in the tools as well.

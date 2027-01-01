@@ -4,7 +4,7 @@
 
 Updates dependencies in Maven pom.xml or Java source files (JBang style)
 
-Guide: xref:camel-jbang-projects.adoc[Camel CLI - Export to Maven]
+Guide: xref:camel-jbang-dependencies.adoc[Camel CLI - Dependencies and Vulnerabilities]
 
 == Usage
 

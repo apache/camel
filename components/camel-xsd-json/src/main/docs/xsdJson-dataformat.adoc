@@ -332,11 +332,11 @@ YAML::
               schema: classpath:orders.wsdl
 ----
 
-[summary="camel generate wsdl with --samples writes XML and JSON samples; XsdJsonSamples json() and xml() from Java, and how values are filled",summary-hash=6d03c68f]
+[summary="camel generate wsdl with --samples writes XML and JSON samples; XsdJsonSamples json() and xml() from Java, and how values are filled",summary-hash=25832071]
 == Samples
 
 The Camel CLI writes a sample of each message of a WSDL, as XML and as JSON in the form of this data format, with
-`camel generate wsdl orders.wsdl --samples`. See xref:manual::camel-jbang-projects.adoc[Camel CLI projects].
+`camel generate wsdl orders.wsdl --samples`. See xref:manual::camel-jbang-generate.adoc#_soap_routes_from_a_wsdl[Generate Routes and Code].
 
 From Java, `org.apache.camel.dataformat.xsdjson.XsdJsonSamples` gives the same samples for any global element of a
 schema. Every element and attribute has a value of its type (the first value of an enumeration, a date for `xs:date`,

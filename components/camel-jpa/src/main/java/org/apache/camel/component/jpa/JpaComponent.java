@@ -185,12 +185,6 @@ public class JpaComponent extends HealthCheckComponent {
     protected void doInit() throws Exception {
         super.doInit();
 
-        // warn about missing configuration
-        if (entityManagerFactory == null) {
-            LOG.warn(
-                    "No EntityManagerFactory has been configured on this JpaComponent. Each JpaEndpoint will auto create their own EntityManagerFactory.");
-        }
-
         if (transactionStrategy != null) {
             LOG.info("Using TransactionStrategy configured: {}", transactionStrategy);
         } else {
@@ -205,6 +199,17 @@ public class JpaComponent extends HealthCheckComponent {
             boolean autowired = getCamelContext().isAutowiredEnabled() && isAutowiredEnabled();
             transactionStrategy
                     = JpaHelper.resolveTransactionStrategy(getCamelContext(), getEntityManagerFactory(), autowired);
+        }
+    }
+
+    @Override
+    protected void doStart() throws Exception {
+        super.doStart();
+
+        // warn about missing configuration, which is not known in doInit, as the component is autowired after that
+        if (entityManagerFactory == null) {
+            LOG.warn(
+                    "No EntityManagerFactory has been configured on this JpaComponent. Each JpaEndpoint will auto create their own EntityManagerFactory.");
         }
     }
 

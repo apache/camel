@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.azure.storage.datalake;
 
+import com.azure.storage.file.datalake.DataLakeFileClient;
 import org.apache.camel.Endpoint;
 import org.apache.camel.Exchange;
 import org.apache.camel.component.azure.storage.datalake.client.DataLakeDirectoryClientWrapper;
@@ -130,8 +131,10 @@ public class DataLakeProducer extends DefaultProducer {
     }
 
     private DataLakeFileOperations getFileOperations(final Exchange exchange) {
-        final DataLakeFileClientWrapper clientWrapper
-                = dataLakeServiceClientWrapper.getDataLakeFileSystemClientWrapper(determineFileSystemName(exchange))
+        final DataLakeFileClient fileClient = configurationProxy.getFileClient(exchange);
+        final DataLakeFileClientWrapper clientWrapper = fileClient != null
+                ? new DataLakeFileClientWrapper(fileClient)
+                : dataLakeServiceClientWrapper.getDataLakeFileSystemClientWrapper(determineFileSystemName(exchange))
                         .getDataLakeFileClientWrapper(determineFileName(exchange));
 
         return new DataLakeFileOperations(configuration, clientWrapper);

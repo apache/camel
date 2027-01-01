@@ -767,7 +767,7 @@ public class RedisAggregationRepository extends ServiceSupport
      * holder itself when a {@link #setCodec(Codec) codec} is set.
      */
     protected Object marshallHolder(Exchange exchange) {
-        DefaultExchangeHolder holder = DefaultExchangeHolder.marshal(exchange, true, allowSerializedHeaders);
+        DefaultExchangeHolder holder = DefaultExchangeHolder.marshalAggregate(exchange, allowSerializedHeaders);
         if (codec != null) {
             return holder;
         }

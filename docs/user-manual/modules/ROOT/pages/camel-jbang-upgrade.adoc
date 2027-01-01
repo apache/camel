@@ -1,0 +1,241 @@
+= Camel CLI - Versions and Upgrades
+
+Which Camel version you use, what an upgrade brings, and how to do it.
+
+[cols="2,3",options="header"]
+|===
+| Command | What it does
+| `camel version list` | <<_listing_available_releases,Lists>> the Camel releases, and how long they are supported
+| `camel update check` | <<_checking_an_update,Tells>> what an upgrade brings for your project, and changes nothing
+| `camel update run` | <<_automated_updates_openrewrite,Upgrades>> your project
+| `camel version` | <<_version_management,Shows>> the version of the Camel CLI
+|===
+
+To upgrade a project, first use `camel update check` and read its notes. Then use `camel update run`, and run your tests.
+
+[summary="camel version list shows releases with JDK, kind, release and support dates; --lts, --from-version, --runtime, --fresh",summary-hash=95098fa9]
+== [[_listing_available_releases]]Camel Releases
+
+Show the Camel releases, with their JDK versions and how long they are supported:
+
+[source,text]
+----
+$ camel version list --lts --tail=6
+ CAMEL VERSION    JDK     KIND     RELEASED     SUPPORTED UNTIL  DAYS
+    4.18.5         17,21   LTS    October 2026    February 2027    76
+    4.18.6         17,21   LTS   November 2026    February 2027    27
+    4.22.0      17,21,25   LTS     August 2026      August 2027   137
+    4.22.1      17,21,25   LTS  September 2026      August 2027   100
+    4.22.2      17,21,25   LTS    October 2026      August 2027    65
+    4.22.3      17,21,25   LTS   November 2026      August 2027    30
+----
+
+The list starts at Camel 4.0. Use `--from-version` for older releases (such as `--from-version=3.0`), `--lts` for the
+LTS releases only, and `--runtime=quarkus` or `--runtime=spring-boot` for the versions of that runtime. The list is
+cached; `--fresh` reads it again from the internet.
+
+[summary="camel update check before an upgrade: release and end of life, CVEs, removed components, upgrade notes; --from, --all, --details, --json, --fail-on",summary-hash=db6cade1]
+== [[_checking_an_update]]What an Upgrade Brings
+
+Before you upgrade, see what the newer Camel version brings for your project. The command only reads the project, and
+changes nothing:
+
+[source,bash]
+----
+camel update check
+camel update check 4.24.0
+----
+
+It lists:
+
+* The Camel version in use: whether it is an LTS release, its end of life, and the newer releases, also of the same line.
+* The Java version that the newer Camel version needs, when it is a newer one.
+* The security advisories of Apache Camel for the version in use, and the release that fixes each of them.
+* The components in use that are deprecated, or that have been removed.
+* The notes of the xref:camel-4x-upgrade-guide.adoc[upgrade guides] about the components, data formats and languages that
+  the project uses, the breaking changes first, and those about Camel itself. The other notes are only counted.
+
+Without a version, the project is checked against the Camel version of the Camel CLI, as `camel update run` updates to it.
+A version always has the form `x.y.z`, such as `4.22.3`: a release line, such as `4.22`, is refused, with the releases it
+has.
+
+The Camel version of your project comes from its `pom.xml`. When you have changed it there already, give the old one with `--from`:
+
+[source,bash]
+----
+camel update check 4.24.0 --from=4.18.2
+----
+
+[cols="1m,3",options="header"]
+|===
+| Option | Description
+
+| --all | Lists all the notes about Camel itself. By default only the breaking changes are listed, and the others are counted.
+| --details | Prints the whole text of the notes, with a link to each of them.
+| --json | Prints a JSON document with all the notes, for a script or an AI coding assistant. Add `--details` for their text.
+| --libraries | Also compares the third-party libraries that the Camel components bring, see <<_libraries_and_known_vulnerabilities_cves,below>>.
+| --cves | Only the known vulnerabilities (CVEs) before and after the upgrade, with the numbers of each release on the way.
+| --cve-id | As `--cves`, for these CVEs only, separated by commas.
+| --fail-on | Exits 1 when the version in use has a security advisory for what the project uses (`security`), is past its
+  end of life (`eol`), or either of them (`any`), such as in a CI job.
+|===
+
+Passing tests do not show that a note does not apply: many changes are in behavior that the tests of a project do not
+cover. Check each note against the routes, the code and the configuration.
+
+The xref:camel-jbang-tui-dependencies.adoc#_upgrade[Upgrade] tab of the Camel TUI has the same report, for a running
+integration and for a project you open. An AI coding assistant gets it with the `camel_migration_check` tool of the
+xref:camel-jbang-mcp.adoc[Camel MCP server].
+
+The project is not built. So a component that only another library brings in is not seen.
+
+[summary="camel update check --cves, --cve-id: which Camel release fixes a CVE, numbers per release; --libraries for major steps of the libraries; Spring Boot and Quarkus versions, OSV.dev",summary-hash=edc77654]
+=== [[_libraries_and_known_vulnerabilities_cves]]Which Release Fixes a CVE
+
+To see whether an upgrade fixes some CVEs, and from which release on, name them:
+
+[source,bash]
+----
+camel update check 4.18.6 --cve-id=CVE-2026-54512,CVE-2026-55831
+----
+
+The numbers of the releases are then those of the named CVEs only: the releases can have others. All the later releases
+that are known are then checked, also those after the target (when they are many, the 12 that tell the most), to find
+each one that has the fix. A patch release can be newer than the next minor, which then does not have the fix: 4.22.3
+has the fix of CVE-2026-111108, and so does 4.24.0, but 4.23.0 was released before it. The recommended release is the
+newest one of the line that has the fix, such as 4.22.3 for a fix that is in 4.22.1.
+
+Use `--cves` for all the known CVEs, of Camel itself and of the third-party libraries that its components bring, such as
+Kafka, Netty or Jackson. It has the numbers of the version in use, the newer releases of its line, the newest release of
+each later LTS line, and the target:
+
+[source,bash]
+----
+camel update check 4.18.6 --cves
+----
+
+For example, for a project with the Kafka, SQL, Jackson, Netty HTTP and FTP components:
+
+[source,text]
+----
+Known vulnerabilities from Camel 4.18.2 (property camel.version in pom.xml) to 4.18.6
+
+ RELEASE  CVES  CAMEL  LIBRARIES  CRITICAL  HIGH  MEDIUM  LOW
+ 4.18.2     73     17         56         4    30      37    2
+ 4.18.3     48     13         35         4    21      22    1
+ 4.18.4     48     13         35         4    21      22    1
+ 4.18.5     33      9         24         3    14      15    1
+ 4.18.6     24      0         24         2    10      11    1
+----
+
+Below the numbers it lists the CVEs that the upgrade fixes, each with the first of these releases that does not have it,
+and those that are left in the target. The releases that were not checked are named. The numbers change over
+time, as new CVEs become known.
+
+To see which libraries take a major step, such as from Kafka 3 to 4, add `--libraries` to the report of the upgrade. It
+also counts the CVEs of the libraries that the upgrade fixes, and lists those that are left:
+
+[source,bash]
+----
+camel update check 4.24.0 --libraries
+----
+
+[source,text]
+----
+Libraries that Camel brings
+  46 in 4.24.0, 31 with another version than in 4.18.2, with a major step:
+ LIBRARY                                FROM    TO
+ org.apache.kafka:kafka-clients         3.9.2   4.4.0
+ org.springframework:spring-beans (+3)  6.2.17  7.1.0
+----
+
+These options need the network, and so cannot be used with `--download=false`: the libraries of each release come from
+the Maven repositories (only the POMs are downloaded, not the JARs), and their names and versions are sent to
+https://osv.dev[OSV.dev] to look up the CVEs. `--fail-on` does not look at the CVEs of the libraries.
+
+The libraries are those that Camel brings, which are not always those of the project:
+
+* A library that the `pom.xml` gives a version itself is left out, as an upgrade of Camel does not change it. The BOMs and
+  parents of others that the project uses are named, as they can give the libraries another version.
+* Spring Boot and Quarkus give many libraries a version of their own, so the output has their version for each release.
+  For the version in use it is the one of the project, when the `pom.xml` has it. For the others, it is the Spring Boot
+  version that the Camel release is built with, or the newest Quarkus platform that has the Camel release. Quarkus does
+  not have a platform for every Camel release. The properties of a project that override the version of a single library
+  of Spring Boot, such as `netty.version`, are not taken into account.
+
+Use `camel dependency audit` for the libraries that the project uses now, with the versions it has.
+
+An AI coding assistant can answer questions such as _"Which Camel release fixes CVE-2026-54512?"_ with the
+`camel_cve_check` tool of the xref:camel-jbang-mcp.adoc[Camel MCP server].
+
+[summary="camel update list and run with Camel Upgrade Recipes or LTS recipes; no downgrade, --download=false, --dry-run, own recipes",summary-hash=c67595be]
+== [[_automated_updates_openrewrite]]Upgrade a Project
+
+`camel update run` changes the Camel version of your project, and also your code and your routes where Camel has changed. It uses the https://github.com/apache/camel-upgrade-recipes[Camel Upgrade Recipes], with OpenRewrite. Run it in the folder with the `pom.xml`. First look at what it would change:
+
+[source,bash]
+----
+camel update list
+camel update run 4.24.0 --runtime=spring-boot --dry-run
+camel update run 4.24.0 --runtime=spring-boot
+----
+
+Choose one of the versions of `camel update list`. For an LTS release, take one of its patch releases, such as `4.22.3`. The recipes of a new Camel release come a little later than the release itself.
+
+[cols="2,3",options="header"]
+|===
+| Option | What it does
+| `--runtime` | `camel-main`, `spring-boot` or `quarkus`
+| `--dry-run` | Shows the changes, and does not make them
+| `--repos` | More Maven repositories
+| `--extraActiveRecipes`, `--extraRecipeArtifactCoordinates` | Also runs recipes of your own
+| `--open-rewrite-version` | Another version of the Maven plugin of OpenRewrite. Normally, the Camel CLI takes the one that fits the recipes
+| `--download=false` | Downloads nothing. The recipes must be in your local Maven repository
+|===
+
+* *Without a version*, a Camel Main or Spring Boot project is upgraded to the version of the Camel CLI. For Quarkus, always give the version.
+* *To an older version* is not possible for Camel Main and Spring Boot. The command fails.
+* *Without the Camel CLI*, see xref:camel-upgrade-recipes-tool.adoc[Camel Upgrade Recipes].
+
+[summary="camel version (or camel version get) prints the Camel CLI version, the JBang version and a version set by camel version set",summary-hash=f1d10ec1]
+== [[_version_management]]The Version of the Camel CLI
+
+Show the version of the Camel CLI (`camel version` and `camel version get` are the same):
+
+[source,text]
+----
+$ camel version
+Camel CLI version: 4.25.0-SNAPSHOT
+----
+
+When JBang is installed, it also shows the version of JBang (`JBang version: ...`). When `camel version set` changed
+the Camel version (see below), the output lists it under `User configuration`.
+
+[summary="--camel-version (4.0 or newer) is best effort only; camel version set and --reset, exit codes 3 and 2; trying a SNAPSHOT CLI with jbang",summary-hash=0a1992fe]
+=== [[_running_with_a_different_version]]Use Another Camel Version
+
+The Camel CLI is made for the Camel version of its own release. For an older Camel version, it is best to use the Camel CLI of that version, such as 4.18 for Camel 4.18, see xref:camel-jbang-installation.adoc[Installation Options].
+
+You can also try another version, from 4.0 on. Not everything works with an older one:
+
+[source,bash]
+----
+camel run * --camel-version=4.18.0
+----
+
+Or set it for all commands, and go back later:
+
+[source,bash]
+----
+camel version set 4.18.0
+camel version set --reset
+----
+
+`--reset` also removes your settings for the Kamelets version, the repositories and the runtime. You cannot use `--camel-version` while a version is set.
+
+To try a SNAPSHOT build of the Camel CLI with JBang:
+
+[source,bash]
+----
+jbang --fresh -Dcamel.jbang.version=4.25.0-SNAPSHOT camel@apache/camel [command]
+----

@@ -21,11 +21,15 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 import org.apache.camel.Exchange;
+import org.apache.camel.ExchangePropertyKey;
+import org.apache.camel.Message;
 import org.apache.camel.RuntimeExchangeException;
 import org.apache.camel.WrappedFile;
 import org.apache.camel.util.ObjectHelper;
@@ -152,6 +156,26 @@ public class DefaultExchangeHolder implements Serializable {
     }
 
     /**
+     * Creates a payload object for an aggregation repository, with the exchange properties and variables, and with the
+     * group of the aggregation strategy (see {@link #addGroupedExchange(DefaultExchangeHolder, Exchange)}).
+     * <p>
+     * The group is also included when <tt>allowSerializedValues</tt> is <tt>false</tt>, as it is the result of the
+     * aggregation.
+     *
+     * @param  exchange                 the exchange, must <b>not</b> be <code>null</code>
+     * @param  allowSerializedValues    whether or not to include serialized values
+     * @return                          the holder object with information copied from the exchange
+     * @throws RuntimeExchangeException is thrown if the group has a value that cannot be serialized
+     */
+    public static DefaultExchangeHolder marshalAggregate(Exchange exchange, boolean allowSerializedValues) {
+        DefaultExchangeHolder payload = marshal(exchange, true, allowSerializedValues);
+        if (payload.properties == null || !payload.properties.containsKey(Exchange.GROUPED_EXCHANGE)) {
+            addGroupedExchange(payload, exchange);
+        }
+        return payload;
+    }
+
+    /**
      * Transfers the information from the payload to the exchange.
      *
      * @param exchange the exchange to set values from the payload, must <b>not</b> be <code>null</code>
@@ -205,6 +229,58 @@ public class DefaultExchangeHolder implements Serializable {
             payload.properties = new LinkedHashMap<>();
         }
         payload.properties.put(key, property);
+    }
+
+    /**
+     * Adds the group that an {@link org.apache.camel.AggregationStrategy} keeps in the exchange property
+     * {@link Exchange#GROUPED_EXCHANGE} to the payload, such as the list of bodies, or the text of the group.
+     * <p>
+     * This is for an aggregation repository that stores the exchange without its properties. The group is the result of
+     * the aggregation, so it is never left out: when it cannot be stored, this method fails.
+     *
+     * @param  payload                  the serialized payload
+     * @param  exchange                 the exchange that may have a group
+     * @throws RuntimeExchangeException is thrown if the group has a value that cannot be serialized, such as an
+     *                                  {@link Exchange}
+     */
+    public static void addGroupedExchange(DefaultExchangeHolder payload, Exchange exchange) {
+        Object group = exchange.getProperty(ExchangePropertyKey.GROUPED_EXCHANGE);
+        if (group == null) {
+            return;
+        }
+        Serializable value;
+        if (group instanceof CharSequence) {
+            value = group.toString();
+        } else if (group instanceof Collection<?> collection) {
+            ArrayList<Object> list = new ArrayList<>(collection.size());
+            for (Object element : collection) {
+                list.add(element == null ? null : groupedValue(exchange, element));
+            }
+            value = list;
+        } else {
+            value = groupedValue(exchange, group);
+        }
+        addProperty(payload, Exchange.GROUPED_EXCHANGE, value);
+    }
+
+    private static Serializable groupedValue(Exchange exchange, Object value) {
+        Serializable answer = null;
+        // files are not supported, as for the message body
+        boolean supported = !(value instanceof Exchange || value instanceof Message || value instanceof WrappedFile
+                || value instanceof File);
+        if (supported) {
+            answer = exchange.getContext().getTypeConverter().convertTo(Serializable.class, exchange, value);
+        }
+        if (answer == null) {
+            throw new RuntimeExchangeException(
+                    "The group of the aggregation strategy has a value of type " + ObjectHelper.classCanonicalName(value)
+                                               + " that cannot be serialized, so the aggregation repository cannot store it."
+                                               + " Use a strategy that collects values that can be serialized, such as"
+                                               + " GroupedBodyAggregationStrategy with text, or one that keeps its result in"
+                                               + " the message body",
+                    exchange);
+        }
+        return answer;
     }
 
     /**

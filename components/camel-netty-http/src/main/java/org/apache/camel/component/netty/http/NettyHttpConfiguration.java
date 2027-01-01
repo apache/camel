@@ -95,8 +95,8 @@ public class NettyHttpConfiguration extends NettyConfiguration {
                             + "if no exact match is found.")
     private boolean matchOnUriPrefix;
     @UriParam(label = "consumer,advanced", defaultValue = "true",
-              description = "Whether Netty HTTP server should log a WARN if decoding the HTTP request failed and a "
-                            + "HTTP Status 400 (bad request) is returned.")
+              description = "Whether Netty HTTP server should log a WARN if the HTTP request cannot be decoded, or cannot be "
+                            + "turned into a message, and a HTTP Status 400 (bad request) is returned.")
     private boolean logWarnOnBadRequest = true;
     @UriParam(description = "Whether the endpoint is used as a bridge between HTTP endpoints, such as in a proxy route."
                             + " The producer then does not send the Host header, nor the message headers that repeat the"
@@ -368,8 +368,8 @@ public class NettyHttpConfiguration extends NettyConfiguration {
     }
 
     /**
-     * Whether Netty HTTP server should log a WARN if decoding the HTTP request failed and a HTTP Status 400 (bad
-     * request) is returned.
+     * Whether Netty HTTP server should log a WARN if the HTTP request cannot be decoded, or cannot be turned into a
+     * message, and a HTTP Status 400 (bad request) is returned.
      */
     public void setLogWarnOnBadRequest(boolean logWarnOnBadRequest) {
         this.logWarnOnBadRequest = logWarnOnBadRequest;

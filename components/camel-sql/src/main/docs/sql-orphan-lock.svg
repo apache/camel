@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>How a message is taken over after a crash. Instance 1 processes a message. Its row in the table is a lock, and instance 1 writes the time into it again and again. Then it crashes, and the time gets older. Instance 2 skips the message while the time is not old enough. When lockMaxAgeMillis is over, instance 2 takes the lock, processes the message, and marks it as done</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="900" height="300" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="900" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="900" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="900" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="13" font-weight="600" fill="#151515">When an application crashes</text>
+  <line x1="120" y1="70" x2="884" y2="70" stroke="#d2d2d2"/>
+  <line x1="120" y1="150" x2="884" y2="150" stroke="#d2d2d2"/>
+  <line x1="120" y1="230" x2="884" y2="230" stroke="#d2d2d2"/>
+  <text x="16" y="74" font-size="13" font-weight="600" fill="#151515">Instance 1</text>
+  <text x="16" y="154" font-size="13" font-weight="600" fill="#151515">Row in the table</text>
+  <text x="16" y="234" font-size="13" font-weight="600" fill="#151515">Instance 2</text>
+  <rect x="130" y="53" width="210" height="34" rx="6" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5"/>
+  <text x="235.0" y="75" font-size="12" fill="#151515" text-anchor="middle">Processes the message</text>
+  <path d="M 352 60 l 20 20 M 372 60 l -20 20" stroke="#c9190b" stroke-width="3"/>
+  <text x="382" y="75" font-size="12" font-weight="600" fill="#c9190b">Crash</text>
+  <rect x="130" y="133" width="250" height="34" rx="6" fill="#ffffff" stroke="#8a8d90" stroke-width="1.5"/>
+  <text x="255.0" y="155" font-size="12" fill="#151515" text-anchor="middle">Lock, the time is fresh</text>
+  <rect x="380" y="133" width="230" height="34" rx="6" fill="#fdf7e7" stroke="#f0ab00" stroke-width="1.5"/>
+  <text x="495.0" y="155" font-size="12" fill="#151515" text-anchor="middle">Lock, the time gets older</text>
+  <rect x="610" y="133" width="150" height="34" rx="6" fill="#ffffff" stroke="#8a8d90" stroke-width="1.5"/>
+  <text x="685.0" y="155" font-size="12" fill="#151515" text-anchor="middle">Lock of instance 2</text>
+  <rect x="760" y="133" width="120" height="34" rx="6" fill="#f3faf2" stroke="#3e8635" stroke-width="1.5"/>
+  <text x="820.0" y="155" font-size="12" fill="#151515" text-anchor="middle">Done</text>
+  <line x1="150" y1="88" x2="150" y2="130" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="215" y1="88" x2="215" y2="130" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="280" y1="88" x2="280" y2="130" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="292" y="110" font-size="11" fill="#6a6e73">writes the time again and again</text>
+  <rect x="425" y="213" width="150" height="34" rx="6" fill="#f5f6f7" stroke="#8a8d90" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="500.0" y="235" font-size="12" fill="#151515" text-anchor="middle">Skips the message</text>
+  <rect x="620" y="213" width="140" height="34" rx="6" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5"/>
+  <text x="690.0" y="235" font-size="12" fill="#151515" text-anchor="middle">Processes it</text>
+  <line x1="500" y1="212" x2="500" y2="170" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="624" y1="212" x2="624" y2="170" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="756" y1="212" x2="764" y2="170" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="610" y="124" font-size="11" fill="#6a6e73" text-anchor="start" font-family="'Red Hat Mono', Menlo, monospace">lockMaxAgeMillis is over</text>
+  <text x="500" y="276" font-size="11" fill="#6a6e73" text-anchor="middle">The time is not old enough</text>
+  <text x="690" y="276" font-size="11" fill="#6a6e73" text-anchor="middle">The time is too old: takes over</text>
+</svg>

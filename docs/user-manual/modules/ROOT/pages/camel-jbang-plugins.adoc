@@ -1,0 +1,115 @@
+= Camel CLI - Plugins
+
+A plugin adds commands to the Camel CLI. You do not need to add the plugins of Apache Camel: each one is installed when you first use its command. Others, you add with `camel plugin add`.
+
+[summary="camel plugin list, add, get, update, delete; Apache plugins are installed on first use",summary-hash=65d01048]
+== [[_managing_plugins]]Add a Plugin
+
+`camel plugin list` shows all plugins that you can add, also those of others. For example, `forage` configures components with properties, and `kit` designs integrations with AI:
+
+[source,bash]
+----
+camel plugin list
+camel plugin add forage
+camel plugin get
+camel plugin update
+camel plugin delete forage
+----
+
+`camel plugin get` shows the ones that you have.
+
+[summary="kubernetes, test, validate, tui, mcp, edit, generate and verify: what they do, and which are in the launcher",summary-hash=47548f6e]
+== The Plugins of Apache Camel
+
+[cols="1m,4,1",options="header"]
+|===
+| Plugin | Commands | In the launcher
+
+| kubernetes | `camel kubernetes`: deploy to Kubernetes, see xref:camel-jbang-kubernetes.adoc[Kubernetes Plugin] | yes
+| test | `camel test`: Citrus tests, see xref:camel-jbang-test.adoc[Testing Plugin] | yes
+| validate | `camel validate`: check source files, see xref:camel-jbang-validation.adoc[Validation] | yes
+| tui | `camel tui`: the xref:camel-jbang-tui.adoc[Camel TUI] | yes
+| mcp | `camel mcp`: the xref:camel-jbang-mcp.adoc[Camel CLI MCP Server] | yes
+| edit | `camel edit`: edit a Camel file in the terminal with suggestions and diagnostics | yes
+| generate | `camel generate`: REST DSL and DTOs from OpenAPI, CXF routes from a WSDL, JSON schemas (see xref:camel-jbang-generate.adoc[Generate Routes and Code]) | no
+| verify | `camel verify`: check routes against crashes, graceful stops and failed calls (preview), see xref:camel-jbang-verify.adoc[Verify] | no
+|===
+
+The last column says whether the plugin comes with the Camel CLI. The others are downloaded from Maven Central when you first use them. When you have installed the Camel CLI with JBang, this is so for all of them.
+
+[summary="How camel plugin add picks a plugin release: camel.jbang.plugin.camel-versions range or camel-jbang-core minor; LATEST fallback; --version, --gav",summary-hash=713bfcfc]
+== Plugin versions
+
+The plugins of Apache Camel always have the version of your Camel CLI.
+
+Other plugins have versions of their own, and each one is made for a Camel version. `camel plugin add` takes the newest one that fits your Camel CLI:
+
+[source,bash]
+----
+$ camel plugin add forage
+Selected forage 1.6.2 for Camel CLI 4.22.2 (built for Camel 4.22.2)
+Plugin forage added
+----
+
+When there is none yet for a new Camel version, it takes the newest one, or the nearest older one, and warns you.
+
+To choose the version yourself, give it, or the Maven coordinates:
+
+[source,bash]
+----
+camel plugin add forage --version=1.6.2
+camel plugin add acme --gav=com.acme:camel-jbang-plugin-acme:1.0
+----
+
+It looks for plugins in Maven Central, in the repositories of your Maven settings, and in those of `--repos`. Snapshots and release candidates are not used.
+
+[summary="camel plugin update reselects releases picked by camel plugin add, keeps --version, --gav and LATEST plugins, warns when none fits; --dry-run",summary-hash=821b36c3]
+== Updating plugins
+
+[source,bash]
+----
+$ camel plugin update
+forage 1.6.2 -> 1.7.0 (built for Camel 4.23.0)
+kit 0.4.0 is kept: camel plugin add did not select this release (such as one given with --version or --gav)
+----
+
+Each plugin gets the newest version that fits your Camel CLI. To see it without a change, add `--dry-run`. `camel self-update` does this for you after it has installed a new Camel CLI.
+
+* *A plugin with your version*, from `--version` or `--gav`, is not changed. To have it updated again, add it again without a version.
+* *A new Camel version* may come before the plugin has one for it. Then the plugin stays as it is, and the Camel CLI reminds you to update it later.
+
+[summary="A plugin that cannot be loaded does not stop camel run and camel export; update, add again or delete it",summary-hash=c7aa2296]
+== When a Plugin Does Not Work
+
+A plugin that cannot be loaded, such as one for another Camel version, does not stop `camel run` and `camel export`. They warn you, and go on without it. Only the command of the plugin itself fails.
+
+Use `camel plugin update <name>`. When this does not help, use `camel plugin add <name>` to choose its version again, or `camel plugin delete <name>`.
+
+[summary="Plugin config in ~/.camel-jbang-plugins.json, --plugin-config or CAMEL_CLI_PLUGIN_CONFIG; plugin commands only see the env variable",summary-hash=0f83ca37]
+== [[_custom_plugin_configuration]]Where the List of Plugins Is
+
+The list of your plugins is in the file `~/.camel-jbang-plugins.json`. For another place, such as a list for each project, set the environment variable `CAMEL_CLI_PLUGIN_CONFIG` to a file or a folder:
+
+[source,bash]
+----
+export CAMEL_CLI_PLUGIN_CONFIG=/path/to/my-plugins.json
+camel plugin add forage
+----
+
+The `camel plugin` commands also have the option `--plugin-config`. But the commands of a plugin itself, such as `camel forage`, only look at the environment variable. So mostly, this is the one to use.
+
+[summary="The artifactId must start with camel-jbang-plugin-; declare the camel.jbang.plugin.camel-versions version range property in the plugin POM",summary-hash=85d9a9df]
+== [[_building_custom_plugins]]Write a Plugin of Your Own
+
+To see how it is done, look at one of the https://github.com/apache/camel/tree/main/dsl/camel-jbang[plugins of Apache Camel]. The Maven `artifactId` must begin with `camel-jbang-plugin-`, such as `camel-jbang-plugin-cheese` for the plugin `cheese`.
+
+In the `pom.xml`, say which Camel versions it is for, so that `camel plugin add` can choose the right one:
+
+[source,xml]
+----
+<properties>
+    <camel.jbang.plugin.camel-versions>[4.23.0,4.24.0)</camel.jbang.plugin.camel-versions>
+</properties>
+----
+
+It must be a range, as here, and not a property or a single version. Without it, the plugin is for the minor version of Camel of its dependency `camel-jbang-core`. When it has this dependency in version 4.22.2, it is for all 4.22 releases.

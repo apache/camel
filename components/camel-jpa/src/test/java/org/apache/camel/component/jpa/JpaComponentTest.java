@@ -23,8 +23,10 @@ import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.LockModeType;
 import jakarta.persistence.Persistence;
 
+import org.apache.camel.CamelContext;
 import org.apache.camel.ResolveEndpointFailedException;
 import org.apache.camel.examples.SendEmail;
+import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
@@ -251,6 +253,54 @@ public class JpaComponentTest extends CamelTestSupport {
             appender.stop();
             fac.close();
         }
+    }
+
+    @Test
+    public void testNoWarningWhenEntityManagerFactoryIsAutowired() throws Exception {
+        EntityManagerFactory fac = Persistence.createEntityManagerFactory("camel");
+        try (CamelContext camel = new DefaultCamelContext()) {
+            camel.getRegistry().bind("myEntityManagerFactory", fac);
+
+            List<String> warnings = warningsWhenStarted(camel);
+            assertSame(fac, camel.getComponent("jpa", JpaComponent.class).getEntityManagerFactory());
+            assertEquals(List.of(), warnings);
+        } finally {
+            fac.close();
+        }
+    }
+
+    @Test
+    public void testWarningWhenNoEntityManagerFactory() throws Exception {
+        try (CamelContext camel = new DefaultCamelContext()) {
+            List<String> warnings = warningsWhenStarted(camel);
+            assertNull(camel.getComponent("jpa", JpaComponent.class).getEntityManagerFactory());
+            assertEquals(1, warnings.size());
+            assertTrue(warnings.get(0).startsWith("No EntityManagerFactory has been configured on this JpaComponent"));
+        }
+    }
+
+    private List<String> warningsWhenStarted(CamelContext camel) throws Exception {
+        List<String> warnings = new CopyOnWriteArrayList<>();
+        Logger logger = (Logger) LogManager.getLogger(JpaComponent.class);
+        AbstractAppender appender = new AbstractAppender("warnings", null, null, true, Property.EMPTY_ARRAY) {
+            @Override
+            public void append(LogEvent event) {
+                if (event.getLevel() == Level.WARN) {
+                    warnings.add(event.getMessage().getFormattedMessage());
+                }
+            }
+        };
+        appender.start();
+        logger.addAppender(appender);
+        try {
+            // added before the context starts, as Spring Boot does: it is initialized first, and then autowired
+            camel.addComponent("jpa", new JpaComponent());
+            camel.start();
+        } finally {
+            logger.removeAppender(appender);
+            appender.stop();
+        }
+        return warnings;
     }
 
     @Test

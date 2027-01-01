@@ -50,6 +50,8 @@ class CatalogDocExamplesTest {
     /** Examples that show what only the runtime knows, by page and a text found in the example. */
     private static final Map<String, String> EXAMPLES_SKIPPED = Map.of(
             "simple-advanced", "${foo", // a custom simple function registered at runtime
+            // the google-mail:draft transformer reads the headers of google-mail-stream
+            "google-mail-component", "CamelGoogleMailStreamTo",
             "yaml-dsl", "myStep:", // a step contributed by a custom YAML deserializer
             // the wss:// address, which the component reads but its syntax (host:port/path) cannot describe
             "vertx-websocket-component", "wss://example.com");

@@ -9,54 +9,18 @@
 :component-header: Both producer and consumer are supported
 :category: database
 
-The MyBatis component allows you to query, poll, insert, update and
-delete data in a relational database using http://mybatis.org/[MyBatis].
+Read and write the rows of a database with https://mybatis.org/mybatis-3/[MyBatis]. The SQL is in mapper files, and your route uses the name of a statement.
 
-TIP: Is this the right one? See xref:manual::choosing.adoc#_relational_databases[Which one should I use] for relational databases.
+TIP: Use this component when your application has MyBatis mappers already. Otherwise, the xref:ROOT:sql-component.adoc[SQL] component needs fewer files. See xref:manual::choosing.adoc#_relational_databases[Which one should I use].
 
 include::partial$component-facts.adoc[]
 
-[summary="mybatis:statementName from the MyBatis XML mapping; SqlMapConfig.xml at the classpath root or configurationUri; tables of options and headers",summary-hash=ed36c598]
-== URI format
-
-----
-mybatis:statementName[?options]
-----
-
 include::partial$component-options-links.adoc[]
 
-Where *statementName* is the statement name in the MyBatis XML mapping
-file which maps to the query, insert, update or delete operation you
-wish to evaluate.
+[summary="One route inserts an order, another polls new orders and marks them as done; the mapper file, SqlMapConfig.xml, and PostgreSQL with camel infra run postgres; Java, XML and YAML",summary-hash=941c77f3]
+== [[_uri_format]][[_examples]]Example
 
-This component will by default load the MyBatis SqlMapConfig file from
-the root of the classpath with the expected name of
-`SqlMapConfig.xml`. +
- If the file is located in another location, you will need to configure
-the `configurationUri` option on the `MyBatisComponent` component.
-
-
-[summary="Only SELECT results become the body; CamelMyBatisResult or outputHeader; inputHeader; null body with statement parameters: IllegalArgumentException",summary-hash=eb1e4ffd]
-== Message Body
-
-The response from MyBatis will only be set as the body if it's a
-`SELECT` statement. That means, for example, for `INSERT` statements
-Camel will not replace the body. This allows you to continue routing and
-keep the original body. The response from MyBatis is stored in
-the header with the key `CamelMyBatisResult`, or in the header that the
-`outputHeader` option names, which leaves the body unchanged for a `SELECT` as well.
-This is the same for an `InOnly` and an `InOut` exchange.
-
-When the body (or the header that the `inputHeader` option names) is `null`, an `Insert`, `Update` or `Delete`
-runs the statement without a parameter. If the statement has parameters, such as `+#{id}+`, the producer fails with an
-`IllegalArgumentException` instead of running the statement with `NULL` for every parameter, which would insert a row
-of nulls, or set columns to null in every row an `UPDATE` without a `WHERE` matches.
-
-[summary="Inserting beans from a JMS queue with statementType=Insert in Java, XML and YAML, and the insertAccount mapping",summary-hash=1bec2898]
-== Examples
-
-For example, if you wish to consume beans from a JMS queue and insert
-them into a database, you could do the following:
+The first route writes an order. The second one looks for new orders, and marks each one as done:
 
 [tabs]
 ====
@@ -64,8 +28,252 @@ Java::
 +
 [source,java]
 ----
-from("activemq:queue:newAccount")
-    .to("mybatis:insertAccount?statementType=Insert");
+from("timer:order?repeatCount=1")
+    .setBody(constant("anna"))
+    .to("mybatis:insertOrder?statementType=Insert");
+
+from("mybatis:newOrders?onConsume=markDone")
+    .log("Order ${body[id]} of ${body[customer]}");
+----
+
+XML::
++
+[source,xml]
+----
+<routes>
+  <route>
+    <from uri="timer:order?repeatCount=1"/>
+    <setBody>
+      <constant>anna</constant>
+    </setBody>
+    <to uri="mybatis:insertOrder?statementType=Insert"/>
+  </route>
+  <route>
+    <from uri="mybatis:newOrders?onConsume=markDone"/>
+    <log message="Order ${body[id]} of ${body[customer]}"/>
+  </route>
+</routes>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: timer:order
+      parameters:
+        repeatCount: 1
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: anna
+        - to:
+            uri: mybatis:insertOrder
+            parameters:
+              statementType: Insert
+- route:
+    from:
+      uri: mybatis:newOrders
+      parameters:
+        onConsume: markDone
+      steps:
+        - log:
+            message: "Order ${body[id]} of ${body[customer]}"
+----
+====
+
+The names `insertOrder`, `newOrders` and `markDone` are in the mapper file, `orders-mapper.xml`:
+
+[source,xml]
+----
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="orders">
+  <insert id="insertOrder">
+    INSERT INTO orders (customer) VALUES (#{customer})
+  </insert>
+  <select id="newOrders" resultType="map">
+    SELECT * FROM orders WHERE status = 'NEW' ORDER BY id
+  </select>
+  <update id="markDone">
+    UPDATE orders SET status = 'DONE' WHERE id = #{id}
+  </update>
+</mapper>
+----
+
+The file `SqlMapConfig.xml` has the connection to the database, and the list of the mapper files:
+
+[source,xml]
+----
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE configuration PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+    "https://mybatis.org/dtd/mybatis-3-config.dtd">
+<configuration>
+  <environments default="main">
+    <environment id="main">
+      <transactionManager type="JDBC"/>
+      <dataSource type="POOLED">
+        <property name="driver" value="org.postgresql.Driver"/>
+        <property name="url" value="jdbc:postgresql://localhost:5432/postgres"/>
+        <property name="username" value="test"/>
+        <property name="password" value="test"/>
+      </dataSource>
+    </environment>
+  </environments>
+  <mappers>
+    <mapper resource="orders-mapper.xml"/>
+  </mappers>
+</configuration>
+----
+
+To try it, start PostgreSQL with the Camel CLI, which needs Docker or Podman, and make the table:
+
+[source,bash]
+----
+camel infra run postgres --background
+docker exec camel-postgres psql -U test postgres -c \
+  "CREATE TABLE orders (id SERIAL PRIMARY KEY,
+    customer VARCHAR(50), status VARCHAR(10) DEFAULT 'NEW')"
+camel run orders.camel.yaml SqlMapConfig.xml orders-mapper.xml \
+  --dep=org.postgresql:postgresql:42.7.8
+----
+
+This logs `Order 1 of anna`.
+
+[summary="SqlMapConfig.xml from the class path or configurationUri; on Spring Boot the mybatis-spring-boot-starter; a SqlSessionFactory bean for a DataSource you have",summary-hash=35e6ecd9]
+== [[_mybatis_spring_boot_starter_integration]]The Database
+
+[cols="1,3",options="header"]
+|===
+| You have | What to do
+
+| The file `SqlMapConfig.xml`
+| Put it in the root of the class path, such as `src/main/resources`. For another name or place, set `camel.component.mybatis.configurationUri`, for example to `file:/etc/shop/mybatis.xml`
+
+| Spring Boot
+| Add `mybatis-spring-boot-starter` of MyBatis, next to `camel-mybatis-starter`. Camel then uses its `SqlSessionFactory`, and you need no `SqlMapConfig.xml`
+
+| A `DataSource` already
+| Make a bean of the type `SqlSessionFactory`. When there is only one, Camel finds it by itself
+|===
+
+On Spring Boot, these dependencies and properties are all you need:
+
+[source,xml]
+----
+<dependency>
+  <groupId>org.apache.camel.springboot</groupId>
+  <artifactId>camel-mybatis-starter</artifactId>
+</dependency>
+<dependency>
+  <groupId>org.mybatis.spring.boot</groupId>
+  <artifactId>mybatis-spring-boot-starter</artifactId>
+  <version>4.1.0</version>
+</dependency>
+----
+
+[source,properties]
+----
+spring.datasource.url = jdbc:postgresql://localhost:5432/postgres
+spring.datasource.username = test
+spring.datasource.password = test
+mybatis.mapper-locations = classpath:orders-mapper.xml
+----
+
+Without Spring, this makes the bean from a `DataSource` of the registry:
+
+._Java-only: a SqlSessionFactory that uses your DataSource_
+[source,java]
+----
+public class MyBatisConfig {
+
+    @BindToRegistry("sqlSessionFactory")
+    public SqlSessionFactory sqlSessionFactory(DataSource dataSource) {
+        Configuration config = new Configuration(
+            new Environment("main", new JdbcTransactionFactory(), dataSource));
+        config.addMapper(OrderMapper.class);
+        return new SqlSessionFactoryBuilder().build(config);
+    }
+}
+----
+
+Here, `OrderMapper` is an interface with the SQL in annotations, as on the page of xref:ROOT:mybatis-bean-component.adoc[MyBatis Bean].
+
+[summary="Table of the eight statementType values with the body before and after; Insert runs once per list element, InsertList once with foreach",summary-hash=ac83864b]
+== [[_using_statementtype_for_better_control_of_mybatis]]Statement Types
+
+To run a statement in a step, you must set `statementType`. Without it, the route does not start.
+
+[cols="2,3,3",options="header"]
+|===
+| `statementType` | What it does | Afterwards
+
+| `SelectOne`
+| Reads one row. It fails when there are more
+| The body is the row, or `null` when there is none
+
+| `SelectList`
+| Reads all rows
+| The body is a `List`, which can be empty
+
+| `Insert`, `Update`, `Delete`
+| Runs the statement. When the body is a `List` or an array, it runs once for each item
+| The body stays as it is. The header `CamelMyBatisResult` has the number of rows, for a `List` only those of the last item
+
+| `InsertList`, `UpdateList`, `DeleteList`
+| Runs the statement once, and gives it the whole `List`
+| The same. The header has the number of all rows
+|===
+
+*The parameter* of the statement is the body:
+
+* From a `Map`, such as JSON that is unmarshalled, or from an object of your class, `+#{customer}+` takes the value with this name.
+* From a single value, such as a text or a number, any name works.
+* The type must fit the column. PostgreSQL does not accept the text `1` for a number, so convert it first.
+* When the body is `null`, and an `Insert`, `Update` or `Delete` has a parameter, the message fails. So no row is changed by mistake.
+
+With `inputHeader`, the parameter comes from a header. With `outputHeader`, the result goes into a header, and the body stays.
+
+[summary="resultType in the mapper file gives an object of your class for each row",summary-hash=c66d9122]
+=== Your Own Classes
+
+To get objects in place of a `Map` for each row, set `resultType` in the mapper file to your class, such as `resultType="com.foo.Order"`. MyBatis sets the properties with the names of the columns.
+
+[summary="InsertList, UpdateList and DeleteList with foreach in the mapper file, or Insert with a List and executorType=BATCH",summary-hash=1a85de38]
+== [[_using_insertlist_statementtype]][[_using_updatelist_statementtype]][[_using_deletelist_statementtype]][[_notice_on_insertlist_updatelist_and_deletelist_statementtypes]]Many Rows at Once
+
+There are two ways to write a `List` of rows fast.
+
+*One big statement*. Use `InsertList`, `UpdateList` or `DeleteList`, and go through the list with `<foreach>` in the mapper file:
+
+[source,xml]
+----
+<insert id="insertOrders">
+  INSERT INTO orders (customer) VALUES
+  <foreach item="order" collection="list" separator=",">
+    (#{order.customer})
+  </foreach>
+</insert>
+
+<delete id="deleteOrders">
+  DELETE FROM orders WHERE id IN
+  <foreach item="id" collection="list" open="(" separator="," close=")">
+    #{id}
+  </foreach>
+</delete>
+----
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:orders")
+    .to("mybatis:insertOrders?statementType=InsertList");
 ----
 
 XML::
@@ -73,8 +281,8 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="activemq:queue:newAccount"/>
-  <to uri="mybatis:insertAccount?statementType=Insert"/>
+  <from uri="direct:orders"/>
+  <to uri="mybatis:insertOrders?statementType=InsertList"/>
 </route>
 ----
 
@@ -84,44 +292,142 @@ YAML::
 ----
 - route:
     from:
-      uri: activemq:queue:newAccount
+      uri: direct:orders
       steps:
         - to:
-            uri: mybatis:insertAccount
+            uri: mybatis:insertOrders
+            parameters:
+              statementType: InsertList
+----
+====
+
+The name `list` in `collection="list"` is fixed for a body that is a `List`. An empty list gives SQL that is not valid, so leave such a message out first. See https://mybatis.org/mybatis-3/dynamic-sql.html[dynamic SQL] for more.
+
+*Many small statements*. Keep the normal statement and `statementType=Insert`, and add `executorType=BATCH`. MyBatis then sends them together. In this mode, the number in `CamelMyBatisResult` has no meaning.
+
+[summary="from mybatis: polls with a select every 500 ms, one message per row; onConsume runs after success; failed rows come again; useIterator, maxMessagesPerPoll, several instances",summary-hash=b1d411bb]
+== [[_scheduled_polling_example]][[_using_onconsume]]Poll for Rows
+
+With `from("mybatis:newOrders")`, Camel runs the select every 500 milliseconds, and sends each row through your route. Use `delay=60000` for every minute.
+
+The same rows come again at the next poll, until something changes them. This is what `onConsume` is for. It runs an update after your route, with the row as its parameter. In the example above, `markDone` takes the `id` of the row. Separate several statements with commas.
+
+[cols="1,2",options="header"]
+|===
+| What happens | The row
+
+| Your route succeeds
+| `onConsume` runs, and the row does not come again
+
+| Your route fails
+| `onConsume` does not run. The row comes again at every poll. For a row that can never succeed, handle the error, such as with `onException` and `handled(true)`. Then `onConsume` runs
+
+| The application crashes after the route, or `onConsume` fails
+| The row comes again, and your route does its work twice. See <<_participating_in_transactions,Transactions>>
+
+| Two instances of your application
+| Both can get the same row. Let only one of them poll, with the xref:ROOT:master-component.adoc[Master] component
+|===
+
+* `useIterator=false` sends all rows as one `List`.
+* `maxMessagesPerPoll=100` sends at most 100 rows in a poll. The select still reads all, so add a `LIMIT` to the SQL of a big table.
+
+To read rows at a fixed time, or when a message comes, start with another component, such as a xref:ROOT:timer-component.adoc[Timer] or xref:ROOT:quartz-component.adoc[Quartz], and use `SelectList` as a step:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("timer:report?period=30000")
+    .to("mybatis:newOrders?statementType=SelectList")
+    .log("${body.size} new orders");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="timer:report?period=30000"/>
+  <to uri="mybatis:newOrders?statementType=SelectList"/>
+  <log message="${body.size} new orders"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: timer:report
+      parameters:
+        period: 30000
+      steps:
+        - to:
+            uri: mybatis:newOrders
+            parameters:
+              statementType: SelectList
+        - log:
+            message: "${body.size} new orders"
+----
+====
+
+[summary="Each step commits alone; on Spring Boot transacted() rolls all statements back; onConsume is outside the transaction, use an Update step instead; transacted=true does not start one",summary-hash=4106c165]
+== [[_participating_in_transactions]]Transactions
+Without a transaction, each `mybatis` step saves its changes at once. When a later step fails, they stay.
+
+On Spring Boot with `mybatis-spring-boot-starter`, add `transacted` to the route. Then all statements are saved together at the end, or none of them:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:order")
+    .transacted()
+    .to("mybatis:insertOrder?statementType=Insert")
+    .to("mybatis:insertBill?statementType=Insert");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:order"/>
+  <transacted/>
+  <to uri="mybatis:insertOrder?statementType=Insert"/>
+  <to uri="mybatis:insertBill?statementType=Insert"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:order
+      steps:
+        - transacted: {}
+        - to:
+            uri: mybatis:insertOrder
+            parameters:
+              statementType: Insert
+        - to:
+            uri: mybatis:insertBill
             parameters:
               statementType: Insert
 ----
 ====
 
-Notice we have to specify the `statementType`, as we need to instruct
-Camel which kind of operation to invoke.
+Nothing else is needed, as Spring Boot makes the transaction manager. See xref:eips:transactional-client.adoc[Transactional Client].
 
-Where *insertAccount* is the MyBatis ID in the SQL mapping file:
-
-[source,xml]
-----
-  <!-- Insert example, using the Account parameter class -->
-  <insert id="insertAccount" parameterType="Account">
-    insert into ACCOUNT (
-      ACC_ID,
-      ACC_FIRST_NAME,
-      ACC_LAST_NAME,
-      ACC_EMAIL
-    )
-    values (
-      #{id}, #{firstName}, #{lastName}, #{emailAddress}
-    )
-  </insert>
-----
-
-[summary="statementType values SelectOne, SelectList and Update with the body as parameter, in Java, XML and YAML",summary-hash=0717de66]
-== Using StatementType for better control of MyBatis
-
-When routing to an MyBatis endpoint, you will want more fine-grained
-control so you can control whether the SQL statement to be executed is a
-`SELECT`, `UPDATE`, `DELETE` or `INSERT` etc. So for instance if we want
-to route to an MyBatis endpoint in which the IN body contains parameters
-to a `SELECT` statement we can do:
+*When you poll for rows*, `onConsume` is not in this transaction: it runs after it. To save the work of your route and the new status together, use an `Update` step in place of `onConsume`:
 
 [tabs]
 ====
@@ -129,9 +435,10 @@ Java::
 +
 [source,java]
 ----
-from("direct:start")
-    .to("mybatis:selectAccountById?statementType=SelectOne")
-    .to("mock:result");
+from("mybatis:newOrders")
+    .transacted()
+    .to("mybatis:insertBill?statementType=Insert")
+    .to("mybatis:markDone?statementType=Update");
 ----
 
 XML::
@@ -139,9 +446,10 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="direct:start"/>
-  <to uri="mybatis:selectAccountById?statementType=SelectOne"/>
-  <to uri="mock:result"/>
+  <from uri="mybatis:newOrders"/>
+  <transacted/>
+  <to uri="mybatis:insertBill?statementType=Insert"/>
+  <to uri="mybatis:markDone?statementType=Update"/>
 </route>
 ----
 
@@ -151,602 +459,41 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:start
+      uri: mybatis:newOrders
       steps:
+        - transacted: {}
         - to:
-            uri: mybatis:selectAccountById
+            uri: mybatis:insertBill
             parameters:
-              statementType: SelectOne
+              statementType: Insert
         - to:
-            uri: mock:result
-----
-====
-
-In the code above we can invoke the MyBatis statement
-`selectAccountById` and the IN body should contain the account id we
-want to retrieve, such as an `Integer` type.
-
-We can do the same for some of the other operations, such as
-`SelectList`:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .to("mybatis:selectAllAccounts?statementType=SelectList")
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <to uri="mybatis:selectAllAccounts?statementType=SelectList"/>
-  <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: mybatis:selectAllAccounts
-            parameters:
-              statementType: SelectList
-        - to:
-            uri: mock:result
-----
-====
-
-And the same for `UPDATE`, where we can send an `Account` object as the
-IN body to MyBatis:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .to("mybatis:updateAccount?statementType=Update")
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <to uri="mybatis:updateAccount?statementType=Update"/>
-  <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: mybatis:updateAccount
+            uri: mybatis:markDone
             parameters:
               statementType: Update
-        - to:
-            uri: mock:result
 ----
 ====
 
-[summary="statementType=InsertList batch insert with a foreach mapper statement and a List parameter; Java, XML, YAML",summary-hash=a9fc91cd]
-=== Using InsertList StatementType
+WARNING: The option `transacted=true` of the endpoint does not start a transaction. It only stops the poll at the first row that fails. So a row that always fails holds up all rows after it.
 
-MyBatis allows you to insert multiple rows using its for-each batch
-driver. To use this, you need to use the <foreach> in the mapper XML
-file. For example, as shown below:
+[summary="Errors: statementType missing, SqlMapConfig.xml not found, statement name unknown, body null, type does not fit, database down",summary-hash=5b2bd930]
+== When It Does Not Work
 
-[source,xml]
-----
-<!-- Batch Insert example, using the Account parameter class -->
-<insert id="batchInsertAccount" parameterType="java.util.List">
-    insert into ACCOUNT (
-    ACC_ID,
-    ACC_FIRST_NAME,
-    ACC_LAST_NAME,
-    ACC_EMAIL
-    )
-    values (
-    <foreach item="Account" collection="list" open="" close="" separator="),(">
-        #{Account.id}, #{Account.firstName}, #{Account.lastName}, #{Account.emailAddress}
-    </foreach>
-    )
-</insert>
-----
+[cols="2,3",options="header"]
+|===
+| Error | Reason
 
-Then you can insert multiple rows, by sending a Camel message to the
-`mybatis` endpoint which uses the `InsertList` statement type, as shown
-below:
+| `statementType must be specified`
+| A step needs `statementType`. Only `from` works without it
 
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .to("mybatis:batchInsertAccount?statementType=InsertList")
-    .to("mock:result");
-----
+| `Cannot find resource: SqlMapConfig.xml`
+| The file is not in the root of the class path, and there is no `SqlSessionFactory`. Camel looks for it at the start
 
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <to uri="mybatis:batchInsertAccount?statementType=InsertList"/>
-  <to uri="mock:result"/>
-</route>
-----
+| `Mapped Statements collection does not contain value for insertOrdr`
+| No mapper file has this name. It is only checked when a message comes, so a wrong name does not stop the start. When two mapper files have the same name, write the namespace too: `mybatis:orders.insertOrder`
 
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: mybatis:batchInsertAccount
-            parameters:
-              statementType: InsertList
-        - to:
-            uri: mock:result
-----
-====
-
-[summary="statementType=UpdateList batch update with a foreach mapper statement; Java, XML, YAML",summary-hash=aff08bc1]
-=== Using UpdateList StatementType
-
-MyBatis allows you to update multiple rows using its for-each batch
-driver. To use this, you need to use the <foreach> in the mapper XML
-file. For example, as shown below:
-
-[source,xml]
-----
-<update id="batchUpdateAccount" parameterType="java.util.Map">
-    update ACCOUNT set
-    ACC_EMAIL = #{emailAddress}
-    where
-    ACC_ID in
-    <foreach item="Account" collection="list" open="(" close=")" separator=",">
-        #{Account.id}
-    </foreach>
-</update>
-----
-
-Then you can update multiple rows, by sending a Camel message to the
-mybatis endpoint which uses the UpdateList statement type, as shown
-below:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .to("mybatis:batchUpdateAccount?statementType=UpdateList")
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <to uri="mybatis:batchUpdateAccount?statementType=UpdateList"/>
-  <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: mybatis:batchUpdateAccount
-            parameters:
-              statementType: UpdateList
-        - to:
-            uri: mock:result
-----
-====
-
-[summary="statementType=DeleteList batch delete with a foreach mapper statement and a List of ids; Java, XML, YAML",summary-hash=c673e35c]
-=== Using DeleteList StatementType
-
-MyBatis allows you to delete multiple rows using its for-each batch
-driver. To use this, you need to use the <foreach> in the mapper XML
-file. For example, as shown below:
-
-[source,xml]
-----
-<delete id="batchDeleteAccountById" parameterType="java.util.List">
-    delete from ACCOUNT
-    where
-    ACC_ID in
-    <foreach item="AccountID" collection="list" open="(" close=")" separator=",">
-        #{AccountID}
-    </foreach>
-</delete>
-----
-
-Then you can delete multiple rows, by sending a Camel message to the
-mybatis endpoint which uses the DeleteList statement type, as shown
-below:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .to("mybatis:batchDeleteAccount?statementType=DeleteList")
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <to uri="mybatis:batchDeleteAccount?statementType=DeleteList"/>
-  <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: mybatis:batchDeleteAccount
-            parameters:
-              statementType: DeleteList
-        - to:
-            uri: mock:result
-----
-====
-
-[summary="Any parameter type (List, Map) can be passed; handle it with MyBatis dynamic SQL",summary-hash=494e6dc7]
-=== Notice on InsertList, UpdateList and DeleteList StatementTypes
-
-Parameter of any type (List, Map, etc.) can be passed to mybatis, and an
-end user is responsible for handling it as required with the help of
-http://www.mybatis.org/mybatis-3/dynamic-sql.html[mybatis dynamic queries] capabilities.
-
-[summary="Polling consumer with delay=60000, or a timer triggering a mybatis producer, in Java, XML and YAML; selectAllAccounts mapping",summary-hash=90f3c47f]
-=== Scheduled polling example
-
-This component supports scheduled polling and can therefore be used as
-a Polling Consumer. For example, to poll the
-database every minute:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("mybatis:selectAllAccounts?delay=60000")
-    .to("activemq:queue:allAccounts");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="mybatis:selectAllAccounts?delay=60000"/>
-  <to uri="activemq:queue:allAccounts"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: mybatis:selectAllAccounts
-      parameters:
-        delay: 60000
-      steps:
-        - to:
-            uri: activemq:queue:allAccounts
-----
-====
-
-Alternatively you can use another mechanism for triggering the scheduled
-polls, such as the xref:timer-component.adoc[Timer] or xref:timer-component.adoc[Quartz]
-components. In the sample below we poll the database, every 30 seconds
-using the xref:timer-component.adoc[Timer] component and send the data to the JMS
-queue:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("timer://pollTheDatabase?delay=30000")
-    .to("mybatis:selectAllAccounts")
-    .to("activemq:queue:allAccounts");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="timer://pollTheDatabase?delay=30000"/>
-  <to uri="mybatis:selectAllAccounts"/>
-  <to uri="activemq:queue:allAccounts"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: timer:pollTheDatabase
-      parameters:
-        delay: 30000
-      steps:
-        - to:
-            uri: mybatis:selectAllAccounts
-        - to:
-            uri: activemq:queue:allAccounts
-----
-====
-
-And the MyBatis SQL mapping file used:
-
-[source,xml]
-----
-  <!-- Select with no parameters using the result map for Account class. -->
-  <select id="selectAllAccounts" resultMap="AccountResult">
-    select * from ACCOUNT
-  </select>
-----
-
-[summary="onConsume runs comma-separated UPDATE statements after a row is processed; only on success, failed rows are consumed again; Java, XML, YAML",summary-hash=99490635]
-=== Using onConsume
-
-This component supports executing statements *after* data have been
-consumed and processed by Camel. This allows you to do post updates in
-the database. Notice all statements must be `UPDATE` statements. Camel
-supports executing multiple statements whose names should be separated
-by commas.
-
-The route below illustrates we execute the *consumeAccount* statement
-data is processed. This allows us to change the status of the row in the
-database to process, so we avoid consuming it twice or more.
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("mybatis:selectUnprocessedAccounts?onConsume=consumeAccount")
-    .to("mock:results");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="mybatis:selectUnprocessedAccounts?onConsume=consumeAccount"/>
-  <to uri="mock:results"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: mybatis:selectUnprocessedAccounts
-      parameters:
-        onConsume: consumeAccount
-      steps:
-        - to:
-            uri: mock:results
-----
-====
-
-And the statements in the sqlmap file:
-
-[source,xml]
-----
-<update id="consumeAccount" parameterType="Account">
-    update ACCOUNT set PROCESSED = true where ACC_ID = #{id}
-</update>
-----
-
-The statements only run when the exchange completed successfully. If the exchange failed (or was marked rollback
-only), they are not run and the row is consumed again by the next poll, so a row that always fails is consumed again at
-every poll. Handle the exception in the route (for example with `onException(...).handled(true)`) to run the statements
-for a failed exchange anyway.
-
-[summary="Spring TransactionAwareDataSourceProxy, DataSourceTransactionManager, SqlSessionFactoryBean, MyBatisComponent sqlSessionFactory, transacted policy",summary-hash=bd28dc28]
-=== Participating in transactions
-
-Setting up a transaction manager under camel-mybatis can be a little bit
-fiddly, as it involves externalising the database configuration outside
-the standard MyBatis `SqlMapConfig.xml` file.
-
-The first part requires the setup of a `DataSource`. This is typically a
-pool (either DBCP, or c3p0), which needs to be wrapped in a Spring
-proxy. This proxy enables non-Spring use of the `DataSource` to
-participate in Spring transactions (the MyBatis `SqlSessionFactory` does
-just this).
-
-._XML-only: Spring bean declaration for transaction-aware `DataSource` proxy_
-[source,xml]
-----
-<bean id="dataSource" class="org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy">
-    <constructor-arg>
-        <bean class="com.mchange.v2.c3p0.ComboPooledDataSource">
-            <property name="driverClass" value="org.postgresql.Driver"/>
-            <property name="jdbcUrl" value="jdbc:postgresql://localhost:5432/myDatabase"/>
-            <property name="user" value="myUser"/>
-            <property name="password" value="myPassword"/>
-        </bean>
-    </constructor-arg>
-</bean>
-----
-
-This has the additional benefit of enabling the database configuration
-to be externalised using property placeholders.
-
-A transaction manager is then configured to manage the outermost
-`DataSource`:
-
-._XML-only: Spring bean declaration for `DataSourceTransactionManager`_
-[source,xml]
-----
-<bean id="txManager" class="org.springframework.jdbc.datasource.DataSourceTransactionManager">
-    <property name="dataSource" ref="dataSource"/>
-</bean>
-----
-
-A http://www.mybatis.org/spring/index.html[mybatis-spring]
-http://www.mybatis.org/spring/factorybean.html[`SqlSessionFactoryBean`]
-then wraps that same `DataSource`:
-
-._XML-only: Spring bean declaration for MyBatis `SqlSessionFactoryBean`_
-[source,xml]
-----
-<bean id="sqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean">
-    <property name="dataSource" ref="dataSource"/>
-    <!-- standard mybatis config file -->
-    <property name="configLocation" value="/META-INF/SqlMapConfig.xml"/>
-    <!-- externalised mappers -->
-    <property name="mapperLocations" value="classpath*:META-INF/mappers/**/*.xml"/>
-</bean>
-----
-
-The camel-mybatis component is then configured with that factory:
-
-._XML-only: Spring bean declaration for `MyBatisComponent` with `SqlSessionFactory`_
-[source,xml]
-----
-<bean id="mybatis" class="org.apache.camel.component.mybatis.MyBatisComponent">
-    <property name="sqlSessionFactory" ref="sqlSessionFactory"/>
-</bean>
-----
-
-Finally, a transaction policy is defined over the top of the transaction manager, which can then be used as usual:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:insert")
-    .policy("PROPAGATION_REQUIRED")
-    .to("mybatis:myModel.insert?statementType=Insert");
-----
-
-XML::
-+
-[source,xml]
-----
-<bean id="PROPAGATION_REQUIRED" class="org.apache.camel.spring.spi.SpringTransactionPolicy">
-    <property name="transactionManager" ref="txManager"/>
-    <property name="propagationBehaviorName" value="PROPAGATION_REQUIRED"/>
-</bean>
-
-<camelContext id="my-model-context" xmlns="http://camel.apache.org/schema/spring">
-    <route id="insertModel">
-        <from uri="direct:insert"/>
-        <transacted ref="PROPAGATION_REQUIRED"/>
-        <to uri="mybatis:myModel.insert?statementType=Insert"/>
-    </route>
-</camelContext>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:insert
-      steps:
-        - policy:
-            ref: PROPAGATION_REQUIRED
-            steps:
-              - to:
-                  uri: mybatis:myModel.insert
-                  parameters:
-                    statementType: Insert
-----
-====
-
-[summary="mybatis-spring-boot-starter dependency and camel.component.mybatis.sql-session-factory referencing its sqlSessionFactory bean",summary-hash=a27aa399]
-== MyBatis Spring Boot Starter integration
-
-Spring Boot users can use https://mybatis.org/spring-boot-starter/mybatis-spring-boot-autoconfigure/[mybatis-spring-boot-starter] artifact provided by the mybatis team
-
-[source,xml]
-----
-<dependency>
-  <groupId>org.mybatis.spring.boot</groupId>
-  <artifactId>mybatis-spring-boot-starter</artifactId>
-  <version>3.0.3</version>
-</dependency>
-----
-
-in particular, autoconfigured beans from mybatis-spring-boot-starter can be used as follows:
-
-[source,properties]
-----
-#application.properties
-camel.component.mybatis.sql-session-factory = #sqlSessionFactory
-----
+| `The message body is null, but the MyBatis statement markDone has parameters`
+| An earlier step has left no body, such as a `SelectOne` that found nothing
+|===
 
 // component options: START
 include::partial$component-configure-options.adoc[]

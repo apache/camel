@@ -1,0 +1,371 @@
+= SQL - More Queries
+:tabs-sync-option:
+
+xref:ROOT:sql-component.adoc[Back to SQL Component]
+
+Insert or update, many rows at once, `IN`, the key of a new row, large results, and SQL that changes with the message.
+
+[summary="INSERT ON CONFLICT, ON DUPLICATE KEY UPDATE, MERGE INTO: upsert per database; Java, XML, YAML",summary-hash=c77f0c11]
+== [[_inserting_a_row_or_updating_the_row_that_is_there_upsert]]Insert or Update a Row
+
+When the row may be there already, use one statement that inserts it or updates it. Each database has its own:
+
+[cols="1,2",options="header"]
+|===
+| Database | Statement
+| PostgreSQL, SQLite | `+INSERT ... ON CONFLICT (key) DO UPDATE SET ...+`
+| MySQL, MariaDB | `+INSERT ... ON DUPLICATE KEY UPDATE ...+`
+| SQL Server, Oracle, H2, PostgreSQL 15 or later | `+MERGE INTO ...+`
+|===
+
+Here the body is a `Map` with `sku` and `qty`. A new SKU gets a row. For a SKU that is there, the quantity is added. `EXCLUDED` is the row that the `INSERT` wanted to add:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:stock")
+    .to("sql:INSERT INTO stock (sku, qty) VALUES (:#sku, :#qty) ON CONFLICT (sku) DO UPDATE SET qty = stock.qty + EXCLUDED.qty")
+    .log("Stock of ${body[sku]} updated");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:stock"/>
+  <to uri="sql:INSERT INTO stock (sku, qty) VALUES (:#sku, :#qty) ON CONFLICT (sku) DO UPDATE SET qty = stock.qty + EXCLUDED.qty"/>
+  <log message="Stock of ${body[sku]} updated"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:stock
+      steps:
+        - to:
+            uri: "sql:INSERT INTO stock (sku, qty) VALUES (:#sku, :#qty) ON CONFLICT (sku) DO UPDATE SET qty = stock.qty + EXCLUDED.qty"
+        - log:
+            message: "Stock of ${body[sku]} updated"
+----
+====
+
+[summary="batch=true: a List with a Map per row in one JDBC batch; Aggregate with GroupedBodyAggregationStrategy collects messages first; CamelSqlUpdateCount is the sum",summary-hash=c3171665]
+== [[_inserting_many_rows_in_one_batch]]Many Rows at Once
+
+A statement for each row is slow. With `batch=true`, the body is a list with one `Map` for each row, and Camel sends all of them together.
+
+When each row comes as a message of its own, collect them with the xref:eips:aggregate-eip.adoc[Aggregate] EIP first. Here it takes 100 rows, or the ones that came within a second:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:stock")
+    .aggregate(constant(true), new GroupedBodyAggregationStrategy())
+        .completionSize(100)
+        .completionTimeout(1000)
+        .to("sql:INSERT INTO stock (sku, qty) VALUES (:#sku, :#qty)?batch=true")
+        .log("Inserted ${header.CamelSqlUpdateCount} rows");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:stock"/>
+  <aggregate aggregationStrategy="groupedBodies" completionSize="100" completionTimeout="1000">
+    <correlationExpression>
+      <constant>true</constant>
+    </correlationExpression>
+    <to uri="sql:INSERT INTO stock (sku, qty) VALUES (:#sku, :#qty)?batch=true"/>
+    <log message="Inserted ${header.CamelSqlUpdateCount} rows"/>
+  </aggregate>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:stock
+      steps:
+        - aggregate:
+            correlationExpression:
+              constant:
+                expression: "true"
+            aggregationStrategy: groupedBodies
+            completionSize: 100
+            completionTimeout: "1000"
+            steps:
+              - to:
+                  uri: "sql:INSERT INTO stock (sku, qty) VALUES (:#sku, :#qty)"
+                  parameters:
+                    batch: true
+              - log:
+                  message: "Inserted ${header.CamelSqlUpdateCount} rows"
+- beans:
+    - name: groupedBodies
+      type: org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy
+----
+====
+
+In XML, add the class `org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy` as a bean with the name `groupedBodies`.
+
+* *All or nothing:* the rows are saved at the end, and when one fails, none is saved. In a transaction of your route, the transaction decides. See the option `batchAutoCommitDisabled`.
+* *Missing values* of a `Map` are taken from the headers.
+* *`CamelSqlUpdateCount`* is the number of rows of all items together. Some JDBC drivers do not know it for a batch. Then it is lower, or `0`.
+* *With `pass:[#]`*, each item is a list with the values of one row.
+
+[summary="(:#in:names) with a List, an array or a text with commas, from a header or the body; Java, XML, YAML",summary-hash=b55c252e]
+== [[_using_in_queries_with_dynamic_values]]IN with Several Values
+
+Write `in:` before the name, and brackets around it. The value is a list, an array, or a text with commas:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:customers")
+    .setHeader("names", constant("anna,bo"))
+    .to("sql:SELECT * FROM orders WHERE customer IN (:#in:names) ORDER BY id")
+    .log("${body}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:customers"/>
+  <setHeader name="names">
+    <constant>anna,bo</constant>
+  </setHeader>
+  <to uri="sql:SELECT * FROM orders WHERE customer IN (:#in:names) ORDER BY id"/>
+  <log message="${body}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:customers
+      steps:
+        - setHeader:
+            name: names
+            expression:
+              constant:
+                expression: anna,bo
+        - to:
+            uri: "sql:SELECT * FROM orders WHERE customer IN (:#in:names) ORDER BY id"
+        - log:
+            message: "${body}"
+----
+====
+
+For a list in the body, write `+(:#in:${body})+`.
+
+[summary="CamelSqlRetrieveGeneratedKeys=true, CamelSqlGeneratedKeyRows, CamelSqlGeneratedColumns for Oracle and to choose columns; Java, XML, YAML",summary-hash=9e66f632]
+== [[_generated_keys]]The Key of a New Row
+
+When the database makes the key of a new row, set the header `CamelSqlRetrieveGeneratedKeys` to get it:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:order")
+    .setHeader("CamelSqlRetrieveGeneratedKeys", constant(true))
+    .to("sql:INSERT INTO orders (customer) VALUES (:#${body})")
+    .log("New order ${header.CamelSqlGeneratedKeyRows[0][id]}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:order"/>
+  <setHeader name="CamelSqlRetrieveGeneratedKeys">
+    <constant>true</constant>
+  </setHeader>
+  <to uri="sql:INSERT INTO orders (customer) VALUES (:#${body})"/>
+  <log message="New order ${header.CamelSqlGeneratedKeyRows[0][id]}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:order
+      steps:
+        - setHeader:
+            name: CamelSqlRetrieveGeneratedKeys
+            expression:
+              constant:
+                expression: "true"
+        - to:
+            uri: "sql:INSERT INTO orders (customer) VALUES (:#${body})"
+        - log:
+            message: "New order ${header.CamelSqlGeneratedKeyRows[0][id]}"
+----
+====
+
+The header `CamelSqlGeneratedKeyRows` is a list with a `Map` for each new row, and `CamelSqlGeneratedKeysRowCount` is the number of them. The names in the `Map` come from the database. PostgreSQL returns all columns of the row.
+
+Some databases, such as Oracle, must know the columns. In Java, set the header `CamelSqlGeneratedColumns` to a `String[]` with their names, or an `int[]` with their numbers. When the driver counts the parameters wrong, set `parametersCount`.
+
+[summary="outputType=StreamList with Split reads rows one at a time; fetchSize per JDBC driver: PostgreSQL needs a transaction, MySQL fetchSize, Oracle 10 rows",summary-hash=2b5648c2]
+== [[_using_streamlist]]Large Results
+
+`outputType=StreamList` gives your route the rows one by one, and not all of them in memory. Use it with xref:eips:split-eip.adoc[Split] and `streaming`:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:report")
+    .to("sql:SELECT * FROM orders ORDER BY id?outputType=StreamList&fetchSize=500")
+    .split(body()).streaming()
+        .log("Order ${body[id]}")
+    .end();
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:report"/>
+  <to uri="sql:SELECT * FROM orders ORDER BY id?outputType=StreamList&amp;fetchSize=500"/>
+  <split streaming="true">
+    <simple>${body}</simple>
+    <log message="Order ${body[id]}"/>
+  </split>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:report
+      steps:
+        - to:
+            uri: "sql:SELECT * FROM orders ORDER BY id"
+            parameters:
+              outputType: StreamList
+              fetchSize: 500
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            streaming: true
+            steps:
+              - log:
+                  message: "Order ${body[id]}"
+----
+====
+
+WARNING: Most drivers still load all rows into memory, unless you set this up:
+
+[cols="1,3",options="header"]
+|===
+| Database | What it needs
+| PostgreSQL | A transaction (`transacted`), and `fetchSize`
+| MySQL | `fetchSize=-2147483648` for one row at a time. Or `useCursorFetch=true` in the address of the database, and a `fetchSize` above 0
+| Oracle | It reads 10 rows at a time. Set a higher `fetchSize`, as this is slow
+|===
+
+* *The connection is in use* until the message is done. In a transaction, it is free after the commit, so read the rows in the same route.
+* *The rows can be read only once.* When reading fails, a second try fails too, so no rows are lost without an error.
+* *There is no `CamelSqlRowCount`*, as Camel does not know the number of rows.
+* *In a consumer*, the rows can be read only while the poll runs, so not after `seda`.
+* *With MySQL*, the connection can run no other query until all rows are read one at a time.
+
+[summary="toD for a table name from the message keeps expression parameters bound; only the route may choose the SQL text; resources",summary-hash=e619cf02]
+== [[_using_expression_parameters_with_tod]]Another Table for Each Message
+
+A parameter can only be a value, and not the name of a table or a column. For these, use `toD`. The parameters stay parameters:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:orders")
+    .toD("sql:select * from ${header.table} where customer = :#${header.customer} order by id");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:orders"/>
+    <toD uri="sql:select * from ${header.table} where customer = :#${header.customer} order by id"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:orders
+      steps:
+        - toD:
+            uri: "sql:select * from ${header.table} where customer = :#${header.customer} order by id"
+----
+====
+
+WARNING: The text that `toD` puts in is part of the SQL. So the name of the table must come from your route, and never from a sender.
+
+* A computed text can have parameters with a name (`:#name`), but not with an expression. Camel refuses that with a `ResolveEndpointFailedException`.
+* A file is only read when the address in your route starts with `classpath:`, `file:` or similar, such as `+toD("sql:classpath:sql/${header.name}.sql")+`.
+
+[summary="useMessageBodyForSql=true runs the SQL in the body, with ? and :?name and the header CamelSqlParameters; allowQueryFromHeader",summary-hash=a55edc04]
+== SQL in the Body
+
+With `useMessageBodyForSql=true`, Camel runs the SQL that is in the body. Use it only for SQL that your route makes itself, such as with a template, and never for SQL from a sender.
+
+[cols="1,3",options="header"]
+|===
+| You write in the body | Camel takes
+| `?` | The next value of the header `CamelSqlParameters`, which is a list or an array
+| `:?name` | The value with this name, when the header `CamelSqlParameters` is a `Map`. Otherwise a header or a variable
+| `+:?${...}+` | The result of a xref:languages:simple-language.adoc[Simple] expression
+|===
+
+[summary="Only the result of the first of several statements is read",summary-hash=c28da587]
+== Several Statements in One Query
+
+Some drivers allow more than one statement in a query, such as MySQL with `allowMultiQueries=true`. Camel reads the result of the first one only. So use one step for each statement.

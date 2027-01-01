@@ -46,7 +46,8 @@ public class OpenApiRestProducerFactory implements RestProducerFactory {
             String consumes, String produces, RestConfiguration configuration, Map<String, Object> parameters)
             throws Exception {
 
-        String apiDoc = (String) parameters.get("apiDoc");
+        // removed, as the HTTP producer sends the parameters that it does not know to the service
+        String apiDoc = (String) parameters.remove("apiDoc");
         // load json model
         if (apiDoc == null) {
             throw new IllegalArgumentException("OpenApi api-doc must be configured using the apiDoc option");

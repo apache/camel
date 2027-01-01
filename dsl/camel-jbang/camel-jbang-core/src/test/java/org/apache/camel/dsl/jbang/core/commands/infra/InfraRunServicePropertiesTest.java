@@ -16,7 +16,13 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.infra;
 
+import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+
+import javax.net.ssl.SSLContext;
 
 import org.junit.jupiter.api.Test;
 
@@ -125,6 +131,55 @@ class InfraRunServicePropertiesTest {
         }
     }
 
+    /**
+     * A service whose interface also declares the actions on it, as the one of RabbitMQ does.
+     */
+    public interface ActionsInfraService {
+
+        int port();
+
+        void initialize();
+
+        void restart();
+
+        void shutdown();
+    }
+
+    public static class ActionsService implements ActionsInfraService {
+
+        private final List<String> actions = new ArrayList<>();
+
+        @Override
+        public int port() {
+            return 5672;
+        }
+
+        @Override
+        public void initialize() {
+            actions.add("initialize");
+        }
+
+        @Override
+        public void restart() {
+            actions.add("restart");
+        }
+
+        @Override
+        public void shutdown() {
+            actions.add("shutdown");
+        }
+    }
+
+    @Test
+    void theActionsOfTheServiceAreNotCalled() {
+        ActionsService service = new ActionsService();
+
+        Map<String, Object> properties = InfraRun.serviceProperties(ActionsInfraService.class, service);
+
+        assertThat(properties).containsExactly(Map.entry("port", 5672));
+        assertThat(service.actions).isEmpty();
+    }
+
     @Test
     void theDetailsAreNamedAsProperties() {
         Map<String, Object> properties = InfraRun.serviceProperties(SampleInfraService.class, new SampleService());
@@ -137,6 +192,47 @@ class InfraRunServicePropertiesTest {
                 Map.entry("running", true),
                 Map.entry("serviceBaseURL", "http://localhost:8080/fhir"),
                 Map.entry("username", "admin"));
+    }
+
+    /**
+     * A service with TLS and optional values, as Elasticsearch has it.
+     */
+    public interface SecuredInfraService {
+
+        Optional<String> getCertificatePath();
+
+        Optional<String> getTruststorePath();
+
+        Optional<SSLContext> getSslContext();
+    }
+
+    public static class SecuredService implements SecuredInfraService {
+
+        @Override
+        public Optional<String> getCertificatePath() {
+            return Optional.of("/tmp/ca.crt");
+        }
+
+        @Override
+        public Optional<String> getTruststorePath() {
+            return Optional.empty();
+        }
+
+        @Override
+        public Optional<SSLContext> getSslContext() {
+            try {
+                return Optional.of(SSLContext.getDefault());
+            } catch (NoSuchAlgorithmException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+    }
+
+    @Test
+    void optionalValuesAreUnwrappedAndTheSslContextIsLeftOut() {
+        Map<String, Object> properties = InfraRun.serviceProperties(SecuredInfraService.class, new SecuredService());
+
+        assertThat(properties).containsExactly(Map.entry("certificatePath", "/tmp/ca.crt"));
     }
 
     @Test

@@ -18,7 +18,14 @@ package org.apache.camel.processor.aggregate.cassandra;
 
 import java.io.*;
 import java.nio.ByteBuffer;
+import java.util.List;
 
+import org.apache.camel.Exchange;
+import org.apache.camel.RuntimeExchangeException;
+import org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy;
+import org.apache.camel.processor.aggregate.GroupedExchangeAggregationStrategy;
+import org.apache.camel.processor.aggregate.StringAggregationStrategy;
+import org.apache.camel.support.DefaultExchange;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -52,5 +59,53 @@ public class CassandraCamelCodecTest extends CamelTestSupport {
         });
 
         Assertions.assertEquals("filter status: REJECTED", thrown.getMessage());
+    }
+
+    @Test
+    public void shouldKeepGroupedBodies() throws Exception {
+        GroupedBodyAggregationStrategy strategy = new GroupedBodyAggregationStrategy();
+
+        Exchange group = null;
+        for (String body : List.of("m1", "m2", "m3")) {
+            group = storeAndLoad(strategy.aggregate(group, exchange(body)));
+        }
+        strategy.onCompletion(group);
+
+        Assertions.assertEquals(List.of("m1", "m2", "m3"), group.getMessage().getBody());
+    }
+
+    @Test
+    public void shouldKeepGroupedText() throws Exception {
+        StringAggregationStrategy strategy = new StringAggregationStrategy().delimiter(",");
+
+        Exchange group = null;
+        for (String body : List.of("m1", "m2", "m3")) {
+            group = storeAndLoad(strategy.aggregate(group, exchange(body)));
+        }
+        strategy.onCompletion(group);
+
+        Assertions.assertEquals("m1,m2,m3", group.getMessage().getBody());
+    }
+
+    @Test
+    public void shouldFailWithGroupedExchanges() {
+        Exchange group = new GroupedExchangeAggregationStrategy().aggregate(null, exchange("m1"));
+
+        RuntimeExchangeException thrown = Assertions.assertThrows(RuntimeExchangeException.class,
+                () -> codec.marshallExchange(group, true));
+
+        Assertions.assertTrue(thrown.getMessage().contains("DefaultExchange that cannot be serialized"),
+                thrown.getMessage());
+    }
+
+    private Exchange exchange(String body) {
+        Exchange exchange = new DefaultExchange(context);
+        exchange.getMessage().setBody(body);
+        return exchange;
+    }
+
+    private Exchange storeAndLoad(Exchange exchange) throws Exception {
+        return codec.unmarshallExchange(context, codec.marshallExchange(exchange, false),
+                "java.**;org.apache.camel.**;!*");
     }
 }

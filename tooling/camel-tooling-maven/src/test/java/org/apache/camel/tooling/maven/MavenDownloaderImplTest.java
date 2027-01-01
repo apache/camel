@@ -58,6 +58,7 @@ import org.slf4j.LoggerFactory;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -1200,6 +1201,50 @@ class MavenDownloaderImplTest {
             assertEquals(1, requests.get());
         } finally {
             server.shutdown(2, TimeUnit.SECONDS);
+        }
+    }
+
+    @Test
+    void testListOfPathsOfARepositoryIsNotUsedForAnother() throws Exception {
+        // the first repository has a list of the paths that it has, and the second has other artifacts and no list
+        File first = new File(tempDir, "first-repo");
+        writeJar(first, "first-app", "");
+        File meta = new File(first, ".meta");
+        assertTrue(meta.mkdirs());
+        Files.writeString(new File(meta, "prefixes.txt").toPath(),
+                "## repository-prefixes/2.0\n/org/example/fixture/first-app\n");
+        File second = new File(tempDir, "second-repo");
+        writeJar(second, "second-app", "");
+        File localRepo = new File(tempDir, "prefixes-local-repo");
+
+        // each in a run of its own, with the same local repository
+        assertEquals(1, resolveFrom(first, localRepo, "org.example.fixture:first-app:1.0.0").size());
+        assertEquals(1, resolveFrom(second, localRepo, "org.example.fixture:second-app:1.0.0").size());
+
+        // the list of the first repository is in use
+        File otherLocalRepo = new File(tempDir, "prefixes-other-local-repo");
+        writeJar(first, "second-app", "");
+        assertThrows(MavenResolutionException.class,
+                () -> resolveFrom(first, otherLocalRepo, "org.example.fixture:second-app:1.0.0"));
+    }
+
+    @Test
+    void testRepositoryIdIsMadeFromTheUrl() {
+        String id = MavenDownloaderImpl.customRepositoryId("https://repo.example.com/a");
+        assertTrue(id.matches("custom-[0-9a-f]{12}"), id);
+        assertEquals(id, MavenDownloaderImpl.customRepositoryId("https://repo.example.com/a"));
+        assertNotEquals(id, MavenDownloaderImpl.customRepositoryId("https://repo.example.com/b"));
+    }
+
+    private static List<MavenArtifact> resolveFrom(File repo, File localRepo, String gav) throws Exception {
+        try (MavenDownloaderImpl downloader = new MavenDownloaderImpl()) {
+            downloader.setMavenCentralEnabled(false);
+            downloader.setMavenApacheSnapshotEnabled(false);
+            downloader.setMavenSettingsLocation("false");
+            downloader.setRepos(repo.toURI().toString());
+            downloader.build();
+            return downloader.customize(localRepo.getAbsolutePath(), 5000, 5000)
+                    .resolveArtifacts(List.of(gav), null, true, false);
         }
     }
 

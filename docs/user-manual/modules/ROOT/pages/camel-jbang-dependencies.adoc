@@ -1,0 +1,270 @@
+= Camel CLI - Dependencies and Vulnerabilities
+
+Which libraries your integration needs, and whether they are outdated or have known vulnerabilities (CVEs). The commands work with the files of an integration, and with a Maven project.
+
+[cols="2,3",options="header"]
+|===
+| Command | What it does
+| `camel dependency list` | <<_gathering_the_list_of_dependencies,Lists>> the dependencies that your routes need
+| `camel dependency update` | <<_keeping_the_dependencies_of_a_project_up_to_date,Adds>> missing ones to the `pom.xml`
+| `camel dependency audit` | <<_checking_dependencies_for_known_vulnerabilities,Finds>> known vulnerabilities
+| `camel dependency outdated` | <<_checking_for_outdated_dependencies,Finds>> newer versions, and versions that do not fit
+| `camel dependency copy` | <<_copying_dependency_jars,Copies>> the JAR files to a folder
+| `camel dependency runtime` | Shows the runtime and the Camel version of a Maven project
+| `camel sbom` | <<_generating_sbom_report,Writes>> a list of all libraries (SBOM) for your security tools
+|===
+
+[summary="camel dependency list prints groupId:artifactId:version per line; --output=maven or jbang; --runtime=spring-boot or quarkus",summary-hash=32fa0bfd]
+== [[_gathering_the_list_of_dependencies]]Which Dependencies You Need
+
+List the Maven dependencies that your integration needs, the same that `camel export` puts in the `pom.xml`:
+
+[source,bash]
+----
+$ camel dependency list hello.camel.yaml
+org.apache.camel:camel-main:4.25.0-SNAPSHOT
+org.apache.camel:camel-timer:4.25.0-SNAPSHOT
+org.apache.camel:camel-yaml-dsl:4.25.0-SNAPSHOT
+----
+
+The output is one `groupId:artifactId:version` per line. Use `--output=maven` for `<dependency>` elements to paste
+into a `pom.xml`, or `--output=jbang` for JBang `//DEPS` lines. Use `--runtime=spring-boot` or `--runtime=quarkus`
+for the dependencies of that runtime.
+
+[summary="camel dependency update pom.xml adds missing dependencies; --scan-routes with route files syncs them; camel dependency runtime",summary-hash=61d809f6]
+== [[_keeping_the_dependencies_of_a_project_up_to_date]]Add Missing Dependencies
+
+When you add a component to the routes of an exported project, `camel dependency update` adds its dependency to the
+`pom.xml` (it also updates the `//DEPS` lines of a JBang Java file, see
+xref:camel-jbang-devtools.adoc#_updating_dependencies[Updating dependencies]):
+
+[source,bash]
+----
+$ camel dependency update pom.xml
+Updating pom.xml with 1 dependency added
+----
+
+By default it only adds dependencies. With `--scan-routes`, it syncs the Camel dependencies (`org.apache.camel*`) with
+the routes: it adds the missing ones, and removes those that no route uses anymore. Other dependencies are kept, and so
+are the core dependencies of the runtime and the Camel dependencies of another scope than `compile` (such as
+`camel-test-junit6`). With only the `pom.xml` given, the routes are the source files of the project (`src/main/java`
+and `src/main/resources`):
+
+[source,bash]
+----
+$ camel dependency update pom.xml --scan-routes
+Updating pom.xml with 1 dependency removed
+----
+
+Give route files with the `pom.xml` to scan only those:
+
+[source,bash]
+----
+$ camel dependency update pom.xml src/main/resources/camel/*.yaml --scan-routes
+----
+
+`camel dependency runtime` tells the runtime and the Camel version of a Maven project, such as one you did not export
+yourself:
+
+[source,bash]
+----
+$ camel dependency runtime pom.xml
+Runtime: main
+Camel Version: 4.25.0-SNAPSHOT
+----
+
+Add `--json` for a script or an AI agent.
+
+[summary="camel dependency audit checks JARs against OSV.dev and Camel advisories; FIX, VIA, USED columns; --integration, --by-artifact, --severity, --fail-on",summary-hash=8a79cc04]
+== [[_checking_dependencies_for_known_vulnerabilities]]Find Vulnerabilities
+
+Check the dependencies of your integration, with the ones they bring in, for known vulnerabilities (CVEs). Every JAR
+is checked against https://osv.dev[OSV.dev], and the Camel JARs against the Apache Camel security advisories:
+
+[source,bash]
+----
+camel dependency audit
+ SEVERITY  SCORE  CVE             ARTIFACT                               FIX     VIA           USED  SUMMARY
+ CRITICAL    9.8  CVE-2022-42889  org.apache.commons:commons-text:1.9    1.10.0                      Arbitrary code execution in Apache Commons Text
+ HIGH        8.3  CVE-2022-1471   org.yaml:snakeyaml:1.33                2.0                         SnakeYaml Constructor Deserialization Remote Code Executi…
+ MEDIUM      6.5  CVE-2025-48924  org.apache.commons:commons-lang3:3.11  3.18.0  commons-text        Apache Commons Lang is vulnerable to Uncontrolled Recursi…
+
+3 vulnerabilities in 3 of 27 dependencies of the project (1 CRITICAL, 1 HIGH, 1 MEDIUM)
+----
+
+* *FIX* is the version to upgrade to. For a library of Camel, it is the Camel release.
+* *VIA* is the dependency chain that brings the JAR in, such as `camel-kafka > kafka-clients`; empty when the project
+  declares it itself.
+* *USED* is `yes` when the routes have an endpoint of the Camel component that brings the JAR in, and `no` when they
+  have none; empty when no component brings it in.
+
+[cols="2,3",options="header"]
+|===
+| Option | What it does
+| `--by-artifact` | One line for each library, with the version that fixes all its CVEs. Good to see what to upgrade
+| `--integration=<name or pid>` | Checks the libraries of an integration that runs, and not those of the files
+| `--severity=high` | Lists only the ones with this severity or worse
+| `--json` | Output for a script or an AI agent
+|===
+
+The CVE Audit screen of the xref:camel-jbang-tui.adoc[Camel TUI] shows the same for a running integration, and explains a vulnerability with AI.
+
+[summary="camel dependency audit exits with 1 on a vulnerability; --fail-on severity, --fail-on-error when OSV.dev is down; camel-report:audit for Maven",summary-hash=e1bed6ad]
+=== In Your CI/CD Pipeline
+
+The command exits with 1 when it finds something, so your job fails.
+
+[cols="2,3",options="header"]
+|===
+| Option | The job fails
+| None | With any vulnerability
+| `--fail-on=high` | With severity high or critical. `--fail-on=none` never fails
+| `--fail-on-error` | Also when the check itself was not possible, such as when OSV.dev is down. Otherwise you get a warning, and only the advisories of Camel are checked
+|===
+
+For a Maven build, there is also the goal xref:camel-report-maven-plugin.adoc#_camel_reportaudit[camel-report:audit]. It writes a SARIF report too.
+
+[summary="--osv-database downloads the OSV.dev Maven ZIP to ~/.camel/osv and matches locally, no coordinates sent; --osv-database-url for a mirror or file",summary-hash=781043f9]
+=== [[_the_offline_osv_database]]Without Internet, or Without Telling Anybody
+
+By default, the command sends the names and versions of all your libraries to OSV.dev, also of the internal ones of your company. With `--osv-database`, it sends nothing. It downloads all vulnerabilities of Maven libraries, in a file of about 10 MB, and compares them on your machine:
+
+[source,bash]
+----
+camel dependency audit --osv-database
+----
+
+The file is in `~/.camel/osv`, and is updated once a day. The result is the same.
+
+A machine without internet can take the file from the repository manager of your company, or from its disk:
+
+[source,bash]
+----
+camel dependency audit --osv-database-url=https://nexus.corp.com/repository/osv/Maven/all.zip
+camel dependency audit --osv-database-url=/opt/osv/all.zip
+----
+
+In the repository manager, make a proxy for `https://osv-vulnerabilities.storage.googleapis.com/Maven/all.zip`.
+
+[summary="Catalog advisories merged with those of camel-website, cached daily in ~/.camel/advisories; --advisories-url mirror, GITHUB_TOKEN, --offline",summary-hash=c1468240]
+=== [[_the_apache_camel_security_advisories]]The Advisories of Camel
+
+The Camel CLI knows the security advisories of Camel up to its own release. Once a day, it gets the newer ones from https://github.com/apache/camel-website/tree/main/content/security[GitHub], and keeps them in `~/.camel/advisories`. It sends nothing about your project.
+
+[cols="2,3",options="header"]
+|===
+| When | Do this
+| The machine cannot reach GitHub | Keep a copy of `camel-security-advisories.json` from the Camel catalog in your company, and name it with `--advisories-url`, as an address or a file
+| A shared CI machine gets the error that it asks GitHub too often | Set the environment variable `GITHUB_TOKEN`
+| You want only the advisories that come with the Camel CLI, and nothing from the internet | `--offline`
+|===
+
+[summary="Proxy from Maven settings.xml, then HTTPS_PROXY, HTTP_PROXY and NO_PROXY, then JVM https.proxyHost",summary-hash=67254c2c]
+=== [[_proxy]]Behind a Proxy
+
+The command uses the first of these that it finds:
+
+. The active proxy in `~/.m2/settings.xml`, or the file of `--maven-settings`, with its user and its password, which can be encrypted.
+. The environment variables `HTTPS_PROXY`, `HTTP_PROXY` and `NO_PROXY`, such as `HTTPS_PROXY=http://user:secret@proxy.corp.com:3128`.
+. The settings of Java, such as `JAVA_OPTS="-Dhttps.proxyHost=proxy.corp.com -Dhttps.proxyPort=3128"`.
+
+[summary="camel dependency outdated: Camel version line, CAMEL, STATUS (override, conflict, mixed, managed), NEWER, LATEST; --transitive, --all, --fail-on",summary-hash=fc38af8c]
+== [[_checking_for_outdated_dependencies]]Find Outdated Dependencies
+
+List the dependencies with a newer release, and those whose version does not fit the Camel version:
+
+[source,bash]
+----
+camel dependency outdated
+Camel 4.25.0-SNAPSHOT (not released)
+
+ ARTIFACT                         VERSION  CAMEL  STATUS    NEWER  LATEST
+ org.apache.commons:commons-text  1.9                              1.15.0
+ org.snakeyaml:snakeyaml-engine   2.9      3.2    override         3.2 (major)
+ org.yaml:snakeyaml               1.33                             2.7 (major)
+
+3 of 8 dependencies of the project to look at (1 override, 3 with a newer release)
+----
+
+The first line tells where the Camel version stands, from the known releases in the Camel catalog. On Camel 4.18.1 it
+reads:
+
+[source,text]
+----
+Camel 4.18.1 LTS, end of life 2027-02-16 · newer on this line: 4.18.5 · latest LTS: 4.22.2 · latest: 4.23.0
+----
+
+The libraries of Camel belong together, so they are not listed one by one. Upgrade Camel instead, see xref:camel-jbang-upgrade.adoc[Versions and Upgrades].
+
+[cols="1,4",options="header"]
+|===
+| Column | What it says
+| CAMEL | The version that Camel brings of this library, or nothing when it does not
+| NEWER | The newest version with the same major and minor number, such as 3.2.9 for 3.2.1
+| LATEST | The newest version, with `(major)` when it is another major version
+| STATUS | See below
+|===
+
+[cols="1,4",options="header"]
+|===
+| Status | What it means
+| `override` | Your project sets another version than the one that Camel brings. It may not work with this Camel version
+| `mixed` | A Camel library of another Camel version. Use the same version for all
+| `conflict` | The library is loaded twice, or in another version than in your project. Only with `--integration`
+| `managed` | The same version as Camel brings. All is well
+|===
+
+[cols="2,3",options="header"]
+|===
+| Option | What it does
+| `--integration=<name or pid>` | Checks the libraries of an integration that runs
+| `--transitive` | Also lists the libraries that your dependencies bring in
+| `--all` | Lists all, and not only those with something to say
+| `--offline` | Does not look for newer versions
+| `--json` | Output for a script or an AI agent
+|===
+
+The command exits with 1 when there is something to do. `--fail-on` says what that is: `any` newer version (the default), `patch` for a newer one with the same major and minor number, `status` for only the statuses above, or `none`.
+
+The newer versions come from the repositories of your Maven settings. The Maven Dependencies screen of the xref:camel-jbang-tui.adoc[Camel TUI] shows the same.
+
+[summary="camel sbom writes sbom.json with the CycloneDX or SPDX Maven plugin, needs mvn; --sbom-format, --sbom-output-format, --output-directory, --output-name",summary-hash=4742d158]
+== [[_generating_sbom_report]]A List of All Libraries (SBOM)
+
+Some security tools and customers want a Software Bill of Materials (SBOM) of your application:
+
+[source,bash]
+----
+camel sbom
+camel sbom --sbom-format=spdx
+camel sbom --sbom-output-format=xml --output-directory=target --output-name=acme-sbom
+camel sbom --runtime=quarkus
+----
+
+The command exports the integration to a temporary project and runs the CycloneDX or SPDX Maven plugin on it, so it
+needs Apache Maven (`mvn`) in the `PATH`. By default it writes `sbom.json` in CycloneDX format, for the Camel Main
+runtime, in the current directory.
+
+[cols="2m,4",options="header"]
+|===
+| Option | Description
+
+| --sbom-format | `cyclonedx` (default) or `spdx`.
+| --sbom-output-format | `json` (default) or `xml` (RDF/XML for SPDX).
+| --output-directory | The directory to write the SBOM to (default: the current directory).
+| --output-name | The name of the SBOM file, without extension (default `sbom`).
+| --cyclonedx-plugin-version | The version of the CycloneDX Maven plugin to use.
+| --spdx-plugin-version | The version of the SPDX Maven plugin to use.
+|===
+
+`camel sbom` also takes the options of `camel export`, such as `--runtime` and `--dep`.
+
+[summary="camel dependency copy resolves one dependency graph and copies the JARs to lib, or to --output-directory",summary-hash=dfe63398]
+== [[_copying_dependency_jars]]Copy the JAR Files
+
+Copy all libraries to the folder `lib`, or to the one of `--output-directory`. Each library is there in one version:
+
+[source,bash]
+----
+camel dependency copy
+----

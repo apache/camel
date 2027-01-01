@@ -99,7 +99,7 @@ xref:filter-eip.adoc[Filter] or xref:validate-eip.adoc[Validate].
 | This finds a message that the broker delivers again. It does not find a message that the sender sends twice, as the broker gives each of them a new id.
 |===
 
-[summary="Table of the repositories: in memory, file, database, cache; which can be used by several applications and which can let ids expire",summary-hash=b9f592ae]
+[summary="Table of the repositories: in memory, file, database, cache; which can be used by several applications and which can let ids expire",summary-hash=bd1e606f]
 == [[_idempotent_consumer_implementations]][[_several_consumers_and_clusters]]Where the ids are kept
 
 The ids are in a _repository_. Its class decides whether the ids survive a restart, and whether several instances of the application can share them:
@@ -120,7 +120,7 @@ The ids are in a _repository_. Its class decides whether the ids survive a resta
 | No
 | The oldest are removed when the file is larger than 32 MB
 
-| xref:ROOT:sql-component.adoc[`JdbcMessageIdRepository`]
+| xref:others:sql-idempotent-repository.adoc[`JdbcMessageIdRepository`]
 | Yes, with the primary key on `processorName` and `messageId`
 | Delete old rows of the table yourself
 
@@ -373,7 +373,7 @@ When the first then fails, the second is already gone, so the sender must send i
 
 With `eager=false`, Camel only looks for the id at the start, and adds it when the message is done. Two equal messages at the same time are then *both* processed.
 
-[summary="With eager=true and a persistent repository, a key added before a crash stays, and the redelivered message is skipped; same transaction, eager=false or JdbcOrphanLockAwareIdempotentRepository",summary-hash=c1ea9837]
+[summary="With eager=true and a persistent repository, a key added before a crash stays, and the redelivered message is skipped; same transaction, eager=false or JdbcOrphanLockAwareIdempotentRepository",summary-hash=f48a240e]
 == When the application crashes
 
 With the default `eager=true`, the key is added before the message is processed. When the application crashes in between, a
@@ -383,11 +383,11 @@ again, it is then skipped as a duplicate, although it was never processed. To av
 * add the key in the same database transaction as the work, with a `JdbcMessageIdRepository` in a `transacted` route, or
 * set `eager=false`, which adds the key when the message is done. A crash just before that repeats the message, and two
 messages with the same key that are in progress at the same time are both processed, or
-* use the `JdbcOrphanLockAwareIdempotentRepository`, see xref:ROOT:sql-component.adoc[SQL].
+* use the `JdbcOrphanLockAwareIdempotentRepository`, see xref:others:sql-idempotent-repository.adoc#_when_an_application_crashes[SQL].
 
 See xref:manual::delivery-guarantees.adoc[Delivery Guarantees] for an example with a queue, a database and Kafka.
 
-[summary="skipDuplicate=false lets the duplicate through with the exchange property CamelDuplicateMessage, and a choice decides; Java, XML and YAML",summary-hash=63873c10]
+[summary="skipDuplicate=false lets the duplicate through with the exchange property CamelDuplicateMessage, and a choice decides; Java, XML and YAML",summary-hash=6e74b5c0]
 == Handling the duplicates in the route
 
 To do something with a duplicate, such as to log it or to send the old answer again, set `skipDuplicate` to `false`. The duplicate then goes through the block, too, and
@@ -415,23 +415,24 @@ XML::
 +
 [source,xml]
 ----
-<bean name="myRepo" type="org.apache.camel.support.KeyValueIdempotentRepository"/>
-
-<route>
-    <from uri="direct:start"/>
-    <idempotentConsumer idempotentRepository="myRepo" skipDuplicate="false">
-        <header>messageId</header>
-        <choice>
-            <when>
-                <simple>${exchangeProperty.CamelDuplicateMessage} == true</simple>
-                <log message="Message ${header.messageId} is a duplicate"/>
-            </when>
-            <otherwise>
-                <to uri="mock:result"/>
-            </otherwise>
-        </choice>
-    </idempotentConsumer>
-</route>
+<camel>
+  <bean name="myRepo" type="org.apache.camel.support.KeyValueIdempotentRepository"/>
+  <route>
+      <from uri="direct:start"/>
+      <idempotentConsumer idempotentRepository="myRepo" skipDuplicate="false">
+          <header>messageId</header>
+          <choice>
+              <when>
+                  <simple>${exchangeProperty.CamelDuplicateMessage} == true</simple>
+                  <log message="Message ${header.messageId} is a duplicate"/>
+              </when>
+              <otherwise>
+                  <to uri="mock:result"/>
+              </otherwise>
+          </choice>
+      </idempotentConsumer>
+  </route>
+</camel>
 ----
 
 YAML::

@@ -323,7 +323,7 @@ multipart uploads. See the Spring Boot documentation.
 On Camel Main, the Camel CLI and Quarkus, `useStreaming=true` does not accept multipart requests; use a separate
 endpoint for multipart uploads.
 
-[summary="Streaming a large request through a Rest DSL operation: streamCache false, endpointProperty disableStreamCache or useStreaming; XML and YAML",summary-hash=0924a9f3]
+[summary="Streaming a large request through a Rest DSL operation: streamCache false, endpointProperty disableStreamCache or useStreaming; XML and YAML",summary-hash=9173bce2]
 === Rest DSL
 
 The xref:rest-dsl.adoc[Rest DSL] creates a route for each operation, from the HTTP consumer to the endpoint in `to`,
@@ -342,20 +342,20 @@ XML::
 +
 [source,xml]
 ----
-<restConfiguration component="servlet">
-  <endpointProperty key="disableStreamCache" value="true"/>
-</restConfiguration>
-
-<rest path="/files">
-  <put path="/{name}" streamCache="false">
-    <to uri="direct:upload"/>
-  </put>
-</rest>
-
-<route streamCache="false">
-  <from uri="direct:upload"/>
-  <to uri="file:/data/uploads?fileName=${header.name}"/>
-</route>
+<camel>
+  <restConfiguration component="servlet">
+    <endpointProperty key="disableStreamCache" value="true"/>
+  </restConfiguration>
+  <rest path="/files">
+    <put path="/{name}" streamCache="false">
+      <to uri="direct:upload"/>
+    </put>
+  </rest>
+  <route streamCache="false">
+    <from uri="direct:upload"/>
+    <to uri="file:/data/uploads?fileName=${header.name}"/>
+  </route>
+</camel>
 ----
 
 YAML::

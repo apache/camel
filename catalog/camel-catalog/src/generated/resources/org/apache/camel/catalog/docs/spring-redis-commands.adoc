@@ -1,0 +1,418 @@
+= Spring Redis - All Commands
+:tabs-sync-option:
+
+xref:ROOT:spring-redis-component.adoc[Back to Spring Redis Component]
+
+The values of a command come from headers. The names of all headers start with `CamelRedis.`, so `Key` in the tables is the header `CamelRedis.Key`. A header is a `String`, when nothing else is given.
+
+* *The result* is the new body. When there is no value, such as for a `GET` of a key that does not exist, the body is `null`.
+* *Several keys* in `Keys` are a `List`, or a `String` with commas.
+* *Numbers and objects* need a `serializer` that can write them. See xref:ROOT:spring-redis-component.adoc#_text_or_java_objects[Text or Java Objects].
+* *Another command*, such as `FLUSHDB`, `INFO` or `SELECT`, is not supported, and fails the message.
+
+[summary="Redis commands for strings: SET, GET, STRLEN, APPEND, SETBIT, GETBIT, SETRANGE, GETRANGE, SETNX, SETEX, DECRBY, DECR, INCRBY, INCR, MGET, MSET, MSETNX",summary-hash=0e655ee5]
+== Values
+
+[cols="2,4,3,2",options="header"]
+|===
+| Command | What it does | Headers | The new body
+
+| `SET` | Set the string value of a key | `Key` +
+`Value` | The body stays
+
+| `GET` | Get the value of a key | `Key` | The value
+
+| `STRLEN` | Get the length of the value stored in a key | `Key` | Long
+
+| `APPEND` | Append a value to a key | `Key` +
+`Value` | Integer
+
+| `SETBIT` | Sets or clears the bit at offset in the string value stored at key | `Key` +
+`Offset` (Long) +
+`Value` (Boolean) | The body stays
+
+| `GETBIT` | Returns the bit value at offset in the string value stored at key | `Key` +
+`Offset` (Long) | Boolean
+
+| `SETRANGE` | Overwrite part of a string at key starting at the specified offset | `Key` +
+`Value` +
+`Offset` (Long) | The body stays
+
+| `GETRANGE` | Get a substring of the string stored at a key | `Key` +
+`Start` (Long) +
+`End` (Long) | String
+
+| `SETNX` | Set the value of a key only if the key does not exist | `Key` +
+`Value` | Boolean
+
+| `SETEX` | Set the value of a key, and delete it after `Timeout` seconds | `Key` +
+`Value` +
+`Timeout` (Long) | The body stays
+
+| `DECRBY` | Decrement the integer value of a key by the given number | `Key` +
+`Value` (Long) | Long
+
+| `DECR` | Decrement the integer value of a key by one | `Key` | Long
+
+| `INCRBY` | Increment the integer value of a key by the given amount | `Key` +
+`Value` (Long) | Long
+
+| `INCR` | Increment the integer value of a key by one | `Key` | Long
+
+| `MGET` | Get the values of all the given keys | `Fields` (`List`) | `List`
+
+| `MSET` | Set multiple keys to multiple values | `Values` (`Map`) | The body stays
+
+| `MSETNX` | Set multiple keys to multiple values only if none of the keys exist | `Values` (`Map`) | Boolean
+
+| `GETSET` | Set the string value of a key and return its old value | `Key` +
+`Value` | The value
+|===
+
+[summary="Redis commands for keys: EXISTS, DEL, TYPE, KEYS, RANDOMKEY, RENAME, RENAMENX, EXPIRE, SORT, PERSIST, EXPIREAT, PEXPIRE, PEXPIREAT, TTL",summary-hash=06118d80]
+== Keys
+
+[cols="2,4,3,2",options="header"]
+|===
+| Command | What it does | Headers | The new body
+
+| `EXISTS` | Determine if a key exists | `Key` | Boolean
+
+| `DEL` | Delete a key | `Keys` (`List` or `String`) | The body stays
+
+| `TYPE` | Determine the type stored at key | `Key` | String
+
+| `KEYS` | Find all keys matching the given pattern. Needs keys that are stored as text | `Pattern` | `Set` of String
+
+| `RANDOMKEY` | Return any key | - | String
+
+| `RENAME` | Rename a key. `Value` is the new name | `Key` +
+`Value` | The body stays
+
+| `RENAMENX` | Rename a key, only if the new name does not exist. `Value` is the new name | `Key` +
+`Value` | Boolean
+
+| `EXPIRE` | Set a key's time to live in seconds | `Key` +
+`Timeout` (Long) | Boolean
+
+| `SORT` | Sort the elements in a list, set or sorted set | `Key` | `List`
+
+| `PERSIST` | Remove the expiration from a key | `Key` | Boolean
+
+| `EXPIREAT` | Set the expiration for a key as a UNIX timestamp | `Key` +
+`Timestamp` (Long) | Boolean
+
+| `PEXPIRE` | Set a key's time to live in milliseconds | `Key` +
+`Timeout` (Long) | Boolean
+
+| `PEXPIREAT` | Set the expiration for a key as a UNIX timestamp specified in milliseconds | `Key` +
+`Timestamp` (Long) | Boolean
+
+| `TTL` | Get the time to live for a key | `Key` | Long
+
+| `MOVE` | Move a key to another database | `Key` +
+`Db` (Integer) | Boolean
+|===
+
+[summary="Redis commands for hashes: HSET, HGET, HSETNX, HMSET, HMGET, HINCRBY, HEXISTS, HDEL, HLEN, HKEYS, HVALS",summary-hash=4e75aec4]
+== Hashes
+
+A hash is an object with fields, such as an order with a customer and a date.
+
+[cols="2,4,3,2",options="header"]
+|===
+| Command | What it does | Headers | The new body
+
+| `HSET` | Set the string value of a hash field | `Key` +
+`Field` +
+`Value` | The body stays
+
+| `HGET` | Get the value of a hash field | `Key` +
+`Field` | The value
+
+| `HSETNX` | Set the value of a hash field only if the field does not exist | `Key` +
+`Field` +
+`Value` | Boolean
+
+| `HMSET` | Set multiple hash fields to multiple values | `Key` +
+`Values` (`Map`) | The body stays
+
+| `HMGET` | Get the values of all the given hash fields | `Key` +
+`Fields` (`List`) | `Collection`
+
+| `HINCRBY` | Increment the integer value of a hash field by the given number | `Key` +
+`Field` +
+`Value` (Long) | Long
+
+| `HEXISTS` | Determine if a hash field exists | `Key` +
+`Field` | Boolean
+
+| `HDEL` | Delete one or more hash fields | `Key` +
+`Field` | The body stays
+
+| `HLEN` | Get the number of fields in a hash | `Key` | Long
+
+| `HKEYS` | Get all the fields in a hash | `Key` | `Set` of String
+
+| `HVALS` | Get all the values in a hash | `Key` | `Collection`
+
+| `HGETALL` | Get all the fields and values in a hash | `Key` | `Map`
+|===
+
+[summary="Redis commands for lists: RPUSH, RPUSHX, LPUSH, LLEN, LRANGE, LTRIM, LINDEX, LINSERT, LSET, LREM, LPOP, RPOP, RPOPLPUSH, BRPOPLPUSH, BLPOP",summary-hash=16cd5360]
+== Lists
+
+[cols="2,4,3,2",options="header"]
+|===
+| Command | What it does | Headers | The new body
+
+| `RPUSH` | Append one or multiple values to a list | `Key` +
+`Value` | Long
+
+| `RPUSHX` | Append a value to a list only if the list exists | `Key` +
+`Value` | Long
+
+| `LPUSH` | Prepend one or multiple values to a list | `Key` +
+`Value` | Long
+
+| `LLEN` | Get the length of a list | `Key` | Long
+
+| `LRANGE` | Get a range of elements from a list | `Key` +
+`Start` (Long) +
+`End` (Long) | `List`
+
+| `LTRIM` | Trim a list to the specified range | `Key` +
+`Start` (Long) +
+`End` (Long) | The body stays
+
+| `LINDEX` | Get an element from a list by its index | `Key` +
+`Index` (Long) | The value
+
+| `LINSERT` | Insert an element `BEFORE` or `AFTER` the element in `Pivot` | `Key` +
+`Value` +
+`Pivot` +
+`Position` | Long
+
+| `LSET` | Set the value of an element in a list by its index | `Key` +
+`Value` +
+`Index` (Long) | The body stays
+
+| `LREM` | Remove elements from a list | `Key` +
+`Value` +
+`Count` (Long) | Long
+
+| `LPOP` | Remove and get the first element in a list | `Key` | The value
+
+| `RPOP` | Remove and get the last element in a list | `Key` | The value
+
+| `RPOPLPUSH` | Remove the last element in a list, append it to another list and return it | `Key` +
+`Destination` | The value
+
+| `BRPOPLPUSH` | Pop a value from a list, push it to another list and return it; or block until one is available | `Key` +
+`Destination` +
+`Timeout` (Long) | The value
+
+| `BLPOP` | Remove and get the first element in a list, or block until one is available. `Timeout` is in seconds | `Key` +
+`Timeout` (Long) | The value
+
+| `BRPOP` | Remove and get the last element in a list, or block until one is available. `Timeout` is in seconds | `Key` +
+`Timeout` (Long) | The value
+|===
+
+[summary="Redis commands for sets: SADD, SMEMBERS, SREM, SPOP, SMOVE, SCARD, SISMEMBER, SINTER, SINTERSTORE, SUNION, SUNIONSTORE, SDIFF, SDIFFSTORE",summary-hash=aed2226f]
+== Sets
+
+[cols="2,4,3,2",options="header"]
+|===
+| Command | What it does | Headers | The new body
+
+| `SADD` | Add one or more members to a set | `Key` +
+`Value` | Long
+
+| `SMEMBERS` | Get all the members in a set | `Key` | `Set`
+
+| `SREM` | Remove one or more members from a set | `Key` +
+`Value` | Long
+
+| `SPOP` | Remove and return a random member from a set | `Key` | The value
+
+| `SMOVE` | Move a member from one set to another | `Key` +
+`Value` +
+`Destination` | Boolean
+
+| `SCARD` | Get the number of members in a set | `Key` | Long
+
+| `SISMEMBER` | Determine if a given value is a member of a set | `Key` +
+`Value` | Boolean
+
+| `SINTER` | Intersect multiple sets | `Key` +
+`Keys` (`List` or `String`) | `Set`
+
+| `SINTERSTORE` | Intersect multiple sets and store the resulting set in a key | `Key` +
+`Keys` (`List` or `String`) +
+`Destination` | The body stays
+
+| `SUNION` | Add multiple sets | `Key` +
+`Keys` (`List` or `String`) | `Set`
+
+| `SUNIONSTORE` | Add multiple sets and store the resulting set in a key | `Key` +
+`Keys` (`List` or `String`) +
+`Destination` | The body stays
+
+| `SDIFF` | Subtract multiple sets | `Key` +
+`Keys` (`List` or `String`) | `Set`
+
+| `SDIFFSTORE` | Subtract multiple sets and store the resulting set in a key | `Key` +
+`Keys` (`List` or `String`) +
+`Destination` | The body stays
+
+| `SRANDMEMBER` | Get one or multiple random members from a set | `Key` | The value
+|===
+
+[summary="Redis commands for sorted sets: ZADD, ZRANGE, ZREM, ZINCRBY, ZRANK, ZREVRANK, ZREVRANGE, ZSCORE, ZCARD, ZCOUNT, ZRANGEBYSCORE, ZREVRANGEBYSCORE, ZREMRANGEBYRANK, ZREMRANGEBYSCORE, ZUNIONSTORE",summary-hash=b2b66c7c]
+== Sorted Sets
+
+Each member has a score, and the set is sorted by it, such as a list of high scores.
+
+[cols="2,4,3,2",options="header"]
+|===
+| Command | What it does | Headers | The new body
+
+| `ZADD` | Add one or more members to a sorted set, or update its score if it already exists | `Key` +
+`Value` +
+`Score` (Double) | Boolean
+
+| `ZRANGE` | Return a range of members in a sorted set, by index | `Key` +
+`Start` (Long) +
+`End` (Long) +
+`WithScore` (Boolean) | The value
+
+| `ZREM` | Remove one or more members from a sorted set | `Key` +
+`Value` | Long
+
+| `ZINCRBY` | Increment the score of a member in a sorted set | `Key` +
+`Value` +
+`Increment` (Double) | Double
+
+| `ZRANK` | Determine the index of a member in a sorted set | `Key` +
+`Value` | Long
+
+| `ZREVRANK` | Determine the index of a member in a sorted set, with scores ordered from high to low | `Key` +
+`Value` | Long
+
+| `ZREVRANGE` | Return a range of members in a sorted set, by index, with scores ordered from high to low | `Key` +
+`Start` (Long) +
+`End` (Long) +
+`WithScore` (Boolean) | The value
+
+| `ZSCORE` | Get the score of a member in a sorted set | `Key` +
+`Value` | Double
+
+| `ZCARD` | Get the number of members in a sorted set | `Key` | Long
+
+| `ZCOUNT` | Count the members in a sorted set with scores within the given values | `Key` +
+`Min` (Double) +
+`Max` (Double) | Long
+
+| `ZRANGEBYSCORE` | Return a range of members in a sorted set, by score | `Key` +
+`Min` (Double) +
+`Max` (Double) | `Set`
+
+| `ZREVRANGEBYSCORE` | Return a range of members in a sorted set, by score, with scores ordered from high to low | `Key` +
+`Min` (Double) +
+`Max` (Double) | `Set`
+
+| `ZREMRANGEBYRANK` | Remove all members in a sorted set within the given indexes | `Key` +
+`Start` (Long) +
+`End` (Long) | The body stays
+
+| `ZREMRANGEBYSCORE` | Remove all members with a score between `Min` and `Max` | `Key` +
+`Min` (Double) +
+`Max` (Double) | The body stays
+
+| `ZUNIONSTORE` | Add multiple sorted sets and store the resulting-sorted set in a new key | `Key` +
+`Keys` (`List` or `String`) +
+`Destination` | The body stays
+
+| `ZINTERSTORE` | Intersect multiple sorted sets and store the resulting sorted set in a new key | `Key` +
+`Keys` (`List` or `String`) +
+`Destination` | The body stays
+|===
+
+[summary="Redis commands for positions: GEOADD, GEODIST, GEOHASH, GEOPOS, GEORADIUS",summary-hash=98a33506]
+== Places on the Map
+
+These commands keep members with a latitude and a longitude, and find the ones near to a point.
+
+[cols="2,4,3,2",options="header"]
+|===
+| Command | What it does | Headers | The new body
+
+| `GEOADD` | Add a member with its latitude and longitude | `Key` +
+`Latitude` (Double) +
+`Longitude` (Double) +
+`Value` | Long
+
+| `GEODIST` | Return the distance in meters between the two members in `Values` | `Key` +
+`Values` (array) | Distance
+
+| `GEOHASH` | Return the Geohash text of a member | `Key` +
+`Value` | `List` of String
+
+| `GEOPOS` | Return the longitude and latitude of a member | `Key` +
+`Value` | `List` of Point
+
+| `GEORADIUS` | Return the members within `Radius` meters around a point | `Key` +
+`Latitude` (Double) +
+`Longitude` (Double) +
+`Radius` (Double) +
+`Count` (Integer) | GeoResults
+
+| `GEORADIUSBYMEMBER` | Return the members within `Radius` meters around the member in `Value` | `Key` +
+`Value` +
+`Radius` (Double) +
+`Count` (Integer) | GeoResults
+|===
+
+[summary="Redis commands for JSON: JSON_SET, JSON_GET, JSON_MERGE",summary-hash=6189e8b6]
+== JSON Documents
+
+These commands need Redis 8. See xref:others:spring-redis-json.adoc[JSON Documents].
+
+[cols="2,4,3,2",options="header"]
+|===
+| Command | What it does | Headers | The new body
+
+| `JSON_SET` | Store a JSON document, or a value in a document | `Key` +
+`Value` (JSON) +
+`Path` (optional) | Boolean, `false` when the path has no place in the document
+
+| `JSON_GET` | Get a JSON document, or an array with the values that the path matches | `Key` +
+`Path` (optional) | String (JSON text)
+
+| `JSON_MERGE` | Merge JSON into a document, or into a value in a document (a JSON merge patch, RFC 7396) | `Key` +
+`Value` (JSON) +
+`Path` (optional) | Boolean, `false` when the path has no place in the document
+
+| `JSON_DEL` | Delete a JSON document, or the values that the path matches | `Key` +
+`Path` (optional) | Long, how many values were deleted
+|===
+
+[summary="Redis commands for other: ECHO, PING",summary-hash=764c6a7e]
+== Other Commands
+
+`PUBLISH` sends a message to a channel, see xref:ROOT:spring-redis-component.adoc#_publish_and_subscribe[Publish and Subscribe].
+
+[cols="2,4,3,2",options="header"]
+|===
+| Command | What it does | Headers | The new body
+
+| `ECHO` | Echo the given string | `Value` | String
+
+| `PING` | Ping the server | - | String
+
+| `PUBLISH` | Post a message to a channel | `Channel` +
+`Message` | The body stays
+|===
+
+The commands `MULTI`, `EXEC`, `DISCARD`, `WATCH`, `UNWATCH` and `QUIT` exist too, but do not use them. Camel takes a connection for each command, so they have no effect on the other commands of your route, and `EXEC` fails with `No ongoing transaction`. For a transaction, use a `redisTemplate` with transaction support, and a transacted route.

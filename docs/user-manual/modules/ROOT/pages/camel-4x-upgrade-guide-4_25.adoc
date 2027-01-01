@@ -865,6 +865,17 @@ without the header that the expression reads) failed with a `NullPointerExceptio
 modes. It now fails with a `RuntimeExchangeException` that says `The correlationExpression was evaluated as null`, as a
 limit expression that gives no value already did. A correlation value of an empty string is still a group of its own.
 
+=== camel-core - useOriginalMessage gives the error handler a copy of the original message
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With `useOriginalMessage()`, the error handler (`onException` or a dead letter channel) now receives a copy of the unit
+of work's original IN message instead of the original instance itself. The same applies to
+`onCompletion().useOriginalBody()`. Previously, modifying the body or headers inside those steps mutated the original
+message, so subsequent failing parts of a `split` or `multicast` with `shareUnitOfWork()`, a second `onCompletion()`
+with `useOriginalBody()`, or a later `+${originalBody}+` saw the modified message. They now see the message as it was
+received.
+
 === camel-health - unhealthyOnRestarting=false and unhealthyOnExhausted=false keep the route and consumer checks UP
 
 [.upgrade-impact-behavior]#Behavior change#
@@ -2608,6 +2619,49 @@ A URI with path segments after the container, such as `azure-storage-blob://acco
 fails at startup; before, the extra segments were silently ignored. Set the blob with the `blobName` option instead. The
 same applies to `azure-storage-datalake` after the file system name (use the `directoryName` and `fileName` options).
 
+=== camel-azure-storage-datalake - createFile no longer sets the CamelAzureStorageDataLakeFileClient header
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The `createFile` operation still returns the created `DataLakeFileClient` as the message body, but it no longer sets the
+`CamelAzureStorageDataLakeFileClient` header on the exchange. Previously, a later file operation in the same route
+silently used that header and acted on the newly created file regardless of its own `fileName`. For example,
+`createFile?directoryName=dir&fileName=a.txt` followed by `appendToFile?fileName=a.txt` appended to `dir/a.txt`, and now
+appends to `a.txt` in the root of the file system, as the file operations take `fileName` from there.
+
+To keep the old behavior, give the file operation the full path, such as `appendToFile?fileName=dir/a.txt`, or set the
+header from the body after `createFile`, and before the body is replaced with the content to append:
+
+[source,java]
+----
+from("direct:start")
+    .to("azure-storage-datalake:account/fs?operation=createFile&directoryName=dir&fileName=a.txt")
+    .setHeader("CamelAzureStorageDataLakeFileClient", body())
+    .setBody(constant("some content"))
+    .to("azure-storage-datalake:account/fs?operation=appendToFile");
+----
+
+With this header, `fileName` and `fileSystemName` are no longer required for a file operation.
+
+=== camel-azure-storage-datalake - The CamelAzureStorageDataLakeLeaseId header is now used
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The producer ignored the `CamelAzureStorageDataLakeLeaseId` header. It is now the lease ID of the request for
+`appendToFile`, `getFile`, `downloadToFile`, `deleteFile`, `flushToFile`, `upload`, `uploadFromFile`, `createFile`,
+`deleteDirectory` and `deleteFileSystem`, unless the `CamelAzureStorageDataLakeRequestCondition` header has a lease ID.
+A route that sets the header, or still has it from an earlier step, now fails with the HTTP status 412 when the lease does
+not match. Remove the header before the operations that must not check the lease.
+
+=== camel-azure-storage-datalake - The recursive consumer with fileDir keeps subdirectories
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The consumer with `fileDir` and `recursive=true` now writes each listed file to its path relative to the `path` option
+under `fileDir`, creating subdirectories as needed, instead of directly into `fileDir`. Previously, files with the same
+name in different directories (for example `a/x.csv` and `b/x.csv`) overwrote each other. A consumer without
+`recursive=true` or with `fileName`, and the `downloadToFile` operation, still write directly into `fileDir`.
+
 === camel-azure-storage-queue - an unsupported credentialType fails at startup
 
 [.upgrade-impact-breaking]#Breaking#
@@ -2646,6 +2700,18 @@ names the line and the position, instead of "No position N defined for the field
 fixed-length and key-value pair), unmarshalling with a model that has an interface or an abstract class as the type of a
 `@Link` field now fails with an `IllegalArgumentException` that names the field, instead of a `RuntimeCamelException`
 caused by an `InstantiationException`. Such a model can still be marshalled.
+
+=== camel-bindy - CSV unmarshal skips blank lines and always honours @CsvRecord(allowEmptyStream)
+
+[.upgrade-impact-behavior]#Behavior change#
+
+CSV unmarshalling now skips empty lines, and lines with only whitespace when `trimLine` is enabled (the default), as the
+fixed-length format does. Before, such a line was bound as a record with default values, or it failed with a mandatory
+field error when the model has required fields.
+
+`@CsvRecord(allowEmptyStream = true)` is now honoured whenever unmarshalling produces no records (for example, a stream
+with only a header line or blank lines), instead of only when `InputStream.available() == 0`. Streams that report
+`available() == 0` while still containing data are now read normally instead of returning an empty list.
 
 === camel-box - getAllEnterpriseOrExternalUsers honors fields without filterTerm
 
@@ -2702,6 +2768,18 @@ and `INVALIDATE_ALL` convert each key of the `CamelCaffeineKeys` header to a `St
 put into a shared cache with a key of another type (such as an `Integer`) is no longer found or removed by these
 actions, and the `CacheLoader` of `caffeine-loadcache` gets `String` keys on `GET_ALL`. Use `String` keys for entries
 that routes read or remove.
+
+=== camel-caffeine, camel-ehcache, camel-hazelcast, camel-infinispan, camel-jcache, camel-redis - the aggregation repositories keep a group that is a list
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The aggregation repositories of these components, and `KeyValueAggregationRepository` with a `MemoryKeyValueRepository`,
+now store the group of `GroupedBodyAggregationStrategy` also when `allowSerializedHeaders` is `false`, which is the
+default. Before, only the last message of each group was left, and the others were lost without an error.
+
+With `GroupedExchangeAggregationStrategy` and `GroupedMessageAggregationStrategy`, the exchange now fails with an error,
+as their values cannot be serialized. Before, messages were lost here too. Nothing changes when
+`allowSerializedHeaders` is `true`.
 
 === camel-camunda - failJob of the job of the worker keeps retries
 
@@ -2895,6 +2973,36 @@ the `privateKey` option. Before, they looked up the key of the `alias` in the ke
 failed with a `NullPointerException` when no password was set. Code that wants the keystore entry calls
 `DigitalSignatureConfiguration.getPrivateKey(alias, password)`. The sign operation itself is not changed.
 
+=== camel-cxf - POJO producer requires Holder for OUT parameters
+
+[.upgrade-impact-breaking]#Breaking#
+
+The CXF POJO producer now requires a `jakarta.xml.ws.Holder` argument for every
+pure `OUT` parameter at its Java method-argument position. With `wrapped=true`,
+the request wrapper occupies the first position, so a body `OUT` or `INOUT` parameter
+in that position is represented by the wrapper and its updated value is read
+from the reply `MessageContentsList`.
+
+Previously, a missing `OUT` `Holder` could be accepted in some cases. For
+example, a SOAP-header combination such as `[in, null, header]` could pass
+validation. An `OUT` parameter before an input parameter could also cause the
+service to be invoked with `null` for that input. In other cases, CXF failed
+later while processing the response, after the service had run. These requests
+are now rejected before the service is invoked.
+
+For `wrapped=false`, provide the `Holder` at the corresponding Java method
+argument position. For `wrapped=true`, later `OUT` and `INOUT` parameters
+require a `Holder` at their corresponding positions. Fill intervening
+positions between the request wrapper and a later output parameter with
+empty `Holder` instances.
+
+For `INOUT` parameters with `wrapped=false`, a plain value remains valid.
+Supplying a `Holder` is optional and allows the updated value to be copied
+into it. With `wrapped=true`, a later `INOUT` parameter requires a `Holder`
+because its input value is already in the request wrapper. An `INOUT` SOAP
+header (`header = true`) is not part of the request wrapper: set the input
+header value on its `Holder`.
+
 === camel-cxf, camel-cxfrs - the continuation timeout error names the continuationTimeout option
 
 [.upgrade-impact-behavior]#Behavior change#
@@ -2942,6 +3050,17 @@ name that a response header is mapped to: with the default `CxfRsHeaderFilterStr
 `org.apache.cxf.message.Message.ENCODING` or `org.apache.cxf.message.Message.RESPONSE_CODE` no longer sets
 `CamelHttpCharacterEncoding` or `CamelHttpResponseCode`. `Content-Type` is mapped as before, and the producer still
 sets `CamelHttpResponseCode` from the status of the response.
+
+=== camel-cxfrs - the proxy-based producer no longer fails with an InvocationTargetException
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With the proxy-based client API (`httpClientAPI=false`) and `synchronous=true`, an HTTP error of the service failed the
+exchange with a `java.lang.reflect.InvocationTargetException`. It is now a `CxfOperationException`, as without
+`synchronous=true`, or the `WebApplicationException` of CXF with `throwExceptionOnFailure=false`. Any other exception
+of the proxy, for example a `ProcessingException` when the connection fails, is no longer wrapped either. Without
+`synchronous=true`, the same applies to an exception that the proxy throws before it sends the request. A route that
+catches `InvocationTargetException` must catch these exceptions instead.
 
 === camel-cyberark-vault - the conjurClient option is an advanced option, the component secretId option is deprecated
 
@@ -4506,6 +4625,35 @@ the route, for example send them to a dead letter topic, so the batch can comple
 
 With `breakOnFirstError=true`, a failed record no longer closes the Kafka consumer and creates a new one. The same consumer seeks back to the last committed offset, waits `breakOnFirstErrorDelayMs` milliseconds (default 1000), and polls again. A partition with no committed offset is seeked to the first record of the poll, or to the first record of the failed batch when that batch started in an earlier poll. With `offsetRepository` or a resume strategy, the consumer seeks to the stored offset. If the seek-back cannot work out the position, the consumer reconnects. A partition with no committed offset then follows `autoOffsetReset`. The failed record is still consumed again, and a record that always fails is still retried. The consumer stays in the group, so a break does not trigger a rebalance. Set `breakOnFirstErrorDelayMs=0` to poll again at once. The delay must stay below `max.poll.interval.ms`.
 
+=== camel-kafka - clear() of the Kafka repositories works on a compacted topic
+
+[.upgrade-impact-behavior]#Behavior change#
+
+`KafkaIdempotentRepository.clear()` and `KafkaKeyValueRepository.clear()` now write a clear record with the reserved
+key `camel-repository-clear` to every partition of the topic, instead of one record without a key. A topic with
+`cleanup.policy=compact`, as the documentation of the repositories recommends, rejects a record without a key, so
+`clear()` failed on such a topic and nothing was removed. A clear record is the latest record of the reserved key in
+its partition, so compaction keeps it. Kafka orders records only within a partition, so a clear record removes only
+the entries of its own partition that were written before it: on a restart, on a topic with any number of partitions,
+the entries written before the clear do not come back, and the entries written after it are not removed by a clear
+record of another partition that is read back after them. Before, one clear record could be read back before the
+entries written before it in another partition, which came back on every restart, and after the entries written after
+it in another partition, which it removed.
+
+A clear record written by an older version, without a key or to one partition only, clears only its own partition, so
+entries of the other partitions that were written before it can come back on a restart until the next clear. An older
+version applies every clear record to the whole cache, so do not clear while older instances still use the topic: a
+clear record of one partition can remove entries written after the clear in another partition there. When writing a
+clear record to a partition fails, the other partitions are still tried and the failure is thrown; clear again to
+clear the partitions that failed. When no clear record could be written, the repository keeps its entries; when at
+least one was written, it stays cleared, as that partition is cleared on the other instances and on a restart.
+
+The key `camel-repository-clear` is reserved and cannot be used as a message id of `KafkaIdempotentRepository`, or
+as a key of `KafkaKeyValueRepository`: `add`, `remove`, `put`, `putIfAbsent` and `delete` of that key now throw an
+`IllegalArgumentException`, and a record of that key that is not a clear is ignored with a WARN. A put or add of
+that key after a clear would replace the clear record of its partition in a compacted topic, and the entries before
+the clear would come back on a restart.
+
 === camel-kafka - closing the consumer waits at most commitTimeoutMs
 
 [.upgrade-impact-behavior]#Behavior change#
@@ -5236,6 +5384,16 @@ Without them, `nativeTransport=true` and `unixDomainSocketPath` fail with
 `Unable to use native transport - both Epoll and KQueue are not available` (respectively
 `Unable to use unix domain sockets - ...`), as they already did when the jar of the platform was missing.
 
+=== camel-netty-http - a request that cannot be turned into a message gets HTTP status 400
+
+[.upgrade-impact-behavior]#Behavior change#
+
+When the consumer cannot turn a request into a message, for example because of a malformed escape such as `%zz` in the
+request URI, it now answers with the HTTP status 400 and closes the connection. Before, it closed the connection without
+a response. This also applies to an exception that a custom `NettyHttpBinding` throws from `toCamelMessage`. The body of
+the response is empty, or the message of the exception with `muteException=false`. The consumer logs a WARN, which
+`logWarnOnBadRequest=false` turns off.
+
 === camel-netty-http - CamelHttpAuthentication is set only after Camel checked the login
 
 [.upgrade-impact-behavior]#Behavior change#
@@ -5626,6 +5784,15 @@ is an intentional trade-off that enables short-lived token refresh.
 The `batch` operation now resolves a `jsonSchema` such as `resource:classpath:schemas/ticket.schema.json` when the
 endpoint starts, as the `chat-completion` and `responses` operations do. Before, it took the value as the schema itself
 and failed every exchange with `Invalid JSON schema content provided in header/option`.
+
+=== camel-openapi-java - a query template of a Rest DSL path is no longer part of the OpenAPI path
+
+[.upgrade-impact-behavior]#Behavior change#
+
+For a Rest DSL path with a query template, such as `+get("/users?auth={myAuth}")+`, the generated OpenAPI document had the
+path `+/users?auth={myAuth}+`, which is not valid, and a query parameter `myAuth`. It now has the path `/users` and the
+query parameter `auth`, which is the name that the client sends. A parameter that the Rest DSL declares for it must be
+named `auth` as well. The routes work as before. Clients generated from the document may have to be generated again.
 
 === camel-openapi-rest-dsl-generator - generated XML with a rest configuration has camel as root element
 
@@ -7059,6 +7226,21 @@ take their values, in order, from the `CamelSqlParameters` header.
 no longer has the named parameters, so a subclass whose `prepareQuery` keeps them in the query gets the values in
 order, unless it also overrides `createPopulateIterator`.
 
+=== camel-sql, camel-cassandraql - the aggregation repository keeps the group of the grouped and string strategies
+
+[.upgrade-impact-behavior]#Behavior change#
+
+`JdbcAggregationRepository` and `CassandraAggregationRepository` now store the group of the strategies that keep it in
+an exchange property until the group is complete, such as `GroupedBodyAggregationStrategy` and
+`StringAggregationStrategy`. Before, only the last message of each group was left, and the others were lost without an
+error.
+
+The values of the group must be serializable. With `GroupedExchangeAggregationStrategy` and
+`GroupedMessageAggregationStrategy` they are not, so the exchange now fails with an error that says so. Before, messages
+were lost here too. Use `GroupedBodyAggregationStrategy`, or a strategy that keeps its result in the message body.
+
+A class of your own in the group must be allowed by the option `deserializationFilter`, as for the message body.
+
 === camel-sql - sql and sql-stored: usePlaceholder, maxRows, outputHeader and batch expressions
 
 [.upgrade-impact-breaking]#Breaking#
@@ -7311,6 +7493,19 @@ A timer with `fixedRate=true` and a `period` of 0 or less used to fail when the 
 `java.util.Timer` rejects such a fixed-rate schedule. It now fires once, as a timer without `fixedRate` already does.
 `runLoggingLevel=OFF` now also turns off the "Timer task started" and "Timer task completed" lines, which were
 logged at TRACE before.
+
+=== camel-tooling-maven - the ID of a Maven repository that is given as a URL
+
+[.upgrade-impact-behavior]#Behavior change#
+
+A Maven repository that is given as a plain URL, such as with the `--repos` option of the Camel CLI, now has an ID that is
+made from the URL, such as `custom-1f0c8e0f7a52`. Before, the IDs were `custom1`, `custom2` and so on, in the order of the
+repositories, so the same ID was used for other repositories in the next run.
+
+The local Maven repository keeps the ID that an artifact was downloaded from. So Camel looks up the artifacts of such a
+repository online once more, and an offline run may not find them before that. If your `settings.xml` has a server or mirror
+for an ID such as `custom1`, then give the repository an ID of your own, as in
+`--repos=myrepo=https://repo.example.com/maven`, and use that ID in `settings.xml`.
 
 === camel-tooling-maven, camel-launcher - Maven and Maven Resolver upgrade
 

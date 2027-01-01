@@ -1,13 +1,14 @@
-= AWS S3 - Consumer Examples
+= AWS S3 - Reading Objects
 :tabs-sync-option:
 
 xref:ROOT:aws2-s3-component.adoc[Back to AWS S3 Component]
 
-[summary="moveAfterRead with destinationBucket; destinationBucketPrefix and destinationBucketSuffix as Simple in RAW(), e.g. date folders; Java, XML, YAML",summary-hash=9392d4c0]
-== MoveAfterRead consumer option
+How to choose the objects that your route reads, and what to do with them afterwards.
 
-In addition to deleteAfterRead, it has been added another option, moveAfterRead. With this option enabled, the consumed object will be moved to a target destinationBucket instead of being only deleted.
-This will require specifying the destinationBucket option. As example:
+[summary="Delete by default, moveAfterRead with destinationBucket, prefix and suffix in Simple, move inside the bucket, or keep with deleteAfterRead=false",summary-hash=901d8f80]
+== [[_moveafterread_consumer_option]][[_additional_consumer_examples]]Move the Objects
+
+Without more options, an object is deleted when your route is done with it. Use `moveAfterRead` to keep it in another bucket:
 
 [tabs]
 ====
@@ -15,8 +16,10 @@ Java::
 +
 [source,java]
 ----
-  from("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&moveAfterRead=true&destinationBucket=myothercamelbucket")
-  .to("mock:result");
+from("aws2-s3:my-bucket?moveAfterRead=true"
+        + "&destinationBucket=my-archive"
+        + "&destinationBucketPrefix=RAW(${date:now:yyyy/MM/dd}/)")
+    .to("bean:invoices?method=pay");
 ----
 
 XML::
@@ -24,8 +27,8 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&amp;moveAfterRead=true&amp;destinationBucket=myothercamelbucket"/>
-    <to uri="mock:result"/>
+  <from uri="aws2-s3:my-bucket?moveAfterRead=true&amp;destinationBucket=my-archive&amp;destinationBucketPrefix=RAW(${date:now:yyyy/MM/dd}/)"/>
+  <to uri="bean:invoices?method=pay"/>
 </route>
 ----
 
@@ -35,117 +38,22 @@ YAML::
 ----
 - route:
     from:
-      uri: aws2-s3://mycamelbucket
+      uri: aws2-s3:my-bucket
       parameters:
-        amazonS3Client: "#amazonS3Client"
         moveAfterRead: true
-        destinationBucket: myothercamelbucket
-      steps:
-        - to:
-            uri: mock:result
-----
-====
-
-In this case, the objects consumed will be moved to _myothercamelbucket_ bucket and deleted from the original one (because of deleteAfterRead set to true as default).
-
-You have also the possibility of using a key prefix/suffix while moving the file to a different bucket.
-The options are `destinationBucketPrefix` and `destinationBucketSuffix`.
-
-Both options support the xref:languages:simple-language.adoc[Simple] expression language.
-Wrap an expression in `RAW()` to prevent the Camel URI parser from interpreting special characters:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&moveAfterRead=true&destinationBucket=myothercamelbucket&destinationBucketPrefix=RAW(pre-)&destinationBucketSuffix=RAW(-suff)")
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&amp;moveAfterRead=true&amp;destinationBucket=myothercamelbucket&amp;destinationBucketPrefix=RAW(pre-)&amp;destinationBucketSuffix=RAW(-suff)"/>
-  <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: aws2-s3://mycamelbucket
-      parameters:
-        amazonS3Client: "#amazonS3Client"
-        moveAfterRead: true
-        destinationBucket: myothercamelbucket
-        destinationBucketPrefix: "RAW(pre-)"
-        destinationBucketSuffix: "RAW(-suff)"
-      steps:
-        - to:
-            uri: mock:result
-----
-====
-
-In this case, an object named `test` is moved to `myothercamelbucket` with the key `pre-test-suff`.
-
-Using a Simple expression, you can build dynamic paths at runtime.
-The following example organises moved objects by date:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&moveAfterRead=true&destinationBucket=myothercamelbucket&destinationBucketPrefix=RAW(${date:now:yyyy/MM/dd}/)")
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&amp;moveAfterRead=true&amp;destinationBucket=myothercamelbucket&amp;destinationBucketPrefix=RAW(${date:now:yyyy/MM/dd}/)"/>
-  <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: aws2-s3://mycamelbucket
-      parameters:
-        amazonS3Client: "#amazonS3Client"
-        moveAfterRead: true
-        destinationBucket: myothercamelbucket
+        destinationBucket: my-archive
         destinationBucketPrefix: "RAW(${date:now:yyyy/MM/dd}/)"
       steps:
         - to:
-            uri: mock:result
+            uri: bean:invoices
+            parameters:
+              method: pay
 ----
 ====
 
-An object named `report.csv` consumed on 2026-05-19 is moved with the key `2026/05/19/report.csv`.
-Expressions are evaluated once per exchange, so each message can produce a different destination key.
+Here, `report.csv` becomes `2027/01/31/report.csv` in the other bucket. Put an expression in `RAW()`, as above. There is also `destinationBucketSuffix`, for the end of the key. Without these two options, the key stays the same.
 
-[summary="Heading over more consumer examples: prefix filtering, polling and batch settings, filtering without deletion, done file",summary-hash=e3b0c442]
-== Additional Consumer Examples
-
-[summary="Consume only objects whose key starts with a prefix (prefix=processed/) with a 30 second delay; Java, XML and YAML",summary-hash=a69301e7]
-== Consumer with prefix filtering
-
-You can configure the consumer to only process objects with a specific prefix:
+You can also move the object inside the same bucket, like to another folder. Then always use a `prefix`, or else Camel finds the moved object again:
 
 [tabs]
 ====
@@ -153,8 +61,10 @@ Java::
 +
 [source,java]
 ----
-  from("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&prefix=processed/&delay=30000")
-  .to("mock:result");
+from("aws2-s3:my-bucket?prefix=in/&moveAfterRead=true"
+        + "&removePrefixOnMove=true&destinationBucket=my-bucket"
+        + "&destinationBucketPrefix=done/")
+    .to("bean:invoices?method=pay");
 ----
 
 XML::
@@ -162,8 +72,8 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&amp;prefix=processed/&amp;delay=30000"/>
-    <to uri="mock:result"/>
+  <from uri="aws2-s3:my-bucket?prefix=in/&amp;moveAfterRead=true&amp;removePrefixOnMove=true&amp;destinationBucket=my-bucket&amp;destinationBucketPrefix=done/"/>
+  <to uri="bean:invoices?method=pay"/>
 </route>
 ----
 
@@ -173,23 +83,24 @@ YAML::
 ----
 - route:
     from:
-      uri: aws2-s3://mycamelbucket
+      uri: aws2-s3:my-bucket
       parameters:
-        amazonS3Client: "#amazonS3Client"
-        prefix: processed/
-        delay: 30000
+        prefix: in/
+        moveAfterRead: true
+        removePrefixOnMove: true
+        destinationBucket: my-bucket
+        destinationBucketPrefix: done/
       steps:
         - to:
-            uri: mock:result
+            uri: bean:invoices
+            parameters:
+              method: pay
 ----
 ====
 
-This will only consume objects that start with "processed/" prefix from the _mycamelbucket_ bucket, with a 30-second polling delay.
+This moves `in/report.csv` to `done/report.csv`.
 
-[summary="delay, maxMessagesPerPoll and includeBody=false for a streamed body that the SDK aborts after 60 seconds; ignoreBody=true for metadata only via HEAD",summary-hash=6c44c923]
-== Consumer with custom polling and batch settings
-
-Configure custom polling intervals and batch sizes:
+To change the object on its way, write the new one with a second S3 endpoint. It has the same key, as the header `CamelAwsS3Key` is still there:
 
 [tabs]
 ====
@@ -197,8 +108,9 @@ Java::
 +
 [source,java]
 ----
-  from("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&delay=60000&maxMessagesPerPoll=5&includeBody=false")
-  .to("mock:result");
+from("aws2-s3:my-bucket")
+    .to("bean:invoices?method=clean")
+    .to("aws2-s3:my-clean-bucket");
 ----
 
 XML::
@@ -206,8 +118,9 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&amp;delay=60000&amp;maxMessagesPerPoll=5&amp;includeBody=false"/>
-    <to uri="mock:result"/>
+  <from uri="aws2-s3:my-bucket"/>
+  <to uri="bean:invoices?method=clean"/>
+  <to uri="aws2-s3:my-clean-bucket"/>
 </route>
 ----
 
@@ -217,24 +130,23 @@ YAML::
 ----
 - route:
     from:
-      uri: aws2-s3://mycamelbucket
-      parameters:
-        amazonS3Client: "#amazonS3Client"
-        delay: 60000
-        maxMessagesPerPoll: 5
-        includeBody: false
+      uri: aws2-s3:my-bucket
       steps:
         - to:
-            uri: mock:result
+            uri: bean:invoices
+            parameters:
+              method: clean
+        - to:
+            uri: aws2-s3:my-clean-bucket
 ----
 ====
 
-This consumer polls every 60 seconds, processes up to 5 objects per poll, and puts the stream of the object in the body instead of reading it into a byte array. Each object is got right before its exchange is routed, and the AWS SDK aborts the stream when nothing was read from it within 60 seconds of the get. Use `ignoreBody: true` to get only the metadata: the consumer then sends a HEAD request for each object, so the content is not downloaded, and the message has no body.
+The bucket is the one of the second endpoint, and not the one in the header `CamelAwsS3BucketName`.
 
-[summary="deleteAfterRead=false with a filter on CamelAwsS3Key, Idempotent Consumer for duplicates; fileName is one object key, not a pattern; missing keys",summary-hash=d12a20ea]
-== Consumer with file filtering and no deletion
+[summary="deleteAfterRead=false reads the same objects at each poll; idempotentConsumer on CamelAwsS3Key with a repository that survives a restart",summary-hash=e03639ca]
+== Keep the Objects
 
-Configure the consumer to not delete files after reading, and to route only the PDF files of a folder:
+With `deleteAfterRead=false`, the objects stay where they are, and *each poll reads them again*. Let the xref:eips:idempotentConsumer-eip.adoc[Idempotent Consumer] skip the ones that you had already:
 
 [tabs]
 ====
@@ -242,9 +154,12 @@ Java::
 +
 [source,java]
 ----
-  from("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&deleteAfterRead=false&prefix=invoices/")
-  .filter(simple("${header.CamelAwsS3Key} ends with '.pdf'"))
-    .to("mock:result");
+from("aws2-s3:my-bucket?deleteAfterRead=false")
+    .idempotentConsumer(
+        simple("${header.CamelAwsS3Key}-${header.CamelAwsS3ETag}"))
+            .idempotentRepository("myRepository")
+        .to("bean:invoices?method=pay")
+    .end();
 ----
 
 XML::
@@ -252,10 +167,78 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&amp;deleteAfterRead=false&amp;prefix=invoices/"/>
+  <from uri="aws2-s3:my-bucket?deleteAfterRead=false"/>
+  <idempotentConsumer idempotentRepository="myRepository">
+    <simple>${header.CamelAwsS3Key}-${header.CamelAwsS3ETag}</simple>
+    <to uri="bean:invoices?method=pay"/>
+  </idempotentConsumer>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: aws2-s3:my-bucket
+      parameters:
+        deleteAfterRead: false
+      steps:
+        - idempotentConsumer:
+            idempotentRepository: myRepository
+            expression:
+              simple:
+                expression: "${header.CamelAwsS3Key}-${header.CamelAwsS3ETag}"
+            steps:
+              - to:
+                  uri: bean:invoices
+                  parameters:
+                    method: pay
+----
+====
+
+The ETag changes with the content, so an object with new content is read again. But Camel still downloads all objects at each poll. For a bucket with many objects, move them instead.
+
+[summary="prefix for a folder, filter on the key for an ending, fileName for one key, doneFileName to wait, includeFolders=false",summary-hash=ab632ed1]
+== Choose the Objects
+
+[cols="2,3",options="header"]
+|===
+| You want | Use
+| The objects of a folder | [[_consumer_with_prefix_filtering]]`prefix=invoices/`
+| Only PDF files | [[_consumer_with_file_filtering_and_no_deletion]]A filter in your route, see below
+| One object | `fileName=reports/summary.pdf`. This is the whole key, and not a pattern
+| To wait until all objects are there | [[_consumer_with_done_file]]`doneFileName=ready.done`. Camel reads the bucket only when an object with this key exists
+| No folders | `includeFolders=false`. Some tools store an empty object for a folder, with a `/` at the end of the key
+| An object whose key is in the message | xref:others:aws2-s3-producer-operations.adoc#_getting_an_object_whose_key_is_known_at_runtime[getObject], and not the consumer
+|===
+
+* *The done file* is read by your route like the others, and deleted with them. To leave it out, use a `prefix` that it does not have. There is one done file for the whole bucket, and not one for each object.
+* *With `fileName`*, nothing happens while there is no such object.
+
+A filter in the route does not help against the deletion: *also the objects that it drops are deleted*. So give your files a folder of their own, or keep all objects:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("aws2-s3:my-bucket?deleteAfterRead=false&prefix=invoices/")
+    .filter(simple("${header.CamelAwsS3Key} endsWith '.pdf'"))
+        .to("bean:invoices?method=pay");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="aws2-s3:my-bucket?deleteAfterRead=false&amp;prefix=invoices/"/>
     <filter>
-        <simple>${header.CamelAwsS3Key} ends with '.pdf'</simple>
-        <to uri="mock:result"/>
+        <simple>${header.CamelAwsS3Key} endsWith '.pdf'</simple>
+        <to uri="bean:invoices?method=pay"/>
     </filter>
 </route>
 ----
@@ -266,40 +249,27 @@ YAML::
 ----
 - route:
     from:
-      uri: aws2-s3://mycamelbucket
+      uri: aws2-s3:my-bucket
       parameters:
-        amazonS3Client: "#amazonS3Client"
         deleteAfterRead: false
         prefix: invoices/
       steps:
         - filter:
             expression:
               simple:
-                expression: "${header.CamelAwsS3Key} ends with '.pdf'"
+                expression: "${header.CamelAwsS3Key} endsWith '.pdf'"
             steps:
               - to:
-                  uri: mock:result
+                  uri: bean:invoices
+                  parameters:
+                    method: pay
 ----
 ====
 
-This consumer lists the objects whose key starts with `invoices/`, and routes the PDF files. It gets every listed
-object, also those that the filter drops, so keep the files to consume under a prefix of their own. As the objects
-are not deleted, the next polls consume them again: use the Idempotent Consumer EIP on the `CamelAwsS3Key` header to
-skip the duplicates.
+[summary="includeBody=false gives the object as a stream instead of a byte array; ignoreBody=true gets the headers only; 60 second limit",summary-hash=1df64098]
+== [[_consumer_with_custom_polling_and_batch_settings]]Large Objects
 
-The `fileName` option is not a pattern: it is the key of one object, for example `fileName=reports/summary.pdf`. With
-`fileName` set, the consumer does not list the bucket, and each poll (every `delay`) gets that one object. While no
-object has that key (for example before it is uploaded, or after `deleteAfterRead` or `moveAfterRead` removed it), each
-poll consumes nothing; other errors such as a missing bucket or access denied still fail the poll. With
-`ignoreBody=true`, the consumer calls `HeadBucket` once on the first missing object to distinguish a missing bucket from
-a missing key (a `403` from `HeadBucket` keeps the empty poll for object-only permissions). To get an
-object whose key is only known at runtime, use the `getObject` operation of the producer, see
-xref:aws2-s3-producer-operations.adoc[Producer Operations].
-
-[summary="doneFileName=ready.done polls the bucket only when that key exists; one fixed key, checked per poll, consumed like the others unless prefix skips it",summary-hash=dcbb1030]
-== Consumer with done file
-
-Use a done file to consume the objects of the bucket only once they are all uploaded:
+By default, Camel reads each object into memory, as a byte array. For large objects, use `includeBody=false`. Then the body is a stream, and the file goes to its target piece by piece:
 
 [tabs]
 ====
@@ -307,8 +277,9 @@ Java::
 +
 [source,java]
 ----
-  from("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&doneFileName=ready.done")
-  .to("mock:result");
+from("aws2-s3:my-bucket?includeBody=false")
+    .setHeader("CamelFileName", simple("${header.CamelAwsS3Key}"))
+    .to("file:downloads");
 ----
 
 XML::
@@ -316,8 +287,11 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&amp;doneFileName=ready.done"/>
-    <to uri="mock:result"/>
+  <from uri="aws2-s3:my-bucket?includeBody=false"/>
+  <setHeader name="CamelFileName">
+    <simple>${header.CamelAwsS3Key}</simple>
+  </setHeader>
+  <to uri="file:downloads"/>
 </route>
 ----
 
@@ -327,16 +301,86 @@ YAML::
 ----
 - route:
     from:
-      uri: aws2-s3://mycamelbucket
+      uri: aws2-s3:my-bucket
       parameters:
-        amazonS3Client: "#amazonS3Client"
-        doneFileName: "ready.done"
+        includeBody: false
       steps:
+        - setHeader:
+            name: CamelFileName
+            expression:
+              simple:
+                expression: "${header.CamelAwsS3Key}"
         - to:
-            uri: mock:result
+            uri: file:downloads
 ----
 ====
 
-This consumer polls the bucket only when an object with the key `ready.done` exists in it. The done file name is one
-fixed key, not a pattern, and it is checked once for each poll, not for each object. The done file is listed and
-consumed like the other objects (and deleted with `deleteAfterRead`), unless the `prefix` option leaves it out.
+Begin to read the stream within 60 seconds, as the AWS library closes it after that. So do slow work afterwards.
+
+To get only the headers, such as the size and the date, use `ignoreBody=true`. The content is not downloaded.
+
+[summary="delay, maxMessagesPerPoll default 10, greedy=true; objects come by key, not by date; faster with threads or seda",summary-hash=fde8e2da]
+== How Fast, and in Which Order
+
+Camel looks into the bucket every half second, and reads up to 10 objects each time, one after the other.
+
+[cols="2,3",options="header"]
+|===
+| You want | Use
+| Fewer requests, as AWS bills them | `delay=60000`, for once in a minute
+| More objects in each poll | `maxMessagesPerPoll=100`. At most 1,000 are possible
+| To go on at once while there are more | `greedy=true`
+|===
+
+S3 lists the objects by their key, and not by their date. When the order is important, put the time into the key, such as `2027-01-31-1001.csv`.
+
+[summary="Two applications on one bucket both read each object; use the master component so that only one reads, tested with two instances",summary-hash=824b0350]
+== Several Instances of Your Application
+
+S3 has no locks. When two instances read the same bucket, *both can get the same object*, and it is processed twice. So let only one of them read, with the xref:ROOT:master-component.adoc[Master] component. When it stops, another one goes on:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("master:invoices:aws2-s3:my-bucket")
+    .to("bean:invoices?method=pay");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="master:invoices:aws2-s3:my-bucket"/>
+  <to uri="bean:invoices?method=pay"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: master:invoices:aws2-s3:my-bucket
+      steps:
+        - to:
+            uri: bean:invoices
+            parameters:
+              method: pay
+----
+====
+
+It needs a cluster service, such as the one for Kubernetes, see xref:manual::clustering.adoc[Clustering].
+
+For many objects, let S3 tell you about new objects: it can send an event to a queue, which you read with xref:ROOT:aws2-sqs-component.adoc[AWS SQS]. All instances can read from the queue, and you do not need to list the bucket.
+
+[summary="CamelBatchSize counts listed objects, also skipped ones; aggregate with completionTimeout instead of completionFromBatchConsumer",summary-hash=b9771cce]
+== Collect the Objects of a Poll
+
+Each message has the xref:manual::batch-consumer.adoc[batch properties], such as `CamelBatchSize`, so that you can collect all objects of a poll with an xref:eips:aggregate-eip.adoc[Aggregate].
+
+But `completionFromBatchConsumer` can wait for ever for an object that was skipped, as another application has deleted it, or as it is a folder. Then the group is completed with objects of the next poll. So use `completionTimeout` instead, which is longer than your route needs for one object, and shorter than the `delay`.

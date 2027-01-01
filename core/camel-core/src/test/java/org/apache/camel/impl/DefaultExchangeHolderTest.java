@@ -180,6 +180,32 @@ public class DefaultExchangeHolderTest extends ContextTestSupport {
         assertEquals("Forced", exchange.getProperty(Exchange.EXCEPTION_CAUGHT, Exception.class).getMessage());
     }
 
+    @Test
+    public void testMarshalAggregateKeepsTheGroup() {
+        for (boolean allowSerializedValues : new boolean[] { false, true }) {
+            Exchange exchange = new DefaultExchange(context);
+            exchange.setProperty("bar", 444);
+            exchange.setProperty(Exchange.GROUPED_EXCHANGE, new ArrayList<>(List.of("A", "B")));
+
+            Exchange answer = new DefaultExchange(context);
+            DefaultExchangeHolder.unmarshal(answer,
+                    DefaultExchangeHolder.marshalAggregate(exchange, allowSerializedValues));
+
+            assertEquals(444, answer.getProperty("bar"));
+            assertEquals(List.of("A", "B"), answer.getProperty(Exchange.GROUPED_EXCHANGE));
+        }
+    }
+
+    @Test
+    public void testMarshalAggregateFailsWhenTheGroupCannotBeSerialized() {
+        Exchange exchange = new DefaultExchange(context);
+        exchange.setProperty(Exchange.GROUPED_EXCHANGE, new ArrayList<>(List.of(new DefaultExchange(context))));
+
+        assertThrows(RuntimeExchangeException.class, () -> DefaultExchangeHolder.marshalAggregate(exchange, false));
+        // the repository decides whether it can store the values
+        assertNotNull(DefaultExchangeHolder.marshalAggregate(exchange, true));
+    }
+
     private DefaultExchangeHolder createHolder(boolean includeProperties) {
         Exchange exchange = new DefaultExchange(context);
         id = exchange.getExchangeId();
