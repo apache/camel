@@ -1,0 +1,319 @@
+= SQL - Aggregation Repository
+:tabs-sync-option:
+
+xref:ROOT:sql-component.adoc[Back to SQL Component]
+
+Keep the groups of the Aggregate EIP in tables, so they are still there after a crash.
+
+[summary="PostgresAggregationRepository or JdbcAggregationRepository with dataSource, transactionManager and repositoryName; two tables; Java, XML, YAML",summary-hash=25c5d598]
+== [[_using_the_jdbc_based_aggregation_repository]]Example
+
+The xref:eips:aggregate-eip.adoc[Aggregate] EIP has its groups in memory. With a repository of this page, they are in two tables. First make the tables, as Camel does not do it. For PostgreSQL:
+
+[source,sql]
+----
+CREATE TABLE aggregation (
+  id VARCHAR(255) NOT NULL PRIMARY KEY,
+  exchange BYTEA NOT NULL,
+  version BIGINT NOT NULL
+);
+CREATE TABLE aggregation_completed (
+  id VARCHAR(255) NOT NULL PRIMARY KEY,
+  exchange BYTEA NOT NULL,
+  version BIGINT NOT NULL
+);
+----
+
+For other databases, the type of `exchange` is `BLOB`. The name of the first table is the `repositoryName`, and the second one has `_completed` at the end.
+
+Then use the repository. This route puts the names of 3 orders together:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+import javax.sql.DataSource;
+
+import org.apache.camel.BindToRegistry;
+import org.apache.camel.builder.AggregationStrategies;
+import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.processor.aggregate.jdbc.PostgresAggregationRepository;
+import org.springframework.jdbc.support.JdbcTransactionManager;
+
+public class OrderRoute extends RouteBuilder {
+
+    @BindToRegistry("groups")
+    public PostgresAggregationRepository groups(DataSource dataSource) {
+        return new PostgresAggregationRepository(
+                new JdbcTransactionManager(dataSource), "aggregation", dataSource);
+    }
+
+    @Override
+    public void configure() {
+        from("direct:order")
+            .aggregate(header("customer"),
+                    AggregationStrategies.flexible(String.class).accumulateInCollection(java.util.ArrayList.class))
+                .aggregationRepository("groups")
+                .completionSize(3)
+                .log("Orders: ${body}");
+    }
+}
+----
+
+XML::
++
+[source,xml]
+----
+<camel>
+  <bean name="txManager" type="org.springframework.jdbc.support.JdbcTransactionManager">
+    <properties>
+      <property key="dataSource" value="#bean:shopDb"/>
+    </properties>
+  </bean>
+  <bean name="groups" type="org.apache.camel.processor.aggregate.jdbc.PostgresAggregationRepository">
+    <properties>
+      <property key="dataSource" value="#bean:shopDb"/>
+      <property key="transactionManager" value="#bean:txManager"/>
+      <property key="repositoryName" value="aggregation"/>
+    </properties>
+  </bean>
+  <bean name="join" type="com.foo.JoinStrategy"/>
+  <route>
+    <from uri="direct:order"/>
+    <aggregate aggregationStrategy="join" aggregationRepository="groups" completionSize="3">
+      <correlationExpression>
+        <header>customer</header>
+      </correlationExpression>
+      <log message="Orders: ${body}"/>
+    </aggregate>
+  </route>
+</camel>
+----
+
+YAML::
++
+[source,yaml]
+----
+- beans:
+    - name: txManager
+      type: org.springframework.jdbc.support.JdbcTransactionManager
+      properties:
+        dataSource: "#bean:shopDb"
+    - name: groups
+      type: org.apache.camel.processor.aggregate.jdbc.PostgresAggregationRepository
+      properties:
+        dataSource: "#bean:shopDb"
+        transactionManager: "#bean:txManager"
+        repositoryName: aggregation
+    - name: join
+      type: com.foo.JoinStrategy
+- route:
+    from:
+      uri: direct:order
+      steps:
+        - aggregate:
+            correlationExpression:
+              header:
+                expression: customer
+            aggregationStrategy: join
+            aggregationRepository: groups
+            completionSize: 3
+            steps:
+              - log:
+                  message: "Orders: ${body}"
+----
+====
+
+In XML and YAML, `join` is a class of yours that puts the new body to the one that is there:
+
+[source,java]
+----
+package com.foo;
+
+import org.apache.camel.AggregationStrategy;
+import org.apache.camel.Exchange;
+
+public class JoinStrategy implements AggregationStrategy {
+
+    @Override
+    public Exchange aggregate(Exchange group, Exchange next) {
+        if (group == null) {
+            return next;
+        }
+        String all = group.getMessage().getBody(String.class) + "," + next.getMessage().getBody(String.class);
+        group.getMessage().setBody(all);
+        return group;
+    }
+}
+----
+
+[WARNING]
+====
+The strategy must keep its result in the body or in headers. `GroupedBodyAggregationStrategy`, `GroupedExchangeAggregationStrategy`, `GroupedMessageAggregationStrategy` and `StringAggregationStrategy` keep it in an exchange property, which is not stored. With them, only the last message of each group is left, and the others are lost without an error.
+====
+
+[summary="JdbcAggregationRepository, PostgresAggregationRepository, and the two Clustered ones; PostgreSQL uses ON CONFLICT DO NOTHING",summary-hash=97122196]
+== [[_postgresql_case]]Which Repository
+
+[cols="1,2",options="header"]
+|===
+| Your database | Repository
+| PostgreSQL | `PostgresAggregationRepository`
+| Any other | `JdbcAggregationRepository`
+| PostgreSQL, and several instances that recover their groups | `ClusteredPostgresAggregationRepository`
+| Any other, and several instances that recover their groups | `ClusteredJdbcAggregationRepository`
+|===
+
+With PostgreSQL, an error in a statement breaks the whole transaction. So its repository uses `+INSERT ... ON CONFLICT DO NOTHING+`, which is no error when another instance has added the row.
+
+[summary="The body and headers are stored with Java serialization; Serializable, serialVersionUID, deserializationFilter; text columns with storeBodyAsText and headersToStoreAsText",summary-hash=c6cdcc8a]
+== [[_database]][[_codec_serialization]]What Is Stored
+
+The whole message is in the column `exchange`, with its body and headers. In the first table, `id` is the correlation key. In the second one, with the groups that are complete, it is the id of the exchange.
+
+* *The body must be `Serializable`*, such as a text, a list or a map. Otherwise it is left out, with a `WARN` in the log. The easiest way is to keep the body as text, such as JSON, until the group is complete.
+* *For a class of your own*, set `deserializationFilter`. By default, only classes of Java and Camel are allowed. Also give the class a fixed `serialVersionUID`, as a changed class cannot read old rows.
+* *Exchange properties are not stored*, see the warning above.
+* *Keep the groups small.* Each new message reads the whole group, and writes it again. So for a group twice as large, four times as much is written. Oracle also keeps the old versions of these values, which needs much space.
+
+[summary="storeBodyAsText and headersToStoreAsText write the body and headers in columns of their own, for reading with SQL; the repository does not read them",summary-hash=8cf7e19a]
+=== [[_storing_body_and_headers_as_text]]Columns That You Can Read
+
+To look at the groups with SQL, store the body and some headers as text too. Add the columns to both tables, here `body VARCHAR(1000)` and `customer VARCHAR(1000)`, and set these options:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+@BindToRegistry("groups")
+public PostgresAggregationRepository groups(DataSource dataSource) {
+    PostgresAggregationRepository repository = new PostgresAggregationRepository(
+            new JdbcTransactionManager(dataSource), "aggregation", dataSource);
+    repository.setStoreBodyAsText(true);
+    repository.setHeadersToStoreAsText(List.of("customer"));
+    return repository;
+}
+----
+
+XML::
++
+[source,xml]
+----
+<bean name="groups" type="org.apache.camel.processor.aggregate.jdbc.PostgresAggregationRepository">
+  <properties>
+    <property key="dataSource" value="#bean:shopDb"/>
+    <property key="transactionManager" value="#bean:txManager"/>
+    <property key="repositoryName" value="aggregation"/>
+    <property key="storeBodyAsText" value="true"/>
+    <property key="headersToStoreAsText[0]" value="customer"/>
+  </properties>
+</bean>
+----
+
+YAML::
++
+[source,yaml]
+----
+- beans:
+    - name: groups
+      type: org.apache.camel.processor.aggregate.jdbc.PostgresAggregationRepository
+      properties:
+        dataSource: "#bean:shopDb"
+        transactionManager: "#bean:txManager"
+        repositoryName: aggregation
+        storeBodyAsText: true
+        "headersToStoreAsText[0]": customer
+----
+====
+
+Camel does not read these columns. It only uses `exchange`.
+
+[summary="A completed group that fails is sent again every 5 seconds; maximumRedeliveries with deadLetterUri; the count is in memory; clustering with instanceId and recoveryByInstance",summary-hash=7666941c]
+== When a Group Fails
+
+A complete group stays in the second table until its route is done without an error. When it fails, or the application crashes, Camel sends the group again, every 5 seconds (`recoveryInterval`), until it works.
+
+To stop after some tries, set both options:
+
+[cols="1,3",options="header"]
+|===
+| Option | Description
+| `maximumRedeliveries` | The number of tries. It has no effect without `deadLetterUri`
+| `deadLetterUri` | Where the group goes after that
+|===
+
+The tries are counted in memory, so after a restart of the application, they start at 0.
+
+[summary="ClusteredJdbcAggregationRepository with instanceId and recoveryByInstance=true; instance_id column; groups of a stopped instance wait",summary-hash=bb52dffe]
+=== [[_clustering]]Several Instances
+
+Several instances can use the same tables. Turn on `optimisticLocking` on the xref:eips:aggregate-eip.adoc[Aggregate] EIP, so that they do not overwrite the groups of each other.
+
+But then each instance sends failed groups again, also the ones that another instance is still working on. Use one of the `Clustered` repositories, so that each instance only looks after its own groups:
+
+* Set `recoveryByInstance=true`, and `instanceId` to a name that is different for each instance, and the same after a restart.
+* Add the column `instance_id VARCHAR(255)` to the second table.
+
+NOTE: The groups of an instance that is stopped wait until it starts again. To give them to another one, change `instance_id` in the second table.
+
+[summary="optimisticLocking with DefaultJdbcOptimisticLockingExceptionMapper: SQLState 23, DataIntegrityViolationException, ConstraintViolation, classNames",summary-hash=5b048444]
+=== [[_optimistic_locking]]Two Instances Change the Same Group
+
+With `optimisticLocking`, when two instances change a group at the same time, one of them gets an error from the database and tries again. Camel knows this error by one of these:
+
+* It is an `SQLException` with a state that starts with `23`.
+* It is a `DataIntegrityViolationException`.
+* The name of its class has `ConstraintViolation` in it.
+
+When your driver has other exceptions, add their classes:
+
+._XML-only: bean declarations for `JdbcAggregationRepository` with custom optimistic locking exception mapper_
+[source,xml]
+----
+<camel>
+  <!-- use the default mapper with extra FQN class names from our JDBC driver -->
+  <bean name="vendorExceptions" type="java.util.Set" factoryMethod="of">
+    <constructors>
+      <constructor index="0" value="com.foo.sql.MyViolationException"/>
+      <constructor index="1" value="com.foo.sql.MyOtherViolationException"/>
+    </constructors>
+  </bean>
+  <bean name="myExceptionMapper" type="org.apache.camel.processor.aggregate.jdbc.DefaultJdbcOptimisticLockingExceptionMapper">
+    <properties>
+      <property key="classNames" value="#bean:vendorExceptions"/>
+    </properties>
+  </bean>
+
+  <bean name="repo" type="org.apache.camel.processor.aggregate.jdbc.JdbcAggregationRepository">
+    <properties>
+      <property key="transactionManager" value="#bean:transactionManager"/>
+      <property key="repositoryName" value="aggregation"/>
+      <property key="dataSource" value="#bean:dataSource"/>
+      <property key="jdbcOptimisticLockingExceptionMapper" value="#bean:myExceptionMapper"/>
+    </properties>
+  </bean>
+</camel>
+----
+
+[summary="transactionManager is required; propagationBehaviorName in a transacted route; start checks the tables; lobHandler; useRecovery",summary-hash=c47637ae]
+== [[_transaction]][[_service_startstop]][[_aggregator_configuration]][[_propagation_behavior]]More Options
+
+[cols="1,3",options="header"]
+|===
+| Option | Description
+
+| `transactionManager`
+| A Spring `PlatformTransactionManager`. You must set it
+
+| `propagationBehaviorName`
+| How the repository joins a transaction of your route that uses the same transaction manager, such as `PROPAGATION_NESTED`. The names are from `TransactionDefinition` of Spring
+
+| `lobHandler`
+| How the column `exchange` is read and written. The default works with the current drivers, also the one of Oracle
+|===
+
+The repository tests the connection and the tables when it starts. If something is wrong, the application does not start. Each Aggregate EIP needs its own repository, with two tables of its own.
