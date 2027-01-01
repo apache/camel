@@ -329,7 +329,7 @@ public class KeyValueAggregationRepository extends ServiceSupport
     // its data in memory. Only a MemoryKeyValueRepository accepts any object (putObject), so it keeps the holder
     private Object storableValue(Exchange exchange) {
         if (repository instanceof MemoryKeyValueRepository) {
-            return DefaultExchangeHolder.marshal(exchange, true, allowSerializedHeaders);
+            return DefaultExchangeHolder.marshalAggregate(exchange, allowSerializedHeaders);
         }
         return KeyValueExchangeCodec.encode(exchange, allowSerializedHeaders);
     }

@@ -156,6 +156,26 @@ public class DefaultExchangeHolder implements Serializable {
     }
 
     /**
+     * Creates a payload object for an aggregation repository, with the exchange properties and variables, and with the
+     * group of the aggregation strategy (see {@link #addGroupedExchange(DefaultExchangeHolder, Exchange)}).
+     * <p>
+     * The group is also included when <tt>allowSerializedValues</tt> is <tt>false</tt>, as it is the result of the
+     * aggregation.
+     *
+     * @param  exchange                 the exchange, must <b>not</b> be <code>null</code>
+     * @param  allowSerializedValues    whether or not to include serialized values
+     * @return                          the holder object with information copied from the exchange
+     * @throws RuntimeExchangeException is thrown if the group has a value that cannot be serialized
+     */
+    public static DefaultExchangeHolder marshalAggregate(Exchange exchange, boolean allowSerializedValues) {
+        DefaultExchangeHolder payload = marshal(exchange, true, allowSerializedValues);
+        if (payload.properties == null || !payload.properties.containsKey(Exchange.GROUPED_EXCHANGE)) {
+            addGroupedExchange(payload, exchange);
+        }
+        return payload;
+    }
+
+    /**
      * Transfers the information from the payload to the exchange.
      *
      * @param exchange the exchange to set values from the payload, must <b>not</b> be <code>null</code>
