@@ -3,87 +3,141 @@
 
 xref:ROOT:jms-component.adoc[Back to JMS Component]
 
-[summary="Body types to TextMessage, MapMessage, ObjectMessage (objectMessageEnabled), BytesMessage and back; MessageFormatException, streamMessageTypeEnabled",summary-hash=0e4222f2]
-== Message Mapping between JMS and Camel
+How the body and the headers of a Camel message become a JMS message, and back.
 
-Camel automatically maps messages between `jakarta.jms.Message` and
-`org.apache.camel.Message`.
+[summary="Body types to text, map, bytes, stream or object messages, and what the receiver gets; files and streams are bytes",summary-hash=be8a7ef3]
+== [[_message_mapping_between_jms_and_camel]]The Body
 
-When sending a JMS message, Camel converts the message body to the
-following JMS message types:
+[cols="2,2,3",options="header"]
+|===
+| Body that you send | JMS message | Body of the receiver
+| `String` and other text, an XML document | `TextMessage` | `String`
+| `Map` | `MapMessage` | `Map`. Values must be simple: texts, numbers, `true` and `false`, and `byte[]`
+| `byte[]`, a file, a stream, a reader | `BytesMessage` | `byte[]`
+| `null` | `Message` | `null`
+| An object that is `Serializable`, such as a list | None, sending fails | With `objectMessageEnabled=true` on both sides, the object
+| Any other object | None, sending fails | Make it JSON first, with xref:eips:marshal-eip.adoc[Marshal]
+|===
 
-[width="100%",cols="10%,10%,80%",options="header",]
-|=======================================================================
-|Body Type |JMS Message |Comment
-|`String` |`jakarta.jms.TextMessage` | 
+WARNING: With `objectMessageEnabled=true`, Java creates objects from what it receives. Use it only when you trust everybody who can send to this queue.
 
-|`CharSequence` |`jakarta.jms.TextMessage` |Other text, such as a `StringBuilder` or a Groovy GString, is converted
-to `String`.
+For streams instead of bytes, set `streamMessageTypeEnabled=true`. For large messages with Artemis, `artemisStreamingEnabled=true` is better: it does not keep the whole body in memory.
 
-|`org.w3c.dom.Node` |`jakarta.jms.TextMessage` |The DOM will be converted
-to `String`.
+[summary="jmsMessageType=Text on the endpoint, or the CamelJmsMessageType header for one message",summary-hash=c7c4e3e0]
+=== [[_controlling_the_mapping_strategy_selected]]Choose the Type
 
-|`Map` |`jakarta.jms.MapMessage` | 
+With `jmsMessageType`, you choose the type, and Camel converts the body. This sends a file as text:
 
-|`java.io.Serializable` |`jakarta.jms.ObjectMessage` |Only with `objectMessageEnabled=true`. Otherwise sending fails,
-and the error names the class of the body.
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:orders")
+    .to("jms:queue:orders?jmsMessageType=Text");
+----
 
-|`byte[]` |`jakarta.jms.BytesMessage` | 
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:orders"/>
+  <to uri="jms:queue:orders?jmsMessageType=Text"/>
+</route>
+----
 
-|`java.io.File` |`jakarta.jms.BytesMessage` | 
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:orders
+      steps:
+        - to:
+            uri: jms:queue:orders
+            parameters:
+              jmsMessageType: Text
+----
+====
 
-|`java.io.Reader` |`jakarta.jms.BytesMessage` | 
+For one message, set the header `CamelJmsMessageType`. The values are `Text`, `Bytes`, `Map`, `Object`, `Stream` and `Blob`.
 
-|`java.io.InputStream` |`jakarta.jms.BytesMessage` |
+[summary="Names must be Java identifiers; dots and hyphens become _DOT_ and _HYPHEN_; only simple values; Camel headers are not sent",summary-hash=b897be7d]
+== [[_message_format_when_sending]][[_message_header_mapping]][[_jmsheaderfilterstrategy]]Headers That You Send
 
-|`org.apache.camel.WrappedFile` |`jakarta.jms.BytesMessage` |
+Headers become properties of the JMS message, with some rules:
 
-|`org.apache.camel.StreamCache` |`jakarta.jms.BytesMessage` |
+[cols="2,3",options="header"]
+|===
+| Header | What happens
+| Text, number, `true` or `false` | It is sent
+| A date, `BigDecimal` or `BigInteger` | It is sent as text
+| Another value, such as a list or an object | It is *not* sent. You see it only with `DEBUG` logging
+| A name with a dot or a hyphen, such as `order-id` | It is sent as `order_HYPHEN_id`, and a dot as `_DOT_`. A Camel receiver gets the right name back. Others do not
+| `Camel...` | It is not sent
+| `JMSCorrelationID`, `JMSType` and `JMSReplyTo` | They are set on the message
+| `JMSPriority`, `JMSExpiration` and `JMSDeliveryMode` | They are used only with `preserveMessageQos=true`, see xref:others:jms-sending.adoc#_quality_of_service[Priority, Expiry and Persistence]
+| `JMSXGroupID` | It is sent, and keeps the xref:others:jms-consumer.adoc#_message_order_with_concurrent_consumers[order] of a group
+| `JMS_IBM_...` and others of a broker | They are sent, see <<_vendor_specific_properties,below>>
+|===
 
-|`java.nio.ByteBuffer` |`jakarta.jms.BytesMessage` |
+To change the names in another way, use `jmsKeyFormatStrategy`.
 
-|`null` |`jakarta.jms.Message` |A message without a body.
-|=======================================================================
+[summary="ClassicJmsHeaderFilterStrategy also sends Camel headers such as CamelFileName, as Camel 4.8 did",summary-hash=83303136]
+=== [[_classicjmsheaderfilterstrategy]]Send the Headers of Camel Too
 
-A body of any other type is first converted to a `java.io.File` or `java.io.InputStream` and sent as a
-`jakarta.jms.BytesMessage`. When no conversion fits (for example a POJO that is not `Serializable`), sending fails
-with a `jakarta.jms.MessageFormatException` that names the class of the body, so the body is not lost. Implement
-`java.io.Serializable` (and enable `objectMessageEnabled`), force a type with the `jmsMessageType` option, or marshal
-the body (for example to JSON) before sending it.
+Up to Camel 4.8, headers such as `CamelFileName` were sent too. When another Camel application needs them, set the old strategy there and here:
 
-NOTE: When the `streamMessageTypeEnabled` option is enabled, bodies of type
-`java.io.File`, `java.io.Reader`, `java.io.InputStream`,
-`org.apache.camel.WrappedFile` and `org.apache.camel.StreamCache` are sent as
-`jakarta.jms.StreamMessage` instead of `jakarta.jms.BytesMessage`. When
-`artemisStreamingEnabled` is in effect, Camel enforces
-`jakarta.jms.BytesMessage` even then, because ActiveMQ Artemis has an
-optimised streaming mode that requires bytes messages.
+[source,properties]
+----
+camel.beans.allHeaders = #class:org.apache.camel.component.jms.ClassicJmsHeaderFilterStrategy
+camel.component.jms.header-filter-strategy = #bean:allHeaders
+----
 
-When receiving a JMS message, Camel converts the JMS message to the
-following body type:
+Or send only the ones that you need, with a name of your own.
 
-[width="100%",cols="50%,50%",options="header",]
-|=============================================
-|JMS Message |Body Type
-|`jakarta.jms.TextMessage` |`String`
-|`jakarta.jms.BytesMessage` |`byte[]`
-|`jakarta.jms.MapMessage` |`Map<String, Object>`
-|`jakarta.jms.ObjectMessage` |`Object`
-|`jakarta.jms.StreamMessage` |`java.io.InputStream`
-|=============================================
+[summary="JMS_vendor_ headers such as JMS_IBM_Character_Set sent as properties; refused ones logged; byte[] values need allowAdditionalHeaders",summary-hash=ca4c1f77]
+=== Vendor-specific properties
 
-[summary="mapJmsMessage=false passes the jakarta.jms.Message through; forward as received with forceSendOriginalMessage=true; includeSentJMSMessageID",summary-hash=995a7d36]
-== Disabling auto-mapping of JMS messages
+The JMS specification keeps the `JMS_<vendor>_` prefix for the properties of a JMS provider, such as
+`JMS_IBM_Character_Set` of IBM MQ. Set them as message headers: Camel sends such a header as a property of the JMS
+message, while it does not send exchange properties.
 
-You can use the `mapJmsMessage` option to disable the auto-mapping
-above. If disabled, Camel will not try to map the received JMS message,
-but instead uses it directly as the payload. This allows you to avoid
-the overhead of mapping and let Camel just pass through the JMS message.
-For instance, it even allows you to route `jakarta.jms.ObjectMessage` JMS
-messages with classes you do *not* have on the classpath.
+Since Camel 4.22, when the JMS provider refuses a vendor-specific property, for example because it is read-only,
+Camel logs a WARN and sends the message without it.
 
-To forward a message from one queue to another as it was received, set `mapJmsMessage=false` on the consumer and
-`forceSendOriginalMessage=true` on the producer:
+A JMS property holds only primitives and strings, so Camel drops a header whose value is a `byte[]`, such as the IBM MQ
+message descriptor field `JMS_IBM_MQMD_MsgId`, unless the `allowAdditionalHeaders` option names it, for example
+`allowAdditionalHeaders=JMS_IBM_MQMD_*`. IBM MQ also writes the `JMS_IBM_MQMD_*` fields only to a destination with its
+`WMQ_MQMD_WRITE_ENABLED` property set to `true`, see
+xref:others:jms-sending.adoc#_setting_jms_provider_options_on_the_destination[Options of IBM MQ].
+
+[summary="JMSDestination, JMSMessageID, JMSCorrelationID, JMSReplyTo, JMSRedelivered, JMSXDeliveryCount and the properties of the message",summary-hash=f11c95fe]
+== [[_message_format_when_receiving]]Headers That You Receive
+
+Each property of the JMS message is a header. In addition, you get:
+
+[cols="2,2,3",options="header"]
+|===
+| Header | Type | What it is
+| `JMSMessageID` | `String` | The ID that the broker client gave it
+| `JMSCorrelationID` | `String` | The ID that connects a reply to its request
+| `JMSDestination` | `Destination` | The queue or topic
+| `JMSReplyTo` | `Destination` | Where the sender wants the reply
+| `JMSTimestamp`, `JMSExpiration` | `long` | When it was sent, and when it expires, or 0
+| `JMSPriority`, `JMSDeliveryMode` | `int` | From 0 to 9, and 2 for persistent
+| `JMSRedelivered` | `boolean` | Whether it was delivered before
+| `JMSXDeliveryCount` | `int` | Which attempt this is, from 1
+| `JMSXGroupID`, `JMSType` | `String` | As the sender has set them
+|===
+
+[summary="mapJmsMessage=false gives the jakarta.jms.Message as the body; forceSendOriginalMessage=true sends it on unchanged",summary-hash=a7f7f671]
+== [[_disabling_auto_mapping_of_jms_messages]]Move Messages Without Reading Them
+
+To move messages from one queue to another as they are, tell Camel not to read them:
 
 [tabs]
 ====
@@ -122,21 +176,12 @@ YAML::
 ----
 ====
 
-The forwarded message keeps the body and the properties of the received message. It is still a new message for the
-JMS provider: the provider sets a new `JMSMessageID` and `JMSTimestamp` when it sends the message, as well as the other
-header fields that the send method sets, such as `JMSDestination` and `JMSExpiration`. With
-`includeSentJMSMessageID=true` on the producer, the `JMSMessageID` header of the exchange is the ID of the message that
-was sent (only for `InOnly` messages).
+The body is then the `jakarta.jms.Message` itself. This also works for messages with Java classes that you do not have. The message gets a new `JMSMessageID` and a new timestamp.
 
-[summary="messageConverter option with a Spring MessageConverter for sending or consuming, in Java, XML and YAML",summary-hash=3a5b11ed]
-== Using a custom MessageConverter
+[summary="messageConverter option with a Spring MessageConverter bean, for sending and receiving",summary-hash=b0800a40]
+== [[_using_a_custom_messageconverter]]A Mapping of Your Own
 
-You can use the `messageConverter` option to do the mapping yourself in
-a Spring `org.springframework.jms.support.converter.MessageConverter`
-class.
-
-For example, in the route below, we use a custom message converter when
-sending a message to the JMS order queue:
+To do it all yourself, write a `MessageConverter` of Spring, and set it on the endpoint, to send or to receive:
 
 [tabs]
 ====
@@ -144,7 +189,8 @@ Java::
 +
 [source,java]
 ----
-from("file://inbox/order").to("jms:queue:order?messageConverter=#myMessageConverter");
+from("file:orders")
+    .to("jms:queue:orders?messageConverter=#myConverter");
 ----
 
 XML::
@@ -152,8 +198,8 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="file://inbox/order"/>
-  <to uri="jms:queue:order?messageConverter=#myMessageConverter"/>
+  <from uri="file:orders"/>
+  <to uri="jms:queue:orders?messageConverter=#myConverter"/>
 </route>
 ----
 
@@ -163,222 +209,16 @@ YAML::
 ----
 - route:
     from:
-      uri: file://inbox/order
+      uri: file:orders
       steps:
         - to:
-            uri: jms:queue:order
+            uri: jms:queue:orders
             parameters:
-              messageConverter: "#myMessageConverter"
+              messageConverter: "#myConverter"
 ----
 ====
 
-You can also use a custom message converter when consuming from a JMS
-destination.
+[summary="pollEnrich and ConsumerTemplate read the whole body at once, except with mapJmsMessage=false, StreamMessage and artemisStreamingEnabled",summary-hash=8b03820f]
+== One Message With Poll Enrich
 
-[summary="jmsMessageType option (e.g. Text) forces the JMS message type; per message with the CamelJmsMessageType header and JmsMessageType enum",summary-hash=c95afdee]
-== Controlling the mapping strategy selected
-
-You can use the `jmsMessageType` option on the endpoint URL to force a
-specific message type for all messages.
-
-In the route below, we poll files from a folder and send them as
-`jakarta.jms.TextMessage` as we have forced the JMS producer endpoint to
-use text messages:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("file://inbox/order").to("jms:queue:order?jmsMessageType=Text");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="file://inbox/order"/>
-  <to uri="jms:queue:order?jmsMessageType=Text"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: file://inbox/order
-      steps:
-        - to:
-            uri: jms:queue:order
-            parameters:
-              jmsMessageType: Text
-----
-====
-
-You can also specify the message type to use for each message by setting
-the header with the key `CamelJmsMessageType`. For example:
-
-._Java-only: uses the `JmsMessageType` enum which requires Java code_
-[source,java]
-----
-from("file://inbox/order").setHeader("CamelJmsMessageType", JmsMessageType.Text).to("jms:queue:order");
-----
-
-The possible values are defined in the `enum` class,
-`org.apache.camel.jms.JmsMessageType`.
-
-[summary="Header key rules for JMSX, JMS_ vendor and JMS keys; _DOT_ and _HYPHEN_ replacement, jmsKeyFormatStrategy; allowed value types, dropped headers",summary-hash=b8ee6ffe]
-== Message format when sending
-
-The exchange sent over the JMS wire must conform to the
-https://jakarta.ee/specifications/messaging/3.1/apidocs/jakarta.messaging/jakarta/jms/Message.html[JMS Message
-spec].
-
-For the `exchange.in.header` the following rules apply for the header
-**keys**:
-
-* Keys starting with `JMSX` are sent as properties, except those that the JMS provider sets, such as
-`JMSXDeliveryCount` or `JMSXUserID`.
-* Keys starting with `JMS_` and a vendor name, such as `JMS_IBM_Character_Set`, are sent as vendor-specific properties.
-See <<_vendor_specific_properties,Vendor-specific properties>>.
-* Other keys starting with `JMS` and a letter, such as `JMSType` or `JMSCorrelationID`, are reserved for the standard
-JMS headers: Camel sets the ones it supports on the message and drops the others.
-* `exchange.in.headers` keys must be literals and all be valid Java
-identifiers (do not use dots in the key name).
-* Camel replaces dots & hyphens and the reverse when consuming JMS
-messages: +
- `.` is replaced by `+_DOT_+` and the reverse replacement when Camel
-consumes the message. +
- `-` is replaced by `+_HYPHEN_+` and the reverse replacement when Camel
-consumes the message.
-* See also the option `jmsKeyFormatStrategy`, which allows use of your
-own custom strategy for formatting keys.
-
-For the `exchange.in.header`, the following rules apply for the header
-**values**:
-
-* The values must be primitives or their counter-objects (such as
-`Integer`, `Long`, `Character`). The types, `String`, `CharSequence`,
-`Date`, `BigDecimal` and `BigInteger` are all converted to their
-`toString()` representation. All other types are dropped.
-
-Camel will log with category `org.apache.camel.component.jms.JmsBinding`
-at *DEBUG* level if it drops a given header value. For example:
-
-----
-2008-07-09 06:43:04,046 [main           ] DEBUG JmsBinding
-  - Ignoring non primitive header: order of class: org.apache.camel.component.jms.issues.DummyOrder with value: DummyOrder{orderId=333, itemId=4444, quantity=2}
-----
-
-[summary="JMS_vendor_ headers such as JMS_IBM_Character_Set sent as properties; refused ones logged; byte[] values need allowAdditionalHeaders",summary-hash=10796beb]
-=== Vendor-specific properties
-
-The JMS specification keeps the `JMS_<vendor>_` prefix for the properties of a JMS provider, such as
-`JMS_IBM_Character_Set` of IBM MQ. Set them as message headers: Camel sends such a header as a property of the JMS
-message, while it does not send exchange properties.
-
-Since Camel 4.22, when the JMS provider refuses a vendor-specific property, for example because it is read-only,
-Camel logs a WARN and sends the message without it.
-
-A JMS property holds only primitives and strings, so Camel drops a header whose value is a `byte[]`, such as the IBM MQ
-message descriptor field `JMS_IBM_MQMD_MsgId`, unless the `allowAdditionalHeaders` option names it, for example
-`allowAdditionalHeaders=JMS_IBM_MQMD_*`. IBM MQ also writes the `JMS_IBM_MQMD_*` fields only to a destination with its
-`WMQ_MQMD_WRITE_ENABLED` property set to `true`, see
-xref:ROOT:jms-component.adoc#_setting_jms_provider_options_on_the_destination[Setting JMS provider options on the destination].
-
-[summary="Headers set on receive (JMSCorrelationID, JMSReplyTo, JMSXGroupID...); JMSXDeliveryCount to stop retries; body read before close in pollEnrich",summary-hash=69db2aee]
-== Message format when receiving
-
-Camel adds the following JMS properties to the In message headers when
-it receives a JMS message:
-
-[width="100%",cols="10%,10%,80%",options="header",]
-|=======================================================================
-|Header |Type |Description
-|`JMSCorrelationID` |`String` |The JMS correlation ID.
-
-|`JMSDeliveryMode` |`int` |The JMS delivery mode.
-
-|`JMSDestination` |`jakarta.jms.Destination` |The JMS destination.
-
-|`JMSExpiration` |`long` |The JMS expiration.
-
-|`JMSMessageID` |`String` |The JMS unique message ID.
-
-|`JMSPriority` |`int` |The JMS priority (with 0 as the lowest priority
-and 9 as the highest).
-
-|`JMSRedelivered` |`boolean` |Whether the JMS message is redelivered.
-
-|`JMSReplyTo` |`jakarta.jms.Destination` |The JMS reply-to destination.
-
-|`JMSTimestamp` |`long` |The JMS timestamp.
-
-|`JMSType` |`String` |The JMS type.
-
-|`JMSXGroupID` |`String` |The JMS group ID.
-|=======================================================================
-
-As all the above information is standard JMS, you can check the
-https://jakarta.ee/specifications/messaging/3.1/apidocs/jakarta.messaging/jakarta/jms/Message.html[JMS
-documentation] for further details.
-
-Each JMS property of the message is also a header, among them the `JMSX` properties that the JMS client sets.
-`JMSXDeliveryCount` is how many times the broker has delivered the message: `1` the first time, and `2` at the first
-redelivery (JMS 2.0 requires the clients to set it). Use it to stop retrying a message, for example with a Choice on
-`${header.JMSXDeliveryCount} > 3`. The broker only delivers a failed message again with `transacted=true` or
-`CLIENT_ACKNOWLEDGE`, see xref:others:jms-consumer.adoc#_acknowledgement_modes[Acknowledgement modes].
-
-When `pollEnrich` or a `ConsumerTemplate` receives a message from a JMS endpoint, Camel reads the body and the
-headers of the message before it closes the JMS consumer and session, as a JMS client may not read the message after
-that (the ActiveMQ Artemis client streams the body of a large message through the consumer). The whole body is read at
-once (with `artemisStreamingEnabled`, into a stream cache). If the body cannot be read, the receive fails, and the
-message is rolled back with `transacted=true`, or recovered with `CLIENT_ACKNOWLEDGE`, so that it is delivered again.
-The body is not read at receive time with `mapJmsMessage=false` (the body is the `jakarta.jms.Message` itself), for a
-`StreamMessage` (the body is an `InputStream` that reads the message when it is used), and with a custom
-`jmsOperations` that is not a `CamelJmsTemplate` (the message is read after the session is closed, as before).
-
-[summary="Header names as Java identifiers for selectors, _DOT_ and _HYPHEN_; ClassicJmsHeaderFilterStrategy vs default JmsHeaderFilterStrategy",summary-hash=f7478f2f]
-== Message Header Mapping
-
-When using message headers, the JMS specification states that header
-names must be valid Java identifiers. So try to name your headers to be
-valid Java identifiers. One benefit of doing this is that you can then
-use your headers inside a JMS Selector (whose SQL92 syntax mandates Java
-identifier syntax for headers).
-
-The current header name strategy for accepting header names in Camel is
-as follows:
-
-* Dots are replaced by `\_DOT_` and the replacement is reversed when
-Camel consume the message
-* Hyphen is replaced by `\_HYPHEN_` and the replacement is reversed when
-Camel consumes the message
-
-
-Camel comes with two implementations of `HeaderFilterStrategy`:
-
-- `org.apache.camel.component.jms.ClassicJmsHeaderFilterStrategy` - classic strategy used until Camel 4.8.
-- `org.apache.camel.component.jms.JmsHeaderFilterStrategy` - newer default strategy from Camel 4.9 onwards.
-
-[summary="Strategy of Camel 4.8 and older that sends Camel internal headers such as CamelFileName over JMS to another Camel",summary-hash=58418824]
-=== ClassicJmsHeaderFilterStrategy
-
-A classic strategy for mapping header names is used in Camel 4.8 or older.
-
-This strategy also includes Camel internal headers such as `CamelFileName` and `CamelBeanMethodName`
-which means that you can send Camel messages over JMS to another Camel instance and preserve
-this information. However, this also means that JMS messages contains properties with `Camel...` keys.
-This is not desirable always, and therefore we changed default from Camel 4.9 onwards.
-
-NOTE: You can always configure a custom `HeaderFilterStrategy` to remove all `Camel...` headers in Camel 4.8 or older.
-
-[summary="Default from Camel 4.9: removes Camel headers and only allows explicit user headers",summary-hash=bbfe8875]
-=== JmsHeaderFilterStrategy
-
-The new default strategy from Camel 4.9 onwards behaves similar to other components, where `Camel...`
-headers are removed, and only allowing explicit end user headers.
+With xref:eips:pollEnrich-eip.adoc[Poll Enrich] or a `ConsumerTemplate`, Camel reads the whole body at once, and then closes the connection to the queue. So you can use the message later. With `mapJmsMessage=false`, or for a `StreamMessage`, the body is not read. You cannot read it later, as the connection is closed.
