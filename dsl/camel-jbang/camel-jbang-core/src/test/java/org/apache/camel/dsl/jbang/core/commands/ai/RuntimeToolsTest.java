@@ -352,6 +352,23 @@ class RuntimeToolsTest {
     }
 
     @Test
+    void theSecretsTheClientMasksAreMaskedBeforeABodyIsCutOrSearched() throws Exception {
+        ToolContext ctx = new ToolContext();
+        ctx.selectProcess(PID);
+        // a mask that needs the whole secret, as the one of the MCP server does for XML and JSON
+        ctx.setSecretMask(text -> text.replace("<pin>12345678</pin>", "<pin>***</pin>"));
+        answers.put("trace", Map.of("traces", List.of(
+                Map.of("message", Map.of("body", Map.of("value", "<pin>12345678</pin>" + "x".repeat(50)))))));
+        writeStatus(new JsonObject(
+                Map.of("endpoints", Map.of("endpoints", List.of(Map.of("uri", "a:b?x=<pin>12345678</pin>"))))));
+
+        String cut = ToolRegistry.execute("trace_control", ctx, Map.of("action", "dump", "bodyMaxChars", "10")).toString();
+        assertThat(cut).contains("Body clipped after 10 chars").doesNotContain("123");
+        String found = ToolRegistry.execute("get_endpoints", ctx, Map.of("filter", "1234")).toString();
+        assertThat(found).contains("None of the 1 endpoints");
+    }
+
+    @Test
     void aFilterThatMatchesNothingSaysWhatToDo() throws Exception {
         writeStatus(new JsonObject(
                 Map.of("endpoints", Map.of("endpoints", List.of(Map.of("uri", "direct://a"), Map.of("uri", "log://b"))))));

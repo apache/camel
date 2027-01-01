@@ -20,6 +20,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.CamelContext;
@@ -185,6 +186,46 @@ class RuntimeToolsBoundsTest {
         assertThat(entries(camel, "threads")).hasSize(1)
                 .allSatisfy(t -> assertThat(t.getString("name")).startsWith("Camel"));
         assertThat(camel.toJson()).doesNotContain("\"stackTrace\"");
+    }
+
+    @Test
+    void aBoundDoesNotShowAPartOfASecretThatIsRedacted() throws Exception {
+        redact();
+        start();
+        try (ProducerTemplate template = context.createProducerTemplate()) {
+            template.sendBody("direct:orders", "card PIN-12345678 " + "x".repeat(50));
+        }
+
+        // as the server answers: the interceptor redacts what the tool returns. The cut is inside the secret
+        JsonObject whole = tools.camel_runtime_trace_dump("shop", null, null);
+        tools.redactor.redactStructured(whole);
+        assertThat(whole.toJson()).doesNotContain("PIN-1");
+        JsonObject cut = tools.camel_runtime_trace_dump("shop", null, 12);
+        tools.redactor.redactStructured(cut);
+        assertThat(cut.toJson()).contains("Body clipped").doesNotContain("PIN-1");
+    }
+
+    @Test
+    void aFilterDoesNotTellWhatARedactedSecretIs() throws Exception {
+        redact();
+        Files.createDirectories(CommandLineHelper.getCamelDir());
+        JsonObject status = new JsonObject(
+                Map.of("endpoints", Map.of("endpoints", List.of(Map.of("uri", "ftp://host?password=hunter2&passive=true")))));
+        Files.writeString(CommandLineHelper.getCamelDir().resolve(PID + "-status.json"), status.toJson());
+
+        for (String guess : List.of("hunter2", "password=h", "*password=hunter*", ".*password=h.*")) {
+            assertThat(entries(tools.camel_runtime_endpoints("shop", guess, null), "endpoints")).as(guess).isEmpty();
+        }
+        assertThat(entries(tools.camel_runtime_endpoints("shop", "ftp:host", null), "endpoints")).hasSize(1);
+    }
+
+    private void redact() {
+        McpSecurityConfig config = new McpSecurityConfig();
+        config.enabled = true;
+        config.redactionEnabled = true;
+        config.redactionPatterns = Optional.of("PIN-\\d{8}");
+        tools.redactor = new McpSecretRedactor();
+        tools.redactor.config = config;
     }
 
     private static List<JsonObject> entries(JsonObject answer, String list) {

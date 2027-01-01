@@ -108,6 +108,9 @@ public class RuntimeTools {
     @Inject
     RuntimeService runtimeService;
 
+    @Inject
+    McpSecretRedactor redactor;
+
     // ---- Delegation helpers ----
 
     /**
@@ -123,10 +126,13 @@ public class RuntimeTools {
         return delegateToRegistry(registryToolName, runtimeService.findSingleProcess(nameOrPid), args);
     }
 
-    private static JsonObject delegateToRegistry(
+    private JsonObject delegateToRegistry(
             String registryToolName, RuntimeService.ProcessInfo p, Map<String, String> args) {
         ToolContext ctx = new ToolContext();
         ctx.selectProcess(p.pid());
+        if (redactor != null) {
+            ctx.setSecretMask(redactor::redactIfEnabled);
+        }
         try {
             Object result = ToolRegistry.execute(registryToolName, ctx, args);
             return McpToolNames.of(toJsonObject(result));

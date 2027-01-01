@@ -278,7 +278,7 @@ public final class ToolRegistry {
                     int limit = ToolLimits.limit("limit", args.get("limit"), 0);
                     String status = ctx.readStatus(section);
                     return hasBound(filter, limit)
-                            ? changeJson(status, jo -> boundEntries(jo, section, section, filter, limit, false, keys))
+                            ? changeJson(status, jo -> boundEntries(ctx, jo, section, section, filter, limit, false, keys))
                             : status;
                 }));
     }
@@ -474,9 +474,9 @@ public final class ToolRegistry {
                         return answer;
                     }
                     return changeJson(answer, jo -> {
-                        boundEntries(jo, "traces", "traced steps", null, limit, true);
+                        boundEntries(ctx, jo, "traces", "traced steps", null, limit, true);
                         if (bodyMaxChars > 0) {
-                            clipBodies(jo, bodyMaxChars);
+                            clipBodies(ctx, jo, bodyMaxChars);
                         }
                     });
                 }));
@@ -557,7 +557,7 @@ public final class ToolRegistry {
                         return dump;
                     }
                     return changeJson(dump, jo -> {
-                        boundEntries(jo, "threads", "threads", filter, limit, false, "name");
+                        boundEntries(ctx, jo, "threads", "threads", filter, limit, false, "name");
                         if (!stackTrace && jo.get("threads") instanceof JsonArray threads) {
                             threads.forEach(thread -> ((JsonObject) thread).remove("stackTrace"));
                         }
@@ -1306,13 +1306,14 @@ public final class ToolRegistry {
      * @param keys   the keys of an entry the filter looks in; none for a list without a filter
      */
     private static void boundEntries(
-            JsonObject jo, String list, String what, String filter, int limit, boolean latest, String... keys) {
+            ToolContext ctx, JsonObject jo, String list, String what, String filter, int limit, boolean latest,
+            String... keys) {
         if (!(jo.get(list) instanceof JsonArray all)) {
             return;
         }
         boolean filtered = filter != null && !filter.isBlank();
         List<Object> kept = filtered
-                ? all.stream().filter(entry -> matchesAny((JsonObject) entry, filter.trim(), keys)).toList() : all;
+                ? all.stream().filter(entry -> matchesAny(ctx, (JsonObject) entry, filter.trim(), keys)).toList() : all;
         int matches = kept.size();
         if (filtered && matches == 0 && !all.isEmpty()) {
             jo.put("note", "None of the " + all.size() + " " + what + " has '" + filter.trim() + "' in "
@@ -1326,9 +1327,9 @@ public final class ToolRegistry {
         jo.put(list, new JsonArray(kept));
     }
 
-    private static boolean matchesAny(JsonObject entry, String filter, String... keys) {
+    private static boolean matchesAny(ToolContext ctx, JsonObject entry, String filter, String... keys) {
         for (String key : keys) {
-            if (entry.get(key) != null && matches(entry.get(key).toString(), filter)) {
+            if (entry.get(key) != null && matches(ctx.maskSecrets(entry.get(key).toString()), filter)) {
                 return true;
             }
         }
@@ -1356,19 +1357,19 @@ public final class ToolRegistry {
      * Cuts the message bodies of the traced steps: a step has the body of its message, and those of the calls it made
      * to external systems.
      */
-    private static void clipBodies(Object json, int maxChars) {
+    private static void clipBodies(ToolContext ctx, Object json, int maxChars) {
         if (json instanceof JsonArray array) {
-            array.forEach(entry -> clipBodies(entry, maxChars));
+            array.forEach(entry -> clipBodies(ctx, entry, maxChars));
         } else if (json instanceof JsonObject jo) {
             // of a failed HTTP call
             if (jo.get("responseBody") instanceof String text) {
-                jo.put("responseBody", clip(text, maxChars));
+                jo.put("responseBody", clip(ctx, text, maxChars));
             }
             jo.forEach((key, value) -> {
                 if ("body".equals(key)) {
-                    clipBody(value, maxChars);
+                    clipBody(ctx, value, maxChars);
                 } else {
-                    clipBodies(value, maxChars);
+                    clipBodies(ctx, value, maxChars);
                 }
             });
         }
@@ -1378,10 +1379,10 @@ public final class ToolRegistry {
      * Cuts the text of a body. A body that is data (a Map, a list) is there as JSON too, which is left out when it is
      * longer, as the tracer does: JSON cut short is no JSON.
      */
-    private static void clipBody(Object json, int maxChars) {
+    private static void clipBody(ToolContext ctx, Object json, int maxChars) {
         if (json instanceof JsonObject body) {
             if (body.get("value") instanceof String text) {
-                body.put("value", clip(text, maxChars));
+                body.put("value", clip(ctx, text, maxChars));
             }
             if (body.get("json") != null && Jsoner.serialize(body.get("json")).length() > maxChars) {
                 body.remove("json");
@@ -1390,9 +1391,14 @@ public final class ToolRegistry {
         }
     }
 
-    private static String clip(String text, int maxChars) {
-        return text.length() > maxChars
-                ? text.substring(0, maxChars) + "... [Body clipped after " + maxChars + " chars]" : text;
+    private static String clip(ToolContext ctx, String text, int maxChars) {
+        if (text.length() <= maxChars) {
+            return text;
+        }
+        // before it is cut: the start of a secret is not recognized as one
+        String masked = ctx.maskSecrets(text);
+        return masked.length() > maxChars
+                ? masked.substring(0, maxChars) + "... [Body clipped after " + maxChars + " chars]" : masked;
     }
 
     /** The limit of routes of a route read: 0 (no limit, as before) when there is none or it is below 1. */

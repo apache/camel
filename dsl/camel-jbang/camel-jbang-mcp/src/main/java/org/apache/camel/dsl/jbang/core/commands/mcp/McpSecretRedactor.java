@@ -73,6 +73,11 @@ public class McpSecretRedactor {
         return result;
     }
 
+    /** The text as the answers of the tools have it: redacted when that is switched on. */
+    String redactIfEnabled(String text) {
+        return config.isEnabled() && config.isRedactionEnabled() ? redact(text) : text;
+    }
+
     public boolean containsSecret(String text) {
         if (text == null || text.isEmpty()) {
             return false;
