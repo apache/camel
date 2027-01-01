@@ -185,14 +185,17 @@ public class XsltUriResolver implements URIResolver {
             // failure, so this WARN is what actually tells an operator why document() did not read the resource
             LOG.warn("Refusing to resolve external resource {} for the XSLT document() function: protocol '{}' is not"
                      + " permitted by the transformer factory's ACCESS_EXTERNAL_STYLESHEET restriction. Load the document"
-                     + " from classpath:, or allow the protocol with a transformerFactoryConfigurationStrategy.",
+                     + " from classpath:, or allow it with the transformerFactoryConfigurationStrategy endpoint option."
+                     + " Aggregation strategies do not have that option; configure their TransformerFactory to allow it.",
                     href, protocol);
             throw new TransformerException(
                     "Refusing to resolve external resource " + href + " for the XSLT document() function: protocol '"
                                            + protocol
                                            + "' is not permitted by the transformer factory's ACCESS_EXTERNAL_STYLESHEET restriction. "
-                                           + "Load the document from classpath:, or allow the protocol with a "
-                                           + "transformerFactoryConfigurationStrategy.");
+                                           + "Load the document from classpath:, or allow it with the "
+                                           + "transformerFactoryConfigurationStrategy endpoint option. "
+                                           + "Aggregation strategies do not have that option; configure "
+                                           + "their TransformerFactory to allow the protocol.");
         }
     }
 

@@ -5841,13 +5841,16 @@ which is outside the JAXP external-access model.
 `camel-xslt-saxon` is affected in the same way: `XsltSaxonEndpoint` sets the same deny-all attribute,
 Saxon reports it through `getAttribute`, and `XsltSaxonBuilder` extends `XsltBuilder`.
 
-If a route legitimately needs `document()` to read an external resource, supply a custom
-`TransformerFactory` via the `transformerFactory` option whose `ACCESS_EXTERNAL_STYLESHEET` permits
-the required protocols (set the attribute to a comma-separated protocol list such as `file` or
-`http,https`, or to `all`). Camel's internal `classpath:`, `ref:` and `bean:` schemes are outside the
-JAXP external-access model and remain resolvable. Stylesheet `xsl:include` / `xsl:import` references
-are resolved at compile time (they are part of the route definition, authored by the route author)
-and are unaffected by this change.
+If a route legitimately needs `document()` to read an external resource, prefer configuring the
+`transformerFactoryConfigurationStrategy` option on the endpoint to allow only the required protocols
+(for example, set `ACCESS_EXTERNAL_STYLESHEET` to `file`), rather than supplying a custom
+`TransformerFactory`, which bypasses Camel's default factory security configuration. See the
+xref:components::xslt-component.adoc[XSLT component] and
+xref:components::xslt-saxon-component.adoc[XSLT Saxon component] documentation for Java and DSL examples.
+Camel's internal `classpath:`, `ref:` and `bean:` schemes are outside the JAXP external-access model
+and remain resolvable. Stylesheet `xsl:include` / `xsl:import` references are resolved at compile
+time (they are part of the route definition, authored by the route author) and are unaffected by this
+change.
 
 === camel-zipfile, camel-tarfile - a maxDecompressedSize of 2 GiB or more is now enforced
 

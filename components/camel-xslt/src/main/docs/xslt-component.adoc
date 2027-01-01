@@ -197,7 +197,7 @@ YAML::
 ----
 ====
 
-[summary="All headers and variables are stylesheet parameters: declare them with xsl:param; document() and untrusted headers",summary-hash=670a9e11]
+[summary="All headers and variables are stylesheet parameters: declare them with xsl:param; document() and untrusted headers",summary-hash=a978b2ce]
 == Getting Usable Parameters into the XSLT
 
 By default, all headers and variables are added as parameters which are then available in
@@ -376,7 +376,11 @@ In Spring XML, declare the bean in the application context:
 [source,xml]
 ----
 <beans xmlns="http://www.springframework.org/schema/beans"
-       xmlns:camel="http://camel.apache.org/schema/spring">
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:camel="http://camel.apache.org/schema/spring"
+       xsi:schemaLocation="
+          http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+          http://camel.apache.org/schema/spring http://camel.apache.org/schema/spring/camel-spring.xsd">
   <bean id="allowFileXsltAccess" class="com.acme.AllowFileXsltAccess"/>
   <camel:camelContext>
     <camel:route>

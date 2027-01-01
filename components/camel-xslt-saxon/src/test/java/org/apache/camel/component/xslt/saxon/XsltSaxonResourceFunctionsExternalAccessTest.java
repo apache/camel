@@ -111,6 +111,8 @@ public class XsltSaxonResourceFunctionsExternalAccessTest extends CamelTestSuppo
                 "expected the refusal to name the restriction, got: " + messages(e));
         assertTrue(messages(e).contains("transformerFactoryConfigurationStrategy"),
                 "expected the refusal to name the remedy, got: " + messages(e));
+        assertTrue(messages(e).contains("Aggregation strategies do not have that option"),
+                "expected the aggregation-strategy remedy, got: " + messages(e));
     }
 
     @ParameterizedTest

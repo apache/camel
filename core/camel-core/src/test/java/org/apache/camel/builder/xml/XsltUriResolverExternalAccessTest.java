@@ -47,6 +47,8 @@ public class XsltUriResolverExternalAccessTest extends ContextTestSupport {
         assertTrue(e.getMessage().contains("classpath:"), "unexpected remedy: " + e.getMessage());
         assertTrue(e.getMessage().contains("transformerFactoryConfigurationStrategy"),
                 "unexpected remedy: " + e.getMessage());
+        assertTrue(e.getMessage().contains("Aggregation strategies do not have that option"),
+                "unexpected aggregation-strategy remedy: " + e.getMessage());
     }
 
     @Test
@@ -59,6 +61,8 @@ public class XsltUriResolverExternalAccessTest extends ContextTestSupport {
         assertTrue(e.getMessage().contains("classpath:"), "unexpected remedy: " + e.getMessage());
         assertTrue(e.getMessage().contains("transformerFactoryConfigurationStrategy"),
                 "unexpected remedy: " + e.getMessage());
+        assertTrue(e.getMessage().contains("Aggregation strategies do not have that option"),
+                "unexpected aggregation-strategy remedy: " + e.getMessage());
     }
 
     @Test
