@@ -211,6 +211,23 @@ public class CxfProducerOutHolderTest extends CamelTestSupport {
     }
 
     @Test
+    public void testMissingInOutArgumentIsRejectedWhenWrapped() {
+        int invocationCount = SERVICE.getInvocationCount();
+
+        // Validation must reject the missing later INOUT argument before CXF marshals the request.
+        CxfProducerInOutHoldersRequest request = new CxfProducerInOutHoldersRequest();
+        request.setPart("part");
+        request.setAmount(2);
+        request.setCustomer("customer");
+        Exchange exchange = invokeWrapped("echoWithInOutHolders", request);
+
+        assertInstanceOf(IllegalArgumentException.class, exchange.getException());
+        assertTrue(exchange.getException().getMessage().contains("requires an argument at position 3"),
+                exchange.getException().getMessage());
+        assertEquals(invocationCount, SERVICE.getInvocationCount());
+    }
+
+    @Test
     public void testOutOnlyHolderIsRequiredForNullBody() {
         int invocationCount = SERVICE.getInvocationCount();
 
@@ -218,6 +235,16 @@ public class CxfProducerOutHolderTest extends CamelTestSupport {
 
         assertInstanceOf(IllegalArgumentException.class, exchange.getException());
         assertTrue(exchange.getException().getMessage().contains("Holder at argument position 1"));
+        assertEquals(invocationCount, SERVICE.getInvocationCount());
+    }
+
+    @Test
+    public void testInOutArgumentIsRequiredForNullBody() {
+        int invocationCount = SERVICE.getInvocationCount();
+
+        Exchange exchange = invoke("echoWithInOutHolders", null);
+
+        assertInstanceOf(IllegalArgumentException.class, exchange.getException());
         assertEquals(invocationCount, SERVICE.getInvocationCount());
     }
 

@@ -34,9 +34,13 @@ public interface CxfProducerOutHolderService {
             @WebParam(name = "text") String text,
             @WebParam(name = "output", mode = WebParam.Mode.OUT) Holder<String> output);
 
+    @RequestWrapper(
+                    localName = "echoWithInOutHolders",
+                    targetNamespace = NAMESPACE,
+                    className = "org.apache.camel.component.cxf.jaxws.CxfProducerInOutHoldersRequest")
     String echoWithInOutHolders(
             @WebParam(name = "part", mode = WebParam.Mode.INOUT) Holder<String> part,
-            int amount,
+            @WebParam(name = "amount") int amount,
             @WebParam(name = "customer", mode = WebParam.Mode.INOUT) Holder<String> customer);
 
     @RequestWrapper(

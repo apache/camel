@@ -13,6 +13,25 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 == Upgrading Camel 4.24 to 4.25
 
+=== camel-cxf - POJO producer requires Holder for OUT parameters
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The CXF POJO producer now requires a `jakarta.xml.ws.Holder` argument for every
+pure `OUT` parameter when invoking an operation. Previously, a missing or
+plain-value argument could pass initial parameter validation in some cases,
+including operations with SOAP headers, and fail later during CXF response
+processing. Such calls now fail before the service is invoked.
+
+For `wrapped=false`, provide the `Holder` at the corresponding Java method
+argument position. For `wrapped=true`, the request wrapper occupies the first
+argument position; an `OUT` parameter in that position is returned through the
+reply `MessageContentsList`, while later `OUT` parameters require a `Holder`
+at their corresponding argument positions.
+
+This requirement does not apply to `INOUT` parameters: a plain value remains
+valid, and supplying a `Holder` is optional.
+
 === camel-azure-schema-registry - deprecated
 
 [.upgrade-impact-deprecation]#Deprecation#

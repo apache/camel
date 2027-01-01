@@ -341,13 +341,18 @@ public class CxfProducer extends DefaultAsyncProducer {
             // value is valid for them; a pure OUT parameter has no matching input part.
             boolean inputParameter = input != null && input.getMessageParts().stream()
                     .anyMatch(inputPart -> inputPart.getIndex() == parameterIndex);
-            if (!inputParameter
-                    && (parameterIndex >= parameters.length || !(parameters[parameterIndex] instanceof Holder<?>))) {
+            if (parameterIndex >= parameters.length
+                    || (!inputParameter && !(parameters[parameterIndex] instanceof Holder<?>))) {
+                String requiredArgument = inputParameter
+                        ? "an argument at position " + (parameterIndex + 1)
+                        : "a " + Holder.class.getName() + " at argument position " + (parameterIndex + 1);
+                String advice = inputParameter
+                        ? ". Supply the missing argument."
+                        : ". Add a new Holder<>() for this out parameter.";
                 throw new IllegalArgumentException(
-                        "The operation " + boi.getName() + " requires a " + Holder.class.getName()
-                                                   + " at argument position " + (parameterIndex + 1)
+                        "The operation " + boi.getName() + " requires " + requiredArgument
                                                    + " for output type " + part.getTypeClass().getTypeName()
-                                                   + ". Add a new Holder<>() for this out parameter.");
+                                                   + advice);
             }
         }
     }

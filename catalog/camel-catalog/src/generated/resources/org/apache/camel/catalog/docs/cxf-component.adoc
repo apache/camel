@@ -654,7 +654,9 @@ When using `wrapped=true`, the request wrapper object occupies the first Java me
 Java method parameter is `OUT`, do not add a `Holder` for it because the wrapper occupies that position; read its output
 value from the reply `MessageContentsList`. For an `OUT` parameter at a later position, add a `Holder` at the matching
 method-argument position. If the wrapper contains multiple input parameters before that `OUT` parameter, fill each
-intervening position with an empty `Holder`. For example, an operation declared as
+intervening position with an empty `Holder`. For an `INOUT` parameter at a later position, the corresponding argument
+position must also be present. A plain value is valid when no `Holder` is supplied; use a `Holder` when you want the
+updated value copied into it. For example, an operation declared as
 `op(String first, String second, @WebParam(mode = WebParam.Mode.OUT) Holder<String> output)` uses
 `params.add(requestWrapper); params.add(new Holder<String>()); params.add(new Holder<String>());`.
 
