@@ -249,6 +249,202 @@ class RuntimeToolsTest {
     }
 
     @Test
+    void thePropertiesTheEndpointsAndTheServicesCanBeFilteredAndLimited() throws Exception {
+        JsonObject status = new JsonObject();
+        status.put("properties", Map.of("locations", List.of("app.properties"), "properties", List.of(
+                Map.of("key", "camel.component.kafka.brokers", "value", "localhost:9092"),
+                Map.of("key", "orders.topic", "value", "Kafka-orders"),
+                Map.of("key", "greeting", "value", "hello"))));
+        status.put("endpoints", Map.of("size", 2, "endpoints", List.of(
+                Map.of("uri", "kafka://orders", "routeId", "in"),
+                Map.of("uri", "file://out", "routeId", "kafka-archive"))));
+        status.put("services", Map.of("services", List.of(
+                Map.of("component", "kafka", "endpointUri", "kafka://orders"),
+                Map.of("component", "sql", "endpointUri", "sql://x", "serviceUrl", "jdbc:h2:mem"))));
+        writeStatus(status);
+
+        // the key and the value, in any case: a model searches for what it sees in the code
+        JsonObject kafka = json("get_properties", Map.of("filter", "kafka"));
+        assertThat(values(kafka, "properties", "key")).containsExactly("camel.component.kafka.brokers", "orders.topic");
+        assertThat(kafka.containsKey("locations")).isTrue();
+        assertThat(kafka.containsKey("note")).isFalse();
+        assertThat(values(json("get_properties", Map.of("filter", "orders.*")), "properties", "key"))
+                .containsExactly("orders.topic");
+        assertThat(values(json("get_endpoints", Map.of("filter", "kafka")), "endpoints", "uri"))
+                .containsExactly("kafka://orders", "file://out");
+        assertThat(values(json("get_services", Map.of("filter", "jdbc")), "services", "component"))
+                .containsExactly("sql");
+
+        // what the limit leaves out is said, with how many match
+        JsonObject first = json("get_properties", Map.of("filter", "kafka", "limit", "1"));
+        assertThat(values(first, "properties", "key")).containsExactly("camel.component.kafka.brokers");
+        assertThat(first.getString("note")).contains("first 1 of 2 properties that match the filter");
+        JsonObject both = json("get_endpoints", Map.of("limit", "2"));
+        assertThat(values(both, "endpoints", "uri")).hasSize(2);
+        assertThat(both.containsKey("note")).isFalse();
+    }
+
+    @Test
+    void aFilterWrittenAsInTheRouteOrWithAWildcardAtEitherEndFindsTheEndpoint() throws Exception {
+        writeStatus(new JsonObject(
+                Map.of("endpoints", Map.of("endpoints", List.of(
+                        Map.of("uri", "kafka://orders?groupId=shop"), Map.of("uri", "direct://my-kafka"))))));
+
+        // the integration has kafka://orders where the route has kafka:orders
+        for (String filter : List.of("kafka:orders", "kafka://orders", "kafka:*", "KAFKA*", "*orders*", "*=shop")) {
+            assertThat(values(json("get_endpoints", Map.of("filter", filter)), "endpoints", "uri")).as(filter)
+                    .containsExactly("kafka://orders?groupId=shop");
+        }
+        assertThat(values(json("get_endpoints", Map.of("filter", "*kafka*")), "endpoints", "uri")).hasSize(2);
+    }
+
+    @Test
+    void aServiceIsFoundByEachOfItsKeys() throws Exception {
+        writeStatus(new JsonObject(
+                Map.of("services", Map.of("services", List.of(
+                        Map.of("component", "alpha", "endpointUri", "bravo", "serviceUrl", "charlie", "routeId", "delta"),
+                        Map.of("component", "other", "endpointUri", "other", "protocol", "echo"))))));
+
+        for (String filter : List.of("alpha", "bravo", "charlie", "delta")) {
+            assertThat(values(json("get_services", Map.of("filter", filter)), "services", "component")).as(filter)
+                    .containsExactly("alpha");
+        }
+    }
+
+    @Test
+    void aBoundOnNothingAddsNoNote() throws Exception {
+        Map<String, String> bounds = Map.of("filter", "kafka", "limit", "1");
+
+        // no status of the integration: a text
+        assertThat(call("get_properties", bounds).toString()).startsWith("No status available");
+        // the console leaves the list out when there are no properties
+        writeStatus(new JsonObject(
+                Map.of("properties", Map.of("locations", List.of()), "endpoints", Map.of("endpoints", List.of()))));
+        assertThat(call("get_properties", bounds)).isEqualTo("{\"locations\":[]}");
+        assertThat(call("get_endpoints", bounds)).isEqualTo("{\"endpoints\":[]}");
+    }
+
+    @Test
+    void aBodyThatIsDataIsCutInItsTextAndItsJson() throws Exception {
+        // a Map or a list is traced as text and as JSON
+        Map<String, Object> big = Map.of("type", "java.util.LinkedHashMap", "value", "{sku=" + "x".repeat(50) + "}",
+                "json", Map.of("sku", "x".repeat(50)), "jsonTypes", Map.of("/price", "java.math.BigDecimal"));
+        // data of the user with the names the tracer uses: it is small enough, so it is not touched
+        Map<String, Object> small = Map.of("type", "java.util.LinkedHashMap", "value", "{..}",
+                "json", Map.of("responseBody", "x".repeat(25)));
+        answers.put("trace", Map.of("enabled", true, "traces", List.of(
+                Map.of("uid", 1, "message", Map.of("body", small)),
+                Map.of("uid", 2, "message", Map.of("body", small)),
+                Map.of("uid", 3, "message", Map.of("body", big),
+                        "calls", List.of(Map.of("request", Map.of("body", big)))))));
+
+        // both bounds together
+        JsonObject cut = json("trace_control", Map.of("action", "dump", "limit", "2", "bodyMaxChars", "45"));
+
+        assertThat(values(cut, "traces", "uid")).containsExactly("2", "3");
+        assertThat(cut.toJson()).contains("\"json\":{\"responseBody\":\"" + "x".repeat(25) + "\"}")
+                .doesNotContain("\"sku\"").doesNotContain("jsonTypes").doesNotContain("x".repeat(41));
+        assertThat(cut.toJson().split("Body clipped after 45 chars", -1)).hasSize(3);
+
+        // they are for the dump only
+        String status = call("trace_control", Map.of("action", "enable", "limit", "1")).toString();
+        assertThat(status).contains("\"uid\":1").doesNotContain("note");
+    }
+
+    @Test
+    void theSecretsTheClientMasksAreMaskedBeforeABodyIsCutOrSearched() throws Exception {
+        ToolContext ctx = new ToolContext();
+        ctx.selectProcess(PID);
+        // a mask that needs the whole secret, as the one of the MCP server does for XML and JSON
+        ctx.setSecretMask(text -> text.replace("<pin>12345678</pin>", "<pin>***</pin>"));
+        answers.put("trace", Map.of("traces", List.of(
+                Map.of("message", Map.of("body", Map.of("value", "<pin>12345678</pin>" + "x".repeat(50)))))));
+        writeStatus(new JsonObject(
+                Map.of("endpoints", Map.of("endpoints", List.of(Map.of("uri", "a:b?x=<pin>12345678</pin>"))))));
+
+        String cut = ToolRegistry.execute("trace_control", ctx, Map.of("action", "dump", "bodyMaxChars", "10")).toString();
+        assertThat(cut).contains("Body clipped after 10 chars").doesNotContain("123");
+        String found = ToolRegistry.execute("get_endpoints", ctx, Map.of("filter", "1234")).toString();
+        assertThat(found).contains("None of the 1 endpoints");
+    }
+
+    @Test
+    void aFilterThatMatchesNothingSaysWhatToDo() throws Exception {
+        writeStatus(new JsonObject(
+                Map.of("endpoints", Map.of("endpoints", List.of(Map.of("uri", "direct://a"), Map.of("uri", "log://b"))))));
+
+        JsonObject none = json("get_endpoints", Map.of("filter", "kafka"));
+        assertThat(values(none, "endpoints", "uri")).isEmpty();
+        assertThat(none.getString("note")).contains("None of the 2 endpoints has 'kafka' in uri or routeId")
+                .contains("leave out filter");
+    }
+
+    @Test
+    void withoutABoundTheListsAreAsTheIntegrationWroteThem() throws Exception {
+        JsonObject endpoints = new JsonObject(Map.of("endpoints", List.of(Map.of("uri", "direct://a"))));
+        writeStatus(new JsonObject(Map.of("endpoints", endpoints)));
+
+        assertThat(call("get_endpoints", Map.of())).isEqualTo(endpoints.toJson());
+        // the one limit rule: below 1 is no limit, not a number fails
+        assertThat(call("get_endpoints", Map.of("limit", "0", "filter", " "))).isEqualTo(endpoints.toJson());
+        assertThatThrownBy(() -> call("get_endpoints", Map.of("limit", "many")))
+                .isInstanceOf(ToolExecutionException.class)
+                .hasMessage("limit must be a whole number, got: many");
+    }
+
+    @Test
+    void theTraceDumpKeepsTheLatestStepsAndCutsTheirBodies() throws Exception {
+        String body = "x".repeat(50);
+        Map<String, Object> message = Map.of("body", Map.of("type", "java.lang.String", "value", body));
+        // the calls of a step have bodies of their own
+        Map<String, Object> call = Map.of("request", message, "answer", message,
+                "exception", Map.of("cause", Map.of("responseBody", body)));
+        answers.put("trace", Map.of("enabled", true, "traces", List.of(
+                Map.of("uid", 1, "message", message),
+                Map.of("uid", 2, "message", message),
+                Map.of("uid", 3, "message", message, "calls", List.of(call)))));
+
+        // the traces are oldest first: the limit keeps the last ones
+        JsonObject latest = json("trace_control", Map.of("action", "dump", "limit", "2"));
+        assertThat(values(latest, "traces", "uid")).containsExactly("2", "3");
+        assertThat(latest.getString("note")).contains("latest 2 of 3 traced steps");
+        assertThat(latest.toJson()).contains(body);
+
+        JsonObject cut = json("trace_control", Map.of("action", "dump", "bodyMaxChars", "10"));
+        assertThat(values(cut, "traces", "uid")).containsExactly("1", "2", "3");
+        assertThat(cut.containsKey("note")).isFalse();
+        assertThat(cut.toJson()).doesNotContain("x".repeat(11));
+        // three messages, and the request, the answer and the response of the failed call
+        assertThat(cut.toJson().split("Body clipped after 10 chars", -1)).hasSize(7);
+    }
+
+    @Test
+    void theThreadDumpByNameAndWithoutTheStackTraces() throws Exception {
+        answers.put("thread-dump", Map.of("threadCount", 3, "threads", List.of(
+                Map.of("id", 1, "name", "main", "stackTrace", List.of("a.B.c")),
+                Map.of("id", 2, "name", "Camel (app) thread #1", "stackTrace", List.of("a.B.c")),
+                Map.of("id", 3, "name", "Camel (app) thread #2", "stackTrace", List.of("a.B.c")))));
+
+        JsonObject camel = json("get_thread_dump", Map.of("filter", "camel"));
+        assertThat(values(camel, "threads", "id")).containsExactly("2", "3");
+        assertThat(camel.toJson()).contains("a.B.c");
+        assertThat(camel.getInteger("threadCount")).isEqualTo(3);
+
+        JsonObject names = json("get_thread_dump", Map.of("stackTrace", "false", "limit", "1"));
+        assertThat(values(names, "threads", "name")).containsExactly("main");
+        assertThat(names.toJson()).doesNotContain("stackTrace");
+        assertThat(names.getString("note")).contains("first 1 of 3 threads");
+    }
+
+    private JsonObject json(String tool, Map<String, String> args) throws Exception {
+        return (JsonObject) Jsoner.deserialize(call(tool, args).toString());
+    }
+
+    private static List<String> values(JsonObject answer, String list, String key) {
+        return ((JsonArray) answer.get(list)).stream().map(entry -> String.valueOf(((JsonObject) entry).get(key))).toList();
+    }
+
+    @Test
     void theGenAiCallsComeFromTheGenAiAction() throws Exception {
         answers.put("genai", Map.of("level", "full", "calls", List.of()));
 

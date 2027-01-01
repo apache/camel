@@ -227,7 +227,8 @@ class RuntimeToolsWiringTest {
         assertThat(hints("camel_runtime_send", String.class, String.class, String.class, String.class, Integer.class,
                 String.class))
                 .containsExactly(false, true);
-        assertThat(hints("camel_runtime_trace_dump", String.class)).containsExactly(true, false);
+        assertThat(hints("camel_runtime_trace_dump", String.class, Integer.class, Integer.class))
+                .containsExactly(true, false);
 
         Method aiTrace = AiTraceTools.class.getDeclaredMethod("camel_runtime_ai_trace", String.class, String.class);
         assertThat(aiTrace.getParameters()[0].getAnnotation(ToolArg.class).required()).isFalse();
