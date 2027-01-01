@@ -27,6 +27,7 @@ import software.amazon.awssdk.services.timestreamquery.TimestreamQueryClient;
 /**
  * Manage and invoke AWS Timestream.
  */
+@Deprecated(since = "4.25")
 public class Timestream2QueryEndpoint extends Timestream2AbstractEndpoint implements EndpointServiceLocation {
 
     /** AWS TimestreamQueryClient for TimestreamQuery Endpoint **/

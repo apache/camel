@@ -60,7 +60,7 @@ public class RestConfigurationDefinition implements NamedNode, ResourceAware {
     private String location;
 
     @XmlAttribute
-    @Metadata(description = "The Camel Rest component to use for the REST transport (consumer), such as platform-http, netty-http, jetty, servlet, undertow.",
+    @Metadata(description = "The Camel Rest component to use for the REST transport (consumer), such as platform-http, servlet, jetty, undertow.",
               enums = "platform-http,servlet,jetty,undertow,netty-http,coap")
     private String component;
     @XmlAttribute
@@ -463,8 +463,8 @@ public class RestConfigurationDefinition implements NamedNode, ResourceAware {
     // -------------------------------------------------------------------------
 
     /**
-     * The Camel Rest component to use for the REST transport (consumer), such as platform-http, netty-http, jetty,
-     * servlet, undertow.
+     * The Camel Rest component to use for the REST transport (consumer), such as platform-http, servlet, jetty,
+     * undertow.
      */
     public RestConfigurationDefinition component(String componentId) {
         setComponent(componentId);

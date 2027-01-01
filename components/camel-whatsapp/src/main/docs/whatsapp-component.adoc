@@ -87,21 +87,24 @@ requests continue to use their own `to` field.
 
 For more information you can refer to https://developers.facebook.com/docs/whatsapp/cloud-api/reference[Cloud API Reference], Supported API are: https://developers.facebook.com/docs/whatsapp/cloud-api/reference/messages[Messages] and https://developers.facebook.com/docs/whatsapp/cloud-api/reference/media[Media]
 
-[summary="webhook:whatsapp with camel-netty-http; webhookVerifyToken, webhookSecret checks X-Hub-Signature-256 (403), webhookVerification=false",summary-hash=ff21345a]
+[summary="webhook:whatsapp with camel-platform-http-main; webhookVerifyToken, webhookSecret checks X-Hub-Signature-256 (403), webhookVerification=false",summary-hash=60bfa473]
 === Webhook Mode
 
 The WhatsApp component supports usage in the *webhook mode* using the *camel-webhook* component.
 
-To enable webhook mode, users need first to add a REST implementation to their application.
-Maven users, for example, can add *netty-http* to their `pom.xml` file:
+To enable webhook mode, the application needs a REST component that receives the calls of the webhook, such as
+xref:platform-http-component.adoc[Platform HTTP], which uses the HTTP server of the runtime. With Camel Main, add
+`camel-platform-http-main` to the `pom.xml` file, and turn on the HTTP server with `camel.server.enabled=true`:
 
 [source,xml]
 ----
 <dependency>
     <groupId>org.apache.camel</groupId>
-    <artifactId>camel-netty-http</artifactId>
+    <artifactId>camel-platform-http-main</artifactId>
 </dependency>
 ----
+
+With Spring Boot, add `camel-platform-http-starter` instead. `camel run` has the HTTP server already.
 
 Once done, you need to prepend the webhook URI to the whatsapp URI you want to use.
 

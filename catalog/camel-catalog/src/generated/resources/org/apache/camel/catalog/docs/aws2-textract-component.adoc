@@ -11,137 +11,246 @@
 //Manually maintained attributes
 :group: AWS
 
-The AWS2 Textract component supports extracting text and data from documents
-https://aws.amazon.com/textract/[AWS Textract] 
-
-Prerequisites
-
-You must have a valid Amazon Web Services developer account, and be
-signed up to use Amazon Textract. More information is available at
-https://aws.amazon.com/textract/[Amazon Textract].
+Read the text in pictures and scanned documents with Amazon Textract, also with its tables, forms, invoices and receipts.
 
 include::partial$component-facts.adoc[]
 
-[summary="The aws2-textract://label URI and query options; tables of options and headers; textractClient in the registry, or accessKey and secretKey",summary-hash=6cf2d98e]
-== URI Format
-
--------------------------
-aws2-textract://label[?options]
--------------------------
-
 include::partial$component-options-links.adoc[]
 
-Required Textract component options
+[summary="File consumer with detectDocumentText; blocks of type LINE joined to a text with a Simple filter or Java; image or PDF bytes in the body",summary-hash=8adc0c34]
+== [[_uri_format]][[_usage]]Example
 
-You have to provide the textractClient in the
-Registry or your accessKey and secretKey to access
-the https://aws.amazon.com/textract/[Amazon Textract] service.
+This route reads each picture from a folder, and asks for its text:
 
-[summary="Credentials, where the document comes from (S3 or the body), feature types, the asynchronous start and get operations, an example",summary-hash=e3b0c442]
-== Usage
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:scans?include=.*[.](png|jpg)")
+    .to("aws2-textract:scans")
+    .log("${body.blocks.size} blocks found");
+----
 
-[summary="useDefaultCredentialsProvider and its lookup order (system properties, env vars, STS, ECS, EC2), useProfileCredentialsProvider, profileCredentialsName",summary-hash=78234a7e]
-=== Static credentials, Default Credential Provider and Profile Credentials Provider
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:scans?include=.*[.](png|jpg)"/>
+  <to uri="aws2-textract:scans"/>
+  <log message="${body.blocks.size} blocks found"/>
+</route>
+----
 
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
-
-The order of evaluation for Default Credentials Provider is the following:
-
- - Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`
- - Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
- - Web Identity Token from AWS STS.
- - The shared credentials and config files.
- - Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
- - Amazon EC2 Instance profile credentials. 
- 
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
-
-[summary="Sync operations read S3 or the body, async start ones S3 only; s3Bucket, s3Object, s3ObjectVersion options before CamelAwsTextractS3* headers",summary-hash=89f3eb41]
-=== The document
-
-The synchronous operations (`detectDocumentText`, `analyzeDocument` and `analyzeExpense`) read the document from S3 or from the message body;
-the asynchronous `start` operations read it from S3 only:
-
-* The bucket is the `s3Bucket` option, or else the `CamelAwsTextractS3Bucket` header.
-* The object is the `s3Object` option, or else the `CamelAwsTextractS3Object` header.
-* The version is the `s3ObjectVersion` option, or else the `CamelAwsTextractS3ObjectVersion` header.
-
-The options are used first: a header is read only when its option is not set.
-When both the bucket and the object are known, the document is that S3 object.
-Otherwise a synchronous operation uses the message body (as bytes) as the document, and an asynchronous operation fails.
-
-[summary="CamelAwsTextractFeatureTypes header for analyzeDocument and startDocumentAnalysis, a list or comma separated String; default TABLES and FORMS",summary-hash=f162bbb1]
-=== Feature types
-
-The `analyzeDocument` and `startDocumentAnalysis` operations analyze the feature types of the `CamelAwsTextractFeatureTypes` header,
-or else `TABLES` and `FORMS`.
-The header can be a list (or array) of `FeatureType` or `String` values, or one `String` with comma separated values, such as `TABLES,SIGNATURES`.
-The `String` values are case-insensitive, and an unknown value fails with an `IllegalArgumentException`.
-
-[summary="start operations set CamelAwsTextractJobId, get operations read it from that header or the body; YAML startDocumentAnalysis then get",summary-hash=6a2a4ff8]
-=== Asynchronous operations
-
-The `startDocumentTextDetection`, `startDocumentAnalysis` and `startExpenseAnalysis` operations return the start response as the body,
-and set the `CamelAwsTextractJobId` header to the job ID of the response.
-The `getDocumentTextDetection`, `getDocumentAnalysis` and `getExpenseAnalysis` operations read the job ID from the `CamelAwsTextractJobId` header,
-or else from the message body, so a `get` step can follow a `start` step (the job must have finished, see the `JobStatus` of the `get` response):
-
+YAML::
++
 [source,yaml]
 ----
 - route:
     from:
-      uri: direct:analyze
+      uri: file:scans
+      parameters:
+        include: ".*[.](png|jpg)"
+      steps:
+        - to:
+            uri: aws2-textract:scans
+        - log:
+            message: "${body.blocks.size} blocks found"
+----
+====
+
+The body is the answer of AWS. It is a list of blocks: one for the page, one for each line, and one for each word. To get the plain text, take the lines:
+
+._Java-only: the blocks are objects of the AWS library_
+[source,java]
+----
+from("direct:text")
+    .to("aws2-textract:scans")
+    .process(e -> {
+        var answer = e.getMessage().getBody(DetectDocumentTextResponse.class);
+        e.getMessage().setBody(answer.blocks().stream()
+            .filter(b -> b.blockType() == BlockType.LINE)
+            .map(Block::text)
+            .collect(Collectors.joining("\n")));
+    });
+----
+
+The word `scans` after the colon is only a label.
+
+[summary="The body as bytes, or s3Bucket and s3Object as options or headers; S3 wins over the body; the limits of AWS for one call",summary-hash=32a7ad86]
+== [[_the_document]]Where the Document Is
+
+* *In the body*, as bytes, for a picture or a PDF file with one page.
+* *In S3*, with the options `s3Bucket` and `s3Object`, or the headers `CamelAwsTextractS3Bucket` and `CamelAwsTextractS3Object`. The option wins over the header. When Camel knows both the bucket and the object, it does not use the body.
+
+Documents with several pages must be in S3, and need the operations of the next section.
+
+[summary="startDocumentTextDetection on an S3 file sets CamelAwsTextractJobId; getDocumentTextDetection until JobStatus is SUCCEEDED; loop with delay; Java, XML and YAML",summary-hash=dcf24595]
+== [[_asynchronous_operations]]Documents with Several Pages
+
+For a PDF file with several pages, Textract works in the background. Start a job, and ask until it is done:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:manyPages")
+    .setHeader("CamelAwsTextractS3Object", simple("${header.file}"))
+    .to("aws2-textract:scans?operation=startDocumentTextDetection"
+        + "&s3Bucket=my-scans")
+    .setHeader("state", constant("IN_PROGRESS"))
+    .loopDoWhile(simple("${header.state} == 'IN_PROGRESS'"))
+        .delay(5000).end()
+        .to("aws2-textract:scans?operation=getDocumentTextDetection")
+        .setHeader("state", simple("${body.jobStatusAsString}"))
+    .end()
+    .log("${header.state} with ${body.blocks.size} blocks");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:manyPages"/>
+  <setHeader name="CamelAwsTextractS3Object">
+    <simple>${header.file}</simple>
+  </setHeader>
+  <to uri="aws2-textract:scans?operation=startDocumentTextDetection&amp;s3Bucket=my-scans"/>
+  <setHeader name="state">
+    <constant>IN_PROGRESS</constant>
+  </setHeader>
+  <loop doWhile="true">
+    <simple>${header.state} == 'IN_PROGRESS'</simple>
+    <delay>
+      <constant>5000</constant>
+    </delay>
+    <to uri="aws2-textract:scans?operation=getDocumentTextDetection"/>
+    <setHeader name="state">
+      <simple>${body.jobStatusAsString}</simple>
+    </setHeader>
+  </loop>
+  <log message="${header.state} with ${body.blocks.size} blocks"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:manyPages
       steps:
         - setHeader:
-            name: CamelAwsTextractFeatureTypes
+            name: CamelAwsTextractS3Object
+            expression:
+              simple:
+                expression: "${header.file}"
+        - to:
+            uri: aws2-textract:scans
+            parameters:
+              operation: startDocumentTextDetection
+              s3Bucket: my-scans
+        - setHeader:
+            name: state
             expression:
               constant:
-                expression: "TABLES,SIGNATURES"
-        - to:
-            uri: aws2-textract:textract
-            parameters:
-              operation: startDocumentAnalysis
-              s3Bucket: my-documents
-              s3Object: contracts/contract-1.pdf
-        - delay:
+                expression: IN_PROGRESS
+        - loop:
+            doWhile: true
             expression:
-              constant:
-                expression: "10000"
-        - to:
-            uri: aws2-textract:textract
-            parameters:
-              operation: getDocumentAnalysis
+              simple:
+                expression: "${header.state} == 'IN_PROGRESS'"
+            steps:
+              - delay:
+                  expression:
+                    constant:
+                      expression: 5000
+              - to:
+                  uri: aws2-textract:scans
+                  parameters:
+                    operation: getDocumentTextDetection
+              - setHeader:
+                  name: state
+                  expression:
+                    simple:
+                      expression: "${body.jobStatusAsString}"
         - log:
-            message: "${body.jobStatus}"
+            message: "${header.state} with ${body.blocks.size} blocks"
+----
+====
+The first step puts the ID of the job into the header `CamelAwsTextractJobId`, and the second one reads it from there. The status is `SUCCEEDED`, `PARTIAL_SUCCESS` or `FAILED` at the end.
+
+A long answer comes in pages. When there is a next page, the header `CamelAwsTextractNextToken` is set, so call the same step again.
+
+[summary="use-default-credentials-provider=true and region on the component; without it the route does not start; link to all ways on the AWS overview page",summary-hash=41022103]
+== [[_static_credentials_default_credential_provider_and_profile_credentials_provider]]Login
+
+Tell Camel to log in the same way as the AWS command line:
+
+[source,properties]
+----
+camel.component.aws2-textract.use-default-credentials-provider = true
+camel.component.aws2-textract.region = eu-west-1
 ----
 
-[summary="YAML route running detectDocumentText on an image in S3 with s3Bucket, s3Object, region, accessKey and secretKey",summary-hash=1e217de7]
-=== Example
+This works on your own machine after `aws configure`, and on EC2, ECS, EKS and Lambda with the role of the place where it runs. Without a login, the route does not start. See xref:ROOT:aws-summary.adoc#_login[Login] on the AWS page for access keys, profiles and roles.
 
-The following route detects the text of an image in S3. Without `s3Bucket` and `s3Object`, the document is the message body:
+Your user or role needs the right of each operation that you use, such as `textract:DetectDocumentText`.
 
-[source,yaml]
+For a document in S3, it also needs `s3:GetObject`.
+
+[summary="Table of the nine operations: text, forms and tables, invoices, each direct or as a job; feature types header",summary-hash=542c4449]
+== [[_textract_producer_operations]]All Operations
+
+Set the operation with the option `operation`, or for one message with the header `CamelAwsTextractOperation`. Without it, the operation is `detectDocumentText`. The body is always the answer of AWS.
+
+[cols="2,2,2,2",options="header"]
+|===
+| What you want | One page | Several pages: start | Several pages: get
+
+| The text
+| `detectDocumentText`
+| `startDocumentTextDetection`
+| `getDocumentTextDetection`
+
+| Tables and forms
+| `analyzeDocument`
+| `startDocumentAnalysis`
+| `getDocumentAnalysis`
+
+| Invoices and receipts
+| `analyzeExpense`
+| `startExpenseAnalysis`
+| `getExpenseAnalysis`
+|===
+
+[[_feature_types]]For tables and forms, say what to look for with the header `CamelAwsTextractFeatureTypes`, such as `TABLES,SIGNATURES`. Without it, this is `TABLES` and `FORMS`. AWS asks a different price for each of them.
+
+[summary="pojoRequest=true sends a request object of the AWS SDK from the body as it is, for settings without a header; Java only",summary-hash=3952db64]
+== [[_using_a_pojo_as_body]]Your Own Request
+
+For a setting that has no header, make the request with the AWS library, and set `pojoRequest=true`. Camel sends it as it is:
+
+._Java-only: the request is an object of the AWS library_
+[source,java]
 ----
-- route:
-    from:
-      uri: direct:detect
-      steps:
-        - to:
-            uri: aws2-textract:textract
-            parameters:
-              operation: detectDocumentText
-              s3Bucket: my-documents
-              s3Object: invoices/invoice-1.png
-              region: eu-west-1
-              accessKey: "{{aws.access-key}}"
-              secretKey: "{{aws.secret-key}}"
-        - log:
-            message: "${body}"
+from("direct:askDocument")
+    .setBody(constant(AnalyzeDocumentRequest.builder()
+        .document(d -> d.s3Object(s -> s.bucket("my-scans").name("order.png")))
+        .featureTypes(FeatureType.QUERIES)
+        .queriesConfig(q -> q.queries(Query.builder()
+            .text("What is the order number?").build()))
+        .build()))
+    .to("aws2-textract:scans?operation=analyzeDocument&pojoRequest=true");
 ----
+
+For your own client, see xref:ROOT:aws-summary.adoc#_your_own_client[Your Own Client].
 
 // component options: START
 include::partial$component-configure-options.adoc[]

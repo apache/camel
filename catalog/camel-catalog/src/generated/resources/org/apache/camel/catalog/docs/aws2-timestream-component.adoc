@@ -1,137 +1,29 @@
-= AWS Timestream Component
+= AWS Timestream Component (deprecated)
 :doctitle: AWS Timestream
 :shortname: aws2-timestream
 :artifactid: camel-aws2-timestream
 :description: Write records to and query the time-series data of Amazon Timestream for LiveAnalytics, and manage its databases, tables, batch load tasks and scheduled queries.
 :since: 4.1
-:supportlevel: Stable
+:supportlevel: Stable-deprecated
+:deprecated: *deprecated*
 :tabs-sync-option:
 :component-header: Only producer is supported
 :category: cloud,database
 //Manually maintained attributes
 :group: AWS
 
-The AWS2 Timestream component supports the following operations on
-https://aws.amazon.com/timestream/[AWS Timestream]:
+Write measured values with a time, such as from sensors, to Amazon Timestream for LiveAnalytics, and ask for them with SQL.
 
-* Write Operations
-** Describe Write Endpoints
-** Create, Describe, Resume, List Batch Load Tasks
-** Create, Delete, Update, Describe, List Databases
-** Create, Delete, Update, Describe, List Tables
-** Write Records
-
-
-* Query Operations
-** Describe Query Endpoints
-** Prepare Query, Query, Cancel Query
-** Create, Delete, Execute, Update, Describe, List Scheduled Queries
-
-Prerequisites
-
-You must have a valid Amazon Web Services developer account, and be
-signed up to use Amazon Timestream. More information is available at
-https://aws.amazon.com/timestream/[AWS Timestream].
+WARNING: This component is deprecated since Camel 4.25. AWS has closed this service to new customers since June 20, 2025. Existing customers can still use it. For a new application, AWS recommends Amazon Timestream for InfluxDB. See the https://docs.aws.amazon.com/timestream/latest/developerguide/AmazonTimestreamForLiveAnalytics-availability-change.html[guide of AWS].
 
 include::partial$component-facts.adoc[]
 
-[summary="The aws2-timestream://clientType:label URI, clientType write or query; tables of options and headers; client or accessKey and secretKey required",summary-hash=fea1b4a6]
-== URI Format
-
-----
-aws2-timestream://clientType:label[?options]
-----
-
 include::partial$component-options-links.adoc[]
 
-Required Timestream component options
+[summary="query client type with CamelAwsTimestreamQueryString and queryAllPages=true; the rows are in the body; Java, XML and YAML",summary-hash=3b33e320]
+== [[_uri_format]][[_usage]][[_examples]][[_producer_examples]]Example
 
-Based on the type of operation to be performed, the type of client (write/query) needs to be provided
-as clientType URI path parameter
-
-You have to provide either the awsTimestreamWriteClient(for write operations) or awsTimestreamQueryClient(for query operations) in the
-Registry or your accessKey and secretKey to access
-the https://aws.amazon.com/timestream/[AWS Timestream] service.
-
-[summary="Producer details: credentials providers, write and query operations and their client type, writing records",summary-hash=e3b0c442]
-== Usage
-
-[summary="useDefaultCredentialsProvider and its lookup order, useProfileCredentialsProvider with profileCredentialsName; only one kind at a time",summary-hash=297ddbac]
-=== Static credentials, Default Credential Provider and Profile Credentials Provider
-
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
-
-The order of evaluation for Default Credentials Provider is the following:
-
- - Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
- - Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
- - Web Identity Token from AWS STS.
- - The shared credentials and config files.
- - Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
- - Amazon EC2 Instance profile credentials.
-
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
-
-[summary="Write and query operations; CamelAwsTimestreamOperation header or operation option; wrong clientType gives IllegalArgumentException",summary-hash=8e25e7e2]
-=== Timestream Producer operations
-
-Camel-AWS Timestream component provides the following operation on the producer side:
-
-* Write Operations
-** describeEndpoints
-** createBatchLoadTask
-** describeBatchLoadTask
-** resumeBatchLoadTask
-** listBatchLoadTasks
-** createDatabase
-** deleteDatabase
-** describeDatabase
-** updateDatabase
-** listDatabases
-** createTable
-** deleteTable
-** describeTable
-** updateTable
-** listTables
-** writeRecords
-
-
-* Query Operations
-** describeEndpoints
-** createScheduledQuery
-** deleteScheduledQuery
-** executeScheduledQuery
-** updateScheduledQuery
-** describeScheduledQuery
-** listScheduledQueries
-** prepareQuery
-** query
-** cancelQuery
-
-The operation is the `CamelAwsTimestreamOperation` header, or else the `operation` option; without either, the producer fails with an `IllegalArgumentException`.
-The write operations need `clientType` `write` and the query operations need `clientType` `query` (`describeEndpoints` is an operation of both):
-an operation of the other client type fails with an `IllegalArgumentException`, already when the producer starts if it is the `operation` option.
-
-[summary="writeRecords takes CamelAwsTimestreamRecordList, DatabaseName and TableName headers; CamelAwsTimestreamRecord holds only common attributes",summary-hash=f38821ec]
-=== Writing records
-
-The `writeRecords` operation writes the records of the `CamelAwsTimestreamRecordList` header (a `List` of `Record`) into the table of the
-`CamelAwsTimestreamDatabaseName` and `CamelAwsTimestreamTableName` headers.
-The `CamelAwsTimestreamRecord` header is the common attributes of the request: the dimensions, measure and time values that all the records share.
-It is not written as a record of its own, so a request with only this header writes no record.
-
-[summary="Examples: createDatabase and query, paging query and list results, AWS SDK requests as POJO body",summary-hash=e3b0c442]
-== Examples
-
-[summary="createDatabase with database name and KMS key headers, and a query with CamelAwsTimestreamQueryString; Java, XML and YAML",summary-hash=d956d28f]
-=== Producer Examples
-
-* Write Operation
-** createDatabase: this operation will create a timestream database
+This route asks for the average temperature of each room in the last hour:
 
 [tabs]
 ====
@@ -139,10 +31,12 @@ Java::
 +
 [source,java]
 ----
-from("direct:createDatabase")
-    .setHeader(Timestream2Constants.DATABASE_NAME, constant("testDb"))
-    .setHeader(Timestream2Constants.KMS_KEY_ID, constant("testKmsKey"))
-    .to("aws2-timestream://write:test?awsTimestreamWriteClient=#awsTimestreamWriteClient&operation=createDatabase");
+from("direct:temperatures")
+    .setHeader("CamelAwsTimestreamQueryString",
+        constant("SELECT room, avg(measure_value::double)"
+            + " FROM home.sensors WHERE time > ago(1h) GROUP BY room"))
+    .to("aws2-timestream:query:home?operation=query&queryAllPages=true")
+    .log("${body.rows}");
 ----
 
 XML::
@@ -150,14 +44,12 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="direct:createDatabase"/>
-    <setHeader name="CamelAwsTimestreamDatabaseName">
-        <constant>testDb</constant>
-    </setHeader>
-    <setHeader name="CamelAwsTimestreamKmsKeyId">
-        <constant>testKmsKey</constant>
-    </setHeader>
-    <to uri="aws2-timestream://write:test?awsTimestreamWriteClient=#awsTimestreamWriteClient&amp;operation=createDatabase"/>
+  <from uri="direct:temperatures"/>
+  <setHeader name="CamelAwsTimestreamQueryString">
+    <constant>SELECT room, avg(measure_value::double) FROM home.sensors WHERE time &gt; ago(1h) GROUP BY room</constant>
+  </setHeader>
+  <to uri="aws2-timestream:query:home?operation=query&amp;queryAllPages=true"/>
+  <log message="${body.rows}"/>
 </route>
 ----
 
@@ -167,132 +59,183 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:createDatabase
-      steps:
-        - setHeader:
-            name: CamelAwsTimestreamDatabaseName
-            expression:
-              constant:
-                expression: testDb
-        - setHeader:
-            name: CamelAwsTimestreamKmsKeyId
-            expression:
-              constant:
-                expression: testKmsKey
-        - to:
-            uri: aws2-timestream://write:test
-            parameters:
-              awsTimestreamWriteClient: "#awsTimestreamWriteClient"
-              operation: createDatabase
-----
-====
-
-* Query Operation
-** query: this operation will execute a timestream query
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:query")
-    .setHeader(Timestream2Constants.QUERY_STRING, constant("SELECT * FROM testDb.testTable ORDER BY time DESC LIMIT 10"))
-    .to("aws2-timestream://query:test?awsTimestreamQueryClient=#awsTimestreamQueryClient&operation=query");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:query"/>
-    <setHeader name="CamelAwsTimestreamQueryString">
-        <constant>SELECT * FROM testDb.testTable ORDER BY time DESC LIMIT 10</constant>
-    </setHeader>
-    <to uri="aws2-timestream://query:test?awsTimestreamQueryClient=#awsTimestreamQueryClient&amp;operation=query"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:query
+      uri: direct:temperatures
       steps:
         - setHeader:
             name: CamelAwsTimestreamQueryString
             expression:
               constant:
-                expression: "SELECT * FROM testDb.testTable ORDER BY time DESC LIMIT 10"
+                expression: "SELECT room, avg(measure_value::double) FROM home.sensors WHERE time > ago(1h) GROUP BY room"
         - to:
-            uri: aws2-timestream://query:test
+            uri: aws2-timestream:query:home
             parameters:
-              awsTimestreamQueryClient: "#awsTimestreamQueryClient"
               operation: query
+              queryAllPages: true
+        - log:
+            message: "${body.rows}"
 ----
 ====
 
-[summary="query returns one QueryResponse page; CamelAwsTimestreamQueryNextToken, CamelAwsTimestreamQueryMaxRows; queryAllPages=true reads all pages",summary-hash=15cea0f3]
-=== Paging the query results
+The word after the first colon says what you do: `query` to ask, or `write` to write and to manage tables. The word `home` after it is only a label.
 
-Timestream returns the result of a query in pages. The body of the `query` operation is one page (a `QueryResponse`),
-and when more pages follow, the `CamelAwsTimestreamQueryNextToken` header holds the token of the next page. Send the same
-query again with this header to read the next page; after the last page, the header is removed. A page can be empty
-while the query still runs, so loop on the header, not on the number of rows. `CamelAwsTimestreamQueryMaxRows` sets the
-maximum number of rows of a page.
+[summary="writeRecords needs a list of Record objects in the CamelAwsTimestreamRecordList header; CamelAwsTimestreamRecord has the common values; Java only",summary-hash=6eff3cbb]
+== [[_writing_records]]Write Values
 
-With `queryAllPages=true`, the producer reads all the pages and the body is one `QueryResponse` with the rows of all the
-pages. Use it only for results that fit in memory.
+The values are objects of the AWS library, so this needs Java:
 
+._Java-only: the records are objects of the AWS library_
 [source,java]
 ----
-from("direct:query")
-    .setHeader(Timestream2Constants.QUERY_STRING, constant("SELECT * FROM testDb.testTable"))
-    .to("aws2-timestream://query:test?operation=query&queryAllPages=true")
-    .log("${body.rows.size} rows");
+from("direct:measure")
+    .setHeader("CamelAwsTimestreamDatabaseName", constant("home"))
+    .setHeader("CamelAwsTimestreamTableName", constant("sensors"))
+    .process(e -> e.getMessage().setHeader("CamelAwsTimestreamRecordList",
+        List.of(Record.builder()
+            .dimensions(d -> d.name("room").value("kitchen"))
+            .measureName("temperature")
+            .measureValue(e.getMessage().getBody(String.class))
+            .measureValueType(MeasureValueType.DOUBLE)
+            .time(String.valueOf(System.currentTimeMillis()))
+            .build())))
+    .to("aws2-timestream:write:home?operation=writeRecords");
 ----
 
-[summary="listBatchLoadTasks, listDatabases, listTables, listScheduledQueries pages with CamelAwsTimestreamMaxResults and CamelAwsTimestreamNextToken",summary-hash=f0e989d1]
-=== Paging the list operations
+One request can have up to 100 records. When they have something in common, such as the room or the time, put it once into the header `CamelAwsTimestreamRecord`. This header alone writes nothing.
 
-The operations `listBatchLoadTasks`, `listDatabases`, `listTables` and `listScheduledQueries` also return one page. The
-`CamelAwsTimestreamMaxResults` header sets the maximum number of items of a page, and when more pages follow, the
-`CamelAwsTimestreamNextToken` header holds the token of the next page. Send the same operation again with this header
-to read the next page; after the last page, the header is removed.
+[summary="queryAllPages=true for all rows in memory, or page by page with CamelAwsTimestreamQueryNextToken; an empty page does not mean the end; list operations",summary-hash=4129915f]
+== [[_paging_the_query_results]]Large Results
 
-[summary="pojoRequest=true with a CreateDatabaseRequest or QueryRequest built with the AWS SDK as the body; Java only",summary-hash=ba138250]
-=== Using a POJO as body
+AWS gives the rows in pages. With `queryAllPages=true`, Camel reads all pages and puts the rows together. Use it only when they fit into the memory.
 
-Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as the body.
-In AWS Timestream there are multiple operations you can submit, as an example for a create database
-request, you can do something like:
+Without it, the body is one page. When there is a next page, the header `CamelAwsTimestreamQueryNextToken` has its token, so send the same query again. Look at this header, and not at the number of rows: a page can be empty while the query still runs. Set the size of a page with `CamelAwsTimestreamQueryMaxRows`.
 
-* Write Operation
-** createDatabase: this operation will create a timestream database
+[[_paging_the_list_operations]]The operations that list something work the same way, with the headers `CamelAwsTimestreamMaxResults` and `CamelAwsTimestreamNextToken`.
 
-._Java-only: uses AWS SDK POJO request builder as message body_
+[summary="use-default-credentials-provider=true and region on the component; without it the route does not start; link to all ways on the AWS overview page",summary-hash=c5948fc8]
+== [[_static_credentials_default_credential_provider_and_profile_credentials_provider]]Login
+
+Tell Camel to log in the same way as the AWS command line:
+
+[source,properties]
+----
+camel.component.aws2-timestream.use-default-credentials-provider = true
+camel.component.aws2-timestream.region = eu-west-1
+----
+
+This works on your own machine after `aws configure`, and on EC2, ECS, EKS and Lambda with the role of the place where it runs. Without a login, the route does not start. See xref:ROOT:aws-summary.adoc#_login[Login] on the AWS page for access keys, profiles and roles.
+
+Your user or role needs the rights of each operation that you use, such as `timestream:Select` and `timestream:WriteRecords`.
+
+It also needs `timestream:DescribeEndpoints`.
+
+[summary="Table of the operations by client type write or query with their headers: records, databases, tables, batch load, queries, scheduled queries",summary-hash=5e518305]
+== [[_timestream_producer_operations]]All Operations
+
+Set the operation with the option `operation`, or for one message with the header `CamelAwsTimestreamOperation`. It must fit to the client type in the URI, `write` or `query`. The names of all headers start with `CamelAwsTimestream`, which is left out here.
+
+[cols="2,3,3",options="header"]
+|===
+| Operation | What it does | Headers that it reads
+
+3+| *With aws2-timestream:write*
+
+| `writeRecords`
+| Writes values
+| `DatabaseName`, `TableName`, `RecordList`, `Record`
+
+| `createDatabase`, `updateDatabase`
+| Creates or changes a database
+| `DatabaseName`, `KmsKeyId`
+
+| `describeDatabase`, `deleteDatabase`
+| Shows or deletes a database
+| `DatabaseName`
+
+| `listDatabases`
+| Lists the databases
+| `MaxResults`, `NextToken`
+
+| `createTable`, `updateTable`
+| Creates or changes a table
+| `DatabaseName`, `TableName`, `RetentionProperties`, `TableSchema`
+
+| `describeTable`, `deleteTable`
+| Shows or deletes a table
+| `DatabaseName`, `TableName`
+
+| `listTables`
+| Lists the tables
+| `DatabaseName`, `MaxResults`, `NextToken`
+
+| `createBatchLoadTask`
+| Loads files from S3
+| `TargetDatabaseName`, `TargetTableName`, `DataSourceConfiguration`, `ReportConfiguration`
+
+| `describeBatchLoadTask`, `resumeBatchLoadTask`
+| Shows a load, or goes on with it
+| `TaskId`
+
+| `listBatchLoadTasks`
+| Lists the loads
+| `TaskStatus`, `MaxResults`, `NextToken`
+
+3+| *With aws2-timestream:query*
+
+| `query`
+| Runs a query
+| `QueryString`, `QueryMaxRows`, `QueryNextToken`
+
+| `prepareQuery`
+| Checks a query
+| `QueryString`, `QueryValidateOnly`
+
+| `cancelQuery`
+| Stops a query
+| `QueryId`
+
+| `createScheduledQuery`
+| Runs a query again and again, and writes the result to a table
+| `ScheduledQueryName`, `QueryString`, `ScheduleExpression`, `ScheduledQueryExecutionRoleArn`, `NotificationTopicArn`, `ErrorReportS3BucketName`
+
+| `describeScheduledQuery`, `deleteScheduledQuery`
+| Shows or deletes one
+| `ScheduledQueryArn`
+
+| `updateScheduledQuery`
+| Turns one on or off
+| `ScheduledQueryArn`, `ScheduledQueryState`
+
+| `executeScheduledQuery`
+| Runs one now
+| `ScheduledQueryArn`, `ScheduledQueryInvocationTime`
+
+| `listScheduledQueries`
+| Lists them
+| `MaxResults`, `NextToken`
+|===
+
+`describeEndpoints` works with both.
+
+[summary="pojoRequest=true sends a request object of the AWS SDK from the body as it is, for settings without a header; Java only",summary-hash=efb59484]
+== [[_using_a_pojo_as_body]]Your Own Request
+
+For a setting that has no header, make the request with the AWS library, and set `pojoRequest=true`. Camel sends it as it is:
+
+._Java-only: the request is an object of the AWS library_
 [source,java]
 ----
-from("direct:start")
-  .setBody(CreateDatabaseRequest.builder().databaseName("testDb").kmsKeyId("testKmsKey").build())
-  .to("aws2-timestream://write:test?awsTimestreamWriteClient=#awsTimestreamWriteClient&operation=createDatabase&pojoRequest=true")
+from("direct:createTable")
+    .setBody(constant(CreateTableRequest.builder()
+        .databaseName("home")
+        .tableName("sensors")
+        .retentionProperties(r -> r
+            .memoryStoreRetentionPeriodInHours(24L)
+            .magneticStoreRetentionPeriodInDays(365L))
+        .build()))
+    .to("aws2-timestream:write:home?operation=createTable&pojoRequest=true");
 ----
 
-* Query Operation
-** query: this operation will execute a timestream query
-
-._Java-only: uses AWS SDK POJO request builder as message body_
-[source,java]
-----
-from("direct:query")
-    .setBody(QueryRequest.builder().queryString("SELECT * FROM testDb.testTable ORDER BY time DESC LIMIT 10").build())
-    .to("aws2-timestream://query:test?awsTimestreamQueryClient=#awsTimestreamQueryClient&operation=query&pojoRequest=true")
-----
-
-In this way, you'll pass the request directly without the need of passing headers and options specifically related to this operation.
+For your own client, see xref:ROOT:aws-summary.adoc#_your_own_client[Your Own Client].
 
 // component options: START
 include::partial$component-configure-options.adoc[]

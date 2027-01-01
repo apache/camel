@@ -154,7 +154,7 @@ integration through a notifier.
 WARNING: Do not turn correlation ids, inputs or identities into metric labels: each distinct value creates a new
 metric series.
 
-[summary="SPIFFE mTLS identity, OPA policy and OpenFGA check in one route, mapping CamelSpiffePeerId to an OpenFGA user; Java, XML and YAML",summary-hash=d5a6bc81]
+[summary="SPIFFE mTLS identity, OPA policy and OpenFGA check in one route, mapping CamelSpiffePeerId to an OpenFGA user; Java, XML and YAML",summary-hash=63817644]
 == Compose verified identity with policy decisions
 
 The following example combines three engines: SPIFFE checks who the peer is, OPA decides whether the peer may call
@@ -179,7 +179,7 @@ Java::
 +
 [source,java]
 ----
-from("netty-http:https://0.0.0.0:8443?sslContextParameters=#spiffeSsl")
+from("undertow:https://0.0.0.0:8443/documents?sslContextParameters=#spiffeSsl")
     .policy(spiffeIdentity)
     .policy(opaAuthorization)
     .process(mapVerifiedIdentity)
@@ -196,7 +196,7 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="netty-http:https://0.0.0.0:8443?sslContextParameters=#spiffeSsl"/>
+  <from uri="undertow:https://0.0.0.0:8443/documents?sslContextParameters=#spiffeSsl"/>
   <policy ref="spiffeIdentity">
     <policy ref="opaAuthorization">
       <process ref="mapVerifiedIdentity"/>
@@ -216,7 +216,7 @@ YAML::
 ----
 - route:
     from:
-      uri: netty-http:https://0.0.0.0:8443
+      uri: undertow:https://0.0.0.0:8443/documents
       parameters:
         sslContextParameters: "#spiffeSsl"
       steps:

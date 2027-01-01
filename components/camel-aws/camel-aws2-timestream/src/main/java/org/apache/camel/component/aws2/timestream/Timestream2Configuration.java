@@ -26,6 +26,7 @@ import software.amazon.awssdk.core.Protocol;
 import software.amazon.awssdk.services.timestreamquery.TimestreamQueryClient;
 import software.amazon.awssdk.services.timestreamwrite.TimestreamWriteClient;
 
+@Deprecated(since = "4.25")
 @UriParams
 public class Timestream2Configuration implements Cloneable, AwsCommonConfiguration {
 

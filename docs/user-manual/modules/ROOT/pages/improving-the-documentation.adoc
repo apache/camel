@@ -154,7 +154,7 @@ with a text that describes it. An image of a component page goes in `src/main/do
 it into `docs/components/modules/ROOT/images`.
 |===
 
-[summary="mvn generate-resources in docs checks xrefs and navs; ./local-build.sh quick as the PR doc validation runs; Antora warnings fail",summary-hash=4018dea2]
+[summary="docs/tools/check_links.py finds duplicate ids and dead section links; mvn generate-resources checks xrefs and navs; ./local-build.sh quick builds the pages",summary-hash=e1cf57d3]
 == Checking your change
 
 [cols="1,2",options="header"]
@@ -165,8 +165,12 @@ it into `docs/components/modules/ROOT/images`.
 | Regenerates the symlinks and the navigation of the component pages, and checks the xrefs and navs against your local
 checkout. It does not know the released versions, so it does not catch an xref to a page that exists only on `main`.
 
+| `python3 docs/tools/check_links.py`
+| Finds the duplicate ids and the links to missing sections that stop the build of the website. It takes a few seconds,
+and is the first step of the *PR doc validation* workflow.
+
 | `./local-build.sh quick` in the `docs` folder
-| Builds the documentation of your checkout into the website. This is what the *PR doc validation* workflow runs on
+| Builds the documentation of your checkout into the website. The *PR doc validation* workflow also runs this on
 each pull request. See <<_local_build_instructions,below>>.
 |===
 

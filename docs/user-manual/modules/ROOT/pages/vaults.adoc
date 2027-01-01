@@ -133,7 +133,7 @@ your application. The table below has the option for each vault.
 | No
 |===
 
-[summary="prefix:secretName, #fieldName of a JSON secret, default value, and @version for HashiCorp, IBM and CyberArk",summary-hash=57605dee]
+[summary="prefix:secretName, #fieldName of a JSON secret, default value, and @version",summary-hash=57605dee]
 == Write the placeholder
 
 AWS Secrets Manager, Azure, CyberArk, Google, HashiCorp and IBM have the same form. Only the prefix is different. HashiCorp and IBM have one more part:
@@ -161,25 +161,31 @@ HashiCorp the engine, which is `secret` in most vaults, and IBM the secret group
 
 The other vaults have a form of their own, see their sections below.
 
-[summary="The @ suffix in hashicorp, ibm and cyberark placeholders reads one version of a secret",summary-hash=ddf5308d]
+[summary="The @ suffix in the placeholder reads one version of a secret: number for Google, HashiCorp and CyberArk, version ID for AWS, Azure and IBM",summary-hash=e21b5e09]
 === Version Syntax
 
-HashiCorp Vault, IBM Secrets Manager and CyberArk Conjur can return a specific version of a secret, with the `@`
-suffix:
+Without a version, you get the current value. To read one version of a secret, put it at the end with an `@`:
 
-[source,text]
-----
-{{hashicorp:secret:route@2}}                              <1>
-{{hashicorp:secret:route:defaultValue@2}}                 <2>
-{{hashicorp:secret:database#username:admin@2}}            <3>
-{{ibm:default:route@2}}                                   <4>
-{{cyberark:route@2}}                                      <5>
-----
-<1> HashiCorp: secret `route` at version 2, from the `secret` engine.
-<2> HashiCorp: secret `route` at version 2, with a default value.
-<3> HashiCorp: field `username` of secret `database` at version 2.
-<4> IBM: secret `route` at version 2, from the `default` secret group.
-<5> CyberArk: secret `route` at version 2.
+[cols="4,4",options="header"]
+|===
+| Placeholder | Gives
+
+| `{{hashicorp:secret:route@2}}`
+| Version 2 of the secret `route`
+
+| `{{hashicorp:secret:route:changeit@2}}`
+| The same, or `changeit`. The version comes after the default value.
+
+| `{{hashicorp:secret:database#username@2}}`
+| The field `username` in version 2 of the secret `database`
+
+| `{{aws:route@2cd551fc-a160-44ac-b904-8ecffd53a7c0}}`
+| AWS, Azure and IBM have no numbers: use the ID of the version
+|===
+
+This works in the same way for AWS Secrets Manager, Azure, CyberArk, Google, HashiCorp and IBM.
+
+WARNING: Because of this, a default value cannot have an `@` in it, such as a mail address: Camel takes the text after the `@` as the version.
 
 [summary="Camel does not start when the vault is down, refuses the login or lacks the secret; a default value hides all of these; warnings during a refresh",summary-hash=4bcd0720]
 == When the vault does not answer

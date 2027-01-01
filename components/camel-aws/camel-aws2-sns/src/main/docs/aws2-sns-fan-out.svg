@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="256" viewBox="0 0 900 256" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>A Camel route sends a message to the SNS topic news. SNS puts a copy of it into two SQS queues, news-shop and news-mail. A Camel route of its own reads from each queue.</title>
+  <defs>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3e8635"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c9190b"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0066cc"/></marker>
+  </defs>
+  <rect x="0" y="0" width="900" height="256" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="900" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="900" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="900" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="14" font-weight="600" fill="#151515">One topic, and a queue for each receiver</text>
+  <rect x="20" y="100" width="190" height="56" rx="6" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5"/>
+  <text x="115.0" y="124.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Camel route</text>
+  <text x="115.0" y="141.5" font-size="13" fill="#151515" text-anchor="middle">sends to aws2-sns:news</text>
+  <rect x="290" y="100" width="150" height="56" rx="6" fill="#ffffff" stroke="#8a8d90" stroke-width="1.5"/>
+  <text x="365.0" y="124.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Topic</text>
+  <text x="365.0" y="141.5" font-size="13" fill="#151515" text-anchor="middle">news</text>
+  <rect x="520" y="40" width="160" height="56" rx="6" fill="#eef7ea" stroke="#3e8635" stroke-width="1.5"/>
+  <text x="600.0" y="64.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">SQS queue</text>
+  <text x="600.0" y="81.5" font-size="13" fill="#151515" text-anchor="middle">news-shop</text>
+  <rect x="520" y="160" width="160" height="56" rx="6" fill="#eef7ea" stroke="#3e8635" stroke-width="1.5"/>
+  <text x="600.0" y="184.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">SQS queue</text>
+  <text x="600.0" y="201.5" font-size="13" fill="#151515" text-anchor="middle">news-mail</text>
+  <rect x="730" y="40" width="155" height="56" rx="6" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5"/>
+  <text x="807.5" y="64.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Camel route</text>
+  <text x="807.5" y="81.5" font-size="13" fill="#151515" text-anchor="middle">of the shop</text>
+  <rect x="730" y="160" width="155" height="56" rx="6" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5"/>
+  <text x="807.5" y="184.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Camel route</text>
+  <text x="807.5" y="201.5" font-size="13" fill="#151515" text-anchor="middle">that sends mails</text>
+  <line x1="210" y1="128" x2="286" y2="128" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <line x1="440" y1="120" x2="516" y2="74" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <line x1="440" y1="136" x2="516" y2="182" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <line x1="680" y1="68" x2="726" y2="68" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <line x1="680" y1="188" x2="726" y2="188" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <text x="478" y="236" font-size="13" font-weight="400" fill="#6a6e73">Each queue gets a copy of each message</text>
+</svg>
