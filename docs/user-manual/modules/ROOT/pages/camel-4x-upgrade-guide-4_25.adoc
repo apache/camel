@@ -2647,6 +2647,17 @@ fixed-length and key-value pair), unmarshalling with a model that has an interfa
 `@Link` field now fails with an `IllegalArgumentException` that names the field, instead of a `RuntimeCamelException`
 caused by an `InstantiationException`. Such a model can still be marshalled.
 
+=== camel-bindy - CSV unmarshal skips blank lines and always honours @CsvRecord(allowEmptyStream)
+
+[.upgrade-impact-behavior]#Behavior change#
+
+CSV unmarshalling now skips blank lines (lines that are empty after trimming when `trimLine` is enabled), matching the
+behavior of the fixed-length format. Previously, a blank line was bound as a record with a single empty field.
+
+`@CsvRecord(allowEmptyStream = true)` is now honoured whenever unmarshalling produces no records (for example, a stream
+with only a header line or blank lines), instead of only when `InputStream.available() == 0`. Streams that report
+`available() == 0` while still containing data are now read normally instead of returning an empty list.
+
 === camel-box - getAllEnterpriseOrExternalUsers honors fields without filterTerm
 
 [.upgrade-impact-behavior]#Behavior change#

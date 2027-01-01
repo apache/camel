@@ -105,7 +105,8 @@ public @interface CsvRecord {
     boolean autospanLine() default false;
 
     /**
-     * The allowEmptyStream parameter will allow to process the unavailable stream for CSV file.
+     * Allows unmarshalling an empty CSV stream (or one with no data records, such as only a header or blank lines)
+     * without throwing an {@link IllegalArgumentException}, returning an empty list instead.
      */
     boolean allowEmptyStream() default false;
 
