@@ -81,7 +81,7 @@ The question goes in as text, and the answer comes back as text. This is the ope
 
 NOTE: A model does not remember. Each call is a new conversation, unless you send the earlier messages too. See xref:others:aws-bedrock-examples.adoc[Conversations and Tools].
 
-[summary="Model IDs and inference profile IDs with a prefix such as eu, us or global; access rules; camel validate and the prefixes global, jp, ca, au, in",summary-hash=fedfbfbe]
+[summary="Model IDs and inference profile IDs with a prefix such as eu, us or global, or its ARN; on-demand throughput not supported; access rules",summary-hash=6dea6a81]
 == [[_supported_models_for_converse_api]][[_supported_models_for_streaming]][[_supported_models_for_guardrails]]Choose a Model
 
 AWS adds and removes models often. Take the ID from the https://docs.aws.amazon.com/bedrock/latest/userguide/model-cards.html[list of models] of AWS. There are two kinds of IDs:
@@ -108,8 +108,6 @@ Before the first call, check these points:
 * Models that AWS sells through its Marketplace also need the right to subscribe, such as `aws-marketplace:Subscribe`. Models of Amazon, Meta and Mistral do not.
 
 AWS explains this in https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html[Access to models].
-
-NOTE: `camel validate` only knows older model IDs, and reports a newer one as an error when it is in the route. The route works. With the ID in `application.properties`, as above, there is no error.
 
 [summary="use-default-credentials-provider=true and region on the component; without it the route does not start; link to all ways on the AWS overview page",summary-hash=c5263d0a]
 == [[_static_credentials_default_credential_provider_and_profile_credentials_provider]]Login

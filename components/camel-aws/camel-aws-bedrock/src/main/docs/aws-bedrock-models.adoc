@@ -6,7 +6,7 @@ xref:ROOT:aws-bedrock-component.adoc[Back to AWS Bedrock Component]
 
 Each family of models has its own JSON format. For text, you do not need it: use the operation xref:ROOT:aws-bedrock-component.adoc[converse], which is the same for all. Use the invoke operations on this page for vectors, for images, and for a setting that only one model has.
 
-[summary="invokeTextModel, the two content type headers, a Map or JSON body, and jq to read the text; Claude on Bedrock; Java, XML and YAML",summary-hash=919374e3]
+[summary="invokeTextModel, the two content type headers, a Map or JSON body, and jq to read the text; Claude on Bedrock; Java, XML and YAML",summary-hash=0282abc6]
 == [[_supported_aws_bedrock_models]]Text
 
 This route asks Claude in its own format, and reads the text from the answer:
@@ -124,9 +124,7 @@ What you get in the body depends on the family:
 | The text
 |===
 
-Camel finds the family in the model ID. Models of other makers, such as DeepSeek, OpenAI or Qwen, give an error here. Use `converse` for them.
-
-CAUTION: `invokeTextModel` and `invokeTextModelStreaming` only know the prefixes `us.`, `eu.`, `apac.` and `us-gov.` of an inference profile. With another one, such as `global.` or `jp.`, the step fails. For `invokeTextModel`, this happens after the model has answered, so you pay for the call. Use `converse`, which works with all of them.
+Camel finds the family in the model ID, also with the prefix of an inference profile, such as `eu.` or `global.`. Models of other makers, such as DeepSeek, OpenAI or Qwen, give an error here. For `invokeTextModel`, this happens after the model has answered, so you pay for the call. Use `converse` for them.
 
 With `invokeTextModelStreaming`, the request is the same, and you get the text, or with `streamOutputMode=chunks` a list of pieces. The headers `CamelAwsBedrockCompletionReason`, `CamelAwsBedrockTokenCount` and `CamelAwsBedrockChunkCount` say more.
 

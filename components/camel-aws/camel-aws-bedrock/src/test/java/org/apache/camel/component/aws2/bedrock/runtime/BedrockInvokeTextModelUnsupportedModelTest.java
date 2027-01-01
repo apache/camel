@@ -50,8 +50,7 @@ import static org.mockito.Mockito.lenient;
 /**
  * Unit tests asserting that the {@code invokeTextModel} operation rejects image, embedding, rerank and video/speech
  * models with a clear, actionable {@link IllegalArgumentException} instead of the confusing
- * {@code IllegalStateException("Unexpected model: ...")} that these models — all advertised in
- * {@code BedrockConfiguration.modelId}'s {@code @UriParam(enums=...)} — previously produced (CAMEL-23463). Uses a
+ * {@code IllegalStateException("Unexpected model: ...")} that these models previously produced (CAMEL-23463). Uses a
  * mocked {@link BedrockRuntimeClient}, so no AWS credentials or network access are required.
  */
 @ExtendWith(MockitoExtension.class)

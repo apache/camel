@@ -2233,6 +2233,19 @@ removed behavior read the location as raw bytes. Adding the `resource:` prefix t
 evaluated. For binary content, or content to keep as it is, set a `java.io.File`, a `byte[]` or a stream as the value
 instead, for example `+${setAttachment(mydata.pdf,${variable.myFile})}+`.
 
+=== camel-aws-bedrock - the modelId option has no list of values, and any inference profile prefix works
+
+[.upgrade-impact-info]#Good to know#
+
+The `modelId` option of `aws-bedrock` and `aws-bedrock-agent-runtime` no longer has a list of values in the catalog, as
+AWS adds and removes models all the time. `camel validate` and the other tools that use the catalog reported an error
+for a model that was not in the list. They now accept any value, so they also no longer find a model ID with a typing
+error: AWS answers with an error for it when the route calls the model.
+
+The `invokeTextModel` and `invokeTextModelStreaming` operations of `aws-bedrock` now work with any prefix of an
+inference profile ID, such as `global.` or `jp.`. Before, they only knew `us.`, `eu.`, `apac.` and `us-gov.`, and failed
+with another one.
+
 === camel-aws-cloudtrail - the default delay of the consumer is 5 seconds
 
 [.upgrade-impact-behavior]#Behavior change#
