@@ -201,8 +201,11 @@ public class BinaryExpression extends BaseSimpleNode {
                     rightType = camelContext.getClassResolver().resolveClass(name);
                     if (rightType == null && name.indexOf('.') == -1) {
                         // the short name of a java.util type, such as List or Map (CAMEL-28713)
-                        rightType = camelContext.getClassResolver().resolveClass("java.util." + name);
-                        if (rightType != null) {
+                        String javaUtilName = "java.util." + name;
+                        rightType = camelContext.getClassResolver().resolveClass(javaUtilName);
+                        // the class resolver ignores characters that are not valid in a class name, so only keep the
+                        // exact name, otherwise List! and List!! would be kept as well
+                        if (rightType != null && javaUtilName.equals(rightType.getTypeName())) {
                             javaUtilTypes.put(name, rightType);
                         }
                     }

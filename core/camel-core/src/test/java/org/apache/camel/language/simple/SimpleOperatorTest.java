@@ -990,6 +990,20 @@ public class SimpleOperatorTest extends LanguageTestSupport {
         assertThrows(SimpleIllegalSyntaxException.class, () -> predicate.matches(exchange));
         assertThrows(SimpleIllegalSyntaxException.class, () -> predicate.matches(exchange));
         assertEquals(8, lookups.size());
+
+        // the class resolver ignores the !, but only the exact name is kept, as the message could hold any number of these
+        lookups.clear();
+        exchange.getIn().setHeader("type", "List!");
+        assertTrue(predicate.matches(exchange));
+        assertTrue(predicate.matches(exchange));
+        assertEquals(List.of("List!", "java.util.List!", "List!", "java.util.List!"), lookups);
+
+        // the exact name of an array is kept
+        lookups.clear();
+        exchange.getIn().setHeader("type", "List[]");
+        assertFalse(predicate.matches(exchange));
+        assertFalse(predicate.matches(exchange));
+        assertEquals(List.of("List[]", "java.util.List[]"), lookups);
     }
 
     @Test
