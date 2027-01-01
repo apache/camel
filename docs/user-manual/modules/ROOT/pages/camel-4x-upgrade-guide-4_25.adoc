@@ -2955,6 +2955,17 @@ name that a response header is mapped to: with the default `CxfRsHeaderFilterStr
 `CamelHttpCharacterEncoding` or `CamelHttpResponseCode`. `Content-Type` is mapped as before, and the producer still
 sets `CamelHttpResponseCode` from the status of the response.
 
+=== camel-cxfrs - the proxy-based producer no longer fails with an InvocationTargetException
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With the proxy-based client API (`httpClientAPI=false`) and `synchronous=true`, an HTTP error of the service failed the
+exchange with a `java.lang.reflect.InvocationTargetException`. It is now a `CxfOperationException`, as without
+`synchronous=true`, or the `WebApplicationException` of CXF with `throwExceptionOnFailure=false`. Any other exception
+of the proxy, for example a `ProcessingException` when the connection fails, is no longer wrapped either. Without
+`synchronous=true`, the same applies to an exception that the proxy throws before it sends the request. A route that
+catches `InvocationTargetException` must catch these exceptions instead.
+
 === camel-cyberark-vault - the conjurClient option is an advanced option, the component secretId option is deprecated
 
 [.upgrade-impact-breaking]#Breaking#
