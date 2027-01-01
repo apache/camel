@@ -336,7 +336,7 @@ YAML::
 
 A new tag can take a moment until the search finds it. With `AZURE_IDENTITY`, tags need the role _Storage Blob Data Owner_.
 
-[summary="commitAppendBlob adds the body to the end of an append blob and creates it first; Java, XML and YAML",summary-hash=559b16be]
+[summary="commitAppendBlob adds the body to the end of an append blob and creates it first; Java, XML and YAML",summary-hash=02a3f0c0]
 == Add to a Blob
 
 An append blob is good for a log, as you can only add to its end. The operation `commitAppendBlob` creates the blob when it is not there:
@@ -377,7 +377,7 @@ YAML::
         - setBody:
             expression:
               simple:
-                expression: "${date:now:HH:mm:ss} ${body}\n"
+                expression: '${date:now:HH:mm:ss} ${body}\n'
         - to:
             uri: azure-storage-blob:myaccount/logs
             parameters:
