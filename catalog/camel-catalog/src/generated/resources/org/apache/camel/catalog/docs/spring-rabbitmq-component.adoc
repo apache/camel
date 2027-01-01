@@ -12,46 +12,18 @@
 :group: Spring
 :infra: rabbitmq
 
-The Spring RabbitMQ component allows you to produce and consume messages from
-http://www.rabbitmq.com/[RabbitMQ] instances. Using the Spring RabbitMQ
-client.
+Send messages to https://www.rabbitmq.com/[RabbitMQ], and receive messages from it. The component uses the library Spring AMQP. It also works without Spring, such as with Camel Main and Quarkus.
+
+For other brokers, use xref:jms-component.adoc[JMS] (such as ActiveMQ Artemis and IBM MQ), xref:amqp-component.adoc[AMQP] (brokers with AMQP 1.0), or xref:kafka-component.adoc[Kafka].
 
 include::partial$component-facts.adoc[]
 
-[summary="spring-rabbitmq:exchangeName; the exchange producers send to and consumer queues bind to; tables of options and headers",summary-hash=ef9119c4]
-== URI format
-
-----
-spring-rabbitmq:exchangeName?[options]
-----
-
 include::partial$component-options-links.adoc[]
 
-The exchange name determines the exchange to which the produced 
-messages will be sent to. In the case of consumers, the exchange name 
-determines the exchange the queue will be bound to.
+[summary="camel infra run rabbitmq, a CachingConnectionFactory in application.properties, one route that sends and one that receives; Java, XML and YAML",summary-hash=534e3f9e]
+== Example
 
-[summary="Connection factory, TLS, dead brokers, auto declare, message mapping, delayed delivery, request/reply, dynamic destinations, acknowledgement and retries",summary-hash=e3b0c442]
-== Usage
-
-[summary="CachingConnectionFactory bean; a single ConnectionFactory in the registry is used; connectionFactory per endpoint for several brokers",summary-hash=5476bacf]
-=== Using a connection factory
-
-To connect to RabbitMQ, you need to set up a `ConnectionFactory` (same as with JMS) with the login details such as:
-
-TIP: It is recommended to use `CachingConnectionFactory` from spring-rabbit as it comes with connection pooling out of the box.
-
-[source,xml]
-----
-<bean name="rabbitConnectionFactory" type="org.springframework.amqp.rabbit.connection.CachingConnectionFactory">
-  <properties>
-    <property key="uri" value="amqp://localhost:5672"/>
-  </properties>
-</bean>
-----
-
-When the registry has a single `ConnectionFactory`, such as the one Spring Boot creates from the `spring.rabbitmq.*`
-properties, the component uses it, so you can do:
+The first route sends an order to the exchange `orders`. The second one receives it from the queue `eu-orders`:
 
 [tabs]
 ====
@@ -59,8 +31,12 @@ Java::
 +
 [source,java]
 ----
-from("direct:cheese")
-    .to("spring-rabbitmq:foo?routingKey=cheese");
+from("file:orders")
+    .to("spring-rabbitmq:orders?routingKey=eu");
+
+from("spring-rabbitmq:orders?queues=eu-orders&routingKey=eu")
+    .log("Got ${body}")
+    .to("bean:warehouse?method=reserve");
 ----
 
 XML::
@@ -68,8 +44,13 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="direct:cheese"/>
-  <to uri="spring-rabbitmq:foo?routingKey=cheese"/>
+  <from uri="file:orders"/>
+  <to uri="spring-rabbitmq:orders?routingKey=eu"/>
+</route>
+<route>
+  <from uri="spring-rabbitmq:orders?queues=eu-orders&amp;routingKey=eu"/>
+  <log message="Got ${body}"/>
+  <to uri="bean:warehouse?method=reserve"/>
 </route>
 ----
 
@@ -79,668 +60,129 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:cheese
+      uri: file:orders
       steps:
         - to:
-            uri: spring-rabbitmq:foo
+            uri: spring-rabbitmq:orders
             parameters:
-              routingKey: cheese
+              routingKey: eu
+- route:
+    from:
+      uri: spring-rabbitmq:orders
+      parameters:
+        queues: eu-orders
+        routingKey: eu
+      steps:
+        - log:
+            message: "Got ${body}"
+        - to:
+            uri: bean:warehouse
+            parameters:
+              method: reserve
 ----
 ====
 
-To connect to several RabbitMQ brokers, define one `ConnectionFactory` bean per broker and set it on each endpoint,
-such as `spring-rabbitmq:orders?connectionFactory=#brokerA` and `spring-rabbitmq:audit?connectionFactory=#brokerB`.
-The connection factory of the endpoint wins over the one of the component. With more than one `ConnectionFactory` in
-the registry, the component does not pick one.
+Camel makes the exchange, the queue, and the connection between them (the _binding_), when the second route starts.
 
-[summary="No TLS options: spring.rabbitmq.ssl.* on Spring Boot, or useSslProtocol(sslContext) and enableHostnameVerification; amqps trusts all",summary-hash=6dbb6b21]
-=== Using TLS
-
-The component has no TLS options: TLS is set on the `ConnectionFactory` it uses.
-
-On Spring Boot, set `spring.rabbitmq.ssl.enabled=true`, and the certificates with `spring.rabbitmq.ssl.bundle` (or
-`spring.rabbitmq.ssl.trust-store` and `spring.rabbitmq.ssl.key-store`). Spring Boot checks the server certificate and
-the host name by default.
-
-Without Spring Boot, create a `com.rabbitmq.client.ConnectionFactory`, call `useSslProtocol(sslContext)` with an
-`SSLContext` from your trust store and `enableHostnameVerification()`, and pass it to a `CachingConnectionFactory`:
-
-._Java-only: a TLS connection factory_
-[source,java]
-----
-SSLContext sslContext = sslContextParameters.createSSLContext(camelContext);
-
-com.rabbitmq.client.ConnectionFactory rabbit = new com.rabbitmq.client.ConnectionFactory();
-rabbit.setHost("rabbit.example.com");
-rabbit.setPort(5671);
-rabbit.useSslProtocol(sslContext);
-rabbit.enableHostnameVerification();
-
-CachingConnectionFactory connectionFactory = new CachingConnectionFactory(rabbit);
-----
-
-WARNING: An `amqps://` URI on its own, or `useSslProtocol()` without an `SSLContext`, makes the RabbitMQ client trust
-every server certificate. Use it only for tests.
-
-[summary="Publisher confirms with confirm=auto and confirmTimeout; heartbeat, channelRpcTimeout; duplicates up to prefetchCount; shutdownTimeout on stop",summary-hash=59b4c3dd]
-=== Noticing a dead or silent broker
-
-How soon a route notices a broker that stopped answering without closing the connection (the host is gone, or a
-firewall or NAT drops the packets) depends on the connection factory. The durations below describe how Spring AMQP and
-the RabbitMQ Java client behave by default, approximately; they are not guarantees of Camel.
-
-*Publisher confirms.* Without publisher confirms, the producer hands the message to the client and reports success:
-on a silent or reset connection the send succeeds and the message can be lost without an error. Configure the
-connection factory with simple publisher confirms. With the default `confirm=auto` the producer then waits up to
-`confirmTimeout` (5 seconds) for RabbitMQ to confirm each message sent InOnly, and the send fails when it is not
-confirmed, so the error handler can redeliver it. `confirm=enabled` waits the same way, and needs the connection factory
-to have publisher confirms.
-
-*Heartbeat.* The RabbitMQ Java client notices a silent connection through the heartbeat, 60 seconds by default (the
-lower of the values that the client and the broker request). It reads with a timeout of a quarter of the heartbeat and
-closes the connection after more than 8 such timeouts in a row: about 2.25 × the heartbeat, so about 135 seconds by
-default. Until then a consumer receives nothing and logs no error. A lower heartbeat notices it sooner, for example
-about 34 seconds with 15 seconds.
-
-*Channel operations.* An operation that waits for an answer of the broker on a channel, such as opening a channel or
-cancelling a consumer when the route stops, waits until the connection is closed or for up to the `channelRpcTimeout`
-of the client, 10 minutes by default.
-
-[source,xml]
-----
-<bean name="rabbitConnectionFactory" type="org.springframework.amqp.rabbit.connection.CachingConnectionFactory">
-  <properties>
-    <property key="uri" value="amqp://localhost:5672"/>
-    <property key="publisherConfirmType" value="SIMPLE"/>
-    <property key="requestedHeartBeat" value="15"/>
-  </properties>
-</bean>
-----
-
-In Java, `connectionFactory.getRabbitConnectionFactory().setChannelRpcTimeout(30000)` sets the channel timeout. With
-Spring Boot:
+To run it, start RabbitMQ on your machine with `camel infra run rabbitmq`, and tell Camel where it is, in `application.properties`:
 
 [source,properties]
 ----
-spring.rabbitmq.publisher-confirm-type=simple
-spring.rabbitmq.requested-heartbeat=15s
-spring.rabbitmq.channel-rpc-timeout=30s
+camel.beans.rabbitCF = #class:org.springframework.amqp.rabbit.connection.CachingConnectionFactory
+camel.beans.rabbitCF.uri = amqp://localhost:5672
+camel.beans.rabbitCF.username = guest
+camel.beans.rabbitCF.password = guest
+camel.beans.rabbitCF.publisherConfirmType = SIMPLE
 ----
 
-After the connection breaks, the broker requeues the messages that the consumer received but did not acknowledge,
-while the consumer may still process the ones it had already received: expect duplicates after a reconnect, up to
-`prefetchCount` (250 by default) per consumer. Make the processing idempotent, or lower `prefetchCount`.
+[summary="Exchange, routing key, binding and queue; the consumer names both; no queue name gives each instance a copy; dead letter queue or the message is lost",summary-hash=bde28897]
+== [[_uri_format]][[_usage]]How a Message Gets to Your Route
 
-*Suspending or stopping a route.* The consumer stops its listener container, which cancels its consumers and waits
-for the broker to answer, then waits up to its `shutdownTimeout` (the `shutdownTimeout` of the component, 5 seconds by
-default, unless a custom `listenerContainerFactory` sets another one) for the messages that the route is still
-processing. A route that suspends its own consumer, such as with a route policy when an exchange is done, waits that
-whole `shutdownTimeout`, as the listener container waits for the message that the route is processing; the listener
-container then closes the channel of that message, so the broker delivers it again once the route is resumed (unless
-it was acknowledged on delivery, with `acknowledgeMode=NONE`). The consumer waits for the listener container to stop
-at most the `shutdownTimeout` of the component plus the `shutdownAwaitTermination` of the `ExecutorServiceManager` (10
-seconds by default), so that a broker that does not answer the cancel does not hold up the
-xref:manual::graceful-shutdown.adoc[graceful shutdown]. When that time elapses, the consumer logs a WARN with the
-endpoint and its queues, and returns: the listener container goes on stopping in the background, and is destroyed once
-the cancel returns. When the route is resumed or started again, the consumer creates a new listener container.
+image::ROOT:rabbitmq-message-path.svg["How a message goes through RabbitMQ. Your route sends it to an exchange with a routing key. The exchange gives it to each queue that is bound with the same routing key, and another route receives it from the queue. When this route fails 6 times, the message goes to the dead letter queue if you have one, and is lost otherwise",900]
 
-[summary="Use default as the exchange name for the RabbitMQ default (empty) exchange, with routingKey; Java, XML, YAML",summary-hash=c6133167]
-=== Default Exchange Name
+The name in the endpoint is always the one of the exchange, also in `from`. The queue is in the option `queues`.
 
-To use default exchange name (which would be an empty exchange name in RabbitMQ) then you should use `default` as name
-in the endpoint uri, such as:
+[cols="2,3",options="header"]
+|===
+| You want | Do this
+| Each message goes to *one* of your instances | Give all of them the same name in `queues`
+| Each message goes to *all* instances | Leave out `queues`. Each instance then has a queue of its own, which is deleted when it stops. It does not get the messages that come while it is stopped
+| To send to a queue, and not to an exchange | Use the exchange `default`, with the name of the queue as the routing key: `spring-rabbitmq:default?routingKey=eu-orders`
+| Other kinds of exchanges, such as `topic` | See xref:others:spring-rabbitmq-exchanges.adoc[Exchanges and Queues]
+|===
+
+[summary="Without publisherConfirmType a lost message is not noticed; no matching queue drops the message; no dead letter exchange drops it after 6 attempts",summary-hash=97803c85]
+== Do Not Lose Messages
+
+With the defaults of RabbitMQ and Spring, messages can get lost without an error. Do these three things:
+
+[cols="2,3",options="header"]
+|===
+| A message is lost when | Do this
+| The connection breaks while you send, or the exchange does not exist | Set `publisherConfirmType` to `SIMPLE` in the connection factory, as above. Then Camel waits until RabbitMQ has the message, and your route fails otherwise
+| No queue has this routing key | Start the consumer first, or use `autoDeclareProducer=true`, see xref:others:spring-rabbitmq-exchanges.adoc#_when_the_sender_starts_first[When the Sender Starts First]
+| Your route fails 6 times | Use a dead letter queue, see xref:others:spring-rabbitmq-consumer.adoc#_acknowledgement_retries_and_dead_lettering[When Your Route Fails]
+|===
+
+[summary="CachingConnectionFactory bean in properties or Java; spring.rabbitmq.* with Spring Boot; a single ConnectionFactory in the registry is used",summary-hash=1570a1b0]
+== [[_using_a_connection_factory]]Connect to RabbitMQ
+
+Camel needs a `CachingConnectionFactory`. It keeps the connection open, and shares it. When there is only one, Camel finds it by itself.
 
 [tabs]
 ====
+Application properties::
++
+[source,properties]
+----
+camel.beans.rabbitCF = #class:org.springframework.amqp.rabbit.connection.CachingConnectionFactory
+camel.beans.rabbitCF.uri = amqp://localhost:5672
+camel.beans.rabbitCF.username = guest
+camel.beans.rabbitCF.password = guest
+camel.beans.rabbitCF.publisherConfirmType = SIMPLE
+----
+
 Java::
 +
 [source,java]
 ----
-to("spring-rabbitmq:default?routingKey=foo")
-----
-
-XML::
-+
-[source,xml]
-----
-<to uri="spring-rabbitmq:default?routingKey=foo"/>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: spring-rabbitmq:default
-            parameters:
-              routingKey: foo
-----
-====
-
-[summary="autoDeclare, autoDeclareProducer, PRECONDITION_FAILED, skipDeclareQueue, generated exclusive queues, quorum/stream, arg.queue. and arg.binding. args",summary-hash=3805645c]
-=== Auto declare exchanges, queues and bindings
-
-Before you can send or receive messages from RabbitMQ, then exchanges, queues and bindings must be setup first.
-
-Since Camel 4.5, a consumer declares them when it starts, as `autoDeclare` is `true` by default: the exchange, of the
-`exchangeType` (`direct` by default), the queues, and the binding between the exchange, the queues and the routing key.
-A producer declares them only with `autoDeclareProducer=true`.
-
-If the broker already has one of these elements with other settings, such as an exchange of another type or a queue
-with other arguments, the broker refuses the declaration with `PRECONDITION_FAILED` and the consumer fails to start.
-Configure the endpoint with the settings of the existing elements, or turn the declaration off with `autoDeclare=false`
-(on the endpoint or the component), or for some elements with `skipDeclareExchange`, `skipDeclareQueue` or
-`skipBindQueue`.
-
-The consumer declares them again each time the connection factory opens a new connection, for example after the
-connection to RabbitMQ was lost: a queue that RabbitMQ deleted meanwhile, such as an auto-delete or exclusive queue, is
-declared again when the consumer reconnects.
-
-Without the `queues` option, the consumer consumes a queue with a generated name (`spring.gen-...`), and a producer
-with `autoDeclareProducer=true` declares one. The name is new on every start, so such a queue is declared not durable,
-exclusive and auto-delete, as a Spring AMQP `AnonymousQueue`: RabbitMQ deletes it when the consumer stops or the
-connection closes, instead of keeping it bound to the exchange, collecting messages that nobody consumes. The consumer
-declares it again, with the same name, when it reconnects or is resumed.
-
-The queue is exclusive only when the consumers use the connection that declares it: the `amqpAdmin` is a `RabbitAdmin`
-on the same connection factory as the consumer (the `RabbitAdmin` that Camel creates, or one in the registry on that
-connection factory), and the connection factory is not a `CachingConnectionFactory` whose cache mode is `CONNECTION`.
-Otherwise, such as when the endpoint has its own `connectionFactory` and the `AmqpAdmin` in the registry (as the
-`RabbitAdmin` of Spring Boot) uses another one, the queue is not exclusive, as the consumers could not consume it from
-their connection, and it is durable (and auto-delete): RabbitMQ deprecates queues that are neither durable nor exclusive
-(the deprecated feature `transient_nonexcl_queues`, denied by default since RabbitMQ 4.3). A queue with a generated name
-that is not exclusive is durable by default for the same reason, also with `arg.queue.exclusive=false`.
-
-A quorum or stream queue (`arg.queue.x-queue-type=quorum` or `stream`, on the endpoint or in the `args` of the
-component) can only be durable, not exclusive and not auto-delete: a queue with a generated name of these types is
-declared with these flags by default, as a queue of the `queues` option. Set `arg.queue.durable`,
-`arg.queue.autoDelete` and `arg.queue.exclusive` to declare it with other flags. The queues of the `queues` option are
-durable and not auto-delete by default.
-
-When RabbitMQ is not available when the consumer starts, the consumer logs a warning and starts anyway: the listener
-container keeps trying to connect, and the exchange, queue and binding are declared when it connects.
-To fail the start instead, set `testConnectionOnStartup=true`.
-
-NOTE: With a `CachingConnectionFactory` whose cache mode is `CONNECTION`, the consumer declares only when it starts, as
-Spring's `RabbitAdmin`, and fails to start when RabbitMQ is not available.
-
-The elements can be configured using the multivalued `args` option.
-
-For example, to specify the queue as exclusive, you can configure the endpoint uri with `arg.queue.exclusive=true`.
-
-The arguments of the binding between the exchange and the queues use `arg.binding.`. For example, a consumer of a
-headers exchange that receives the messages with the header `type` set to `order` uses
-`exchangeType=headers&arg.binding.x-match=any&arg.binding.type=order`.
-
-*Exchanges*
-
-[width="100%",cols="10%,10%,70%,10%",options="header",]
-|=====================================================================
-|Option |Type |Description|Default
-| autoDelete | boolean | True if the server should delete the exchange when it is no longer in use (if all bindings are deleted). | false
-| durable | boolean | A durable exchange will survive a server restart. | true
-|=====================================================================
-
-You can also configure any additional `x-` arguments.
-See details in the RabbitMQ documentation.
-
-
-*Queues*
-
-[width="100%",cols="10%,10%,70%,10%",options="header",]
-|=====================================================================
-|Option |Type |Description|Default
-| autoDelete | boolean | True if the server should delete the queue when it is no longer in use (queue that has had at least one consumer is deleted when last consumer unsubscribes). | false (true for a queue with a generated name, except a quorum or stream queue)
-| durable | boolean | A durable queue will survive a server restart. | true (false for an exclusive queue with a generated name)
-| exclusive | boolean | Whether the queue is exclusive: only the connection that declares it can use it, and RabbitMQ deletes it when that connection closes. | false (true for a queue with a generated name, when the `amqpAdmin` is a `RabbitAdmin` on the connection factory of the consumer, the cache mode is not `CONNECTION`, and it is not a quorum or stream queue)
-| x-dead-letter-exchange | String | The name of the dead letter exchange. The `deadLetterExchange` option takes precedence when it is set. |
-| x-dead-letter-routing-key | String | The routing key for the dead letter exchange. The `deadLetterRoutingKey` option takes precedence when it is set together with `deadLetterExchange`. |
-|=====================================================================
-
-You can also configure any additional `x-` arguments, such as the message time to live, via `x-message-ttl`, and many others.
-See details in the RabbitMQ documentation.
-
-[summary="Body converted to byte[], no Java serialization; HeaderFilterStrategy; CamelSpringRabbitmqContentType, remove it when the body type changes",summary-hash=be7f9462]
-=== Mapping from Camel to RabbitMQ
-
-The message body is mapped from Camel Message body to a `byte[]` which is the type that RabbitMQ uses for message body.
-Camel will use its type converter to convert the message body to a byte array.
-
-Spring Rabbit comes out of the box with support for mapping Java serialized objects, but Camel Spring RabbitMQ
-does *not* support this due to security vulnerabilities and using Java objects is a bad design as it enforces strong coupling.
-
-Custom message headers are mapped from Camel Message headers to RabbitMQ headers.
-This behaviour can be customized by configuring
-a new implementation of `HeaderFilterStrategy` on the Camel component.
-
-The content type of a sent message is taken from the `CamelSpringRabbitmqContentType` header when it is set,
-otherwise it is derived from the message body (`text/plain` for a `String`, `application/octet-stream` for other bodies).
-The consumer sets this header to the content type of the consumed message, so a route that forwards a consumed message
-to another queue keeps that content type. When the route changes the type of the body, such as turning a text message
-into a byte array, remove the header before sending, otherwise the receiver reads the body with the content type of the
-original message (a byte array sent as `text/plain` is received as a `String`):
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("spring-rabbitmq:orders?queues=incoming")
-    .convertBodyTo(byte[].class)
-    .removeHeader("CamelSpringRabbitmqContentType")
-    .to("spring-rabbitmq:orders?routingKey=binary");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="spring-rabbitmq:orders?queues=incoming"/>
-  <convertBodyTo type="byte[]"/>
-  <removeHeader name="CamelSpringRabbitmqContentType"/>
-  <to uri="spring-rabbitmq:orders?routingKey=binary"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: spring-rabbitmq:orders
-      parameters:
-        queues: incoming
-      steps:
-        - convertBodyTo:
-            type: "byte[]"
-        - removeHeader:
-            name: CamelSpringRabbitmqContentType
-        - to:
-            uri: spring-rabbitmq:orders
-            parameters:
-              routingKey: binary
-----
-====
-
-[summary="CamelSpringRabbitmqDeliveryTime header: time to deliver at, quorum queues of RabbitMQ 4.4; accepted types, x-opt-delivery-time, TTL, x-delay plugin",summary-hash=03ad4d3b]
-=== Delayed delivery
-
-A quorum queue of RabbitMQ 4.4 or newer holds a message back until its delivery time. No plugin and no queue argument is
-needed for it. Set the delivery time in the `CamelSpringRabbitmqDeliveryTime` header, for example to receive a reminder
-15 minutes after the order:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:order")
-    .setHeader("CamelSpringRabbitmqDeliveryTime", simple("${date:now+15m}"))
-    .to("spring-rabbitmq:orders?routingKey=reminder");
-
-from("spring-rabbitmq:orders?routingKey=reminder&queues=reminders&arg.queue.x-queue-type=quorum")
-    .to("bean:reminder");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:order"/>
-  <setHeader name="CamelSpringRabbitmqDeliveryTime">
-    <simple>${date:now+15m}</simple>
-  </setHeader>
-  <to uri="spring-rabbitmq:orders?routingKey=reminder"/>
-</route>
-<route>
-  <from uri="spring-rabbitmq:orders?routingKey=reminder&amp;queues=reminders&amp;arg.queue.x-queue-type=quorum"/>
-  <to uri="bean:reminder"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:order
-      steps:
-        - setHeader:
-            name: CamelSpringRabbitmqDeliveryTime
-            expression:
-              simple:
-                expression: "${date:now+15m}"
-        - to:
-            uri: spring-rabbitmq:orders
-            parameters:
-              routingKey: reminder
-- route:
-    from:
-      uri: spring-rabbitmq:orders
-      parameters:
-        routingKey: reminder
-        queues: reminders
-        arg.queue.x-queue-type: quorum
-      steps:
-        - to:
-            uri: bean:reminder
-----
-====
-
-The value is a point in time, not a delay: an `Instant`, a `Date`, a `ZonedDateTime` or an `OffsetDateTime`, the
-milliseconds since the epoch as a number or a `String`, or an ISO-8601 `String` with an offset, such as
-`2026-12-24T18:00:00Z`. The exchange fails when Camel cannot convert the value to a time. It also fails for a time before
-the year 2000, which is most likely a delay in milliseconds, such as `15000`, or a time in seconds. When the delivery time
-has passed already, RabbitMQ delivers the message at once.
-
-* Any other queue, such as a classic queue, and any older RabbitMQ delivers the message at once, without an error.
-* The producer sends the time as the `x-opt-delivery-time` header, which is the one RabbitMQ uses. A route can also set
-  that header itself, to a `Long` with the milliseconds since the epoch: RabbitMQ ignores a `String` and delivers the
-  message at once. `CamelSpringRabbitmqDeliveryTime` wins when both are set.
-* A consumed message has the `x-opt-delivery-time` header, and not `CamelSpringRabbitmqDeliveryTime`. When the route sends
-  the message to another queue it still has that time, which has passed, so it is not delayed again. A message that was
-  not held back, such as one from a classic queue, can have a time that has not passed: remove the `x-opt-delivery-time`
-  header to send it to a quorum queue without a delay.
-* `CamelSpringRabbitmqDeliveryTime` stays on the message of the route after it is sent. Remove it when the route then sends
-  another message, or a reply, that must not be delayed.
-* When the body is a Spring AMQP `org.springframework.amqp.core.Message`, the producer sends it as it is, without the
-  headers of the Camel message. Set the time with `setDeliveryTime` on its `MessageProperties` instead.
-* The time to live of the message (`CamelSpringRabbitmqExpiration`) starts when it is sent: a message that expires before
-  its delivery time is dead-lettered or discarded, and never delivered.
-* With request/reply (InOut), the `replyTimeout` also starts when the message is sent: with a later delivery time the
-  exchange fails, and the message is delivered anyway.
-
-The delayed message exchange plugin (`x-delayed-message` exchanges) is another mechanism: its `x-delay` header is a delay
-in milliseconds instead of a point in time, and the exchange holds the message back instead of the queue. RabbitMQ no
-longer maintains this plugin, and Spring AMQP has deprecated its support for it. Neither header is translated to the
-other: a quorum queue does not use `x-delay`.
-
-[summary="Direct reply-to with InOut, replyTimeout, disableReplyTo; reply content type from the request; Message body as reply; no mandatory flag",summary-hash=452da406]
-=== Request / Reply
-
-Request and reply messaging is supported using https://www.rabbitmq.com/direct-reply-to.html[RabbitMQ direct reply-to].
-
-The example below will do request/reply, where the message is sent via the cheese exchange name and routing key `foo.bar`,
-which is being consumed by the second Camel route, that prepends the message with `Hello `, and then sends back the message.
-
-So if we send `World` as message body to _direct:start_ then, we will se the message being logged
-
-- `log:request -> World`
-- `log:input -> World`
-- `log:response -> Hello World`
-
-._Java-only: Java DSL with ExchangePattern.InOut and body().prepend()_
-[source,java]
-----
-from("direct:start")
-    .to("log:request")
-    .to(ExchangePattern.InOut, "spring-rabbitmq:cheese?routingKey=foo.bar")
-    .to("log:response");
-
-from("spring-rabbitmq:cheese?queues=myqueue&routingKey=foo.bar")
-    .to("log:input")
-    .transform(body().prepend("Hello "));
-----
-
-The consumer sets the `CamelSpringRabbitmqContentType` header to the content type of the request.
-When the route leaves this header unchanged, the reply inherits the content type of the request depending on the reply body:
-
-* A `String` reply keeps it, so a JSON `String` reply to an `application/json` request is sent as `application/json`.
-* A byte array or stream reply (such as the output of `marshal`) keeps it, unless it is a text content type such as `text/plain`.
-  Then the reply is sent as `application/octet-stream`, so a byte array reply to a text request is received as a byte array.
-* Any other reply body does not keep it, and the message converter derives the content type from the reply body.
-
-A content type the route sets in the `CamelSpringRabbitmqContentType` header, other than the one of the request, is always used.
-
-When the route ends with a Spring AMQP `org.springframework.amqp.core.Message` as the body, that message is sent as the reply as it is.
-If it has no correlation id, the correlation id of the request is set on it, so the requester can match the reply.
-
-The producer does request/reply for every exchange that is InOut, not only with `to(ExchangePattern.InOut, ...)`.
-An exchange that comes from a REST or HTTP consumer, or from `requestBody` of a `ProducerTemplate`, is InOut too.
-The producer then waits for a reply, up to `replyTimeout` (30 seconds by default), and fails when none comes.
-To send such a message without waiting for a reply, use `to(ExchangePattern.InOnly, ...)` or set `disableReplyTo=true`.
-
-The producer sends the message to the exchange with the routing key, and RabbitMQ routes it to the queues by their
-bindings. RabbitMQ drops a message that no binding matches: the producer does not set the `mandatory` flag, so it is
-not told about it.
-
-[summary="CamelSpringRabbitmqExchangeOverrideName and CamelSpringRabbitmqRoutingOverrideKey headers override the endpoint exchange; removed after send",summary-hash=763bb4ed]
-=== Reuse endpoint and send to different destinations computed at runtime
-
-If you need to send messages to a lot of different RabbitMQ exchanges, it
-makes sense to reuse an endpoint and specify the real destination in
-a message header. This allows Camel to reuse the same endpoint, but send
-to different exchanges. This greatly reduces the number of endpoints
-created and economizes on memory and thread resources.
-
-TIP: Using xref:eips:toD-eip.adoc[toD] is easier than specifying the dynamic destination with headers
-
-You can specify using the following headers:
-
-[width="100%",cols="10%,10%,80%",options="header",]
-|=====================================================================
-|Header |Type |Description
-|`CamelSpringRabbitmqExchangeOverrideName` |`String` |The exchange name.
-|`CamelSpringRabbitmqRoutingOverrideKey` |`String` |The routing key.
-|=====================================================================
-
-For example, the following route shows how you can compute a destination
-at run time and use it to override the exchange appearing in the endpoint
-URL:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("file://inbox")
-    .to("bean:computeDestination")
-    .to("spring-rabbitmq:dummy");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="file:inbox"/>
-  <to uri="bean:computeDestination"/>
-  <to uri="spring-rabbitmq:dummy"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: file:inbox
-      steps:
-        - to:
-            uri: bean:computeDestination
-        - to:
-            uri: spring-rabbitmq:dummy
-----
-====
-
-The exchange name, `dummy`, is just a placeholder. It must be provided as
-part of the RabbitMQ endpoint URL, but it will be ignored in this example.
-
-In the `computeDestination` bean, specify the real destination by
-setting the `CamelSpringRabbitmqExchangeOverrideName` header as follows:
-
-._Java-only: Java handler method_
-[source,java]
-----
-public void setExchangeHeader(Exchange exchange) {
-   String region = ....
-   exchange.getIn().setHeader("CamelSpringRabbitmqExchangeOverrideName", "order-" + region);
+@BindToRegistry("rabbitCF")
+public ConnectionFactory rabbitCF() {
+    var factory = new CachingConnectionFactory("localhost", 5672);
+    factory.setUsername("guest");
+    factory.setPassword("guest");
+    factory.setPublisherConfirmType(ConfirmType.SIMPLE);
+    return factory;
 }
 ----
 
-Then Camel will read this header and use it as the exchange name instead
-of the one configured on the endpoint. So, in this example Camel sends
-the message to `spring-rabbitmq:order-emea`, assuming the `region` value was `emea`.
-
-Keep in mind that the producer removes both `CamelSpringRabbitmqExchangeOverrideName` and `CamelSpringRabbitmqRoutingOverrideKey`
-headers from the exchange and do not propagate them to the created Rabbitmq
-message to avoid the accidental loops
-in the routes (in scenarios when the message will be forwarded to
-another RabbitMQ endpoint).
-
-[summary="Dynamic exchange names with toD and simple, e.g. spring-rabbitmq:order-${header.orderType}; Java, XML, YAML",summary-hash=7055ae7f]
-=== Using toD
-
-If you need to send messages to a lot of different exchanges, it
-makes sense to reuse an endpoint and specify the dynamic destinations
-with simple language using xref:eips:toD-eip.adoc[toD].
-
-For example, suppose you need to send messages to exchanges with order types,
-then using toD could, for example, be done as follows:
-
-[tabs]
-====
-Java::
+Spring Boot::
 +
-[source,java]
+[source,properties]
 ----
-from("direct:order")
-  .toD("spring-rabbitmq:order-${header.orderType}");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:order"/>
-  <toD uri="spring-rabbitmq:order-${header.orderType}"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:order
-      steps:
-        - toD:
-            uri: "spring-rabbitmq:order-${header.orderType}"
+spring.rabbitmq.host=localhost
+spring.rabbitmq.port=5672
+spring.rabbitmq.username=guest
+spring.rabbitmq.password=guest
+spring.rabbitmq.publisher-confirm-type=simple
 ----
 ====
 
-[summary="acknowledgeMode=AUTO, maximumRetryAttempts, retryDelay, rejectAndDontRequeue, deadLetterExchange, deadLetterQueue, asyncConsumer, prefetchCount",summary-hash=66a64c2d]
-=== Acknowledgement, retries and dead lettering
+Keep the password out of this file, such as with `{{env:RABBIT_PASSWORD}}`.
 
-With the default `acknowledgeMode=AUTO`, the listener container acknowledges a message when the route has processed
-it. When the route fails, the container retries and then rejects the message:
+For several brokers, for TLS, and for what happens when the broker is gone, see xref:others:spring-rabbitmq-connections.adoc[Connections].
 
-* A failure that the Camel error handler handles, such as with a dead letter channel or `onException` with
-  `handled(true)`, is a success for the listener container: it acknowledges the message.
-* When the exchange still fails, the listener container runs the route again, up to `maximumRetryAttempts` times (5
-  by default), `retryDelay` milliseconds apart (1000 by default). These retries run in the consumer: RabbitMQ does
-  not deliver the message again.
-* After the last retry, with `rejectAndDontRequeue=true` (the default), the consumer rejects the message without
-  requeue. RabbitMQ then dead-letters it when the queue has a dead letter exchange (see `deadLetterExchange`), and
-  discards it otherwise.
-* With `rejectAndDontRequeue=false`, the message is dropped: Spring AMQP logs the WARN `Message(s) dropped on recovery`
-  and acknowledges the message, so it is not requeued, and not dead-lettered either. To keep such messages, leave
-  `rejectAndDontRequeue=true` and configure a dead letter exchange (`deadLetterExchange`).
-* A custom `retry` interceptor replaces `maximumRetryAttempts`, `retryDelay` and `rejectAndDontRequeue`.
+[summary="Table of sub-pages: receiving, sending, exchanges and queues, connections",summary-hash=5fa88ba5]
+== More About RabbitMQ
 
-For example, to retry 3 times, 2 seconds apart, and then dead-letter the message to an auto-declared dead letter queue:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("spring-rabbitmq:orders?queues=order-queue&maximumRetryAttempts=3&retryDelay=2000"
-     + "&deadLetterExchange=orders-dlx&deadLetterQueue=order-dlq&deadLetterRoutingKey=order")
-    .to("bean:orderService");
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: spring-rabbitmq:orders
-      parameters:
-        queues: order-queue
-        maximumRetryAttempts: 3
-        retryDelay: 2000
-        deadLetterExchange: orders-dlx
-        deadLetterQueue: order-dlq
-        deadLetterRoutingKey: order
-      steps:
-        - to:
-            uri: bean:orderService
-----
-====
-
-The dead letter options are used by auto-declare only. For a queue that Camel does not declare, set its dead letter
-exchange yourself, such as with a policy in RabbitMQ.
-
-With `asyncConsumer=true`, the listener container may acknowledge a message before the route is done. A failure is
-then not retried or rejected, but handled by the exception handler of the consumer.
-
-With `acknowledgeMode=NONE`, RabbitMQ considers each message acknowledged when it delivers it. A message that the
-route fails to process is not delivered again.
-
-The `prefetchCount` option (250 by default) is how many unacknowledged messages RabbitMQ sends to each consumer at a
-time. Lower it when the route is slow, so that the messages are spread over the other consumers, and fewer messages
-are delivered again after a reconnect.
-
-[summary="pollEnrich or ConsumerTemplate.receive gets one message from a single queue, acknowledged on receipt; no retry or dead letter",summary-hash=e0939d0d]
-=== Polling consumer
-
-The polling consumer, used by `pollEnrich` or `ConsumerTemplate.receive`, receives one message per call, from the single
-queue of the `queues` option. It receives the message without a listener container: the message is acknowledged when it
-is received, and the `acknowledgeMode`, retry and dead letter options do not apply. So the message is not returned to
-the queue when the route fails later.
-
-._Java-only: receive one message with a timeout_
-[source,java]
-----
-from("timer:poll?period=5000")
-    .pollEnrich("spring-rabbitmq:orders?queues=order-queue", 1000)
-    .to("log:order");
-----
-
-[summary="acknowledgeMode=MANUAL; get the Channel exchange property and DELIVERY_TAG header, call channel.basicAck (Java)",summary-hash=3e3556bb]
-=== Manual Acknowledgement
-
-If we need to manually acknowledge a message for some use case, we can
-do it by setting acknowledgeMode to MANUAL and using the below snippet
-of code to get Channel and deliveryTag to manually acknowledge the message:
-
-._Java-only: inline Processor with Spring RabbitMQ API_
-[source,java]
-----
-from("spring-rabbitmq:%s?queues=%s&acknowledgeMode=MANUAL")
-    .process(exchange -> {
-        Channel channel = exchange.getProperty(SpringRabbitMQConstants.CHANNEL, Channel.class);
-        long deliveryTag = exchange.getMessage().getHeader(SpringRabbitMQConstants.DELIVERY_TAG, long.class);
-        channel.basicAck(deliveryTag, false);
-    })
-----
+[cols="2,3",options="header"]
+|===
+| You want to | See
+| Retry, use a dead letter queue, acknowledge messages yourself, or go faster | [[_acknowledgement_retries_and_dead_lettering]][[_polling_consumer]][[_manual_acknowledgement]]xref:others:spring-rabbitmq-consumer.adoc[Receiving Messages]
+| Wait for a reply, choose the exchange while the route runs, delay a message, or know what is sent | [[_default_exchange_name]][[_mapping_from_camel_to_rabbitmq]][[_delayed_delivery]][[_request_reply]][[_reuse_endpoint_and_send_to_different_destinations_computed_at_runtime]][[_using_tod]]xref:others:spring-rabbitmq-producer.adoc[Sending Messages]
+| Use topics, quorum queues, or the exchanges and queues that you have already | [[_auto_declare_exchanges_queues_and_bindings]]xref:others:spring-rabbitmq-exchanges.adoc[Exchanges and Queues]
+| Use several brokers, TLS, or notice a broker that does not answer | [[_using_tls]][[_noticing_a_dead_or_silent_broker]]xref:others:spring-rabbitmq-connections.adoc[Connections]
+|===
 
 // component options: START
 include::partial$component-configure-options.adoc[]
