@@ -11,76 +11,152 @@
 //Manually maintained attributes
 :infra: ftps
 
-This component provides access to remote file systems over the FTP secure and
-SFTP protocols.
+Read files from an FTP server, and write files to it, with encryption (TLS).
 
-TIP: Is this the right one? See xref:manual::choosing.adoc#_files_on_another_machine[Which one should I use] for files on another machine.
+It works like the xref:ftp-component.adoc[FTP] component, and has the same options. This page has only what is different. Not sure which one? See xref:manual::choosing.adoc#_files_on_another_machine[Which one should I use]. SFTP is another protocol, see xref:sftp-component.adoc[SFTP].
 
 include::partial$component-facts.adoc[]
 
 include::partial$component-options-links.adoc[]
 
-[summary="FTPS is FTP over TLS: securityProtocol, implicit, sslContextParameters; key and trust store file paths; YAML download and upload routes",summary-hash=41a77c14]
-== Usage
+[summary="Download files and move them on the server with passiveMode and binary; public certificates need no trust store; Java, XML and YAML",summary-hash=72a86e04]
+== [[_usage]]Example
 
-The FTPS component works as the xref:ftp-component.adoc[FTP] component, over TLS.
-It has the options of the FTP component, and security options for TLS,
-such as `securityProtocol` (TLSv1.3 by default), `implicit` and `sslContextParameters`.
+This route saves the files of the folder `orders` in the local folder `inbox`, and then moves them to the folder `done` on the server:
 
-The `ftpClient.keyStore.file` and `ftpClient.trustStore.file` options are paths in the file system.
-A store inside the application, such as in the JAR or the WAR, is not found there (`FileNotFoundException`).
-For such a store, set `sslContextParameters` with a `KeyStoreParameters` whose `resource` is `classpath:...`.
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("ftps:shop@ftp.example.com/orders?password=RAW({{ftp.password}})"
+        + "&passiveMode=true&binary=true&move=done")
+    .to("file:inbox");
+----
 
-The following route downloads the files of a directory on an FTPS server to a local folder.
-The consumer leaves the files on the server by default, so `move` moves each file to the `done` directory
-when it has been processed:
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="ftps:shop@ftp.example.com/orders?password=RAW({{ftp.password}})&amp;passiveMode=true&amp;binary=true&amp;move=done"/>
+  <to uri="file:inbox"/>
+</route>
+----
 
+YAML::
++
 [source,yaml]
 ----
 - route:
     from:
-      uri: ftps://myserver:21/orders
+      uri: ftps:shop@ftp.example.com/orders
       parameters:
-        username: "{{ftps.username}}"
-        password: "{{ftps.password}}"
+        password: "{{ftp.password}}"
         passiveMode: true
         binary: true
         move: done
       steps:
         - to:
-            uri: file:target/orders
+            uri: file:inbox
+----
+====
+
+Keep the password in a property, such as `ftp.password`. When the certificate of the server is from a public authority, this is all. `passiveMode`, `binary` and `move` are explained in xref:ftp-component.adoc#_options_that_you_nearly_always_need[Options That You Nearly Always Need].
+
+[summary="sslContextParameters or ftpClient.trustStore options for a self-signed certificate or a company authority; client certificate; errors",summary-hash=e283035a]
+== The Certificate of the Server
+
+Camel trusts the same certificates as your Java does. For another one, such as from your own company, put it in a trust store:
+
+[source,bash]
+----
+keytool -importcert -noprompt -alias ftp -file server.crt \
+    -keystore trust.p12 -storepass changeit
 ----
 
-And this route uploads the files of a local folder:
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("ftps:shop@ftp.example.com/orders?password=RAW({{ftp.password}})"
+        + "&passiveMode=true&binary=true&move=done"
+        + "&ftpClient.trustStore.file=trust.p12"
+        + "&ftpClient.trustStore.password=changeit")
+    .to("file:inbox");
+----
 
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="ftps:shop@ftp.example.com/orders?password=RAW({{ftp.password}})&amp;passiveMode=true&amp;binary=true&amp;move=done&amp;ftpClient.trustStore.file=trust.p12&amp;ftpClient.trustStore.password=changeit"/>
+  <to uri="file:inbox"/>
+</route>
+----
+
+YAML::
++
 [source,yaml]
 ----
 - route:
     from:
-      uri: file:outbox
+      uri: ftps:shop@ftp.example.com/orders
+      parameters:
+        password: "{{ftp.password}}"
+        passiveMode: true
+        binary: true
+        move: done
+        ftpClient.trustStore.file: trust.p12
+        ftpClient.trustStore.password: changeit
       steps:
         - to:
-            uri: ftps://myserver:21/upload
-            parameters:
-              username: "{{ftps.username}}"
-              password: "{{ftps.password}}"
-              passiveMode: true
-              binary: true
+            uri: file:inbox
+----
+====
+
+This is a file on the disk. For one in your jar, and for the same settings in several components, use `sslContextParameters=#mySsl`, see xref:manual::tls.adoc[TLS]. The options that begin with `ftpClient.trustStore` and `ftpClient.keyStore` are then not used.
+
+[cols="1,2",options="header"]
+|===
+| The error has | It means
+| `unable to find valid certification path` | Java does not trust the certificate. Put it in a trust store
+| `No name matching ... found`, `No subject alternative` | The certificate is for another host name. Use the name in the certificate. Only for tests, set `hostnameVerification=false`
+| `522` in the answer, after a login that works | See <<_tls_session_reuse_on_the_data_connection>>
+|===
+
+[summary="ftpClient.keyStore options when the server asks for a certificate of the client",summary-hash=d5ffa91a]
+=== A Certificate of Your Own
+
+When the server asks for a certificate of yours, set a key store too:
+
+[source,text]
+----
+ftps:shop@ftp.example.com/orders
+    ?ftpClient.keyStore.file=client.p12
+    &ftpClient.keyStore.password=changeit
 ----
 
-[summary="The ftps consumer supports readLock none, rename and changed; other values fail with ReadLock invalid",summary-hash=dab7d6d3]
-=== Read locks
+[summary="explicit TLS with AUTH on port 21 by default, implicit=true on port 990; securityProtocol TLSv1.3, TLSv1.2",summary-hash=645759df]
+== Explicit and Implicit
 
-The ftps consumer supports the read locks `none`, `rename` and `changed`.
-`readLock=false` and `readLock=off` mean `none`.
-Any other `readLock` value, such as the `markerFile`, `fileLock`, `idempotent`, `idempotent-changed`
-and `idempotent-rename` read locks of the xref:file-component.adoc[File] component, fails when the
-consumer is created, also with `poll` and `pollEnrich`, with `IllegalArgumentException: ReadLock invalid`.
-The `readLock` option is not checked when a custom `exclusiveReadLockStrategy` or `processStrategy`
-is set, as it does not apply then.
+There are two kinds of FTPS:
 
-[summary="Servers requiring TLS session reuse (vsftpd require_ssl_reuse, 522): custom FTPSClient overriding _prepareDataSocket_ via ftpClient",summary-hash=98ea8425]
-=== TLS session reuse on the data connection
+[cols="1,1,2",options="header"]
+|===
+| Kind | Port | Set
+| Explicit: starts as FTP, and then switches to TLS | Mostly 21 | Nothing
+| Implicit: TLS from the start | Mostly 990 | `implicit=true`, and the port in the address. Camel does not change the port by itself
+|===
+
+Camel uses TLS 1.3. For a server that is older, set `securityProtocol=TLSv1.2`.
+
+[summary="Servers requiring TLS session reuse (vsftpd require_ssl_reuse, 522): custom FTPSClient overriding _prepareDataSocket_ via ftpClient",summary-hash=4efb1e0b]
+== TLS session reuse on the data connection
 
 Some FTPS servers, such as vsftpd with `require_ssl_reuse=YES`, require that the data connection reuses
 the TLS session of the control connection. The client that Camel uses, the `FTPSClient` of Apache Commons Net,
@@ -94,20 +170,53 @@ You can solve this in one of two ways:
   `+_prepareDataSocket_(Socket)+` method, which Commons Net calls before it starts TLS on a data connection,
   to reuse the session of the control connection. Camel does not provide such a subclass.
 
+[tabs]
+====
+Java::
++
 [source,java]
 ----
-from("ftps://myserver:21/orders?username=foo&password=secret&ftpClient=#mySessionReuseClient")
-    .to("file:target/orders");
+from("ftps:shop@ftp.example.com/orders?password=RAW({{ftp.password}})"
+        + "&passiveMode=true&binary=true&ftpClient=#mySessionReuseClient")
+    .to("file:inbox");
 ----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="ftps:shop@ftp.example.com/orders?password=RAW({{ftp.password}})&amp;passiveMode=true&amp;binary=true&amp;ftpClient=#mySessionReuseClient"/>
+  <to uri="file:inbox"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: ftps:shop@ftp.example.com/orders
+      parameters:
+        password: "{{ftp.password}}"
+        passiveMode: true
+        binary: true
+        ftpClient: "#mySessionReuseClient"
+      steps:
+        - to:
+            uri: file:inbox
+----
+====
 
 A custom client is used as it is: Camel does not apply the `sslContextParameters`, `securityProtocol`,
 `implicit`, `hostnameVerification` and `+ftpClient.keyStore.*+` / `+ftpClient.trustStore.*+` options to it,
 so configure TLS on the client itself. All the consumers and producers of the endpoint use this same client.
 
-[summary="See the FTP component for more information",summary-hash=e9f523be]
-== More Information
+[summary="Read locks, timeouts and everything else are on the FTP pages",summary-hash=6d4905c6]
+== [[_read_locks]]More Information
 
-For more information, you can look at xref:ftp-component.adoc[FTP component].
+Reading and writing files, read locks, timeouts, and what happens when the server is down are on the pages of the xref:ftp-component.adoc#_more_about_ftp[FTP] component.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

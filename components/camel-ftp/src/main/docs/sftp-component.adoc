@@ -11,7 +11,9 @@
 //Manually maintained attributes
 :infra: sftp
 
-This component provides access to remote file systems over the SFTP protocol.
+Read files from an SFTP server, and write files to it. SFTP works over SSH, so all is encrypted.
+
+It has most options of the xref:ftp-component.adoc[FTP] component, which explains how to read and write files. The options `passiveMode` and `binary` are not needed here.
 
 TIP: Is this the right one? See xref:manual::choosing.adoc#_files_on_another_machine[Which one should I use] for files on another machine.
 
@@ -397,6 +399,110 @@ command to inspect your server's configuration:
 ssh -vvv <server_address>
 ----
 
+[summary="proxy=#proxy referencing a com.jcraft.jsch.ProxyHTTP bean for SFTP through an HTTP proxy",summary-hash=73b6f16f]
+=== Using a Proxy
+
+To use an HTTP proxy to connect to your remote host, you can configure
+your route in the following way:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("sftp://localhost:9999/root?username=admin&password=admin&proxy=#proxy")
+    .to("bean:processFile");
+----
+
+XML::
++
+[source,xml]
+----
+<camel>
+  <!-- define the proxy as a bean -->
+  <bean name="proxy" type="com.jcraft.jsch.ProxyHTTP">
+    <constructors>
+      <constructor index="0" value="localhost"/>
+      <constructor index="1" value="7777"/>
+    </constructors>
+  </bean>
+
+  <route>
+    <from uri="sftp://localhost:9999/root?username=admin&amp;password=admin&amp;proxy=#proxy"/>
+    <to uri="bean:processFile"/>
+  </route>
+</camel>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: sftp://localhost:9999/root
+      parameters:
+        username: admin
+        password: admin
+        proxy: "#proxy"
+      steps:
+        - to:
+            uri: bean:processFile
+----
+====
+
+You can also assign a username and password to the proxy, if necessary.
+Please consult the documentation for `com.jcraft.jsch.Proxy` to discover
+all options.
+
+[summary="preferredAuthentications=publickey,password to try SSH key first and fall back to password",summary-hash=02dede41]
+=== The Order of the Login Methods
+
+If you want to explicitly specify the list of authentication methods
+that should be used by `sftp` component, use `preferredAuthentications`
+option. If, for example, you would like Camel to attempt to authenticate
+with a private/public SSH key and fallback to user/password authentication
+in the case when no public key is available, use the following route
+configuration:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("sftp://localhost:9999/root?username=admin&password=admin&preferredAuthentications=publickey,password")
+    .to("bean:processFile");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="sftp://localhost:9999/root?username=admin&amp;password=admin&amp;preferredAuthentications=publickey,password"/>
+  <to uri="bean:processFile"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: sftp://localhost:9999/root
+      parameters:
+        username: admin
+        password: admin
+        preferredAuthentications: publickey,password
+      steps:
+        - to:
+            uri: bean:processFile
+----
+====
+
 [summary="Cannot connect causes: reject HostKey, Algorithm negotiation fail, Auth fail, invalid privatekey, Incorrect passphrase; no login retry",summary-hash=c7a5b530]
 === Connection errors
 
@@ -497,7 +603,7 @@ consumer is created, also with `poll` and `pollEnrich`, with `IllegalArgumentExc
 The `readLock` option is not checked when a custom `exclusiveReadLockStrategy` or `processStrategy`
 is set, as it does not apply then.
 
-[summary="connectTimeout, soTimeout, serverAliveInterval, serverAliveCountMax for silent connections; throwExceptionOnConnectFailed, tempPrefix",summary-hash=952b77c4]
+[summary="connectTimeout, soTimeout, serverAliveInterval, serverAliveCountMax for silent connections; throwExceptionOnConnectFailed, tempPrefix",summary-hash=7f577591]
 === Timeouts and dead connections
 
 The SFTP endpoint opens the connection with `connectTimeout` (10 seconds) and uses `soTimeout` (5 minutes) as the read
@@ -521,8 +627,7 @@ dropped after about `serverAliveInterval` × (`serverAliveCountMax` + 1) without
 As with FTP, set `throwExceptionOnConnectFailed=true` so that a consumer that cannot connect fails its poll and its
 health check reports it DOWN, and upload under a temporary name (`tempPrefix` or `tempFileName`) so that a broken
 upload does not leave a truncated file under its final name. See
-xref:ftp-component.adoc#_noticing_a_dead_or_silent_server[Noticing a dead or silent server] and
-xref:ftp-component.adoc#_uploads_interrupted_by_a_broken_connection[Uploads interrupted by a broken connection].
+xref:others:ftp-connections.adoc[Connections].
 
 [summary="Single lstat request for fileExist, tempFileName, doneFileName, readLock=changed; fastExistsCheck no longer matters; fallback listing",summary-hash=1b5aa62a]
 === Checking whether a file exists
