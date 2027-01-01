@@ -286,6 +286,7 @@ public class CxfProducer extends DefaultAsyncProducer {
         final BindingOperationInfo boi = lookupBindingOperationInfo(endpoint, exchange);
         checkWrapperObject(parameters, boi);
         final int expectMessagePartsSize = tryGetExpectMessagePartsSize(parameters, boi);
+        checkOutHolderParameters(parameters, boi);
 
         if (parameters.length > expectMessagePartsSize) {
             // need to check the holder parameters
@@ -300,6 +301,62 @@ public class CxfProducer extends DefaultAsyncProducer {
                                                    + ", Parameter size " + parameters.length + ". The operation "
                                                    + boi.getName() + " expects the parameters " + parameterTypes(boi)
                                                    + ". Please check if the message body matches the CXFEndpoint POJO Dataformat request.");
+            }
+        }
+    }
+
+    /**
+     * Checks that every output message part has the corresponding JAX-WS Holder in the producer request parameters. CXF
+     * reserves output part index zero for the return value; HolderInInterceptor therefore reads a Holder at request
+     * argument index {@code part.getIndex() - 1}.
+     */
+    private static void checkOutHolderParameters(Object[] parameters, BindingOperationInfo boi) {
+        // The response HolderInInterceptor sees the unwrapped operation even when the request
+        // is sent with wrapped=true. Validate the same output parts before invoking CXF.
+        boolean wrapped = boi.isUnwrappedCapable() && !boi.isUnwrapped();
+        if (wrapped) {
+            boi = boi.getUnwrappedOperation();
+        }
+        if (boi.getOperationInfo() == null || boi.getOperationInfo().getOutput() == null) {
+            return;
+        }
+
+        var operationInfo = boi.getOperationInfo();
+        var input = operationInfo.getInput();
+        for (MessagePartInfo part : operationInfo.getOutput().getMessageParts()) {
+            // CXF's HolderInInterceptor checks non-zero output indexes with a known Java type.
+            // Index zero is the return value; negative indexes are not Java parameter positions.
+            if (part.getIndex() <= 0 || part.getTypeClass() == null) {
+                continue;
+            }
+
+            int parameterIndex = part.getIndex() - 1;
+            // With wrapped=true, the request wrapper occupies argument slot zero. An OUT
+            // parameter in that Java position is returned in MessageContentsList instead.
+            if (wrapped && parameterIndex == 0) {
+                continue;
+            }
+
+            // INOUT parameters also have an input part at this Java argument index. A plain
+            // value is valid for them; a pure OUT parameter has no matching input part.
+            boolean inputParameter = input != null && input.getMessageParts().stream()
+                    .anyMatch(inputPart -> inputPart.getIndex() == parameterIndex);
+            if (parameterIndex >= parameters.length
+                    || (!inputParameter && !(parameters[parameterIndex] instanceof Holder<?>))) {
+                // A plain INOUT value is valid only when the request is unwrapped.
+                // With wrapped=true, a body INOUT value comes from the wrapper.
+                // A SOAP-header INOUT value is not in the wrapper and its Holder must contain the input header value.
+                boolean plainValueAllowed = inputParameter && !wrapped;
+                String requiredArgument = plainValueAllowed
+                        ? "an argument at position " + (parameterIndex + 1)
+                        : "a " + Holder.class.getName() + " at argument position " + (parameterIndex + 1);
+                String advice = plainValueAllowed
+                        ? ". Supply the missing argument."
+                        : ". Add a new Holder<>() for this output parameter.";
+                throw new IllegalArgumentException(
+                        "The operation " + boi.getName() + " requires " + requiredArgument
+                                                   + " for output type " + part.getTypeClass().getTypeName()
+                                                   + advice);
             }
         }
     }
@@ -405,7 +462,9 @@ public class CxfProducer extends DefaultAsyncProducer {
         if (endpoint.getDataFormat() == DataFormat.POJO) {
             Object body = exchange.getIn().getBody();
             if (body == null) {
-                return new Object[0];
+                params = new Object[0];
+                checkOutHolderParameters(params, lookupBindingOperationInfo(endpoint, exchange));
+                return params;
             }
             if (body instanceof Object[] objectArray) {
                 params = objectArray;

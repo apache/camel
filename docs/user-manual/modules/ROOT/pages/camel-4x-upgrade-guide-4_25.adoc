@@ -2961,6 +2961,36 @@ the `privateKey` option. Before, they looked up the key of the `alias` in the ke
 failed with a `NullPointerException` when no password was set. Code that wants the keystore entry calls
 `DigitalSignatureConfiguration.getPrivateKey(alias, password)`. The sign operation itself is not changed.
 
+=== camel-cxf - POJO producer requires Holder for OUT parameters
+
+[.upgrade-impact-breaking]#Breaking#
+
+The CXF POJO producer now requires a `jakarta.xml.ws.Holder` argument for every
+pure `OUT` parameter at its Java method-argument position. With `wrapped=true`,
+the request wrapper occupies the first position, so a body `OUT` or `INOUT` parameter
+in that position is represented by the wrapper and its updated value is read
+from the reply `MessageContentsList`.
+
+Previously, a missing `OUT` `Holder` could be accepted in some cases. For
+example, a SOAP-header combination such as `[in, null, header]` could pass
+validation. An `OUT` parameter before an input parameter could also cause the
+service to be invoked with `null` for that input. In other cases, CXF failed
+later while processing the response, after the service had run. These requests
+are now rejected before the service is invoked.
+
+For `wrapped=false`, provide the `Holder` at the corresponding Java method
+argument position. For `wrapped=true`, later `OUT` and `INOUT` parameters
+require a `Holder` at their corresponding positions. Fill intervening
+positions between the request wrapper and a later output parameter with
+empty `Holder` instances.
+
+For `INOUT` parameters with `wrapped=false`, a plain value remains valid.
+Supplying a `Holder` is optional and allows the updated value to be copied
+into it. With `wrapped=true`, a later `INOUT` parameter requires a `Holder`
+because its input value is already in the request wrapper. An `INOUT` SOAP
+header (`header = true`) is not part of the request wrapper: set the input
+header value on its `Holder`.
+
 === camel-cxf, camel-cxfrs - the continuation timeout error names the continuationTimeout option
 
 [.upgrade-impact-behavior]#Behavior change#
