@@ -108,7 +108,7 @@ Provider entities are combined with static entities for this request; duplicate 
 Malformed or schema-invalid provider data produces `ERROR`.
 No exchange, provider data or credential is retained in the result.
 
-[summary="SpiffeSecurityPolicy over mutual TLS sets CamelSpiffePeerId; CedarEntityUidExpression builds UIDs; authz.cedar policy and schema files",summary-hash=2c91bb1a]
+[summary="SpiffeSecurityPolicy over mutual TLS sets CamelSpiffePeerId; CedarEntityUidExpression builds UIDs; authz.cedar policy and schema files",summary-hash=6fbfc16e]
 == SPIFFE identity and DSL examples
 
 Authenticate the transport first.
@@ -117,7 +117,7 @@ These examples enter `direct:verifiedWorkload` only from that authenticated rout
 
 [source,java]
 ----
-from("netty-http:https://0.0.0.0:8443/orders?sslContextParameters=#spiffeSsl")
+from("undertow:https://0.0.0.0:8443/orders?sslContextParameters=#spiffeSsl")
     .policy(spiffePolicy) // configured to verify/authorize the peer certificate
     .to("direct:verifiedWorkload");
 ----

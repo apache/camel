@@ -43,7 +43,7 @@ import org.apache.camel.util.ObjectHelper;
  * <p>
  * The X.509-SVID (certificate chain and private key) and the trust bundles are sourced live from a SPIFFE Workload API
  * endpoint - for example the one exposed by a SPIRE agent - and rotated automatically, providing zero-trust mutual TLS
- * to any Camel component that accepts an {@code sslContextParameters} reference (camel-http, camel-netty-http,
+ * to any Camel component that accepts an {@code sslContextParameters} reference (camel-http, camel-undertow,
  * camel-jetty, camel-vertx-http, ...).
  * <p>
  * Peer authentication must be constrained explicitly: set {@link #setAcceptedSpiffeIds(String)} to an allow-list of
