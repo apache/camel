@@ -1,0 +1,206 @@
+= Spring RabbitMQ - Exchanges and Queues
+:tabs-sync-option:
+
+xref:ROOT:spring-rabbitmq-component.adoc[Back to Spring RabbitMQ Component]
+
+How Camel makes the exchanges and queues, and how to use the ones that you have already.
+
+[summary="exchangeType direct, fanout, topic or headers; routingKey with star and hash wildcards; arg.binding for headers",summary-hash=8eefdc41]
+== The Kinds of Exchanges
+
+The option `exchangeType` says which queues get a message:
+
+[cols="1,2,2",options="header"]
+|===
+| Type | The message goes to | Example for the receiver
+| `direct` (the default) | The queues with the same routing key | `routingKey=eu`
+| `fanout` | All queues | `exchangeType=fanout`
+| `topic` | The queues whose pattern fits | `+exchangeType=topic&routingKey=orders.eu.#+`
+| `headers` | The queues with the same headers | `exchangeType=headers&arg.binding.x-match=any` `&arg.binding.type=order`
+|===
+
+In a topic, the routing key has words with dots between. In the pattern, `+*+` is one word, and `+#+` is any number of words:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:order")
+    .to("spring-rabbitmq:all-orders?routingKey=orders.eu.new");
+
+from("spring-rabbitmq:all-orders?exchangeType=topic&queues=eu-all"
+        + "&routingKey=orders.eu.#")
+    .log("Got ${body}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:order"/>
+  <to uri="spring-rabbitmq:all-orders?routingKey=orders.eu.new"/>
+</route>
+<route>
+  <from uri="spring-rabbitmq:all-orders?exchangeType=topic&amp;queues=eu-all&amp;routingKey=orders.eu.#"/>
+  <log message="Got ${body}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:order
+      steps:
+        - to:
+            uri: spring-rabbitmq:all-orders
+            parameters:
+              routingKey: orders.eu.new
+- route:
+    from:
+      uri: spring-rabbitmq:all-orders
+      parameters:
+        exchangeType: topic
+        queues: eu-all
+        routingKey: "orders.eu.#"
+      steps:
+        - log:
+            message: "Got ${body}"
+----
+====
+
+[summary="The consumer declares exchange, queues and bindings at start and after a reconnect; PRECONDITION_FAILED; autoDeclare=false, skipDeclareExchange, skipDeclareQueue, skipBindQueue",summary-hash=1d5e0a9b]
+== [[_auto_declare_exchanges_queues_and_bindings]]What Camel Makes for You
+
+When your route starts, the consumer makes the exchange, the queue and the binding. When they exist already *with the same settings*, nothing happens. With other settings, RabbitMQ answers `PRECONDITION_FAILED`, and your route does not start.
+
+So when somebody else makes them, either use the same settings, or turn it off:
+
+[cols="1,2",options="header"]
+|===
+| Option | What Camel does not make
+| `autoDeclare=false` | Anything
+| `skipDeclareExchange=true` | The exchange
+| `skipDeclareQueue=true` | The queue
+| `skipBindQueue=true` | The binding
+|===
+
+When RabbitMQ is not there, your route starts anyway. Camel tries again every 5 seconds, and makes everything when it has a connection. To fail instead, use `testConnectionOnStartup=true`.
+
+[summary="A producer does not declare by default; autoDeclareProducer=true with the same exchangeType, queues and routingKey as the consumer",summary-hash=b426258c]
+== When the Sender Starts First
+
+`to` makes nothing by default. When the exchange or the queue does not exist yet, your message is lost. So let the sender make them too, with the same options as the receiver:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:order")
+    .to("spring-rabbitmq:orders?autoDeclareProducer=true"
+        + "&queues=eu-orders&routingKey=eu");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:order"/>
+  <to uri="spring-rabbitmq:orders?autoDeclareProducer=true&amp;queues=eu-orders&amp;routingKey=eu"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:order
+      steps:
+        - to:
+            uri: spring-rabbitmq:orders
+            parameters:
+              autoDeclareProducer: true
+              queues: eu-orders
+              routingKey: eu
+----
+====
+
+[summary="arg.queue, arg.exchange, arg.binding, arg.dlq: durable, autoDelete, exclusive, x-message-ttl, x-max-length, x-queue-type=quorum",summary-hash=9b9e69d9]
+== Settings of the Queue
+
+Put settings of the queue after `arg.queue.`, and settings of the exchange after `arg.exchange.`. For example, a quorum queue, which is on several machines, and which keeps a message for one day at most:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("spring-rabbitmq:orders?queues=safe-orders&routingKey=eu"
+        + "&arg.queue.x-queue-type=quorum"
+        + "&arg.queue.x-message-ttl=86400000")
+    .log("Got ${body}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="spring-rabbitmq:orders?queues=safe-orders&amp;routingKey=eu&amp;arg.queue.x-queue-type=quorum&amp;arg.queue.x-message-ttl=86400000"/>
+  <log message="Got ${body}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: spring-rabbitmq:orders
+      parameters:
+        queues: safe-orders
+        routingKey: eu
+        arg.queue.x-queue-type: quorum
+        arg.queue.x-message-ttl: 86400000
+      steps:
+        - log:
+            message: "Got ${body}"
+----
+====
+
+[cols="2,3,2",options="header"]
+|===
+| Setting | What it does | Default
+| `arg.queue.durable` | The queue is still there after RabbitMQ was restarted | `true`
+| `arg.queue.autoDelete` | RabbitMQ deletes the queue when nobody reads from it anymore | `false`
+| `arg.queue.exclusive` | Only this connection can use the queue. It is deleted with the connection | `false`
+| `arg.queue.x-message-ttl` | How long a message stays, in milliseconds | No limit
+| `arg.queue.x-max-length` | How many messages the queue has at most | No limit
+| `arg.exchange.durable`, `arg.exchange.autoDelete` | The same, for the exchange | `true`, `false`
+|===
+
+All other settings of RabbitMQ that begin with `x-` work too. For the dead letter queue, use `arg.dlq.queue.`, and for its exchange `arg.dlq.exchange.`.
+
+[summary="Without queues the consumer has a queue named spring.gen-... that is exclusive, auto-delete and not durable; new name at each start",summary-hash=efaf95d3]
+== A Queue Without a Name
+
+Without the option `queues`, Camel makes a queue for this instance only, such as `spring.gen-PHYK3Z...`. Each instance gets all messages, such as to clear a cache everywhere. RabbitMQ deletes the queue when your application stops, or when the connection is closed. After a broken connection, Camel makes it again, and the messages in between are lost.
+
+The queue is `exclusive`, `autoDelete` and not `durable`. In two cases, it is not exclusive, and it is durable:
+
+* The endpoint has a connection factory of its own, and Camel uses an `AmqpAdmin` of another one, as Spring Boot has it.
+* The cache mode of the connection factory is `CONNECTION`. Then Camel also does not make the queue again after a broken connection, and does not start without RabbitMQ.
+
+A quorum queue or a stream is always durable, also without a name.
