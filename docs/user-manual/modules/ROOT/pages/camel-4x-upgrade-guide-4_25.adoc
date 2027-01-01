@@ -7697,6 +7697,15 @@ and the `scheme`, `host`, `grpcHost`, `grpcPort` and `apiKey` options are then n
 be set in Java with `WeaviateVectorDbConfiguration.setClient()`, and a `WeaviateClient` bean in the registry was
 ignored. It can also be set on the endpoint, such as `weaviate:myCollection?client=#myClient`.
 
+=== camel-webhook - platform-http is found on the classpath
+
+[.upgrade-impact-info]#Good to know#
+
+A webhook without a `webhookComponentName`, and without a REST component in the CamelContext or the registry, now also
+finds `platform-http` on the classpath. It is used when none, or more than one, of `coap`, `jetty`, `servlet`,
+`undertow` and `netty-http` is on the classpath. Before, the webhook failed to start in both cases. When exactly one of
+them is on the classpath, the webhook uses that one, as before.
+
 === camel-webhook - webhookPath for WhatsApp, and the webhookComponentName of the endpoint is checked
 
 [.upgrade-impact-breaking]#Breaking#

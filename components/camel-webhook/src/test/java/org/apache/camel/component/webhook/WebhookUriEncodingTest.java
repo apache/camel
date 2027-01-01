@@ -31,7 +31,7 @@ public class WebhookUriEncodingTest extends WebhookTestBase {
 
     @Test
     public void test() {
-        Exchange exchange = template.send("netty-http:http://localhost:" + port + "/base/uri", ExchangePattern.InOut,
+        Exchange exchange = template.send("http://localhost:" + port + "/base/uri", ExchangePattern.InOut,
                 e -> e.getMessage().setBody(""));
         Message result = exchange.getMessage();
         assertEquals("msg: webhook", result.getBody(String.class));
