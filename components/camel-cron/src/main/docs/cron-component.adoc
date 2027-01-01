@@ -17,7 +17,7 @@ include::partial$component-facts.adoc[]
 
 include::partial$component-options-links.adoc[]
 
-[summary="cron:report?schedule=0+0+9+?+*+MON-FRI calls a bean each weekday at 9; camel-quartz needed; Java, XML and YAML",summary-hash=6b0ee5e9]
+[summary="cron:report?schedule=0+0+9+?+*+MON-FRI calls a bean each weekday at 9; camel-quartz needed; Java, XML and YAML",summary-hash=a43b4f33]
 == [[_usage]]Example
 
 This route sends a report from Monday to Friday at 9:
@@ -70,7 +70,7 @@ You need a second JAR, which has the clock:
 | `camel-spring` | Spring Boot has it already, so `camel-cron-starter` is all you need | No year
 |===
 
-NOTE: Do not add `camel-quartz` to a Spring Boot application for this component. With both JARs, it is not certain which one is used, and it can be another one in your IDE than in production. When you want Quartz, use its xref:ROOT:quartz-component.adoc[own component].
+NOTE: Do not add `camel-quartz` to a Spring Boot application for this component. With both JARs, you have to <<_choose_the_service,choose one>>. When you want Quartz, use its xref:ROOT:quartz-component.adoc[own component].
 
 Times are in the time zone of the JVM. This is mostly UTC in a container.
 
@@ -100,6 +100,18 @@ An expression has 5 to 7 parts:
 * *Write the days as names*, such as `MON-FRI`. In Unix, `1` is Monday. In Quartz, `1` is Sunday.
 * *Give only one of the two days*, the day of the month or the day of the week. With Quartz, write `?` for the other one. In the form with 5 parts, `+*+` works too, when you use names. With `1-5`, the route does not start with Quartz: `Support for specifying both a day-of-week AND a day-of-month parameter is not implemented`.
 * With Spring, `+*/n+` does not work for the day of the week in the form with 5 parts.
+
+[summary="cronService=quartz or spring when camel-quartz and camel-spring are both there; 5 is Friday in Spring, Thursday in Quartz; or the name of a bean",summary-hash=fc474070]
+== Choose the Service
+
+With both JARs, Camel uses the first one on the classpath, and logs a warning. This can be another one in your IDE than in production, and they do not read all schedules the same way: `5` as the day of the week is Friday with Spring, and Thursday with Quartz. Set `cronService` to `quartz` or `spring` to choose:
+
+[source,properties]
+----
+camel.component.cron.cron-service=quartz
+----
+
+You can also write `camel.component.cron.cronService`. The value can also be the name of your own `CamelCronService` bean. With a name that does not exist, the component does not start.
 
 [summary="Each instance runs it; master component with a cluster service, or a Kubernetes CronJob",summary-hash=7078507a]
 == Several Instances
