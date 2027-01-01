@@ -19,7 +19,7 @@ include::partial$component-options-links.adoc[]
 
 TIP: The page xref:ROOT:debezium-summary.adoc[Debezium] is the same for all databases: what is in the message, how to get JSON, where the position is saved, and what happens when something goes wrong. Read it first.
 
-[summary="debezium-oracle route with tableIncludeList, offsetStorageFileName and schemaHistoryInternalFileFilename; databaseDbname and databasePdbName in application.properties; Java, XML, YAML",summary-hash=8444b6cd]
+[summary="debezium-oracle route with tableIncludeList, offsetStorageFileName and schemaHistoryInternalFileFilename; databaseDbname and databasePdbName in application.properties; Java, XML, YAML",summary-hash=916a7a49]
 == [[_uri_format]][[_usage]][[_examples]][[_consuming_events]]Example
 
 This route writes each change of the table `ORDERS` in the schema `SHOP` into the log:
@@ -81,8 +81,9 @@ camel.component.debezium-oracle.include-schema-changes = false
 
 * `databaseDbname` is the container database, and `databasePdbName` the pluggable database with your tables. Leave out the second one when your Oracle has no pluggable databases.
 * Write the names in capital letters, as Oracle does.
+* In Oracle Database Free, the two names are `FREE` and `FREEPDB1`.
 
-[summary="Archive log mode, ALTER DATABASE ADD SUPPLEMENTAL LOG DATA, ALL COLUMNS for the table, LogMiner user with grants; link to the Debezium steps",summary-hash=9215eefc]
+[summary="Archive log mode, ALTER DATABASE ADD SUPPLEMENTAL LOG DATA, ALL COLUMNS for the table, LogMiner user with grants; link to the Debezium steps",summary-hash=900afed4]
 == Prepare the Database
 
 This needs an administrator. There are three steps:
@@ -95,7 +96,7 @@ This needs an administrator. There are three steps:
 ALTER DATABASE ADD SUPPLEMENTAL LOG DATA;
 ALTER TABLE SHOP.ORDERS ADD SUPPLEMENTAL LOG DATA (ALL) COLUMNS;
 ----
-. Debezium needs a user of its own, with a long list of rights for LogMiner.
+. Debezium needs a user of its own, with a long list of rights for LogMiner. At the first start, it creates the small table `LOG_MINING_FLUSH` for itself.
 
 Debezium has the https://debezium.io/documentation/reference/3.8/connectors/oracle.html#setting-up-oracle[commands for all three steps], also for Oracle on AWS RDS.
 

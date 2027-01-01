@@ -80,7 +80,7 @@ camel.component.debezium-db2.include-schema-changes = false
 
 Write the names of the schema and the table in capital letters, as Db2 does.
 
-[summary="ASN capture agent and the Debezium functions ASNCDC.ADDTABLE, ASNCDCSERVICES; link to the Debezium steps",summary-hash=6db4f453]
+[summary="ASN capture agent and the Debezium functions ASNCDC.ADDTABLE, ASNCDCSERVICES; link to the Debezium steps",summary-hash=7bfff5db]
 == Prepare the Database
 
 Db2 has an agent that collects the changes of your tables. Debezium has some functions for Db2 that make it easier to use. An administrator installs them once, see https://debezium.io/documentation/reference/3.8/connectors/db2.html#setting-up-db2[Setting up Db2].
@@ -91,8 +91,12 @@ After that, start the agent, and add each table that you want to watch:
 ----
 VALUES ASNCDC.ASNCDCSERVICES('start','asncdc');
 CALL ASNCDC.ADDTABLE('SHOP', 'ORDERS');
+UPDATE ASNCDC.IBMSNAP_REGISTER SET STATE = 'A'
+  WHERE SOURCE_OWNER = 'SHOP' AND SOURCE_TABLE = 'ORDERS';
 VALUES ASNCDC.ASNCDCSERVICES('reinit','asncdc');
 ----
+
+The `UPDATE` makes the table active. Without it, the table stays inactive, and you only get the rows of the first start, and no changes.
 
 [summary="com.ibm.db2:jcc is not a dependency because of its license; Maven XML; the Camel CLI downloads it",summary-hash=16218e21]
 == The Driver

@@ -80,7 +80,7 @@ camel.component.debezium-sqlserver.topic-prefix = shop
 camel.component.debezium-sqlserver.include-schema-changes = false
 ----
 
-[summary="sys.sp_cdc_enable_db and sys.sp_cdc_enable_table with role_name; SQL Server Agent must run; changes are kept for three days; new columns need a new capture instance",summary-hash=0b802f85]
+[summary="sys.sp_cdc_enable_db and sys.sp_cdc_enable_table with role_name; SQL Server Agent must run; changes are kept for three days; new columns need a new capture instance",summary-hash=0aec763a]
 == Prepare the Database
 
 SQL Server must collect the changes first. An administrator switches this on for the database, and then for each table:
@@ -102,10 +102,11 @@ Your user needs the role `debezium_reader`, and the right to read the table:
 CREATE LOGIN debezium WITH PASSWORD = '...';
 CREATE USER debezium FOR LOGIN debezium;
 GRANT SELECT ON dbo.orders TO debezium;
+GRANT SELECT ON SCHEMA::cdc TO debezium;
 ALTER ROLE debezium_reader ADD MEMBER debezium;
 ----
 
-* The _SQL Server Agent_ must run, as it collects the changes. Without it, you only get the rows of the first start, and no changes.
+* The _SQL Server Agent_ must run, as it collects the changes. Without it, you only get the rows of the first start, and no changes. The log then has the warning `No maximum LSN recorded in the database`.
 * SQL Server keeps the changes for three days by default. Your application must not be stopped for longer.
 * After you have added a column to the table, run `sp_cdc_enable_table` again with another `@capture_instance`. Otherwise, the new column is missing.
 
