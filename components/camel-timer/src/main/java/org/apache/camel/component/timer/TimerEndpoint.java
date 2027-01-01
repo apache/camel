@@ -84,13 +84,15 @@ public class TimerEndpoint extends DefaultEndpoint implements MultipleConsumersS
                             + "default value is true.")
     private boolean daemon = true;
     @UriParam(label = "advanced",
-              description = "The date and time of the first fire, which replaces the delay option. In a URI the value is"
-                            + " parsed in the default time zone of the JVM with the pattern yyyy-MM-dd'T'HH:mm:ss, or"
-                            + " yyyy-MM-dd HH:mm:ss if it has no T, unless the pattern option is set.")
+              description = "The date and time of the first fire, which replaces the delay option. A time in the past"
+                            + " fires at once. In a URI the value is a full date and time, parsed in the default time"
+                            + " zone of the JVM with the pattern yyyy-MM-dd'T'HH:mm:ss, or yyyy-MM-dd HH:mm:ss if it has"
+                            + " no T, unless the pattern option is set. To fire at a time of day, use a cron expression"
+                            + " with the quartz component instead.")
     private Date time;
     @UriParam(label = "advanced",
               description = "The java.text.SimpleDateFormat pattern to parse the time option with, instead of the default"
-                            + " patterns.")
+                            + " patterns. The pattern must have a year.")
     private String pattern;
     @UriParam(label = "advanced",
               description = "A custom java.util.Timer to schedule the fires on, instead of the timer that the component"
@@ -262,9 +264,10 @@ public class TimerEndpoint extends DefaultEndpoint implements MultipleConsumersS
     }
 
     /**
-     * The date and time of the first fire, which replaces the delay option. In a URI the value is parsed in the default
-     * time zone of the JVM with the pattern yyyy-MM-dd'T'HH:mm:ss, or yyyy-MM-dd HH:mm:ss if it has no T, unless the
-     * pattern option is set.
+     * The date and time of the first fire, which replaces the delay option. A time in the past fires at once. In a URI
+     * the value is a full date and time, parsed in the default time zone of the JVM with the pattern
+     * yyyy-MM-dd'T'HH:mm:ss, or yyyy-MM-dd HH:mm:ss if it has no T, unless the pattern option is set. To fire at a time
+     * of day, use a cron expression with the quartz component instead.
      */
     public void setTime(Date time) {
         this.time = time;
@@ -275,7 +278,8 @@ public class TimerEndpoint extends DefaultEndpoint implements MultipleConsumersS
     }
 
     /**
-     * The java.text.SimpleDateFormat pattern to parse the time option with, instead of the default patterns.
+     * The java.text.SimpleDateFormat pattern to parse the time option with, instead of the default patterns. The
+     * pattern must have a year.
      */
     public void setPattern(String pattern) {
         this.pattern = pattern;

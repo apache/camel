@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.timer;
 
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Collection;
 import java.util.Date;
@@ -106,21 +107,34 @@ public class TimerComponent extends DefaultComponent {
         String time = getAndRemoveOrResolveReferenceParameter(parameters, "time", String.class);
         String pattern = getAndRemoveOrResolveReferenceParameter(parameters, "pattern", String.class);
         if (time != null) {
-            SimpleDateFormat sdf;
-            if (pattern != null) {
-                sdf = new SimpleDateFormat(pattern);
-            } else if (time.contains("T")) {
-                sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss");
-            } else {
-                sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+            String timePattern = pattern;
+            if (timePattern == null) {
+                timePattern = time.contains("T") ? "yyyy-MM-dd'T'HH:mm:ss" : "yyyy-MM-dd HH:mm:ss";
             }
-            Date date = sdf.parse(time);
-            answer.setTime(date);
+            answer.setTime(parseTime(time, timePattern));
             answer.setPattern(pattern);
         }
 
         setProperties(answer, parameters);
         return answer;
+    }
+
+    private static Date parseTime(String time, String pattern) {
+        SimpleDateFormat sdf = new SimpleDateFormat(pattern);
+        // without a year the date is in 1970 (the text in quotes is not part of the pattern letters)
+        String letters = pattern.replaceAll("'[^']*'", "");
+        if (!letters.contains("y") && !letters.contains("Y")) {
+            throw new IllegalArgumentException(
+                    "The time option " + time + " must be a full date and time, but the pattern " + pattern
+                                               + " has no year. To fire at a time of day, use a cron expression with the"
+                                               + " quartz or cron component instead.");
+        }
+        try {
+            return sdf.parse(time);
+        } catch (ParseException e) {
+            throw new IllegalArgumentException(
+                    "Cannot parse the time option " + time + " with the pattern " + pattern, e);
+        }
     }
 
     @Override
