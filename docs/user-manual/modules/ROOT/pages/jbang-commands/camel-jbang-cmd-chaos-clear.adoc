@@ -4,7 +4,7 @@
 
 Remove all chaos rules of running integrations (camel-chaos, for development only)
 
-Guide: xref:camel-jbang-managing.adoc[Camel CLI - Managing Integrations]
+Guide: xref:camel-jbang-chaos.adoc[Camel CLI - Chaos Commands]
 
 == Usage
 

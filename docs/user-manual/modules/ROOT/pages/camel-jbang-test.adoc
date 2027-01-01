@@ -68,7 +68,7 @@ unless `--force` is given. The `kafka` and `sql` examples need Docker. Each exam
 with `camel test run`. Copy the start of the integration, the port and the address of a container from the example of
 the kind of your route: that is where a new test most often goes wrong.
 
-[summary="camel test init --recording=folder --ignore=/createdAt makes a test of recorded HTTP requests; --stub-answers, @ignore@; limits; real data",summary-hash=09bf2a53]
+[summary="camel test init --recording=folder --ignore=/createdAt makes a test of recorded HTTP requests; --stub-answers, @ignore@; limits; real data",summary-hash=172f5358]
 === Make a test of recorded messages
 
 A test can be made of the messages that a route really got. Record them with their answers, and make the test:
@@ -82,7 +82,7 @@ camel test run test/orders.citrus.it.yaml
 
 The test starts the integration on a port of its own, sends each recorded HTTP request, and checks the status code, the
 content type and the body of the answer. It needs no database, broker or other service: these are stubs that give the
-xref:camel-jbang-managing.adoc#_replaying_recorded_messages_and_comparing_the_answers[recorded answers].
+xref:camel-jbang-replay.adoc#_replaying_recorded_messages_and_comparing_the_answers[recorded answers].
 
 [source,yaml]
 ----
@@ -104,7 +104,7 @@ xref:camel-jbang-managing.adoc#_replaying_recorded_messages_and_comparing_the_an
             data: '{"item":"MUG","qty":2,"createdAt":"@ignore@"}'
 ----
 
-* `--ignore` takes the values that are different each time, such as `/createdAt` or `/items/*/id`. The test has
+* `--ignore` takes the values that are different each time, such as `/createdAt` or `+/items/*/id+`. The test has
 `@ignore@` in their place. Run the test once to see which values it needs.
 * The test is yours: change it, or remove the messages that tell nothing new. A test that exists is only replaced with
 `--force`.
@@ -116,7 +116,7 @@ command then tells which header to set in the test.
 It has these limits:
 
 * It sends HTTP requests only, to a route that starts from `platform-http` or is one of the Rest DSL. Use
-xref:camel-jbang-managing.adoc#_replaying_recorded_messages_and_comparing_the_answers[camel cmd replay] for a route that
+xref:camel-jbang-replay.adoc#_replaying_recorded_messages_and_comparing_the_answers[camel cmd replay] for a route that
 starts from a queue, a database or a file.
 * It checks what the route answers, and not what it sends to other systems. `camel cmd replay` compares both.
 * Citrus does not look at the order of a list in JSON.
@@ -333,7 +333,7 @@ cd my-export
 
 TIP: The export creates a JUnit Jupiter test class in `src/test/java` that you can also run from your IDE.
 
-[summary="Citrus modules auto-detected on export; jbang.properties run.deps for Java tests; # deps: line in a YAML test or --dep for camel test run",summary-hash=4f060c14]
+[summary="Citrus modules auto-detected on export; jbang.properties run.deps for Java tests; # deps: line in a YAML test or --dep for camel test run",summary-hash=6f4cc186]
 == Dependency management
 
 Basic Citrus dependencies are included out of the box.
@@ -354,7 +354,7 @@ run.D=citrus.camel.jbang.dump.integration.output=true
 ----
 
 `camel test run` does not read `jbang.properties`. A library that the test itself needs (not the integration, whose
-dependencies `camel run` resolves) goes in a `# deps:` line of the YAML test, which the run and the export both read,
+dependencies `camel run` resolves) goes in a `+# deps:+` line of the YAML test, which the run and the export both read,
 or in the `--dep` option of `camel test run`:
 
 [source,yaml]
@@ -459,7 +459,7 @@ environment variable `CITRUS_CAMEL_CLI_TYPE` to `launcher` or `jbang`.
 
 See https://citrusframework.org/citrus/reference/html/#apache-camel[Camel CLI support in Citrus].
 
-[summary="YAML send and receive actions with Kafka endpoints, body and citrus_kafka_messageKey header; Camel endpoint URIs with bean references",summary-hash=2dac9c36]
+[summary="YAML send and receive actions with Kafka endpoints, body and citrus_kafka_messageKey header; Camel endpoint URIs with bean references",summary-hash=7590342c]
 === Sending and receiving messages
 
 Citrus supports Kafka, HTTP, SOAP, FTP, JMS, and many more transports:
@@ -491,7 +491,7 @@ actions:
             { "bookings": { "completed": 1, "errors": 0 } }
 ----
 
-You can also use any Camel endpoint URI directly (e.g., `camel:aws2-s3:my-bucket?amazonS3Client=#s3Client`).
-Bean references (`#beanName`) and Citrus test variables work in endpoint URIs.
+You can also use any Camel endpoint URI directly (e.g., `+camel:aws2-s3:my-bucket?amazonS3Client=#s3Client+`).
+Bean references (`+#beanName+`) and Citrus test variables work in endpoint URIs.
 
 See https://citrusframework.org/citrus/reference/html/#actions-send[send/receive actions] and https://citrusframework.org/citrus/reference/html/#endpoints[message endpoints] in the Citrus docs.

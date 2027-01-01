@@ -4,7 +4,7 @@
 
 Get what an integration does and what has happened: its purpose, what comes in, its routes, what goes out, and the last minutes
 
-Guide: xref:camel-jbang-managing.adoc[Camel CLI - Managing Integrations]
+Guide: xref:camel-jbang-diagnostics.adoc[Camel CLI - Diagnostics]
 
 == Usage
 

@@ -1,0 +1,186 @@
+= Camel CLI - Semantic Commands
+
+See and try the questions that an integration asks a model with the xref:next@components:languages:semantic-language.adoc[Semantic language], and see what it
+decided. In the Camel TUI, this is the tab xref:camel-jbang-tui-semantic.adoc[Semantic].
+
+[summary="Table of the commands: camel semantic get, eval and audit",summary-hash=6b44191a]
+== Cheat sheet
+
+[cols="2,3m",options="header"]
+|===
+| To | Run
+| See the definitions and experts | camel semantic get myapp
+| Try one of them | camel semantic eval myapp --evaluation=safe --body='delete all orders'
+| See what was decided | camel semantic audit myapp
+|===
+
+[summary="camel semantic get lists definitions and experts; semantic eval with --evaluation, or --expert --operation --input; json:, file:, image: values",summary-hash=eb2b893b]
+== Semantic definitions and evaluation
+
+The CLI can inspect and try the running application's
+xref:next@components:languages:semantic-language.adoc[semantic definitions and experts].
+The application must run Camel 4.23 or newer, include `camel-semantic` with the
+`semantic-metadata`, `semantic-evaluate` and `semantic-audit` developer consoles, and have the local
+CLI connector enabled.
+These commands use the connector; enabling the HTTP console is unnecessary.
+
+[source,bash]
+----
+camel semantic my-app
+camel semantic get my-app
+camel semantic get my-app --json
+camel semantic get my-app --expert=guard
+----
+
+`camel semantic` defaults to `camel semantic get`. The text output uses tables listing
+definition names, experts, operations, state selectors, result types and resolution
+errors, followed by the registered experts. Each evaluation declares its own expert;
+there is no default expert. Configuration and contract-resolution errors appear alongside
+the affected definition or expert. `--expert`
+shows one expert's operations, input and result semantics, and parameter contract.
+Inspection does not perform inference. Use `--json` for machine-readable output.
+
+Evaluate a named definition with a sample exchange:
+
+[source,bash]
+----
+camel semantic eval my-app --evaluation=safe \
+  --body='Please summarize this message' --header=subject=example \
+  --variable=language=en --json
+----
+
+The definition's state selector reads the supplied body, headers and exchange-local
+variables. Variables with repository prefixes such as `global:` are rejected. The
+sample is evaluated directly; it is not sent through the application's routes.
+
+Alternatively, invoke an expert operation directly. Use `semantic get --expert` to
+find the operation names and parameters supported by that expert:
+
+[source,bash]
+----
+camel semantic eval my-app --expert=guard --operation=detect \
+  --input='Please summarize this message' --json
+camel semantic eval my-app --expert=grader --operation=score \
+  --input='Sample answer' --parameter='criteria=json:["poor","good","excellent"]' --json
+----
+
+Choose either a named evaluation or a direct expert call. Direct calls require
+`--expert`, `--operation` and `--input`. Repeat `--header`, `--variable` or `--parameter`
+for multiple entries; duplicate keys are rejected.
+
+Values are text by default. Prefix a value with `json:` for a typed JSON value, for
+example `--parameter=threshold=json:0.7`, `--variable=enabled=json:true`, or
+`--input='json:["first","second"]'`. Use a JSON string to pass literal text beginning
+with `json:` or `file:`. `--body=file:sample.txt` and `--input=file:sample.txt` read the
+file as UTF-8 text.
+
+For an expert accepting images, `--body=image:/path/picture.png` or
+`--input=image:/path/picture.png` reads a local PNG, JPEG, GIF or WebP file. Before reading,
+the CLI queries the selected expert's runtime metadata for its `maxImageBytes` limit.
+It checks both the file size and the actual read, and checks inline images before submitting
+an evaluation. Configure the limit on the expert bean; the OpenAI Decisions expert defaults
+to 10 MB (10,000,000 bytes) per image before base64 encoding. Both the CLI and TUI use that
+same configuration. Missing image support or limit metadata prevents local image loading;
+no evaluation is submitted. Use a JSON string to pass a literal `image:` prefix.
+
+Evaluation prints the value, available probability or probabilities, confidence,
+provider metadata, elapsed milliseconds and any error. It invokes the configured
+provider and may incur charges. `--evaluation-timeout` bounds runtime evaluation
+(default and maximum: 50000 milliseconds). `--timeout` bounds the CLI's wait for the
+reply (default: 60000 milliseconds). A CLI timeout removes its request and asks the
+connector to cancel unfinished work. Provider interruption is cooperative; remote or
+native inference may continue. Configure provider-specific request timeouts as well.
+
+Semantic commands use readable text by default: expert operations include a parameter table,
+evaluation results use labelled fields, and audit events show the record and captured interpretation
+in separate sections. Add `--json` to any semantic command to receive the complete JSON response
+for scripts.
+
+All semantic commands accept an integration name or PID. With no name they select the only
+running integration; ambiguous selection fails and lists the matching PIDs.
+Known versions older than 4.23 fail immediately with exit code 3. If the runtime version
+is unavailable, the CLI attempts the request and applies the normal timeout.
+Each request has its own reply file, so concurrent commands do not consume each
+other's results.
+
+[summary="camel semantic audit filters --category, --expert, --route-id, --since, --until, --result-type, --score-min; --event-id, --max-records, cursors",summary-hash=52d32d02]
+== Semantic audit history
+
+`camel semantic audit` reads retained evaluations and request outcomes from the configured reader.
+Querying performs no inference and does not change capture configuration.
+
+[source,bash]
+----
+camel semantic audit my-app
+camel semantic audit my-app --category=evaluation --executing-route-id=assess --limit=20
+camel semantic audit my-app --expert="team expert" --since=2026-10-10T08:00:00Z --json
+camel semantic audit my-app --event-id=EVENT_ID --json
+camel semantic audit my-app --case-event-id=EVENT_ID --max-records=200 --json
+camel semantic audit my-app --event-ids=EVENT_1,EVENT_2 --max-records=200 --json
+----
+
+Tables separate typed Result from Execution and show captured route provenance and breadcrumb association.
+Detail retains fractional Score values, captured labels and declared meanings. Missing interpretation is
+shown explicitly; current definitions do not reconstruct old results. Stored input is available only when
+capture was explicitly enabled. Detail responses label it as untrusted data. Lists omit input; case/export
+output requires `--include-input` to include it. The full response is available with `--json`.
+
+Pages are newest first, default 50 and maximum 200. Exact filters are `--category` (`evaluation` or `request`),
+`--expert`, `--definition`, `--operation`, entry `--route-id`, `--executing-route-id`, `--exchange-id` and `--breadcrumb-id`.
+`--since` is inclusive and `--until` is exclusive, using ISO-8601 event/completion timestamps with a UTC offset.
+Together they select `[since, until)`; the lower bound must precede the upper bound.
+`--result-type` selects `BOOLEAN`, `CHOICE`, `SCORE` or `CLASSIFICATION`. With that explicit type,
+`--result-value` matches a Boolean (`true`/`false`), an exact Choice label or numeric Score equality;
+`--result-label` tests Classification membership; `--score-min`/`--score-max` specify inclusive finite Score bounds.
+Missing or omitted values do not match value predicates. These filters apply before pagination, to retained
+records only. Use the returned `nextCursor` with the same filters and both time bounds.
+Unsupported filters produce an error. `--event-id` is an exclusive detail selector and returns exit code 3
+when the record is absent. Persisted legacy decision records remain retrievable by ID and bulk export.
+
+Cases associate records within one reader by breadcrumb, exchange, invocation and supported batch/request
+relationships. Association is not proven causality; completeness remains unknown. `--max-records` bounds
+case and bulk responses to 1..1000 (default 200), with a 4 MiB response budget. Missing IDs, bounded retrieval,
+cursor expiry and backend failures remain distinct. Backend failures return exit code 1 without partial success.
+
+[summary="camel semantic monitoring reads latest cached measurements of semantic metric producers, --source; no history, cleared on restart",summary-hash=fba7f90d]
+== Semantic monitoring
+
+`camel semantic monitoring` reads current cached measurements supplied by semantic metric producers.
+It works independently of audit retention and JMX. It performs no inference or backend query.
+
+[source,bash]
+----
+camel semantic monitoring my-app --json
+camel semantic monitoring my-app --source=departmentMetrics
+----
+
+Producers supply meaning, units, bounded dimensions, observation times, counts, distributions and durations.
+The response includes collection health, omitted sources and evicted series. The cache contains the latest
+values only and is cleared on restart. Historical queries, comparisons, alerting and dashboards belong in
+external monitoring systems. See xref:next@components:languages:semantic-language.adoc[Semantic evaluation]
+for the measurement contract and Micrometer follow-up scope.
+
+[summary="--json prints one document, errors with status, code and message; exit codes 0, 1, 2, 3, 4 (CLI timeout) and 70",summary-hash=c6b4c58d]
+== Semantic command output and exit codes
+
+With `--json`, stdout contains exactly one JSON document. Inspection returns the
+runtime metadata object, including empty `evaluations` and `experts` arrays when
+nothing is published. Successful evaluations retain the runtime result fields.
+Errors use `{"status":"error","code":N,"message":"..."}` and retain any runtime
+result fields, such as `error` and `elapsedMillis`. Diagnostics go to stderr.
+
+[cols="1,4",options="header"]
+|===
+| Exit code | Meaning
+| 0 | Successful inspection, audit retrieval (including empty history) or evaluation, including a boolean result of `false`.
+| 1 | The integration rejected the action, evaluation or audit query failed, or an audit cursor expired.
+| 2 | Invalid command arguments or sample values.
+| 3 | No matching integration, ambiguous selection, unavailable semantic tooling, expert operations or selected audit event.
+| 4 | No reply before the CLI timeout.
+| 70 | Unexpected local CLI error; stderr includes the stack trace.
+|===
+
+See xref:jbang-commands/camel-jbang-semantic-get.adoc[camel semantic get],
+xref:jbang-commands/camel-jbang-semantic-eval.adoc[camel semantic eval] and
+xref:jbang-commands/camel-jbang-semantic-audit.adoc[camel semantic audit]
+for the complete option reference.

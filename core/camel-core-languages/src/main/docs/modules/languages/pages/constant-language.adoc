@@ -18,6 +18,20 @@ do not use this if you want dynamic values during routing.
 
 include::partial$language-facts.adoc[]
 
+The text is used as written: a xref:simple-language.adoc[Simple] function in it, such as `${header.foo}`, is not
+evaluated. Camel logs a WARN for such a constant when it creates the route, and the WARN says to use `simple`.
+A constant in an `onException`, `onCompletion` or `intercept` that applies to several routes is logged once for each
+of these routes.
+
+There is no WARN for the endpoint uris of xref:eips:enrich-eip.adoc[Enrich], xref:eips:pollEnrich-eip.adoc[Poll Enrich],
+xref:eips:recipientList-eip.adoc[Recipient List], xref:eips:routingSlip-eip.adoc[Routing Slip] and
+xref:eips:dynamicRouter-eip.adoc[Dynamic Router], as the component may evaluate the function. There is also none for a
+header, property or variable with `template` in its name, such as `CamelVelocityTemplate`, as the text belongs to the
+template engine.
+
+If another constant is meant to have the function, ignore the WARN, or turn it off by setting the level of the logger
+`org.apache.camel.reifier.AbstractReifier` to `ERROR`.
+
 [summary="The table of options of the Constant language",summary-hash=2817f056]
 == Constant Options
 

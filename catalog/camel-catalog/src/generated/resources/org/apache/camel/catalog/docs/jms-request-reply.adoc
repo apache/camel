@@ -3,77 +3,35 @@
 
 xref:ROOT:jms-component.adoc[Back to JMS Component]
 
-How the JMS component sends a request and waits for its reply (InOut), and how it handles the `JMSReplyTo` header.
+Send a request to a queue and wait for the reply. For a first example, see xref:ROOT:jms-component.adoc#_sending_a_request_and_waiting_for_the_reply[Send a Request and Wait for the Reply].
 
-[summary="What the producer checks: exchange pattern, JMSReplyTo, disableReplyTo, preserveMessageQos, explicitQosEnabled; consumer and producer behavior",summary-hash=28150fe6]
-== About using Camel to send and receive messages and JMSReplyTo
+[summary="InOut waits for a reply, InOnly does not; exchangePattern and disableReplyTo; a route started by HTTP is InOut",summary-hash=13b02fb4]
+== [[_about_using_camel_to_send_and_receive_messages_and_jmsreplyto]]Does Camel Wait?
 
-The JMS component is complex, and you have to pay close attention to how
-it works in some cases. So this is a short summary of some
-areas/pitfalls to look for.
+The pattern of the message decides it:
 
-When Camel sends a message using its `JMSProducer`, it checks the
-following conditions:
+[cols="2,3",options="header"]
+|===
+| When you send | What Camel does
+| The pattern is `InOnly`, such as from a timer, a file, or another queue | [[_jmsproducer]]It sends the message, and goes on
+| The pattern is `InOut`, such as from HTTP, REST or `template.requestBody` | It sends the message, and waits for the reply
+| You set the pattern of this step, with `exchangePattern=InOnly` or `exchangePattern=InOut` | As you say
+|===
 
-* The message exchange pattern.
-* Whether a `JMSReplyTo` was set in the endpoint or in the message
-headers.
-* Whether any of the following options have been set on the JMS
-endpoint: `disableReplyTo`, `preserveMessageQos`, `explicitQosEnabled`.
+[cols="2,3",options="header"]
+|===
+| When you receive | What Camel does
+| The message has a `JMSReplyTo` | [[_jmsconsumer]]At the end of your route, it sends the body to this queue
+| The message has no `JMSReplyTo` | It sends nothing
+| You set `disableReplyTo=true` | It sends nothing. You can reply yourself, see <<_using_jmsreplyto_for_late_replies,below>>
+|===
 
-All this can be a tad complex to understand and configure to support
-your use case.
+[summary="Temporary reply queue by default, shared with replyTo, exclusive with replyToType=Exclusive; speed and clusters; never consume the reply queue yourself",summary-hash=241885da]
+== [[_request_reply_over_jms_and_using_a_shared_fixed_reply_queue]][[_request_reply_over_jms_and_using_an_exclusive_fixed_reply_queue]]Request-reply over JMS
 
-[summary="Table of InOut and InOnly with and without JMSReplyTo: temporary reply queue, JMSReplyTo cleared unless preserveMessageQos=true",summary-hash=ff3a034e]
-=== JmsProducer
+Camel makes a queue for the replies. Mostly, this is what you want. When your broker does not allow temporary queues, give it a queue of your own with `replyTo`:
 
-The `JmsProducer` behaves as follows, depending on configuration:
-
-[width="100%",cols="10%,10%,80%",options="header",]
-|=======================================================================
-|Exchange Pattern |Other options |Description
-|_InOut_ |- |Camel will expect a reply, set a temporary `JMSReplyTo`,
-and after sending the message, it will start to listen for the reply
-message on the temporary queue.
-
-|_InOut_ |`JMSReplyTo` is set |Camel will expect a reply and, after
-sending the message, it will start to listen for the reply message on
-the specified `JMSReplyTo` queue.
-
-|_InOnly_ |- |Camel will send the message and *not* expect a reply.
-
-|_InOnly_ |`JMSReplyTo` is set |By default, Camel discards the
-`JMSReplyTo` destination and clears the `JMSReplyTo` header before
-sending the message. Camel then sends the message and does *not* expect
-a reply. Camel logs this in the log at `DEBUG` level. You can use
-`preserveMessageQos=true` to instruct Camel to keep the `JMSReplyTo`.
-In all situations the
-`JmsProducer` does *not* expect any reply and thus continue after
-sending the message.
-|=======================================================================
-
-[summary="Consumer replies to JMSReplyTo for InOut, not for InOnly, none with disableReplyTo=true; InOnly send to a topic in Java, XML, YAML",summary-hash=95d5129e]
-=== JmsConsumer
-
-The `JmsConsumer` behaves as follows, depending on configuration:
-
-[width="100%",cols="10%,10%,80%",options="header",]
-|=======================================================================
-|Exchange Pattern |Other options |Description
-|_InOut_ |- |Camel will send the reply back to the `JMSReplyTo` queue.
-
-|_InOnly_ |- |Camel will not send a reply back, as the pattern is
-__InOnly__.
-
-|- |`disableReplyTo=true` |This option suppress replies.
-|=======================================================================
-
-So pay attention to the message exchange pattern set on your exchanges.
-
-If you send a message to a JMS destination in the middle of your route,
-you can specify the exchange pattern to use, see more at
-Request Reply. +
- This is useful if you want to send an `InOnly` message to a JMS topic:
+image::ROOT:jms-reply-queues.svg["The three kinds of reply queues, with two instances of an application. Temporary, the default: the broker makes a queue for each instance, which is fast. Shared, with replyTo: one queue for all, where each instance selects its own replies, so a reply can wait for a second. Exclusive, with replyTo and replyToType=Exclusive: you give each instance and each endpoint a queue of its own, which is fast, but with the same name for two instances, replies get lost",900]
 
 [tabs]
 ====
@@ -81,10 +39,10 @@ Java::
 +
 [source,java]
 ----
-from("activemq:queue:in")
-   .to("bean:validateOrder")
-   .to(ExchangePattern.InOnly, "activemq:topic:order")
-   .to("bean:handleOrder");
+from("direct:stock")
+    .to(ExchangePattern.InOut,
+        "jms:queue:stock?replyTo=replies.1&replyToType=Exclusive")
+    .log("In stock: ${body}");
 ----
 
 XML::
@@ -92,10 +50,9 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="activemq:queue:in"/>
-  <to uri="bean:validateOrder"/>
-  <to uri="activemq:topic:order" pattern="InOnly"/>
-  <to uri="bean:handleOrder"/>
+  <from uri="direct:stock"/>
+  <to uri="jms:queue:stock?replyTo=replies.1&amp;replyToType=Exclusive" pattern="InOut"/>
+  <log message="In stock: ${body}"/>
 </route>
 ----
 
@@ -105,300 +62,36 @@ YAML::
 ----
 - route:
     from:
-      uri: activemq:queue:in
+      uri: direct:stock
       steps:
         - to:
-            uri: bean:validateOrder
-        - to:
-            uri: activemq:topic:order
-            pattern: InOnly
-        - to:
-            uri: bean:handleOrder
-----
-====
-
-[summary="Temporary, Shared and Exclusive reply queues compared; replyToConcurrentConsumers; JMSCorrelationID matching, useMessageIDAsCorrelationID",summary-hash=a05d7ddc]
-== Request-reply over JMS
-
-Camel supports Request Reply over JMS. In
-essence the MEP of the Exchange should be `InOut` when you send a
-message to a JMS queue. The example in xref:ROOT:jms-component.adoc#_sending_a_request_and_waiting_for_the_reply[Sending a request and waiting for the reply] shows the caller and the service.
-Camel sets the `JMSReplyTo` header and waits for the reply. You do not need to set `replyTo` or a `JMSReplyTo` header:
-Camel uses a temporary reply queue by default. Set `replyTo` for a fixed (shared or exclusive) reply queue, see below.
-
-Camel offers a number of options to configure request/reply over JMS
-that influence performance and clustered environments. The table below
-summaries the options.
-
-[width="100%",cols="10%,10%,10%,70%",options="header",]
-|=======================================================================
-|Option |Performance |Cluster |Description
-|`Temporary` |Fast |Yes |A temporary queue is used as reply queue, and
-automatic created by Camel. To use this, do *not* specify a `replyTo` queue
-name. And you can optionally configure `replyToType=Temporary` to make
-it stand out that temporary queues are in use.
-
-|`Shared` |Slow |Yes |A shared persistent queue is used as reply queue.
-The queue must be created beforehand, although some brokers can create
-them on the fly, such as Apache ActiveMQ. To use this, you must specify
-the replyTo queue name. And you can optionally configure
-`replyToType=Shared` to make it stand out that shared queues are in use.
-A shared queue can be used in a clustered environment with multiple
-nodes running this Camel application at the same time. All of them using the
-same shared reply queue. This is possible because JMS Message selectors
-are used to correlate expected reply messages; this impacts performance
-though. JMS Message selectors are slower, and therefore not as fast as
-`Temporary` or `Exclusive` queues. See further below how to tweak this
-for better performance.
-
-|`Exclusive` |Fast |No (*Yes) |An exclusive persistent queue is used as
-reply queue. The queue must be created beforehand, although some brokers
-can create them on the fly, such as Apache ActiveMQ. To use this, you must
-specify the replyTo queue name. And you *must* configure
-`replyToType=Exclusive` to instruct Camel to use exclusive queues, as
-`Shared` is used by default, if a `replyTo` queue name was configured.
-When using exclusive reply queues, then JMS Message selectors are *not*
-in use, and therefore other applications must not use this queue as
-well. An exclusive queue *cannot* be used in a clustered environment
-with multiple nodes running this Camel application at the same time; as
-we do not have control if the reply queue comes back to the same node
-that sent the request message; that is why shared queues use JMS Message
-selectors to make sure of this. *Though* if you configure each Exclusive
-reply queue with a unique name per node, then you can run this in a
-clustered environment. As then the reply message will be sent back to
-that queue for the given node that awaits the reply message.
-
-|`replyToConcurrentConsumers` |Fast |Yes |Allows processing
-reply messages concurrently using concurrent message listeners in use.
-You can specify a range using the `replyToConcurrentConsumers` and
-`replyToMaxConcurrentConsumers` options. *Notice:* That using `Shared` reply
-queues may not work as well with concurrent listeners, so use this
-option with care.
-
-|`replyToMaxConcurrentConsumers` |Fast |Yes |Allows processing
-reply messages concurrently using concurrent message listeners in use.
-You can specify a range using the `replyToConcurrentConsumers` and
-`replyToMaxConcurrentConsumers` options. *Notice:* That using `Shared` reply
-queues may not work as well with concurrent listeners, so use this
-option with care.
-|=======================================================================
-
-The `JmsProducer` detects the `InOut` and provides a `JMSReplyTo` header
-with the reply destination to be used. By default, Camel uses a temporary
-queue, but you can use the `replyTo` option on the endpoint to specify a
-fixed reply queue (see more below about fixed reply queue).
-
-Camel will automatically set up a consumer that listens to on the reply queue,
-so you should *not* do anything. +
- This consumer is a Spring `DefaultMessageListenerContainer` which
-listen for replies. However, it's fixed to one concurrent consumer. +
- That means replies will be processed in sequence as there is only one
-thread to process the replies. You can configure the listener to use
-concurrent threads using the `replyToConcurrentConsumers` and
-`replyToMaxConcurrentConsumers` options (the `concurrentConsumers` and `maxConcurrentConsumers` options are for
-the consumers of a JMS consumer route, not for the reply listener). This allows you to easier configure
-this in Camel as shown below:
-
-._Java-only: uses `to(ExchangePattern.InOut, ...)` for the request-reply pattern_
-[source,java]
-----
-from(xxx)
-.to(ExchangePattern.InOut, "activemq:queue:foo?replyToConcurrentConsumers=5")
-.to(yyy)
-.to(zzz);
-----
-
-In this route, we instruct Camel to route replies
-asynchronously using a thread pool with five threads.
-
-Camel matches a reply to its request by the `JMSCorrelationID`. It sends the request with the `JMSCorrelationID`
-header of the message, or with a generated one, and the service must send the reply with the same
-`JMSCorrelationID` (a Camel JMS consumer does this). Some services, such as many IBM MQ applications, copy the
-`JMSMessageID` of the request into the `JMSCorrelationID` of the reply instead: set `useMessageIDAsCorrelationID=true`
-for them. A reply whose correlation id matches no waiting request is not used: it is logged at WARN and ignored (or,
-on a shared fixed reply queue, not selected at all), and the request fails with an `ExchangeTimedOutException` after
-the `requestTimeout`.
-
-Do not add a route that consumes from the reply queue (`replyTo`): it competes with the reply consumer of Camel and
-takes the replies away from it, so the requests time out.
-
-[summary="replyTo=bar uses a JMS selector on JMSCorrelationID; receiveTimeout=250 polls faster; idle CamelDummyJmsMessageSelector consumer",summary-hash=76afaef3]
-=== Request-reply over JMS and using a shared fixed reply queue
-
-If you use a fixed reply queue when doing
-Request Reply over JMS as shown in the example
-below, then pay attention.
-
-._Java-only: uses `to(ExchangePattern.InOut, ...)` for the request-reply pattern_
-[source,java]
-----
-from(xxx)
-.to(ExchangePattern.InOut, "activemq:queue:foo?replyTo=bar")
-.to(yyy)
-----
-
-In this example, the fixed reply queue named "bar" is used. By default,
-Camel assumes the queue is shared when using fixed reply queues, and
-therefore it uses a `JMSSelector` to only pick up the expected reply
-messages (e.g., based on the `JMSCorrelationID`). See the next section for
-exclusive fixed reply queues. That means it's not as fast as temporary
-queues. You can speed up how often Camel will pull for reply messages
-using the `receiveTimeout` option. By default, its 1000 milliseconds. So to
-make it faster, you can set it to 250 millis to pull 4 times per second
-as shown:
-
-._Java-only: uses `to(ExchangePattern.InOut, ...)` for the request-reply pattern_
-[source,java]
-----
-from(xxx)
-.to(ExchangePattern.InOut, "activemq:queue:foo?replyTo=bar&receiveTimeout=250")
-.to(yyy)
-----
-
-Notice this will cause the Camel to send pull requests to the message
-broker more frequently, and thus require more network traffic. +
- It is generally recommended to use temporary queues if possible.
-
-While no request waits for a reply, the reply consumer keeps polling the queue with the selector
-`JMSCorrelationID='CamelDummyJmsMessageSelector'`, which matches no message.
-This is normal: the broker shows an open, idle consumer on the reply queue,
-and TRACE logging shows a receive every `receiveTimeout`.
-To avoid selectors, use a temporary reply queue or `replyToType=Exclusive`.
-
-[summary="replyToType=Exclusive avoids selectors; each endpoint and cluster node needs its own unique reply queue",summary-hash=ba5a7cd1]
-=== Request-reply over JMS and using an exclusive fixed reply queue
-
-In the previous example, Camel would anticipate the fixed reply queue
-named "bar" was shared, and thus it uses a `JMSSelector` to only consume
-reply messages which it expects. However, there is a drawback to doing this
-as the JMS selector is slower. Also, the consumer on the reply queue is
-slower to update with new JMS selector ids. In fact, it only updates when
-the `receiveTimeout` option times out, which by default is 1 second. So
-in theory, the reply messages could take up till about 1 sec to be
-detected. On the other hand, if the fixed reply queue is exclusive to the
-Camel reply consumer, then we can avoid using the JMS selectors, and
-thus be more performant. In fact, as fast as using temporary queues. There is
-the `ReplyToType` option which you can configure to `Exclusive` +
- to tell Camel that the reply queue is exclusive as shown in the example
-below:
-
-._Java-only: uses `to(ExchangePattern.InOut, ...)` for the request-reply pattern_
-[source,java]
-----
-from(xxx)
-.to(ExchangePattern.InOut, "activemq:queue:foo?replyTo=bar&replyToType=Exclusive")
-.to(yyy)
-----
-
-Mind that the queue must be exclusive to each and every endpoint. So if
-you have two routes, then they each need a unique reply queue as shown
-in the next example:
-
-._Java-only: uses `to(ExchangePattern.InOut, ...)` for the request-reply pattern_
-[source,java]
-----
-from("direct:foo")
-    .to(ExchangePattern.InOut, "activemq:queue:foo?replyTo=bar&replyToType=Exclusive")
-    .to("direct:fooReply");
-
-from("direct:order")
-    .to(ExchangePattern.InOut, "activemq:queue:order?replyTo=order.reply&replyToType=Exclusive")
-    .to("direct:orderReply");
-----
-
-The same applies if you run in a clustered environment. Then each node
-in the cluster must use a unique reply queue name. As otherwise, each
-node in the cluster may pick up messages intended as a reply on
-another node. For clustered environments, it's recommended to use shared
-reply queues instead.
-
-[summary="requestTimeout (20s default), ExchangeTimedOutException, CamelJmsRequestTimeout; unexpected InOut from HTTP, use exchangePattern=InOnly",summary-hash=8bd466e5]
-== Using a request timeout
-
-A producer that sends an `InOut` exchange waits for the reply up to `requestTimeout` (20 seconds by default), and
-then fails the exchange with an `ExchangeTimedOutException`. The `CamelJmsRequestTimeout` header sets the timeout of one
-message.
-
-An exchange is `InOut` when the consumer of the route answers its caller, such as an HTTP, REST or platform-http
-consumer, or a JMS consumer that receives a message with a `JMSReplyTo`, or when it comes from a `request` method of a
-`ProducerTemplate`. Then a `to("jms:queue:orders")` sends the message as a request and waits for a reply, also when no
-consumer of `orders` sends one. When no reply is expected, send the message `InOnly`, with the `exchangePattern` option:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("platform-http:/orders")
-  .to("jms:queue:orders?exchangePattern=InOnly")
-  .setBody(constant("Accepted"));
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: platform-http:/orders
-      steps:
-        - to:
-            uri: jms:queue:orders
+            uri: jms:queue:stock
+            pattern: InOut
             parameters:
-              exchangePattern: InOnly
-        - setBody:
-            expression:
-              constant:
-                expression: Accepted
+              replyTo: replies.1
+              replyToType: Exclusive
+        - log:
+            message: "In stock: ${body}"
 ----
 ====
 
-The option `disableReplyTo=true` also sends the message without waiting for a reply.
+* *Shared:* Camel looks for the replies once a second, as it must tell the broker which ones it waits for. With `receiveTimeout=250`, it looks four times a second.
+* *Exclusive:* each instance of your application needs a name of its own, such as with a property `+replyTo=replies.{{env:HOSTNAME}}+`. Two routes need two names too.
+* *Do not read from the queue* of the replies with a route. It would take the replies away.
 
-[summary="Time to live expiry needs synchronized clocks between sender and receiver; ActiveMQ timestamp plugin",summary-hash=2ad7a793]
-== Synchronizing clocks between senders and receivers
+With many requests at a time, set `replyToConcurrentConsumers=5`, so that more than one thread takes the replies. `concurrentConsumers` is only for routes that start with JMS.
 
-When doing messaging between systems, it is desirable that the systems
-have synchronized clocks. For example, when sending a xref:ROOT:jms-component.adoc[JMS]
-message, then you can set a time to live value on the message. Then the
-receiver can inspect this value and determine if the message is already
-expired, and thus drop the message instead of consume and process it.
-However, this requires that both sender and receiver have synchronized
-clocks.
+[summary="JMSCorrelationID is set by Camel and must be in the reply; useMessageIDAsCorrelationID=true for services that copy the message id",summary-hash=7e2a94c0]
+=== How Camel Finds the Right Reply
 
-[NOTE]
-====
-If you are using http://activemq.apache.org/[ActiveMQ], then you
-can use the http://activemq.apache.org/timestampplugin.html[timestamp
-plugin] to synchronize clocks.
-====
+Each request has a `JMSCorrelationID`, and the reply must have the same one. A Camel service does this for you. Some other services, mostly with IBM MQ, take the `JMSMessageID` of the request instead. For them, set `useMessageIDAsCorrelationID=true`.
 
-[summary="requestTimeout vs disableTimeToLive for InOut; CamelJmsRequestTimeout header per message from a bean; timeToLive for InOnly",summary-hash=7c2fc5de]
-== About time to live
+A reply with an ID that Camel does not know is logged as a warning, and not used. Your request then times out.
 
-Read first above about synchronized clocks.
+[summary="requestTimeout is 20 seconds, then ExchangeTimedOutException; CamelJmsRequestTimeout header for one message",summary-hash=ea706839]
+== [[_using_a_request_timeout]]Timeouts
 
-When you do request/reply (InOut) over xref:ROOT:jms-component.adoc[JMS] with Camel,
-then Camel uses a timeout on the sender side, which is default 20
-seconds from the `requestTimeout` option. You can control this by
-setting a higher/lower value. However, the time to live value is still
-set on the xref:ROOT:jms-component.adoc[JMS] message being sent. So that requires the
-clocks to be synchronized between the systems. If they are not, then you
-may want to disable the time to live value being set, with the
-`disableTimeToLive` option.
-So if you set this option to `disableTimeToLive=true`, then Camel does
-*not* set any time to live value when sending xref:ROOT:jms-component.adoc[JMS]
-messages. *But* the request timeout is still active. So for example, if
-you do request/reply over xref:ROOT:jms-component.adoc[JMS] and have disabled time to
-live, then Camel will still use a timeout by 20 seconds (the
-`requestTimeout` option). That option can also be configured.
-So the two options `requestTimeout` and `disableTimeToLive` gives you
-Fine-grained control when doing request/reply.
-
-You can provide a header in the message
-to override and use as the request timeout value instead of the endpoint
-configured value. For example:
+Without a reply, the step fails after 20 seconds, with an `ExchangeTimedOutException`. Set another time with `requestTimeout`:
 
 [tabs]
 ====
@@ -406,9 +99,9 @@ Java::
 +
 [source,java]
 ----
-from("direct:someWhere")
-  .to("jms:queue:foo?replyTo=bar&requestTimeout=30s")
-  .to("bean:processReply");
+from("direct:stock")
+    .to(ExchangePattern.InOut, "jms:queue:stock?requestTimeout=5s")
+    .log("In stock: ${body}");
 ----
 
 XML::
@@ -416,9 +109,9 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="direct:someWhere"/>
-  <to uri="jms:queue:foo?replyTo=bar&amp;requestTimeout=30s"/>
-  <to uri="bean:processReply"/>
+  <from uri="direct:stock"/>
+  <to uri="jms:queue:stock?requestTimeout=5s" pattern="InOut"/>
+  <log message="In stock: ${body}"/>
 </route>
 ----
 
@@ -428,34 +121,29 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:someWhere
+      uri: direct:stock
       steps:
         - to:
-            uri: jms:queue:foo
+            uri: jms:queue:stock
+            pattern: InOut
             parameters:
-              replyTo: bar
-              requestTimeout: 30s
-        - to:
-            uri: bean:processReply
+              requestTimeout: 5s
+        - log:
+            message: "In stock: ${body}"
 ----
 ====
 
-In the route above we have an endpoint configured `requestTimeout` of 30
-seconds. So Camel will wait up till 30 seconds for that reply message to
-come back on the bar queue. If no reply message is received then a
-`org.apache.camel.ExchangeTimedOutException` is set on the
-Exchange, and Camel continues routing the message,
-which would then fail due the exception, and Camel's error handler
-reacts.
+For one message, set the header `CamelJmsRequestTimeout`, in milliseconds.
 
-If you want to use a per message timeout value, you can set the header
-`CamelJmsRequestTimeout` with a timeout value as a long type.
+[summary="The request expires with the request timeout; clocks of sender, broker and receiver must agree; disableTimeToLive=true",summary-hash=7ced1557]
+=== [[_about_time_to_live]][[_synchronizing_clocks_between_senders_and_receivers]]The Request Is Never Received
 
-TIP: The header name is `CamelJmsRequestTimeout`.
+The request also expires after this time, as nobody waits for its reply any more. But each machine uses its own clock. When the clock of the receiver is ahead, the request can have expired before it arrives. Then set the clocks right, or set `disableTimeToLive=true`, so the request never expires.
 
-For example, we can use a bean to compute the timeout value per
-individual message, such as calling the `"whatIsTheTimeout"` method on
-the service bean as shown below:
+[summary="disableReplyTo=true on the consumer, keep JMSReplyTo and JMSCorrelationID, later send to CamelJmsDestination; Java, XML and YAML",summary-hash=c8e435bb]
+== [[_using_jmsreplyto_for_late_replies]]Reply Later
+
+Your route does not have to reply at its end. Set `disableReplyTo=true`, and send the reply yourself, when you have it:
 
 [tabs]
 ====
@@ -463,10 +151,10 @@ Java::
 +
 [source,java]
 ----
-from("direct:someWhere")
-  .setHeader("CamelJmsRequestTimeout", method(ServiceBean.class, "whatIsTheTimeout"))
-  .to("jms:queue:foo?replyTo=bar&requestTimeout=30s")
-  .to("bean:processReply");
+from("jms:queue:stock?disableReplyTo=true")
+    .to("bean:warehouse?method=count")
+    .setHeader("CamelJmsDestination", simple("${header.JMSReplyTo}"))
+    .to("jms:queue:any");
 ----
 
 XML::
@@ -474,12 +162,12 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="direct:someWhere"/>
-  <setHeader name="CamelJmsRequestTimeout">
-    <method ref="serviceBean" method="whatIsTheTimeout"/>
+  <from uri="jms:queue:stock?disableReplyTo=true"/>
+  <to uri="bean:warehouse?method=count"/>
+  <setHeader name="CamelJmsDestination">
+    <simple>${header.JMSReplyTo}</simple>
   </setHeader>
-  <to uri="jms:queue:foo?replyTo=bar&amp;requestTimeout=30s"/>
-  <to uri="bean:processReply"/>
+  <to uri="jms:queue:any"/>
 </route>
 ----
 
@@ -489,79 +177,72 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:someWhere
+      uri: jms:queue:stock
+      parameters:
+        disableReplyTo: true
+      steps:
+        - to:
+            uri: bean:warehouse
+            parameters:
+              method: count
+        - setHeader:
+            name: CamelJmsDestination
+            expression:
+              simple:
+                expression: "${header.JMSReplyTo}"
+        - to:
+            uri: jms:queue:any
+----
+====
+
+`CamelJmsDestination` is the queue of the reply, and is used instead of the one of the endpoint. Keep the header `JMSCorrelationID`, so the other side finds its request.
+
+[summary="preserveMessageQos=true keeps a JMSReplyTo header on an InOnly message, for a reply that somebody else receives",summary-hash=6bc3acc1]
+== [[_sending_an_inonly_message_and_keeping_the_jmsreplyto_header]]Somebody Else Gets the Reply
+
+To send a message and have the reply go to another queue, set the header `JMSReplyTo`, and `preserveMessageQos=true`. Otherwise Camel removes this header, as it does not wait for a reply:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:stock")
+    .setHeader("JMSReplyTo", constant("answers"))
+    .to("jms:queue:stock?exchangePattern=InOnly&preserveMessageQos=true");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:stock"/>
+  <setHeader name="JMSReplyTo">
+    <constant>answers</constant>
+  </setHeader>
+  <to uri="jms:queue:stock?exchangePattern=InOnly&amp;preserveMessageQos=true"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:stock
       steps:
         - setHeader:
-            name: CamelJmsRequestTimeout
+            name: JMSReplyTo
             expression:
-              method:
-                ref: serviceBean
-                method: whatIsTheTimeout
+              constant:
+                expression: answers
         - to:
-            uri: jms:queue:foo
+            uri: jms:queue:stock
             parameters:
-              replyTo: bar
-              requestTimeout: 30s
-        - to:
-            uri: bean:processReply
+              exchangePattern: InOnly
+              preserveMessageQos: true
 ----
 ====
-
-When you do fire and forget (InOnly) over xref:ROOT:jms-component.adoc[JMS] with Camel,
-then Camel by default does *not* set any time to live value on the
-message. You can configure a value by using the `timeToLive` option. For
-example, to indicate a 5 sec., you set `timeToLive=5000`. The option
-`disableTimeToLive` can be used to force disabling the time to live,
-also for InOnly messaging. The `requestTimeout` option is not being used
-for InOnly messaging.
-
-[summary="Keep the JMSReplyTo Destination header and send a late reply later by setting it in CamelJmsDestination",summary-hash=8e614e68]
-== Using JMSReplyTo for late replies
-
-When Camel consumes a JMS message, it puts the reply destination of the message, a `jakarta.jms.Destination`, in the
-`JMSReplyTo` header. You can obtain this `Destination` as follows:
-
-._Java-only: uses JMS `Destination` object and Camel Java API_
-[source,java]
-----
-Destination replyDestination = exchange.getIn().getHeader("JMSReplyTo", Destination.class);
-----
-
-And then later use it to send a reply using regular JMS or Camel. To send the reply with Camel, set the
-`replyDestination` object in the `CamelJmsDestination` header. Camel then sends the message to this destination,
-instead of the destination of the endpoint URI, which can be a dummy destination. For example:
-
-._Java-only: uses `ProducerTemplate` and `Processor` to set the JMS destination object programmatically_
-[source,java]
-----
-// we pretend to send it to some non-existing dummy queue
-template.send("activemq:queue:dummy", exchange -> {
-      // and here we override the destination with the ReplyTo destination object so the message is sent to there instead of dummy
-      exchange.getIn().setHeader("CamelJmsDestination", replyDestination);
-      exchange.getIn().setBody("Here is the late reply.");
-});
-----
-
-[summary="preserveMessageQos=true keeps the JMSReplyTo header on an InOnly send, shown with a ProducerTemplate",summary-hash=f3226b95]
-== Sending an InOnly message and keeping the JMSReplyTo header
-
-When sending to a xref:ROOT:jms-component.adoc[JMS] destination using *camel-jms*, the
-producer will use the MEP to detect if it is `InOnly` or `InOut` messaging.
-However, there can be times when you want to send an `InOnly` message but
-keeping the `JMSReplyTo` header. To do so, you have to instruct Camel to
-keep it, otherwise the `JMSReplyTo` header will be dropped.
-
-For example, to send an `InOnly` message to the foo queue, but with a
-`JMSReplyTo` with bar queue you can do as follows:
-
-._Java-only: uses `ProducerTemplate` test API to send with custom JMS headers_
-[source,java]
-----
-template.send("activemq:queue:foo?preserveMessageQos=true", exchange -> {
-      exchange.getIn().setBody("World");
-      exchange.getIn().setHeader("JMSReplyTo", "bar");
-});
-----
-
-Notice we use `preserveMessageQos=true` to instruct Camel to keep the
-`JMSReplyTo` header.

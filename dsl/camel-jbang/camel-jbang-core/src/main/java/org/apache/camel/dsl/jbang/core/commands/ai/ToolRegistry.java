@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -36,10 +37,13 @@ import org.apache.camel.dsl.jbang.core.common.ExampleHelper;
 import org.apache.camel.dsl.jbang.core.common.HeaderText;
 import org.apache.camel.dsl.jbang.core.common.ProcessFinder;
 import org.apache.camel.dsl.jbang.core.common.RuntimeHelper;
+import org.apache.camel.support.PatternHelper;
 import org.apache.camel.tooling.model.BaseOptionModel;
 import org.apache.camel.tooling.model.ComponentModel;
 import org.apache.camel.tooling.model.EipModel;
 import org.apache.camel.util.IOHelper;
+import org.apache.camel.util.StringHelper;
+import org.apache.camel.util.json.DeserializationException;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.Jsoner;
@@ -197,16 +201,18 @@ public final class ToolRegistry {
                 "List all routes with their state, uptime, messages processed, last error, and throughput.");
         registerCoreStatusTool("get_health", "healthChecks",
                 "Get health check status for the Camel application.");
-        registerCoreStatusTool("get_endpoints", "endpoints",
-                "List all endpoints registered in the Camel context with URIs and usage stats.");
+        registerListStatusTool("get_endpoints", "endpoints", true,
+                "List all endpoints registered in the Camel context with URIs and usage stats.",
+                "kafka*", "uri", "routeId");
         registerStatusTool("get_inflight", "inflight",
                 "Show currently in-flight exchanges (messages being processed).");
         registerStatusTool("get_blocked", "blocked",
                 "Show blocked exchanges that are stuck or waiting.");
         registerStatusTool("get_consumers", "consumers",
                 "Show consumer statistics (polling and event-driven consumers).");
-        registerCoreStatusTool("get_properties", "properties",
-                "Show configuration properties of the running Camel application.");
+        registerListStatusTool("get_properties", "properties", true,
+                "Show configuration properties of the running Camel application.",
+                "camel.component.*", "key", "value");
         // get_memory combines memory, gc, and threads sections for a complete JVM resource view
         register(tool("get_memory",
                 "Show JVM memory usage (heap/non-heap), garbage collection stats, and thread counts.")
@@ -229,8 +235,9 @@ public final class ToolRegistry {
                 }));
         registerStatusTool("get_variables", "variables",
                 "Show exchange variables in the Camel context.");
-        registerStatusTool("get_services", "services",
-                "Show services registered in the Camel service registry.");
+        registerListStatusTool("get_services", "services", false,
+                "Show services registered in the Camel service registry.",
+                "kafka*", "component", "endpointUri", "serviceUrl", "routeId");
         registerStatusTool("get_sql_trace", "sqlTrace",
                 "Get traced SQL query executions flowing through camel-sql and camel-jdbc components. "
                                                         + "Returns per-query timing, row counts, category (SELECT/INSERT/UPDATE/DELETE), "
@@ -250,6 +257,30 @@ public final class ToolRegistry {
         register(tool(name, description)
                 .core(true)
                 .executor((ctx, args) -> ctx.readStatus(section)));
+    }
+
+    /**
+     * A status tool whose section holds a list of the same name, which can be long: a filter on the given keys of its
+     * entries, and a limit.
+     */
+    private static void registerListStatusTool(
+            String name, String section, boolean core, String description, String prefix, String... keys) {
+        register(tool(name, description)
+                .param("filter", "string",
+                        "Only the " + section + " with this text anywhere in " + String.join(" or ", keys)
+                                           + " (any case); with a * it must match from the start, such as " + prefix,
+                        false)
+                .param("limit", "string",
+                        "Maximum number of " + section + " to return, the first ones (default, or 0 or less: all)", false)
+                .core(core)
+                .executor((ctx, args) -> {
+                    String filter = args.get("filter");
+                    int limit = ToolLimits.limit("limit", args.get("limit"), 0);
+                    String status = ctx.readStatus(section);
+                    return hasBound(filter, limit)
+                            ? changeJson(status, jo -> boundEntries(ctx, jo, section, section, filter, limit, false, keys))
+                            : status;
+                }));
     }
 
     // ---- Runtime action tools (with parameters) ----
@@ -416,19 +447,36 @@ public final class ToolRegistry {
         register(tool("trace_control",
                 "Enable, disable, or dump message tracing.")
                 .param("action", "string", "Action: enable, disable, or dump", true)
+                .param("limit", "string",
+                        "For dump: maximum number of traced steps to return, the latest ones (default, or 0 or less: all that are kept)",
+                        false)
+                .param("bodyMaxChars", "string",
+                        "For dump: maximum number of characters of each message body, to shorten what was traced (default, or 0 or less: as traced)",
+                        false)
                 .readOnly(false)
                 .executor((ctx, args) -> {
                     String action = args.get("action");
                     if (action == null) {
                         throw new ToolExecutionException("action is required (enable, disable, dump)");
                     }
-                    return ctx.executeAction("trace", root -> {
+                    int limit = ToolLimits.limit("limit", args.get("limit"), 0);
+                    int bodyMaxChars = ToolLimits.limit("bodyMaxChars", args.get("bodyMaxChars"), 0);
+                    String answer = ctx.executeAction("trace", root -> {
                         switch (action.toLowerCase()) {
                             case "enable" -> root.put("enabled", "true");
                             case "disable" -> root.put("enabled", "false");
                             case "dump" -> root.put("dump", "true");
                             default -> throw new ToolExecutionException(
                                     "Unknown trace action: " + action + ". Use 'enable', 'disable', or 'dump'.");
+                        }
+                    });
+                    if (!"dump".equalsIgnoreCase(action) || limit <= 0 && bodyMaxChars <= 0) {
+                        return answer;
+                    }
+                    return changeJson(answer, jo -> {
+                        boundEntries(ctx, jo, "traces", "traced steps", null, limit, true);
+                        if (bodyMaxChars > 0) {
+                            clipBodies(ctx, jo, bodyMaxChars);
                         }
                     });
                 }));
@@ -494,7 +542,27 @@ public final class ToolRegistry {
 
         register(tool("get_thread_dump",
                 "Get a JVM thread dump showing thread names, states, and stack traces.")
-                .executor((ctx, args) -> ctx.executeAction("thread-dump", null)));
+                .param("filter", "string",
+                        "Only the threads with this text anywhere in the name (any case); with a * it must match from the start, such as Camel*",
+                        false)
+                .param("limit", "string", "Maximum number of threads to return, the first ones (default, or 0 or less: all)",
+                        false)
+                .param("stackTrace", "boolean", "Include the stack traces (default: true)", false)
+                .executor((ctx, args) -> {
+                    String filter = args.get("filter");
+                    int limit = ToolLimits.limit("limit", args.get("limit"), 0);
+                    boolean stackTrace = !"false".equalsIgnoreCase(args.get("stackTrace"));
+                    String dump = ctx.executeAction("thread-dump", null);
+                    if (stackTrace && !hasBound(filter, limit)) {
+                        return dump;
+                    }
+                    return changeJson(dump, jo -> {
+                        boundEntries(ctx, jo, "threads", "threads", filter, limit, false, "name");
+                        if (!stackTrace && jo.get("threads") instanceof JsonArray threads) {
+                            threads.forEach(thread -> ((JsonObject) thread).remove("stackTrace"));
+                        }
+                    });
+                }));
 
         register(tool("get_heap_histogram",
                 "Get a class-level heap histogram showing instance counts and byte usage per class. "
@@ -1204,6 +1272,133 @@ public final class ToolRegistry {
             LOG.debug("Cannot read the route source to cap it: {}", e.getMessage(), e);
         }
         return source;
+    }
+
+    private static boolean hasBound(String filter, int limit) {
+        return limit > 0 || filter != null && !filter.isBlank();
+    }
+
+    /** The answer of the integration with a change; as it is when it is not a JSON object. */
+    private static String changeJson(String answer, Consumer<JsonObject> change) {
+        Object json;
+        try {
+            json = Jsoner.deserialize(answer);
+        } catch (DeserializationException e) {
+            // a text, such as that there is no status
+            return answer;
+        }
+        if (json instanceof JsonObject jo) {
+            change.accept(jo);
+            return jo.toJson();
+        }
+        return answer;
+    }
+
+    /**
+     * Keeps the entries of a list that match the filter, and at most {@code limit} of them. When entries are left out
+     * by the limit, or none matches, a note says how many there are and what to ask for: an empty list alone makes a
+     * model try variants of the same filter.
+     *
+     * @param what   what the entries are, for the note
+     * @param filter the text, or pattern, to look for in the keys of an entry; or null for all
+     * @param limit  the most entries, or 0 for all
+     * @param latest whether the limit keeps the last entries, for a list that is oldest first
+     * @param keys   the keys of an entry the filter looks in; none for a list without a filter
+     */
+    private static void boundEntries(
+            ToolContext ctx, JsonObject jo, String list, String what, String filter, int limit, boolean latest,
+            String... keys) {
+        if (!(jo.get(list) instanceof JsonArray all)) {
+            return;
+        }
+        boolean filtered = filter != null && !filter.isBlank();
+        List<Object> kept = filtered
+                ? all.stream().filter(entry -> matchesAny(ctx, (JsonObject) entry, filter.trim(), keys)).toList() : all;
+        int matches = kept.size();
+        if (filtered && matches == 0 && !all.isEmpty()) {
+            jo.put("note", "None of the " + all.size() + " " + what + " has '" + filter.trim() + "' in "
+                           + String.join(" or ", keys) + ". Try a shorter text, or leave out filter to see them all.");
+        } else if (limit > 0 && matches > limit) {
+            kept = latest ? kept.subList(matches - limit, matches) : kept.subList(0, limit);
+            jo.put("note", "These are the " + (latest ? "latest " : "first ") + limit + " of " + matches + " " + what
+                           + (filtered ? " that match the filter" : "") + ". Ask for more with limit"
+                           + (keys.length > 0 ? ", or for fewer with filter." : "."));
+        }
+        jo.put(list, new JsonArray(kept));
+    }
+
+    private static boolean matchesAny(ToolContext ctx, JsonObject entry, String filter, String... keys) {
+        for (String key : keys) {
+            if (entry.get(key) != null && matches(ctx.maskSecrets(entry.get(key).toString()), filter)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Whether the filter is in the text, or is a pattern that matches it. Camel's patterns have no * at the start,
+     * which would match nothing without a word about why, so it is taken here; and a uri is found as the route has it
+     * (kafka:orders) and as the integration has it (kafka://orders).
+     */
+    private static boolean matches(String text, String filter) {
+        String value = text.replace("://", ":");
+        String wanted = filter.replace("://", ":");
+        if (wanted.startsWith("*")) {
+            String rest = wanted.substring(1);
+            return rest.endsWith("*")
+                    ? StringHelper.containsIgnoreCase(value, rest.substring(0, rest.length() - 1))
+                    : value.toLowerCase(Locale.ROOT).endsWith(rest.toLowerCase(Locale.ROOT));
+        }
+        return StringHelper.containsIgnoreCase(value, wanted) || PatternHelper.matchPattern(value, wanted);
+    }
+
+    /**
+     * Cuts the message bodies of the traced steps: a step has the body of its message, and those of the calls it made
+     * to external systems.
+     */
+    private static void clipBodies(ToolContext ctx, Object json, int maxChars) {
+        if (json instanceof JsonArray array) {
+            array.forEach(entry -> clipBodies(ctx, entry, maxChars));
+        } else if (json instanceof JsonObject jo) {
+            // of a failed HTTP call
+            if (jo.get("responseBody") instanceof String text) {
+                jo.put("responseBody", clip(ctx, text, maxChars));
+            }
+            jo.forEach((key, value) -> {
+                if ("body".equals(key)) {
+                    clipBody(ctx, value, maxChars);
+                } else {
+                    clipBodies(ctx, value, maxChars);
+                }
+            });
+        }
+    }
+
+    /**
+     * Cuts the text of a body. A body that is data (a Map, a list) is there as JSON too, which is left out when it is
+     * longer, as the tracer does: JSON cut short is no JSON.
+     */
+    private static void clipBody(ToolContext ctx, Object json, int maxChars) {
+        if (json instanceof JsonObject body) {
+            if (body.get("value") instanceof String text) {
+                body.put("value", clip(ctx, text, maxChars));
+            }
+            if (body.get("json") != null && Jsoner.serialize(body.get("json")).length() > maxChars) {
+                body.remove("json");
+                body.remove("jsonTypes");
+            }
+        }
+    }
+
+    private static String clip(ToolContext ctx, String text, int maxChars) {
+        if (text.length() <= maxChars) {
+            return text;
+        }
+        // before it is cut: the start of a secret is not recognized as one
+        String masked = ctx.maskSecrets(text);
+        return masked.length() > maxChars
+                ? masked.substring(0, maxChars) + "... [Body clipped after " + maxChars + " chars]" : masked;
     }
 
     /** The limit of routes of a route read: 0 (no limit, as before) when there is none or it is below 1. */

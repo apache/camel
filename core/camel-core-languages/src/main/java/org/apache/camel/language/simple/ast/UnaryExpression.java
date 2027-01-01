@@ -31,11 +31,15 @@ import org.apache.camel.language.simple.types.SimpleParserException;
 import org.apache.camel.language.simple.types.SimpleToken;
 import org.apache.camel.language.simple.types.UnaryOperatorType;
 import org.apache.camel.util.ObjectHelper;
+import org.apache.camel.util.StringHelper;
 
 /**
  * Represents an unary expression in the AST
  */
 public class UnaryExpression extends BaseSimpleNode {
+
+    // the longest value to show in an error, as the value can be any message body
+    private static final int MAX_VALUE_LENGTH = 100;
 
     private final UnaryOperatorType operator;
     private SimpleNode left;
@@ -152,7 +156,8 @@ public class UnaryExpression extends BaseSimpleNode {
                     return camelContext.getTypeConverter().convertTo(type, answer);
                 }
                 // cannot convert the expression as a number
-                Exception cause = new CamelExchangeException("Cannot evaluate " + leftExp + " as a number", exchange);
+                Exception cause = new CamelExchangeException(
+                        "Cannot evaluate " + leftExp + " as a number: " + describe(value), exchange);
                 throw RuntimeCamelException.wrapRuntimeCamelException(cause);
             }
 
@@ -161,6 +166,21 @@ public class UnaryExpression extends BaseSimpleNode {
                 return left + operator.toString();
             }
         };
+    }
+
+    private static String describe(Object value) {
+        if (value == null) {
+            return "there is no value, set it to a number first";
+        }
+        String text;
+        try {
+            text = StringHelper.limitLength(value.toString(), MAX_VALUE_LENGTH, "...");
+        } catch (Exception e) {
+            // must not hide the error that is being reported
+            text = "(not available: " + e.getClass().getName() + ")";
+        }
+        return "found " + value.getClass().getTypeName() + " with value " + text
+               + ", use a value that is a number, or a text with a number";
     }
 
 }

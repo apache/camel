@@ -23,8 +23,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.IntPredicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -64,10 +66,15 @@ public class SecurityScanTools {
     private static final Pattern CONNECTION_STRING_CREDS = Pattern.compile(
             "(?i)(mongodb(\\+srv)?://|amqp://|redis://|jdbc:)\\S+:\\S+@");
 
-    private static final String[] CONSUMER_COMPONENTS = {
+    private static final List<String> CONSUMER_COMPONENTS = List.of(
             "platform-http", "netty-http", "jetty", "undertow", "servlet",
-            "cxf", "cxfrs", "rest", "coap", "grpc"
-    };
+            "cxf", "cxfrs", "rest", "coap", "grpc");
+
+    /**
+     * A named parameter of the sql component whose value is an expression, such as :#${body.id}: it is bound, not
+     * concatenated.
+     */
+    private static final Pattern SQL_EXPRESSION_PARAMETER = Pattern.compile(":#(in:)?\\$(simple)?\\{[^}]*}");
 
     @Inject
     CatalogService catalogService;
@@ -116,10 +123,21 @@ public class SecurityScanTools {
             scanSecretsInUris(lines, findings);
             scanConnectionStringCredentials(lines, findings);
             scanUnencryptedProtocols(lines, findings);
-            scanMissingHeaderFilters(route, lines, findings);
             scanExecComponent(lines, findings);
-            scanSqlInjection(lines, findings);
-            scanFilePathTraversal(lines, findings);
+            RouteEndpoints read = RouteEndpoints.of(route, resolvedFormat, defaultCatalog());
+            if (read != null) {
+                scanEndpoints(read, lines, findings);
+            }
+            // what could not be read as endpoints is looked at as text: a false finding is better than a missed one
+            List<Finding> inText = new ArrayList<>();
+            for (int i = 0; i < lines.length; i++) {
+                if (read == null || read.unread().contains(i + 1)) {
+                    scanMissingHeaderFilters(lines, i, inText);
+                    scanSqlInjection(lines, i, inText);
+                    scanFilePathTraversal(lines, i, inText);
+                }
+            }
+            inText.stream().filter(f -> !findings.contains(f)).toList().forEach(findings::add);
 
             findings.sort((a, b) -> severityRank(a.severity()) - severityRank(b.severity()));
 
@@ -355,27 +373,85 @@ public class SecurityScanTools {
         }
     }
 
-    private void scanMissingHeaderFilters(String route, String[] lines, List<Finding> findings) {
-        for (int i = 0; i < lines.length; i++) {
-            String lower = lines[i].toLowerCase(Locale.ROOT);
-            for (String consumer : CONSUMER_COMPONENTS) {
-                if (containsScheme(lower, consumer)) {
-                    if (!hasHeaderFilterNearby(lines, i)) {
-                        findings.add(new Finding(
-                                "high",
-                                "header-injection",
-                                "Consumer '" + consumer + "' without Camel* header filter",
-                                i + 1,
-                                "Add removeHeaders(\"Camel*\") or a HeaderFilterStrategy to prevent "
-                                       + "external clients from injecting Camel-internal headers "
-                                       + "(CVE-2025-27636 and related)"));
-                    }
-                }
+    /** The catalog the server ships, to resolve the endpoint DSL of a Java route; null when it cannot be loaded. */
+    private CamelCatalog defaultCatalog() {
+        try {
+            return catalogService.loadCatalog(null, null, null);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private void scanEndpoints(RouteEndpoints read, String[] lines, List<Finding> findings) {
+        Set<Integer> inputs = read.endpoints().stream().filter(RouteEndpoints.Endpoint::consumer)
+                .map(RouteEndpoints.Endpoint::line).collect(Collectors.toSet());
+        for (RouteEndpoints.Endpoint e : read.endpoints()) {
+            String scheme = e.scheme();
+            if (e.consumer() && CONSUMER_COMPONENTS.contains(scheme)
+                    && !hasHeaderFilterNearby(lines, e.line() - 1, i -> inputs.contains(i + 1))) {
+                findings.add(missingHeaderFilter(scheme, e.line()));
+            }
+            if (hasScheme(e, "sql") && isSqlFromMessage(e)) {
+                findings.add(sqlInjection(e.line()));
+            }
+            if (hasScheme(e, "file") && isDynamic(e.uri())) {
+                findings.add(pathTraversal(e.line()));
             }
         }
     }
 
-    private boolean hasHeaderFilterNearby(String[] lines, int consumerLine) {
+    /** Whether the endpoint is of the component, or one of the endpoints when an expression gives several. */
+    private static boolean hasScheme(RouteEndpoints.Endpoint e, String scheme) {
+        return scheme.equals(e.scheme())
+                || e.dynamic() && containsScheme(e.uri().toLowerCase(Locale.ROOT), scheme);
+    }
+
+    /** Whether data of the message can be a part of the text of the query, instead of a parameter. */
+    private static boolean isSqlFromMessage(RouteEndpoints.Endpoint e) {
+        if (e.uri().contains("useMessageBodyForSql=true")) {
+            return true;
+        }
+        // a dynamic uri is evaluated before the sql component sees it, so nothing is left to bind
+        return e.dynamic()
+                ? isDynamic(e.uri()) || isSqlInCode(e.uri())
+                : isDynamic(SQL_EXPRESSION_PARAMETER.matcher(e.uri()).replaceAll("?"));
+    }
+
+    /**
+     * Whether the text has an expression, which can take data of the message. A value of the Java source that is not
+     * known is not one: it comes from the author of the route, who is trusted.
+     */
+    private static boolean isDynamic(String text) {
+        return text.contains("${") || text.contains("$simple{");
+    }
+
+    /** Whether a language such as groovy makes the uri from a string of its code, without named parameters. */
+    private static boolean isSqlInCode(String text) {
+        return (text.contains("\"sql:") || text.contains("'sql:")) && !text.contains(":#") && !text.contains(":?");
+    }
+
+    private void scanMissingHeaderFilters(String[] lines, int i, List<Finding> findings) {
+        String lower = lines[i].toLowerCase(Locale.ROOT);
+        for (String consumer : CONSUMER_COMPONENTS) {
+            if (containsScheme(lower, consumer)
+                    && !hasHeaderFilterNearby(lines, i, n -> containsAnyConsumerScheme(lines[n].toLowerCase(Locale.ROOT)))) {
+                findings.add(missingHeaderFilter(consumer, i + 1));
+            }
+        }
+    }
+
+    private static Finding missingHeaderFilter(String consumer, int line) {
+        return new Finding(
+                "high",
+                "header-injection",
+                "Consumer '" + consumer + "' without Camel* header filter",
+                line,
+                "Add removeHeaders(\"Camel*\") or a HeaderFilterStrategy to prevent "
+                      + "external clients from injecting Camel-internal headers "
+                      + "(CVE-2025-27636 and related)");
+    }
+
+    private boolean hasHeaderFilterNearby(String[] lines, int consumerLine, IntPredicate nextConsumer) {
         int searchEnd = Math.min(lines.length, consumerLine + 20);
         for (int i = consumerLine; i < searchEnd; i++) {
             String lower = lines[i].toLowerCase(Locale.ROOT);
@@ -383,7 +459,7 @@ public class SecurityScanTools {
                     || lower.contains("\"camel*\"") || lower.contains("'camel*'")) {
                 return true;
             }
-            if (i > consumerLine && containsAnyConsumerScheme(lower)) {
+            if (i > consumerLine && nextConsumer.test(i)) {
                 break;
             }
         }
@@ -413,32 +489,36 @@ public class SecurityScanTools {
         }
     }
 
-    private void scanSqlInjection(String[] lines, List<Finding> findings) {
-        for (int i = 0; i < lines.length; i++) {
-            String lower = lines[i].toLowerCase(Locale.ROOT);
-            if (containsScheme(lower, "sql") && !lower.contains(":#") && !lower.contains(":?")) {
-                findings.add(new Finding(
-                        "high",
-                        "sql-injection",
-                        "SQL query may not use parameterized queries",
-                        i + 1,
-                        "Use parameterized queries with named parameters (:#param) or positional (:?)"));
-            }
+    private void scanSqlInjection(String[] lines, int i, List<Finding> findings) {
+        String lower = lines[i].toLowerCase(Locale.ROOT);
+        if (containsScheme(lower, "sql") && !lower.contains(":#") && !lower.contains(":?")) {
+            findings.add(sqlInjection(i + 1));
         }
     }
 
-    private void scanFilePathTraversal(String[] lines, List<Finding> findings) {
-        for (int i = 0; i < lines.length; i++) {
-            String lower = lines[i].toLowerCase(Locale.ROOT);
-            if (containsScheme(lower, "file") && (lower.contains("${") || lower.contains("$simple{"))) {
-                findings.add(new Finding(
-                        "medium",
-                        "path-traversal",
-                        "File path contains dynamic expression — potential path traversal risk",
-                        i + 1,
-                        "Validate file paths and restrict to allowed directories using fileName option"));
-            }
+    private static Finding sqlInjection(int line) {
+        return new Finding(
+                "high",
+                "sql-injection",
+                "SQL query may not use parameterized queries",
+                line,
+                "Use parameterized queries with named parameters (:#param) or positional (:?)");
+    }
+
+    private void scanFilePathTraversal(String[] lines, int i, List<Finding> findings) {
+        String lower = lines[i].toLowerCase(Locale.ROOT);
+        if (containsScheme(lower, "file") && (lower.contains("${") || lower.contains("$simple{"))) {
+            findings.add(pathTraversal(i + 1));
         }
+    }
+
+    private static Finding pathTraversal(int line) {
+        return new Finding(
+                "medium",
+                "path-traversal",
+                "File path contains dynamic expression — potential path traversal risk",
+                line,
+                "Validate file paths and restrict to allowed directories using fileName option");
     }
 
     private static boolean containsScheme(String text, String scheme) {

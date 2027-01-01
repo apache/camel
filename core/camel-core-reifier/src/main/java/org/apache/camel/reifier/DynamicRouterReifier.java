@@ -32,7 +32,7 @@ public class DynamicRouterReifier extends ExpressionReifier<DynamicRouterDefinit
 
     @Override
     public Processor createProcessor() throws Exception {
-        Expression expression = createExpression(definition.getExpression());
+        Expression expression = createUriExpression(definition.getExpression());
         String delimiter = parseString(definition.getUriDelimiter());
         if (delimiter == null) {
             delimiter = DynamicRouterDefinition.DEFAULT_DELIMITER;

@@ -93,7 +93,10 @@ public final class DateExpressionBuilder {
         } else if ("file".equals(command)) {
             date = LanguageHelper.dateFromFileLastModified(exchange, command);
         } else {
-            throw new IllegalArgumentException("Command not supported for dateExpression: " + command);
+            throw new IllegalArgumentException(
+                    "Command not supported for dateExpression: " + command
+                                               + ". Valid commands are: now, millis, exchangeCreated, header.xxx,"
+                                               + " variable.xxx, exchangeProperty.xxx, file");
         }
         return date;
     }
@@ -101,7 +104,10 @@ public final class DateExpressionBuilder {
     private static Date tryConvertingAsDate(Exchange exchange, Object obj, String command) {
         final Date date = exchange.getContext().getTypeConverter().tryConvertTo(Date.class, exchange, obj);
         if (date == null) {
-            throw new IllegalArgumentException("Cannot find Date/long object at command: " + command);
+            String found = obj == null
+                    ? "there is no value"
+                    : "found " + obj.getClass().getTypeName() + ", convert it to a java.util.Date first";
+            throw new IllegalArgumentException("Cannot find Date/long object at command: " + command + " (" + found + ")");
         }
 
         return date;

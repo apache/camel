@@ -63,7 +63,7 @@ through the routes, the errors with their context, the traces, and the JVM under
 | xref:camel-jbang-tui-keys.adoc[Keyboard Shortcuts]
 |===
 
-[summary="Overview About view: purpose, In/Routes/Out, Last 5m, What happened strips with zoom, Watch, No status; Integrations table, top mode, infra services",summary-hash=cd88161c]
+[summary="Overview About view: purpose, In/Routes/Out, Last 5m, What happened strips with zoom, Watch, No status; Integrations table, top mode, infra services",summary-hash=0ec626c5]
 == About
 
 The Overview tab (key `1`) has two views, switched with `v`: _About_ an integration, shown when one runs, and
@@ -73,7 +73,7 @@ happened to it, with no AI:
 image::jbang/camel-tui-about.png["About the circuit breaker example: its purpose, the timer it starts from, the supplier route it calls, the exchanges and errors of the last minutes, and a line per route of what happened, zoomed in on the outage of the supplier"]
 
 * The header has the Camel version, runtime, files, routes and uptime, and the purpose: the comment at the top of a
-route file (a YAML `#` comment, a Javadoc or `//` comment in Java, an XML comment), else the first paragraph of the
+route file (a YAML `+#+` comment, a Javadoc or `//` comment in Java, an XML comment), else the first paragraph of the
 README, else the descriptions of the routes, else the overview an AI wrote in `camel-summary.md`. `r` opens the README,
 and `s` the summary of the project.
 * *In*, _Routes_ and _Out_ say what starts it (a timer or a cron with the period or schedule of its properties, its
@@ -270,7 +270,7 @@ step -- the same step-by-step view and diagram replay work here too.
 Use `s` to cycle sort order (time, route, elapsed, exchange) and `S` to reverse.
 Press `F5` to clear captured traces.
 
-[summary="Inspect r records the messages of a route with answers and external calls for a replay: route, folder, count, mask; turns tracing on; r stops",summary-hash=2c21f0d7]
+[summary="Inspect r records the messages of a route with answers and external calls for a replay: route, folder, count, mask; turns tracing on; r stops",summary-hash=980b16ba]
 === Recording Messages
 
 Press `r` on the Inspect tab to record the messages of a route, for a xref:camel-jbang-tui-testing.adoc#_replay[replay] after you changed it. The form
@@ -281,7 +281,7 @@ image::jbang/camel-tui-record.png["The Inspect tab while it records: the traced 
 
 * Each message is saved with the answer of the route, and the calls the route made to external systems, as
 `camel trace --save --with-reply` does it (see
-xref:camel-jbang-managing.adoc#_replaying_recorded_messages_and_comparing_the_answers[Replaying recorded messages and comparing the answers]).
+xref:camel-jbang-replay.adoc#_replaying_recorded_messages_and_comparing_the_answers[Replaying recorded messages and comparing the answers]).
 * You do not need to turn tracing on: when it is off, the recording turns it on, and off again at the end. When it is on
 already, the messages traced so far are recorded too.
 * The recording goes on while you use other tabs. Press `r` again to end it, which takes a few seconds, as the last

@@ -34,9 +34,9 @@ public class SetPropertyReifier extends ExpressionReifier<SetPropertyDefinition>
     @Override
     public Processor createProcessor() throws Exception {
         ObjectHelper.notNull(definition.getName(), "propertyName", this);
-        Expression expr = createExpression(definition.getExpression());
-        Expression nameExpr;
         String key = parseString(definition.getName());
+        Expression expr = createValueExpression(key, definition.getExpression());
+        Expression nameExpr;
         if (LanguageSupport.hasSimpleFunction(key)) {
             nameExpr = camelContext.resolveLanguage("simple").createExpression(key);
         } else {

@@ -4,7 +4,7 @@
 
 List semantic definitions and expert contracts
 
-Guide: xref:camel-jbang-managing.adoc[Camel CLI - Managing Integrations]
+Guide: xref:camel-jbang-semantic.adoc[Camel CLI - Semantic Commands]
 
 == Usage
 

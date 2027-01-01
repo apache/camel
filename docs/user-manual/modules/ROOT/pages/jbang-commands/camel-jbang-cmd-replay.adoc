@@ -4,7 +4,7 @@
 
 Send recorded messages to a route again and compare the answers, and what the route sends, with the recorded ones
 
-Guide: xref:camel-jbang-managing.adoc[Camel CLI - Managing Integrations]
+Guide: xref:camel-jbang-replay.adoc[Camel CLI - Record and Replay Messages]
 
 == Usage
 

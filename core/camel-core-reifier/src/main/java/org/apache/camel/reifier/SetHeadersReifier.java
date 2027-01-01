@@ -42,9 +42,9 @@ public class SetHeadersReifier extends ProcessorReifier<SetHeadersDefinition> {
         List<Expression> nameExprs = new ArrayList<>(definition.getHeaders().size());
         List<Expression> valueExprs = new ArrayList<>(definition.getHeaders().size());
         for (SetHeaderDefinition hdrDef : definition.getHeaders()) {
-            valueExprs.add(createExpression(hdrDef.getExpression()));
-            Expression nameExpr;
             String key = parseString(hdrDef.getName());
+            valueExprs.add(createValueExpression(key, hdrDef.getExpression()));
+            Expression nameExpr;
             if (LanguageSupport.hasSimpleFunction(key)) {
                 nameExpr = camelContext.resolveLanguage("simple").createExpression(key);
             } else {

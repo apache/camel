@@ -1,0 +1,117 @@
+= JMS - Connections
+:tabs-sync-option:
+
+xref:ROOT:jms-component.adoc[Back to JMS Component]
+
+TLS, passwords that change, several brokers, and application servers. For the first steps, see xref:ROOT:jms-component.adoc#_connecting_to_a_broker[Connecting to a broker].
+
+[summary="TLS is set on the ConnectionFactory: Artemis sslEnabled and trustStorePath in the broker URL, IBM MQ setSSLCipherSuite",summary-hash=73df90c1]
+== [[_connecting_with_tls]]TLS
+
+The component has no options for TLS, as the client library of the broker makes the connection. For Artemis, set it in the address:
+
+[source,properties]
+----
+camel.beans.artemisCF.brokerURL = tcp://broker:61617?sslEnabled=true&trustStorePath=trust.p12&trustStorePassword=secret
+----
+
+For IBM MQ, set `setSSLCipherSuite(...)` on the `MQConnectionFactory`, and for a trust store of your own also `setSSLSocketFactory(...)`.
+
+[summary="Several JmsComponent beans, each with a connection factory, used by their name such as shipping:queue:orders; properties and XML",summary-hash=12951504]
+== [[_configuring_different_jms_providers]]Several Brokers
+
+Make a component for each broker, each with its own connection factory. Its name is the name that you use in your routes:
+
+[tabs]
+====
+Application properties::
++
+[source,properties]
+----
+camel.beans.shipping = #class:org.apache.camel.component.jms.JmsComponent
+camel.beans.shipping.connectionFactory = #bean:shippingCF
+----
+
+XML::
++
+[source,xml]
+----
+<bean name="shipping" type="org.apache.camel.component.jms.JmsComponent">
+  <properties>
+    <property key="connectionFactory" value="#bean:shippingCF"/>
+  </properties>
+</bean>
+----
+====
+
+This route moves the messages from one broker to the other:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("jms:queue:orders")
+    .to("shipping:queue:orders");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="jms:queue:orders"/>
+  <to uri="shipping:queue:orders"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: jms:queue:orders
+      steps:
+        - to:
+            uri: shipping:queue:orders
+----
+====
+
+Two brokers have no common transaction. So after a crash, a message can be in both.
+
+[summary="username and password on the component or endpoint follow a rotated vault secret, those on the connection factory do not; pooled-jms opens new connections; not with CachingConnectionFactory",summary-hash=bd60563c]
+== [[_rotated_credentials]]A Password That Changes
+
+Camel can reload your routes when a secret in a xref:manual::vaults.adoc[vault] changes. For this, set the user and the password on the component, and not on the connection factory:
+
+[source,properties]
+----
+camel.component.jms.username = orders
+camel.component.jms.password = {{aws:jms/password}}
+----
+
+[cols="2,3",options="header"]
+|===
+| The password is set on | After it has changed
+| The component, or the endpoint | New connections use the new password
+| The connection factory | It keeps the old one, until your application is started again
+|===
+
+* *The pool* of the example page works with this. A Spring `CachingConnectionFactory` or `SingleConnectionFactory` does not: with a `username` on the component, Camel cannot create the endpoint.
+* *In an endpoint*, write `+password=RAW({{aws:jms/password}})+`. Without `RAW`, a plus sign or `&` in the password breaks it.
+
+[summary="InitialContext lookup of the connection factory in an application server, set on a JmsComponent",summary-hash=8521b5e1]
+== [[_using_jndi_to_find_the_connectionfactory]]A Connection Factory From JNDI
+
+In an application server, such as WildFly or WebLogic, the connection factory is in its directory:
+
+._Java-only: a connection factory from JNDI_
+[source,java]
+----
+ConnectionFactory cf = InitialContext.doLookup("jms/connectionFactory");
+
+JmsComponent jms = context.getComponent("jms", JmsComponent.class);
+jms.setConnectionFactory(cf);
+----

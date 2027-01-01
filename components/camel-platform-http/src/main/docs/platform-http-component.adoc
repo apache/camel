@@ -9,68 +9,343 @@
 :component-header: Only consumer is supported
 :category: http
 
-The Platform HTTP is used to allow Camel to use the existing HTTP server from the runtime.
-For example, when running Camel on Spring Boot, Quarkus, or other runtimes.
+Start a route with an HTTP request. The route uses the HTTP server that is there already: the one of Spring Boot or Quarkus, or the one that comes with Camel.
 
-TIP: Is this the right one? See xref:manual::choosing.adoc#_http[Which one should I use] for HTTP.
+TIP: For an API with several operations, use the xref:manual::rest-dsl.adoc[Rest DSL], which uses this component. To call another HTTP service, use
+xref:http-component.adoc[HTTP]. See also xref:manual::choosing.adoc#_http[Which one should I use].
 
 include::partial$component-facts.adoc[]
 
 include::partial$component-options-links.adoc[]
 
-[summary="Platform HTTP provider per runtime, OAuth Bearer token validation, reverse and path prefix proxies, contract-first unmatched requests, file uploads",summary-hash=e3b0c442]
-== Usage
+[summary="A GET route with the path parameter id and the query parameter lang, tested with curl; Java, XML and YAML",summary-hash=1a61776d]
+== Example
 
-[summary="The HTTP server the routes run on: camel run starts it on port 8080, Camel Main needs camel.server.enabled=true",summary-hash=9c6af811]
-=== Platform HTTP Provider
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("platform-http:/orders/{id}?httpMethodRestrict=GET")
+    .setBody(simple("Order ${header.id} is on its way (language ${header.lang})"))
+    .setHeader("Content-Type", constant("text/plain"));
+----
 
-To use Platform HTTP, a provider (engine) is required to be available on the classpath.
-The purpose is to have drivers for different runtimes such as Quarkus, or Spring Boot.
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="platform-http:/orders/{id}?httpMethodRestrict=GET"/>
+  <setBody>
+    <simple>Order ${header.id} is on its way (language ${header.lang})</simple>
+  </setBody>
+  <setHeader name="Content-Type">
+    <constant>text/plain</constant>
+  </setHeader>
+</route>
+----
 
-With `camel run`, the provider is the embedded HTTP server of `camel-platform-http-main`, which starts
-when a route uses platform-http, on port 8080 (`camel.server.port` in `application.properties` or
-`camel run --port` changes it).
-With Camel Main, the embedded HTTP server is disabled by default: enable it in `application.properties`
-with `camel.server.enabled=true` and set `camel.server.port`.
-See xref:others:platform-http-main.adoc[Platform HTTP Main] for the other `camel.server.*` options.
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: platform-http:/orders/{id}
+      parameters:
+        httpMethodRestrict: GET
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "Order ${header.id} is on its way (language ${header.lang})"
+        - setHeader:
+            name: Content-Type
+            expression:
+              constant:
+                expression: text/plain
+----
+====
 
-Platform HTTP serves its routes on the HTTP server of the runtime, with the port and the limits of that server, such
-as its maximum request size. To serve some routes on another port with other settings, use a component that starts its
+With `camel run`, the server starts by itself on port 8080. In Camel Main, turn it on with `camel.server.enabled=true`. Try it:
+
+[source,text]
+----
+$ curl "http://localhost:8080/orders/42?lang=da"
+Order 42 is on its way (language da)
+----
+
+[summary="Table: path and query parameters, form fields and request headers are message headers; the body; CamelHttpMethod, CamelHttpPath, CamelHttpQuery",summary-hash=11d700a3]
+== Read the Request
+
+[cols="2,3",options="header"]
+|===
+| From the request | In the route
+
+| Path parameter, `+/orders/{id}+`
+| The header `id`
+
+| Query parameter, `?lang=da`
+| The header `lang`
+
+| HTTP header, such as `X-Customer`
+| The header with the same name
+
+| The body
+| The body, as a stream or bytes that Camel converts to text, or that an `unmarshal` reads
+
+| Fields of a form
+| The body is a `Map` of the fields, and each field is also a header
+
+| One uploaded file
+| The body, see <<_file_attachments_handling,File Uploads>>
+
+| The method, the path, and the complete query
+| The headers `CamelHttpMethod`, `CamelHttpPath` and `CamelHttpQuery`
+|===
+
+An endpoint serves only its own path. With `matchOnUriPrefix=true`, it also serves all paths below it.
+
+WARNING: All of this comes from outside. Check a value before you use it in a file name, in an SQL statement or in the address of an endpoint.
+
+[summary="The body is the answer; status 200, 204 or CamelHttpResponseCode; message headers go back to the client, and the Content-Type of the request too, so remove them",summary-hash=a2081fec]
+== Send the Answer
+
+The body at the end of the route is the answer. Its status is `200`, or `204` when there is no body. To send another one, set the header
+`CamelHttpResponseCode`.
+
+WARNING: All headers that the message has at the end of the route are sent back. This includes the query parameters, the form fields, the client's own headers,
+and the `Content-Type` of the request. Without the `removeHeaders` in this example, the plain text would go out as `application/json`.
+
+This route takes an order as JSON, and answers with the status `201`:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("platform-http:/orders?httpMethodRestrict=POST&consumes=application/json")
+    .unmarshal().json()
+    .log("New order for ${body[item]}")
+    .removeHeaders("*")
+    .setHeader("CamelHttpResponseCode", constant(201))
+    .setHeader("Content-Type", constant("text/plain"))
+    .setBody(simple("Ordered: ${body[item]}"));
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="platform-http:/orders?httpMethodRestrict=POST&amp;consumes=application/json"/>
+  <unmarshal>
+    <json/>
+  </unmarshal>
+  <log message="New order for ${body[item]}"/>
+  <removeHeaders pattern="*"/>
+  <setHeader name="CamelHttpResponseCode">
+    <constant>201</constant>
+  </setHeader>
+  <setHeader name="Content-Type">
+    <constant>text/plain</constant>
+  </setHeader>
+  <setBody>
+    <simple>Ordered: ${body[item]}</simple>
+  </setBody>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: platform-http:/orders
+      parameters:
+        httpMethodRestrict: POST
+        consumes: application/json
+      steps:
+        - unmarshal:
+            json: {}
+        - log:
+            message: "New order for ${body[item]}"
+        - removeHeaders:
+            pattern: "*"
+        - setHeader:
+            name: CamelHttpResponseCode
+            expression:
+              constant:
+                expression: "201"
+        - setHeader:
+            name: Content-Type
+            expression:
+              constant:
+                expression: text/plain
+        - setBody:
+            expression:
+              simple:
+                expression: "Ordered: ${body[item]}"
+----
+====
+
+[source,text]
+----
+$ curl -i -H "Content-Type: application/json" -d '{"item": "Mug"}' http://localhost:8080/orders
+HTTP/1.1 201 Created
+Content-Type: text/plain
+
+Ordered: Mug
+----
+
+An object in the body, such as a `Map`, is not written as JSON by itself. Add a `marshal` as the last step, or use the
+xref:manual::rest-dsl.adoc[Rest DSL] with its binding. Otherwise, the client gets a `500`.
+
+[summary="Table of the status codes that Camel answers itself: 404, 405, 406, 413, 415, 500, 503 with requestTimeout; muteException hides the stack trace",summary-hash=39a1e49e]
+=== When Camel Answers Itself
+
+[cols="1,4",options="header"]
+|===
+| Status | When
+
+| `404`
+| No route has this path
+
+| `405`
+| The path exists, but not for this method (`httpMethodRestrict`)
+
+| `406`, `415`
+| The client does not accept what the route `produces`, or sends something else than it `consumes`
+
+| `413`
+| The body is larger than the server allows. For Camel Main and `camel run`, see `camel.server.maxBodySize` in
+xref:others:platform-http-main.adoc#_file_uploads[Platform HTTP Main]
+
+| `500`
+| The route failed, and no xref:manual::exception-clause.adoc[onException] handled it. The body is empty
+
+| `503`
+| The route took longer than the `requestTimeout`. The route still runs to its end. By default, there is no timeout
+|===
+
+To send a useful error to the client, such as a `400` with a text, handle the exception as in
+xref:manual::exception-clause.adoc[Exception Clause].
+
+With `muteException=false`, the client gets the Java stack trace. Do not use this in production.
+
+[summary="Which HTTP server runs the routes, and where its port is set: camel run, Camel Main with camel.server.enabled=true, Spring Boot, Quarkus",summary-hash=7f742305]
+== [[_platform_http_provider]]Server and Port
+
+[cols="1,2,2",options="header"]
+|===
+| Runtime | Server | Port
+
+| `camel run`
+| Comes with Camel. Starts when a route needs it
+| `camel run --port=8090`, or `camel.server.port`
+
+| Camel Main
+| xref:others:platform-http-main.adoc[Platform HTTP Main]. Add the dependency `camel-platform-http-main`, and turn it on with `camel.server.enabled=true`
+| `camel.server.port`
+
+| Spring Boot
+| The one of Spring Boot, such as Tomcat
+| `server.port`
+
+| Quarkus
+| The one of Quarkus
+| `quarkus.http.port`
+|===
+
+TLS, the largest size of a request and the login are settings of this server.
+
+To serve some routes on another port with other settings, use a component that starts its
 own server, such as xref:netty-http-component.adoc[Netty HTTP], xref:jetty-component.adoc[Jetty] or
 xref:undertow-component.adoc[Undertow], for example
 `from("netty-http:http://0.0.0.0:8090/upload?chunkedMaxContentLength=104857600")`.
 
-To use it with different runtimes:
+[summary="A multipart upload as the body with the CamelFileName, CamelFileContentType and CamelFileLength headers; several files are attachments name, name[1]",summary-hash=a44d72e2]
+== [[_file_attachments_handling]]File Uploads
+
+When a client uploads one file (`multipart/form-data`), the body is the file, and these headers say more about it:
+
+[cols="1,2",options="header"]
+|===
+| Header | What it is
+| `CamelFileName` | The name of the file, without a path
+| `CamelFileContentType` | Its content type
+| `CamelFileLength` | Its size in bytes
+|===
+
+This route saves it in the folder `uploads`:
 
 [tabs]
 ====
-Quarkus::
+Java::
 +
-[source,xml]
+[source,java]
 ----
-<dependency>
-    <groupId>org.apache.camel.quarkus</groupId>
-    <artifactId>camel-quarkus-platform-http</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel Quarkus version -->
-</dependency>
+from("platform-http:/upload?httpMethodRestrict=POST&fileNameExtWhitelist=txt,pdf")
+    .to("file:uploads")
+    .removeHeaders("*")
+    .setBody(constant("Thank you"));
 ----
 
-Spring Boot::
+XML::
 +
 [source,xml]
 ----
-<dependency>
-    <groupId>org.apache.camel.springboot</groupId>
-    <artifactId>camel-platform-http-starter</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel version -->
-</dependency>
+<route>
+  <from uri="platform-http:/upload?httpMethodRestrict=POST&amp;fileNameExtWhitelist=txt,pdf"/>
+  <to uri="file:uploads"/>
+  <removeHeaders pattern="*"/>
+  <setBody>
+    <constant>Thank you</constant>
+  </setBody>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: platform-http:/upload
+      parameters:
+        httpMethodRestrict: POST
+        fileNameExtWhitelist: txt,pdf
+      steps:
+        - to:
+            uri: file:uploads
+        - removeHeaders:
+            pattern: "*"
+        - setBody:
+            expression:
+              constant:
+                expression: Thank you
 ----
 ====
 
+[source,bash]
+----
+curl -F file=@invoice.pdf http://localhost:8080/upload
+----
+
+With several files, the body is empty, and each file is an attachment of the message, by the name of its form field. When several files have the same field
+name, the first one is the attachment `files`, and the next ones are `files[1]`, `files[2]` and so on. The header `CamelAttachmentsSize` has the number of files,
+without the ones that `fileNameExtWhitelist` left out.
+
+With `fileNameExtWhitelist`, a file with another extension is left out, and the body is then empty. In this example, the client gets a `500`, as there is nothing to save.
+
+The files are deleted after the answer. So let the route copy what it needs later.
+
 [summary="The oauthProfile option validates Authorization Bearer tokens through camel-oauth or the runtime",summary-hash=13c7ec8f]
-=== OAuth Bearer token validation
+== [[_oauth_bearer_token_validation]]OAuth Bearer Tokens
 
 Platform HTTP consumers can validate incoming `Authorization: Bearer` tokens by setting the
 `oauthProfile` endpoint option.
@@ -199,8 +474,8 @@ missing issuer/audience policy and plain HTTP endpoints by default; use its expl
 properties only for legacy providers or local development. Do not return token validation diagnostic
 details directly to external clients.
 
-[summary="httpMethodRestrict=QUERY serves the QUERY method of RFC 10008, a GET with a body; no form bodies with Vert.x, 415 with consumes, Accept-Query, CORS",summary-hash=a9edd2b2]
-=== HTTP QUERY method
+[summary="httpMethodRestrict=QUERY serves the QUERY method of RFC 10008, a GET with a body; no form bodies with Vert.x, 415 with consumes, Accept-Query, CORS",summary-hash=f021d5b3]
+== [[_http_query_method]]The HTTP Method QUERY
 
 QUERY is the method of https://www.rfc-editor.org/rfc/rfc10008.html[RFC 10008] for a request that is safe and
 idempotent like GET, and has a body like POST. Set `httpMethodRestrict=QUERY` for a route that serves only this method:
@@ -262,54 +537,86 @@ itself.
 The RFC requires that a server rejects a QUERY without a `Content-Type`. Camel does this only for a consumer with
 `consumes`: the `camel-platform-http-vertx` engine then answers 415 to a request with another content type or with none,
 unless the `serverRequestValidation` option of the component is `false`. A request with none can still be accepted when
-`consumes` has a wildcard, such as `application/*`, or when the CORS of the Rest DSL is enabled.
+`consumes` has a wildcard, such as `+application/*+`, or when the CORS of the Rest DSL is enabled.
 The `Accept-Query` response header tells clients which content types the resource accepts. Camel does not set it, so set
 it in the route.
 
 A browser sends a CORS preflight request before a QUERY to another origin. The CORS headers that the Rest DSL sends by
 default do not list QUERY in `Access-Control-Allow-Methods`.
 
-[summary="platform-http:proxy as a forward proxy by the Host header, with camel-platform-http-vertx only",summary-hash=974d5cb8]
-=== Implementing a reverse proxy
+[summary="stripUriPrefix, matchOnUriPrefix and the http option bridgeEndpoint forward all requests below /shop to another server; Java, XML and YAML",summary-hash=038cca84]
+== [[_forwarding_requests_under_a_path_prefix_path_based_reverse_proxy]]Forward Requests to Another Server
 
-Platform HTTP component can act as a reverse proxy. In that case, some headers are populated from the absolute URL received on the request line of the HTTP request. Those headers are specific to the underlining platform.
+This route sends all requests below `/shop` to another server, and the answers back. So `GET /shop/orders/42` calls `http://backend:8081/orders/42`:
 
-At this moment, this feature is only supported by the `camel-platform-http-vertx` engine (Camel Main and Camel Quarkus).
-
-[summary="stripUriPrefix and the http bridgeEndpoint forward requests under a path to a backend, the prefix removed",summary-hash=e5c1eb6e]
-=== Forwarding requests under a path prefix (path-based reverse proxy)
-
-This is a different scenario from the `platform-http:proxy` forward proxy described above, which is a `Host` header
-based forward proxy and only supported in `camel-platform-http-vertx`. Here, the consumer is registered under an
-ordinary path, e.g. `/reverse-proxy`, and requests received under that path should be forwarded to a fixed backend
-with the prefix stripped, using the xref:components::http-component.adoc[http] producer's `bridgeEndpoint` option.
-
-Enable the consumer option `stripUriPrefix` so the matched consumer path is removed from `CamelHttpPath` before the
-route runs:
-
+[tabs]
+====
+Java::
++
 [source,java]
 ----
-from("platform-http:/reverse-proxy?matchOnUriPrefix=true&stripUriPrefix=true")
-    .to("http://backend?bridgeEndpoint=true");
+from("platform-http:/shop?matchOnUriPrefix=true&stripUriPrefix=true")
+    .to("http://backend:8081?bridgeEndpoint=true&throwExceptionOnFailure=false");
 ----
 
-`matchOnUriPrefix` is not required for `stripUriPrefix`; it is only needed to also forward requests under sub-paths.
-On an exact match (e.g. `GET /reverse-proxy`) the path is stripped to `/`.
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="platform-http:/shop?matchOnUriPrefix=true&amp;stripUriPrefix=true"/>
+  <to uri="http://backend:8081?bridgeEndpoint=true&amp;throwExceptionOnFailure=false"/>
+</route>
+----
 
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: platform-http:/shop
+      parameters:
+        matchOnUriPrefix: true
+        stripUriPrefix: true
+      steps:
+        - to:
+            uri: http://backend:8081
+            parameters:
+              bridgeEndpoint: true
+              throwExceptionOnFailure: false
+----
+====
+
+[cols="2,3",options="header"]
 |===
-| Incoming request | `CamelHttpPath` (`stripUriPrefix=false`, default) | `CamelHttpPath` (`stripUriPrefix=true`) | Forwarded to
+| Option | What it does
 
-| `GET /reverse-proxy/get`
-| `/reverse-proxy/get`
-| `/get`
-| `http://backend/get`
+| `matchOnUriPrefix`
+| The route gets the paths below `/shop` too
+
+| `stripUriPrefix`
+| Takes `/shop` out of the header `CamelHttpPath`, which the HTTP component adds to its address. `CamelHttpUri` and `CamelHttpUrl` keep the complete
+address. This option is only in the HTTP server of `camel run`, Camel Main and Quarkus
+
+| `bridgeEndpoint` of xref:http-component.adoc[HTTP]
+| The address of the endpoint is used, and not the one in the headers of the request
+
+| `throwExceptionOnFailure=false`
+| The client gets the errors of the other server, such as a `404`, as they are. Otherwise, each of them is an exception in the route, and a `500` for the client
 |===
 
-`CamelHttpUri`/`CamelHttpUrl` still hold the full original request, only `CamelHttpPath` is rewritten. This option is
-currently implemented in `camel-platform-http-vertx`.
+[summary="platform-http:proxy serves any host that the client names, for camel run, Camel Main and Quarkus; restrict who can use it",summary-hash=72c2341a]
+=== [[_implementing_a_reverse_proxy]]Proxy for Any Server
 
-[summary="unmatchedRequestHandling=camel routes requests that match no rest-openapi operation to Camel",summary-hash=4c79e095]
-=== Contract-first REST and unmatched requests
+With the special name `platform-http:proxy`, the route is an HTTP proxy: the client says which server it wants, and the route gets it in headers such as
+`CamelHttpHost`. This is only in the HTTP server of `camel run`, Camel Main and Quarkus. See xref:others:platform-http-vertx.adoc#_implementing_a_reverse_proxy[Platform HTTP
+Vert.x] for an example.
+
+WARNING: Whoever can reach such a proxy can call every server that Camel can reach. Check the host in the route before you call it.
+
+[summary="unmatchedRequestHandling=camel routes requests that match no rest-openapi operation to Camel",summary-hash=beab4778]
+== [[_contract_first_rest_and_unmatched_requests]]Contract First and Unmatched Requests
 
 When the consumer is used by the xref:rest-openapi-component.adoc[rest-openapi] component
 (rest-dsl contract-first), requests that do not match any operation of the OpenAPI specification are answered
@@ -321,21 +628,6 @@ Quarkus, `camel-platform-http-vertx` registers a catch-all route per API base pa
 catch-all is registered on this component and served by the platform-http starter. The catch-all is evaluated
 last, so it never shadows the operations of other APIs served by the same server, even when their base paths
 are nested under this API.
-
-[summary="A multipart upload as the body with the CamelFileName, CamelFileContentType and CamelFileLength headers; several files are attachments name, name[1]",summary-hash=aeef6e9c]
-=== File Attachments handling
-
-Since Apache Camel 4.10, multipart file uploads are easier and harmonized across all runtimes. When a single file is uploaded, the Apache Camel framework provides the following:
-
-* The Apache Camel message contains:
-** The uploaded file in the message body
-** The file name in the "CamelFileName" message header
-** The file content type in the "CamelFileContentType" message header
-** The file size in the "CamelFileLength" message header
-
-The header "CamelAttachmentsSize" contains the number of uploaded files that are bound as attachments. The files that `fileNameExtWhitelist` rejects are not counted.
-
-Each file is an attachment of the message, keyed by its form field name. When several files have the same field name, the first one is the attachment `files`, and the next ones are `files[1]`, `files[2]` and so on.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

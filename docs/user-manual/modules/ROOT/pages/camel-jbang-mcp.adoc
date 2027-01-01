@@ -29,7 +29,7 @@ There are other MCP servers in Camel, for other purposes:
 | An AI coding assistant that writes and upgrades Camel integrations.
 
 | `camel tui --mcp`
-| An agent that sees and drives the screen of the Camel TUI, with the same `camel_*` authoring tools; see
+| An agent that sees and drives the screen of the Camel TUI, with the same `+camel_*+` authoring tools; see
 xref:camel-jbang-tui-ai-ways.adoc[Camel TUI Ways to Use AI].
 
 | The MCP Server component (`camel.server.mcp-enabled`)
@@ -122,7 +122,7 @@ java -Dquarkus.http.host-enabled=true -Dquarkus.http.port=8080 -jar camel-jbang-
 
 IMPORTANT: The MCP server does **not** expose REST endpoints — all communication uses JSON-RPC over the MCP protocol.
 
-[summary="The initialize instructions: version summary, rules (URI schemes, top-level onException, ports, mail headers), which tool answers what; override it",summary-hash=6ea8fc83]
+[summary="The initialize instructions: version summary, rules (URI schemes, top-level onException, ports, mail headers), which tool answers what; override it",summary-hash=752eca08]
 == Server instructions
 
 The `initialize` response carries `instructions`: a short plain-text guide (under 4096 characters) that the agent
@@ -138,7 +138,7 @@ questions that no tool answers and that agents otherwise go hunting for:
   `handled`/`continued` are expressions; under `camel run`, `camel.server.port` (or `--port`) sets the HTTP port, and
   extra jars go in `camel.jbang.dependencies` in `application.properties`, or `--dep` (the `camel_run` tool has no
   dependencies argument, and `//DEPS` lines in source files are deprecated); the mail Subject, From and To headers
-  are ignored unless `useHeaderSubject`, `useHeaderFrom` and `useHeaderRecipients` are `true`; remove the `Camel*`
+  are ignored unless `useHeaderSubject`, `useHeaderFrom` and `useHeaderRecipients` are `true`; remove the `+Camel*+`
   headers you did not set yourself before an http or mail producer; `xslt` gets the headers and variables as
   stylesheet parameters; a source that passes the schema can still fail at runtime, so run it and read the log.
 * Which tool answers which question, by tool name: `camel_catalog_doc`, `camel_catalog_find`,
@@ -155,9 +155,8 @@ To replace the text, set `quarkus.mcp.server.server-info.instructions`, for exam
 `-Dquarkus.mcp.server.server-info.instructions="..."` with `java -jar`. When that property is set, the server sends
 its value instead of the built-in text.
 
-[[Setup]]
 [summary="Connecting an AI tool: Claude Code plugin install, manual MCP configuration for any tool, and the MCP Inspector",summary-hash=e3b0c442]
-== Setup
+== [[Setup]]Setup
 
 [summary="claude plugin marketplace add apache/camel, then claude plugin install camel-mcp@camel-marketplace",summary-hash=53dde136]
 === Claude Code (plugin install, recommended)
@@ -214,9 +213,8 @@ npx @modelcontextprotocol/inspector
 
 Open http://localhost:6274/, set Transport Type to `SSE`, URL to `http://localhost:8080/mcp/sse`, Connection to `Via Proxy`.
 
-[[Options]]
 [summary="camel mcp flags: --http, --port (8080), --log-level (WARN), --version of the MCP server JAR, downloaded when missing",summary-hash=39e0edb6]
-== `camel mcp` Options
+== [[Options]]`camel mcp` Options
 
 [cols="1,1,3",options="header"]
 |===
@@ -481,7 +479,7 @@ again. The other tools that change something do not set it: `camel_runtime_send`
 
 |===
 
-[summary="Tools shared with camel tui --mcp: directory and MCP roots, paths kept inside it; table of catalog, validate, file, run, test, log and eval tools",summary-hash=74942ab3]
+[summary="Tools shared with camel tui --mcp: directory and MCP roots, paths kept inside it; table of catalog, validate, file, run, test, log and eval tools",summary-hash=fde9b657]
 === Authoring (shared with the Camel TUI)
 
 The tools an agent needs to build and edit an integration are defined once, in the Camel CLI, and exposed
@@ -536,7 +534,7 @@ passed as the file name, is answered with the argument the source goes in.
   in full (`limit` changes it) and the rest by name in `moreOptions`; each component option carries its
   `application.properties` key (`configKey`), an option of both the endpoint and the component is listed once
   (`scope` is `endpoint,component`), and the multi-value options that take any parameter with a prefix
-  (`mail.*` of smtp) are listed in `prefixOptions`. A filter that matches no option says so, with the closest
+  (`+mail.*+` of smtp) are listed in `prefixOptions`. A filter that matches no option says so, with the closest
   option names. The answer lists the `sections` of the component page, those that match the filter first, each with
   the section it is part of (`parent`), its `size` in characters and what it holds (`summary`, from the summary line
   of the page, else the first sentence of the section); a long page lists the others by title in `moreSections`, and
@@ -600,7 +598,7 @@ passed as the file name, is answered with the argument the source goes in.
 | `camel_validate_source`
 | Validates Camel YAML, Java or XML DSL or `.properties` source without writing: the YAML DSL schema (a
   misspelled option such as `logLevel` instead of `loggingLevel`), endpoint URIs, simple expressions, and
-  `camel.*` options. The routes of a Java or XML file are read into the Camel model without compiling them and
+  `+camel.*+` options. The routes of a Java or XML file are read into the Camel model without compiling them and
   get the same checks (the endpoint DSL and constants resolved, a `to` that needs `toD`); what the parser could
   not read is listed under `notChecked`. When the `content` is the same as the file on disk, the answer has
   `sameAsFile: true` and a `note`: an edit the agent meant to make may not be in what it validated.
@@ -737,7 +735,7 @@ passed as the file name, is answered with the argument the source goes in.
   language (for simple it is guessed from an operator), and `resultType` is the `resultType` option of the
   language, as in a route: `java.lang.String` for an XPath function such as `string()` or `local-name()`,
   which the `xpath` language otherwise evaluates as nodes. An XPath that fails that way
-  (`Can not convert #STRING to a NodeList`) gets a hint with the argument to pass. An integration before
+  (`+Can not convert #STRING to a NodeList+`) gets a hint with the argument to pass. An integration before
   Camel 4.24 ignores `resultType`, which the answer notes. `options` sets any option of the language by its name
   in a route, as a JSON object, such as `{"namespace": {"o": "urn:acme:order"}}` for an XPath with prefixes
   (also as the route's list of `key` and `value`), `{"suppressExceptions": true}` for jsonpath or `{"trim": false}`
@@ -777,7 +775,7 @@ passed as the file name, is answered with the argument the source goes in.
   a printed List, to pass it as JSON text, as no data format reads it; a JSON array read as one object
   (`body.orderId` gives the field of each element), to pick an element or split. The language: what it cannot do,
   from one table: `simple` and `jsonpath` cannot calculate over a list, and the note gives the Groovy expression
-  that can, with the names of the expression (`body.lines.sum { it.qty * it.price }`); `${...}` is simple syntax,
+  that can, with the names of the expression (`+body.lines.sum { it.qty * it.price }+`); `${...}` is simple syntax,
   which `groovy` and `jsonpath` do not have; a language such as `groovy` is not a function of simple; the
   `jsonpath` function of simple takes the path alone; an option the language does not have lists those it has; and
   the result types `xquery` takes. A result that gives nothing, with no other note, says what the body has: the keys
@@ -974,7 +972,7 @@ Besides the tools, the server has MCP resources for writing tests of routes and 
   world yet. A test of a consumer extends or copies the world of a component that is alike, following the guide
   "Writing a fake world" of the camel-test-dst page.
 
-[summary="camel_security_advisories by version, component, severity, with upgradeTo; camel_security_scan for secrets in URIs, insecure options, includeContext",summary-hash=1da95a40]
+[summary="camel_security_advisories by version, component, severity, with upgradeTo; camel_security_scan for secrets in URIs, insecure options, includeContext",summary-hash=52278144]
 === Security Analysis
 
 [cols="1,3",options="header"]
@@ -1003,13 +1001,17 @@ Besides the tools, the server has MCP resources for writing tests of routes and 
   Without a version, only the published advisories of Camel are used, and the `answer` tells the AI model to ask for the version. The names and
   versions of the libraries are sent to https://osv.dev[OSV.dev]. For a Spring Boot or Quarkus project, the libraries
   have the versions of the Spring Boot version or the Quarkus platform that goes with each release. See
-  xref:camel-jbang-projects.adoc#_libraries_and_known_vulnerabilities_cves[Libraries and known vulnerabilities].
+  xref:camel-jbang-upgrade.adoc#_libraries_and_known_vulnerabilities_cves[Libraries and known vulnerabilities].
 
 | `camel_security_scan`
 | Scans a route for security anti-patterns by static analysis: secrets exposed in URIs, insecure configuration
-  options (`trustAllCertificates`, `allowJavaSerializedObject` and the like), missing `Camel*` header filters on
-  consumers, unencrypted protocols and other violations of the Camel security model. Each finding carries a
-  severity, a line number and remediation guidance. With `includeContext=true` it also returns the
+  options (`trustAllCertificates`, `allowJavaSerializedObject` and the like), missing `+Camel*+` header filters on
+  consumers, unencrypted protocols and other violations of the Camel security model. The header filter, SQL and file
+  path checks look at the endpoints of the route, at an `sql:` or `file:` uri that a step such as `setHeader` or
+  `setBody` sets in the message for a later `toD` or `recipientList` (the finding is on the line of that step), and at
+  the text of what cannot be read as a route. A `rest` block is
+  not reported for a missing header filter, only the `from` of a route is. Each finding
+  carries a severity, a line number and remediation guidance. With `includeContext=true` it also returns the
   security-sensitive components of the route, with their risk level, considerations and `securityOptions` (the
   options that the catalog marks as secret or insecure), and the published CVE advisories that affect any component
   of the route at the given Camel version. `advisoriesNote` says which version was checked.
@@ -1163,7 +1165,7 @@ followed but listed as a warning, and the samples of the elements in a schema th
   where the route finds the WSDL at runtime (default `classpath:service.wsdl`).
 |===
 
-[summary="camel_migration_recipes (OpenRewrite, LTS recipe, Quarkus update, javaVersion check), camel_migration_check of a project, camel_migration_guide_search by version range, camel_migration_wildfly_karaf",summary-hash=4ea3775f]
+[summary="camel_migration_recipes (OpenRewrite, LTS recipe, Quarkus update, javaVersion check), camel_migration_check of a project, camel_migration_guide_search by version range, camel_migration_wildfly_karaf",summary-hash=429ad8f9]
 === Migration
 
 [cols="1,3",options="header"]
@@ -1196,7 +1198,7 @@ followed but listed as a warning, and the samples of the elements in a schema th
   the notes; call it again with `filter` for their text: a component such as `camel-kafka`, a word of a title, or a
   header, option or method the project uses, which is also searched in the text. With `libraries=true` it also compares
   the third-party libraries that Camel brings, as `--libraries` does. See
-  xref:camel-jbang-projects.adoc#_checking_an_update[Checking an update].
+  xref:camel-jbang-upgrade.adoc#_checking_an_update[Checking an update].
 
 | `camel_migration_guide_search`
 | Searches Camel migration and upgrade guides for a specific term or component name. Each result is one topic
@@ -1253,7 +1255,7 @@ accept `nameOrPid`). A call that names the integration with another argument the
   discovered process.
 |===
 
-[summary="camel_runtime_context, routes, route_source, route_dump, route_structure with body types, processor_detail, route_control and route_resume, topology",summary-hash=4dab0f41]
+[summary="camel_runtime_context, routes, route_source, route_dump, route_structure with body types, processor_detail, route_control and route_resume, topology",summary-hash=a185a389]
 ==== Context and Routes
 
 [cols="1,3",options="header"]
@@ -1275,7 +1277,7 @@ accept `nameOrPid`). A call that names the integration with another argument the
   says what was cut.
 
 | `camel_runtime_route_dump`
-| Dump route definitions in XML, YAML or Java DSL format. `routeId` takes a route id or a pattern such as `orders*`
+| Dump route definitions in XML, YAML or Java DSL format. `routeId` takes a route id or a pattern such as `+orders*+`
   (all routes when omitted). `limit` is the most routes to return (all by default).
 
 | `camel_runtime_route_structure`
@@ -1307,7 +1309,7 @@ accept `nameOrPid`). A call that names the integration with another argument the
   Returns nodes and edges describing the route graph.
 |===
 
-[summary="camel_runtime_health, endpoints, inflight, blocked, top, timeline, memory, heap_histogram, heap (dump, or leak with JFR), history, thread_dump",summary-hash=9d2820ee]
+[summary="camel_runtime_health, endpoints, inflight, blocked, top, timeline, memory, heap_histogram, heap (dump, or leak with JFR), history, thread_dump",summary-hash=f72853de]
 ==== Observability
 
 [cols="1,3",options="header"]
@@ -1319,6 +1321,10 @@ accept `nameOrPid`). A call that names the integration with another argument the
 
 | `camel_runtime_endpoints`
 | List all endpoints registered in the Camel context with their URIs and usage statistics.
+  `filter` keeps those with a text anywhere in the URI or the route ID (any case). With a `*`, it must match from the
+  start, such as `kafka*`, or to the end, such as `*orders`. The URI can be written as in the route (`kafka:orders`), and
+  the route ID is only known when the statistics of the runtime endpoints are on. `limit` keeps the first ones. The
+  answer says how many there are when the limit cuts it, and when nothing matches.
 
 | `camel_runtime_inflight`
 | Show currently in-flight exchanges (messages being processed).
@@ -1368,7 +1374,9 @@ accept `nameOrPid`). A call that names the integration with another argument the
   and size.
 
 | `camel_runtime_thread_dump`
-| Get a JVM thread dump showing thread names, states, and stack traces.
+| Get a JVM thread dump showing thread names, states, and stack traces. `filter` (on the
+  name, such as `Camel`) and `limit` work as for `camel_runtime_endpoints`, and `stackTrace=false` leaves out the stack
+  traces.
 |===
 
 [summary="camel_runtime_sql and sql_select, http_endpoints, http_request to localhost, tool_groups, datasources, sql_trace, circuit_breakers, metrics, spans",summary-hash=8233d923]
@@ -1432,13 +1440,13 @@ accept `nameOrPid`). A call that names the integration with another argument the
 | Startup recorder steps with duration, level and type (requires `camel.main.startup-recorder=backlog`).
 |===
 
-[summary="camel run --chaos tools: list, report, suggest, check, add, change, remove, clear, load, explore, experiment; rule syntax; destructive hints",summary-hash=78d31c70]
+[summary="camel run --chaos tools: list, report, suggest, check, add, change, remove, clear, load, explore, experiment; rule syntax; destructive hints",summary-hash=3077a674]
 ==== Chaos
 
 With `camel-chaos` in the application (`camel run --chaos`) and chaos switched on (profile `dev`, the default of
 `camel run`, or `camel.chaos.enabled=true`; never profile `prod`), these tools add faults while it runs and read what
 they did, the same as `camel cmd chaos-add`, `chaos-change`, `chaos-remove`, `chaos-clear` and `camel get chaos`. A
-rule is one line in the form of `camel.chaos.rules`, such as `endpoint=kafka:orders* error rate=0.1 until=5m`; see
+rule is one line in the form of `camel.chaos.rules`, such as `+endpoint=kafka:orders* error rate=0.1 until=5m+`; see
 xref:next@components:others:chaos.adoc[Chaos]. Adding, changing, removing and clearing go through the `chaos` action of the
 CLI connector: a rule that is not valid is refused with the reason of the rule parser, and with chaos off every tool
 that changes rules is refused. The list and the report read the chaos console from the status of the application.
@@ -1527,7 +1535,7 @@ rules at its deadline; the messages of an experiment are asked as `send_message`
 development MCP tools that `camel run --mcp` serves over HTTP have only the list and the report: a rule is never added,
 changed, removed, checked, suggested or loaded over the HTTP server of the application.
 
-[summary="Groups sql, tracing, resilience, http and chaos from camel_runtime_tool_groups by app status; core tools, guidance lines, signals, fingerprint",summary-hash=39d3bd1c]
+[summary="Groups sql, tracing, resilience, http and chaos from camel_runtime_tool_groups by app status; core tools, guidance lines, signals, fingerprint",summary-hash=5db14aae]
 ==== Tool groups for local models
 
 A client that drives a small local model pays for every tool schema on every request. Rather than listing every
@@ -1559,7 +1567,7 @@ runtime tool, it can offer the core tools plus the groups the selected applicati
 | the six tools of <<_chaos>>; with chaos off only the list and the report
 |===
 
-The answer names the application and its pid, lists the `core` tools (the shared `camel_*` tools a small model
+The answer names the application and its pid, lists the `core` tools (the shared `+camel_*+` tools a small model
 should always get), each loaded group with its tools and one line of guidance for the system prompt (for example
 `SQL: datasource(s) orders (HikariCP), used by sql endpoints. Table names come from the SQL trace
 (camel_runtime_sql_trace); don't guess a schema.`), and the `signals` in the status that loaded each group. Its
@@ -1570,7 +1578,7 @@ its prompt cache. A status written by an older Camel version may lack some of th
 groups. The Camel TUI does the same for its AI panel, see
 xref:camel-jbang-tui-local-models.adoc#_tool_groups_from_the_selected_integration[Tool groups from the selected integration].
 
-[summary="camel_runtime_variables, consumers, properties and services of the running application",summary-hash=8d0ade0b]
+[summary="camel_runtime_variables, consumers, properties and services of the running application",summary-hash=5edd56c5]
 ==== Configuration and Registry
 
 [cols="1,3",options="header"]
@@ -1585,12 +1593,14 @@ xref:camel-jbang-tui-local-models.adoc#_tool_groups_from_the_selected_integratio
 
 | `camel_runtime_properties`
 | Show configuration properties of the running Camel application.
+  `filter` (on the key and the value) and `limit` work as for `camel_runtime_endpoints`.
 
 | `camel_runtime_services`
-| Show services registered in the Camel service registry.
+| Show services registered in the Camel service registry. `filter` (on the component, the endpoint URI, the service URL
+  and the route ID) and `limit` work as for `camel_runtime_endpoints`.
 |===
 
-[summary="camel_runtime_send (destructive, headers format), trace and trace_dump, ai_trace for GenAI calls and AI components, ai_conversation by runId, browse",summary-hash=88b8070a]
+[summary="camel_runtime_send (destructive, headers format), trace and trace_dump, ai_trace for GenAI calls and AI components, ai_conversation by runId, browse",summary-hash=fa98e50b]
 ==== Interaction and Debugging
 
 [cols="1,3",options="header"]
@@ -1608,7 +1618,9 @@ xref:camel-jbang-tui-local-models.adoc#_tool_groups_from_the_selected_integratio
 
 | `camel_runtime_trace_dump`
 | Dump the traced messages, the same as `camel_runtime_trace` with `action=dump`, as a read-only tool, so a client
-  at the `read-only` access level can read the traces.
+  at the `read-only` access level can read the traces. On both tools, `limit` keeps the latest traced steps (a message
+  has one for each step it passed, and for its start and end), and `bodyMaxChars` cuts each message body further than
+  the tracer did, also those of the calls to external systems. The JSON of a body that is longer is left out.
 
 | `camel_runtime_record`
 | Record the messages of a route to a new folder, to replay them after a change. See
@@ -1633,7 +1645,7 @@ a| Trace how a running application used AI. The answer starts with the GenAI cal
   outcomes, completion reasons, streaming chunk counts and per-component latency of the AI components (Bedrock,
   LangChain4j, Docling, Textract, OpenAI, KServe, DJL, TensorFlow Serving, HuggingFace), from the message history
   and the processor statistics. A process that does not answer is reported as an error. `routeFilter` is a route id
-  (or `*` for all, the default); `routeId` is accepted for it, as on the other runtime tools.
+  (or `+*+` for all, the default); `routeId` is accepted for it, as on the other runtime tools.
 
 | `camel_runtime_ai_conversation`
 | The conversation of one agent run, by the `runId` that `camel_runtime_ai_trace` lists: the system instructions,
@@ -1647,12 +1659,12 @@ a| Trace how a running application used AI. The answer starts with the GenAI cal
   return (50 by default) and `bodyMaxChars` the most characters of each body (32768 by default).
 |===
 
-[summary="camel_runtime_record saves the messages, answers and external calls of a route; camel_runtime_replay sends them again and compares: stubs, ignore, limits, masking",summary-hash=c7238b88]
+[summary="camel_runtime_record saves the messages, answers and external calls of a route; camel_runtime_replay sends them again and compares: stubs, ignore, limits, masking",summary-hash=101e3a76]
 ==== Recording and replaying messages
 
 An AI agent can work on a route with the same messages over and over again, without the real systems.
 `camel_runtime_record` and `camel_runtime_replay` do what `camel trace --save --with-reply` and `camel cmd replay` do
-(see xref:camel-jbang-managing.adoc#_replaying_recorded_messages_and_comparing_the_answers[Replaying recorded messages and comparing the answers]).
+(see xref:camel-jbang-replay.adoc#_replaying_recorded_messages_and_comparing_the_answers[Replaying recorded messages and comparing the answers]).
 
 The steps:
 
