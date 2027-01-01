@@ -652,7 +652,11 @@ public abstract class GenericFileConsumer<T> extends ScheduledBatchPollingConsum
                 // inside processBatch, on the poll thread, as the field is not passed as a parameter
                 onCompletion.setLastOfDoneFile(lastOfDoneFile);
             }
-            onCompletion.setReadLockProperties(readLockProperties(exchange, target));
+            onCompletion.setReadLockProperties(readLockProperties(exchange, absoluteFileName));
+            if (endpoint.getIdempotentKey() != null) {
+                onCompletion.setIdempotentKey(
+                        exchange.getProperty(Exchange.FILE_IDEMPOTENT_KEY, absoluteFileName, String.class));
+            }
             exchange.getExchangeExtension().addOnCompletion(onCompletion);
 
             LOG.debug("About to process file: {} using exchange: {}", target, exchange);
@@ -687,14 +691,12 @@ public abstract class GenericFileConsumer<T> extends ScheduledBatchPollingConsum
     }
 
     /**
-     * The exchange properties of the read lock of the file, whose keys start with the path of the file.
+     * The exchange properties that hold the state of the read lock of the file. Their keys start with the path the file
+     * had when the lock was acquired, which is the path before preMove.
      */
-    private Map<String, Object> readLockProperties(Exchange exchange, GenericFile<T> file) {
-        String readLock = endpoint.getReadLock();
-        if (readLock == null || "none".equals(readLock)) {
-            return Map.of();
-        }
-        String prefix = file.getAbsoluteFilePath() + "-";
+    private Map<String, Object> readLockProperties(Exchange exchange, String absoluteFileName) {
+        // do not check the readLock option, as it is not used with a custom exclusiveReadLockStrategy
+        String prefix = absoluteFileName + "-";
         Map<String, Object> answer = new HashMap<>();
         exchange.getProperties().forEach((k, v) -> {
             if (v != null && k.startsWith(prefix)) {

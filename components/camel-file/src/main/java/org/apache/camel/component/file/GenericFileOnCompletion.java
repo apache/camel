@@ -52,6 +52,7 @@ public class GenericFileOnCompletion<T> implements Synchronization {
     private GenericFileKeptDoneFiles.Batch keptDoneFiles;
     private boolean lastOfDoneFile;
     private Map<String, Object> readLockProperties = Map.of();
+    private String idempotentKey;
 
     public GenericFileOnCompletion(GenericFileEndpoint<T> endpoint, GenericFileOperations<T> operations,
                                    GenericFileProcessStrategy processStrategy, GenericFile<T> file,
@@ -61,6 +62,7 @@ public class GenericFileOnCompletion<T> implements Synchronization {
         this.processStrategy = processStrategy;
         this.file = file;
         this.absoluteFileName = absoluteFileName;
+        this.idempotentKey = absoluteFileName;
         this.exceptionHandler = endpoint.getOnCompletionExceptionHandler();
         if (this.exceptionHandler == null) {
             this.exceptionHandler = new LoggingExceptionHandler(endpoint.getCamelContext(), getClass());
@@ -100,6 +102,15 @@ public class GenericFileOnCompletion<T> implements Synchronization {
         this.readLockProperties = readLockProperties;
     }
 
+    /**
+     * The idempotent key of the file, evaluated when it was polled. It is kept here and not read from the exchange, as
+     * the completion can be handed over to another exchange (such as by pollEnrich), which does not have the key, or
+     * has the key of another file. The default is the absolute path of the file.
+     */
+    void setIdempotentKey(String idempotentKey) {
+        this.idempotentKey = idempotentKey;
+    }
+
     public ExceptionHandler getExceptionHandler() {
         return exceptionHandler;
     }
@@ -110,6 +121,10 @@ public class GenericFileOnCompletion<T> implements Synchronization {
 
     protected void onCompletion(Exchange exchange) {
         LOG.debug("Done processing file: {} using exchange: {}", file, exchange);
+
+        // the completion can be handed over to another exchange (such as by pollEnrich) without the properties of the
+        // read lock, which are needed to release it; the exchange can also have those of an earlier file with the same path
+        readLockProperties.forEach(exchange::setProperty);
 
         // with preMove the file is no longer where it is polled from, so roll back, as moveFailed can move it back
         if (endpoint.getPreMove() == null && exchange.getException() != null
@@ -155,13 +170,6 @@ public class GenericFileOnCompletion<T> implements Synchronization {
             // the last file of the poll may complete after this one, and must not delete the done file this one needs
             keptDoneFiles.keep(endpoint.createDoneFileName(absoluteFileName));
         }
-        // the completion can be handed over to another exchange (such as by pollEnrich) without the properties of the
-        // read lock, and the read lock is only released on abort when they say it was acquired
-        readLockProperties.forEach((k, v) -> {
-            if (exchange.getProperty(k) == null) {
-                exchange.setProperty(k, v);
-            }
-        });
         abort(exchange);
     }
 
@@ -207,13 +215,7 @@ public class GenericFileOnCompletion<T> implements Synchronization {
             endpoint.getInProgressRepository().remove(absoluteFileName);
             if (Boolean.TRUE.equals(endpoint.isIdempotent()) && endpoint.isIdempotentEager()
                     && endpoint.getIdempotentRepository() != null) {
-                String key = absoluteFileName;
-                if (endpoint.getIdempotentKey() != null) {
-                    key = exchange.getProperty(Exchange.FILE_IDEMPOTENT_KEY, absoluteFileName, String.class);
-                }
-                if (key != null) {
-                    endpoint.getIdempotentRepository().remove(key);
-                }
+                endpoint.getIdempotentRepository().remove(idempotentKey);
             }
         }
     }
@@ -228,19 +230,12 @@ public class GenericFileOnCompletion<T> implements Synchronization {
     protected void processStrategyCommit(
             GenericFileProcessStrategy<T> processStrategy, Exchange exchange, GenericFile<T> file) {
         if (Boolean.TRUE.equals(endpoint.isIdempotent())) {
-            // use the poll-time snapshot so header mutations during routing don't cause key mismatch
-            String key = absoluteFileName;
-            if (endpoint.getIdempotentKey() != null) {
-                key = exchange.getProperty(Exchange.FILE_IDEMPOTENT_KEY, absoluteFileName, String.class);
-            }
             // only add to idempotent repository if we could process the file
-            if (key != null) {
-                // eager = confirm, non-eager = add
-                if (endpoint.isIdempotentEager()) {
-                    endpoint.getIdempotentRepository().confirm(key);
-                } else {
-                    endpoint.getIdempotentRepository().add(key);
-                }
+            // eager = confirm, non-eager = add
+            if (endpoint.isIdempotentEager()) {
+                endpoint.getIdempotentRepository().confirm(idempotentKey);
+            } else {
+                endpoint.getIdempotentRepository().add(idempotentKey);
             }
         }
 
@@ -280,14 +275,7 @@ public class GenericFileOnCompletion<T> implements Synchronization {
         }
 
         if (Boolean.TRUE.equals(endpoint.isIdempotent())) {
-            // use the poll-time snapshot so header mutations during routing don't cause key mismatch
-            String key = absoluteFileName;
-            if (endpoint.getIdempotentKey() != null) {
-                key = exchange.getProperty(Exchange.FILE_IDEMPOTENT_KEY, absoluteFileName, String.class);
-            }
-            if (key != null) {
-                endpoint.getIdempotentRepository().remove(key);
-            }
+            endpoint.getIdempotentRepository().remove(idempotentKey);
         }
 
         // only delete done file if moveFailed option is enabled, as otherwise
