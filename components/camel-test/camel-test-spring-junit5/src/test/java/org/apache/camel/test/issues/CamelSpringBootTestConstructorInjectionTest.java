@@ -83,7 +83,10 @@ public class CamelSpringBootTestConstructorInjectionTest {
     public void testNestedClassWithoutCamelSpringBootTest() {
         // the extensions are inherited by a nested class that overrides the Spring configuration, but there the
         // listener is not called, and would not allow the start again
-        assertSucceeded(1, execute(Outer.class));
+        assertSucceeded(1, execute(OuterPerClass.class));
+        assertOptionsCleared();
+        // JUnit creates an instance of the outer class for the nested test as well
+        assertSucceeded(2, execute(OuterPerMethod.class));
         assertOptionsCleared();
     }
 
@@ -155,19 +158,36 @@ public class CamelSpringBootTestConstructorInjectionTest {
     @ContextConfiguration(classes = CamelSpringBootTestConfiguration.class)
     @TestInstance(TestInstance.Lifecycle.PER_CLASS)
     @DirtiesContext
-    static class Outer {
+    static class OuterPerClass {
 
         @Nested
-        @NestedTestConfiguration(NestedTestConfiguration.EnclosingConfiguration.OVERRIDE)
-        @ExtendWith(SpringExtension.class)
-        @ContextConfiguration(classes = InnerConfiguration.class)
-        @DirtiesContext
-        class Inner {
+        class Inner extends OverridingNestedTest {
+        }
+    }
 
-            @Test
-            void test(@Autowired CamelContext camelContext) {
-                assertEquals(ServiceStatus.Started, camelContext.getStatus());
-            }
+    @CamelSpringBootTest
+    @ContextConfiguration(classes = CamelSpringBootTestConfiguration.class)
+    @DirtiesContext
+    static class OuterPerMethod {
+
+        @Test
+        void test() {
+        }
+
+        @Nested
+        class Inner extends OverridingNestedTest {
+        }
+    }
+
+    @NestedTestConfiguration(NestedTestConfiguration.EnclosingConfiguration.OVERRIDE)
+    @ExtendWith(SpringExtension.class)
+    @ContextConfiguration(classes = InnerConfiguration.class)
+    @DirtiesContext
+    abstract static class OverridingNestedTest {
+
+        @Test
+        void test(@Autowired CamelContext camelContext) {
+            assertEquals(ServiceStatus.Started, camelContext.getStatus());
         }
     }
 

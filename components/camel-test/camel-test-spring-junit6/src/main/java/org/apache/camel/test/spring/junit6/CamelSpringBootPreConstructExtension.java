@@ -33,11 +33,18 @@ class CamelSpringBootPreConstructExtension implements TestInstancePreConstructCa
     private static final Namespace NAMESPACE = Namespace.create(CamelSpringBootPreConstructExtension.class);
 
     @Override
+    public ExtensionContextScope getTestInstantiationExtensionContextScope(ExtensionContext rootContext) {
+        // the same as SpringExtension
+        return ExtensionContextScope.TEST_METHOD;
+    }
+
+    @Override
     public void preConstructTestInstance(TestInstanceFactoryContext factoryContext, ExtensionContext context) {
-        Class<?> testClass = factoryContext.getTestClass();
-        // a nested class inherits this extension, but not the listener that allows the start again when it overrides the
-        // Spring configuration
-        if (!isCamelSpringBootTest(testClass) || !isCamelSpringBootTest(context.getRequiredTestClass())) {
+        // this is the nested class when an instance of its outer class is created for a nested test, and then the
+        // listeners of the nested class are called. It inherits this extension, but not the listener that allows the
+        // start again when it overrides the Spring configuration.
+        Class<?> testClass = context.getRequiredTestClass();
+        if (!TestContextAnnotationUtils.hasAnnotation(testClass, CamelSpringBootTest.class)) {
             return;
         }
 
@@ -48,10 +55,6 @@ class CamelSpringBootPreConstructExtension implements TestInstancePreConstructCa
         CamelAnnotationsHandler.handleDisableJmx(testClass);
         CamelAnnotationsHandler.handleExcludeRoutes(testClass);
         CamelSpringBootExecutionListener.preventContextStart();
-    }
-
-    private static boolean isCamelSpringBootTest(Class<?> testClass) {
-        return TestContextAnnotationUtils.hasAnnotation(testClass, CamelSpringBootTest.class);
     }
 
     private static void reset() {
