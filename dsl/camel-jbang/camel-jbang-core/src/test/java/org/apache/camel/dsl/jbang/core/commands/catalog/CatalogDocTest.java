@@ -16,6 +16,7 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.catalog;
 
+import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.apache.camel.dsl.jbang.core.commands.CamelCommandBaseTestSupport;
 import org.apache.camel.dsl.jbang.core.commands.CamelJBangMain;
@@ -158,17 +159,16 @@ class CatalogDocTest extends CamelCommandBaseTestSupport {
 
     @Test
     public void shouldGenerateARouteForAComponentWithoutAnExample() throws Exception {
-        // one of the few components whose documentation has no YAML route example; pick another if it gets one
-        CatalogDoc command = createCommand("azure-iothub", true);
+        CatalogDoc command = createCommandWithoutExamples("timer");
         Assertions.assertEquals(0, command.doCall());
         String output = printer.getOutput();
-        Assertions.assertTrue(output.startsWith("# Samples of the azure-iothub component"), output);
+        Assertions.assertTrue(output.startsWith("# Samples of the timer component"), output);
         Assertions.assertTrue(output.contains("# Source: generated from the endpoint syntax"), output);
-        Assertions.assertTrue(output.contains("uri: \"azure-iothub:"), output);
+        Assertions.assertTrue(output.contains("uri: \"timer:"), output);
         Assertions.assertTrue(output.contains("camel run my-route.yaml"), output);
 
         printer = new StringPrinter();
-        command = createCommand("azure-iothub", true);
+        command = createCommandWithoutExamples("timer");
         command.jsonOutput = true;
         Assertions.assertEquals(0, command.doCall());
         JsonObject answer = Jsoner.deserialize(printer.getOutput(), (JsonObject) null);
@@ -406,8 +406,31 @@ class CatalogDocTest extends CamelCommandBaseTestSupport {
         Assertions.assertTrue(printer.getOutput().startsWith("Name: main"), printer.getOutput());
     }
 
+    /**
+     * The command with a catalog where the page of this component has no example, as a real page can get one at any
+     * time.
+     */
+    private CatalogDoc createCommandWithoutExamples(String component) {
+        return createCommand(new CatalogDoc() {
+            @Override
+            CamelCatalog loadCatalog() {
+                return new DefaultCamelCatalog() {
+                    @Override
+                    public String asciiDoc(String name) {
+                        return name.equals(component + "-component")
+                                ? "= " + component + "\n\nNo example here.\n" : super.asciiDoc(name);
+                    }
+                };
+            }
+        }, component, true);
+    }
+
     private CatalogDoc createCommand(String name, boolean example) {
-        CatalogDoc command = new CamelJBangMain().withPrinter(printer).command(new CatalogDoc());
+        return createCommand(new CatalogDoc(), name, example);
+    }
+
+    private CatalogDoc createCommand(CatalogDoc doc, String name, boolean example) {
+        CatalogDoc command = new CamelJBangMain().withPrinter(printer).command(doc);
         command.name = name;
         command.example = example;
         command.mavenResolver = new MavenResolverMixin();
