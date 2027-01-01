@@ -222,7 +222,7 @@ YAML::
 WARNING: Never make the program or its arguments from data that comes from outside. Whoever can choose them can run any program on your server. Give such data to the program as the body instead.
 
 [summary="ExecResult converts to String, byte array, InputStream and Document; stdout, stderr, exit value",summary-hash=ac5e5095]
-== [[_message_body]]The Result
+== The Result
 
 The body is an `ExecResult`. It becomes a `String`, a `byte[]`, an `InputStream` or an XML `Document` when you ask for it, such as with `+${bodyAs(String)}+` or `convertBodyTo`. In Java, it also has the output, the error text and the exit value.
 
