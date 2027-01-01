@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="256" viewBox="0 0 900 256" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>How the S3 consumer works. Each poll lists up to 10 objects of the bucket, and gets one after the other for your route. When the route is done, the object is deleted, which is the default, or moved with moveAfterRead=true, or kept with deleteAfterRead=false, and then the next poll reads it again. When the route fails, the object stays in the bucket, and a later poll tries it again</title>
+  <defs>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3e8635"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c9190b"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0066cc"/></marker>
+  </defs>
+  <rect x="0" y="0" width="900" height="256" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="900" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="900" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="900" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="14" font-weight="600" fill="#151515">What happens to an object in the bucket</text>
+  <text x="16" y="62" font-size="12" fill="#6a6e73">Each poll, every half second by default</text>
+  <rect x="16" y="76" width="150" height="56" rx="6" fill="#ffffff" stroke="#8a8d90" stroke-width="1.5"/>
+  <text x="91.0" y="100.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">List the objects</text>
+  <text x="91.0" y="117.5" font-size="13" fill="#151515" text-anchor="middle">10 in each poll</text>
+  <rect x="216" y="76" width="150" height="56" rx="6" fill="#ffffff" stroke="#8a8d90" stroke-width="1.5"/>
+  <text x="291.0" y="109.0" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Get one object</text>
+  <rect x="416" y="76" width="150" height="56" rx="6" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5"/>
+  <text x="491.0" y="109.0" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Your route</text>
+  <line x1="168" y1="104" x2="212" y2="104" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <line x1="368" y1="104" x2="412" y2="104" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <text x="584" y="62" font-size="13" font-weight="600" fill="#3e8635">The route is done</text>
+  <rect x="640" y="76" width="244" height="46" rx="6" fill="#eef7ea" stroke="#3e8635" stroke-width="1.5"/>
+  <text x="762.0" y="95.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Delete it</text>
+  <text x="762.0" y="112.5" font-size="13" fill="#151515" text-anchor="middle">the default</text>
+  <rect x="640" y="134" width="244" height="46" rx="6" fill="#eef7ea" stroke="#3e8635" stroke-width="1.5"/>
+  <text x="762.0" y="153.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Move it</text>
+  <text x="762.0" y="170.5" font-size="13" fill="#151515" text-anchor="middle">moveAfterRead=true</text>
+  <rect x="640" y="192" width="244" height="46" rx="6" fill="#ffffff" stroke="#8a8d90" stroke-width="1.5"/>
+  <text x="762.0" y="211.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Keep it: read again at the next poll</text>
+  <text x="762.0" y="228.5" font-size="13" fill="#151515" text-anchor="middle">deleteAfterRead=false</text>
+  <line x1="568" y1="98" x2="636" y2="98" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <path d="M 604 98 L 604 157 L 634 157" fill="none" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <path d="M 604 157 L 604 215 L 634 215" fill="none" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <text x="480" y="166" font-size="13" font-weight="600" fill="#c9190b" text-anchor="end">The route fails</text>
+  <line x1="490" y1="134" x2="490" y2="188" stroke="#c9190b" stroke-width="2" marker-end="url(#r)"/>
+  <rect x="380" y="192" width="186" height="46" rx="6" fill="#fdf0ef" stroke="#c9190b" stroke-width="1.5"/>
+  <text x="473.0" y="211.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">It stays in the bucket</text>
+  <text x="473.0" y="228.5" font-size="13" fill="#151515" text-anchor="middle">and is tried again</text>
+  <path d="M 378 215 L 91 215 L 91 136" fill="none" stroke="#c9190b" stroke-width="2" marker-end="url(#r)"/>
+</svg>

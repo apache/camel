@@ -3,138 +3,12 @@
 
 xref:ROOT:aws2-s3-component.adoc[Back to AWS S3 Component]
 
-[summary="streamingUploadMode: batchSize, batchMessageNumber, namingStrategy progressive, random or timestamp, restartingPolicy, streamingUploadTimeout",summary-hash=32498b2e]
-== Streaming Upload mode
+Write many small messages to a few larger objects, such as all messages of a Kafka topic. Without this, each message is an object of its own.
 
-With the stream mode enabled, users will be able to upload data to S3 without knowing ahead of time the dimension of the data, by leveraging multipart upload.
-The upload will be completed when the batchSize has been completed or the batchMessageNumber has been reached.
-There are three possible naming strategies: progressive, random and timestamp.
-With the progressive strategy, each file will have the name composed by keyName option and a progressive counter, and eventually the file extension (if any), while with the random strategy a UUID will be added after keyName and eventually the file extension will be appended.
-With the timestamp strategy, the time the upload started (in milliseconds) is added after keyName instead of the UUID.
-With the random and timestamp strategies every file gets this part, the first file of the producer too, so a producer that is started again does not replace the files written before.
+[summary="streamingUploadMode=true with batchMessageNumber, batchSize and streamingUploadTimeout; keyName fixed; Java, XML and YAML",summary-hash=f735db29]
+== [[_streaming_upload_mode]]Example
 
-Additionally, streaming upload mode supports timestamp-based file grouping, which allows messages to be automatically grouped into time windows based on their timestamps.
-
-As an example:
-
-._Java-only: Endpoint DSL builder style_
-
-[source,java]
-----
-from(kafka("topic1").brokers("localhost:9092"))
-        .log("Kafka Message is: ${body}")
-        .to(aws2S3("camel-bucket").streamingUploadMode(true).batchMessageNumber(25)
-                .namingStrategy(AWS2S3EndpointBuilderFactory.AWSS3NamingStrategyEnum.progressive)
-                .keyName("{{kafkaTopic1}}/{{kafkaTopic1}}.txt"));
-
-from(kafka("topic2").brokers("localhost:9092"))
-         .log("Kafka Message is: ${body}")
-         .to(aws2S3("camel-bucket").streamingUploadMode(true).batchMessageNumber(25)
-                 .namingStrategy(AWS2S3EndpointBuilderFactory.AWSS3NamingStrategyEnum.random)
-                 .keyName("{{kafkaTopic2}}/{{kafkaTopic2}}.txt"));
-----
-
-The default size for a batch is 1 Mb, but you can adjust it according to your requirements.
-
-When you stop your producer route, the producer will take care of flushing the remaining buffered message and complete the upload.
-
-In Streaming upload, you'll be able to restart the producer from the point where it left. It's important to note that this feature is critical only when using the progressive naming strategy.
-
-By setting the restartingPolicy to lastPart, you will restart uploading files and contents from the last part number the producer left.
-
-As example:
- - Start the route with progressive naming strategy and keyname equals to camel.txt, with batchMessageNumber equals to 20, and restartingPolicy equals to lastPart
- - Send 70 messages.
- - Stop the route
- - On your S3 bucket you should now see four files: camel.txt, camel-1.txt, camel-2.txt and camel-3.txt, the first three will have 20 messages, while the last one is only 10.
- - Restart the route
- - Send 25 messages
- - Stop the route
- - You'll now have two other files in your bucket: camel-5.txt and camel-6.txt, the first with 20 messages and the second with 5 messages.
- - Go ahead
-
-This won't be needed when using the random naming strategy.
-
-On the opposite, you can specify the override restartingPolicy. In that case, you'll be able to override whatever you written before (for that particular keyName) in your bucket.
-
-[NOTE]
-====
-In Streaming upload mode, the only keyName option that will be taken into account is the endpoint option. Using the header will throw an NPE and this is done by design.
-Setting the header means potentially change the file name on each exchange, and this is against the aim of the streaming upload producer. The keyName needs to be fixed and static.
-The selected naming strategy will do the rest of the work.
-====
-
-Another possibility is specifying a streamingUploadTimeout with batchMessageNumber and batchSize options. With this option, the user will be able to complete the upload of a file after a certain time passed.
-In this way, the upload completion will be passed on three tiers: the timeout, the number of messages and the batch size.
-
-As an example:
-
-._Java-only: Endpoint DSL builder style_
-
-[source,java]
-----
-from(kafka("topic1").brokers("localhost:9092"))
-        .log("Kafka Message is: ${body}")
-        .to(aws2S3("camel-bucket").streamingUploadMode(true).batchMessageNumber(25)
-                .streamingUploadTimeout(10000)
-                .namingStrategy(AWS2S3EndpointBuilderFactory.AWSS3NamingStrategyEnum.progressive)
-                .keyName("{{kafkaTopic1}}/{{kafkaTopic1}}.txt"));
-----
-
-In this case, the upload will be completed after 10 seconds.
-
-The exchanges whose data is buffered have already returned success when the timeout runs, so a failure of the timeout
-upload does not drop the data. When uploading the buffered data fails, it stays buffered and the next run of the
-timeout (or the next exchange) uploads it again. After three runs that failed to upload it, or when completing the
-upload fails, the multipart upload is aborted and the data is lost: the failure, naming the object and the number of
-exchanges, goes to the `exceptionHandler` of the endpoint when one is set, and is logged at ERROR level otherwise. The
-`exceptionHandler` option is listed with the consumer options, but this producer uses it too: set it on the endpoint
-URI, for example `exceptionHandler=#myHandler`.
-
-Without `timestampGroupingEnabled`, when an exchange fails (for example because uploading a part failed), its data is
-taken out of the upload again: the data buffered before it stays, and a redelivery of the exchange does not store its
-data twice. This does not apply to the data of an exchange that already completed an object before the exchange failed
-(an exchange larger than the batch): that object stays.
-
-[summary="timestampGroupingEnabled, timestampWindowSizeMillis, timestampHeaderName; window object names and numbering, s3:ListBucket on restart, sort order",summary-hash=21d81c09]
-=== Timestamp Grouping
-
-The streaming upload mode also supports timestamp-based file grouping, which allows messages to be automatically grouped into time windows and written to the same S3 file based on their timestamps. This feature enables append-like behavior where messages with timestamps falling within the same time window are combined into a single file.
-
-To enable timestamp grouping, use the following configuration options:
-
-- `timestampGroupingEnabled`: Set to `true` to enable timestamp-based grouping (default: `false`)
-- `timestampWindowSizeMillis`: The size of the time window in milliseconds (default: `300000` = 5 minutes)
-- `timestampHeaderName`: The name of the message header containing the timestamp (default: `Exchange.MESSAGE_TIMESTAMP`)
-
-Messages are grouped based on their timestamps extracted from the specified header. The timestamp can be provided as:
-
-- Long: Unix timestamp in milliseconds
-- Date: Java Date object
-- String: String representation of Unix timestamp in milliseconds
-
-Files are automatically named using a timestamp-based pattern that includes the time window information, for example
-`grouped-messages_20240101_0800_0800-0805.txt` for the window from 08:00 to 08:05 (UTC). The upload of a window is
-completed when it reaches `batchMessageNumber` messages or `batchSize` bytes, or when `streamingUploadTimeout` runs. When
-more messages of that window come after it, they are uploaded to a new object of the window, named with the number of
-the uploads of the window before it: `grouped-messages_20240101_0800_0800-0805-1.txt`, then `-2`, and so on. The first
-time a producer uploads a window, it lists the objects of the window in the bucket (one `ListObjectsV2` request with the
-window's key as prefix), so after a restart it continues after the highest number already stored instead of replacing
-that object. This needs the `s3:ListBucket` permission: without it the producer logs a WARN and numbers the uploads of
-the window from the first one, so an upload after a restart can replace an object of the window again.
-
-These keys do not sort in upload order: `...0805-1.txt` sorts before `...0805.txt` (`-` sorts before `.`), and `-10`
-sorts before `-2`. To read the uploads of a window in order, sort them by the number after the time range (none for
-the first upload).
-
-Producers that run at the same time (for example two routes or two applications) with the same `keyName` and
-timestamp grouping still choose the same names for the same window, so one can replace the object of the other. Give
-each of them its own `keyName`.
-
-[summary="Timestamp grouping examples in Java, XML, YAML: 5-minute windows, 1-minute window with custom header, multiPartUpload with partSize",summary-hash=7c8b7bac]
-==== Example Configuration
-
-Basic timestamp grouping with 5-minute windows:
+Write 1,000 messages to each object, or what has come in 5 minutes:
 
 [tabs]
 ====
@@ -142,10 +16,11 @@ Java::
 +
 [source,java]
 ----
-from("timer:messages?period=10000")
-    .setHeader(Exchange.MESSAGE_TIMESTAMP, simple("${date:now:timestamp}"))
-    .setBody(constant("Message with timestamp"))
-    .to("aws2-s3://my-bucket?streamingUploadMode=true&timestampGroupingEnabled=true&timestampWindowSizeMillis=300000&keyName=grouped-messages.txt");
+from("kafka:orders")
+    .setBody(simple("${body}\\n"))
+    .to("aws2-s3:my-bucket?streamingUploadMode=true&keyName=orders.txt"
+        + "&batchMessageNumber=1000&batchSize=10000000"
+        + "&streamingUploadTimeout=300000&namingStrategy=timestamp");
 ----
 
 XML::
@@ -153,14 +28,11 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="timer:messages?period=10000"/>
-  <setHeader name="CamelMessageTimestamp">
-    <simple>${date:now:timestamp}</simple>
-  </setHeader>
+  <from uri="kafka:orders"/>
   <setBody>
-    <constant>Message with timestamp</constant>
+    <simple>${body}\n</simple>
   </setBody>
-  <to uri="aws2-s3://my-bucket?streamingUploadMode=true&amp;timestampGroupingEnabled=true&amp;timestampWindowSizeMillis=300000&amp;keyName=grouped-messages.txt"/>
+  <to uri="aws2-s3:my-bucket?streamingUploadMode=true&amp;keyName=orders.txt&amp;batchMessageNumber=1000&amp;batchSize=10000000&amp;streamingUploadTimeout=300000&amp;namingStrategy=timestamp"/>
 </route>
 ----
 
@@ -170,184 +42,157 @@ YAML::
 ----
 - route:
     from:
-      uri: timer:messages
-      parameters:
-        period: 10000
+      uri: kafka:orders
       steps:
-        - setHeader:
-            name: CamelMessageTimestamp
-            expression:
-              simple:
-                expression: "${date:now:timestamp}"
         - setBody:
             expression:
-              constant:
-                expression: Message with timestamp
+              simple:
+                expression: '${body}\n'
         - to:
-            uri: aws2-s3://my-bucket
+            uri: aws2-s3:my-bucket
             parameters:
               streamingUploadMode: true
+              keyName: orders.txt
+              batchMessageNumber: 1000
+              batchSize: 10000000
+              streamingUploadTimeout: 300000
+              namingStrategy: timestamp
+----
+====
+
+The messages are written one after the other, so add what should be between them, such as a new line. In YAML, write the `+\n+` in single quotes, as above. In double quotes, it is lost.
+
+WARNING: *A crash loses messages.* They are in the memory of your application until the object is complete. But for Camel, each message is done at once, so Kafka or the message broker does not send it again. When you cannot lose a message, collect them with an xref:eips:aggregate-eip.adoc[Aggregate] that has a persistent repository, and store each group as an object of its own.
+
+When your application stops normally, it first writes what it still has.
+
+[summary="An object is complete at batchMessageNumber 10, batchSize 1 MB or streamingUploadTimeout, whichever comes first",summary-hash=a525bbd1]
+== When an Object Is Complete
+
+An object is written when one of these is reached:
+
+[cols="2,3,1",options="header"]
+|===
+| Option | What it is | Default
+| `batchMessageNumber` | The number of messages | 10
+| `batchSize` | The size in bytes | 1 MB
+| `streamingUploadTimeout` | The time in milliseconds | None
+|===
+
+Always use a timeout. Without it, the last messages wait until enough others have come.
+
+[summary="namingStrategy progressive, timestamp or random; restartingPolicy=lastPart continues the numbers, override replaces earlier objects; CamelAwsS3Key ignored",summary-hash=3aed65d2]
+== The Names of the Objects
+
+With `keyName=orders.txt`, the names are:
+
+[cols="1,2,2",options="header"]
+|===
+| `namingStrategy` | Names | When you start again
+| `progressive` (the default) | `orders.txt`, `orders-1.txt`, `orders-2.txt` | *The old objects are replaced*, unless you use `restartingPolicy=lastPart`
+| `timestamp` | `orders-1798786800000.txt` | New names
+| `random` | `orders-` and a random ID | New names
+|===
+
+With `restartingPolicy=lastPart`, the numbers go on where they were. When `orders-3.txt` was the last one, the next one is `orders-4.txt`. Only one application can write with the same `keyName` then. For several, use `random`.
+
+The name comes only from the option `keyName`. The header `CamelAwsS3Key` has no effect here, as an object has many messages.
+
+[summary="Timeout upload retried three times, then data lost and reported to exceptionHandler; a failed exchange is taken out of the buffer",summary-hash=048bf7e1]
+== When S3 Does Not Answer
+
+* *While a message is added*, your route fails, and its error handler can try again. The message is not in the object twice.
+* *At the timeout*, the messages are kept, and Camel tries again at the next timeouts. After 3 attempts, they are lost, and you find an error in the log. To do more, give the endpoint an `exceptionHandler=#myHandler`.
+
+[summary="timestampGroupingEnabled=true writes one object per time window of timestampWindowSizeMillis, by the time in the header timestampHeaderName",summary-hash=bedd953c]
+== Timestamp Grouping
+
+You can also have an object for each period of time, such as for every 5 minutes. Camel uses the time in the message, and not the time when it comes:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("kafka:orders")
+    .setHeader("orderTime", simple("${header.kafka.TIMESTAMP}"))
+    .setBody(simple("${body}\\n"))
+    .to("aws2-s3:my-bucket?streamingUploadMode=true&keyName=orders.txt"
+        + "&timestampGroupingEnabled=true"
+        + "&timestampWindowSizeMillis=300000"
+        + "&timestampHeaderName=orderTime&batchMessageNumber=100000"
+        + "&batchSize=10000000&streamingUploadTimeout=600000");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="kafka:orders"/>
+  <setHeader name="orderTime">
+    <simple>${header.kafka.TIMESTAMP}</simple>
+  </setHeader>
+  <setBody>
+    <simple>${body}\n</simple>
+  </setBody>
+  <to uri="aws2-s3:my-bucket?streamingUploadMode=true&amp;keyName=orders.txt&amp;timestampGroupingEnabled=true&amp;timestampWindowSizeMillis=300000&amp;timestampHeaderName=orderTime&amp;batchMessageNumber=100000&amp;batchSize=10000000&amp;streamingUploadTimeout=600000"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: kafka:orders
+      steps:
+        - setHeader:
+            name: orderTime
+            expression:
+              simple:
+                expression: "${header.kafka.TIMESTAMP}"
+        - setBody:
+            expression:
+              simple:
+                expression: '${body}\n'
+        - to:
+            uri: aws2-s3:my-bucket
+            parameters:
+              streamingUploadMode: true
+              keyName: orders.txt
               timestampGroupingEnabled: true
               timestampWindowSizeMillis: 300000
-              keyName: grouped-messages.txt
+              timestampHeaderName: orderTime
+              batchMessageNumber: 100000
+              batchSize: 10000000
+              streamingUploadTimeout: 600000
 ----
 ====
 
-Custom window size (1 minute) with custom header name:
+The messages from 08:00 to 08:05 are then in `orders_20270131_0800_0800-0805.txt`. The times are in UTC.
 
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:timestamped")
-    .setHeader("MyTimestamp", simple("${date:now:timestamp}"))
-    .setBody(constant("Custom timestamped message"))
-    .to("aws2-s3://my-bucket?streamingUploadMode=true&timestampGroupingEnabled=true&timestampWindowSizeMillis=60000&timestampHeaderName=MyTimestamp&keyName=custom-grouped.txt");
-----
+[cols="2,3",options="header"]
+|===
+| Option | What it is
+| `timestampWindowSizeMillis` | The period, in milliseconds. The default is 5 minutes
+| `timestampHeaderName` | The header with the time, as milliseconds or a `Date`. The default is `CamelMessageTimestamp`. Without a good time, Camel uses the current one, and logs a warning
+|===
 
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:timestamped"/>
-  <setHeader name="MyTimestamp">
-    <simple>${date:now:timestamp}</simple>
-  </setHeader>
-  <setBody>
-    <constant>Custom timestamped message</constant>
-  </setBody>
-  <to uri="aws2-s3://my-bucket?streamingUploadMode=true&amp;timestampGroupingEnabled=true&amp;timestampWindowSizeMillis=60000&amp;timestampHeaderName=MyTimestamp&amp;keyName=custom-grouped.txt"/>
-</route>
-----
+[[_example_configuration]][[_time_window_examples]][[_fallback_behavior]][[_performance_considerations]]* *A period can have several objects*, when it is over its number of messages, its size or its timeout. The next ones end with `-1`, `-2` and so on. To read them in order, sort by this number, and not by the name.
+* *After a restart*, Camel looks into the bucket for the last number. For this, it needs the permission `s3:ListBucket`. Without it, an old object can be replaced, and you find a warning in the log.
+* *Two applications* must not have the same `keyName`, as they would replace the objects of each other.
+* *Many periods at once* need more memory, as each one is an open upload.
 
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:timestamped
-      steps:
-        - setHeader:
-            name: MyTimestamp
-            expression:
-              simple:
-                expression: "${date:now:timestamp}"
-        - setBody:
-            expression:
-              constant:
-                expression: Custom timestamped message
-        - to:
-            uri: aws2-s3://my-bucket
-            parameters:
-              streamingUploadMode: true
-              timestampGroupingEnabled: true
-              timestampWindowSizeMillis: 60000
-              timestampHeaderName: MyTimestamp
-              keyName: custom-grouped.txt
-----
-====
+[summary="Names of time window objects: keyName_date_start_start-end.extension in UTC, with seconds for windows under one minute",summary-hash=a091cffa]
+=== File Naming
 
-Large files with multipart and timestamp grouping:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:large-timestamped")
-    .setHeader(Exchange.MESSAGE_TIMESTAMP, simple("${date:now:timestamp}"))
-    .setBody(constant("Large message content..."))
-    .to("aws2-s3://my-bucket?streamingUploadMode=true&timestampGroupingEnabled=true&timestampWindowSizeMillis=1800000&multiPartUpload=true&partSize=5242880&keyName=large-grouped.txt");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:large-timestamped"/>
-  <setHeader name="CamelMessageTimestamp">
-    <simple>${date:now:timestamp}</simple>
-  </setHeader>
-  <setBody>
-    <constant>Large message content...</constant>
-  </setBody>
-  <to uri="aws2-s3://my-bucket?streamingUploadMode=true&amp;timestampGroupingEnabled=true&amp;timestampWindowSizeMillis=1800000&amp;multiPartUpload=true&amp;partSize=5242880&amp;keyName=large-grouped.txt"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:large-timestamped
-      steps:
-        - setHeader:
-            name: CamelMessageTimestamp
-            expression:
-              simple:
-                expression: "${date:now:timestamp}"
-        - setBody:
-            expression:
-              constant:
-                expression: "Large message content..."
-        - to:
-            uri: aws2-s3://my-bucket
-            parameters:
-              streamingUploadMode: true
-              timestampGroupingEnabled: true
-              timestampWindowSizeMillis: 1800000
-              multiPartUpload: true
-              partSize: 5242880
-              keyName: large-grouped.txt
-----
-====
-
-[summary="Grouped file name pattern: base name, date, window start and time range, extension; seconds precision for windows under 1 minute",summary-hash=70312fae]
-==== File Naming
-
-Files are automatically named using the following pattern:
-```
-{baseFileName}_{YYYYMMDD}_{HHMM}_{HHMM-HHMM}.{extension}
-```
-
-For time windows smaller than 1 minute, seconds precision is used:
-```
-{baseFileName}_{YYYYMMDD}_{HHMMSS}_{HHMMSS-HHMMSS}.{extension}
-```
-
-Example file names:
-- 5-minute window: `messages_20240101_0800_0800-0805.txt`
-- 1-minute window: `data_20240315_1430_1430-1431.log`
-- 5-second window: `events_20241225_000000_000000-000005.json`
-
-[summary="Which file names a 5-minute window (300000 ms) produces for consecutive windows from 08:00",summary-hash=7d8685e6]
-==== Time Window Examples
-
-With a 5-minute window (300000ms):
-- Window 1: 08:00:00 - 08:04:59 → `file_20240101_0800_0800-0805.txt`
-- Window 2: 08:05:00 - 08:09:59 → `file_20240101_0805_0805-0810.txt`
-- Window 3: 08:10:00 - 08:14:59 → `file_20240101_0810_0810-0815.txt`
-
-[summary="A missing or invalid timestamp header falls back to the current system time and logs a warning",summary-hash=6cb9b931]
-==== Fallback Behavior
-
-- If no timestamp header is found, the current system time is used
-- If the timestamp header contains invalid data, the current system time is used
-- Warning messages are logged when fallback behavior occurs
-
-[summary="Concurrent time windows each with own upload state; memory grows with active windows; completed windows cleaned up",summary-hash=3e77dc55]
-==== Performance Considerations
-
-- Multiple concurrent time windows are supported
-- Each window maintains its own upload state
-- Memory usage scales with the number of active time windows
-- Completed windows are automatically cleaned up
-- Works with all existing streaming upload features (multipart uploads, timeouts, etc.)
+[cols="1,2",options="header"]
+|===
+| Period | Name for `keyName=orders.txt`
+| 5 minutes | `orders_20270131_0800_0800-0805.txt`
+| 1 minute | `orders_20270131_0800_0800-0801.txt`
+| 5 seconds | `orders_20270131_080000_080000-080005.txt`
+|===
