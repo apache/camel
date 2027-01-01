@@ -24,12 +24,14 @@ public final class ServiceBusConstants {
 
     // headers set by the consumer only
     /**
-     * (producer) A map of application properties to set on the message. The headers that headerFilterStrategy lets
+     * (producer) A map of application properties to set on the message, without the entries whose names
+     * headerFilterStrategy filters, such as those that start with Camel. The headers that headerFilterStrategy lets
      * through are added to it, replacing an entry of the same name. A Content-Type entry also sets the content type of
      * the message. (consumer) The application properties of the received message.
      */
     @Metadata(label = "common",
-              description = "(producer) A map of application properties to set on the message. The headers that"
+              description = "(producer) A map of application properties to set on the message, without the entries whose"
+                            + " names headerFilterStrategy filters, such as those that start with Camel. The headers that"
                             + " headerFilterStrategy lets through are added to it, replacing an entry of the same name. A"
                             + " Content-Type entry also sets the content type of the message. (consumer) The application"
                             + " properties of the received message.",
@@ -137,11 +139,6 @@ public final class ServiceBusConstants {
               javaType = "long")
     public static final String SEQUENCE_NUMBER = HEADER_PREFIX + "SequenceNumber";
     /**
-     * Gets the session id of the message.
-     */
-    @Metadata(label = "consumer", description = "Gets the session id of the message.", javaType = "String")
-    public static final String SESSION_ID = HEADER_PREFIX + "SessionId";
-    /**
      * Gets the subject for the message.
      */
     @Metadata(label = "consumer", description = "Gets the subject for the message.", javaType = "String")
@@ -203,6 +200,27 @@ public final class ServiceBusConstants {
                             + " (consumer) The correlation id of the received message.",
               javaType = "String")
     public static final String CORRELATION_ID = HEADER_PREFIX + "CorrelationId";
+    /**
+     * (producer) The session id to set on the message, or on every message of a List body, overriding the sessionId
+     * option. (consumer) The session id of the received message.
+     */
+    @Metadata(label = "common",
+              description = "(producer) The session id to set on the message, or on every message of a List body,"
+                            + " overriding the sessionId option. (consumer) The session id of the received message.",
+              javaType = "String")
+    public static final String SESSION_ID = HEADER_PREFIX + "SessionId";
+
+    // headers set by the producer
+    /**
+     * The sequence numbers that Service Bus gave to the messages scheduled by the scheduleMessages operation, one per
+     * message, in the order of a List body. A scheduled message is cancelled by its sequence number.
+     */
+    @Metadata(label = "producer",
+              description = "The sequence numbers that Service Bus gave to the messages scheduled by the scheduleMessages"
+                            + " operation, one per message, in the order of a List body. A scheduled message is cancelled by"
+                            + " its sequence number.",
+              javaType = "List<Long>")
+    public static final String SCHEDULED_SEQUENCE_NUMBERS = HEADER_PREFIX + "ScheduledSequenceNumbers";
 
     private ServiceBusConstants() {
     }

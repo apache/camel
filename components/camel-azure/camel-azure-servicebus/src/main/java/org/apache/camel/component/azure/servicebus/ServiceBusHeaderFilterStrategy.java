@@ -42,4 +42,13 @@ public class ServiceBusHeaderFilterStrategy extends DefaultHeaderFilterStrategy 
         return headerValue == null || !SUPPORTED_TYPES.contains(headerValue.getClass())
                 || super.applyFilterToCamelHeaders(headerName, headerValue, exchange);
     }
+
+    /**
+     * Whether to leave out an entry of the CamelAzureServiceBusApplicationProperties header. The names are filtered as
+     * those of the headers, but not the types of the values: the map only holds application properties, and the SDK
+     * sends (and receives) more types than those of {@link #applyFilterToCamelHeaders}, such as an OffsetDateTime.
+     */
+    public boolean applyFilterToApplicationProperties(String name, Object value, Exchange exchange) {
+        return super.applyFilterToCamelHeaders(name, value, exchange);
+    }
 }

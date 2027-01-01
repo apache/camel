@@ -2596,6 +2596,29 @@ Previously no checkpoint was written, so after a restart the task started at `Ev
 secret values when it starts). Now a restart replays the `SecretNewVersionCreated` events since the last checkpoint,
 up to the retention of the hub, and a matching event triggers a context reload right after startup.
 
+=== camel-azure-servicebus - client beans are not autowired, the session id header and the header filter apply to the producer
+
+[.upgrade-impact-breaking]#Breaking#
+
+The `senderClient` and `processorClient` options are no longer autowired. Before, a single `ServiceBusSenderClient` bean
+in the registry got the messages of every `azure-servicebus` producer, whatever queue or topic the URI names, and a
+single `ServiceBusProcessorClient` bean made every consumer route nothing. Refer to a sender client on the endpoints
+that should use it, for example `+senderClient=#mySenderClient+`, and set the connection options on the other endpoints:
+an endpoint without them now fails to start, unless it names a client.
+
+The `processorClient` option is deprecated, because its messages go to the callback the client was built with, and not
+to the route. Set the connection options on the endpoint instead.
+
+The producer ignored the `CamelAzureServiceBusSessionId` header. It is now the session id of the message, and overrides
+the `sessionId` option. The `azure-servicebus` consumer sets this header, so a route from a session-enabled queue or
+subscription to another queue or topic now keeps the session of each message. Remove the header before the producer to
+send with the `sessionId` option, or without a session id.
+
+The entries of the `CamelAzureServiceBusApplicationProperties` header are now filtered by name with the
+`headerFilterStrategy` of the endpoint, as the headers are, so an entry whose name starts with `Camel` or `camel` is no
+longer sent. The consumer sets this header with all the properties of the received message. To send such an entry, set a
+`headerFilterStrategy` that lets it through.
+
 === camel-azure-storage-blob - accessKey and sasToken infer credentialType when it is not set
 
 [.upgrade-impact-behavior]#Behavior change#
