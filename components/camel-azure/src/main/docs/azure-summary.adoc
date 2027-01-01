@@ -1,14 +1,199 @@
 = Camel Components for Microsoft Azure Services
 //attributes written by hand, not generated
 :doctitle: Azure
+:tabs-sync-option:
 
-The Camel Components for https://azure.microsoft.com/[Microsoft Azure Services]
-provide connectivity to Azure services from Camel.
+Camel has components for 11 services of https://azure.microsoft.com/[Microsoft Azure]. Nearly all of them can log in the same way, which is explained here.
 
-[summary="A generated list of all the Camel components for Microsoft Azure services, with the description of each",summary-hash=eb1d40f9]
-== {doctitle} components
+[summary="Table from what you want to do to the Azure component: messages, files and data, security and functions; Event Hubs with Kafka, SQL and Azure OpenAI with other components",summary-hash=32adffb2]
+== [[_azure_components]]Which One
 
-See the following for usage of each component:
+[cols="3,2",options="header"]
+|===
+| You want to | Component
 
-indexDescriptionList::[attributes='group={doctitle}',descriptionformat=description]
+2+| *Messages and events*
 
+| Work through messages one by one, with topics, sessions and a dead letter queue
+| xref:ROOT:azure-servicebus-component.adoc[Service Bus]
+
+| Work through messages with a simple and cheap queue
+| xref:ROOT:azure-storage-queue-component.adoc[Storage Queue]
+
+| Read and write a stream of events
+| xref:ROOT:azure-eventhubs-component.adoc[Event Hubs]
+
+| Tell other systems that something has happened
+| xref:ROOT:azure-eventgrid-component.adoc[Event Grid]
+
+| Send data of a device
+| xref:ROOT:azure-iothub-component.adoc[IoT Hub]
+
+2+| *Files and data*
+
+| Read and write files in a container
+| xref:ROOT:azure-storage-blob-component.adoc[Storage Blob]
+
+| Read and write files in folders, for analysis
+| xref:ROOT:azure-storage-datalake-component.adoc[Storage Data Lake]
+
+| Read and write files on a file share
+| xref:ROOT:azure-files-component.adoc[Files]
+
+| Read and write items of a Cosmos DB container
+| xref:ROOT:azure-cosmosdb-component.adoc[Cosmos DB]
+
+2+| *Security and functions*
+
+| Keep passwords out of your routes
+| xref:ROOT:azure-key-vault-component.adoc[Key Vault]
+
+| Call a function, or manage function apps
+| xref:ROOT:azure-functions-component.adoc[Functions]
+|===
+
+For some services, you use a component that is not only for Azure:
+
+* Event Hubs also understands Kafka. Use xref:ROOT:kafka-component.adoc[Kafka] when you have Kafka clients already.
+* Use xref:ROOT:sql-component.adoc[SQL] for Azure SQL and the databases for PostgreSQL and MySQL.
+* Use xref:ROOT:langchain4j-agent-component.adoc[LangChain4j Agent] with `provider=azure-openai` for Azure OpenAI.
+
+[summary="credentialType=AZURE_IDENTITY works on all components except IoT Hub; az login, managed identity, workload identity, environment variables; default differs per component",summary-hash=5f49b601]
+== Login
+
+All components except IoT Hub have the option `credentialType`, and the default is *not* the same everywhere. So set it. In most cases, this is the right way:
+
+[source,properties]
+----
+camel.component.azure-storage-queue.credential-type = AZURE_IDENTITY
+----
+
+It works the same as the Azure command line, so there is no secret in your application:
+
+[cols="1,3",options="header"]
+|===
+| Where it runs | What to do
+
+| On your machine
+| Run `az login` once
+
+| On App Service, Container Apps, Functions or a virtual machine
+| Turn on the managed identity. When you have made the identity yourself (_user-assigned_), set its client ID in the environment variable `AZURE_CLIENT_ID`
+
+| On AKS
+| Use https://learn.microsoft.com/azure/aks/workload-identity-overview[Workload Identity], which gives an identity to the Kubernetes service account of the pod
+
+| Somewhere else
+| Make an app registration in Microsoft Entra ID, and set the environment variables `AZURE_TENANT_ID`, `AZURE_CLIENT_ID` and `AZURE_CLIENT_SECRET`
+|===
+
+When there is more than one, Azure takes the first that it finds, in https://learn.microsoft.com/azure/developer/java/sdk/authentication/credential-chains[this order]. The environment variables are the first.
+
+[summary="Table of the component, the role for the data, and how it logs in when credentialType is not set",summary-hash=fe78e3fe]
+=== Roles and Defaults
+
+The identity needs a role that is about the *data*. _Owner_ and _Contributor_ are only for managing the service, and the calls then fail with the status 403. A new role can take some minutes until it works.
+
+[cols="2,4,4",options="header"]
+|===
+| Component | Role | Login when you do not set `credentialType`
+
+| Storage Blob
+| _Storage Blob Data Contributor_
+| `AZURE_IDENTITY`, or the key or SAS token when you set one
+
+| Storage Queue
+| _Storage Queue Data Contributor_
+| Access key
+
+| Storage Data Lake
+| _Storage Blob Data Contributor_
+| Client secret
+
+| Files
+| _Storage File Data Privileged Contributor_
+| Access key
+
+| Service Bus
+| _Azure Service Bus Data Sender_ or _Receiver_
+| Connection string
+
+| Event Hubs
+| _Azure Event Hubs Data Sender_ or _Receiver_
+| Connection string
+
+| Event Grid
+| _EventGrid Data Sender_
+| Access key
+
+| Cosmos DB
+| _Cosmos DB Built-in Data Contributor_. You assign it with `az cosmosdb sql role assignment create`, and not in the portal
+| Access key
+
+| Key Vault
+| _Key Vault Secrets User_ to read, _Key Vault Secrets Officer_ to write
+| Client secret
+
+| Functions
+| _Website Contributor_ to manage function apps. To call a function, you use its key
+| `AZURE_IDENTITY`
+
+| IoT Hub
+| It has no such login. Use the connection string of the device
+| Connection string
+|===
+
+[summary="accessKey, SAS token, connection string and client secret; keep them in a vault; RAW() because of the plus sign",summary-hash=d62a29bd]
+=== Login With a Secret
+
+With an access key, a connection string or a client secret, everybody who knows it can log in. Keep it in a xref:manual::vaults.adoc[vault] or in an environment variable, and set it in `application.properties`:
+
+[source,properties]
+----
+camel.component.azure-storage-queue.access-key = {{env:AZURE_STORAGE_KEY}}
+----
+
+These secrets often have a plus sign in them. When you write one into an endpoint, put it in `RAW()`, such as `+accessKey=RAW({{azure.key}})+`. Otherwise, the plus sign becomes a space, and the login fails.
+
+[summary="A client of the Azure SDK as the only bean of its type is used by the component; builderClass in YAML or a Java class with BindToRegistry",summary-hash=5b937ace]
+== Your Own Client
+
+For settings that Camel does not have, such as a proxy, or how often to try again, make the client yourself. When there is exactly one in the registry, Camel uses it, and none of the login options:
+
+._Java-only: the client is an object of the Azure library_
+[source,java]
+----
+import com.azure.identity.DefaultAzureCredentialBuilder;
+import com.azure.storage.blob.BlobServiceClient;
+import com.azure.storage.blob.BlobServiceClientBuilder;
+import com.azure.storage.common.policy.RequestRetryOptions;
+import com.azure.storage.common.policy.RetryPolicyType;
+import org.apache.camel.BindToRegistry;
+
+public class MyAzure {
+
+    @BindToRegistry
+    public BlobServiceClient blobs() {
+        return new BlobServiceClientBuilder()
+            .endpoint("https://myaccount.blob.core.windows.net")
+            .credential(new DefaultAzureCredentialBuilder().build())
+            .retryOptions(new RequestRetryOptions(
+                RetryPolicyType.EXPONENTIAL, 6, 30, null, null, null))
+            .buildClient();
+    }
+}
+----
+
+[summary="camel infra run azure with cosmos-db, event-grid, event-hubs, functions, key-vault, service-bus, storage-blob, storage-datalake, storage-queue",summary-hash=f4b1feb1]
+== Try It Without an Account
+
+The Camel CLI starts servers on your machine that behave like Azure. It needs Docker:
+
+[source,bash]
+----
+camel infra run azure storage-blob --background
+----
+
+You can start `cosmos-db`, `event-grid`, `event-hubs`, `functions`, `key-vault`, `service-bus`, `storage-blob`, `storage-datalake` and `storage-queue`. The pages of xref:ROOT:azure-storage-blob-component.adoc#_try_it_without_an_account[Storage Blob] and xref:ROOT:azure-storage-queue-component.adoc#_try_it_without_an_account[Storage Queue] show how your route connects to them. `camel infra stop azure` stops all servers that you have started.
+
+NOTE: All of them except `storage-blob` use the port 4577. To run two at the same time, give the second one another port, such as `--port=4600`.

@@ -12,50 +12,16 @@
 :group: Azure
 :infra: azure storage-blob
 
-The Azure Storage Blob component is used for storing and retrieving blobs from https://azure.microsoft.com/services/storage/blobs/[Azure Storage Blob] Service using *Azure APIs v12*.
-However, in the case of versions above v12, we will see if this component can adopt these changes depending on how much breaking changes can result.
-
-Prerequisites
-
-You must have a valid Windows Azure Storage account. More information is available at
-https://docs.microsoft.com/azure/[Azure Documentation Portal].
+Write files to containers of Azure Blob Storage, and read them.
 
 include::partial$component-facts.adoc[]
 
-[summary="accountName/containerName URI, blobName option (no path after container); options tables; auth: serviceClient, inferred credentialType (AZURE_IDENTITY, client secret, shared key, SAS)",summary-hash=15a19101]
-== URI Format
-
-[source,text]
-----
-azure-storage-blob://accountName[/containerName][?options]
-----
-
 include::partial$component-options-links.adoc[]
 
-In the case of a consumer, `accountName`, `containerName` are required.
+[summary="file endpoint to azure-storage-blob:account/container with operation=uploadBlockBlob and the blob name in the CamelAzureStorageBlobBlobName header; Java, XML and YAML",summary-hash=4e6ede9f]
+== [[_uri_format]][[_usage]]Example
 
-The path has no segments after `containerName`: set the blob with the `blobName` option. A URI such as
-`azure-storage-blob://account/container/folder/file.txt` fails at startup.
-
-In the case of a producer, it depends on the operation that is being requested, for example, if operation is on a container level, e.b: createContainer, accountName and containerName are only required, but in case of operation being requested in blob level, e.g: getBlob, accountName, containerName and blobName are required.
-
-The blob will be created if it does not already exist.
-*Required information options:*
-
-To use this component, you have multiple options to provide the required Azure authentication information:
-
-- By providing your own https://azuresdkdocs.blob.core.windows.net/$web/java/azure-storage-blob/12.0.0/com/azure/storage/blob/BlobServiceClient.html[BlobServiceClient] instance which can be injected into `serviceClient`. Note: You don't need to create a specific client, e.g.: BlockBlobClient, the BlobServiceClient represents the upper level which
-can be used to retrieve lower level clients.
-- Via Azure Identity, when specifying `credentialType=AZURE_IDENTITY` and providing required https://github.com/Azure/azure-sdk-for-java/tree/main/sdk/identity/azure-identity#environment-variables[environment variables]. This enables service principal (e.g. app registration) authentication with secret/certificate as well as username password. This is the default authentication strategy when no other credential option is set.
-- Via shared storage account key, by providing `accountName` and `accessKey` for your Azure account. If `credentialType` is not set, `accessKey` selects `SHARED_ACCOUNT_KEY`. This is the simplest way to get started; the accessKey can be generated through your Azure portal.
-- Via shared storage account key, when specifying `credentialType=SHARED_KEY_CREDENTIAL` and providing a https://azuresdkartifacts.blob.core.windows.net/azure-sdk-for-java/staging/apidocs/com/azure/storage/common/StorageSharedKeyCredential.html[StorageSharedKeyCredential] instance which can be injected into `credentials` option. If `credentialType` is not set, `credentials` selects `SHARED_KEY_CREDENTIAL`.
-- Via Azure SAS, by providing a SAS Token parameter through the `sasToken` parameter. If `credentialType` is not set, `sasToken` selects `AZURE_SAS`.
-
-[summary="Consumer route downloading blob hello.txt with credentialType=SHARED_ACCOUNT_KEY and accessKey=RAW(...), in Java, XML and YAML",summary-hash=972f5bc8]
-== Usage
-
-For example, to download a blob content from the block blob `hello.txt`
-located on the `container1` in the `camelazure` storage account, use the following snippet:
+This route writes each file of a folder into a container:
 
 [tabs]
 ====
@@ -63,8 +29,9 @@ Java::
 +
 [source,java]
 ----
-from("azure-storage-blob://camelazure/container1?blobName=hello.txt&credentialType=SHARED_ACCOUNT_KEY&accessKey=RAW(yourAccessKey)")
-    .to("file://blobdirectory");
+from("file:reports")
+    .setHeader("CamelAzureStorageBlobBlobName", simple("${file:name}"))
+    .to("azure-storage-blob:myaccount/reports?operation=uploadBlockBlob");
 ----
 
 XML::
@@ -72,8 +39,11 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="azure-storage-blob://camelazure/container1?blobName=hello.txt&amp;credentialType=SHARED_ACCOUNT_KEY&amp;accessKey=RAW(yourAccessKey)"/>
-    <to uri="file://blobdirectory"/>
+  <from uri="file:reports"/>
+  <setHeader name="CamelAzureStorageBlobBlobName">
+    <simple>${file:name}</simple>
+  </setHeader>
+  <to uri="azure-storage-blob:myaccount/reports?operation=uploadBlockBlob"/>
 </route>
 ----
 
@@ -83,40 +53,32 @@ YAML::
 ----
 - route:
     from:
-      uri: azure-storage-blob://camelazure/container1
-      parameters:
-        blobName: hello.txt
-        credentialType: SHARED_ACCOUNT_KEY
-        accessKey: RAW(yourAccessKey)
+      uri: file:reports
       steps:
+        - setHeader:
+            name: CamelAzureStorageBlobBlobName
+            expression:
+              simple:
+                expression: "${file:name}"
         - to:
-            uri: file://blobdirectory
+            uri: azure-storage-blob:myaccount/reports
+            parameters:
+              operation: uploadBlockBlob
 ----
 ====
 
-[summary="Building your own BlobServiceClient with StorageSharedKeyCredential, binding it in the registry and using serviceClient=#client",summary-hash=478daa0e]
-=== Advanced Azure Storage Blob configuration
+After the colon, you have the name of the storage account and of the container. A _blob_ is a file in a container. Its name is in the header `CamelAzureStorageBlobBlobName`, or in the option `blobName`. Camel does not take the name of the file by itself. A name such as `2026/july.pdf` looks like a folder in Azure.
 
-If your Camel Application is running behind a firewall or if you need to
-have more control over the `BlobServiceClient` instance configuration, you can
-create your own instance:
+WARNING: Set the option `operation`. Without it, Camel only lists the containers of the account, and does not write anything. It logs a warning when `blobName` is set.
 
-._Java-only: programmatic BlobServiceClient setup_
+The container must exist. To create it, use `operation=createBlobContainer` once. A blob with the same name is replaced.
 
-[source,java]
-----
-StorageSharedKeyCredential credential = new StorageSharedKeyCredential("yourAccountName", "yourAccessKey");
-String uri = String.format("https://%s.blob.core.windows.net", "yourAccountName");
+CAUTION: After the step, the body is `true`, and no longer your file.
 
-BlobServiceClient client = new BlobServiceClientBuilder()
-                          .endpoint(uri)
-                          .credential(credential)
-                          .buildClient();
-// This is camel context
-context.getRegistry().bind("client", client);
-----
+[summary="Consumer that polls a container, with deleteAfterRead=true so that a blob is read only once; Java, XML and YAML",summary-hash=de7c3eb5]
+== Read Blobs
 
-Then refer to this instance in your Camel `azure-storage-blob` component configuration:
+This route reads each new blob, and deletes it when the route is done:
 
 [tabs]
 ====
@@ -124,8 +86,8 @@ Java::
 +
 [source,java]
 ----
-from("azure-storage-blob://cameldev/container1?blobName=myblob&serviceClient=#client")
-    .to("mock:result");
+from("azure-storage-blob:myaccount/orders?deleteAfterRead=true")
+    .log("${header.CamelAzureStorageBlobBlobName}: ${body}");
 ----
 
 XML::
@@ -133,8 +95,8 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="azure-storage-blob://cameldev/container1?blobName=myblob&amp;serviceClient=#client"/>
-    <to uri="mock:result"/>
+  <from uri="azure-storage-blob:myaccount/orders?deleteAfterRead=true"/>
+  <log message="${header.CamelAzureStorageBlobBlobName}: ${body}"/>
 </route>
 ----
 
@@ -144,111 +106,210 @@ YAML::
 ----
 - route:
     from:
-      uri: azure-storage-blob://cameldev/container1
+      uri: azure-storage-blob:myaccount/orders
       parameters:
-        blobName: myblob
-        serviceClient: "#client"
+        deleteAfterRead: true
       steps:
-        - to:
-            uri: mock:result
+        - log:
+            message: "${header.CamelAzureStorageBlobBlobName}: ${body}"
 ----
 ====
 
-[summary="A single BlobServiceClient bean in the registry is used as the client without setting serviceClient",summary-hash=4f04a904]
-=== Automatic detection of BlobServiceClient client in registry
+WARNING: Without `deleteAfterRead=true` or `moveAfterRead=true`, Camel reads *all* blobs again each time, twice a second.
 
-The component is capable of detecting the presence of an BlobServiceClient bean into the registry.
-If it's the only instance of that type, it will be used as the client, and you won't have to define it as uri parameter, like the example above.
-This may be really useful for smarter configuration of the endpoint.
+[summary="Uploading changed content after reading a blob fails with HTTP 400 Md5Mismatch; remove the CamelAzureStorageBlobContentMD5 header first; Java, XML and YAML",summary-hash=78a706cb]
+=== Read, Change and Write
 
-[summary="Service, container and blob operations: listBlobContainers default, uploadBlockBlob(Chunked), getBlob, block, append and page blobs, tags, tiers",summary-hash=47bfa071]
-=== Azure Storage Blob Producer operations
+When your route reads a blob, changes it and writes it again, remove the header `CamelAzureStorageBlobContentMD5` before you write:
 
-Camel Azure Storage Blob component provides a wide range of operations on the producer side:
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("azure-storage-blob:myaccount/orders?deleteAfterRead=true")
+    .setBody(simple("${uppercase(${body})}"))
+    .removeHeader("CamelAzureStorageBlobContentMD5")
+    .to("azure-storage-blob:myaccount/done?operation=uploadBlockBlob");
+----
 
-*Operations on the service level*
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="azure-storage-blob:myaccount/orders?deleteAfterRead=true"/>
+  <setBody>
+    <simple>${uppercase(${body})}</simple>
+  </setBody>
+  <removeHeader name="CamelAzureStorageBlobContentMD5"/>
+  <to uri="azure-storage-blob:myaccount/done?operation=uploadBlockBlob"/>
+</route>
+----
 
-For these operations, `accountName` is *required*.
-[width="100%",cols="10%,90%",options="header",]
-|===
-|Operation |Description
-|`listBlobContainers`  |List the blob containers of the storage account, as a `List<BlobContainerItem>`. This is the default operation when `operation` is not set, so a producer without `operation` lists the containers and uploads nothing: set `operation=uploadBlockBlob` to upload the message body.
-|`getChangeFeed` | Returns transaction logs of all the changes that occur to the blobs and the blob metadata in your storage account. The change feed provides ordered, guaranteed, durable, immutable, read-only log of these changes.
-|`findBlobsByTags` | Returns a list of blobs across the storage account whose index tags match the SQL-like filter expression provided via the `CamelAzureStorageBlobTagFilter` header or the message body. Optionally honours `CamelAzureStorageBlobMaxResultsPerPage` and `CamelAzureStorageBlobTimeout`. The result body is a `List<TaggedBlobItem>`.
-|===
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: azure-storage-blob:myaccount/orders
+      parameters:
+        deleteAfterRead: true
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "${uppercase(${body})}"
+        - removeHeader:
+            name: CamelAzureStorageBlobContentMD5
+        - to:
+            uri: azure-storage-blob:myaccount/done
+            parameters:
+              operation: uploadBlockBlob
+----
+====
 
-*Operations on the container level*
+The header has the checksum of the blob that you have read, and Camel sends it with the new one. When you leave it there, Azure finds that the two are different, and the step fails with the status 400 and `Md5Mismatch`. The same happens when one route writes two different blobs.
 
-For these operations, `accountName` and `containerName` are *required*.
-[width="100%",cols="10%,90%",options="header",]
-|===
-|Operation |Description
-|`createBlobContainer` | Create a new container within a storage account. If a container with the same name already exists, the operation fails.
-|`deleteBlobContainer` | Delete the specified container in the storage account. If the container doesn't exist, the operation fails.
-|`listBlobs`| Returns a list of blobs in this container, with folder structures flattened.
-|`listBlobVersions`| Returns a list of blobs and their versions in this container. Each `BlobItem` in the result carries its own `versionId` and `isCurrentVersion` flag, allowing the full version history of every blob to be inspected. Requires versioning to be enabled on the storage account. Honours the same `prefix`, `regex` and `maxResultsPerPage` filters as `listBlobs`.
-|===
+The new blob has the same name, as the header `CamelAzureStorageBlobBlobName` is still there.
 
-*Operations on the blob level*
+See xref:others:azure-storage-blob-consumer.adoc[Reading Blobs] for moving them, for large files, and for several instances of your application.
 
-For these operations, `accountName`, `containerName` and `blobName` are *required*.
-[width="100%",cols="10%,10%,80%",options="header",]
-|===
-|Operation |Blob Type|Description
-|`getBlob`  |Common|Get the content of the blob. You can restrict the output of this operation to a blob range. The content is written to the body when the body is an `OutputStream`; any other body is replaced by an `InputStream` of the content.
-|`deleteBlob`  |Common|Delete a blob.
-|`downloadBlobToFile` |Common|Download the blob into a file of the `fileDir` directory, named after the blob. A file that already exists is replaced.
-|`downloadLink`  |Common| Generate the download link for the specified blob using shared access signatures (SAS). This by default only limits to 1hour of allowed access. However, you can override the default expiration duration through the headers.
-|`uploadBlockBlob` |BlockBlob|Creates a new block blob, or updates the content of an existing block blob. Updating an existing block blob overwrites any existing metadata on the blob. Partial updates are not supported with PutBlob; the content of the existing blob is overwritten with the new content. Note: For larger files, use `uploadBlockBlobChunked`.
-|`uploadBlockBlobChunked` |BlockBlob|Creates or updates a block blob with support for large files (up to several GB). Uses chunked parallel uploads for memory efficiency. Accepts File, Path, WrappedFile, or InputStream as body. Configure `blockSize` (default: 4MB) and `maxConcurrency` (default: 8) for performance tuning. Recommended for files larger than 256MB.
-|`stageBlockBlobList`|`BlockBlob`|Uploads the specified block to the block blob's "staging area" to be later committed by a call to commitBlobBlockList. However, in case header `CamelAzureStorageBlobCommitBlobBlockListLater` or config `commitBlockListLater` is set to false, this will commit the blocks immediately after staging the blocks.
-|`commitBlobBlockList`|`BlockBlob`|Write a blob by specifying the list of block IDs that are to make up the blob. To be written as part
-of a blob, a block must have been successfully written to the server in a prior `stageBlockBlobList` operation. You can
-call `commitBlobBlockList` to update a blob by uploading only those blocks that have changed, then committing the new
-and existing blocks together. Any blocks not specified in the block list and permanently deleted.
-|`getBlobBlockList`  |`BlockBlob`|Returns the list of blocks that have been uploaded as part of a block blob using the specified blocklist filter.
-|`createAppendBlob` |`AppendBlob`|Creates a 0-length append blob. Call commitAppendBlo`b operation to append data to an append blob.
-|`commitAppendBlob` |`AppendBlob`|Commits a new block of data to the end of the existing append blob. In case of header `CamelAzureStorageBlobCreateAppendBlob` or config `createAppendBlob` is set to true, it will attempt to create the appendBlob through internal call to `createAppendBlob` operation first before committing.
-|`createPageBlob`|`PageBlob`|Creates a page blob of the specified length. Call `uploadPageBlob` operation to upload data to a page blob.
-|`uploadPageBlob`|`PageBlob`|Write one or more pages to the page blob. The size must be a multiple of 512. In case of header `CamelAzureStorageBlobCreatePageBlob` or config `createPageBlob` is set to true, it will attempt to create the page blob through internal call to `createPageBlob` operation first before uploading.
-|`resizePageBlob`|`PageBlob`| Resizes the page blob to the specified size, which must be a multiple of 512.
-|`clearPageBlob`|`PageBlob`| Free the specified pages from the page blob. The size of the range must be a multiple of 512.
-|`getPageBlobRanges`|`PageBlob`|Returns the list of valid page ranges for a page blob or snapshot of a page blob.
-|`copyBlob`|`Common`|Copy a blob from one container to another one, even from different accounts.
-|`createBlobSnapshot`|`Common`|Creates a read-only snapshot of a blob. The snapshot ID is returned in the `CamelAzureStorageBlobSnapshotId` header.
-|`setBlobTags`|`Common`|Sets user-defined index tags on a blob. Tags are key-value pairs that can be used to filter and query blobs across containers. Tags can be provided via the `CamelAzureStorageBlobTags` header or as the message body (`Map<String, String>`).
-|`getBlobTags`|`Common`|Retrieves user-defined index tags from a blob. The tags are returned as the message body (`Map<String, String>`) and also set in the `CamelAzureStorageBlobTags` header.
-|`setBlobLegalHold`|`Common`|Sets a legal hold on a blob. The legal hold flag (`Boolean`) is provided via the `CamelAzureStorageBlobLegalHold` header or the message body. While a legal hold is set, the blob cannot be modified or deleted until the hold is explicitly cleared by calling the operation again with `false`.
-|`setBlobImmutabilityPolicy`|`Common`|Sets a time-based immutability policy on a blob. The policy expiry time (`OffsetDateTime`) is read from the `CamelAzureStorageBlobImmutabilityPolicyExpiryTime` header and the policy mode (`BlobImmutabilityPolicyMode`, defaults to `UNLOCKED`) from `CamelAzureStorageBlobImmutabilityPolicyMode`. A pre-built `BlobImmutabilityPolicy` may also be supplied via the message body or `CamelAzureStorageBlobImmutabilityPolicy` header.
-|`undeleteBlob`|`Common`|Restores the contents and metadata of a soft-deleted blob and any associated soft-deleted snapshots. Soft delete must be enabled on the storage account for this operation to succeed.
-|`setBlobTier`|`Common`|Sets the access tier of an existing blob. The target tier (`AccessTier` such as `HOT`, `COOL`, `COLD`, or `ARCHIVE`) is read from the `CamelAzureStorageBlobAccessTier` header or the message body. When rehydrating a blob from `ARCHIVE`, the optional `CamelAzureStorageBlobRehydratePriority` header (`RehydratePriority`, `STANDARD` or `HIGH`) controls the rehydration priority.
-|===
+[summary="credential-type=AZURE_IDENTITY on the component uses az login, a managed identity or environment variables; the role that is needed; link to all ways on the Azure overview page",summary-hash=6752202b]
+== Login
 
-Refer to the example section in this page to learn how to use these operations into your camel application.
+Tell Camel to log in the same way as the Azure command line:
 
-[summary="Links to azure-storage-blob-operations (producer examples, snapshots, versions, SAS) and azure-storage-blob-consumer (delete or move after read)",summary-hash=c85bedc2]
-== Sub-Pages
+[source,properties]
+----
+camel.component.azure-storage-blob.credential-type = AZURE_IDENTITY
+----
 
-For more details on specific features, see:
+This works on your own machine after `az login`, and in Azure with the managed identity of the place where it runs. Your user or the identity needs the role _Storage Blob Data Contributor_. The role _Owner_ is not enough.
 
-* xref:others:azure-storage-blob-operations.adoc[Producer Operations] - All producer operation examples, blob snapshots/versions, and SAS token generation
-* xref:others:azure-storage-blob-consumer.adoc[Consumer Examples] - Consumer patterns including delete after read and move after read
+You can leave out this line, as it is the default here. With the option `accessKey` or `sasToken`, Camel uses these.
 
-[summary="Running the Testcontainers integration tests with mvn verify -DaccountName -DaccessKey -DcredentialType=SHARED_ACCOUNT_KEY",summary-hash=facbd27e]
-== Important Development Notes
+See xref:ROOT:azure-summary.adoc#_login[Login] on the Azure page for the details.
 
-All integration tests use https://www.testcontainers.org/[Testcontainers] and run by default.
-Obtaining of Azure accessKey and accountName is needed to be able to run all integration tests using Azure services.
-In addition to the mocked unit tests, you *will need to run the integration tests
-with every change you make or even client upgrade as the Azure client can break things even on minor versions upgrade.*
-To run the integration tests, on this component directory, run the following maven command:
+[summary="camel infra run azure storage-blob, a client bean in YAML with a connection string, and the account devstoreaccount1",summary-hash=971403f5]
+== Try It Without an Account
+
+The Camel CLI starts a server on your machine that behaves like Azure. It needs Docker:
 
 [source,bash]
 ----
-mvn verify -DaccountName=myacc -DaccessKey=mykey -DcredentialType=SHARED_ACCOUNT_KEY
+camel infra run azure storage-blob --background
 ----
 
-Whereby `accountName` is your Azure account name and `accessKey` is the access key being generated from Azure portal.
+Put a client for it into a file `local.camel.yaml`. Camel uses it as it is the only one:
+
+[source,yaml]
+----
+- beans:
+    - name: local
+      type: com.azure.storage.blob.BlobServiceClient
+      builderClass: com.azure.storage.blob.BlobServiceClientBuilder
+      builderMethod: buildClient
+      properties:
+        connectionString: "UseDevelopmentStorage=true"
+----
+
+The name of the account is `devstoreaccount1`, so write it into your endpoints, such as `azure-storage-blob:devstoreaccount1/orders`. Then run both files together: `camel run local.camel.yaml orders.camel.yaml`. This also works with a route in Java or XML.
+
+[summary="Table of the operations for containers, reading, writing, managing, append and page blobs",summary-hash=05e26da8]
+== [[_azure_storage_blob_producer_operations]]All Operations
+
+Set the operation with the option `operation`, or for one message with the header `CamelAzureStorageBlobOperation`. The header `CamelAzureStorageBlobBlobContainerName` replaces the container of the endpoint.
+
+[cols="2,4",options="header"]
+|===
+| Operation | What it does
+
+2+| *Containers*
+
+| `listBlobContainers` (the default)
+| Lists the containers of the account
+
+| `createBlobContainer`, `deleteBlobContainer`
+| Creates or deletes a container. `createBlobContainer` fails when it is there already
+
+2+| *Write*
+
+| `uploadBlockBlob`
+| Writes a blob
+
+| `uploadBlockBlobChunked`
+| Writes a large file in several parts at the same time
+
+| `copyBlob`
+| Copies a blob from another container
+
+| `commitAppendBlob`
+| Adds to the end of a blob, such as a log. Creates the blob when it is not there
+
+2+| *Read*
+
+| `getBlob`
+| Gives you the blob as a stream
+
+| `downloadBlobToFile`
+| Writes the blob into the folder `fileDir`
+
+| `downloadLink`
+| Makes a link that works for a limited time
+
+| `listBlobs`, `listBlobVersions`
+| Lists the blobs of a container. Choose with `prefix` or `regex`
+
+| `findBlobsByTags`
+| Finds blobs by their tags, in all containers
+
+| `getChangeFeed`
+| Lists what has changed in the account
+
+2+| *Manage*
+
+| `deleteBlob`, `undeleteBlob`
+| Deletes a blob, or gets it back when the account has soft delete
+
+| `setBlobTags`, `getBlobTags`
+| Writes or reads the tags of a blob
+
+| `setBlobTier`
+| Moves a blob to cheaper storage, or back
+
+| `createBlobSnapshot`
+| Keeps the blob as it is now
+
+| `setBlobLegalHold`, `setBlobImmutabilityPolicy`
+| Protects a blob against changes
+
+2+| *Blocks and pages, for your own upload*
+
+| `stageBlockBlobList`, `commitBlobBlockList`, `getBlobBlockList`
+| Writes a blob in parts that you make yourself
+
+| `createAppendBlob`
+| Creates an empty blob for `commitAppendBlob`
+
+| `createPageBlob`, `uploadPageBlob`, `resizePageBlob`, `clearPageBlob`, `getPageBlobRanges`
+| Works with page blobs, such as the disks of virtual machines
+|===
+
+Examples are in xref:others:azure-storage-blob-operations.adoc[Writing and Managing Blobs].
+
+[summary="Your own BlobServiceClient, found in the registry or set with serviceClient; link to the Azure page",summary-hash=f86d86ab]
+== [[_advanced_azure_storage_blob_configuration]][[_automatic_detection_of_blobserviceclient_client_in_registry]]Your Own Client
+
+When there is exactly one `BlobServiceClient` in the registry, Camel uses it. When you have more, choose one with `serviceClient=#myClient`. See xref:ROOT:azure-summary.adoc#_your_own_client[Your Own Client] on the Azure page.
+
+[summary="Reading Blobs; Writing and Managing Blobs",summary-hash=3b6dca71]
+== [[_sub_pages]]More
+
+* xref:others:azure-storage-blob-consumer.adoc[Reading Blobs]: which blobs, moving and deleting them, large files, several instances.
+* xref:others:azure-storage-blob-operations.adoc[Writing and Managing Blobs]: large files, links, copies, tags, cheaper storage and versions.
 
 // component options: START
 include::partial$component-configure-options.adoc[]
