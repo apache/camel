@@ -13,6 +13,14 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 == Upgrading Camel 4.24 to 4.25
 
+=== camel-aws2-timestream - deprecated
+
+[.upgrade-impact-deprecation]#Deprecation#
+
+The `camel-aws2-timestream` component is deprecated. It uses Amazon Timestream for LiveAnalytics, which AWS has closed to
+new customers since June 20, 2025. The component works as before for existing customers, and there is no decision yet
+about when to remove it. AWS recommends Amazon Timestream for InfluxDB for new applications.
+
 === camel-azure-schema-registry - deprecated
 
 [.upgrade-impact-deprecation]#Deprecation#
