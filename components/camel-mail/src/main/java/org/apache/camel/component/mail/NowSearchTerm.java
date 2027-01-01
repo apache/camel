@@ -48,7 +48,15 @@ public class NowSearchTerm extends ComparisonTerm {
         this.offset = offset;
     }
 
-    private Date getDate() {
+    int getComparison() {
+        return comparison;
+    }
+
+    boolean isSentDate() {
+        return sentDate;
+    }
+
+    Date getDate() {
         long now = System.currentTimeMillis();
         return new Date(now + offset);
     }

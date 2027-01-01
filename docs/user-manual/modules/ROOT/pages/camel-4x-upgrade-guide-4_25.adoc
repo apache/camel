@@ -4940,6 +4940,19 @@ frame that declares a negative length, a compressed frame with a payload length 
 compressed frame nested in the payload of another compressed frame (Beats never sends one), and a
 compressed payload that ends with an incomplete frame.
 
+=== camel-mail - a searchTerm date with now is searched on the IMAP server
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With a date such as `searchTerm.fromSentDate=now-24h`, or `sentNow` and `receivedNow` of `SearchTermBuilder`, the IMAP
+consumer read every mail of the folder at each poll, and matched the whole search term itself. With `sortTerm`, every
+poll failed with `Search too complex` if the server supports SORT. Now the server searches, and the consumer only checks
+the time of the mails found.
+
+The other conditions of the search term, such as `searchTerm.body`, are now matched by the server, as they are without a
+date with `now`. A server can match text in another way than Jakarta Mail does, so the same search term can find other
+mails than before. Mails whose body does not match are no longer flagged as SEEN by the search.
+
 === camel-mail - To default derived from username now only applied when no recipient is configured
 
 [.upgrade-impact-behavior]#Behavior change#
