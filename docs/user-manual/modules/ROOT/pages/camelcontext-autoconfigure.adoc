@@ -80,18 +80,21 @@ main.run(args);
 
 On Quarkus, use a CDI bean, see link:/camel-quarkus/latest/[Camel Quarkus].
 
-[summary="@BindToRegistry and camel.beans are too late for most types on Camel Main and the CLI; two beans of a type that allows one are both ignored, without a log",summary-hash=4d338608]
+[summary="A WARN is logged when a @BindToRegistry or camel.beans bean is too late, such as a RouteController, or when two beans are of a type that allows one",summary-hash=0a7a7c12]
 === When the Bean Is Not Used
 
-Camel does not log anything in these cases:
+With Camel Main and the Camel CLI, a bean from `@BindToRegistry` or `camel.beans` is used too, but Camel creates it later
+than the ones above. Camel logs a WARN with the name of the bean in these cases:
 
-* *`@BindToRegistry` and `camel.beans` with Camel Main and the Camel CLI.* Camel looks for the services before it creates
-these beans. Only the types `RoutePolicyFactory`, `EventNotifier`, `InterceptStrategy`, `LifecycleStrategy` and
-`ModelLifecycleStrategy` are found later too, and xref:type-converter.adoc#_writing_your_own_type_converters[type converters]
-with the annotation `@Converter` on the class. For the others, use one of the ways above, or set the service in a
-xref:camelcontext.adoc#_how_to_configure_it[`CamelConfiguration`] class.
+* *The bean comes too late.* With `@BindToRegistry` and `camel.beans`, these types are already in use when Camel creates the
+bean: `BacklogDebugger`, `BacklogTracer`, `ClassResolver`, `CliConnectorFactory`, `DevConsoleRegistry`,
+`ExecutorServiceManager`, `FactoryFinderResolver`, `GlobalSSLContextParametersSupplier`, `HealthCheckRegistry`,
+`ManagementStrategy`, `PropertiesComponent`, `RouteController`, `StartupStepRecorder` and the vault configurations. Use
+`main.bind`, or the `beans` of a YAML file, for them.
 * *Two beans of a type that allows only one*, such as two `UuidGenerator` beans. Camel then uses none of them, and keeps the
-default.
+default. But when one is from `main.bind` and the other one comes later, Camel keeps the first.
+
+A bean with `@BindToRegistry(lazy = true)` is not used as a service, and nothing is logged about it.
 
 [summary="Types of which the registry can have one bean, such as UuidGenerator, ShutdownStrategy, UnitOfWorkFactory and the vault configurations",summary-hash=c904d9f9]
 == Services with One Bean

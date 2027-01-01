@@ -995,6 +995,23 @@ Main skipped every variable with a name that ends in `_PORT`. They now set `came
 `camel.vault.hashicorp.port`, and win over `application.properties`, like all others. The variables that Kubernetes adds for its services, such as
 `CAMEL_SERVER_PORT=tcp://10.0.0.11:8080`, are still skipped.
 
+=== camel-main - services with @BindToRegistry or camel.beans are in use
+
+[.upgrade-impact-behavior]#Behavior change#
+
+Camel Main and `camel run` use some beans of the registry as a service of the `CamelContext`, such as a `UuidGenerator`, a
+`CamelContextCustomizer` or a `LogListener`. When such a bean came from `@BindToRegistry` or `camel.beans`, it was in the
+registry, but it was not used, and nothing was logged about it. Now it is used, as when it is bound with `main.bind`. If you
+have such a bean that should not be used, remove it from the registry. The bean also replaces a service that a
+`CamelConfiguration` class has set in code.
+
+Some services can no longer change at that point, such as a `RouteController`, an `ExecutorServiceManager` or a vault
+configuration. They are still not used, but a WARN is now logged. Use `main.bind`, or the `beans` of a YAML file, for
+them. The types are listed in xref:camelcontext-autoconfigure.adoc[CamelContext Auto Configuration].
+
+A WARN is now also logged, on Spring Boot too, when there are several beans of a type that allows only one, such as two
+`UuidGenerator` beans. As before, none of them is used. The same bean bound with two names now counts as one bean, and is used.
+
 === camel-main - startup conditions bound with @BindToRegistry or camel.beans are now checked
 
 [.upgrade-impact-behavior]#Behavior change#
