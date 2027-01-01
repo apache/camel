@@ -19,6 +19,7 @@ package org.apache.camel.component.aws2.bedrock.runtime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 import org.apache.camel.Endpoint;
 import org.apache.camel.Exchange;
@@ -30,6 +31,7 @@ import org.apache.camel.component.aws2.bedrock.runtime.stream.BedrockStreamHandl
 import org.apache.camel.component.aws2.bedrock.runtime.stream.ConverseStreamHandler;
 import org.apache.camel.support.DefaultProducer;
 import org.apache.camel.util.ObjectHelper;
+import org.apache.camel.util.StringHelper;
 import org.apache.camel.util.URISupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -71,9 +73,12 @@ public class BedrockProducer extends DefaultProducer {
     private static final Logger LOG = LoggerFactory.getLogger(BedrockProducer.class);
 
     /**
-     * Region prefixes used by Bedrock cross-region inference profile ids, e.g. {@code us.anthropic.claude-...}.
+     * The vendor names that the model ids start with. They tell the prefix of an inference profile id, such as
+     * {@code us.} or {@code global.}, from the vendor of a plain model id.
      */
-    private static final List<String> INFERENCE_PROFILE_REGION_PREFIXES = List.of("us.", "eu.", "apac.", "us-gov.");
+    private static final Set<String> MODEL_VENDORS = Set.of(
+            "ai21", "amazon", "anthropic", "cohere", "deepseek", "google", "luma", "meta", "minimax", "mistral", "moonshot",
+            "moonshotai", "nvidia", "openai", "qwen", "stability", "twelvelabs", "writer", "xai", "zai");
     private static final ObjectMapper MAPPER = JsonMapper.builderWithJackson2Defaults().build();
     private transient String bedrockProducerToString;
     private GuardrailStreamProcessingMode guardrailStreamProcessingMode;
@@ -493,6 +498,9 @@ public class BedrockProducer extends DefaultProducer {
      * profile ids (for example {@code us.anthropic.claude-3-5-sonnet-20241022-v2:0}) and inference-profile or
      * provisioned-throughput ARNs in place of the plain model id. They all address the same foundation model, so they
      * must be handled the same way.
+     * <p>
+     * AWS adds new prefixes, so the prefix is not looked up in a list: the first part of the id is dropped when it is
+     * not the name of a vendor, and the part after it is.
      */
     protected static String resolveFoundationModelId(String modelId) {
         if (modelId == null) {
@@ -506,12 +514,18 @@ public class BedrockProducer extends DefaultProducer {
                 resolved = resolved.substring(slash + 1);
             }
         }
-        for (String prefix : INFERENCE_PROFILE_REGION_PREFIXES) {
-            if (resolved.startsWith(prefix)) {
-                return resolved.substring(prefix.length());
+        if (!startsWithVendor(resolved)) {
+            String afterPrefix = StringHelper.after(resolved, ".");
+            if (afterPrefix != null && startsWithVendor(afterPrefix)) {
+                return afterPrefix;
             }
         }
         return resolved;
+    }
+
+    private static boolean startsWithVendor(String modelId) {
+        String vendor = StringHelper.before(modelId, ".");
+        return vendor != null && MODEL_VENDORS.contains(vendor);
     }
 
     /**
