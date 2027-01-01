@@ -23,6 +23,8 @@ import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
 public class RestOpenApiGetTest extends CamelTestSupport {
 
     @BindToRegistry("dummy")
@@ -35,6 +37,9 @@ public class RestOpenApiGetTest extends CamelTestSupport {
         template.sendBodyAndHeader("direct:start", null, "name", "Donald Duck");
 
         MockEndpoint.assertIsSatisfied(context);
+
+        // the HTTP producer would send it to the service
+        assertFalse(factory.getParameters().containsKey("apiDoc"));
     }
 
     @Override

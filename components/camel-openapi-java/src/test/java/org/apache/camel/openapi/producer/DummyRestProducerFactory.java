@@ -16,6 +16,7 @@
  */
 package org.apache.camel.openapi.producer;
 
+import java.util.HashMap;
 import java.util.Map;
 
 import org.apache.camel.CamelContext;
@@ -29,11 +30,22 @@ import org.apache.camel.util.StringHelper;
 
 public class DummyRestProducerFactory implements RestProducerFactory {
 
+    private Map<String, Object> parameters;
+
+    /**
+     * The parameters that the producer was created with
+     */
+    public Map<String, Object> getParameters() {
+        return parameters;
+    }
+
     @Override
     public Producer createProducer(
             CamelContext camelContext, String host,
             String verb, String basePath, final String uriTemplate, String queryParameters,
             String consumes, String produces, RestConfiguration configuration, Map<String, Object> parameters) {
+
+        this.parameters = new HashMap<>(parameters);
 
         // use a dummy endpoint
         Endpoint endpoint = camelContext.getEndpoint("stub:dummy");
