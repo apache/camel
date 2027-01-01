@@ -762,11 +762,7 @@
   "pausable": [
     {
       "source": "pausable-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: kafka:topic\n      steps:\n        - pausable:\n            consumerListener: kafkaConsumerListener\n            untilCheck: canContinue\n        - log:\n            message: \"Received: ${body}\"\n        - to:\n            uri: direct:destination\n- beans:\n    - name: kafkaConsumerListener\n      type: org.apache.camel.component.kafka.consumer.errorhandler.KafkaConsumerListener\n    - name: canContinue\n      type: com.foo.CanContinuePredicate\n"
-    },
-    {
-      "source": "pausable-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: kafka:topic\n      steps:\n        - pausable:\n            consumerListener: kafkaConsumerListener\n            untilCheck: canContinue\n        - circuitBreaker:\n            resilience4jConfiguration:\n              circuitBreaker: pausableCircuit\n            steps:\n              - to:\n                  uri: direct:downstream\n"
+      "yaml": "- beans:\n    - name: pauseKafka\n      type: org.apache.camel.component.kafka.consumer.errorhandler.KafkaConsumerListener\n- route:\n    from:\n      uri: kafka:orders\n      parameters:\n        brokers: localhost:9092\n        groupId: shop\n        autoOffsetReset: earliest\n      steps:\n        - pausable:\n            consumerListener: pauseKafka\n            untilCheck: shopIsUp\n        - log:\n            message: \"Sending ${body}\"\n        - to:\n            uri: http:localhost:8085\/orders\n"
     }
   ],
   "pipeline": [
@@ -1051,22 +1047,6 @@
     {
       "source": "resume-strategies.adoc",
       "yaml": "- route:\n    from:\n      uri: file:\/var\/log\/app\n      parameters:\n        fileName: app.log\n        noop: true\n        idempotent: false\n      steps:\n        - resumable:\n            resumeStrategy: fileOffsets\n            intermittent: true\n        - process:\n            ref: readNewLines\n"
-    },
-    {
-      "source": "resume-strategies.adoc",
-      "yaml": "- route:\n    from:\n      uri: \"file:{{input.dir}}\"\n      parameters:\n        noop: true\n        fileName: \"{{input.file}}\"\n      steps:\n        - resumable:\n            resumeStrategy: testResumeStrategy\n        - convertBodyTo:\n            type: java.io.Reader\n        - process:\n            ref: myProcessor\n"
-    },
-    {
-      "source": "resume-strategies.adoc",
-      "yaml": "- route:\n    from:\n      uri: \"file:{{input.dir}}\"\n      parameters:\n        noop: true\n        fileName: \"{{input.file}}\"\n      steps:\n        - resumable:\n            resumeStrategy: testResumeStrategy\n        - convertBodyTo:\n            type: java.io.InputStream\n        - process:\n            ref: myProcessor\n"
-    },
-    {
-      "source": "resume-strategies.adoc",
-      "yaml": "- route:\n    from:\n      uri: kafka:topic\n      steps:\n        - pausable:\n            consumerListener: kafkaConsumerListener\n            untilCheck: canContinue\n        - log:\n            message: \"Received an exchange: ${body}\"\n        - to:\n            uri: direct:destination\n- beans:\n    - name: kafkaConsumerListener\n      type: org.apache.camel.component.kafka.consumer.errorhandler.KafkaConsumerListener\n    - name: canContinue\n      type: com.foo.CanContinuePredicate\n"
-    },
-    {
-      "source": "resume-strategies.adoc",
-      "yaml": "- route:\n    id: pausable-it\n    from:\n      uri: kafka:topic\n      steps:\n        - pausable:\n            consumerListener: kafkaConsumerListener\n            untilCheck: canContinue\n        - log:\n            message: \"Got record from Kafka: ${body}\"\n        - circuitBreaker:\n            resilience4jConfiguration:\n              circuitBreaker: pausableCircuit\n            steps:\n              - to:\n                  uri: direct:downstream\n"
     }
   ],
   "returnAddress": [
