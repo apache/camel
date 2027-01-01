@@ -602,6 +602,43 @@ class KafkaExactlyOnceRegressionIT extends BaseKafkaTestSupport {
         assertEquals(1, attempts.get(), "The handled source record must not be replayed");
     }
 
+    /**
+     * Each step of a route has its own dead letter channel, and so its own producer to the Kafka DLQ. These producers
+     * share the Kafka producer of their transactional id, so a producer started later does not fence the one of an
+     * earlier step (CAMEL-29115).
+     */
+    @Test
+    void handledFailureInAnEarlierStepCanBeSentToExactlyOnceKafkaDeadLetterTopic() throws Exception {
+        String in = name("EarlierStepFailureIn");
+        String out = name("EarlierStepFailureOut");
+        String dlqTopic = name("EarlierStepFailureDlq");
+        String group = name("EarlierStepFailureGroup");
+        String routeId = name("EarlierStepFailureRoute");
+        AtomicInteger attempts = new AtomicInteger();
+        String dlqUri = sinkUri(dlqTopic, "");
+
+        addRoute(new RouteBuilder() {
+            @Override
+            public void configure() {
+                errorHandler(deadLetterChannel(dlqUri).maximumRedeliveries(0));
+                from(sourceUri(in, group, ""))
+                        .routeId(routeId)
+                        .process(exchange -> {
+                            attempts.incrementAndGet();
+                            throw new IllegalStateException("simulated failure in the first step");
+                        })
+                        .to(sinkUri(out, ""))
+                        .log("after the output");
+            }
+        });
+
+        publish(in, "m0", "m0");
+
+        assertEquals(1, awaitOffset(group, in, 1).offset(), "The source offset is skipped only after DLQ delivery");
+        assertEquals(List.of("m0"), readCommitted(dlqTopic, 1), "The Kafka DLQ must receive the handled record");
+        assertEquals(1, attempts.get(), "The handled source record must not be replayed");
+    }
+
     /** A failed Kafka DLQ after a non-Kafka route failure must replay, even when the DLC handles the DLQ exception. */
     @Test
     void failedKafkaDeadLetterDeliveryAfterNonKafkaRouteFailureReplaysTheSourceRecord() throws Exception {

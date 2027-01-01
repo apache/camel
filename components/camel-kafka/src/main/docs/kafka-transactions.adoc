@@ -58,7 +58,7 @@ generated endpoint/route ID alone does not meet that requirement.
 
 If both `transacted=true` and `transactionalId` are present, the latter takes precedence.
 
-[summary="exactlyOnce=true on source and destination, sendOffsetsToTransaction, read_committed; restrictions on batching, split, wireTap, seda; failure handlers",summary-hash=0e976b37]
+[summary="exactlyOnce=true on source and destination, sendOffsetsToTransaction, read_committed; restrictions on batching, split, wireTap, seda; failure handlers",summary-hash=f90e1702]
 == Kafka exactly-once (read-process-write)
 
 The Kafka component can atomically commit records produced by a route and the source consumer offsets. This is an
@@ -75,8 +75,9 @@ opt-in feature for Kafka-to-Kafka routes. Configure `exactlyOnce=true` on both K
   created for the same sink URI in different routes distinct Kafka transactional IDs. Configure an explicit, stable
   `routeId` for each route, and choose a base `transactionalId` that is unique to this Camel runtime instance and
   stable across restarts. The base ID must still differ across application replicas; the route suffix does not make two
-  different Camel instances globally unique. If the same route creates multiple independent producer instances with the
-  same base ID, configure distinct base IDs for those producers as well.
+  different Camel instances globally unique. The producers of the same sink URI that end up with the same transactional
+  ID, such as two steps of a route that send to it, share one Kafka producer, because a second Kafka producer with the
+  same ID would fence the first one.
 * Consumers reading the destination topic: `isolation.level=read_committed`.
 
 [source,java]
@@ -206,6 +207,11 @@ failure-handler send or failed failure-handler transaction is always treated as 
 even when the selected failure handler handles its own delivery exception. With a `deadLetterChannel`, consider
 setting `deadLetterHandleNewException=false` so a failure while delivering to the DLQ is propagated rather than
 handled by the DLC's default behavior.
+
+The producer of the dead letter URI of a `deadLetterChannel` does not belong to a route, so Camel does not append a
+route ID to its `transactionalId`. The dead letter channels of the steps of a route, and of the routes that use the
+same error handler, share one Kafka producer with that ID, and a Kafka producer runs one transaction at a time. When
+routes that run at the same time send to the same DLQ, give each route a dead letter URI with its own `transactionalId`.
 
 When a Kafka failure-handler destination is a secondary send after the source-output transaction has started,
 the failure-handler Kafka delivery and the source offset-only commit are separate transactions, not one atomic
