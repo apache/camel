@@ -11,91 +11,18 @@
 //Manually maintained attributes
 :infra: artemis
 
-The Simple JMS Component is a JMS component that only uses JMS APIs
-and no third-party framework such as Spring JMS.
+Send messages to the queues and topics of a message broker, and receive messages from them, without the Spring libraries. This component uses the API of JMS 1.1.
 
-TIP: Is this the right one? See xref:manual::choosing.adoc#_message_brokers[Which one should I use] for message brokers.
+TIP: Use xref:ROOT:sjms2-component.adoc[SJMS2] when you can. It is the same component with the API of JMS 2.0, and works with Artemis and with ActiveMQ Classic 6. To change, replace `sjms:` with `sjms2:`. For others, see xref:manual::choosing.adoc#_message_brokers[Which one should I use].
 
 include::partial$component-facts.adoc[]
 
-[summary="sjms:[queue:|topic:]destinationName URI; queue by default, topic: prefix required for topics; the tables of options and headers",summary-hash=a1758485]
-== URI format
-
-----
-sjms:[queue:|topic:]destinationName[?options]
-----
-
 include::partial$component-options-links.adoc[]
 
-Where `destinationName` is a JMS queue or topic name. By default, the
-`destinationName` is interpreted as a queue name. For example, to
-connect to the queue, `FOO.BAR` use:
+[summary="Artemis with camel infra run artemis, a pooled connection factory in application.properties, one route that sends and one that receives; Java, XML and YAML",summary-hash=7c4b2fb6]
+== Example
 
-----
-sjms:FOO.BAR
-----
-
-You can include the optional `queue:` prefix, if you prefer:
-
-----
-sjms:queue:FOO.BAR
-----
-
-To connect to a topic, you _must_ include the `topic:` prefix. For
-example, to connect to the topic, `Stocks.Prices`, use:
-
-----
-sjms:topic:Stocks.Prices
-----
-
-
-[summary="Similar to the JMS component, lightweight without Spring; omitted Spring JMS features, no Spring or JTA transactions, local transactions only",summary-hash=24760d7b]
-== Usage
-
-The component is similar to the Camel JMS component, which is based on Spring JMS.
-
-The reason is to offer many of the same features and functionality from the JMS component,
-but for users that require lightweight without having to include the Spring Framework.
-
-There are some advanced features in the Spring JMS component that has been omitted, such as
-shared queues for request/reply. Spring JMS offers fine-grained tunings for concurrency settings,
-which can be tweaked for dynamic scaling up and down depending on load. This is a special feature in Spring JMS
-that would require substantial code to implement in SJMS.
-
-The SJMS component does not support for Spring or JTA Transaction, however, support for internal local transactions
-is supported using JMS or Transaction or Client Acknowledge Mode. See further details below.
-
-[summary="connectionFactory on component or endpoint; a single registry bean is used automatically; select with #myFactory; use a pooling factory",summary-hash=47995858]
-=== Configuring the ConnectionFactory
-
-The component needs the JMS `ConnectionFactory` of your broker, set with the `connectionFactory` option on the
-component or on the endpoint. When the registry has a single `ConnectionFactory` bean, such as one that Spring Boot
-creates, the component uses it, and no configuration is needed. With several, select one, such as
-`camel.component.sjms.connection-factory = #myFactory`, or `connectionFactory=#myFactory` on the endpoint.
-The producer opens a connection for each message it sends, so use a pooling `ConnectionFactory`.
-
-[summary="CamelJmsDestinationName header overrides the endpoint destination, set from a bean in Java, XML, YAML; header removed to avoid loops",summary-hash=18ca2a8e]
-=== Reuse endpoint and send to different destinations computed at runtime
-
-If you need to send messages to a lot of different JMS destinations, it
-makes sense to reuse a SJMS endpoint and specify the real destination in
-a message header. This allows Camel to reuse the same endpoint, but send
-to different destinations. This greatly reduces the number of endpoints
-created and economizes on memory and thread resources.
-
-TIP: Using xref:eips:toD-eip.adoc[toD] is easier than specifying the dynamic destination with a header
-
-You can specify the destination in the following headers:
-
-[width="100%",cols="10%,10%,80%",options="header",]
-|=====================================================================
-|Header |Type |Description
-|`CamelJmsDestinationName` |`String` |The destination name.
-|=====================================================================
-
-For example, the following route shows how you can compute a destination
-at run time and use it to override the destination appearing in the JMS
-URL:
+The first route sends an order to the queue `orders`, and the second one receives it:
 
 [tabs]
 ====
@@ -103,9 +30,12 @@ Java::
 +
 [source,java]
 ----
-from("file://inbox")
-  .to("bean:computeDestination")
-  .to("sjms:queue:dummy");
+from("timer:order?repeatCount=1")
+    .setBody(constant("1 mug"))
+    .to("sjms:queue:orders");
+
+from("sjms:queue:orders")
+    .log("New order: ${body}");
 ----
 
 XML::
@@ -113,9 +43,15 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="file:inbox"/>
-  <to uri="bean:computeDestination"/>
-  <to uri="sjms:queue:dummy"/>
+  <from uri="timer:order?repeatCount=1"/>
+  <setBody>
+    <constant>1 mug</constant>
+  </setBody>
+  <to uri="sjms:queue:orders"/>
+</route>
+<route>
+  <from uri="sjms:queue:orders"/>
+  <log message="New order: ${body}"/>
 </route>
 ----
 
@@ -125,288 +61,84 @@ YAML::
 ----
 - route:
     from:
-      uri: file:inbox
-      steps:
-        - to:
-            uri: bean:computeDestination
-        - to:
-            uri: sjms:queue:dummy
-----
-====
-
-The queue name, `dummy`, is just a placeholder. It must be provided as
-part of the JMS endpoint URL, but it will be ignored in this example.
-
-In the `computeDestination` bean, specify the real destination by
-setting the `CamelJmsDestinationName` header as follows:
-
-._Java-only: setting JMS destination header dynamically_
-[source,java]
-----
-public void setJmsHeader(Exchange exchange) {
-   String id = ....
-   exchange.getIn().setHeader("CamelJmsDestinationName", "order:" + id);
-}
-----
-
-Then Camel will read this header and use it as the destination instead
-of the one configured on the endpoint. So, in this example Camel sends
-the message to `sjms:queue:order:2`, assuming the `id` value was 2.
-
-Keep in mind that the JMS producer removes both `CamelJmsDestinationName`
-headers from the exchange and do not propagate  them to the created JMS
-message to avoid the accidental loops
-in the routes (in scenarios when the message will be forwarded to
-another JMS endpoint).
-
-[summary="Dynamic SJMS destinations with toD and a simple expression on an orderType header, in Java, XML and YAML",summary-hash=6c504ae6]
-=== Using toD
-
-If you need to send messages to a lot of different JMS destinations, it
-makes sense to reuse a SJMS endpoint and specify the dynamic destinations
-with simple language using xref:eips:toD-eip.adoc[toD].
-
-For example, suppose you need to send messages to queues with order types,
-then using toD could, for example, be done as follows:
-
-.Example SJMS route with `toD`
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:order")
-  .toD("sjms:order-${header.orderType}");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:order"/>
-  <toD uri="sjms:order-${header.orderType}"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:order
-      steps:
-        - toD:
-            uri: "sjms:order-${header.orderType}"
-----
-====
-
-[summary="transacted=true on consumer and producer commits or rolls back the JMS session at the end of processing; example in Java, XML, YAML",summary-hash=b3fe70b9]
-=== Local transactions
-
-When using `transacted=true` then JMS Transacted Acknowledge Mode are in use.
-The SJMS component supports this from both the consumer and producers. If a consumer
-is transacted, then the active JMS Session will commit or rollback at the end of processing the message.
-
-SJMS producers that are `transacted=true` will also defer until the end of processing the message
-before the active JMS Session will commit or rollback.
-
-You can combine consumer and producer, such as:
-
-.Example transacted SJMS route with consumer and producer
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("sjms:cheese?transacted=true")
-  .to("bean:foo")
-  .to("sjms:foo?transacted=true")
-  .to("bean:bar");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="sjms:cheese?transacted=true"/>
-  <to uri="bean:foo"/>
-  <to uri="sjms:foo?transacted=true"/>
-  <to uri="bean:bar"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: sjms:cheese
+      uri: timer:order
       parameters:
-        transacted: true
+        repeatCount: 1
       steps:
+        - setBody:
+            expression:
+              constant:
+                expression: 1 mug
         - to:
-            uri: bean:foo
-        - to:
-            uri: sjms:foo
-            parameters:
-              transacted: true
-        - to:
-            uri: bean:bar
+            uri: sjms:queue:orders
+- route:
+    from:
+      uri: sjms:queue:orders
+      steps:
+        - log:
+            message: "New order: ${body}"
 ----
 ====
 
-Here the consumer and producer are both transacted, which means that only at the end of processing the message,
-then both the consumer and the producer will commit (or rollback in case of an exception during routing).
+The `application.properties` file has the connection to the broker, with a pool around it:
 
-[summary="JMS header key rules: JMS and JMSX reserved, valid Java identifiers, dots and hyphens encoded as _DOT_ and _HYPHEN_; jmsKeyFormatStrategy",summary-hash=6a5cbdfb]
-=== Message Header Format
+[source,properties]
+----
+camel.beans.artemisCF = #class:org.apache.activemq.artemis.jms.client.ActiveMQConnectionFactory
+camel.beans.artemisCF.brokerURL = tcp://localhost:61616
+camel.beans.artemisCF.user = artemis
+camel.beans.artemisCF.password = artemis
+camel.beans.pooledCF = #class:org.messaginghub.pooled.jms.JmsPoolConnectionFactory
+camel.beans.pooledCF.connectionFactory = #bean:artemisCF
+camel.beans.pooledCF.maxConnections = 8
 
-The SJMS Component uses the same header format strategy used in
-the Camel JMS Component. This pluggable strategy ensures that messages
-sent over the wire conform to the JMS Message spec.
+camel.component.sjms.connection-factory = #bean:pooledCF
+----
 
-For the `exchange.in.header` the following rules apply for the header
-keys:
+To try it, start Artemis with the Camel CLI. It needs Docker or Podman:
 
-* Keys starting with `JMS` or `JMSX` are reserved.
-* `exchange.in.headers` keys must be literals and all be valid Java
-identifiers (do not use dots in the key name).
-* Camel replaces dots & hyphens and the reverse when consuming JMS
-messages:
+[source,bash]
+----
+camel infra run artemis --background
+camel run orders.camel.yaml application.properties
+----
 
-** it is replaced by _DOT_ and the reverse replacement when Camel consumes
-the message.
-** it is replaced by _HYPHEN_ and the reverse replacement when Camel
-consumes the message.See also the option `jmsKeyFormatStrategy`,
-which allows use of your own custom strategy for formatting keys.
+[summary="Table with links to the topics on the SJMS2 page, which also hold for SJMS; the only difference is shared subscriptions",summary-hash=a8e2d726]
+== [[_usage]]More About SJMS
 
-[summary="Allowed header value types; body to TextMessage, BytesMessage, MapMessage, StreamMessage, ObjectMessage; jmsMessageType, mapJmsMessage, pollEnrich",summary-hash=951d856c]
-=== Message Content
+All of this is on the page of SJMS2, and works in the same way here. Write `sjms:` in place of `sjms2:`.
 
-The values of the headers sent as JMS properties must either be
-primitives or their counter-objects (such as `Integer`, `Long`, `Character`).
-The types, `String`, `CharSequence`, `Date`, `BigDecimal` and `BigInteger` are all
-converted to their `toString()` representation. All other header values are
-dropped.
-
-The body is mapped to and from a JMS message as follows (unless the option `jmsMessageType` forces a type):
-
-[width="100%",cols="1,1,2",options="header"]
+[cols="2,3",options="header"]
 |===
-| Camel body | JMS message | Body when consumed
-| `String`, other text (a `CharSequence` such as a `StringBuilder`) or XML `Node` | `TextMessage` | `String`
-| `byte[]`, `InputStream`, `Reader`, `ByteBuffer`, `File`, `Path` or `StreamCache` | `BytesMessage` | `byte[]`
-| `Map` (of simple values) | `MapMessage` | `Map`
-| Any body that converts to an `InputStream`, with `jmsMessageType=Stream` | `StreamMessage` | `InputStream`
-| `null` | `Message` | `null`
-| Other `Serializable` object (such as a number or a `List`) | `ObjectMessage` (only with `objectMessageEnabled=true`, fails otherwise) | the object
-| Any other object that converts to an `InputStream` (or `File`) | `BytesMessage` | `byte[]`
-| Any other object | none: sending fails with a `MessageFormatException` that names the class of the body | -
+| Topic | What you find there
+| [[_configuring_the_connectionfactory]]xref:ROOT:sjms2-component.adoc#_configuring_the_connectionfactory[Connecting to a broker] | The `ConnectionFactory` and its pool
+| xref:ROOT:sjms2-component.adoc#_when_your_route_fails[When your route fails] | By default, the message is *lost*
+| [[_local_transactions]]xref:ROOT:sjms2-component.adoc#_local_transactions[Send in a transaction] | `transacted=true` on both sides
+| [[_clustering]]xref:ROOT:sjms2-component.adoc#_clustering[Request and reply] | The timeout, and the reply queue with several instances
+| [[_using_tod]][[_reuse_endpoint_and_send_to_different_destinations_computed_at_runtime]]xref:ROOT:sjms2-component.adoc#_using_tod[Choose the queue at runtime] | `toD`, or a header
+| [[_batch_consuming]]xref:ROOT:sjms2-component.adoc#_batch_consuming[Read messages in batches] | `batching=true`, and what happens when one message fails
+| [[_message_content]][[_message_header_format]]xref:ROOT:sjms2-component.adoc#_message_content[Bodies and headers] | Which body becomes which JMS message
+| xref:ROOT:sjms2-component.adoc#_when_the_broker_is_down[When the broker is down] | Who tries again
 |===
 
-With `jmsMessageType=Stream` the body is converted to an `InputStream`, and its bytes are written to a `StreamMessage`.
-A received `StreamMessage` is mapped to an `InputStream` over its bytes, as in the JMS component.
-With `mapJmsMessage=false` the body is always the received `jakarta.jms.Message`.
+[summary="sjms:queue:name or sjms:topic:name; durableSubscriptionName needs a clientId; no shared subscriptions",summary-hash=eda143ee]
+== [[_uri_format]]Queue or Topic
 
-When `pollEnrich` or a `ConsumerTemplate` receives a message from an SJMS endpoint, Camel reads the body and the
-headers of the message before it commits the session (or acknowledges the message) and closes the JMS consumer, session
-and connection, as a JMS client may not read the message after that (the ActiveMQ Artemis client streams the body of a
-large message through the consumer). If the body cannot be read, the receive fails, and the message is rolled back with
-`transacted=true`, or recovered with `CLIENT_ACKNOWLEDGE`, so that it is delivered again. The body is not read at
-receive time with `mapJmsMessage=false` (the body is the `jakarta.jms.Message` itself), and for a `StreamMessage` (the
-body is an `InputStream` that reads the message when it is used).
+[cols="2,3",options="header"]
+|===
+| Address | Who gets a message
+| `sjms:queue:orders`, or `sjms:orders` | One consumer. The message waits in the queue until there is one
+| `sjms:topic:orders` | Each consumer that is connected at this moment
+|===
 
-[summary="InOut in a cluster: TemporaryQueue or unique reply-to queue; JMSCorrelationId correlation; failed reply rolls back, caller hits requestTimeout",summary-hash=5d2ffcb1]
-=== Clustering
+To get the messages of a topic that arrive while your application is down, set `durableSubscriptionName` and `clientId`, and use a `ConnectionFactory` without a pool. Only one consumer can use such a subscription. SJMS2 also has shared ones, for an application with several instances.
 
-When using _InOut_ with SJMS in a clustered environment, you must either
-use TemporaryQueue destinations or use a unique reply to
-destination per InOut producer endpoint. The producer handles message
-correlation is handled, not with message selectors at the broker.
+[summary="pollEnrich and ConsumerTemplate read the message before they acknowledge it; a message that cannot be read goes back with transacted=true",summary-hash=03bea783]
+== Get One Message with Poll Enrich
 
-[NOTE]
-====
-You should only use queues as reply-to destination types, topics are not recommended or fully supported.
-====
+With xref:eips:pollEnrich-eip.adoc[Poll Enrich] or a `ConsumerTemplate`, Camel reads the body and the headers before it takes the message out of the queue. When the body cannot be read, the step fails. With `transacted=true` or `CLIENT_ACKNOWLEDGE`, the message then stays in the queue.
 
-Currently, the only correlation strategy is to use the `JMSCorrelationId`.
-The _InOut_ Consumer uses this strategy as well ensuring that all
-response messages to the included `JMSReplyTo` destination also have the
-`JMSCorrelationId` copied from the request as well.
-
-When the _InOut_ consumer cannot send the reply (for example, as its body cannot be mapped to a JMS message), the
-incoming message fails as if the route had failed: it is rolled back when `transacted=true` (or recovered with
-`CLIENT_ACKNOWLEDGE`), and the error is logged. No reply is sent, so the caller waits until its `requestTimeout`.
-
-[summary="batching=true gives a List of exchanges, CamelSjmsBatchSize; batchSize, batchInterval, acknowledgement and redelivery, eagerPoisonBody, shutdown",summary-hash=d0638bff]
-=== Batch consuming
-
-The consumer can be configured to receive messages in batches instead of one at a time, by setting
-`batching=true`. Instead of one Exchange per message, the route receives a single Exchange whose body
-is a `List<Exchange>`, one per JMS message in the batch, with a `CamelSjmsBatchSize` header giving the
-batch's size. Each Exchange in the batch is comparable to the Exchange generated by a non-batching consumer.
-The `batching` option is available from Camel 4.24, and replaces the `sjms-batch` component, which was removed in
-Camel 3.8.
-
-Batching only supports the InOnly exchange pattern. There is no reply-to/request-response support for
-batched consumption — a batch of N unrelated messages has no well-defined single reply, so InOut
-routes are not supported when `batching=true`.
-
-A batch completes when either `batchSize` messages have been received, or the `batchInterval` —
-measured from the first message in the batch — has elapsed.
-
-Commit/acknowledgement happens once per batch rather than once per message. With
-`acknowledgementMode=AUTO_ACKNOWLEDGE`, messages are acknowledged as they're received into the batch,
-before routing — so a failed batch cannot be redelivered. Use `transacted=true` or
-`acknowledgementMode=CLIENT_ACKNOWLEDGE` if the whole batch should be redelivered together on failure.
-
-A failed batch is rolled back and redelivered as a whole, so the route should be idempotent. One bad
-message fails the whole batch, which is then redelivered: all its messages share the delivery count,
-and they end up together in the broker's dead letter queue (if one is configured). How often and how
-fast the broker redelivers is up to its redelivery policy, for example `max-delivery-attempts` and
-`redelivery-delay` in ActiveMQ Artemis. To avoid this, handle failures per message inside the batch,
-for example with `split(body())` and `doTry`, or with `onException(...).handled(true)`. The messages
-of a redelivered batch have the `JMSRedelivered` header set.
-
-Similar to the standard consumer, the batch consumer does not preload the JMS properties and payload of each message
-before adding it to the batch (see `eagerLoadingOfProperties`). The exchange body and headers are loaded when they
-are first used. A poison message, one whose payload cannot be read or mapped, throws an exception when it is read.
-With `split(body())`, the Splitter reads the `SjmsMessage` when it copies it. This happens before the split's
-`doTry`, so without additional error handling one bad message fails the whole batch. With `transacted=true` or
-`CLIENT_ACKNOWLEDGE`, the batch is then redelivered. With `AUTO_ACKNOWLEDGE`, the messages are already acknowledged
-and the batch is lost.
-
-With `eagerLoadingOfProperties=true`, the batch consumer loads the JMS properties and payload before the message is
-added to the batch. For a poison message, where the properties or the payload cannot be loaded, the exception is
-set on the individual exchange and the body is set to the result of the `eagerPoisonBody` simple expression (default
-`Poison JMS message payload: ${exception.message}`; `eagerPoisonBody=false` turns this off). The route should check
-each exchange of the batch for an exception (`Exchange.getException()`) and handle it. Do this before using
-`split(body())`, because the split copies only the message, not the exception.
-
-When the route or the consumer is stopped, Camel's graceful shutdown first suspends the consumer, so no more
-messages are received, and waits for the batch being routed before it stops the consumer. A partial batch (fewer
-than `batchSize` messages) is handled according to the acknowledgement mode. With `transacted=true` or
-`CLIENT_ACKNOWLEDGE`, the partial batch is not routed, and no new batch starts while the consumer is suspended. Its
-messages are not acknowledged, so the broker redelivers them after the restart, with the `JMSRedelivered` header set
-to `true`. The redelivery counts towards the broker's delivery limit. With `AUTO_ACKNOWLEDGE`, the messages are
-already acknowledged, so the partial batch is routed as soon as the consumer is suspended, and the graceful shutdown
-waits for it as well. The graceful shutdown waits up to its timeout (45 seconds by default, see
-xref:manual::graceful-shutdown.adoc[Graceful Shutdown]); a batch that is still routed when the timeout is reached
-is lost (`AUTO_ACKNOWLEDGE`) or redelivered (`transacted=true` and `CLIENT_ACKNOWLEDGE`).
-
-A suspended route (for example by a route policy) handles a partial batch in the same way: with `AUTO_ACKNOWLEDGE`
-it is routed right away, and with `transacted=true` or `CLIENT_ACKNOWLEDGE` it is routed after the route is resumed.
-
-With `concurrentConsumers` greater than 1, each consumer collects and routes its own batches, so several
-batches are processed in parallel.
-
-The batch consumer never sends a reply, so a `JMSReplyTo` on the incoming messages is ignored.
+Two kinds of bodies are not read at this time: the `jakarta.jms.Message` itself, which you get with `mapJmsMessage=false`, and the `InputStream` of a `StreamMessage`.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

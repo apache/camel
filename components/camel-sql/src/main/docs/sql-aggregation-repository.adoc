@@ -5,7 +5,7 @@ xref:ROOT:sql-component.adoc[Back to SQL Component]
 
 Keep the groups of the Aggregate EIP in tables, so they are still there after a crash.
 
-[summary="PostgresAggregationRepository or JdbcAggregationRepository with dataSource, transactionManager and repositoryName; two tables; Java, XML, YAML",summary-hash=25c5d598]
+[summary="PostgresAggregationRepository or JdbcAggregationRepository with dataSource, transactionManager and repositoryName; two tables; Java, XML, YAML",summary-hash=5fb9efac]
 == [[_using_the_jdbc_based_aggregation_repository]]Example
 
 The xref:eips:aggregate-eip.adoc[Aggregate] EIP has its groups in memory. With a repository of this page, they are in two tables. First make the tables, as Camel does not do it. For PostgreSQL:
@@ -149,10 +149,9 @@ public class JoinStrategy implements AggregationStrategy {
 }
 ----
 
-[WARNING]
-====
-The strategy must keep its result in the body or in headers. `GroupedBodyAggregationStrategy`, `GroupedExchangeAggregationStrategy`, `GroupedMessageAggregationStrategy` and `StringAggregationStrategy` keep it in an exchange property, which is not stored. With them, only the last message of each group is left, and the others are lost without an error.
-====
+The ready-made strategies `GroupedBodyAggregationStrategy` and `StringAggregationStrategy` work too, from Camel 4.25 on. Before, only the last message of each group was left.
+
+`GroupedExchangeAggregationStrategy` and `GroupedMessageAggregationStrategy` do not work with a database, as an exchange cannot be stored as an object. The message fails with an error that says so.
 
 [summary="JdbcAggregationRepository, PostgresAggregationRepository, and the two Clustered ones; PostgreSQL uses ON CONFLICT DO NOTHING",summary-hash=97122196]
 == [[_postgresql_case]]Which Repository

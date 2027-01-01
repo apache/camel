@@ -351,7 +351,7 @@ image::eip/route-aggregate.png["Diagram: the routes from the queues orders and p
 
 The two can arrive in any order. When the next steps must know which one is which, use your own xref:aggregation-strategy.adoc#_as_a_java_class[strategy], or look at the headers with `GroupedMessageAggregationStrategy`.
 
-[summary="Table: each sender goes on at once; transactions commit per message; errors of the group do not reach the sender; the reply is not the aggregated message",summary-hash=b1cb9345]
+[summary="Table: each sender goes on at once; transactions commit per message; errors of the group do not reach the sender; the reply is not the aggregated message",summary-hash=5fcc9776]
 == What Happens to the Incoming Message
 
 The Aggregate puts a copy of each message into its group. For the message that came in, the work is then done:
@@ -374,7 +374,7 @@ The Aggregate puts a copy of each message into its group. For the message that c
 |===
 
 IMPORTANT: By default, the groups are only in memory. When the application crashes, their messages are lost, as the queue has already deleted them. Use a <<_aggregate_with_persistent_repository,repository>>. To process many messages of a JMS queue in one
-transaction, use the xref:ROOT:sjms-component.adoc#_batch_consuming[batch consumer of SJMS] instead.
+transaction, use the xref:ROOT:sjms2-component.adoc#_batch_consuming[batch consumer of SJMS2] instead.
 
 [summary="Table of aggregation repositories: JDBC, Cassandra, Redis, Infinispan, Hazelcast, Ehcache, JCache, Caffeine, KeyValue; which survive a restart, can be shared, recover failed groups",summary-hash=bcaacedb]
 == [[_aggregate_with_persistent_repository]]Keeping the Groups
@@ -430,7 +430,7 @@ groups of messages that were still on their way.
 
 With a repository that keeps the groups, you do not need this: they go on after the next start.
 
-[summary="Complete groups run on one thread, or 10 with parallelProcessing; 1000 can wait, then the sender runs them; one lock for adding, optimisticLocking for many keys",summary-hash=a97a3d81]
+[summary="Complete groups run on one thread, or 10 with parallelProcessing; 1000 can wait, then the sender runs them; one lock for adding, optimisticLocking for many keys",summary-hash=5fee3555]
 == [[_worker_pools]][[_concurrency]]Threads
 
 Adding a message and sending a group on are two separate jobs:
@@ -456,7 +456,7 @@ So a slow step in the Aggregate does not stop the messages that come in. Up to 1
 see xref:manual::threading-model.adoc[Threading Model].
 
 But a slow _strategy_ stops all others, as only one message is added at a time. With `optimisticLocking`, messages of different groups are added at the same time. The strategy must then be safe for many threads, and the repository must support it: the
-default one does, and so do JDBC, Redis, Hazelcast and JCache. When two messages change the same group, the second one tries again, see `optimisticLockRetryPolicy`.
+default one does, and so do JDBC and Redis. When two messages change the same group, the second one tries again, see `optimisticLockRetryPolicy`.
 
 With an instance of `SynchronousExecutorService` as the `executorService`, there is no other thread: the message that completes the group also runs the steps in the Aggregate. Errors still do not reach its sender.
 
