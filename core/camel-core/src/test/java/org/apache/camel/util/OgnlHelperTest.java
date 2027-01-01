@@ -149,10 +149,11 @@ public class OgnlHelperTest {
 
     @Test
     public void testSplitOgnlQuestionMarkThatIsNotNullSafeKey() {
-        // in quotes, in a nested function, and in a key
+        // in quotes (an argument and a key), in a nested function, and in an argument without quotes
         assertEquals(List.of("foo('a?[b]')"), OgnlHelper.splitOgnl("foo('a?[b]')"));
         assertEquals(List.of("foo${header.a?[b]}"), OgnlHelper.splitOgnl("foo${header.a?[b]}"));
         assertEquals(List.of("foo['a?[b]']"), OgnlHelper.splitOgnl("foo['a?[b]']"));
+        assertEquals(List.of("foo(a?[b])"), OgnlHelper.splitOgnl("foo(a?[b])"));
         // a filter of SpEL has no name before the question mark, and is not split into an empty step
         assertEquals(List.of(".?[qty < 1]", ".size()"), OgnlHelper.splitOgnl(".?[qty < 1].size()"));
     }

@@ -16,6 +16,8 @@
  */
 package org.apache.camel.language.simple;
 
+import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 
 import org.apache.camel.LanguageTestSupport;
@@ -26,13 +28,15 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * CAMEL-29130: the null safe operator covers a null on its left, whatever gave the null: a key, an index or a method.
- * Each form is tested with a key that is there too, as null is also what a key that is not read at all gives.
+ * CAMEL-29130: the null safe operator covers a null on its left, whether a key or a method gave the null. An index
+ * outside a List is not a null: it fails, unless the operator is before the index. Each form is tested with a key that
+ * is there too, as null is also what a key that is not read at all gives.
  */
 public class SimpleNullSafeTest extends LanguageTestSupport {
 
@@ -71,11 +75,49 @@ public class SimpleNullSafeTest extends LanguageTestSupport {
     public void testNullSafeBeforeKey() {
         assertExpression("${body?[a].size}", 1);
         assertExpression("${body?[x].size}", null);
+        assertExpression("${body?.get('a').size}", 1);
         assertExpression("${body?.get('x').size}", null);
         assertExpression("${body[a]?[n]}", 5);
         assertExpression("${body[x]?[n]}", null);
         assertExpression("${body.a?[n]}", 5);
+        assertExpression("${body.get('a')?[n]}", 5);
         assertExpression("${body.get('x')?[n]}", null);
+    }
+
+    @Test
+    public void testNullSafeAfterFieldThatIsNull() {
+        exchange.getIn().setBody(Collections.singletonMap("address", null));
+        assertExpression("${body.address?[city]}", null);
+        assertExpression("${body.address?.city}", null);
+
+        // a name that is not a key is a mistake, and is not hidden by the operator after it
+        assertThrows(RuntimeBeanExpressionException.class, () -> assertExpression("${body.adress?[city]}", null));
+        assertThrows(RuntimeBeanExpressionException.class, () -> assertExpression("${body.adress?.city}", null));
+    }
+
+    @Test
+    public void testNullSafeIndex() {
+        exchange.getIn().setBody(Map.of("list", List.of("x", "yy")));
+        assertExpression("${body.list?[0]}", "x");
+        assertExpression("${body.list?[last].length()}", 2);
+        assertExpression("${body.list?[5]}", null);
+        assertExpression("${body.list?[5].length()}", null);
+
+        // the index is before the operator, so it must be there
+        RuntimeBeanExpressionException e = assertThrows(RuntimeBeanExpressionException.class,
+                () -> assertExpression("${body.list[5]?.length()}", null));
+        assertInstanceOf(IndexOutOfBoundsException.class, e.getCause());
+    }
+
+    @Test
+    public void testNullSafeKeyFromFunction() {
+        exchange.getIn().setHeader("key", "a");
+        assertExpression("${header.H?[${header.key}]}", Map.of("n", 5));
+        assertExpression("${body?[${header.key}].size}", 1);
+        // no key is null, and not the object the key is for
+        assertExpression("${header.H?[${header.unknown}]}", null);
+        assertExpression("${body?[${header.unknown}]}", null);
+        assertExpression("${body?[${header.unknown}].size}", null);
     }
 
     @Test
@@ -88,6 +130,9 @@ public class SimpleNullSafeTest extends LanguageTestSupport {
             assertExpression("${" + name + "[a]?.n}", 5);
             assertExpression("${" + name + "[x]?.n}", null);
         }
+        assertExpression("${header?.H?[a]}", Map.of("n", 5));
+        exchange.getIn().setHeader("x", "H");
+        assertExpression("${header.${header.x}?[a]}", Map.of("n", 5));
         assertExpression("${header.unknown?[a].size}", null);
         assertExpression("${variable.unknown?[a].size}", null);
         assertExpression("${exchangeProperty.unknown?[a].size}", null);
