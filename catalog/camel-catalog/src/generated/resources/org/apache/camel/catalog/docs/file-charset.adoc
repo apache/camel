@@ -1,0 +1,209 @@
+= File - Charsets
+:tabs-sync-option:
+
+xref:ROOT:file-component.adoc[Back to the File component]
+
+Text files in another encoding than UTF-8.
+
+[summary="Read UTF-8 and write ISO-8859-1 with the charset option; not for binary files; the default is UTF-8",summary-hash=88819228]
+== [[_using_charset]]Example
+
+This route reads files in UTF-8, and writes them in ISO-8859-1:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:inbox?charset=utf-8")
+  .to("file:outbox?charset=iso-8859-1");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:inbox?charset=utf-8"/>
+  <to uri="file:outbox?charset=iso-8859-1"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      parameters:
+        charset: utf-8
+      steps:
+        - to:
+            uri: file:outbox
+            parameters:
+              charset: iso-8859-1
+----
+====
+
+WARNING: Use `charset` only for text. Camel reads the body as text and writes it in the new encoding, which destroys an image, a zip or a PDF file.
+
+Without `charset`, Camel reads text as `UTF-8`. To change this for the whole application, set the Java system property `org.apache.camel.default.charset`.
+
+[summary="convertBodyTo with a charset, and the exchange property CamelCharsetName for a charset that changes; the endpoint option wins",summary-hash=189fb8db]
+== In the Middle of a Route
+
+[cols="2,3",options="header"]
+|===
+| You want to | Use
+
+| Convert the text to bytes in an encoding
+| `convertBodyTo(byte[].class, "iso-8859-1")`. Then write it without `charset`, as bytes are written as they are
+
+| Choose the encoding for each message
+| The exchange property `CamelCharsetName` (`Exchange.CHARSET_NAME`), before the step that writes
+|===
+
+Here the encoding comes from a header:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:inbox")
+    .convertBodyTo(String.class)
+    .setProperty(Exchange.CHARSET_NAME, header("encoding"))
+    .to("file:outbox");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:inbox"/>
+  <convertBodyTo type="String"/>
+  <setProperty name="CamelCharsetName">
+    <header>encoding</header>
+  </setProperty>
+  <to uri="file:outbox"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      steps:
+        - convertBodyTo:
+            type: String
+        - setProperty:
+            name: CamelCharsetName
+            expression:
+              header:
+                expression: encoding
+        - to:
+            uri: file:outbox
+----
+====
+
+When an endpoint has the option `charset`, the property is not used.
+
+[summary="charsetErrorAction REPORT, REPLACE or IGNORE for MalformedInputException and UnmappableCharacterException on read and write",summary-hash=5eee857d]
+== [[_characters_the_charset_cannot_read_or_write]]Characters That Do Not Fit
+
+By default, Camel fails when the content of a file does not fit the charset:
+
+* Reading a file whose bytes are not valid in the charset fails with a `MalformedInputException`, for example a
+  file in ISO-8859-1 that is read as UTF-8.
+* Reading a byte the charset does not map to a character fails with an `UnmappableCharacterException`, for example
+  the byte `0x81` in windows-1252.
+* Writing a character the charset cannot encode fails with an `UnmappableCharacterException`, for example the euro
+  sign (`€`) written as ISO-8859-1.
+
+The `charsetErrorAction` option decides what happens instead:
+
+[cols="1,4",options="header"]
+|===
+|Value |Description
+|`REPORT` |Fail with the exception. This is the default.
+|`REPLACE` |Replace the character with the replacement of the charset: `U+FFFD` when reading, and `?` when writing
+ISO-8859-1, for example.
+|`IGNORE` |Drop the character.
+|===
+
+When the option applies:
+
+* On the consumer, when the file content is read as text, such as a `String` or a `Reader` (`convertBodyTo`, a
+  bean that takes a `String`, and so on). This also applies without the `charset` option: the file is then read with
+  the charset of the exchange or the default charset. When the content is read as an `InputStream` or a `byte[]`,
+  the option applies only when the `charset` option is set: without it, Camel reads the bytes of the file as they are,
+  and decodes nothing.
+* Not on a consumer with the `preMove` option: the message body is then the moved file as a `java.io.File`, which
+  Camel reads with the `charset`, but without this option.
+* On the producer, only when the `charset` option is set: Camel then encodes the message body with that charset when
+  writing the file.
+
+NOTE: `REPLACE` and `IGNORE` change the data. With `IGNORE` the content is also shorter than the file, which matters
+for formats with fixed-width records. Use them only when losing these characters is acceptable.
+
+The option is only on the `file` component. The FTP, SFTP and SMB components replace these characters already.
+
+For example, to read files in UTF-8 and write them in ISO-8859-1, with a replacement character where a character
+cannot be read or written:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:inbox?charset=utf-8&charsetErrorAction=REPLACE")
+  .to("file:outbox?charset=iso-8859-1&charsetErrorAction=REPLACE");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:inbox?charset=utf-8&amp;charsetErrorAction=REPLACE"/>
+  <to uri="file:outbox?charset=iso-8859-1&amp;charsetErrorAction=REPLACE"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      parameters:
+        charset: utf-8
+        charsetErrorAction: REPLACE
+      steps:
+        - to:
+            uri: file:outbox
+            parameters:
+              charset: iso-8859-1
+              charsetErrorAction: REPLACE
+----
+====
+
+[summary="DEBUG logging of org.apache.camel.component.file shows the charset that is used for each file",summary-hash=a97be35c]
+== See Which Charset Is Used
+
+Set the log level of `org.apache.camel.component.file` to `DEBUG`:
+
+[source,text]
+----
+DEBUG GenericFileConverter : Read file /data/inbox/input.txt with charset utf-8
+DEBUG FileOperations : Using Reader to write file: outbox/output.txt with charset: iso-8859-1
+----

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>The life of a file: Camel looks into the folder every half second, gets a lock if readLock is set, moves the file if preMove is set, and runs your route. When the route works, the file is moved to .camel. When it fails, the file stays, and the next look takes it again, unless moveFailed is set</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="900" height="300" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="900" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="900" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="900" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="13" font-weight="600" fill="#151515">The life of a file that Camel reads</text>
+  <rect x="16" y="130" width="110" height="52" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="71.0" y="152" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Folder</text>
+  <text x="71.0" y="170" font-size="11" fill="#6a6e73" text-anchor="middle" font-family="'Red Hat Mono', Menlo, monospace">file:inbox</text>
+  <rect x="154" y="130" width="120" height="52" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="214.0" y="152" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Look</text>
+  <text x="214.0" y="170" font-size="11" fill="#6a6e73" text-anchor="middle">every 0.5 seconds</text>
+  <rect x="302" y="130" width="120" height="52" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="362.0" y="152" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Lock</text>
+  <text x="362.0" y="170" font-size="11" fill="#6a6e73" text-anchor="middle" font-family="'Red Hat Mono', Menlo, monospace">readLock</text>
+  <rect x="450" y="130" width="120" height="52" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="510.0" y="152" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Move first</text>
+  <text x="510.0" y="170" font-size="11" fill="#6a6e73" text-anchor="middle" font-family="'Red Hat Mono', Menlo, monospace">preMove</text>
+  <rect x="598" y="130" width="110" height="52" rx="8" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="653.0" y="152" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Your route</text>
+  <text x="653" y="170" font-size="11" fill="#6a6e73" text-anchor="middle">all steps</text>
+  <line x1="126" y1="156" x2="153" y2="156" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="274" y1="156" x2="301" y2="156" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="422" y1="156" x2="449" y2="156" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="570" y1="156" x2="597" y2="156" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="764" y="58" width="120" height="52" rx="8" fill="#f3faf2" stroke="#3e8635" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="824.0" y="80" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Move away</text>
+  <text x="824.0" y="98" font-size="11" fill="#6a6e73" text-anchor="middle">.camel, or move</text>
+  <rect x="764" y="202" width="120" height="52" rx="8" fill="#fdf2f1" stroke="#c9190b" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="824.0" y="224" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Stays there</text>
+  <text x="824.0" y="242" font-size="11" fill="#6a6e73" text-anchor="middle">or moveFailed</text>
+  <path d="M 708 148 L 736 148 L 736 84 L 762 84" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 708 164 L 736 164 L 736 228 L 762 228" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="728" y="104" font-size="11" fill="#1e4f18" text-anchor="end">works</text>
+  <text x="728" y="216" font-size="11" fill="#7d1007" text-anchor="end">fails</text>
+  <path d="M 824 254 L 824 276 L 71 276 L 71 184" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="440" y="270" font-size="11" fill="#6a6e73" text-anchor="middle">the next look takes it again</text>
+  <text x="362" y="116" font-size="11" fill="#6a6e73" text-anchor="middle">only with this option</text>
+  <text x="510" y="116" font-size="11" fill="#6a6e73" text-anchor="middle">only with this option</text>
+</svg>
