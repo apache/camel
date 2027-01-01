@@ -7,10 +7,7 @@
 :supportlevel: Preview
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: cloud
 
 The OpenFeature component evaluates feature flags using the
 https://openfeature.dev/[OpenFeature specification] with
@@ -23,25 +20,16 @@ For boolean predicates in Java, XML and YAML DSL, use the
 xref:languages:openfeature-language.adoc[OpenFeature language] supplied
 by this component.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-openfeature</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="openfeature:domain/evaluationType URI; the domain binds the provider, evaluation type boolean, variant or isEnabled; tables of options and headers",summary-hash=5d579bc4]
+[summary="openfeature:domain/evaluationType URI; the domain binds the provider, evaluation type boolean, variant or isEnabled; tables of options and headers",summary-hash=e89c01bc]
 == URI format
 
 ----
 openfeature:domain[/evaluationType][?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *domain* is the OpenFeature domain to bind the provider to and
 *evaluationType* is an optional path parameter that selects the evaluation

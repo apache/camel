@@ -1,0 +1,3 @@
+// component options links: START
+jsonpathExpression::example$json/{shortname}.json['$','camel.optionsLinks($)',requires='camel=xref:js/camel.js']
+// component options links: END

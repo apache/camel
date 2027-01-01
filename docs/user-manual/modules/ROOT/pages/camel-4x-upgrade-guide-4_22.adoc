@@ -32,6 +32,8 @@ put an expression into a header for such an option need to write the expression 
   the polled file, as with a static uri, so a `${header.name}` in them refers to the headers of the polled file and not
   to the message being enriched. The `fileName`, `filterFile`, `filterDirectory` and `idempotentKey` options still see
   the headers of the message being enriched.
+* With `pollEnrich` from `camel-jpa`, the `parameters.` options are not changed: only the producer evaluates them, so
+  the consumer still gets the value that is computed from the message.
 * On this release line, the options are a fixed list of the components above, kept in `camel-core`. Other
   components, and `recipientList`, `routingSlip` and `dynamicRouter`, are not changed.
 
@@ -115,6 +117,19 @@ If a route relied on such a header on the message to authenticate to the remote 
 `apiKey` or `oauthProfile` on the endpoint instead. A custom `A2ASecuritySchemeHandler` now contributes only the
 credential header of its scheme (`Authorization`, `Cookie`, or the `apiKey` header); other headers that it sets are
 not added to the request.
+
+=== camel-as2 - server/listen: Disposition-Notification-Options without an importance
+
+[.upgrade-impact-behavior]#Behavior change#
+
+A `Disposition-Notification-Options` parameter that leaves out the importance of RFC 4130 section 7.3
+(`signed-receipt-micalg=sha-512` instead of `signed-receipt-micalg=optional, sha-512`) is now read as the values it
+carries. Before, the first value was read as the importance and dropped, so the `Received-Content-MIC` of the MDN used
+the next algorithm, or `sha1` when there was none; and a parameter without an importance swallowed the parameter after
+it, which could leave `signed-receipt-micalg` unread and close the connection with a `NullPointerException` and no MDN.
+A header without `signed-receipt-micalg` now gets an MDN with a `sha1` MIC instead of no answer.
+The same applies to `signed-receipt-protocol=pkcs7-signature` without an importance: its value is now kept, instead
+of being dropped or swallowing the `signed-receipt-micalg` after it.
 
 === camel-as2 - the sslContextParameters of the component are used
 
@@ -409,6 +424,35 @@ is now sent with the first request; before, the request failed with `IllegalStat
 when `authDomain` is not set. Before, the endpoint answered only Basic and Digest challenges with these credentials,
 and the component did not use them. If the server asks for Basic credentials, remove `authMethod=NTLM`.
 
+=== camel-http-starter - the SSL bundle of the HTTP component and its options are applied
+// upgrade-guide-change: own
+
+[.upgrade-impact-breaking]#Breaking#
+
+`camel.component.http.ssl-bundle` had no effect with SSL bundles that are defined with the `spring.ssl.bundle.*`
+properties. The bundle is now set on the `http` and `https` components. If your application has this option, check the
+following:
+
+* When the bundle has a trust store, only the certificates of this trust store are accepted, no longer the ones of the JDK.
+* An endpoint of these components uses HTTPS, also when its URI starts with `http`. This is the same as with
+  `camel.component.http.ssl-context-parameters`. If the application also calls services with plain HTTP, do not set the
+  bundle on the component: use the `sslContextParameters` option of the endpoints that need it.
+* The bundle is used instead of `camel.component.http.ssl-context-parameters` and of the global SSL parameters. An endpoint
+  that has its own `sslContextParameters` keeps them. A `clientConnectionManager` that is set on the component does not use
+  the bundle, and a warning is logged. Do not combine such a `clientConnectionManager` with
+  `camel.component.http.ssl-bundle-hot-reload=true`: an update of the bundle closes it.
+* An endpoint that is created before the bundle is applied, for example one that a bean gets with `@EndpointInject`, does
+  not use the bundle. Use the `sslContextParameters` option of this endpoint.
+* The options of the bundle, `+spring.ssl.bundle.*.options.ciphers+` and `+spring.ssl.bundle.*.options.enabled-protocols+`,
+  are applied to the connections. The TLS handshake fails when the server supports none of them. A cipher that is disabled
+  in the JDK is left out, with a warning in the log.
+* The application does not start when there is no bundle with this name, or when its options cannot be applied: the JDK does
+  not know one of the names or does not support one of the protocols, none of the ciphers can be used with the enabled
+  protocols, or all the enabled protocols are older than TLSv1.2.
+
+To keep the previous behavior, remove the option. If the application has its own `SslBundles` bean, the bundle was already
+used, but not its options: keep the option, and use a bundle without options.
+
 === camel-ibm-watsonx-data - the OAuth token of oauthProfile is sent as a Bearer token
 
 [.upgrade-impact-behavior]#Behavior change#
@@ -532,6 +576,19 @@ has elapsed. A failed attempt counts as an attempt.
 The cached keys are refreshed on a request once they are older than the new option `jwksRefreshInterval`, in seconds
 and `300` by default. There is no background refresh.
 
+=== camel-keycloak - the CamelKeycloakOperation header needs the allowOperationHeader option
+
+[.upgrade-impact-breaking]#Breaking#
+
+The `CamelKeycloakOperation` header took the place of the `operation` of the `keycloak` endpoint, so a message could
+make the endpoint run another operation than the one it is configured with. The header is now ignored unless the
+endpoint sets the new `allowOperationHeader=true` option (disabled by default), and the endpoint runs its configured
+`operation`. A route that picks the operation with the header must set `allowOperationHeader=true` on the endpoint, or
+on the component (`camel.component.keycloak.allowOperationHeader=true`) for all its endpoints.
+
+An endpoint without an `operation`, which took the operation from the header, now fails with an
+`IllegalArgumentException` that asks for the operation, unless it sets `allowOperationHeader=true`.
+
 === camel-netty-http - an ambiguous request path is rejected when a security constraint is configured
 
 [.upgrade-impact-breaking]#Breaking#
@@ -602,7 +659,7 @@ The inclusions and exclusions of a `SecurityConstraintMapping` are matched again
 context path of the endpoint, for example `/admin/x` for a request to `/api/admin/x` on
 `netty-http:http://0.0.0.0:8080/api`. When the context path ended with a slash, as in `netty-http:http://0.0.0.0:8080/`
 or `netty-http:http://0.0.0.0:8080/api/`, the relative path had no leading slash (`admin/x`), so patterns that start
-with a slash, such as `/*` and `/admin/*`, did not match it. The relative path now keeps its leading slash, and the
+with a slash, such as `+/*+` and `+/admin/*+`, did not match it. The relative path now keeps its leading slash, and the
 patterns match the same requests whether or not the context path ends with a slash. The requests that such a pattern
 restricts now need valid credentials, and answer with status 401 without them. A request path that only shares a prefix
 with the context path, such as `/apix` below `/api/`, is not relative to it and is matched as a whole.

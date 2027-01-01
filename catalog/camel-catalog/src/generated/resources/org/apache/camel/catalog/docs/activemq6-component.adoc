@@ -7,10 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: messaging
+//Manually maintained attributes
+:infra: artemis
 
 The ActiveMQ component is an extension to the JMS component and has been pre-configured for using Apache ActiveMQ 6.x (not Artemis).
 Users of Apache ActiveMQ Artemis should use the JMS component.
@@ -28,25 +27,18 @@ then use the camel-activemq 5.x component instead.
 See the JMS component for more documentation and examples
 ====
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+TIP: Is this the right one? See xref:manual::choosing.adoc#_message_brokers[Which one should I use] for message brokers.
 
-[source,xml]
-------------------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-activemq6</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-------------------------------------------------------------
+include::partial$component-facts.adoc[]
 
-[summary="activemq6:[queue:|topic:]destinationName URI, queue by default; the tables of options and headers",summary-hash=b2bda678]
+[summary="activemq6:[queue:|topic:]destinationName URI, queue by default; the tables of options and headers",summary-hash=33de5835]
 == URI format
 
 --------------------------------------------
 activemq6:[queue:|topic:]destinationName[?options]
 --------------------------------------------
+
+include::partial$component-options-links.adoc[]
 
 Where `destinationName` is a JMS queue or topic name. By default, the
 `destinationName` is interpreted as a queue name. For example, to
@@ -61,7 +53,7 @@ activemq6:foo
 
 You'll need to provide a connectionFactory to the ActiveMQ Component, to have the following examples working.
 
-[summary="A timer route sending HELLO from Camel! to activemq6:queue:HELLO.WORLD; Java, XML, YAML",summary-hash=9897d2ac]
+[summary="A timer route sending HELLO from Camel! to activemq6:queue:HELLO.WORLD; Java, XML, YAML",summary-hash=3a58e59e]
 === Producer Example
 
 [tabs]
@@ -99,7 +91,9 @@ YAML::
         period: 5000
       steps:
         - setBody:
-            constant: "HELLO from Camel!"
+            expression:
+              constant:
+                expression: "HELLO from Camel!"
         - to:
             uri: activemq6:queue:HELLO.WORLD
 ----
@@ -141,7 +135,7 @@ YAML::
 ----
 ====
 
-[summary="Share one pooled connectionFactory so sends join the consumer transaction; transactionManager on same factory; clientId, useSingleConnection",summary-hash=269361a4]
+[summary="Share one pooled connectionFactory so sends join the consumer transaction; transactionManager on same factory; clientId, useSingleConnection",summary-hash=c784dcc7]
 == Connection factory and transactions
 
 With only `brokerURL` set, each endpoint creates its own connection factory, and with `usePooledConnection=true` (the
@@ -167,6 +161,9 @@ When the endpoints share one pool, they get the same connection, whose client id
 with its own `clientId` (for example for a durable subscription) a `connectionFactory` of its own, otherwise its
 consumer cannot connect and keeps retrying. `useSingleConnection=true` cannot be combined with a `clientId`: the shared
 connection of the Spring `SingleConnectionFactory` refuses to set a client id.
+
+The options `useSingleConnection` and `usePooledConnection` can also be set on an endpoint, such as
+`activemq6:queue:orders?useSingleConnection=true`. They are not used when a `connectionFactory` is set.
 
 [summary="camel-activemq6-starter with spring-boot-starter-activemq: autowired ConnectionFactory, spring.activemq.* credentials, not username/password",summary-hash=6a2a6120]
 == Spring Boot

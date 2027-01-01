@@ -53,7 +53,8 @@ public class Resilience4jConfigurationCommon extends IdentifiedType {
     @XmlAttribute
     @Metadata(defaultValue = "false", javaType = "java.lang.Boolean",
               description = "Whether to throw io.github.resilience4j.circuitbreaker.CallNotPermittedException when the call is rejected"
-                            + " because the circuit breaker is half open or open.")
+                            + " because the circuit breaker is half open or open, and there is no fallback."
+                            + " This is always the case when inheritErrorHandler is enabled, unless this option is set to false.")
     private String throwExceptionWhenHalfOpenOrOpenState;
     @XmlAttribute
     @Metadata(defaultValue = "100", javaType = "java.lang.Integer",
@@ -137,7 +138,7 @@ public class Resilience4jConfigurationCommon extends IdentifiedType {
     private String timeoutEnabled;
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "java.util.concurrent.ExecutorService",
-              description = "References to a custom thread pool to use when timeout is enabled (uses ForkJoinPool.commonPool() by default).")
+              description = "References to a custom thread pool to use when timeout is enabled. By default, a thread pool is created from the default thread pool profile. When asynchronous is enabled, this must be a ScheduledExecutorService.")
     private String timeoutExecutorService;
     @XmlAttribute
     @Metadata(defaultValue = "1000", javaType = "java.time.Duration",

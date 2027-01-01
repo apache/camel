@@ -40,8 +40,8 @@ public class FileConsumeHiddenDirsTest extends ContextTestSupport {
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedBodiesReceivedInAnyOrder("Report 123", "Report 456");
 
-        template.sendBodyAndHeader(fileUri(".hidden"), "Report 123", Exchange.FILE_NAME, TEST_FILE_NAME_1);
-        template.sendBodyAndHeader(fileUri("obvious"), "Report 456", Exchange.FILE_NAME, TEST_FILE_NAME_2);
+        template.sendBodyAndHeader(atomicFileUri(".hidden"), "Report 123", Exchange.FILE_NAME, TEST_FILE_NAME_1);
+        template.sendBodyAndHeader(atomicFileUri("obvious"), "Report 456", Exchange.FILE_NAME, TEST_FILE_NAME_2);
 
         assertMockEndpointsSatisfied();
 

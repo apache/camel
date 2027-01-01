@@ -1,4 +1,5 @@
 = Inflight Exchanges
+:page-aliases: browsable-endpoint.adoc
 
 An exchange is _inflight_ from the moment a route creates it until it is done, successfully or not. Camel keeps
 track of the inflight exchanges in the `InflightRepository`: how many there are in each route and, when browsing is
@@ -228,6 +229,49 @@ When Camel stops, it logs the threads that are still blocked at WARN level, and 
 To watch for stuck exchanges all the time, check `oldest(null)` of the `InflightRepository` from a periodic task, or
 alert on the `camel.exchanges.inflight` metric of xref:components::micrometer-component.adoc[camel-micrometer]. See
 xref:observability.adoc[Observability and Management].
+
+[[_browsing_waiting_messages]]
+[summary="Browse messages that wait in an endpoint without taking them: camel cmd browse, JMX, BrowsableEndpoint; seda, jms, activemq, file, ftp, mock",summary-hash=6066815b]
+== Browsing the messages that wait in an endpoint
+
+A message that waits in a queue or a folder is not inflight yet, as no route has taken it. Some endpoints can show these
+messages without taking them off the queue:
+
+[cols="2,3",options="header"]
+|===
+| Component | What you see
+
+| xref:components::seda-component.adoc[SEDA] and xref:components::stub-component.adoc[Stub]
+| The messages in the queue, in memory
+
+| xref:components::jms-component.adoc[JMS], xref:components::activemq-component.adoc[ActiveMQ] and
+xref:components::amqp-component.adoc[AMQP]
+| The messages in a queue of the broker, not in a topic
+
+| xref:components::file-component.adoc[File], xref:components::ftp-component.adoc[FTP] and the other components of remote
+files
+| The files that the consumer would take
+
+| xref:components::browse-component.adoc[Browse] and xref:components::mock-component.adoc[Mock]
+| The messages that the endpoint has received
+|===
+
+There are three ways to look at them:
+
+* With the Camel CLI, `camel cmd browse` lists these endpoints with the number of messages, and `--dump` shows the
+messages. See xref:camel-jbang-managing.adoc[Managing Integrations].
+* With xref:jmx.adoc[JMX], the endpoint has operations such as `queueSize` and `browseAllMessagesAsJSon`.
+* In Java, the endpoint is an `org.apache.camel.spi.BrowsableEndpoint`:
+
+[source,java]
+----
+BrowsableEndpoint orders = camelContext.getEndpoint("seda:orders", BrowsableEndpoint.class);
+for (Exchange exchange : orders.getExchanges(10, null)) {
+    LOG.info("Waiting: {}", exchange.getMessage().getBody(String.class));
+}
+----
+
+The option `browseLimit` of the endpoint is the most messages to show, 100 by default.
 
 [summary="Camel Main uses a single InflightRepository or AsyncProcessorAwaitManager bean from the registry; extend DefaultInflightRepository",summary-hash=c3c6302d]
 == Custom implementations

@@ -18,15 +18,22 @@ package org.apache.camel.dsl.yaml;
 
 import java.util.List;
 
+import org.apache.camel.Message;
+import org.apache.camel.ProducerTemplate;
+import org.apache.camel.ValidationException;
+import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.dsl.yaml.support.YamlTestSupport;
 import org.apache.camel.model.Model;
 import org.apache.camel.model.validator.CustomValidatorDefinition;
 import org.apache.camel.model.validator.EndpointValidatorDefinition;
 import org.apache.camel.model.validator.PredicateValidatorDefinition;
 import org.apache.camel.model.validator.ValidatorDefinition;
+import org.apache.camel.spi.DataType;
+import org.apache.camel.spi.Validator;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class ValidatorsTest extends YamlTestSupport {
 
@@ -36,7 +43,7 @@ class ValidatorsTest extends YamlTestSupport {
                 - validators:
                     endpointValidator:
                       type: xml:XmlXOrderResponse
-                      uri: "myxml:endpoint"
+                      uri: "direct:myXml"
                 """);
 
         List<ValidatorDefinition> validators
@@ -46,7 +53,7 @@ class ValidatorsTest extends YamlTestSupport {
         assertThat(validators.get(0)).isInstanceOf(EndpointValidatorDefinition.class);
         EndpointValidatorDefinition ev = (EndpointValidatorDefinition) validators.get(0);
         assertThat(ev.getType()).isEqualTo("xml:XmlXOrderResponse");
-        assertThat(ev.getUri()).isEqualTo("myxml:endpoint");
+        assertThat(ev.getUri()).isEqualTo("direct:myXml");
     }
 
     @Test
@@ -55,8 +62,8 @@ class ValidatorsTest extends YamlTestSupport {
                 - validators:
                     customValidator:
                       type: other:OtherXOrder
-                      className: org.example.OtherXOrderValidator
-                """);
+                      className: "%s"
+                """.formatted(MyValidator.class.getName()));
 
         List<ValidatorDefinition> validators
                 = context.getCamelContextExtension().getContextPlugin(Model.class).getValidators();
@@ -65,7 +72,7 @@ class ValidatorsTest extends YamlTestSupport {
         assertThat(validators.get(0)).isInstanceOf(CustomValidatorDefinition.class);
         CustomValidatorDefinition cv = (CustomValidatorDefinition) validators.get(0);
         assertThat(cv.getType()).isEqualTo("other:OtherXOrder");
-        assertThat(cv.getClassName()).isEqualTo("org.example.OtherXOrderValidator");
+        assertThat(cv.getClassName()).isEqualTo(MyValidator.class.getName());
     }
 
     @Test
@@ -94,16 +101,88 @@ class ValidatorsTest extends YamlTestSupport {
                 - validators:
                     endpointValidator:
                       type: xml:XmlXOrderResponse
-                      uri: "myxml:endpoint"
+                      uri: "direct:myXml"
                     customValidator:
                       type: other:OtherXOrder
-                      className: org.example.OtherXOrderValidator
-                """);
+                      className: "%s"
+                """.formatted(MyValidator.class.getName()));
 
         List<ValidatorDefinition> validators
                 = context.getCamelContextExtension().getContextPlugin(Model.class).getValidators();
         assertThat(validators.size()).isEqualTo(2);
         assertThat(validators.get(0)).isInstanceOf(EndpointValidatorDefinition.class);
         assertThat(validators.get(1)).isInstanceOf(CustomValidatorDefinition.class);
+    }
+
+    @Test
+    void routesUseTheValidators() throws Exception {
+        loadRoutes("""
+                - validators:
+                    predicateValidator:
+                      type: shout
+                      expression:
+                        simple:
+                          expression: "${body} contains '!'"
+                    customValidator:
+                      type: order
+                      className: "%s"
+                - route:
+                    inputType:
+                      urn: shout
+                      validate: true
+                    from:
+                      uri: direct:shout
+                      steps:
+                        - to:
+                            uri: mock:result
+                - route:
+                    inputType:
+                      urn: order
+                      validate: true
+                    from:
+                      uri: direct:order
+                      steps:
+                        - to:
+                            uri: mock:result
+                """.formatted(MyValidator.class.getName()));
+
+        MockEndpoint mock = context.getEndpoint("mock:result", MockEndpoint.class);
+        mock.expectedBodiesReceived("hello!", "order 1");
+
+        context.start();
+        try (ProducerTemplate template = context.createProducerTemplate()) {
+            template.sendBody("direct:shout", "hello!");
+            template.sendBody("direct:order", "order 1");
+
+            assertThatThrownBy(() -> template.sendBody("direct:shout", "hello"))
+                    .hasRootCauseInstanceOf(ValidationException.class);
+            assertThatThrownBy(() -> template.sendBody("direct:order", "hello"))
+                    .hasRootCauseInstanceOf(ValidationException.class);
+        }
+        mock.assertIsSatisfied();
+    }
+
+    @Test
+    void onlyTheModelIsLoaded() throws Exception {
+        // as the CLI does to write the routes in another format, without the classes of the application
+        context.getGlobalOptions().put("DisableBeanOrProcessProcessors", "true");
+
+        loadRoutes("""
+                - validators:
+                    customValidator:
+                      type: order
+                      className: org.example.NotOnTheClasspath
+                """);
+
+        assertThat(context.getCamelContextExtension().getContextPlugin(Model.class).getValidators()).hasSize(1);
+    }
+
+    public static class MyValidator extends Validator {
+        @Override
+        public void validate(Message message, DataType type) throws ValidationException {
+            if (!message.getBody(String.class).startsWith("order")) {
+                throw new ValidationException(message.getExchange(), "Not an order");
+            }
+        }
     }
 }

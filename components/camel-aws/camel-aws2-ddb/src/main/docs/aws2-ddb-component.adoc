@@ -7,12 +7,10 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cloud,database
 //Manually maintained attributes
 :group: AWS
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: aws dynamodb
 
 The AWS2 DynamoDB component supports storing and retrieving data from/to
 https://aws.amazon.com/dynamodb[Amazon's DynamoDB] service.
@@ -23,21 +21,19 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon DynamoDB. More information is available at
 https://aws.amazon.com/dynamodb[Amazon DynamoDB].
 
+include::partial$component-facts.adoc[]
 
-[summary="aws2-ddb://tableName; the CamelAwsDdbTableName header overrides the table; options and headers tables; amazonDDBClient or accessKey/secretKey required",summary-hash=2bbbf05b]
+[summary="aws2-ddb://tableName; the CamelAwsDdbTableName header overrides the table; options and headers tables; amazonDDBClient or accessKey/secretKey required",summary-hash=9e814495]
 == URI Format
 
 ----
 aws2-ddb://tableName[?options]
 ----
 
+include::partial$component-options-links.adoc[]
+
 The `tableName` is the DynamoDB table the operations work on. The `CamelAwsDdbTableName` header, when set,
 names another table for a message.
-
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&...`
-
 
 Required DDB component options
 
@@ -151,7 +147,7 @@ the table it is configured with.
               writeCapacity: 10
 ----
 
-[summary="aws2-ddb:application-json turns a JSON body into PutItem, UpdateItem, DeleteItem headers; key and item properties; JSON to S, N, BOOL, M, NS, SS types",summary-hash=5cea7a6a]
+[summary="aws2-ddb:application-json turns a JSON body into PutItem, UpdateItem, DeleteItem headers; key and item properties; JSON to S, N, BOOL, M, NS, SS types",summary-hash=0f887162]
 === JSON data type transformer
 
 The `aws2-ddb:application-json` data type transformer turns a JSON body into the headers of PutItem, UpdateItem and
@@ -192,24 +188,6 @@ set can be rejected on list-typed items.
             parameters:
               operation: DeleteItem
 ----
-
-[summary="Maven dependency org.apache.camel:camel-aws2-ddb for pom.xml",summary-hash=97c53579]
-== Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-*pom.xml*
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws2-ddb</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-----
-
-where `$\{camel-version}` must be replaced by the actual version of Camel.
 
 [summary="Producer examples of the DynamoDB operations in YAML and Java",summary-hash=e3b0c442]
 == Examples

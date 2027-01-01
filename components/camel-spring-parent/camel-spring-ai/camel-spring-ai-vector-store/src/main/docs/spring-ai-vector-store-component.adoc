@@ -7,12 +7,10 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: ai
 //Manually maintained attributes
 :group: AI
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: qdrant
 
 The Spring AI Vector Store component provides support for storing and retrieving documents in vector databases using https://docs.spring.io/spring-ai/reference/api/vectordbs.html[Spring AI] vector store capabilities.
 
@@ -23,12 +21,16 @@ Vector stores enable:
 * Metadata-based filtering
 * Document management (add, upsert, delete)
 
-[summary="spring-ai-vector-store:storeId URI, where storeId names the endpoint; the tables of options and headers",summary-hash=9c06246a]
+include::partial$component-facts.adoc[]
+
+[summary="spring-ai-vector-store:storeId URI, where storeId names the endpoint; the tables of options and headers",summary-hash=6770dd7f]
 == URI format
 
 ----
 spring-ai-vector-store:storeId[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *storeId* can be any string to uniquely identify the endpoint
 
@@ -397,7 +399,7 @@ YAML::
 To replace a document, for example when its text changes, set its ID in the `CamelSpringAiVectorStoreUpsertDocumentId`
 header (or the IDs in `CamelSpringAiVectorStoreUpsertDocumentIds` for a List of texts) before UPSERT.
 
-[summary="Java, XML and YAML routes with SIMILARITY_SEARCH, topK and similarityThreshold, logging the SimilarDocuments and DocumentIds headers",summary-hash=88bc94de]
+[summary="Java, XML and YAML routes with SIMILARITY_SEARCH, topK and similarityThreshold, logging the SimilarDocuments and DocumentIds headers",summary-hash=7a7f8a14]
 === Similarity Search
 
 [tabs]
@@ -435,7 +437,9 @@ YAML::
       uri: direct:search
       steps:
         - setBody:
-            constant: "What is AI?"
+            expression:
+              constant:
+                expression: "What is AI?"
         - to:
             uri: spring-ai-vector-store:myStore
             parameters:

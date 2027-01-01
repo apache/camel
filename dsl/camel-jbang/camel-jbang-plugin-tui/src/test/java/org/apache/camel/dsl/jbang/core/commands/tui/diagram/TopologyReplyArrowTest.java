@@ -31,7 +31,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * CAMEL-26823: the head of an edge in the topology says whether the route waits for the answer of the route it sends
- * to: ⇅ there and back (a direct call, a request-reply over a broker), ▼ a hand-off.
+ * to: ⇅ there and back (a direct call, a request-reply over a broker), ▼ a hand-off, ▲ what the route reads from a
+ * system (CAMEL-29093).
  */
 class TopologyReplyArrowTest {
 
@@ -55,6 +56,40 @@ class TopologyReplyArrowTest {
         assertThat(headAbove(buffer, widget, "shipping")).isEqualTo("▼");
     }
 
+    @Test
+    void anEdgeTheRouteReadsAlongPointsToTheRoute() {
+        TopologyNodeInfo rates = route("rates");
+        rates.nodeType = "external-out";
+        TopologyNodeInfo mail = route("mail");
+        mail.nodeType = "external-out";
+        TopologyEdgeInfo read = edge("report", "rates", "file:rates", false);
+        read.poll = true;
+        TopologyLayoutEngine engine = new TopologyLayoutEngine();
+        TopologyLayoutResult layout = engine.layout(
+                new ArrayList<>(List.of(route("report"), rates, mail)),
+                new ArrayList<>(List.of(read, edge("report", "mail", "smtp:mail", false))));
+
+        TopologyDiagramWidget widget = new TopologyDiagramWidget(layout, engine.getNodeWidth(), -1, 0, 0, false, false);
+        Rect area = new Rect(0, 0, Math.max(100, widget.getTotalCols()), Math.max(20, widget.getTotalRows()));
+        Buffer buffer = Buffer.empty(area);
+        widget.render(area, buffer);
+
+        assertThat(headAbove(buffer, widget, "rates")).isEqualTo("▲");
+        assertThat(headAbove(buffer, widget, "mail")).isEqualTo("▼");
+    }
+
+    @Test
+    void theDotsGoUpWhenTheRouteReads() {
+        FlowDots.Path down = new FlowDots.Path("a", 0, List.of(), null, '▼');
+        FlowDots.Path up = new FlowDots.Path("a", 0, List.of(), null, '▲', true);
+
+        assertThat(down.hasDot(5, 5, 10)).isTrue();
+        assertThat(down.hasDot(6, 6, 10)).isTrue();
+        assertThat(up.hasDot(5, 5, 10)).isTrue();
+        assertThat(up.hasDot(4, 6, 10)).isTrue();
+        assertThat(up.hasDot(6, 6, 10)).isFalse();
+    }
+
     /** The arrow head on the row above the box of the route. */
     private static String headAbove(Buffer buffer, TopologyDiagramWidget widget, String routeId) {
         TopologyDiagramWidget.NodeBox box = widget.getNodeBoxes().stream()
@@ -62,7 +97,7 @@ class TopologyReplyArrowTest {
         StringBuilder heads = new StringBuilder();
         for (int col = box.startCol(); col <= box.endCol(); col++) {
             String symbol = buffer.get(col, box.startRow() - 1).symbol();
-            if ("⇅".equals(symbol) || "▼".equals(symbol)) {
+            if ("⇅".equals(symbol) || "▼".equals(symbol) || "▲".equals(symbol)) {
                 heads.append(symbol);
             }
         }

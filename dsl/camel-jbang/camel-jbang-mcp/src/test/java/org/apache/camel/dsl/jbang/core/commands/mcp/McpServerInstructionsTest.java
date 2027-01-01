@@ -44,17 +44,21 @@ class McpServerInstructionsTest {
     private static final Pattern TOOL_NAME = Pattern.compile("\\bcamel_[a-z0-9_]+\\b");
 
     @Test
-    void theTextFitsTheHostLimitAndStartsWithTheVersionedSummary() {
-        String version = new DefaultCamelCatalog().getCatalogVersion();
+    void theTextFitsTheHostLimitAndStartsWithTheSummary() {
+        String version = new DefaultCamelCatalog().getCatalogVersion().replace("-SNAPSHOT", "");
         String text = new McpServerInstructions().text();
         String firstLine = text.lines().findFirst().orElseThrow();
 
         assertThat(text).hasSizeLessThan(McpServerInstructions.MAX_LENGTH);
         // Pi shows only the first line, Codex weighs the first 512 characters most
-        assertThat(firstLine).hasSizeLessThan(512).startsWith("Apache Camel " + version + " ")
-                .contains("URI scheme", "camel_validate_source");
-        assertThat(McpServerInstructions.build("9.9.9")).startsWith("Apache Camel 9.9.9 ");
-        assertThat(McpServerInstructions.build(null)).startsWith("Apache Camel (unknown version) ");
+        assertThat(firstLine).hasSizeLessThan(512).startsWith("Apache Camel ")
+                .contains("URI scheme", "camel_validate_source")
+                // a model gave it to other tools as the version of the project (CAMEL-29061)
+                .doesNotContain(version);
+        assertThat(text).contains("The catalog of this server is of Camel " + version + ". A project can use another version")
+                .doesNotContain("SNAPSHOT");
+        assertThat(McpServerInstructions.build("9.9.9-SNAPSHOT")).contains("of Camel 9.9.9. ");
+        assertThat(McpServerInstructions.build(null)).contains("of Camel (unknown version). ");
     }
 
     @Test

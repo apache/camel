@@ -7,17 +7,20 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: cache,clustering
 //Manually maintained attributes
 :group: Hazelcast
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: hazelcast
 
 The http://www.hazelcast.com/[Hazelcast] Replicated Map component is one of Camel Hazelcast Components which allows you to access a Hazelcast replicated map.
 A replicated map is a weakly consistent, distributed key-value data structure with no data partition.
  
  
+
+include::partial$component-facts.adoc[]
+
+include::partial$component-options-links.adoc[]
+
 [summary="The six producer operations: put, get, delete, clear, containsKey, containsValue",summary-hash=87a1f050]
 == replicatedmap cache producer
 

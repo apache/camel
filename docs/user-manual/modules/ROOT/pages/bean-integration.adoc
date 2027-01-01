@@ -1,164 +1,153 @@
-= Bean Integration
+= Annotations for Java Classes
+:page-aliases: bean-injection.adoc
+:description: Get properties, beans, endpoints and templates into your Java classes with annotations: @PropertyInject with defaults, lists and maps, @BeanInject, @BeanConfigInject, @EndpointInject, @Produce, @Consume and @BindToRegistry
+:tabs-sync-option:
 
-Camel supports the integration of beans and POJOs in a number of ways.
+With annotations, your Java classes get what they need from Camel, such as a value of `application.properties`, a bean, or an endpoint to send messages to.
 
-[summary="CamelBeanPostProcessor annotations: @EndpointInject, @BeanInject, @BeanConfigInject, @PropertyInject, @Produce, @Consume, @BindToRegistry",summary-hash=0a1a1b4f]
-== Annotations
+[summary="A RouteBuilder with @PropertyInject and @BeanInject",summary-hash=80a64d83]
+== Example
 
-If a bean is defined in Spring XML or scanned using
-the Spring component scanning mechanism, and a *<camelContext>* is used
-or a `CamelBeanPostProcessor` then we process a number of Camel
-annotations to do various things such as injecting resources or
-producing, consuming or routing messages.
-
-The following annotations is supported and inject by Camel's
-`CamelBeanPostProcessor`
-
-[width="100%",cols="10%,90%",options="header",]
-|=======================================================================
-|Annotation |Description
-|`@EndpointInject` |To inject an endpoint, see more details at xref:pojo-producing.adoc[POJO Producing].
-|`@BeanInject` |To inject a bean obtained from the xref:registry.adoc[Registry]. See xref:bean-injection.adoc[Bean Injection].
-|`@BeanConfigInject` |To inject a configuration bean obtained from the xref:registry.adoc[Registry]. The bean is a POJO that represents
-a set of configuration options, which is automatically configured with values loaded via Camel xref:using-propertyplaceholder.adoc[Property Placeholders].
-|`@PropertyInject` |To inject a value using property placeholder.
-|`@Produce` |To inject a producer to send a message to an endpoint. See xref:pojo-producing.adoc[POJO Producing].
-|`@Consume` |To inject a consumer on a method. See xref:pojo-consuming.adoc[POJO Consuming].
-|`@BindToRegistry` |Used for binding a bean to the registry.
-  If no name is specified, then the bean will have its name auto computed based on the class name,
- field name, or method name where the annotation is configured.
-|`@DeferredContextBinding` | Used to indicate that if the target type is `CamelContextAware` then the `CamelContext` is deferred and injected later; after the bootstrap of Camel so the `CamelContext` is ready for use.
-|=======================================================================
-
-See more details at:
-
-* xref:pojo-consuming.adoc[POJO Consuming] to consume and possibly route messages from Camel
-* xref:pojo-producing.adoc[POJO Producing] to make it easy to produce camel messages from your POJOs
-* `@DynamicRouter` Annotation for creating a xref:components:eips:dynamicRouter-eip.adoc[Dynamic Router] from a POJO method
-* `@RecipientList` Annotation for creating a xref:components:eips:recipientList-eip.adoc[Recipient List] from a POJO method
-* `@RoutingSlip` Annotation for creating a xref:components:eips:routingSlip-eip.adoc[Routing Slip] for a POJO method
-* xref:bean-injection.adoc[Bean Injection] to inject Camel related resources into your POJOs
-* xref:using-exchange-pattern-annotations.adoc[Using Exchange Pattern Annotations]
-  describes how the pattern annotations can be used to change
-  the behaviour of method invocations with POJO Producing
-
-*Example*
-
-See the https://github.com/apache/camel-spring-boot-examples/tree/main/pojo[POJO Routing Example] (Spring Boot)
-for how to use the `@Consume` and `@Produce` annotations for routing and messaging.
-
-[summary="Inject placeholder values into fields and setters, several placeholders in the key, defaultValue; not for a RouteBuilder created with new",summary-hash=ea1b01a5]
-== Using @PropertyInject
-
-Camel allows injecting property placeholders in POJOs using
-the `@PropertyInject` annotation which can be set on fields and setter
-methods. For example, you can use that with `RouteBuilder` classes,
-such as shown below:
-
-._Java-only: injecting a property placeholder value with @PropertyInject_
+._Java-only: a route class with a property and a bean_
 [source,java]
 ----
-public class MyRouteBuilder extends RouteBuilder {
+public class OrderRoute extends RouteBuilder {
 
-    @PropertyInject("hello")
-    private String greeting;
+    @PropertyInject(value = "shop.name", defaultValue = "Books")
+    private String shop;
+
+    @BeanInject
+    private Discount discount;
 
     @Override
-    public void configure() throws Exception {
-        from("direct:start")
-            .transform().constant(greeting)
-            .to("{{result}}");
+    public void configure() {
+        from("direct:order")
+            .log("New order in " + shop)
+            .bean(discount, "price");
     }
 }
 ----
 
-Notice we have annotated the greeting field with `@PropertyInject` and
-define it to use the key `hello`. Camel will then lookup the property
-with this key and inject its value, converted to a String type.
+Camel sets the fields before it calls `configure()`.
 
-Camel injects the value when it post-processes the bean with its `CamelBeanPostProcessor`.
-Camel Main does this for the `RouteBuilder` classes it discovers and the ones you add to it,
-and Spring Boot for the `RouteBuilder` beans in the Spring context.
-A `RouteBuilder` that you create with `new` and add with `context.addRoutes(...)` is not post-processed,
-so its `@PropertyInject` fields stay `null`.
-In that case, use `propertyInject("hello", String.class)` in `configure()`,
-or `{\{hello}}` placeholders in the endpoint URIs and expressions.
+[summary="Table of the annotations PropertyInject, BeanInject, BeanConfigInject, EndpointInject, Produce, Consume, BindToRegistry and the ones for EIPs",summary-hash=72ef7d4b]
+== [[_annotations]]All Annotations
 
-You can also use multiple placeholders and text in the key, for example
-we can do:
+[cols="1,3",options="header"]
+|===
+| Annotation | What you get
+| `@PropertyInject` | <<_using_propertyinject,A property>>
+| `@BeanInject` | <<_using_beaninject,A bean>> of the xref:registry.adoc[Registry]
+| `@BeanConfigInject` | <<_many_properties_in_one_object,Many properties>> in one object
+| `@EndpointInject` | An endpoint, or a template that sends to it. See xref:pojo-producing.adoc[Sending Messages from a Java Class].
+| `@Produce` | A template, or your own interface, to send messages. See xref:pojo-producing.adoc[Sending Messages from a Java Class].
+| `@Consume` | The method is called for each message of an endpoint. See xref:pojo-consuming.adoc[Receiving Messages in a Java Class].
+| `@BindToRegistry` | The other way around: it adds an object to the xref:registry.adoc[Registry]
+| `@DynamicRouter`, `@RecipientList`, `@RoutingSlip` | The method says where the message goes. See the xref:components:eips:dynamicRouter-eip.adoc[Dynamic Router], xref:components:eips:recipientList-eip.adoc[Recipient List] and xref:components:eips:routingSlip-eip.adoc[Routing Slip].
+|===
 
-._Java-only: using multiple placeholders and text in @PropertyInject_
+[summary="Beans with @BindToRegistry, route classes that Camel finds, Spring beans; not a RouteBuilder that you create with new; no constructor injection",summary-hash=ff6f3f05]
+== Where They Work
+
+They work in the classes that Camel, or Spring Boot, creates for you:
+
+* Route classes that are found, or that you add to Camel Main
+* Classes with `@BindToRegistry`, and beans of Spring Boot
+
+They do not work in an object that you create yourself with `new`, also not in a `RouteBuilder` for `context.addRoutes(new OrderRoute())`. The fields are then `null`, and there is no error. In a `RouteBuilder`, call `propertyInject("shop.name", String.class)` in `configure()` instead.
+
+You can have them on a field, on a setter, and on a parameter of a method with `@BindToRegistry`:
+
+._Java-only: create a bean with a property and another bean_
 [source,java]
 ----
-@PropertyInject("Hello {{name}} how are you?")
-private String greeting;
+@BindToRegistry("orderService")
+public OrderService orderService(
+        @PropertyInject("shop.name") String shop,
+        @BeanInject Discount discount) {
+    return new OrderService(shop, discount);
+}
 ----
 
-This will lookup the placeholder with they key `name`.
+WARNING: They do not work on the parameters of a constructor. A class with `@BindToRegistry` needs a public constructor without parameters. Without it, the bean is not created, and there is no message about this (CAMEL-29089).
 
-You can also add a default value if the key does not exist, such as:
+With Spring Boot you can also use `@Autowired`, and with Quarkus `@Inject`, to get the beans and the objects of Camel, such as a `ProducerTemplate`.
 
-._Java-only: using a default value with @PropertyInject_
-[source,java]
-----
-@PropertyInject(value = "myTimeout", defaultValue = "5000")
-private int timeout;
-----
+[summary="A key, a text with placeholders, defaultValue, types such as int and Duration; the start fails when the key is missing",summary-hash=6c41c25b]
+== [[_using_propertyinject]]Properties
 
-[summary="separator splits a property into String[], List, Set, int[] or a Map from key=value pairs, typed Map values; no nested generic types",summary-hash=c3471f45]
-=== Using @PropertyInject with arrays, lists, sets or maps
+[cols="3,2",options="header"]
+|===
+| Annotation | What you get
+| `@PropertyInject("shop.name")` | The value of `shop.name`. When there is none, Camel does not start.
+| `@PropertyInject(value = "shop.name", defaultValue = "Books")` | `Books` when there is no value
+| `+@PropertyInject("Welcome to {{shop.name}}")+` | A text with values in it
+|===
 
-You can also use `@PropertyInject` to inject an array of values. For example, you may configure multiple hostnames
-in the configuration file, and need to inject this into an `String[]` or `List<String>` field.
-To do this, you need to tell Camel that the property value should be split using a separator, as follows:
+* The field can have another type, such as `int` or `boolean`.
+* For a time such as `5s`, use a `Duration`. A `long` gives an error.
 
-._Java-only: injecting an array of values using separator_
-[source,java]
-----
-@PropertyInject(value = "myHostnames", separator = ",")
-private String[] servers;
-----
+[summary="separator splits a value into an array, List, Set, or a Map of key=value",summary-hash=0f76b8db]
+=== [[_using_propertyinject_with_arrays_lists_sets_or_maps]]Lists and Maps
 
-TIP: You can also use list/set types, such as `List<String>` or `Set<String>` instead of array.
-
-Then in the `application.properties` file you can define the servers:
+Set a `separator` for a property with more than one value:
 
 [source,properties]
 ----
-myHostnames = serverA, serverB, serverC
+shop.hosts = web1, web2, web3
+shop.ports = web=80,mail=25
 ----
 
-TIP: This also works for fields that are not String based, such as `int[]` for numeric values.
-
-For `Map` types then the values are expected to be in `_key=value_` format, such as:
-
-[source,properties]
-----
-myServers = serverA=http://coolstore:4444,serverB=http://megastore:5555
-----
-
-You can then inject this into a `Map` as follows:
-
-._Java-only: injecting key-value pairs into a Map_
+._Java-only: a list, numbers by name_
 [source,java]
 ----
-@PropertyInject(value = "myServers", separator = ",")
-private Map servers;
-----
+@PropertyInject(value = "shop.hosts", separator = ",")
+private List<String> hosts;
 
-You can use generic types in the Map such as the values should be `Integer` values:
-
-._Java-only: injecting a Map with typed values_
-[source,java]
-----
-@PropertyInject(value = "ports", separator = ",")
+@PropertyInject(value = "shop.ports", separator = ",")
 private Map<String, Integer> ports;
 ----
 
-NOTE: The generic type can only be a single class type, and cannot be a nested complex type such as `Map<String,Map<Kind,Priority>>`.
+The spaces around a value are removed. You can also use an array, such as `String[]` or `int[]`, or a `Set`.
 
-[summary="Links to the Bean Injection and Bean Binding pages",summary-hash=78d2a3c9]
-== See Also
+[summary="@BeanConfigInject with a prefix fills an object with the properties that begin with it",summary-hash=2dbe4f48]
+== Many Properties in One Object
 
-** xref:bean-injection.adoc[Bean Injection]
-** xref:bean-binding.adoc[Bean Binding]
+When a class needs many properties, give them the same first part, and get them all in one object:
+
+[source,properties]
+----
+discount.percent = 15
+discount.max-price = 300
+----
+
+._Java-only: a class with setters, and where it is used_
+[source,java]
+----
+public class DiscountConfig {
+
+    private int percent;
+    private int maxPrice;
+
+    // getters and setters
+}
+
+public class OrderRoute extends RouteBuilder {
+
+    @BeanConfigInject("discount")
+    private DiscountConfig config;
+----
+
+`maxPrice` gets the value of `max-price`. For how names and values are matched, see xref:property-binding.adoc[Property Binding].
+
+[summary="@BeanInject by type or by name, and the errors when there is none or more than one",summary-hash=1bd7d93a]
+== [[_using_beaninject]]Beans
+
+[cols="1,2",options="header"]
+|===
+| Annotation | What you get
+| `@BeanInject` | The bean with the type of the field. When there is none, or more than one, Camel does not start. The error is `No bean could be found in the registry for` with the type, also when there are two.
+| `@BeanInject("tax")` | The bean with this name
+|===
+
+For how to add a bean, see xref:registry.adoc[Registry].

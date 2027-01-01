@@ -6,8 +6,7 @@
 :since: 3.7
 :supportlevel: Stable
 :tabs-sync-option:
-
-*Since Camel {since}*
+:category: transformation,json
 
 Camel supports https://github.com/datasonnet/datasonnet-mapper[DataSonnet] transformations to allow an
 xref:manual::expression.adoc[Expression] or xref:manual::predicate.adoc[Predicate] to be
@@ -25,6 +24,8 @@ To use a DataSonnet expression, use the following Java code:
 ----
 datasonnet("someDSExpression");
 ----
+
+include::partial$language-facts.adoc[]
 
 [summary="The table of options of the DataSonnet language",summary-hash=2817f056]
 == DataSonnet Options
@@ -243,7 +244,7 @@ The `ds.read` function of DataSonnet does the same for a value that is already a
 |cml.toBoolean(value) |`cml.toBoolean('true')` |Converts a string (`true`/`false`/`yes`/`no`/`1`/`0`) or number to boolean. Returns null for null input.
 |===
 
-[summary="cml.now, nowFmt, formatDate, formatDateLocale, parseDate, dateKey, formatNumber, parseDateTime, dateAdd with ISO-8601 periods, dateShift to a time zone, datePart",summary-hash=3b238392]
+[summary="cml.now, nowFmt, formatDate, formatDateLocale, parseDate, dateKey, formatNumber, parseDateTime, dateAdd with ISO-8601 periods, dateShift to a time zone, datePart",summary-hash=600f1aa9]
 === Date/Time Functions
 
 [width="100%",cols="20%,30%,50%",options="header",]
@@ -266,9 +267,9 @@ The `ds.read` function of DataSonnet does the same for a value that is already a
 
 |cml.dateKey(value) |`cml.dateKey(body.a) < cml.dateKey(body.b)` |A string for an ISO-8601 date or time that sorts in the order of time, to compare or sort dates and times with different UTC offsets. Two date-times of the same instant have the same key. Returns null for null input.
 
-|cml.formatNumber(value, format) |`cml.formatNumber(1234.5, '#,##0.00')` |Formats a number with a `java.text.DecimalFormat` pattern (rounded half up), in the default locale. Any other value (such as a string) is returned as is.
+|cml.formatNumber(value, format) |`+cml.formatNumber(1234.5, '#,##0.00')+` |Formats a number with a `java.text.DecimalFormat` pattern (rounded half up), in the default locale. Any other value (such as a string) is returned as is.
 
-|cml.formatNumberLocale(value, format, locale) |`cml.formatNumberLocale(1234.5, '#,##0.00', 'de')` |Like `cml.formatNumber`, in the given locale (a language tag such as `en` or `de-DE`).
+|cml.formatNumberLocale(value, format, locale) |`+cml.formatNumberLocale(1234.5, '#,##0.00', 'de')+` |Like `cml.formatNumber`, in the given locale (a language tag such as `en` or `de-DE`).
 
 |cml.parseDateTime(value, format, type) |`cml.parseDateTime('01/31/2020', 'MM/dd/yyyy', 'Date')` |Parses a string in the given format (ISO-8601 when the format is null), or a number of seconds since the epoch, into an ISO-8601 string of the given type: `Date`, `DateTime`, `LocalDateTime`, `Time` or `LocalTime`. Returns null for null input.
 
@@ -893,22 +894,3 @@ A DataSonnet object can not repeat a key, so where DataWeave repeats a key in a 
 script gives an array of the values: for elements that repeat under the same name (in an XML input, such as
 `payload.order` with two `item` elements), and for the text of mixed content (`__text`). An XML output does repeat the
 elements.
-
-[summary="The camel-datasonnet Maven dependency",summary-hash=8735d95d]
-== Dependencies
-
-To use scripting languages in your camel routes, you need to add a
-dependency on *camel-datasonnet*.
-
-If you use Maven you could just add the following to your `pom.xml`,
-substituting the version number for the latest and greatest release (see
-the download page for the latest versions).
-
-[source,xml]
-----
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-datasonnet</artifactId>
-  <version>x.x.x</version>
-</dependency>
-----

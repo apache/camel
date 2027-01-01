@@ -8,10 +8,7 @@
 :tabs-sync-option:
 :component-header: Only producer is supported
 :core:
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: core,script
 
 https://webassembly.org[WebAssembly (Wasm)] is a portable bytecode format that languages such as Rust, Go, C and C++
 compile to. https://wasi.dev[WASI] is the system interface those programs use for their standard input, output,
@@ -23,24 +20,16 @@ message body. Any program built for WASI Preview 1 can be used as it is, without
 inside the JVM on https://github.com/bytecodealliance/endive[Endive], a WebAssembly runtime written in Java, so no native
 code or external process is involved.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-    <dependency>
-        <groupId>org.apache.camel</groupId>
-        <artifactId>camel-wasm</artifactId>
-        <version>${camel-version}</version>
-    </dependency>
-----
-
-[summary="wasm:module loads the .wasm resource from classpath:, file: or http:; use a static URI, not toD, pick modules with Choice; tables of options",summary-hash=fbe692cc]
+[summary="wasm:module loads the .wasm resource from classpath:, file: or http:; use a static URI, not toD, pick modules with Choice; tables of options",summary-hash=a240835f]
 == URI format
 
 ----
 wasm:module[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 The `module` is the location of the `.wasm` file, loaded as a resource: from the classpath by default, or with a
 prefix such as `classpath:`, `file:` or `http:`. For example `wasm:classpath:upper.wasm` or

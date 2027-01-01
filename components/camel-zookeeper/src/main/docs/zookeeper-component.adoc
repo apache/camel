@@ -7,10 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: clustering,management,bigdata
+//Manually maintained attributes
+:infra: zookeeper
 
 The ZooKeeper component allows interaction with a
 https://zookeeper.apache.org/[ZooKeeper] cluster and exposes the
@@ -22,25 +21,16 @@ being set must be convertible to `byte[]`).
 3.  Create and retrieve the list of the child nodes attached to a
 particular node.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-zookeeper</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="zookeeper://zookeeper-server[:port][/path]; the path is the target znode; the tables of options and headers",summary-hash=5e55124d]
+[summary="zookeeper://zookeeper-server[:port][/path]; the path is the target znode; the tables of options and headers",summary-hash=d5b63b12]
 == URI format
 
 ----
 zookeeper://zookeeper-server[:port][/path][?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 The path from the URI specifies the node in the ZooKeeper server (a.k.a.
 _znode_) that will be the target of the endpoint:
@@ -105,7 +95,7 @@ value from that `WatchedEvent`. If the data is read initially (not
 triggered by a `WatchedEvent`) the `CamelZookeeperEventType` header will not
 be set.
 
-[summary="Write the body as byte[]; CamelZooKeeperNode path header, create=true, CamelZooKeeperVersion, DELETE via CamelZookeeperOperation, createMode",summary-hash=c299d594]
+[summary="Write the body as byte[]; CamelZooKeeperNode path header, create=true, CamelZooKeeperVersion, DELETE via CamelZookeeperOperation, createMode",summary-hash=01bc352c]
 === Writing to a _znode_
 
 The following snippet will write the payload of the exchange into the
@@ -244,7 +234,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelZookeeperOperation
-            constant: DELETE
+            expression:
+              constant:
+                expression: DELETE
         - to:
             uri: zookeeper://localhost:39913/somepath/somenode
 ----

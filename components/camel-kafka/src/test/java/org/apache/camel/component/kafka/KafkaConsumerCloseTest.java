@@ -158,18 +158,17 @@ class KafkaConsumerCloseTest extends CamelTestSupport {
     }
 
     @Test
-    void testReconnectOnBreakOnFirstErrorClosesWithClose() throws Exception {
+    void testBreakOnFirstErrorKeepsTheSameConsumer() throws Exception {
         consumerSupplier = TrackingMockConsumer::new;
-        AtomicBoolean failOnce = new AtomicBoolean(true);
+        AtomicBoolean failed = new AtomicBoolean();
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
-                from(kafkaUri("&autoCommitEnable=false&breakOnFirstError=true"))
+                from(kafkaUri("&autoCommitEnable=false&breakOnFirstError=true&breakOnFirstErrorDelayMs=0"))
                         .routeId("kafka")
                         .process(e -> {
-                            if (failOnce.getAndSet(false)) {
-                                throw new IllegalStateException("Simulated failure");
-                            }
+                            failed.set(true);
+                            throw new IllegalStateException("Simulated failure");
                         });
             }
         });
@@ -178,9 +177,10 @@ class KafkaConsumerCloseTest extends CamelTestSupport {
 
         first.addRecord(new ConsumerRecord<>(TOPIC, 0, 0L, null, "fail"));
 
-        awaitAssigned(1);
-        assertTrue(first.closeCalls.get() > 0, "The old consumer was not closed with close()");
-        assertEquals(0, first.closeWithOptionsCalls.get());
+        await().atMost(20, TimeUnit.SECONDS).until(failed::get);
+        await().during(2, TimeUnit.SECONDS).atMost(5, TimeUnit.SECONDS)
+                .until(() -> consumers.size() == 1 && first.closeCalls.get() == 0
+                        && first.closeWithOptionsCalls.get() == 0);
     }
 
     private void startRoute(String options) throws Exception {

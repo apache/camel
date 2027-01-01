@@ -1,100 +1,13 @@
 = Routes
+:description: What a route is, its id, description and other options, how to leave out a route or a step, which routes are loaded, and how to add, change, start and stop routes while Camel runs
+:tabs-sync-option:
 
-In Apache Camel, a _route_ is a set of processing steps that are applied to a message as it travels from a source to a destination. A route typically consists of a series of processing steps that are connected in a linear sequence.
+A route takes messages from one place, does something with them, and sends them on. It has one input, `from`, and any number of steps, which run one after the other.
 
-A Camel _route_ is where the integration flow is defined. For example, you can write a Camel route to specify how two systems can be integrated. You can also specify how the data can be manipulated, routed, or mediated between the systems.
+[summary="A route from a folder to a JMS queue with a filter, in Java, XML and YAML; diagram",summary-hash=90c764d5]
+== [[_writing_routes_in_java_using_the_java_dsl]]Example
 
-The routes are typically defined using a simple, declarative syntax that is easy to read and understand.
-Camel supports _coding_ routes in different xref:dsl.adoc[DSLs] of your choice.
-
-For instance, you could write a _route_ to consume files from an FTP server and send them to an http://activemq.apache.org[ActiveMQ] messaging system.
-A _route_ to do so, would look like this:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-from("ftp:myserver/folder")
-  .to("activemq:queue:cheese");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="ftp:myserver/folder"/>
-  <to uri="activemq:queue:cheese"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: ftp:myserver/folder
-      steps:
-        - to:
-            uri: activemq:queue:cheese
-----
-====
-
-[summary="Set the route id: routeId in Java DSL, the id attribute of route in XML, id of the route node in YAML",summary-hash=583e0d8f]
-== Naming routes
-
-You can assign names to your routes using the route id (`routeId` in Java DSL):
-
-[tabs]
-====
-
-Java::
-+
-In Java DSL you use `routeId` to declare the name/id of the route.
-+
-[source,java]
-----
-from("ftp:myserver/folder").routeId("myRoute")
-  .to("activemq:queue:cheese");
-----
-
-XML::
-+
-In XML DSL you use `id` in the `<route>` element to declare the name/id of the route.
-+
-[source,xml]
-----
-<route id="myRoute">
-  <from uri="ftp:myserver/folder"/>
-  <to uri="activemq:queue:cheese"/>
-</route>
-----
-
-YAML::
-+
-In YAML DSL you use `id` in the `- route` node to declare the name/id of the route.
-+
-[source,yaml]
-----
-- route:
-    id: myRoute
-    from:
-      uri: ftp:myserver/folder
-      steps:
-        - to:
-            uri: activemq:queue:cheese
-----
-====
-
-
-[summary="routeDescription and routeNote in Java, description and note in XML and YAML: read-only info with no runtime impact; also on EIPs",summary-hash=1b8fc1be]
-== Route Description and Notes
-
-You can add a description to your routes, for example to provide a short human summary of what the route does.
+This route reads the files of a folder. An order that is not a test goes to a queue:
 
 [tabs]
 ====
@@ -102,147 +15,30 @@ Java::
 +
 [source,java]
 ----
-from("ftp:myserver/folder").routeDescription("Routes files from the FTP server to internal messaging system")
-  .to("activemq:queue:cheese");
-----
-
-XML::
-+
-[source,xml]
-----
-<route description="Routes files from the FTP server to internal messaging system">
-  <from uri="ftp:myserver/folder"/>
-  <to uri="activemq:queue:cheese"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    description: "Routes files from the FTP server to internal messaging system"
-    from:
-      uri: ftp:myserver/folder
-      steps:
-        - to:
-            uri: activemq:queue:cheese
-----
-====
-
-A note on the other hand is like a _code comments_ for developers or some other kind of information you
-want to keep. Both the notes and descriptions has no impact at runtime but are read-only information.
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("ftp:myserver/folder").routeDescription("Routes files from the FTP server to internal messaging system")
-    .routeNote("The FTP server can be offline from time to time, and if so then just restart Camel")
-  .to("activemq:queue:cheese");
-----
-
-XML::
-+
-[source,xml]
-----
-<route description="Routes files from the FTP server to internal messaging system"
-       note="The FTP server can be offline from time to time, and if so then just restart Camel">
-  <from uri="ftp:myserver/folder"/>
-  <to uri="activemq:queue:cheese"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    description: "Routes files from the FTP server to internal messaging system"
-    note: "The FTP server can be offline from time to time, and if so then just restart Camel"
-    from:
-      uri: ftp:myserver/folder
-      steps:
-        - to:
-            uri: activemq:queue:cheese
-----
-====
-
-TIP: You can also add description and notes to EIP patterns
-
-
-[summary="Extend RouteBuilder and implement configure, as an anonymous class or a named class such as MyRoute; URIs wire endpoints",summary-hash=1071b860]
-== Writing Routes in Java using the Java DSL
-
-You can create a route using the Java language by extending the xref:manual::route-builder.adoc[`RouteBuilder` class], and implementing the `configure` method.
-
-Here's an example:
-
-._Java-only: anonymous RouteBuilder class_
-[source,java]
-----
-RouteBuilder builder = new RouteBuilder() {
-    public void configure() {
-        from("direct:a").to("direct:b");
-    }
-};
-----
-
-The code above is an anonymous class, and it's more common to create your own class when using Java DSL for example we
-can create a class called `MyRoute` which then implements the route as follows:
-
-._Java-only: named RouteBuilder class_
-[source,java]
-----
-import org.apache.camel.builder.RouteBuilder;
-
-public class MyRoute extends RouteBuilder {
+public class OrderRoute extends RouteBuilder {
 
     @Override
     public void configure() {
-        from("direct:a").to("direct:b");
+        from("file:inbox").routeId("orders")
+            .filter().jq(".test != true")
+                .to("jms:queue:orders")
+            .end()
+            .log("Done with ${file:name}");
     }
-
 }
-----
-
-As you can see from the code snippet above, Camel uses xref:manual::uris.adoc[URIs] to wire endpoints together.
-
-We refer to this way of writing route as using the xref:manual::java-dsl.adoc[Java DSL].
-
-[summary="precondition with a Simple test, such as a property placeholder equal to xml, decides once at startup if a route is included; vs autoStartup=false",summary-hash=d58e8f43]
-== Route Precondition
-
-The routes can be included or not according to the result of a test. You can express the condition for the tests using the simple language.
-Camel evaluates this condition only once during the initialization phase.
-
-NOTE: When a route is not included due to precondition, then the route is skipped by Camel, and it's not possible to include the route later during runtime.
-If you want to include the route, but not start the route, then you can set `autoStartup=false` on the route. Which allows to start the route later during runtime.
-
-Here's an example that includes the route only if the parameter `format` has been set to `xml`:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-from("direct:in").precondition("'{{format}}' == 'xml'")
-   .unmarshal().jaxb()
-   .to("direct:out");
 ----
 
 XML::
 +
 [source,xml]
 ----
-<route precondition="'{{format}}' == 'xml'">
-  <from uri="direct:in"/>
-  <unmarshal><jaxb contextPath="com.foo.model"/></unmarshal>
-  <to uri="direct:out"/>
+<route id="orders">
+    <from uri="file:inbox"/>
+    <filter>
+        <jq>.test != true</jq>
+        <to uri="jms:queue:orders"/>
+    </filter>
+    <log message="Done with ${file:name}"/>
 </route>
 ----
 
@@ -251,62 +47,157 @@ YAML::
 [source,yaml]
 ----
 - route:
-    precondition: "'{{format}}' == 'xml'"
+    id: orders
     from:
-      uri: "direct:in"
+      uri: file:inbox
       steps:
-        - unmarshal:
-            jaxb:
-              contextPath: com.foo.model
-        - to:
-            uri: direct:out
+        - filter:
+            expression:
+              jq:
+                expression: .test != true
+            steps:
+              - to:
+                  uri: jms:queue:orders
+        - log:
+            message: "Done with ${file:name}"
 ----
 ====
+The route, drawn by Camel:
 
-[summary="12-hex route checksum, stable across runs, and what it ignores; revision per route id on reload; getChecksum, JMX, camel get route --checksum",summary-hash=038aca2f]
-== Route Checksum and Revision
+image::route-orders.png["Diagram of the route: from file:inbox to a filter with jms:queue:orders in it, and then a log",268]
 
-Each route has a _checksum_ of the route as written, which tools such as the Camel CLI, an IDE or an AI agent use to
-tell which routes changed between two runs of an application, or after a reload. The same route gives the same checksum
-in every run.
+* `file:inbox` and `jms:queue:orders` are xref:endpoint.adoc[endpoints]. The first part is the xref:component.adoc[component].
+* `filter` is a step. There are many kinds of steps, the xref:components:eips:enterprise-integration-patterns.adoc[Enterprise Integration Patterns].
+* The same route can be written in xref:java-dsl.adoc[Java], xref:components:others:java-xml-io-dsl.adoc[XML] or xref:components:others:yaml-dsl.adoc[YAML], see xref:dsl.adoc[DSL].
 
-The checksum is a short hash (12 hex characters) of the whole route: its steps, their options and expressions, with
-property placeholders as written. It leaves out what does not change the route:
+[summary="routeId, description and note on a route; Java, XML and YAML",summary-hash=319b997b]
+== [[_naming_routes]][[_route_description_and_notes]]Id, Description and Note
 
-* the ids Camel generates (a route or step with an id of its own keeps it in the checksum), also the node prefix that a
-route template or a Kamelet gives the routes it creates, and the id of a Kamelet route without one of its own: the same
-templated route has the same checksum each time it is created;
-* where the route is in its source: moving the route in its file, or adding a route above it, keeps its checksum;
-* the parts that route configurations add to every route (their `onException`, `intercept` and `onCompletion`): a
-change in a shared route configuration does not change every route. The `onException` of a route itself is part of it;
-* the secrets in endpoint URIs, such as a password written in the URI, which are masked as in the logs.
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:inbox").routeId("orders")
+    .routeDescription("Sends the orders of the shop to the warehouse")
+    .routeNote("The folder is a network drive. Ask IT when it is away.")
+    .to("jms:queue:orders");
+----
 
-Each route also has a _revision_ in the running application: it is 1 when the route is added, and one more each time
-the route is added again with another checksum, such as when xref:route-reload.adoc[route reloading] changed it. A
-reload that brings the route back as it was keeps its revision. The revision follows the route id, and starts over
-when the application restarts: to compare two runs, compare the checksums. Camel keeps the revisions of the 10000 route
-ids used last.
+XML::
++
+[source,xml]
+----
+<route id="orders"
+       description="Sends the orders of the shop to the warehouse"
+       note="The folder is a network drive. Ask IT when it is away.">
+    <from uri="file:inbox"/>
+    <to uri="jms:queue:orders"/>
+</route>
+----
 
-The checksum and revision are on the `Route` (`getChecksum()` and `getRevision()`), on the route in JMX (the
-`Checksum` and `Revision` attributes), in the `route` developer console, and in the Camel CLI
-(`camel get route --checksum`). The `route-structure` and `route-dump` developer consoles have the checksum of each
-route, so the facts a tool keeps per line of a route know which version of the route they belong to. The Camel CLI
-gives the checksum of the routes of a source file without running it (`camel cmd route-structure orders.camel.yaml`):
-it is the one the route has when it runs.
+YAML::
++
+[source,yaml]
+----
+- route:
+    id: orders
+    description: Sends the orders of the shop to the warehouse
+    note: The folder is a network drive. Ask IT when it is away.
+    from:
+      uri: file:inbox
+      steps:
+        - to:
+            uri: jms:queue:orders
+----
+====
+* Give each route an `id`. You see it in the log, in metrics and in tools, and you need it to stop a route or to test it. Without it, the routes are `route1`, `route2` and so on, and the numbers change when you add a route.
+* The `description` says what the route does, and the `note` is for the developers. Both change nothing when the route runs. Unlike a comment in the source, tools show them. Steps can have an `id`, a `description` and a `note`, too.
 
-The checksum needs `camel-xml-io` on the classpath, which comes with `camel-core`, `camel-management` and the Camel
-CLI connector. Without it the routes have no checksum, and no revision.
+[summary="Table of the options of a route by subject: groups, start, errors, stop, and what you see",summary-hash=4ff9880f]
+== Options of a Route
 
-NOTE: The checksum covers the route, not the code it calls: changing a Java lambda in `.process(...)`, or a bean the route
-calls, does not change it. Neither does a property value the route uses, which is configuration, not another route, nor
-an object given to an endpoint DSL option, such as a `DataSource`, which is a bean. A
-route without an id of its own gets an id such as `route3`, which can move to another route when routes are added to or
-removed from its file: match such routes by their checksum.
+In Java, these are methods after `from`, such as `.autoStartup(false)`.
 
-[summary="Camel Main options routesIncludePattern, javaRoutesIncludePattern, routeFilterIncludePattern, autoStartupExcludePattern and exclude counterparts",summary-hash=c096eb5a]
-== Loading and filtering routes
+[cols="2,3",options="header"]
+|===
+| Option | What it does
+| `autoStartup` | With `false`, the route does not start with Camel, see <<_starting_a_route_later,below>>
+| `startupOrder` | A number: the lowest starts first, and stops last. See xref:configuring-route-startup-ordering-and-autostartup.adoc[Startup Order].
+| `precondition` | Leave out the route, see <<_route_precondition,below>>
+| `group` | A name for routes that belong together, see xref:route-group.adoc[Route Group]
+| `routeConfigurationId` | The xref:route-configuration.adoc[Route Configuration] to use
+| `errorHandler`, `errorHandlerRef` | The xref:error-handler.adoc[Error Handler] of this route
+| `routePolicyRef` | Code that runs when the route starts or stops, or for each message. See xref:route-policy.adoc[Route Policy].
+| `shutdownRoute`, `shutdownRunningTask` | How the route stops, see xref:graceful-shutdown.adoc[Graceful Shutdown]
+| `streamCache` | Whether a stream can be read again, see xref:stream-caching.adoc[Stream Caching]
+| `messageHistory`, `trace`, `logMask` | What you see in the log, see xref:tracer.adoc[Tracing Messages]
+| `inputType`, `outputType` | The type of data of the route, see xref:transformer.adoc[Transformer]
+| `nodePrefixId` | A text before the ids of all steps
+|===
 
-xref:components:others:main.adoc[Camel Main], which the Camel CLI uses as well, finds the routes to load in
+[summary="Table: disabled for a step, precondition for a route, autoStartup to start later",summary-hash=03267c66]
+== [[_leaving_out_a_step_and_notes_on_a_step]][[_route_precondition]]Leave Out a Route or a Step
+
+[cols="1,1,3",options="header"]
+|===
+| To leave out | Use | Then
+| A step | `disabled` | The message goes on to the next step
+| A route | `precondition` | The route is not there, and cannot be started later
+| The start of a route | `autoStartup` | The route is there, and you can start it later
+|===
+
+Set them in `application.properties`, to have other values in a test or for one customer:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("jms:queue:orders").routeId("partner")
+    .precondition("{{partner.enabled}}")
+    .to("bean:audit").disabled("{{audit.off}}")
+    .to("http:partner.example.com/orders");
+----
+
+XML::
++
+[source,xml]
+----
+<route id="partner" precondition="{{partner.enabled}}">
+    <from uri="jms:queue:orders"/>
+    <to uri="bean:audit" disabled="{{audit.off}}"/>
+    <to uri="http:partner.example.com/orders"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    id: partner
+    precondition: "{{partner.enabled}}"
+    from:
+      uri: jms:queue:orders
+      steps:
+        - to:
+            uri: bean:audit
+            disabled: "{{audit.off}}"
+        - to:
+            uri: http:partner.example.com/orders
+----
+====
+A `precondition` can also compare, in the xref:components:languages:simple-language.adoc[Simple] language, such as `+'{{format}}' == 'xml'+`.
+
+Camel reads them only once, at the start. To decide for each message, use a xref:components:eips:choice-eip.adoc[Choice] or a xref:components:eips:filter-eip.adoc[Filter].
+
+[summary="Camel Main options routesIncludePattern, javaRoutesIncludePattern, routeFilterIncludePattern, autoStartupExcludePattern and exclude counterparts",summary-hash=0bbcd960]
+== [[_loading_and_filtering_routes]]Which Routes Are Loaded
+
+xref:camel-main.adoc[Camel Main], which the Camel CLI uses as well, finds the routes to load in
 two places: route files (YAML, XML, Java source, ...) in the directories of `camel.main.routesIncludePattern`, and
 `RouteBuilder` classes in the registry or found by the classpath scanning of `camel.main.basePackageScan`. These options
 select which files, classes and routes Camel loads and starts:
@@ -350,72 +241,10 @@ camel.main.routesIncludePattern = file:routes/*.camel.yaml
 camel.main.autoStartupExcludePattern = kafka*
 ----
 
-[summary="Add, update, stop, start and remove routes while Camel runs, per CamelContext; change each instance of a scaled application",summary-hash=8de225ff]
-== Managing routes at runtime
+[summary="autoStartup=false, and start with the Camel CLI, control bus or RouteController",summary-hash=3b93c4d7]
+== [[_starting_a_route_later]]Start a Route Later
 
-You can add, update, stop, start and remove routes while Camel is running.
-The routes belong to the `CamelContext` of one JVM.
-When you run several instances of an application, change the routes in each instance.
-
-[summary="camelContext.addRoutes with a RouteBuilder, also after startup; new routes start right away when Camel runs",summary-hash=3958c2eb]
-=== Adding routes
-
-Add routes with `addRoutes`, also after Camel has started. When Camel runs, the new routes start right away:
-
-[source,java]
-----
-camelContext.addRoutes(new RouteBuilder() {
-    @Override
-    public void configure() {
-        from("direct:orders").routeId("orders")
-            .to("log:orders");
-    }
-});
-----
-
-[summary="RoutesLoader.updateRoutes replaces a route with the same id from a YAML or XML resource; ResourceHelper.fromString; change the from endpoint",summary-hash=f027b227]
-=== Updating routes
-
-`updateRoutes` of the `RoutesLoader` loads routes from a resource, such as a YAML or XML DSL file.
-A route with the id of an existing route replaces it: Camel stops and removes the old route, and starts the new one.
-You can create the resource from a `String` with `ResourceHelper.fromString`.
-The file extension of its location selects the DSL, so the YAML DSL needs `camel-yaml-dsl` on the classpath:
-
-[source,java]
-----
-String yaml = """
-    - route:
-        id: orders
-        from:
-          uri: direct:new-orders
-          steps:
-            - to:
-                uri: log:orders
-    """;
-Resource resource = ResourceHelper.fromString("orders.yaml", yaml);
-PluginHelper.getRoutesLoader(camelContext).updateRoutes(resource);
-----
-
-This is also how to change the `from` endpoint of a route: load the route again with the same id.
-In Java, stop and remove the route, then add the new route.
-
-[summary="Stop a route with the RouteController before removeRoute; removeRoute returns false for a route not stopped or not found",summary-hash=d10d9530]
-=== Removing routes
-
-A route must be stopped before it can be removed.
-`removeRoute` does not throw an exception for a route that is not stopped: it returns `false` and leaves the route
-as it was. It also returns `false` when there is no route with that id.
-
-[source,java]
-----
-camelContext.getRouteController().stopRoute("orders");
-boolean removed = camelContext.removeRoute("orders");
-----
-
-[summary="autoStartup=false in Java, XML, YAML; start via RouteController.startRoute, controlbus action=start, camel cmd start-route; getRouteStatus",summary-hash=c926f27b]
-=== Starting a route later
-
-A route with `autoStartup` set to `false` does not start with Camel:
+A route with `autoStartup` set to `false` waits until you start it:
 
 [tabs]
 ====
@@ -423,8 +252,8 @@ Java::
 +
 [source,java]
 ----
-from("file:inbox").routeId("import").autoStartup(false)
-    .to("log:import");
+from("file:archive").routeId("import").autoStartup(false)
+    .to("bean:importOrder");
 ----
 
 XML::
@@ -432,8 +261,8 @@ XML::
 [source,xml]
 ----
 <route id="import" autoStartup="false">
-    <from uri="file:inbox"/>
-    <to uri="log:import"/>
+    <from uri="file:archive"/>
+    <to uri="bean:importOrder"/>
 </route>
 ----
 
@@ -445,24 +274,100 @@ YAML::
     id: import
     autoStartup: false
     from:
-      uri: file:inbox
+      uri: file:archive
       steps:
         - to:
-            uri: log:import
+            uri: bean:importOrder
 ----
 ====
+[cols="1,3",options="header"]
+|===
+| Start it with | How
+| The command line | `camel cmd start-route --id=import`
+| Another route | `controlbus:route?routeId=import&action=start`, see xref:components::controlbus-component.adoc[Control Bus]
+| Java | `camelContext.getRouteController().startRoute("import")`, see xref:route-controller.adoc[Route Controller]
+|===
 
-You can start it, and stop it again, in several ways:
+Each way can stop a route, too. In Java, `getRouteStatus("import")` says `Started` or `Stopped`. Do not start the consumer of a route by yourself, as the route then stays `Stopped`.
 
-* From Java, with the xref:route-controller.adoc[Route Controller]: `camelContext.getRouteController().startRoute("import")`.
-* From a route, with the xref:components::controlbus-component.adoc[Control Bus]: `controlbus:route?routeId=import&action=start`.
-* From the command line, with the xref:camel-jbang.adoc[Camel CLI]: `camel cmd start-route --id=import`.
+[summary="addRoutes, updateRoutes from a YAML text, stopRoute and removeRoute in Java",summary-hash=deb771fd]
+== [[_managing_routes_at_runtime]][[_adding_routes]][[_updating_routes]][[_removing_routes]]Change Routes While Camel Runs
 
-`camelContext.getRouteController().getRouteStatus("import")` returns the status of the route, such as `Started` or
-`Stopped`. Start a route with one of the ways above, and not by starting its consumer (`route.getConsumer()`) yourself:
-the route then stays `Stopped`.
+While you develop, `camel run --dev` loads a file again when you save it, see xref:route-reload.adoc[Route Reload]. In Java, you can change routes with your own code:
 
-[summary="Link to the DSL page listing the DSLs for writing Camel routes",summary-hash=1c458920]
-== More Information
+._Java-only: add, replace and remove a route_
+[source,java]
+----
+// add a route: it starts right away
+camelContext.addRoutes(new OrderRoute());
 
-Check the xref:dsl.adoc[list of supported languages] that you can use for writing Camel routes.
+// replace the route with the same id
+String yaml = """
+    - route:
+        id: orders
+        from:
+          uri: direct:new-orders
+          steps:
+            - to:
+                uri: log:orders
+    """;
+Resource resource = ResourceHelper.fromString("orders.yaml", yaml);
+PluginHelper.getRoutesLoader(camelContext).updateRoutes(resource);
+
+// remove a route: stop it first
+camelContext.getRouteController().stopRoute("orders");
+boolean removed = camelContext.removeRoute("orders");
+----
+
+* `updateRoutes` finds out the DSL from the end of the file name. YAML needs `camel-yaml-dsl`.
+* `removeRoute` returns `false`, without an error, when the route is not stopped or not there.
+* This changes the routes in this JVM only. When the application runs more than once, do it in each of them.
+
+[summary="12-hex route checksum, stable across runs, and what it ignores; revision per route id on reload; getChecksum, JMX, camel get route --checksum",summary-hash=038aca2f]
+== Route Checksum and Revision
+
+Each route has a _checksum_ of the route as written, which tools such as the Camel CLI, an IDE or an AI agent use to
+tell which routes changed between two runs of an application, or after a reload. The same route gives the same checksum
+in every run.
+
+The checksum is a short hash (12 hex characters) of the whole route: its steps, their options and expressions, with
+property placeholders as written. It leaves out what does not change the route:
+
+* the ids Camel generates (a route or step with an id of its own keeps it in the checksum), also the node prefix that a
+route template or a Kamelet gives the routes it creates, and the id of a Kamelet route without one of its own: the same
+templated route has the same checksum each time it is created;
+* where the route is in its source: moving the route in its file, or adding a route above it, keeps its checksum;
+* the parts that route configurations add to every route (their `onException`, `intercept` and `onCompletion`): a
+change in a shared route configuration does not change every route. The `onException` of a route itself is part of it;
+* the secrets in endpoint URIs, such as a password written in the URI, which are masked as in the logs.
+
+Each route also has a _revision_ in the running application: it is 1 when the route is added, and one more each time
+the route is added again with another checksum, such as when xref:route-reload.adoc[route reloading] changed it. A
+reload that brings the route back as it was keeps its revision. The revision follows the route id, and starts over
+when the application restarts: to compare two runs, compare the checksums. Camel keeps the revisions of the 10000 route
+ids used last.
+
+The checksum and revision are on the `Route` (`getChecksum()` and `getRevision()`), on the route in JMX (the
+`Checksum` and `Revision` attributes), in the `route` developer console, and in the Camel CLI
+(`camel get route --checksum`). The `route-structure` and `route-dump` developer consoles have the checksum of each
+route, so the facts a tool keeps per line of a route know which version of the route they belong to. The Camel CLI
+gives the checksum of the routes of a source file without running it (`camel cmd route-structure orders.camel.yaml`):
+it is the one the route has when it runs.
+
+The checksum needs `camel-xml-io` on the classpath, which comes with `camel-core`, `camel-management` and the Camel
+CLI connector. Without it the routes have no checksum, and no revision.
+
+NOTE: The checksum covers the route, not the code it calls: changing a Java lambda in `.process(...)`, or a bean the route
+calls, does not change it. Neither does a property value the route uses, which is configuration, not another route, nor
+an object given to an endpoint DSL option, such as a `DataSource`, which is a bean. A
+route without an id of its own gets an id such as `route3`, which can move to another route when routes are added to or
+removed from its file: match such routes by their checksum.
+
+[summary="Links to DSL, Route Template, Route Configuration, Route Diagram and Testing",summary-hash=b32a0186]
+== [[_more_information]]See Also
+
+* xref:first-integration.adoc[Your First Integration]
+* xref:route-template.adoc[Route Template], to create many routes that are almost the same
+* xref:route-configuration.adoc[Route Configuration], for the same error handling in many routes
+* xref:route-diagram.adoc[Visual Route Diagrams]
+* xref:testing.adoc[Testing]

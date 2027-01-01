@@ -6,6 +6,7 @@
 :since: 4.17
 :supportlevel: Stable
 :tabs-sync-option:
+:category: testing,java,spring
 
 *Since Camel {since}*
 
@@ -251,7 +252,7 @@ void resetMocks() {
 }
 ----
 
-[summary="Annotations @DisableJmx, @EnableRouteCoverage, @MockEndpoints, @UseAdviceWith, @ProvidesBreakpoint, @ShutdownTimeout, @ExcludeRoutes and more",summary-hash=d2497eb0]
+[summary="Annotations @DisableJmx, @EnableRouteCoverage, @MockEndpoints, @UseAdviceWith, @ProvidesBreakpoint, @ShutdownTimeout, @ExcludeRoutes and more",summary-hash=81da9366]
 == Camel test annotations
 
 The following annotations can be used with `camel-spring-junit6` unit testing.

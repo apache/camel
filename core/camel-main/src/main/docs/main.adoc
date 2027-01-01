@@ -6,19 +6,72 @@
 :since: 3.0
 :supportlevel: Stable
 :tabs-sync-option:
+:category: core
 
 *Since Camel {since}*
 
-This module is used for running Camel standalone via a main class extended from `camel-main`.
+Camel Main runs Camel standalone, from a Java main class, without Spring Boot or Quarkus.
 
-[summary="Configure Camel Main in application.properties; the option tables per group follow in the subsections",summary-hash=25b10110]
+* xref:manual::camel-main.adoc[Camel Main] in the user manual is the guide: how to write, configure, run and package such an application.
+* This page lists all the options that you can set in `application.properties`.
+
+Most of these options also work with the Camel CLI, which runs on Camel Main.
+
+[summary="Configure Camel Main in application.properties; a table of all groups of options, such as camel.main, camel.server and camel.health",summary-hash=1ec4fe9e]
 == Configuration options
 
-When running Camel via `camel-main` you can configure Camel in the `application.properties` file.
-
-The following tables lists all the options:
+An option can be set in `application.properties`, as a JVM system property, or as an environment variable:
+`camel.main.shutdownTimeout`, `camel.main.shutdown-timeout` and `CAMEL_MAIN_SHUTDOWNTIMEOUT` are the same option.
 
 // main options: START
+[width="100%",cols="3,5,^1",options="header"]
+|===
+| Options | What they configure | Number
+
+| <<_camel_main_configurations,`camel.main.*`>> | Camel Main | 132
+| <<_camel_startup_condition_configurations,`camel.startupcondition.*`>> | Camel Startup Condition | 7
+| <<_camel_route_controller_configurations,`camel.routecontroller.*`>> | Camel Route Controller | 12
+| <<_camel_embedded_http_server_only_for_standalone_not_spring_boot_or_quarkus_configurations,`camel.server.*`>> | Camel Embedded HTTP Server (only for standalone; not Spring Boot or Quarkus) | 62
+| <<_camel_embedded_http_management_server_only_for_standalone_not_spring_boot_or_quarkus_configurations,`camel.management.*`>> | Camel Embedded HTTP management Server (only for standalone; not Spring Boot or Quarkus) | 31
+| <<_camel_debugger_configurations,`camel.debug.*`>> | Camel Debugger | 17
+| <<_camel_tracer_configurations,`camel.trace.*`>> | Camel Tracer | 15
+| <<_camel_security_policy_configurations,`camel.security.*`>> | Camel Security Policy | 6
+| <<_camel_jasypt_configurations,`camel.security.jasypt.*`>> | Camel Jasypt | 9
+| <<_camel_ssl_configurations,`camel.ssl.*`>> | Camel SSL | 29
+| <<_camel_thread_pool_configurations,`camel.threadpool.*`>> | Camel Thread Pool | 8
+| <<_camel_health_check_configurations,`camel.health.*`>> | Camel Health Check | 8
+| <<_camel_rest_dsl_configurations,`camel.rest.*`>> | Camel Rest-DSL | 33
+| <<_camel_aws_vault_configurations,`camel.vault.aws.*`>> | Camel AWS Vault | 14
+| <<_camel_gcp_vault_configurations,`camel.vault.gcp.*`>> | Camel GCP Vault | 8
+| <<_camel_azure_key_vault_configurations,`camel.vault.azure.*`>> | Camel Azure Key Vault | 13
+| <<_camel_kubernetes_vault_configurations,`camel.vault.kubernetes.*`>> | Camel Kubernetes Vault | 2
+| <<_camel_kubernetes_configmaps_vault_configurations,`camel.vault.kubernetescm.*`>> | Camel Kubernetes Configmaps Vault | 2
+| <<_camel_spring_cloud_config_vault_configurations,`camel.vault.springConfig.*`>> | Camel Spring Cloud Config Vault | 8
+| <<_camel_hashicorp_vault_configurations,`camel.vault.hashicorp.*`>> | Camel Hashicorp Vault | 28
+| <<_camel_ibm_secrets_manager_vault_configurations,`camel.vault.ibm.*`>> | Camel IBM Secrets Manager Vault | 12
+| <<_camel_cyberark_conjur_vault_configurations,`camel.vault.cyberark.*`>> | Camel CyberArk Conjur Vault | 12
+| <<_camel_sql_database_vault_configurations,`camel.vault.sql.*`>> | Camel SQL database Vault | 8
+| <<_camel_opentelemetry_configurations,`camel.opentelemetry.*`>> | Camel OpenTelemetry | 5
+| <<_camel_opentelemetry_2_configurations,`camel.opentelemetry2.*`>> | Camel OpenTelemetry 2 | 10
+| <<_camel_telemetry_dev_configurations,`camel.telemetryDev.*`>> | Camel Telemetry Dev | 9
+| <<_camel_mdc_configurations,`camel.mdc.*`>> | Camel MDC | 3
+| <<_camel_micrometer_metrics_configurations,`camel.metrics.*`>> | Camel Micrometer Metrics | 18
+| <<_fault_tolerance_eip_circuit_breaker_configurations,`camel.faulttolerance.*`>> | Fault Tolerance EIP Circuit Breaker | 11
+| <<_resilience4j_eip_circuit_breaker_configurations,`camel.resilience4j.*`>> | Resilience4j EIP Circuit Breaker | 25
+| <<_camel_saga_eip_long_running_actions_configurations,`camel.lra.*`>> | Camel Saga EIP (Long Running Actions) | 7
+| <<_camel_error_registry_configurations,`camel.errorRegistry.*`>> | Camel Error Registry | 10
+| <<_camel_genai_observability_configurations,`camel.aiObservability.*`>> | Camel GenAI Observability | 4
+| <<_camel_chaos_configurations,`camel.chaos.*`>> | Camel Chaos | 7
+| <<_camel_sanitizer_configurations,`camel.sanitizer.*`>> | Camel Sanitizer | 7
+| <<_camel_file_cluster_service_configurations,`camel.cluster.file.*`>> | Camel File Cluster Service | 10
+| <<_camel_kubernetes_cluster_service_configurations,`camel.cluster.kubernetes.*`>> | Camel Kubernetes Cluster Service | 15
+| <<_camel_zookeeper_cluster_service_configurations,`camel.cluster.zookeeper.*`>> | Camel ZooKeeper Cluster Service | 12
+| <<_camel_consul_cluster_service_configurations,`camel.cluster.consul.*`>> | Camel Consul Cluster Service | 17
+| <<_camel_jgroups_raft_cluster_service_configurations,`camel.cluster.jgroups-raft.*`>> | Camel JGroups Raft Cluster Service | 5
+| <<_camel_infinispan_remote_cluster_service_configurations,`camel.cluster.infinispan.*`>> | Camel Infinispan Remote Cluster Service | 16
+|===
+
+
 === Camel Main configurations
 The camel.main supports 132 options, which are listed below.
 
@@ -33,7 +86,7 @@ The camel.main supports 132 options, which are listed below.
 | `camel.main.autoConfigurationLogSummary` | Whether auto configuration should log a summary with the configured properties. This option is default enabled. | true | boolean
 | `camel.main.autoConfigurationSystemPropertiesEnabled` | Whether auto configuration should include JVM system properties as well. When enabled this allows to overrule any configuration using a JVM system property. For example to set a shutdown timeout of 5 seconds: -D camel.main.shutdown-timeout=5. Note that JVM system properties take precedence over OS environment variables. This option is default enabled. | true | boolean
 | `camel.main.autoStartup` | Whether Camel starts the routes automatically when it starts. When false, no route is started (CamelContext itself is always started), and you start the routes yourself, for example with CamelContext.getRouteController().startRoute(String). The default is true. | true | boolean
-| `camel.main.autoStartupExcludePattern` | Comma-separated patterns of the routes that are not started automatically when Camel starts. A pattern matches the route id or the endpoint URI of the route input, by exact match, wildcard or regular expression; for example kafka*,jms* excludes the routes that consume from Kafka or JMS. |  | String
+| `camel.main.autoStartupExcludePattern` | Comma-separated patterns of the routes that are not started automatically when Camel starts. A pattern matches the route id or the endpoint URI of the route input, by exact match, wildcard or regular expression; for example kafka&#42;,jms&#42; excludes the routes that consume from Kafka or JMS. |  | String
 | `camel.main.autowiredEnabled` | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. Default is true. | true | boolean
 | `camel.main.basePackageScan` | Package name to use as base (offset) for classpath scanning of RouteBuilder, org.apache.camel.TypeConverter, CamelConfiguration classes, and also classes annotated with org.apache.camel.Converter, or org.apache.camel.BindToRegistry. If you are using Spring Boot then it is instead recommended to use Spring Boots component scanning and annotate your route builder classes with Component. In other words only use this for Camel Main in standalone mode. |  | String
 | `camel.main.basePackageScanEnabled` | Whether base package scan is enabled. | true | boolean
@@ -70,13 +123,13 @@ The camel.main supports 132 options, which are listed below.
 | `camel.main.exchangeFactoryCapacity` | The capacity the pool (for each consumer) uses for storing exchanges. The default capacity is 100. | 100 | int
 | `camel.main.exchangeFactoryStatisticsEnabled` | Configures whether statistics is enabled on exchange factory. | false | boolean
 | `camel.main.extraShutdownTimeout` | Extra time, in seconds, that Camel Main waits on top of shutdownTimeout for CamelContext to stop, when the JVM is shutting down (such as on SIGTERM). shutdownTimeout is for the graceful shutdown of the routes, and the extra time for the other services. | 15 | int
-| `camel.main.fileConfigurations` | Comma-separated locations of additional properties files to load from the file system (not the classpath), each a directory with a file name pattern such as /var/app/secret/*.properties. Their properties take precedence over the application properties, except the camel.main options, which are already applied. Use it for configuration mounted in containers, such as secrets. |  | String
+| `camel.main.fileConfigurations` | Comma-separated locations of additional properties files to load from the file system (not the classpath), each a directory with a file name pattern such as /var/app/secret/&#42;.properties. Their properties take precedence over the application properties, except the camel.main options, which are already applied. Use it for configuration mounted in containers, such as secrets. |  | String
 | `camel.main.globalOptions` | Sets global options that can be referenced in the camel context Important: This has nothing to do with property placeholders, and is just a plain set of key/value pairs which are used to configure global options on CamelContext, such as a maximum debug logging length etc. |  | Map
 | `camel.main.groovyPreloadCompiled` | Whether to preload existing compiled Groovy sources from the compileWorkDir option on startup. This can be enabled to avoid compiling sources that already has been compiled during a build phase. | false | boolean
-| `camel.main.groovyScriptPattern` | Directories to scan for groovy source to be pre-compiled. For example: scripts/*.groovy will scan inside the classpath folder scripts for all groovy source files. By default, sources are scanned from the classpath, but you can prefix with file: to use file system. The directories are using Ant-path style pattern, and multiple directories can be specified separated by comma. This requires having camel-groovy JAR on the classpath. | classpath:camel-groovy/*,classpath:camel-groovy-compiled/* | String
+| `camel.main.groovyScriptPattern` | Directories to scan for groovy source to be pre-compiled. For example: scripts/&#42;.groovy will scan inside the classpath folder scripts for all groovy source files. By default, sources are scanned from the classpath, but you can prefix with file: to use file system. The directories are using Ant-path style pattern, and multiple directories can be specified separated by comma. This requires having camel-groovy JAR on the classpath. | classpath:camel-groovy/*,classpath:camel-groovy-compiled/* | String
 | `camel.main.inflightRepositoryBrowseEnabled` | Sets whether the inflight repository should allow browsing each inflight exchange. This is by default disabled as there is a very slight performance overhead when enabled. | false | boolean
 | `camel.main.javaRoutesExcludePattern` | Used for exclusive filtering RouteBuilder classes which are collected from the registry or via classpath scanning. The exclusive filtering takes precedence over inclusive filtering. The pattern is using Ant-path style pattern. Multiple patterns can be specified separated by comma. For example to exclude all classes starting with Bar use: &#42;&#42;/Bar&#42; To exclude all routes from a specific package use: com/mycompany/bar/&#42; To exclude all routes from a specific package and its sub-packages use double wildcards: com/mycompany/bar/&#42;&#42; And to exclude all routes from two specific packages use: com/mycompany/bar/&#42;,com/mycompany/stuff/&#42; |  | String
-| `camel.main.javaRoutesIncludePattern` | Used for inclusive filtering RouteBuilder classes which are collected from the registry or via classpath scanning. The exclusive filtering takes precedence over inclusive filtering. The pattern is using Ant-path style pattern. Multiple patterns can be specified separated by comma. For example to include all classes starting with Foo use: &#42;&#42;/Foo* To include all routes from a specific package use: com/mycompany/foo/&#42; To include all routes from a specific package and its sub-packages use double wildcards: com/mycompany/foo/&#42;&#42; And to include all routes from two specific packages use: com/mycompany/foo/&#42;,com/mycompany/stuff/&#42; |  | String
+| `camel.main.javaRoutesIncludePattern` | Used for inclusive filtering RouteBuilder classes which are collected from the registry or via classpath scanning. The exclusive filtering takes precedence over inclusive filtering. The pattern is using Ant-path style pattern. Multiple patterns can be specified separated by comma. For example to include all classes starting with Foo use: &#42;&#42;/Foo&#42; To include all routes from a specific package use: com/mycompany/foo/&#42; To include all routes from a specific package and its sub-packages use double wildcards: com/mycompany/foo/&#42;&#42; And to include all routes from two specific packages use: com/mycompany/foo/&#42;,com/mycompany/stuff/&#42; |  | String
 | `camel.main.jmxEnabled` | Whether JMX management is enabled (requires camel-management on the classpath). | true | boolean
 | `camel.main.jmxManagementMBeansLevel` | Which Camel objects are registered as JMX MBeans: ContextOnly (only the CamelContext), RoutesOnly (the CamelContext and the routes) or Default (the CamelContext, the routes and the processors). | Default | ManagementMBeansLevel
 | `camel.main.jmxManagementNamePattern` | The pattern for the name of the CamelContext in its JMX object names. Tokens: #name# and #camelId# (the CamelContext name) and #counter# (an incrementing counter). The default is #name#. | #name# | String
@@ -84,7 +137,7 @@ The camel.main supports 132 options, which are listed below.
 | `camel.main.jmxManagementRegisterRoutesCreateByTemplate` | Whether routes created by route templates (not Kamelets) should be registered for JMX management. Enabling this allows to have fine-grained monitoring and management of every route created via route templates. This is default enabled (unlike Kamelets) as routes created via templates is regarded as standard routes, and should be available for management and monitoring. | true | boolean
 | `camel.main.jmxManagementStatisticsLevel` | The level of the JMX performance statistics: Extended (additional statistics), Default (the CamelContext, routes and processors), RoutesOnly (only the CamelContext and routes) or Off. | Default | ManagementStatisticsLevel
 | `camel.main.jmxUpdateRouteEnabled` | Whether to allow updating routes at runtime via JMX using the ManagedRouteMBean. This is disabled by default, but can be enabled for development and troubleshooting purposes, such as updating routes in an existing running Camel via JMX and other tools. | false | boolean
-| `camel.main.loadHealthChecks` | Whether to load custom health checks by scanning the classpath for META-INF/services/org/apache/camel/health-check/*-check files. | false | boolean
+| `camel.main.loadHealthChecks` | Whether to load custom health checks by scanning the classpath for META-INF/services/org/apache/camel/health-check/&#42;-check files. | false | boolean
 | `camel.main.loadStatisticsEnabled` | Sets whether Camel load (inflight messages, not cpu) statistics is enabled (something like the unix load average). The statistics requires to have camel-management on the classpath as JMX is required. The default value is false. | false | boolean
 | `camel.main.loadTypeConverters` | Whether to load custom type converters by scanning classpath. This is used for backwards compatibility with Camel 2.x. It's recommended to migrate to use fast type converter loading by setting Converter(generateLoader = true) on your custom type converter classes. | false | boolean
 | `camel.main.logDebugMaxChars` | The maximum number of characters of the message body to include when Camel logs a message, such as in the log component and the error handler; a longer body is clipped. Use -1 to not log the body at all. When not set, the default limit of each logger applies. |  | int
@@ -94,26 +147,26 @@ The camel.main supports 132 options, which are listed below.
 | `camel.main.logName` | The global name to use for Log EIP. The name is by default the routeId or the source:line if source location is enabled. You can also specify the name using tokens: $\{class} - the logger class name (org.apache.camel.processor.LogProcessor) $\{contextId} - the camel context id $\{routeId} - the route id $\{groupId} - the route group id $\{nodeId} - the node id $\{nodePrefixId} - the node prefix id $\{source} - the source:line (source location must be enabled) ${source.name} - the source filename (source location must be enabled) ${source.line} - the source line number (source location must be enabled). For example to use the route and node id you can specify the name as: $\{routeId}/$\{nodeId} |  | String
 | `camel.main.mainListenerClasses` | Sets classes names that will be used for MainListener that makes it possible to do custom logic during starting and stopping camel-main. |  | String
 | `camel.main.mainListeners` | Sets main listener objects that will be used for MainListener that makes it possible to do custom logic during starting and stopping camel-main. |  | List
-| `camel.main.mdcLoggingKeysPattern` | Sets the pattern used for determine which custom MDC keys to propagate during message routing when the routing engine continues routing asynchronously for the given message. Setting this pattern to * will propagate all custom keys. Or setting the pattern to foo*,bar* will propagate any keys starting with either foo or bar. Notice that a set of standard Camel MDC keys are always propagated which starts with camel. as key name. The match rules are applied in this order (case insensitive): 1. exact match, returns true 2. wildcard match (pattern ends with a * and the name starts with the pattern), returns true 3. regular expression match, returns true 4. otherwise returns false Deprecated, use camel-mdc component instead |  | String
+| `camel.main.mdcLoggingKeysPattern` | Sets the pattern used for determine which custom MDC keys to propagate during message routing when the routing engine continues routing asynchronously for the given message. Setting this pattern to &#42; will propagate all custom keys. Or setting the pattern to foo&#42;,bar&#42; will propagate any keys starting with either foo or bar. Notice that a set of standard Camel MDC keys are always propagated which starts with camel. as key name. The match rules are applied in this order (case insensitive): 1. exact match, returns true 2. wildcard match (pattern ends with a &#42; and the name starts with the pattern), returns true 3. regular expression match, returns true 4. otherwise returns false Deprecated, use camel-mdc component instead |  | String
 | `camel.main.messageHistory` | Sets whether message history is enabled or not. Default is false. | false | boolean
 | `camel.main.messageSizeEnabled` | Sets whether message size observation is enabled (default is false). When enabled, Camel will compute the size of message body and headers (in bytes) per endpoint (for both IN and OUT directions) and make this available via JMX MBeans (min/max/mean body size and headers size). | false | boolean
 | `camel.main.modeline` | Whether to support JBang style //DEPS to specify additional dependencies when running Camel CLI | false | boolean
 | `camel.main.name` | Sets the name of the CamelContext. |  | String
 | `camel.main.producerTemplateCacheSize` | The maximum number of producers (one per endpoint) that the ProducerTemplate created by the runtime keeps in its cache. | 1000 | int
 | `camel.main.profile` | The Camel profile to run with: dev, test or prod. The dev profile turns on developer features by default, such as the developer console, tracing on standby, message history and extra runtime statistics, which add a little overhead. In Camel Main the prod profile sets the security policy (camel.security.policy) to fail, and Camel Main also loads classpath:application-\{profile}.properties when it exists. When not set, no profile is active. |  | String
-| `camel.main.routeFilterExcludePattern` | Comma-separated patterns of the routes to exclude; a matching route is not added, for example jms:* excludes the routes that consume from JMS. A pattern matches the route id or the endpoint URI of the route input, by exact match, wildcard or regular expression. It takes precedence over routeFilterIncludePattern. |  | String
-| `camel.main.routeFilterIncludePattern` | Comma-separated patterns of the routes to include; a route that matches none of them is not added. A pattern matches the route id or the endpoint URI of the route input, by exact match, wildcard or regular expression; for example foo* includes the routes whose id starts with foo. routeFilterExcludePattern takes precedence. |  | String
+| `camel.main.routeFilterExcludePattern` | Comma-separated patterns of the routes to exclude; a matching route is not added, for example jms:&#42; excludes the routes that consume from JMS. A pattern matches the route id or the endpoint URI of the route input, by exact match, wildcard or regular expression. It takes precedence over routeFilterIncludePattern. |  | String
+| `camel.main.routeFilterIncludePattern` | Comma-separated patterns of the routes to include; a route that matches none of them is not added. A pattern matches the route id or the endpoint URI of the route input, by exact match, wildcard or regular expression; for example foo&#42; includes the routes whose id starts with foo. routeFilterExcludePattern takes precedence. |  | String
 | `camel.main.routesBuilderClasses` | Sets classes names that implement RoutesBuilder. |  | String
 | `camel.main.routesBuilders` | Sets the RoutesBuilder instances. |  | List
 | `camel.main.routesCollectorEnabled` | Whether the routes collector is enabled or not. When enabled Camel will auto-discover routes (RouteBuilder instances from the registry and also load additional routes from the file system). The routes collector is default enabled. | true | boolean
 | `camel.main.routesCollectorIgnoreLoadingError` | Whether the routes collector should ignore any errors during loading and compiling routes. This is only intended for development or tooling. | false | boolean
-| `camel.main.routesExcludePattern` | Used for exclusive filtering of routes from directories. The exclusive filtering takes precedence over inclusive filtering. The pattern is using Ant-path style pattern. Multiple patterns can be specified separated by comma, as example, to exclude all the routes from a directory whose name contains foo use: &#42;&#42;/*foo*. |  | String
-| `camel.main.routesIncludePattern` | Used for inclusive filtering of routes from directories. The exclusive filtering takes precedence over inclusive filtering. The pattern is using Ant-path style pattern. Multiple patterns can be specified separated by comma, as example, to include all the routes from a directory whose name contains foo use: &#42;&#42;/*foo*. | classpath:camel/*,classpath:camel-template/*,classpath:camel-rest/* | String
+| `camel.main.routesExcludePattern` | Used for exclusive filtering of routes from directories. The exclusive filtering takes precedence over inclusive filtering. The pattern is using Ant-path style pattern. Multiple patterns can be specified separated by comma, as example, to exclude all the routes from a directory whose name contains foo use: &#42;&#42;/&#42;foo&#42;. |  | String
+| `camel.main.routesIncludePattern` | Used for inclusive filtering of routes from directories. The exclusive filtering takes precedence over inclusive filtering. The pattern is using Ant-path style pattern. Multiple patterns can be specified separated by comma, as example, to include all the routes from a directory whose name contains foo use: &#42;&#42;/&#42;foo&#42;. | classpath:camel/*,classpath:camel-template/*,classpath:camel-rest/* | String
 | `camel.main.routesReloadDirectory` | Directory to scan for route changes. Camel cannot scan the classpath, so this must be configured to a file directory. Development with Maven as build tool, you can configure the directory to be src/main/resources to scan for Camel routes in XML or YAML files. | src/main/resources/camel | String
 | `camel.main.routesReloadDirectoryRecursive` | Whether the directory to scan should include sub directories. Depending on the number of sub directories, then this can cause the JVM to startup slower as Camel uses the JDK file-watch service to scan for file changes. | false | boolean
 | `camel.main.routesReloadEnabled` | Used for enabling automatic routes reloading. If enabled then Camel will watch for file changes in the given reload directory, and trigger reloading routes if files are changed. | false | boolean
 | `camel.main.routesReloadInterval` | How often to scan the reload directory for changed files, in millis. A change is reloaded at the next scan, so a shorter interval reloads it sooner. A longer interval groups more of one save together: two files saved a second apart are one change at 2000 and two at 1000. | 2000 | long
-| `camel.main.routesReloadPattern` | Comma-separated Ant-style patterns of the files in the reload directory to watch for changes, such as *.yaml,*.xml (the default when not set). A pattern that starts with ! excludes what it matches, such as *,!inbox/** to watch every file except the files under the inbox folder. |  | String
+| `camel.main.routesReloadPattern` | Comma-separated Ant-style patterns of the files in the reload directory to watch for changes, such as &#42;.yaml,&#42;.xml (the default when not set). A pattern that starts with ! excludes what it matches, such as &#42;,!inbox/&#42;&#42; to watch every file except the files under the inbox folder. |  | String
 | `camel.main.routesReloadRemoveAllRoutes` | When reloading routes should all existing routes be stopped and removed. By default, Camel will stop and remove all existing routes before reloading routes. This ensures that only the reloaded routes will be active. If disabled then only routes with the same route id is updated, and any existing routes are continued to run. | true | boolean
 | `camel.main.routesReloadRestartDuration` | Whether to restart max duration when routes are reloaded. For example if max duration is 60 seconds, and a route is reloaded after 25 seconds, then this will restart the count and wait 60 seconds again. | false | boolean
 | `camel.main.shutdownLogInflightExchangesOnTimeout` | Whether to log, at INFO level, the inflight exchanges that are still running when a graceful shutdown times out (otherwise they are only logged at DEBUG level). This requires inflightRepositoryBrowseEnabled to be enabled. | true | boolean
@@ -147,7 +200,7 @@ The camel.main supports 132 options, which are listed below.
 | `camel.main.threadNamePattern` | Sets the thread name pattern used for creating the full thread name. The default pattern is: Camel (#camelId#) thread ##counter# - #name# Where #camelId# is the name of the CamelContext. and #counter# is a unique incrementing counter. and #name# is the regular thread name. You can also use #longName# which is the long thread name which can includes endpoint parameters etc. |  | String
 | `camel.main.tracing` | Sets whether tracing is enabled or not. Default is false. | false | boolean
 | `camel.main.tracingLoggingFormat` | To use a custom tracing logging format. The default format (arrow, routeId, label) is: %-4.4s [%-12.12s] [%-33.33s] | %-4.4s [%-12.12s] [%-33.33s] | String
-| `camel.main.tracingPattern` | Tracing pattern to match which node EIPs to trace. For example to match all To EIP nodes, use to*. The pattern matches by node and route id's Multiple patterns can be separated by comma. |  | String
+| `camel.main.tracingPattern` | Tracing pattern to match which node EIPs to trace. For example to match all To EIP nodes, use to&#42;. The pattern matches by node and route id's Multiple patterns can be separated by comma. |  | String
 | `camel.main.tracingStandby` | Whether to set tracing on standby. If on standby then the tracer is installed and made available. Then the tracer can be enabled later at runtime via JMX or via Tracer#setEnabled(boolean). | false | boolean
 | `camel.main.tracingTemplates` | Whether tracing should trace inner details from route templates (or kamelets). Turning this on increases the verbosity of tracing by including events from internal routes in the templates or kamelets. Default is false. | false | boolean
 | `camel.main.typeConverterStatisticsEnabled` | Sets whether type converter statistics is enabled. By default the type converter utilization statistics is disabled. Notice: If enabled then there is a slight performance impact under very heavy load. | false | boolean
@@ -188,8 +241,8 @@ The camel.routecontroller supports 12 options, which are listed below.
 | `camel.routecontroller.backOffMaxElapsedTime` | The maximum time in millis to keep trying to restart a route that failed to start, after which the controller gives up and the route stays stopped. The default 0 means no limit. |  | long
 | `camel.routecontroller.backOffMultiplier` | The multiplier applied to the delay after each failed attempt to restart a route, for exponential backoff. The default 1 keeps the same delay between the attempts. |  | double
 | `camel.routecontroller.enabled` | To enable using supervising route controller which allows Camel to start up and then, the controller takes care of starting the routes in a safe manner. This can be used when you want to start up Camel despite a route may otherwise fail fast during startup and cause Camel to fail to start up as well. By delegating the route startup to the supervising route controller, then it manages the startup using a background thread. The controller allows to be configured with various settings to attempt to restart failing routes. | false | boolean
-| `camel.routecontroller.excludeRoutes` | Pattern for filtering routes to be excluded as supervised. The pattern is matching on route id, and endpoint uri for the route. Multiple patterns can be separated by comma. For example to exclude all JMS routes, you can say jms:*. And to exclude routes with specific route ids mySpecialRoute,myOtherSpecialRoute. The pattern supports wildcards and uses the matcher from org.apache.camel.support.PatternHelper#matchPattern. |  | String
-| `camel.routecontroller.includeRoutes` | Pattern for filtering routes to be included as supervised. The pattern is matching on route id, and endpoint uri for the route. Multiple patterns can be separated by comma. For example to include all kafka routes, you can say kafka:*. And to include routes with specific route ids myRoute,myOtherRoute. The pattern supports wildcards and uses the matcher from org.apache.camel.support.PatternHelper#matchPattern. |  | String
+| `camel.routecontroller.excludeRoutes` | Pattern for filtering routes to be excluded as supervised. The pattern is matching on route id, and endpoint uri for the route. Multiple patterns can be separated by comma. For example to exclude all JMS routes, you can say jms:&#42;. And to exclude routes with specific route ids mySpecialRoute,myOtherSpecialRoute. The pattern supports wildcards and uses the matcher from org.apache.camel.support.PatternHelper#matchPattern. |  | String
+| `camel.routecontroller.includeRoutes` | Pattern for filtering routes to be included as supervised. The pattern is matching on route id, and endpoint uri for the route. Multiple patterns can be separated by comma. For example to include all kafka routes, you can say kafka:&#42;. And to include routes with specific route ids myRoute,myOtherRoute. The pattern supports wildcards and uses the matcher from org.apache.camel.support.PatternHelper#matchPattern. |  | String
 | `camel.routecontroller.initialDelay` | The delay in millis, after CamelContext has started, before the route controller starts the supervised routes. |  | long
 | `camel.routecontroller.threadPoolSize` | The number of threads used by the route controller scheduled thread pool that are used for restarting routes. The pool uses 1 thread by default, but you can increase this to allow the controller to concurrently attempt to restart multiple routes in case more than one route has problems starting. | 1 | int
 | `camel.routecontroller.unhealthyOnExhausted` | Whether to mark the route as unhealthy (down) when all restarting attempts (backoff) have failed and the route is not successfully started and the route manager is giving up. If setting this to false will make health checks ignore this problem and allow to report the Camel application as UP. | true | boolean
@@ -204,11 +257,11 @@ The camel.server supports 62 options, which are listed below.
 |===
 | Name | Description | Default | Type
 | `camel.server.authenticationEnabled` | Whether the embedded HTTP server authenticates the requests to authenticationPath: with HTTP Basic authentication when basicPropertiesFile is set, else with JWT bearer tokens when jwtKeystoreType is set. When neither is set, the server logs a warning and starts without authentication, or fails to start in the prod profile. | false | boolean
-| `camel.server.authenticationPath` | The path that requires authentication when authenticationEnabled is set, relative to the context path (path), such as /api/*. A path ending with * also matches all the paths below it. When not set, /* is used, so every request requires authentication. |  | String
+| `camel.server.authenticationPath` | The path that requires authentication when authenticationEnabled is set, relative to the context path (path), such as /api/&#42;. A path ending with &#42; also matches all the paths below it. When not set, /&#42; is used, so every request requires authentication. |  | String
 | `camel.server.authenticationRealm` | The realm sent in the WWW-Authenticate header of an HTTP 401 response. The default is vertx-web for HTTP Basic authentication; with JWT authentication the header is only sent when a realm is set. |  | String
 | `camel.server.basicPropertiesFile` | Properties file with the users, passwords and roles for HTTP Basic authentication, in the format of the Vert.x PropertyFileAuthentication (user.name=password,role), as a file path or classpath resource. Setting it selects HTTP Basic authentication when authenticationEnabled is set. |  | String
 | `camel.server.corsAccessControlMaxAge` | How long (in seconds) a browser may cache the answer of a preflight request, sent as the Access-Control-Max-Age header. When not set, the header is not sent. |  | Long
-| `camel.server.corsEnabled` | Whether the embedded HTTP server handles CORS (Cross-Origin Resource Sharing): it answers preflight requests and adds the Access-Control-* headers to the responses of requests with an Origin header. | false | boolean
+| `camel.server.corsEnabled` | Whether the embedded HTTP server handles CORS (Cross-Origin Resource Sharing): it answers preflight requests and adds the Access-Control-&#42; headers to the responses of requests with an Origin header. | false | boolean
 | `camel.server.corsExposedHeaders` | Comma-separated list of the HTTP response headers a browser may expose to the calling script, sent as the Access-Control-Expose-Headers header. |  | String
 | `camel.server.corsHeaders` | Comma-separated list of the HTTP headers allowed in a CORS request. When not set, the headers of the Access-Control-Request-Headers header of the preflight request are allowed. |  | String
 | `camel.server.corsMethods` | Comma-separated list of the HTTP methods (such as GET,POST) allowed in a CORS request. When not set, the methods of the Access-Control-Request-Method header of the preflight request are allowed. |  | String
@@ -226,7 +279,7 @@ The camel.server supports 62 options, which are listed below.
 | `camel.server.jwtKeystoreType` | The type of the keystore with the keys for JWT token validation, such as jks or pkcs12. Setting it selects JWT bearer token authentication when authenticationEnabled is set and basicPropertiesFile is not; jwtKeystorePath and jwtKeystorePassword are then required. |  | String
 | `camel.server.maxBodySize` | Maximum size in bytes of a request body the embedded HTTP server accepts; a larger request is rejected with HTTP 413. When not set, the Vert.x default of 10 MB applies; -1 means no limit. |  | Long
 | `camel.server.mcpAdvertisedScopes` | Comma-separated OAuth scopes advertised to clients for the MCP HTTP endpoint, in the scopes_supported of the RFC 9728 metadata and the scope of the WWW-Authenticate challenges. Set it when the authorization server expects other scope values in the authorization request than it puts in the access token, such as the resource-qualified scopes of Microsoft Entra ID. Access tokens are still checked against camel.server.mcp-required-scopes. When not set, the required scopes are advertised. Requires camel.server.mcp-oauth-profile to be configured. |  | String
-| `camel.server.mcpAllowedHosts` | Comma-separated list of hosts allowed in the Host header of a request to the MCP endpoint on the Vert.x streamable transport, such as mcp.example.com or localhost:*. Each entry is a host, or a host and a port, where the port may be an asterisk to match any port (or none). The host is compared ignoring case. When set, a request whose Host header is missing or not in the list is rejected with HTTP 421 (Misdirected Request), before its body is read and before any session is created; this protects a server on a private address against DNS rebinding. An entry with a scheme, a path or a wildcard for all hosts fails the startup. When not set, the Host header is not checked. |  | String
+| `camel.server.mcpAllowedHosts` | Comma-separated list of hosts allowed in the Host header of a request to the MCP endpoint on the Vert.x streamable transport, such as mcp.example.com or localhost:&#42;. Each entry is a host, or a host and a port, where the port may be an asterisk to match any port (or none). The host is compared ignoring case. When set, a request whose Host header is missing or not in the list is rejected with HTTP 421 (Misdirected Request), before its body is read and before any session is created; this protects a server on a private address against DNS rebinding. An entry with a scheme, a path or a wildcard for all hosts fails the startup. When not set, the Host header is not checked. |  | String
 | `camel.server.mcpAllowedOrigins` | Comma-separated list of origins allowed to call the MCP endpoint on the Vert.x streamable transport. Each entry is an exact origin (scheme, host and port), or ends with a colon and an asterisk to match any port. Scheme and host are compared ignoring case, and a default port (80 for http, 443 for https) may be left out. A wildcard for all origins is not supported: an entry that is not of the form scheme://host or scheme://host:port fails the startup. A request without an Origin header is always served; a request with an Origin header that is not allowed is rejected with HTTP 403. When not set, only loopback origins are allowed (localhost, 127.0.0.1 and ::1 on any port). |  | String
 | `camel.server.mcpEnabled` | Whether to expose ai-tool routes as MCP tools, ai-resource routes as MCP resources and ai-prompt routes as MCP prompts. Requires camel-mcp-server on the classpath. Use mcpTransport to choose streamable HTTP (default) or stdio for IDE subprocess integration. By default, the MCP server is not enabled. | false | boolean
 | `camel.server.mcpInstructions` | Top-level MCP instructions returned to clients on initialize. |  | String
@@ -245,7 +298,7 @@ The camel.server supports 62 options, which are listed below.
 | `camel.server.mcpSessionIdleTtl` | Idle TTL in milliseconds for MCP sessions on the Vert.x streamable transport. Sessions with no activity for longer than this interval are evicted. 0 disables idle eviction. | 300000 | long
 | `camel.server.mcpSessionKeepAliveInterval` | Keep-alive ping interval in milliseconds for MCP sessions on the Vert.x streamable transport. Dead sessions are evicted after consecutive ping failures. 0 disables keep-alive pings. | 30000 | long
 | `camel.server.mcpStateless` | Whether the Vert.x streamable transport serves the clients that open with an initialize handshake without a session, as the MCP streamable HTTP transport allows. When true, such a client gets no Mcp-Session-Id: each request is served on its own, so a restart of the application, or a request reaching another instance, does not end its session, and several instances need no session affinity. Such a client then receives no notifications from the server, such as a changed list of tools, and a GET or DELETE on the MCP endpoint is answered with HTTP 405. The session keep-alive and idle TTL options do not apply. Clients of protocol version 2026-07-28 never get a session. | false | boolean
-| `camel.server.mcpTags` | Comma-separated list of tag patterns selecting ai-tool routes as MCP tools, ai-resource routes as MCP resources and ai-prompt routes as MCP prompts. Matching is case-insensitive and supports exact match, wildcard prefix ( foo* ), and * to match all tags. Only routes registered under a matching tag are exposed; the untagged default pools are never exposed. When not set, nothing is exposed. |  | String
+| `camel.server.mcpTags` | Comma-separated list of tag patterns selecting ai-tool routes as MCP tools, ai-resource routes as MCP resources and ai-prompt routes as MCP prompts. Matching is case-insensitive and supports exact match, wildcard prefix ( foo&#42; ), and &#42; to match all tags. Only routes registered under a matching tag are exposed; the untagged default pools are never exposed. When not set, nothing is exposed. |  | String
 | `camel.server.mcpToolTimeout` | Per-call MCP tool execution timeout in milliseconds. A call exceeding the timeout returns an error result to the MCP client; the underlying route keeps running until it completes on its own. | 20000 | long
 | `camel.server.mcpTransport` | MCP transport selection: http (streamable HTTP on the embedded server, serving tools, resources and prompts) or stdio (JSON-RPC on process stdin/stdout for local agent subprocesses, serving tools and prompts only). | http | String
 | `camel.server.mergeFormAttributes` | Whether the form attributes of a request (application/x-www-form-urlencoded or multipart/form-data) are merged into the request parameters. | true | boolean
@@ -275,7 +328,7 @@ The camel.management supports 31 options, which are listed below.
 |===
 | Name | Description | Default | Type
 | `camel.management.authenticationEnabled` | Whether the embedded HTTP management server authenticates the requests to authenticationPath: with HTTP Basic authentication when basicPropertiesFile is set, else with JWT bearer tokens when jwtKeystoreType is set. When neither is set, the server logs a warning and starts without authentication, or fails to start in the prod profile. | false | boolean
-| `camel.management.authenticationPath` | The path that requires authentication when authenticationEnabled is set, relative to the context path (path), such as /api/*. A path ending with * also matches all the paths below it. When not set, /* is used, so every request requires authentication. |  | String
+| `camel.management.authenticationPath` | The path that requires authentication when authenticationEnabled is set, relative to the context path (path), such as /api/&#42;. A path ending with &#42; also matches all the paths below it. When not set, /&#42; is used, so every request requires authentication. |  | String
 | `camel.management.authenticationRealm` | The realm sent in the WWW-Authenticate header of an HTTP 401 response. The default is vertx-web for HTTP Basic authentication; with JWT authentication the header is only sent when a realm is set. |  | String
 | `camel.management.basicPropertiesFile` | Properties file with the users, passwords and roles for HTTP Basic authentication, in the format of the Vert.x PropertyFileAuthentication (user.name=password,role), as a file path or classpath resource. Setting it selects HTTP Basic authentication when authenticationEnabled is set. |  | String
 | `camel.management.devConsoleEnabled` | Whether to enable developer console (not intended for production use). Dev console must also be enabled on CamelContext. For example by setting camel.main.devConsoleEnabled=true in application.properties, or via code camelContext.setDevConsole(true);. If enabled then you can access a basic developer console on context-path: /q/dev. | false | boolean
@@ -352,7 +405,7 @@ The camel.trace supports 15 options, which are listed below.
 | `camel.trace.removeOnDump` | Whether all traced messages should be removed when the tracer is dumping. By default, the messages are removed, which means that dumping will not contain previous dumped messages. | true | boolean
 | `camel.trace.standby` | Whether to install the tracer in standby mode: it is installed but not enabled, and can be enabled later from Java, JMX or tooling. | false | boolean
 | `camel.trace.traceFilter` | A predicate that an exchange must match to be traced, in the simple language, or in another language with its name as prefix, such as jq:.foo. An exchange for which the predicate fails with an error is not traced. |  | String
-| `camel.trace.tracePattern` | Traces only the routes and nodes whose id matches one of the patterns, separated by commas. A pattern is an exact id, a wildcard such as foo* or a regular expression. |  | String
+| `camel.trace.tracePattern` | Traces only the routes and nodes whose id matches one of the patterns, separated by commas. A pattern is an exact id, a wildcard such as foo&#42; or a regular expression. |  | String
 | `camel.trace.traceRests` | Whether to trace the routes created from the Rest DSL. | true | boolean
 | `camel.trace.traceTemplates` | Whether to trace the routes created from route templates or Kamelets. | false | boolean
 |===
@@ -487,7 +540,7 @@ The camel.rest supports 33 options, which are listed below.
 | `camel.rest.contextPath` | Sets a leading context-path the REST services will be using. This can be used when using components such as camel-servlet where the deployed web application is deployed using a context-path. Or for components such as camel-jetty or camel-netty-http that includes a HTTP server. |  | String
 | `camel.rest.corsHeaders` | The CORS headers to send when enableCORS is set, by header name: Access-Control-Allow-Origin, Access-Control-Allow-Methods, Access-Control-Allow-Headers, Access-Control-Max-Age and Access-Control-Allow-Credentials. A header that is not set gets its default value, and Access-Control-Allow-Credentials is only sent when set. |  | Map
 | `camel.rest.dataFormatProperties` | Additional options to set on the data formats of the binding, by option name, such as prettyPrint=true. Prefix a key with json.in., json.out., xml.in. or xml.out. to set it only on the data format of the incoming or outgoing JSON or XML body. |  | Map
-| `camel.rest.enableCORS` | Whether to add the CORS headers (Access-Control-Allow-*) to the responses of the REST services, with the values of corsHeaders. This option is default false. | false | boolean
+| `camel.rest.enableCORS` | Whether to add the CORS headers (Access-Control-Allow-&#42;) to the responses of the REST services, with the values of corsHeaders. This option is default false. | false | boolean
 | `camel.rest.enableNoContentResponse` | Whether to return HTTP 204 with an empty body when a response contains an empty JSON object or XML root object. The default value is false. | false | boolean
 | `camel.rest.endpointProperties` | Additional options to set on the endpoints of the REST services, by option name. |  | Map
 | `camel.rest.host` | The hostname to use for exposing the REST services. When not set, it is computed by hostNameResolver. Components that serve the REST services on a shared HTTP server, such as platform-http and servlet, do not use it. |  | String
@@ -586,6 +639,23 @@ The camel.vault.kubernetescm supports 2 options, which are listed below.
 | Name | Description | Default | Type
 | `camel.vault.kubernetescm.configmaps` | The Kubernetes config maps to watch, separated by comma: a config map matches when its name contains the value, or matches it as a wildcard or regular expression pattern. These config maps trigger the reload in addition to the ones that configmap and configmap-binary property placeholders look up through the Kubernetes API server. |  | String
 | `camel.vault.kubernetescm.refreshEnabled` | Whether to reload the CamelContext when a Kubernetes config map is updated: one listed in configmaps, or one that a configmap or configmap-binary property placeholder looked up through the Kubernetes API server. Camel watches the config maps of the namespace of its Kubernetes client. | false | boolean
+|===
+
+
+=== Camel Spring Cloud Config Vault configurations
+The camel.vault.springConfig supports 8 options, which are listed below.
+
+[width="100%",cols="2,5,^1,2",options="header"]
+|===
+| Name | Description | Default | Type
+| `camel.vault.springConfig.label` | The label of the configuration to read, such as a git branch. When not set, the default label of the Config Server. |  | String
+| `camel.vault.springConfig.password` | The password for the HTTP basic authentication to the Spring Cloud Config Server. |  | String
+| `camel.vault.springConfig.profile` | The profile of the configuration to read. When not set: default. Camel reads the configuration of the application named as the CamelContext. |  | String
+| `camel.vault.springConfig.refreshEnabled` | Whether to reload the CamelContext when a property that the spring-config: property placeholders have read changes on the Spring Cloud Config Server, which Camel checks every refreshPeriod. | false | boolean
+| `camel.vault.springConfig.refreshPeriod` | The period (millis) between the checks of the Spring Cloud Config Server for changed properties. | 30000 | long
+| `camel.vault.springConfig.token` | The token that Camel sends to the Spring Cloud Config Server in the X-Config-Token header, which the server passes on to its backend, such as HashiCorp Vault. |  | String
+| `camel.vault.springConfig.uris` | Comma separated list of Spring Config Server URIs | http://localhost:8888 | String
+| `camel.vault.springConfig.username` | The user name for the HTTP basic authentication to the Spring Cloud Config Server, used when password is set. | user | String
 |===
 
 
@@ -693,7 +763,7 @@ The camel.opentelemetry supports 5 options, which are listed below.
 | Name | Description | Default | Type
 | `camel.opentelemetry.enabled` | Whether to enable tracing with OpenTelemetry, using the deprecated camel-opentelemetry. Setting any other camel.opentelemetry option also enables it, unless this option is false. | false | boolean
 | `camel.opentelemetry.encoding` | Whether to encode the dashes in the names of the trace context headers when they are sent with messaging components such as JMS, whose property names cannot contain dashes. | false | boolean
-| `camel.opentelemetry.excludePatterns` | Endpoint URIs to leave out of tracing, separated by commas; with traceProcessors also the ids of the processors. A pattern is an exact value, a wildcard such as direct:* or a regular expression. |  | String
+| `camel.opentelemetry.excludePatterns` | Endpoint URIs to leave out of tracing, separated by commas; with traceProcessors also the ids of the processors. A pattern is an exact value, a wildcard such as direct:&#42; or a regular expression. |  | String
 | `camel.opentelemetry.instrumentationName` | The name of the instrumentation scope of the OpenTelemetry tracer, used when no io.opentelemetry.api.trace.Tracer is in the registry. | camel | String
 | `camel.opentelemetry.traceProcessors` | Whether to create a span for each processor (step) of the routes, in addition to the spans of the endpoints. Use excludePatterns to leave processors out by id. | false | boolean
 |===
@@ -708,7 +778,7 @@ The camel.opentelemetry2 supports 10 options, which are listed below.
 | `camel.opentelemetry2.disableCoreProcessors` | Whether to leave the core processors of the routes (the EIPs such as log, bean or choice) out of tracing, so only the routes, the endpoints and, with traceProcessors, the custom processors get spans. | false | boolean
 | `camel.opentelemetry2.enabled` | Whether to enable tracing with OpenTelemetry, using camel-opentelemetry2. Setting any other camel.opentelemetry2 option also enables it, unless this option is false. Not used when camel.opentelemetry is enabled, as only one tracer is installed. | false | boolean
 | `camel.opentelemetry2.encoding` | Not used: camel-opentelemetry2 always encodes the dashes in the names of the trace context headers of JMS messages, and has no such option to set. | false | boolean
-| `camel.opentelemetry2.excludePatterns` | Endpoint URIs and processors to leave out of tracing, separated by commas. A processor is matched by its id and type, such as log1-log. A pattern is an exact value, a wildcard such as direct:* or a regular expression. |  | String
+| `camel.opentelemetry2.excludePatterns` | Endpoint URIs and processors to leave out of tracing, separated by commas. A processor is matched by its id and type, such as log1-log. A pattern is an exact value, a wildcard such as direct:&#42; or a regular expression. |  | String
 | `camel.opentelemetry2.includePatterns` | Endpoint URIs and processors to trace, separated by commas; when set, only the matching ones are traced, and excludePatterns still applies. A processor is matched by its id and type, such as log1-log. All are traced when not set. |  | String
 | `camel.opentelemetry2.instrumentationName` | Not used: camel-opentelemetry2 always names the instrumentation scope camel, and has no such option to set. | camel | String
 | `camel.opentelemetry2.stableSemanticConventions` | The areas of the OpenTelemetry semantic conventions for which the spans get the stable attribute names, separated by commas. Supported: http, where the spans of the HTTP components get names such as http.request.method and url.full instead of http.method and http.url, and database, where the spans of the database components get names such as db.system.name instead of db.system. The names are not changed when not set. |  | String
@@ -726,7 +796,7 @@ The camel.telemetryDev supports 9 options, which are listed below.
 | Name | Description | Default | Type
 | `camel.telemetryDev.disableCoreProcessors` | Whether to leave the core processors of the routes (the EIPs such as log, bean or choice) out of tracing, so only the routes, the endpoints and, with traceProcessors, the custom processors get spans. | false | boolean
 | `camel.telemetryDev.enabled` | Whether to enable the camel-telemetry-dev tracer, which logs each trace when it completes (with the logger LOG_TRACE); a tool for development. Setting any other camel.telemetryDev option also enables it, unless this option is false. Not used when camel.opentelemetry or camel.opentelemetry2 is enabled. | false | boolean
-| `camel.telemetryDev.excludePatterns` | Endpoint URIs and processors to leave out of tracing, separated by commas. A processor is matched by its id and type, such as log1-log. A pattern is an exact value, a wildcard such as direct:* or a regular expression. |  | String
+| `camel.telemetryDev.excludePatterns` | Endpoint URIs and processors to leave out of tracing, separated by commas. A processor is matched by its id and type, such as log1-log. A pattern is an exact value, a wildcard such as direct:&#42; or a regular expression. |  | String
 | `camel.telemetryDev.includePatterns` | Endpoint URIs and processors to trace, separated by commas; when set, only the matching ones are traced, and excludePatterns still applies. A processor is matched by its id and type, such as log1-log. All are traced when not set. |  | String
 | `camel.telemetryDev.stableSemanticConventions` | The areas of the OpenTelemetry semantic conventions for which the spans get the stable attribute names, separated by commas. Supported: http, where the spans of the HTTP components get names such as http.request.method and url.full instead of http.method and http.url, and database, where the spans of the database components get names such as db.system.name instead of db.system. The names are not changed when not set. |  | String
 | `camel.telemetryDev.traceCustomIdOnly` | Whether to trace only the routes and processors that are given an id explicitly. A route without a custom route id gets no spans at all (no route, processor or endpoint spans). In a traced route, only the processors with a custom id get spans (the custom processors also need traceProcessors). | false | boolean
@@ -742,8 +812,8 @@ The camel.mdc supports 3 options, which are listed below.
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
 | Name | Description | Default | Type
-| `camel.mdc.customExchangeHeaders` | The message headers to also put in the MDC, with the header name as key, separated by commas. A name may contain * as a wildcard for any characters, and then matches the whole header name: foo* matches the names that start with foo, and *foo* the names that contain foo. * alone adds all headers. |  | String
-| `camel.mdc.customExchangeProperties` | The exchange properties to also put in the MDC, with the property name as key, separated by commas. A name may contain * as a wildcard for any characters, and then matches the whole property name: foo* matches the names that start with foo, and *foo* the names that contain foo. * alone adds all properties. |  | String
+| `camel.mdc.customExchangeHeaders` | The message headers to also put in the MDC, with the header name as key, separated by commas. A name may contain &#42; as a wildcard for any characters, and then matches the whole header name: foo&#42; matches the names that start with foo, and &#42;foo&#42; the names that contain foo. &#42; alone adds all headers. |  | String
+| `camel.mdc.customExchangeProperties` | The exchange properties to also put in the MDC, with the property name as key, separated by commas. A name may contain &#42; as a wildcard for any characters, and then matches the whole property name: foo&#42; matches the names that start with foo, and &#42;foo&#42; the names that contain foo. &#42; alone adds all properties. |  | String
 | `camel.mdc.enabled` | Whether to enable the MDC service of camel-mdc, which puts the exchange id, message id, route id, CamelContext name, thread name, correlation id and breadcrumb id in the logging MDC (Mapped Diagnostic Context) while an exchange is routed. Setting any other camel.mdc option also enables it, unless this option is false. | false | boolean
 |===
 
@@ -764,7 +834,7 @@ The camel.metrics supports 18 options, which are listed below.
 | `camel.metrics.enableRouteEventNotifier` | Whether to capture the number of routes added, running and reloaded, with the MicrometerRouteEventNotifier. | true | boolean
 | `camel.metrics.enableRoutePolicy` | Whether to capture the processing times and the exchange counts of the routes and the CamelContext, with the MicrometerRoutePolicyFactory. routePolicyLevel selects which of them. | true | boolean
 | `camel.metrics.logMetricsOnShutdown` | Whether to log the metrics when the application shuts down. This option works independently of enableExchangeEventNotifier: the shutdown dump is produced even when the exchange event notifier is disabled. | false | boolean
-| `camel.metrics.logMetricsOnShutdownFilters` | The metrics to log on shutdown, separated by commas; all metrics when not set. A filter with a wildcard, such as camel.exchanges.*, matches every metric whose name contains the filter without the wildcard; other filters must equal the name. |  | String
+| `camel.metrics.logMetricsOnShutdownFilters` | The metrics to log on shutdown, separated by commas; all metrics when not set. A filter with a wildcard, such as camel.exchanges.&#42;, matches every metric whose name contains the filter without the wildcard; other filters must equal the name. |  | String
 | `camel.metrics.logMetricsOnShutdownFormat` | Format used to log metrics when application is shutting down. Either json (default) or prometheus format. | json | String
 | `camel.metrics.namingStrategy` | The naming style of the metrics: default uses the Micrometer naming convention (such as camel.exchanges.total), legacy uses the older names in camel case (such as CamelExchangesTotal). | default | String
 | `camel.metrics.path` | The path of the HTTP endpoint for Prometheus scraping, on the management HTTP server (camel.management.port), served when camel.management.metricsEnabled is true. | /observe/metrics | String
@@ -923,7 +993,7 @@ The camel.cluster.file supports 10 options, which are listed below.
 | `camel.cluster.file.clusterDataTaskTimeout` | The timeout of each attempt of a task that accesses the cluster files. An attempt that takes longer is canceled and retried, up to clusterDataTaskMaxAttempts. Useful when the root directory is on network storage, where I/O operations can block for long or unpredictable periods. | 10 | long
 | `camel.cluster.file.clusterDataTaskTimeoutUnit` | The time unit of clusterDataTaskTimeout. | SECONDS | TimeUnit
 | `camel.cluster.file.enabled` | Whether to enable this cluster service. | true | boolean
-| `camel.cluster.file.heartbeatTimeoutMultiplier` | Multiplier applied to the cluster leader acquireLockInterval to determine how long followers should wait before considering the leader stale. For example, if the leader updates its heartbeat every 2 seconds and the heartbeatTimeoutMultiplier is 3, followers will tolerate up to 2s * 3 = 6s of silence before declaring the leader unavailable. | 5 | int
+| `camel.cluster.file.heartbeatTimeoutMultiplier` | Multiplier applied to the cluster leader acquireLockInterval to determine how long followers should wait before considering the leader stale. For example, if the leader updates its heartbeat every 2 seconds and the heartbeatTimeoutMultiplier is 3, followers will tolerate up to 2s &#42; 3 = 6s of silence before declaring the leader unavailable. | 5 | int
 | `camel.cluster.file.root` | The directory that all the cluster members share, usually on a shared file system. It holds a lock file and a data file for each namespace, named after the namespace (the data file with the .dat extension). |  | String
 |===
 
@@ -961,7 +1031,7 @@ The camel.cluster.zookeeper supports 12 options, which are listed below.
 | `camel.cluster.zookeeper.basePath` | The ZooKeeper path under which each cluster namespace has its leader election node, named basePath/namespace. |  | String
 | `camel.cluster.zookeeper.connectTimeout` | The time in milliseconds that Curator waits for the connection to ZooKeeper before an operation fails with a connection loss. | 15000 | long
 | `camel.cluster.zookeeper.enabled` | Whether to enable this cluster service. | true | boolean
-| `camel.cluster.zookeeper.id` | The id of this cluster member, used as its participant id in the leader election. Must be unique among the cluster members. |  | String
+| `camel.cluster.zookeeper.id` | The id of this cluster member, used as its participant id in the leader election. Must be unique among the cluster members. A random id is generated when not set. |  | String
 | `camel.cluster.zookeeper.maxCloseWait` | The time in milliseconds that closing the Curator client waits for its background threads to end. | 1000 | long
 | `camel.cluster.zookeeper.namespace` | The Curator namespace, a path (without a leading slash) that Curator puts in front of all the paths it uses, basePath included. |  | String
 | `camel.cluster.zookeeper.nodes` | The ZooKeeper servers to connect to, as host:port separated by commas, for example zk1:2181,zk2:2181,zk3:2181. |  | String
@@ -1026,7 +1096,7 @@ The camel.cluster.infinispan supports 16 options, which are listed below.
 | `camel.cluster.infinispan.configurationUri` | The location of a Hot Rod client properties file for the RemoteCacheManager that the cluster service creates, read from the classpath unless it has a prefix such as file:. Not used when cacheContainer or cacheContainerConfiguration is set. |  | String
 | `camel.cluster.infinispan.enabled` | Whether to enable this cluster service. | true | boolean
 | `camel.cluster.infinispan.hosts` | The Hot Rod servers to connect to, as host or host:port separated by semicolons, for example server1:11222;server2:11222. The port defaults to 11222. Not used when cacheContainer or cacheContainerConfiguration is set. |  | String
-| `camel.cluster.infinispan.id` | The id of this cluster member, stored as the value of the leader key of the cache while this member is the leader. Must be unique among the cluster members. |  | String
+| `camel.cluster.infinispan.id` | The id of this cluster member, stored as the value of the leader key of the cache while this member is the leader. Must be unique among the cluster members: two members with the same id can be the leader at the same time. A random id is generated when not set. |  | String
 | `camel.cluster.infinispan.lifespan` | The lifespan of the leader key and of the membership entry of this member in the cache; they are refreshed every half lifespan, so a leader that stops refreshing loses the leadership when its key expires. In the unit of lifespanTimeUnit, must be greater than 0. | 30 | long
 | `camel.cluster.infinispan.lifespanTimeUnit` | The time unit of lifespan. | SECONDS | TimeUnit
 | `camel.cluster.infinispan.password` | The password to authenticate with the Infinispan server. Only used when secure is true. |  | String
@@ -1037,486 +1107,3 @@ The camel.cluster.infinispan supports 16 options, which are listed below.
 | `camel.cluster.infinispan.username` | The username to authenticate with the Infinispan server. Only used when secure is true. |  | String
 |===
 // main options: END
-
-[summary="Discover RouteBuilder, CamelConfiguration and @Converter classes from a base package set by option or the Main constructor",summary-hash=97df2985]
-== Package Scanning
-
-*Available since Camel 3.16*
-
-When running Camel standalone via `camel-main` JAR, then Camel will use package scanning to discover:
-
-- Camel routes by discovering `RouteBuilder` classes
-- Camel configuration classes by discovering `CamelConfiguration` classes or classes annotated with `@Configuration`.
-- Camel type converters by discovering classes annotated with `@Converter`
-
-To use package scanning then Camel needs to know the base package to use as _offset_. This
-can be specified either with the `camel.main.basePackage` option or via `Main` class as shown below:
-
-[source,java]
-----
-package com.foo.acme;
-
-public class MyCoolApplication {
-
-    public static void main(String[] args) {
-        Main main = new Main(MyCoolApplication.class);
-        main.run();
-    }
-
-}
-----
-
-In the example above, then we use `com.foo.acme` as the base package, which is done
-by passing in the class in the `Main` constructor. This is similar with how Spring Boot does this.
-
-Camel will then scan from the base package and the sub packages.
-
-[summary="camel.main.basePackageScanEnabled=false turns package scanning off, avoiding its small startup overhead",summary-hash=f3d8b91a]
-=== Disabling Package Scanning
-
-Package scanning can be turned off by setting `camel.main.basePackageScanEnabled=false`.
-
-There is a little overhead when using package scanning as Camel performs this scan during startup.
-
-[summary="application.properties and the profile file; CAMEL_MAIN_PROFILE, -pl locations, optional=true, which value wins; no YAML",summary-hash=83c551b5]
-== Where properties are loaded from
-
-By default, Camel Main loads `application.properties` from the classpath.
-The file is optional: the default location is `classpath:application.properties;optional=true`.
-
-When a profile is set, Camel Main also loads `application-<profile>.properties` from the classpath, if it exists.
-Camel Main takes the profile from the first of these that is set:
-
-* the JVM system property `camel.main.profile`, or the OS environment variable `CAMEL_MAIN_PROFILE`
-* the profile set in Java, such as `main.configure().withProfile("dev")`, or the `-profile` argument of `Main`
-* `camel.main.profile` in `application.properties`
-
-To load the properties from other locations, set the locations in one of these ways, which are checked in this order:
-
-* the `-pl` (or `-propertiesLocation`) argument of `Main`, or `main.setPropertyPlaceholderLocations(...)` in Java
-* the JVM system property `camel.main.property-placeholder-location`, or the OS environment variable
-`CAMEL_MAIN_PROPERTY_PLACEHOLDER_LOCATION`
-
-The `Main` arguments only apply when the application passes them on with `main.run(args)`.
-These locations replace the default locations, including the profile file.
-To still load `application.properties`, add it to the list:
-
-[source,bash]
-----
-java -jar myapp.jar -pl classpath:application.properties,file:/etc/myapp/myapp.properties
-----
-
-Separate multiple locations with a comma.
-A location without a prefix is on the classpath; use `file:` for a file on the file system.
-Add `;optional=true` to a location to ignore it when the file does not exist.
-The files must use the `.properties` syntax: Camel Main does not read `application.yaml`.
-
-When the same key is in more than one location, the value from the first location wins.
-So the values in the profile file win over the values in `application.properties`.
-JVM system properties and OS environment variables override the values from the files.
-For more ways to add properties, see the `camel.main.fileConfigurations` and `camel.main.cloudPropertiesLocation`
-options above.
-
-[summary="Configuration classes implementing CamelConfiguration with @BindToRegistry bean methods and an optional configure method",summary-hash=dbc52371]
-== Configuring Camel Main applications
-
-You can use _configuration_ classes to configure Camel Main applications from Java.
-
-IMPORTANT: In *Camel 3.16* onwards the configuration classes must either implement the interface `org.apache.camel.CamelConfiguration`,
-or be annotated with `@Configuration` (or both). In previous versions this was not required.
-
-For example to configure a Camel application by creating custom beans you can do:
-
-[source,java]
-----
-public class MyConfiguration implements CamelConfiguration {
-
-    @BindToRegistry
-    public MyBean myAwesomeBean() {
-        MyBean bean = new MyBean();
-        // do something on bean
-        return bean;
-    }
-
-    public void configure(CamelContext camelContext) throws Exception {
-        // this method is optional and can be omitted
-        // do any kind of configuration here if needed
-    }
-
-}
-----
-
-In the configuration class you can also have custom methods that creates beans, such as the `myAwesomeBean` method
-that creates the `MyBean` and registers it with the name `myAwesomeBean` (defaults to method name).
-
-This is similar to Spring Boot where you can also do this with the Spring Boot `@Bean` annotations,
-or in Quarkus/CDI with the `@Produces` annotation.
-
-[summary="Annotate a configuration class with org.apache.camel @Configuration instead of implementing CamelConfiguration",summary-hash=83b54db0]
-=== Using annotation based configuration classes
-
-Instead of configuration classes that implements `CamelConfiguration`, you can annotate the class with `org.apache.camel.@Configuration` as shown:
-
-[source,java]
-----
-@Configuration
-public class MyConfiguration {
-
-    @BindToRegistry
-    public MyBean myAwesomeBean() {
-        MyBean bean = new MyBean();
-        // do something on bean
-        return bean;
-    }
-}
-----
-
-[summary="Declare beans with camel.beans.name = #class:FQCN and set their properties, e.g. a DataSource; refer with #name or #bean:name",summary-hash=a72b94de]
-== Specifying custom beans
-
-Custom beans can be configured in `camel-main` via properties (such as in the `application.properties` file).
-
-For example to create a `DataSource` for a Postgress database, you can create a new bean instance via `#class:` with the class name (fully qualified).
-Properties on the data source can then additional configured such as the server and database name, etc.
-
-[source,properties]
-----
-camel.beans.myDS = #class:org.postgresql.jdbc3.Jdbc3PoolingDataSource
-camel.beans.myDS.dataSourceName = myDS
-camel.beans.myDS.serverName = mypostrgress
-camel.beans.myDS.databaseName = test
-camel.beans.myDS.user = testuser
-camel.beans.myDS.password = testpassword
-camel.beans.myDS.maxConnections = 10
-----
-
-The bean is registered in the Camel Registry with the name `myDS`.
-
-If you use the SQL component then the datasource can be configured on the SQL component:
-
-[source,properties]
-----
-camel.component.sql.dataSource = #myDS
-----
-
-To refer to a custom bean you may want to favour using `#bean:` style, as this states the intention more clearly that its referring to a bean,
-and not just a text value that happens to start with a `+#+` sign:
-
-[source,properties]
-----
-camel.component.sql.dataSource = #bean:myDS
-----
-
-[summary="camel.beans.name[key] syntax creates a LinkedHashMap bean; #class picks another java.util.Map implementation",summary-hash=4042d93e]
-=== Creating a custom map bean
-
-When creating a bean as a `java.util.Map` type, then you can use the `[]` syntax as shown below:
-
-[source,properties]
-----
-camel.beans.myApp[id] = 123
-camel.beans.myApp[name] = Demo App
-camel.beans.myApp[version] = 1.0.1
-camel.beans.myApp[username] = goofy
-----
-
-Camel will then create this as a `LinkedHashMap` type with the name `myApp` which is
-bound to the Camel xref:manual:ROOT:registry.adoc[Registry], with the data defined in the properties.
-
-If you desire a different `java.util.Map` implementation, then you can use `#class` style as shown:
-
-[source,properties]
-----
-camel.beans.myApp = #class:com.foo.MyMapImplementation
-camel.beans.myApp[id] = 123
-camel.beans.myApp[name] = Demo App
-camel.beans.myApp[version] = 1.0.1
-camel.beans.myApp[username] = goofy
-----
-
-[summary="Pass constructor arguments in #class:com.foo.MyBean(Hello World, true, 123) style in camel.beans properties",summary-hash=fe79d677]
-=== Creating a custom bean with constructor parameters
-
-When creating a bean then parameters to the constructor can be provided.
-Suppose we have a class `MyFoo` with a constructor:
-
-[source,java]
-----
-public class MyFoo {
-    private String name;
-    private boolean important;
-    private int id;
-
-    public MyFoo(String name, boolean important, int id) {
-        this.name = name;
-        this.important = important;
-        this.id = id;
-    }
-}
-----
-
-Then we can create a bean instance with name `foo` and provide parameters to the constructor as shown:
-
-[source,properties]
-----
-camel.beans.foo = #class:com.foo.MyBean("Hello World", true, 123)
-----
-
-[summary="Classes with a static builder() or newBuilder() method are created via build(); builderClass and builderMethod in YAML or XML",summary-hash=37c15b4c]
-=== Creating custom beans from a builder
-
-A class that has no public no-arg constructor but a public static `builder()` or `newBuilder()` method
-(Lombok `@Builder`, Immutables, LangChain4j, Spring AI, the AWS SDK v2, Jackson, protobuf, the JDK `HttpClient`
-and many others) is created via its builder: Camel calls the `builder()` method, sets the properties on the
-returned builder, and creates the bean with its `build()` method. A LangChain4j chat model is then declared like
-any other bean, with the property names of the builder's fluent setters:
-
-[source,properties]
-----
-camel.beans.chatModel = #class:dev.langchain4j.model.ollama.OllamaChatModel
-camel.beans.chatModel.baseUrl = http://localhost:11434
-camel.beans.chatModel.modelName = qwen2.5
-camel.beans.chatModel.timeout = 2m
-----
-
-If the builder has no `build()` method, Camel uses its single public no-arg method that returns the type.
-A class that has a public no-arg constructor is created with the constructor as usual, even if it also has a `builder()` method;
-a class whose builder is a separate class, or has several methods that return the type, is declared in YAML or XML
-with `builderClass` and `builderMethod` (see the xref:components:others:yaml-dsl.adoc[YAML DSL]).
-
-[summary="Call a static factory method with arguments using #class:FQCN#factoryMethodName(...) in camel.beans properties",summary-hash=e3f72022]
-=== Creating custom beans with factory method
-
-When creating a bean then parameters to a factorty method can be provided.
-Suppose we have a class `MyFoo` with a static factory method:
-
-[source,java]
-----
-public class MyFoo {
-    private String name;
-    private boolean important;
-    private int id;
-
-    private MyFoo() {
-        // use factory method
-    }
-
-    public static MyFoo buildFoo(String name, boolean important, int id) {
-        MyFoo foo = new MyFoo();
-        foo.name = name;
-        foo.important = important;
-        foo.id = id;
-        return foo;
-    }
-}
-----
-
-Then we can create a bean instance with name `foo` and provide parameters to the static factory method as shown:
-
-[source,properties]
-----
-camel.beans.foo = #class:com.foo.MyBean#buildFoo("Hello World", true, 123)
-----
-
-IMPORTANT: The syntax must use `#factoryMethodName` to tell Camel that the bean
-should be created from a factory method.
-
-[summary="Prefix a bean property with ? (camel.beans.foo.?company) to set it only if the bean has that option, instead of failing",summary-hash=cef879d8]
-=== Optional parameters on beans
-
-If a parameter on a bean is not mandatory then the parameter can be marked as optional using `?` syntax, as shown:
-
-[source,properties]
-----
-camel.beans.foo = #class:com.foo.MyBean("Hello World", true, 123)
-camel.beans.foo.?company = Acme
-----
-
-Then the company parameter is only set if `MyBean` has this option (silent ignore if no option present).
-Otherwise, if a parameter is set, and the bean does not have such a parameter, then an exception is thrown by Camel.
-
-[summary="An optional property placeholder (with ?) as a bean property value sets it only when the placeholder key exists",summary-hash=fe51b9af]
-=== Optional parameter values on beans
-
-If a parameter value on a bean is configured using xref:manual:ROOT:using-propertyplaceholder.adoc[Property Placeholder]
-and the placeholder is optional, then the placeholder can be marked as optional using `?` syntax, as shown:
-
-[source,properties]
-----
-camel.beans.foo = #class:com.foo.MyBean("Hello World", true, 123)
-camel.beans.foo.company = {{?companyName}}
-----
-
-Then the company parameter is only set if there is a property placeholder with the key _companyName_ (silent ignore if no option present).
-
-[summary="A default value after a colon in an optional property placeholder is used when the placeholder key does not exist",summary-hash=94cc6480]
-==== Default parameter values on beans
-
-It is possible to supply a default value (using `:defaultValue`) if the placeholder does not exist as shown:
-
-[source,properties]
-----
-camel.beans.foo = #class:com.foo.MyBean("Hello World", true, 123)
-camel.beans.foo.company = {{?companyName:Acme}}
-----
-
-Here the default value is _Acme_ that will be used if there is no property placeholder with the key _companyName_.
-
-[summary="Set nested bean properties with dots, such as camel.beans.foo.country.iso; Camel creates the nested object",summary-hash=1f447c97]
-=== Nested parameters on beans
-
-You can configure nested parameters separating them via `.` (dot).
-
-For example given this `Country` class:
-
-[source,java]
-----
-public class Country {
-    private String iso;
-    private String name;
-
-    public void setIso(String iso) {
-        this.iso = iso;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-}
-----
-
-Which is an option on the `MyBean` class.
-Then we can then configure its iso and name parameter as shown below:
-
-[source,properties]
-----
-camel.beans.foo = #class:com.foo.MyBean("Hello World", true, 123)
-camel.beans.foo.country.iso = USA
-camel.beans.foo.country.name = United States of America
-----
-
-Camel will automatically create an instance of `Country` if `MyBean` has a getter/setter for this option, and that the `Country` bean
-has a default no-arg constructor.
-
-[summary="Refer to the single bean of a type with #type:, e.g. camel.component.sql.dataSource = #type:javax.sql.DataSource",summary-hash=52b68a7c]
-=== Configuring singleton beans by their type
-
-In the example above the SQL component was configured with the name of the `DataSource`. There can be situations where you know there is only
-a single instance of a data source in the Camel registry. In such a situation you can instead refer to the class
-or interface type via the `#type:` prefix as shown below:
-
-[source,properties]
-----
-camel.component.sql.dataSource = #type:javax.sql.DataSource
-----
-
-If there is no bean in the registry with the type `javax.sql.DataSource` then the option isn't configured.
-
-[summary="#autowired makes Camel look up the single bean in the registry matching the option type, such as a DataSource",summary-hash=1d42e2e4]
-=== Autowiring beans
-
-The example above can be taken one step further by letting `camel-main` try to autowire the beans.
-
-[source,properties]
-----
-camel.component.sql.dataSource = #autowired
-----
-
-In this situation then `#autowrired` will make Camel detect the type of the `dataSource` option on the `SQL` component.
-Because type is a `javax.sql.DataSource` instance, then Camel will lookup in the registry if there is a single instance of the same type.
-If there is no such bean then the option isn't configured.
-
-[summary="java.util.Map beans in properties with the bracket syntax camel.beans.mymap[key]; registered under the map name",summary-hash=7b4aa68f]
-== Defining a Map bean
-
-You can specify `java.util.Map` beans in `camel-main` via properties (such as in the `application.properties` file).
-
-Maps have a special syntax with brackets as shown below:
-
-[source,properties]
-----
-camel.beans.mymap[table] = 12
-camel.beans.mymap[food] = Big Burger
-camel.beans.mymap[cheese] = yes
-camel.beans.mymap[quantity] = 1
-----
-
-The Map is registered in the Camel Registry with the name `mymap`.
-
-[summary="Quote Map keys that contain dots with single quotes, e.g. java.naming.provider.url for an LDAP environment",summary-hash=e4bd8654]
-=== Using dots in Map keys
-
-If the Map should contain keys with dots then the key must be quoted,
-as shown below using single quoted keys:
-
-[source,properties]
-----
-camel.beans.myldapserver['java.naming.provider.url'] = ldaps://ldap.local:636
-camel.beans.myldapserver['java.naming.security.principal'] = scott
-camel.beans.myldapserver['java.naming.security.credentials'] = tiger
-----
-
-[summary="List beans in properties with index brackets camel.beans.myprojects[0], [1], [2]; registered under the list name",summary-hash=3bbe87a9]
-== Defining a List bean
-
-This is similar to Map bean where the key is the index, eg 0, 1, 2, etc:
-
-[source,properties]
-----
-camel.beans.myprojects[0] = Camel
-camel.beans.myprojects[1] = Kafka
-camel.beans.myprojects[2] = Quarkus
-----
-
-The List is registered in the Camel Registry with the name `myprojects`.
-
-[summary="run() vs start(); durationMaxSeconds, durationMaxIdleSeconds, durationMaxMessages, durationMaxAction; DurationRoutePolicy",summary-hash=27e76e8e]
-== Running until the work is done
-
-`Main.run()` starts Camel and blocks until Camel is stopped, for example when the JVM is terminated.
-`Main.start()` starts Camel and returns right away. Your own code then decides when to call `stop()`.
-
-A batch job that must stop when its work is done can use `run()` with one of these options:
-
-[width="100%",cols="1,3",options="header"]
-|===
-| Option | Description
-| `camel.main.durationMaxSeconds` | Stop after this many seconds.
-| `camel.main.durationMaxIdleSeconds` | Stop when Camel has been idle for this many seconds: no message was created, completed or failed, and no message is inflight.
-| `camel.main.durationMaxMessages` | Stop after this many messages are done (completed or failed).
-| `camel.main.durationMaxAction` | What to do when a limit is hit: `shutdown` (the default) stops Camel and the JVM, and `stop` only stops the routes.
-|===
-
-For example, to import the files in a directory and stop when there have been no new files for 10 seconds:
-
-[source,properties]
-----
-camel.main.durationMaxIdleSeconds = 10
-----
-
-`camel.main.duration` is an alias of `durationMaxSeconds` that accepts a time unit, such as `5m`.
-`camel.main.durationHitExitCode` sets the exit code of the JVM when a limit is hit.
-
-These options apply to the whole application. To stop or suspend one route after a number of messages or seconds,
-use a `DurationRoutePolicy` on that route. It has no idle timeout:
-
-[source,java]
-----
-DurationRoutePolicy policy = new DurationRoutePolicy();
-policy.setMaxMessages(100);
-policy.setAction(DurationRoutePolicy.Action.STOP_ROUTE);
-
-from("file:inbox").routeId("import").routePolicy(policy)
-    .to("log:import");
-----
-
-A polling consumer, such as the xref:components::file-component.adoc[File] component, can tell the route that there is
-nothing to poll: with `sendEmptyMessageWhenIdle=true` it sends a message without a body when a poll finds nothing.
-The route can then stop itself, for example with the xref:components::controlbus-component.adoc[Control Bus]
-(`controlbus:route?routeId=current&action=stop`).
-
-[summary="Link to the Camel Examples repository with examples running Camel standalone with camel-main",summary-hash=12ac8ade]
-== Examples
-
-You can find a set of examples using `camel-main` in https://github.com/apache/camel-examples[Camel Examples]
-which demonstrate running Camel in standalone with `camel-main`.

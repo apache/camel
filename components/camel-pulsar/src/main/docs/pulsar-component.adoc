@@ -7,30 +7,40 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: messaging
+//Manually maintained attributes
+:infra: pulsar
 
-*Since Camel {since}*
+include::partial$component-facts.adoc[]
 
-*{component-header}*
-
-Maven users will need to add the following dependency to
-their `pom.xml` for this component.
-
-[source,xml]
-------------------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-pulsar</artifactId>
-    <!-- use the same version as your Camel core version -->
-    <version>x.y.z</version>
-</dependency>
-------------------------------------------------------------
-
-[summary="The pulsar:persistent or non-persistent://tenant/namespace/topic URI; the tables of options and headers",summary-hash=6f7d3554]
+[summary="The pulsar:persistent or non-persistent://tenant/namespace/topic URI; the tables of options and headers",summary-hash=55620f5b]
 == URI format
 
 ----------------------
 pulsar:[persistent|non-persistent]://tenant/namespace/topic
 ----------------------
+
+include::partial$component-options-links.adoc[]
+
+[summary="serviceUrl, authenticationClass AuthenticationToken with authenticationParams token:, pulsar+ssl and tlsTrustCertsFilePath; Failed to authenticate",summary-hash=abea8d64]
+== Connect and log in
+
+Set the cluster and the token once, in `application.properties`. All endpoints use them:
+
+[source,properties]
+----
+camel.component.pulsar.serviceUrl = pulsar://pulsar.example.com:6650
+camel.component.pulsar.authenticationClass = org.apache.pulsar.client.impl.auth.AuthenticationToken
+camel.component.pulsar.authenticationParams = token:{{env:PULSAR_TOKEN}}
+----
+
+The class and the parameters belong together: one without the other does nothing. For another way to log in, such as OAuth 2.0, use the class of
+that https://pulsar.apache.org/docs/security-overview/[authentication plugin of Pulsar], and the parameters it expects.
+
+For TLS, use `pulsar+ssl://pulsar.example.com:6651`. When the certificate comes from a private authority, give its certificate as a PEM file with
+`tlsTrustCertsFilePath`.
+
+With a wrong token, or without one, the route does not start: `PulsarClientException$AuthenticationException: Failed to authenticate`.
 
 [summary="camel.component.pulsar.service-url; YAML routes that send to a topic every five seconds and consume it with subscriptionName",summary-hash=44730104]
 == Usage

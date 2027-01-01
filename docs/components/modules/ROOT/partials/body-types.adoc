@@ -3,7 +3,8 @@
 include::jsonpathcount${body-types-module}:example$json/{shortname}.json[queries='bodytypecount=nodes$.bodyTypes.*']
 
 ifeval::[{bodytypecount} != 0]
-== Message Body
+// the anchor is for component-options-links: the id of the title goes to a section of the page with the same title
+== [[_generated_body]]Message Body
 
 [subs="attributes,quotes"]
 {body-types-intro}

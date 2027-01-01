@@ -26,7 +26,7 @@ version as Camel:
 </plugin>
 ----
 
-[summary="mvn compile camel:run runs the application in the Maven JVM with the project classpath, no compile; stop with Ctrl+C or -Dcamel.duration=60",summary-hash=b7e7c822]
+[summary="mvn compile camel:run runs the application in the Maven JVM with the project classpath, no compile; stop with Ctrl+C or -Dcamel.duration=60",summary-hash=fc89704f]
 == camel:run
 
 `camel:run` runs the Camel application from Maven, inside the Maven JVM, with the classpath of the project. You do not
@@ -72,7 +72,7 @@ The goal starts the application with the `main` method of a class, chosen in thi
 . Otherwise `org.apache.camel.spring.Main`, which needs `camel-spring-main` and loads the Spring XML files in
   `META-INF/spring/*.xml` (`applicationContextUri` and `fileApplicationContextUri` change this).
 
-[summary="camel:run options and properties: duration, durationIdle, durationMaxMessages (camel.duration.maxMessages), profile, loggingLevel, trace, mainClass",summary-hash=1b0b9abd]
+[summary="camel:run options and properties: duration, durationIdle, durationMaxMessages (camel.duration.maxMessages), profile, loggingLevel, trace, mainClass",summary-hash=568ead3c]
 === Options
 
 Set the options in the `<configuration>` of the plugin in the `pom.xml`, or on the command line with the property,
@@ -118,7 +118,7 @@ with a `<key>` and a `<value>`. The application runs inside the Maven JVM: prope
 must go in `MAVEN_OPTS` instead.
 |===
 
-[summary="-Dcamel.loggingLevel=INFO turns on colored console logging; the plugin writes log4j2.properties to target/classes, replacing the project one",summary-hash=93a4dc5f]
+[summary="-Dcamel.loggingLevel=INFO turns on colored console logging; the plugin writes log4j2.properties to target/classes, replacing the project one",summary-hash=061b2640]
 === Built-in logging
 
 When you want to see the log on the console without setting up logging in the project, turn on the built-in logging:
@@ -131,13 +131,13 @@ mvn camel:run -Dcamel.loggingLevel=INFO
 It logs to the console with colors, in a format like Spring Boot logging. The plugin writes a `log4j2.properties` file
 to `target/classes` for it, which then replaces the one of the project in `target/classes`.
 
-[summary="camel:run with the dev profile and live reload of XML, YAML and Java route files in src/main/resources; not RouteBuilder classes; routesDirectory",summary-hash=fa6b0bcb]
+[summary="camel:run with the dev profile and live reload of XML, YAML and Java route files in src/main/resources; not RouteBuilder classes; routesDirectory",summary-hash=dff412cc]
 == camel:dev
 
 `camel:dev` is `camel:run` in developer mode. It runs the application with the `dev`
 xref:profiles.adoc[profile] (unless you set `profile`), which turns on developer features such as the
 xref:camel-console.adoc[developer console], message history and the backlog tracer in standby. It also reloads the
-routes when a route file changes: XML, YAML and Java DSL files (`*.xml`, `*.yaml` and `*.java`) in
+routes when a route file changes: XML, YAML and Java DSL files (`+*.xml+`, `+*.yaml+` and `+*.java+`) in
 `src/main/resources` and its subdirectories.
 
 [source,bash]
@@ -158,7 +158,8 @@ mvn camel:dev
 ----
 
 NOTE: Only route files in the watched directory are reloaded. A `RouteBuilder` class in `src/main/java` is compiled
-code, and is not reloaded.
+code, and is not reloaded. Its routes are even gone after the first reload, unless you set
+`camel.main.routes-reload-remove-all-routes = false`. See xref:route-reload.adoc#_must_use_route_ids[Route Reload].
 
 `camel:dev` has the options of `camel:run`, and:
 
@@ -170,7 +171,7 @@ code, and is not reloaded.
 resource directory of the project (`src/main/resources`).
 |===
 
-[summary="camel:dev with the route debugger for IDEs: adds camel-debug, JMX, suspend option (true) until a debugger attaches; CAMEL_DEBUGGER_SUSPEND conflict",summary-hash=2a643ae0]
+[summary="camel:dev with the route debugger for IDEs: adds camel-debug, JMX, suspend option (true) until a debugger attaches; CAMEL_DEBUGGER_SUSPEND conflict",summary-hash=fac43d3f]
 == camel:debug
 
 `camel:debug` is `camel:dev` with the route debugger on, so you can set breakpoints in the routes and step through

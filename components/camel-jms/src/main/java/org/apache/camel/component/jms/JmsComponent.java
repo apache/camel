@@ -1319,6 +1319,7 @@ public class JmsComponent extends HeaderFilterStrategyComponent {
         if (cf != null) {
             endpoint.getConfiguration().setConnectionFactory(cf);
         }
+        configureConnectionFactoryOptions(endpoint, parameters);
 
         // with a username and password then wrap the connection factory, unless the configuration created it with them
         String cfUsername = getAndRemoveParameter(parameters, "username", String.class, getConfiguration().getUsername());
@@ -1378,6 +1379,15 @@ public class JmsComponent extends HeaderFilterStrategyComponent {
         setProperties(endpoint, parameters);
 
         return endpoint;
+    }
+
+    /**
+     * Allows derived classes to set the endpoint options that the configuration creates its connection factory with,
+     * and to remove them from the parameters. {@link #setProperties(Endpoint, Map)} is too late for them: with a
+     * username and password, the connection factory is created before it, unless one is set.
+     */
+    protected void configureConnectionFactoryOptions(JmsEndpoint endpoint, Map<String, Object> parameters) throws Exception {
+        // noop
     }
 
     /**

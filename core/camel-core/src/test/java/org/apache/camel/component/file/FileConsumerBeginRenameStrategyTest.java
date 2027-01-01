@@ -43,7 +43,8 @@ public class FileConsumerBeginRenameStrategyTest extends ContextTestSupport {
         mock.expectedMessageCount(1);
         mock.expectedBodiesReceived("Hello Paris");
 
-        template.sendBodyAndHeader(fileUri("reports"), "Hello Paris", Exchange.FILE_NAME, TEST_FILE_NAME_1);
+        template.sendBodyAndHeader(atomicFileUri("reports"), "Hello Paris", Exchange.FILE_NAME,
+                TEST_FILE_NAME_1);
 
         mock.assertIsSatisfied();
     }
@@ -61,7 +62,8 @@ public class FileConsumerBeginRenameStrategyTest extends ContextTestSupport {
         MockEndpoint mock = getMockEndpoint("mock:report");
         mock.expectedBodiesReceived("Hello London");
 
-        template.sendBodyAndHeader(fileUri("reports"), "Hello London", Exchange.FILE_NAME, TEST_FILE_NAME_2);
+        template.sendBodyAndHeader(atomicFileUri("reports"), "Hello London", Exchange.FILE_NAME,
+                TEST_FILE_NAME_2);
 
         mock.assertIsSatisfied();
     }

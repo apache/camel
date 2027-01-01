@@ -130,6 +130,23 @@ public class YamlRoutesBuilderLoader extends YamlRoutesBuilderLoaderSupport {
 
             @Override
             public void configure() throws Exception {
+                try {
+                    configureResource();
+                } finally {
+                    // knowing this is the last time an YAML may have been parsed, we can clear the
+                    // cache, also when it failed, so a corrected file has its beans created again
+                    // (route may get reloaded later)
+                    Resource resource = ctx.getResource();
+                    if (resource != null) {
+                        preparseDone.remove(resource.getLocation());
+                    }
+                    if (preparseDone.isEmpty()) {
+                        beansDeserializer.clearCache();
+                    }
+                }
+            }
+
+            private void configureResource() throws Exception {
                 setDeserializationContext(root, ctx);
 
                 Object target = preConfigureNode(root, ctx, false);
@@ -172,17 +189,6 @@ public class YamlRoutesBuilderLoader extends YamlRoutesBuilderLoaderSupport {
                 }
 
                 configureFileErrorHandler();
-
-                // knowing this is the last time an YAML may have been parsed, we can clear the
-                // cache
-                // (route may get reloaded later)
-                Resource resource = ctx.getResource();
-                if (resource != null) {
-                    preparseDone.remove(resource.getLocation());
-                }
-                if (preparseDone.isEmpty()) {
-                    beansDeserializer.clearCache();
-                }
             }
 
             /**
@@ -299,18 +305,10 @@ public class YamlRoutesBuilderLoader extends YamlRoutesBuilderLoaderSupport {
                     }
                     return true;
                 } else if (item instanceof TransformersDefinition definition) {
-                    if (definition.getTransformers() != null) {
-                        getCamelContext().getCamelContextExtension()
-                                .getContextPlugin(Model.class)
-                                .getTransformers().addAll(definition.getTransformers());
-                    }
+                    registerTransformers(definition);
                     return true;
                 } else if (item instanceof ValidatorsDefinition definition) {
-                    if (definition.getValidators() != null) {
-                        getCamelContext().getCamelContextExtension()
-                                .getContextPlugin(Model.class)
-                                .getValidators().addAll(definition.getValidators());
-                    }
+                    registerValidators(definition);
                     return true;
                 }
 
@@ -396,7 +394,7 @@ public class YamlRoutesBuilderLoader extends YamlRoutesBuilderLoaderSupport {
                             // inlined beans
                             Node beans = nt.getValueNode();
                             setDeserializationContext(beans, ctx);
-                            Object output = beansDeserializer.construct(beans);
+                            Object output = beansDeserializer.preParse(beans);
                             if (output != null) {
                                 list.add(output);
                             }

@@ -7,28 +7,14 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cloud,ai
 //Manually maintained attributes
 :group: Google
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The Google Cloud Vision component provides access to https://cloud.google.com/vision[Google Cloud Vision API] via
 the https://github.com/googleapis/java-cloud-vision[Google Cloud Vision Client for Java].
 
-Maven users will need to add the following dependency to their pom.xml
-for this component:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-google-vision</artifactId>
-    <!-- use the same version as your Camel core version -->
-    <version>x.x.x</version>
-</dependency>
-----
+include::partial$component-facts.adoc[]
 
 [[GoogleVision-AuthenticationConfiguration]]
 
@@ -55,15 +41,14 @@ export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
 ----
 
 
-[summary="The google-vision://operation URI; a labelDetection example in Java, XML and YAML; tables of options and headers",summary-hash=7c53aece]
+[summary="The google-vision://operation URI; a labelDetection example in Java, XML and YAML; tables of options and headers",summary-hash=5a5dde75]
 == URI Format
 
 ----
 google-vision://operation[?options]
 ----
 
-You can append query options to the URI in the following format,
-`?options=value&option2=value&...`
+include::partial$component-options-links.adoc[]
 
 For example, in order to perform label detection on an image, use the following snippet:
 
@@ -173,7 +158,7 @@ YAML::
 ----
 ====
 
-[summary="Routes and result types for label, text, face, safe search, object and web detection; pojoRequest=true; overriding the operation by header",summary-hash=01ee6e22]
+[summary="Routes and result types for label, text, face, safe search, object and web detection; pojoRequest=true; overriding the operation by header",summary-hash=cc2dd2f7]
 === Google Cloud Vision Producer Operation examples
 
 - `labelDetection`: this operation detects labels in an image. The message body should contain the image data as a `byte[]`.
@@ -527,7 +512,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelGoogleCloudVisionOperation
-            constant: logoDetection
+            expression:
+              constant:
+                expression: logoDetection
         - to:
             uri: google-vision://labelDetection
             parameters:

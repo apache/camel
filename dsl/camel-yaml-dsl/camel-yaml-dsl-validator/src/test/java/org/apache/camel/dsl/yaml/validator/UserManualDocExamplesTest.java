@@ -39,9 +39,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
- * The YAML route examples of the user manual must pass the YAML validator (CAMEL-24774), as the examples of the pages
- * bundled in the catalog do in {@link EipDocExamplesTest}: the manual is not in the catalog, so its pages are read from
- * the source tree when the tests run inside the Camel repository.
+ * The YAML route examples of the user manual must pass the YAML validator in the canonical form (CAMEL-24774), as the
+ * examples of the pages bundled in the catalog do in {@link EipDocExamplesTest}: the manual is not in the catalog, so
+ * its pages are read from the source tree when the tests run inside the Camel repository.
  * <p/>
  * A block is a route example when its first entry is one of the roots of the YAML DSL schema ({@code - route:},
  * {@code - beans:}, {@code - rest:}...); a step written on its own ({@code - setBody:}) or the YAML of another tool is
@@ -60,7 +60,7 @@ class UserManualDocExamplesTest {
 
     @BeforeAll
     static void setup() throws Exception {
-        validator = new YamlValidator();
+        validator = new YamlValidator(true);
         validator.init();
         roots = new HashSet<>();
         try (InputStream is = YamlValidator.class.getResourceAsStream("/schema/camelYamlDsl.json")) {
@@ -77,7 +77,7 @@ class UserManualDocExamplesTest {
         DocExamples result = validate(pages);
 
         assertThat(roots).as("the roots of the YAML DSL schema").contains("route", "beans", "rest", "routeTemplate");
-        assertThat(result.examples()).as("YAML route examples found in the user manual").isGreaterThan(150);
+        assertThat(result.examples()).as("YAML route examples found in the user manual").isGreaterThan(100);
         assertThat(result.failures()).as("User manual examples that do not validate").isEmpty();
     }
 

@@ -7,35 +7,22 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: rpc
 
 The gRPC component allows you to call or expose Remote Procedure Call (RPC) services
 using https://developers.google.com/protocol-buffers/docs/overview[Protocol Buffers (protobuf)]
 exchange format over HTTP/2 transport.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-grpc</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="grpc:host:port/service URI; the tables of component and endpoint options and headers",summary-hash=7f259b73]
+[summary="grpc:host:port/service URI; the tables of component and endpoint options and headers",summary-hash=9eb4fa34]
 == URI format
 
 ----
 grpc:host:port/service[?options]
 ----
 
+include::partial$component-options-links.adoc[]
 
 [summary="Consumer and producer details: TLS and JWT security, consumer reply, body type mapping, metadata headers, proxy and streaming routes",summary-hash=e3b0c442]
 == Usage
@@ -362,7 +349,7 @@ YAML::
 ----
 ====
 
-[summary="Java, XML and YAML examples: sync and async invoke, PROPAGATION consumer, STREAMING producer, consumer and producer TLS, JWT authentication",summary-hash=31debaba]
+[summary="Java, XML and YAML examples: sync and async invoke, PROPAGATION consumer, STREAMING producer, consumer and producer TLS, JWT authentication",summary-hash=7812aaab]
 == Examples
 
 Below is a simple synchronous method invoke with host and port parameters
@@ -524,7 +511,8 @@ YAML::
     from:
       uri: direct:grpc-response-stream
       steps:
-        - log: "Response received: ${body}"
+        - log:
+            message: "Response received: ${body}"
 ----
 ====
 

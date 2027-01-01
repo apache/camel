@@ -6,6 +6,7 @@
 :since: 4.19
 :supportlevel: Preview
 :tabs-sync-option:
+:category: jbang
 //Manually maintained attributes
 :group: DSL
 

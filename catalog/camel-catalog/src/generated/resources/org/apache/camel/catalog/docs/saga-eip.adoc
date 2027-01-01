@@ -6,263 +6,101 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-The Saga EIP provides a way to define a series of related actions in a Camel route that should be either completed successfully (*all of them*) or not-executed/compensated.
-Sagas implementations are able to coordinate *distributed services communicating using any transport* towards a globally *consistent outcome*.
+A saga is a number of steps in different systems that belong together: all of them happen, or the ones that did happen are undone. For example, an order is
+created in one system, and the credit of the customer is reserved in another one.
 
-Although their main purpose is similar, Sagas are different from classical ACID distributed (XA) transactions.
-That is because the status of the different participating services is guaranteed to be consistent
-only at the end of the Saga and not in any intermediate step (lack of isolation).
+There is no transaction over both systems. Instead, each step has a _compensation_, which is a route that undoes it. When a step fails, Camel calls the
+compensations:
 
-image::eip/SagaPattern.png["A distributed transaction over the order and customer services becomes a saga: a local transaction in each service, connected by messages or events"]
+image::eip/saga-steps.svg["When all steps work, the saga is complete. When a step fails, Camel calls the compensations of the steps that have started, the last one first",900]
 
-Conversely, Sagas are suitable for many use cases where usage of distributed transactions is discouraged.
-For example, services participating in a Saga are allowed to use any kind of datastore: classical databases or even NoSQL non-transactional databases.
-Sagas are also suitable for being used in stateless cloud services as they do not require a transaction log
-to be stored alongside the service.
+Use a saga when the systems have no common transaction, such as web services, or when the work takes minutes or days. For one database, or a database and a queue, a
+xref:transactional-client.adoc[transaction] is easier.
 
-Differently from transactions,
-Sagas are also not required to be completed in a small amount of time because they don't use database-level locks.
-They can live for a longer time span: from a few seconds to several days.
-The Saga EIP implementation based on the MicroProfile sandbox spec is indeed called LRA that stands for _"Long-Running Action"_.
-It also supports coordination of external *heterogeneous services*,
-written with any language/technology and also running outside a JVM.
+[[_using_custom_identifiers_and_options]]
+[summary="An order saga: direct:buy with two steps that join with propagation MANDATORY, each with a compensation route and the option orderId; Java, XML and YAML",summary-hash=a4272e9f]
+== [[_examples]]Example
 
-NOTE: See also xref:components:others:lra.adoc[Camel LRA]
-
-Sagas don't use locks on data.
-Instead, they define the concept of "Compensating Action"
-that is an action that should be executed when the standard flow encounters an error,
-with the purpose of restoring the status that was present before the flow execution.
-Compensating actions can be declared in Camel routes using the Java or XML DSL
-and will be invoked by Camel only when needed (if the saga is canceled due to an error).
-
-[summary="The table of options of the Saga EIP",summary-hash=a2c40cd3]
-== Options
-
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
-[summary="The Long-Running-Action header: the globally unique saga id, set on actions, compensations and completions, propagated to remote systems",summary-hash=4d7ca49c]
-== Exchange headers
-
-The following exchange headers are set on each `Exchange` participating in a Saga (normal actions, compensating actions and completions):
-
-[width="100%",cols="4m,2m,5",options="header"]
-|===
-| Property | Type | Description
-| `Long-Running-Action` | `String` | A globally unique identifier for the Saga that can be propagated to remote systems using transport-level headers (e.g., HTTP).
-|===
-
-[summary="A CamelSagaService must be added to the CamelContext: InMemorySagaService (basic) or LRASagaService (remote propagation, consistency)",summary-hash=62f5fee9]
-== Saga Service Configuration
-
-The Saga EIP requires that a service implementing the interface `org.apache.camel.saga.CamelSagaService` is added to the `CamelContext.
-
-Camel currently supports the following Saga Services:
-
-* `InMemorySagaService`: Is a *basic* implementation of the Saga EIP that does not support advanced features (no remote context propagation, no consistency guarantee in case of application failure).
-* `LRASagaService`: Is a *fully-fledged* implementation of the Saga EIP based on MicroProfile sandbox LRA specification that supports remote context propagation and provides consistency guarantees in case of application failure.
-
-[summary="context.addService(new InMemorySagaService()) from camel-support; not for production: no persistence, no remote context propagation",summary-hash=5530cf42]
-=== Using the In-Memory Saga Service
-
-The in-memory Saga service is not recommended for production environments.
-It does not support the persistence of the Saga status (it is kept only in-memory),
-so it cannot guarantee the consistency of Sagas in case of application failure (e.g., JVM crash).
-
-Also, when using an in-memory Saga service, Saga contexts cannot be propagated to remote services using transport-level headers (it can be done with other implementations).
-
-Users that want to use the in-memory saga service should add the following code to customize the Camel context.
-
-[source,java]
-----
-context.addService(new org.apache.camel.saga.InMemorySagaService());
-----
-
-This service belongs in the `camel-support` module.
-
-[summary="camel-lra with a Narayana LRA coordinator: coordinatorUrl, localParticipantUrl, allowedCoordinatorUrls, Rest DSL, /lra-participant",summary-hash=7fff8af5]
-=== Using the LRA Saga Service
-
-The LRA Saga Service is an implementation based on the MicroProfile sandbox LRA specification.
-It leverages an *external Saga coordinator* to control the execution of the various steps of the Saga.
-The proposed reference implementation for the LRA specification is the http://jbossts.blogspot.it/2017/12/narayana-lra-implementation-of-saga.html[Narayana LRA Coordinator].
-Users can follow instructions present on the Narayana website to *start up a remote instance of the coordinator*.
-
-The URL of the LRA coordinator is a required parameter of the Camel LRA service. The Camel application and the LRA service communicate using the HTTP protocol.
-
-A saga started by another participant is joined when the message carries its LRA in the `Long-Running-Action` header.
-The LRA Saga Service only joins, completes or compensates an LRA hosted by the configured coordinator: a `Long-Running-Action` with any other URL fails the exchange.
-When the participants reach the coordinator under different URLs, for example with different host names, list the other coordinator URLs, including the context path, in the `allowedCoordinatorUrls` option (`camel.lra.allowedCoordinatorUrls` with Camel Main).
-This also applies to the LRAs the service starts itself: when the coordinator returns LRA URLs under another base URL than `coordinatorUrl`, for example behind a proxy, list that base URL as well.
-
-To use the LRA Saga service, maven users will need to add the following dependency to their `pom.xml`:
-
-[source,xml]
-----
-<dependency>
- <groupId>org.apache.camel</groupId>
- <artifactId>camel-lra</artifactId>
- <!-- use the same version as your Camel core version -->
- <version>x.y.z</version>
-</dependency>
-----
-
-The LRA implementation adds its participant endpoints with the xref:manual::rest-dsl.adoc[Rest DSL], so the application
-needs a component that serves the Rest DSL, such as `camel-platform-http`, `camel-servlet` or `camel-undertow`.
-For example, with `camel-undertow`:
-
-[source,xml]
-----
-<dependency>
- <groupId>org.apache.camel</groupId>
- <artifactId>camel-undertow</artifactId>
- <!-- use the same version as your Camel core version -->
- <version>x.y.z</version>
-</dependency>
-----
-
-[NOTE]
-====
-The LRA implementation of the Saga EIP will add some web endpoints under the `_"/lra-participant"_` path.
-Those endpoints will be used by the LRA coordinator for calling back the application.
-====
-
-[source,java]
-----
-// Configure the LRA saga service
-org.apache.camel.service.lra.LRASagaService sagaService = new org.apache.camel.service.lra.LRASagaService();
-sagaService.setCoordinatorUrl("http://lra-service-host");
-sagaService.setLocalParticipantUrl("http://my-host-as-seen-by-lra-service:8080/context-path");
-
-// Add it to the Camel context
-context.addService(sagaService);
-----
-
-[summary="callbackSecret (camel.lra.callbackSecret) signs enlisted callback URLs, HTTP 403 on a bad signature; same secret on all instances; unsigned exposure",summary-hash=2abea653]
-==== Signing the participant callbacks
-
-The participant endpoints are meant to be called by the LRA coordinator only.
-They call the compensation or completion endpoint of a saga step, with the saga options as headers, as described by the callback URL that the participant enlisted with the coordinator.
-
-When a callback secret is set on the LRA Saga Service, the participant signs the callback URLs it enlists, and verifies the signature when the coordinator calls them back.
-A callback with a missing or invalid signature is rejected with HTTP status 403, and its compensation or completion endpoint is not called.
-The signature covers the saga step, its options and the LRA the URL was enlisted for, and the compensation or completion endpoint gets its `Long-Running-Action` header from the signed URL.
-A signed URL can still be called again for its own LRA by whoever obtains it, so keep the storage and the logs of the coordinator private.
-
-[source,java]
-----
-sagaService.setCallbackSecret(callbackSecret);
-----
-
-With Camel Main, the secret is set with the `camel.lra.callbackSecret` option, preferably resolved from an environment variable or a vault:
-
-[source,properties]
-----
-camel.lra.callbackSecret = {{env:LRA_CALLBACK_SECRET}}
-----
-
-Use a long random value, and the same value on all the instances of a participant, as the coordinator can call back any of them.
-A blank secret, for example from an empty environment variable, fails the start of the LRA Saga Service.
-The coordinator calls back the URLs that were enlisted when each saga step started, so set or change the secret when no saga is in progress: the callbacks of steps enlisted before the change are rejected otherwise.
-
-Without a callback secret, the callbacks are not verified, so the participant endpoints must only be reachable by the LRA coordinator, for example by not exposing the `/lra-participant` path outside the network of the coordinator.
-
-[summary="camel-lra-starter with camel-servlet-starter; camel.lra coordinator-url and local-participant-url in application.yaml; coordinator container image",summary-hash=162dd328]
-==== Using the LRA Saga Service in Spring Boot
-
-Spring Boot users can use a simplified configuration model for the LRA Saga Service. Maven users can
-include the *camel-lra-starter* module in their project:
-
-[source,xml]
-----
-<dependency>
- <groupId>org.apache.camel.springboot</groupId>
- <artifactId>camel-lra-starter</artifactId>
- <!-- use the same version as your Camel core version -->
- <version>x.y.z</version>
-</dependency>
-
-<dependency>
- <groupId>org.apache.camel.springboot</groupId>
- <artifactId>camel-servlet-starter</artifactId>
- <!-- use the same version as your Camel core version -->
- <version>x.y.z</version>
-</dependency>
-
-<dependency>
- <groupId>org.springframework.boot</groupId>
- <artifactId>spring-boot-starter-webmvc</artifactId>
-</dependency>
-----
-
-The `camel-servlet-starter` serves the participant endpoints on the web server of Spring Boot, which
-`spring-boot-starter-webmvc` provides. Any other component that serves the Rest DSL works too.
-
-Configuration can be done in the Spring Boot `application.yaml` file:
-
-.application.yaml
-[source,yaml]
-----
-server:
-  port: 8084
-camel:
-  servlet:
-    mapping:
-      context-path: /api/*
-  lra:
-    enabled: true
-    coordinator-url: http://lra-service-host:8080
-    local-participant-url: http://my-host-as-seen-by-lra-service:8084/api
-----
-
-The `local-participant-url` is the URL where the coordinator reaches the application: the host and port of the
-application and the context path of the servlet (`/api` here), without the `/*`.
-
-Once done, the Saga EIP can be directly used inside Camel routes, and it will use the LRA Saga Service under the hood.
-
-The LRA coordinator is a separate service, such as the Narayana LRA coordinator. For local development, you can run
-it as a container with the `quay.io/jbosstm/lra-coordinator` image, which listens on port 8080.
-The https://github.com/apache/camel-spring-boot-examples/tree/main/saga[saga example] of the Camel Spring Boot
-examples starts it with Docker Compose, and uses `camel-servlet-starter` as shown above.
-
-[summary="Order and credit example: a direct:buy saga, participants with propagation MANDATORY and compensation routes using the Long-Running-Action header",summary-hash=4a0c69b6]
-== Examples
-
-Suppose you want to place a new order, and you have two distinct services in your system: one managing the orders and one managing the credit.
-Logically, you can place an order if you have enough credits for it.
-
-With the Saga EIP you can model the `direct:buy` route as a Saga composed of two distinct actions,
-one to create the order and one to take the credit.
-
-*Both actions must be executed, or none of them*:
-an order placed without enough credits can be considered an inconsistent outcome (and a payment without an order).
+`direct:buy` starts the saga. The two routes that it calls take part in it, and each says how to undo its work:
 
 [tabs]
 ====
-
 Java::
 +
 [source,java]
 ----
 from("direct:buy")
-  .saga()
-    .to("direct:newOrder")
-    .to("direct:reserveCredit");
+    .saga().timeout("1m")
+        .to("direct:newOrder")
+        .to("direct:reserveCredit")
+    .end();
+
+from("direct:newOrder")
+    .saga().propagation(SagaPropagation.MANDATORY)
+            .option("orderId", header("orderId"))
+            .compensation("direct:cancelOrder")
+        .to("bean:orders?method=create")
+    .end();
+
+from("direct:cancelOrder")
+    .to("bean:orders?method=cancel");
+
+from("direct:reserveCredit")
+    .saga().propagation(SagaPropagation.MANDATORY)
+            .option("orderId", header("orderId"))
+            .compensation("direct:refundCredit")
+        .to("bean:credit?method=reserve")
+    .end();
+
+from("direct:refundCredit")
+    .to("bean:credit?method=refund");
 ----
 
 XML::
 +
 [source,xml]
 ----
-<route>
+<camel>
+
+  <route>
     <from uri="direct:buy"/>
-    <saga>
-        <to uri="direct:newOrder"/>
-        <to uri="direct:reserveCredit"/>
+    <saga timeout="1m">
+      <to uri="direct:newOrder"/>
+      <to uri="direct:reserveCredit"/>
     </saga>
-</route>
+  </route>
+
+  <route>
+    <from uri="direct:newOrder"/>
+    <saga propagation="MANDATORY" compensation="direct:cancelOrder">
+      <option key="orderId">
+        <header>orderId</header>
+      </option>
+      <to uri="bean:orders?method=create"/>
+    </saga>
+  </route>
+
+  <route>
+    <from uri="direct:cancelOrder"/>
+    <to uri="bean:orders?method=cancel"/>
+  </route>
+
+  <route>
+    <from uri="direct:reserveCredit"/>
+    <saga propagation="MANDATORY" compensation="direct:refundCredit">
+      <option key="orderId">
+        <header>orderId</header>
+      </option>
+      <to uri="bean:credit?method=reserve"/>
+    </saga>
+  </route>
+
+  <route>
+    <from uri="direct:refundCredit"/>
+    <to uri="bean:credit?method=refund"/>
+  </route>
+
+</camel>
 ----
 
 YAML::
@@ -274,62 +112,12 @@ YAML::
       uri: direct:buy
       steps:
         - saga:
+            timeout: 1m
             steps:
               - to:
                   uri: direct:newOrder
               - to:
                   uri: direct:reserveCredit
-----
-====
-
-The Saga EIP is a block: only the steps nested in the saga take part in it. See <<Scope of a Saga>> below.
-
-*That's it*. The buy action will not change for the rest of the examples. We'll just see different options that can be used to model the "New Order" and "Reserve Credit" actions in the following.
-
-[NOTE]
-====
-We have used a `direct` endpoint to model the two actions since this example can be used with both implementations of the Saga service.
-We could have used *http* or other kinds of endpoint with the LRA Saga service.
-====
-
-Both services called by the `direct:buy` route can *participate in the Saga* and declare their compensating actions.
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-from("direct:newOrder")
-  .saga()
-    .propagation(SagaPropagation.MANDATORY)
-    .compensation("direct:cancelOrder")
-    .transform().header(Exchange.SAGA_LONG_RUNNING_ACTION)
-    .bean("orderManagerService", "newOrder")
-    .log("Order ${body} created");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:newOrder"/>
-    <saga propagation="MANDATORY" compensation="direct:cancelOrder">
-        <transform>
-            <header>Long-Running-Action</header>
-        </transform>
-        <bean ref="orderManagerService" method="newOrder"/>
-        <log message="Order ${body} created"/>
-    </saga>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
 - route:
     from:
       uri: direct:newOrder
@@ -337,160 +125,20 @@ YAML::
         - saga:
             propagation: MANDATORY
             compensation: direct:cancelOrder
+            option:
+              - key: orderId
+                expression:
+                  header:
+                    expression: orderId
             steps:
-              - transform:
-                  expression:
-                    header:
-                      expression: Long-Running-Action
-              - bean:
-                  ref: orderManagerService
-                  method: newOrder
-              - log:
-                  message: "Order ${body} created"
-----
-====
-
-Here the propagation mode is set to `MANDATORY` meaning that any exchange entering the saga block must be already part of a saga.
-And it is the case in this example, since the saga is created in the `direct:buy` route.
-
-The `direct:newOrder` route declares a compensating action called `direct:cancelOrder`,
-responsible for undoing the order in case the saga is canceled.
-
-Each exchange always contains a `Exchange.SAGA_LONG_RUNNING_ACTION` header that here is used as id of the order.
-This is done to identify the order to delete in the corresponding compensating action,
-but it is not a requirement (options can be used as an alternative solution).
-
-The compensating action of `direct:newOrder` is `direct:cancelOrder`, and it's shown below:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-from("direct:cancelOrder")
-  .transform().header(Exchange.SAGA_LONG_RUNNING_ACTION)
-  .bean("orderManagerService", "cancelOrder")
-  .log("Order ${body} cancelled");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:cancelOrder"/>
-    <transform>
-        <header>Long-Running-Action</header>
-    </transform>
-    <bean ref="orderManagerService" method="cancelOrder"/>
-    <log message="Order ${body} cancelled"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
+              - to:
+                  uri: bean:orders?method=create
 - route:
     from:
       uri: direct:cancelOrder
       steps:
-        - transform:
-            expression:
-              header:
-                expression: Long-Running-Action
-        - bean:
-            ref: orderManagerService
-            method: cancelOrder
-        - log:
-            message: "Order ${body} cancelled"
-----
-====
-
-It is called automatically by the Saga EIP implementation when the order should be canceled.
-
-It should not terminate with error.
-In case an error is thrown in the `direct:cancelOrder` route, the EIP implementation should
-periodically retry to execute the compensating action up to a certain limit.
-This means that *any compensating action must be idempotent*,
-so it should take into account that it may be triggered multiple times and should not fail in any case.
-
-If compensation cannot be done after all retries, a manual intervention process should be triggered.
-The in-memory Saga service logs a warning, marks the Saga as failed, and keeps the exception that caused the compensation
-on the exchange, with the compensation failure added to it as a suppressed exception.
-A compensation or completion asked for while the in-memory Saga service already compensates or completes the Saga
-(because of the timeout of a step, or another caller such as `saga:compensate`) waits for it and gets its outcome.
-
-[NOTE]
-====
-It may happen that due to a delay in the execution of the `direct:newOrder` route the Saga is canceled by another party in the meantime.
-For instance, due to an error in a parallel route or a timeout at Saga level.
-
-So, when the compensating action `direct:cancelOrder` is called, it may not find the Order record that should be canceled.
-It is important to guarantee full global consistency, so that *any main action and its corresponding compensating action are commutative*,
-i.e., if compensation occurs before the main action, it should have the same effect.
-
-Another possible approach, when using a commutative behavior is not possible,
-is to consistently fail in the compensating action until data produced by the main action is found (or the maximum number of retries is exhausted):
-this approach may work in many contexts, but it's *heuristic*.
-====
-
-The credit service may be implemented almost in the same way as the order service.
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-// action
-from("direct:reserveCredit")
-  .saga()
-    .propagation(SagaPropagation.MANDATORY)
-    .compensation("direct:refundCredit")
-    .transform().header(Exchange.SAGA_LONG_RUNNING_ACTION)
-    .bean("creditService", "reserveCredit")
-    .log("Credit ${header.amount} reserved in action ${body}");
-
-// compensation
-from("direct:refundCredit")
-  .transform().header(Exchange.SAGA_LONG_RUNNING_ACTION)
-  .bean("creditService", "refundCredit")
-  .log("Credit for action ${body} refunded");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:reserveCredit"/>
-    <saga propagation="MANDATORY" compensation="direct:refundCredit">
-        <transform>
-            <header>Long-Running-Action</header>
-        </transform>
-        <bean ref="creditService" method="reserveCredit"/>
-        <log message="Credit ${header.amount} reserved in action ${body}"/>
-    </saga>
-</route>
-
-<route>
-    <from uri="direct:refundCredit"/>
-    <transform>
-        <header>Long-Running-Action</header>
-    </transform>
-    <bean ref="creditService" method="refundCredit"/>
-    <log message="Credit for action ${body} refunded"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
+        - to:
+            uri: bean:orders?method=cancel
 - route:
     from:
       uri: direct:reserveCredit
@@ -498,70 +146,110 @@ YAML::
         - saga:
             propagation: MANDATORY
             compensation: direct:refundCredit
+            option:
+              - key: orderId
+                expression:
+                  header:
+                    expression: orderId
             steps:
-              - transform:
-                  expression:
-                    header:
-                      expression: Long-Running-Action
-              - bean:
-                  ref: creditService
-                  method: reserveCredit
-              - log:
-                  message: "Credit ${header.amount} reserved in action ${body}"
+              - to:
+                  uri: bean:credit?method=reserve
 - route:
     from:
       uri: direct:refundCredit
       steps:
-        - transform:
-            expression:
-              header:
-                expression: Long-Running-Action
-        - bean:
-            ref: creditService
-            method: refundCredit
-        - log:
-            message: "Credit for action ${body} refunded"
+        - to:
+            uri: bean:credit?method=refund
 ----
 ====
 
+* `propagation=MANDATORY` means that this route is always part of a saga. Without one, it fails.
+* The `option` is for the compensation. It gets a new message, and not the one of the step. The options are headers in it, and the header `Long-Running-Action` has
+the id of the saga.
+* When a step fails, the message of `direct:buy` still fails with that exception, after the compensations.
 
-Here the compensating action for a credit reservation is a refund.
+A saga needs a _saga service_. To try the example, add the one that works in memory. For production, see <<_the_saga_service,below>>.
 
-This completes the example. It can be run with both implementations of the Saga EIP, as it does not involve remote endpoints.
+[tabs]
+====
+Java::
++
+[source,java]
+----
+@BindToRegistry("sagaService")
+public CamelSagaService sagaService() {
+    return new InMemorySagaService();
+}
+----
 
-Further, options will be shown next.
+XML::
++
+[source,xml]
+----
+<camel>
+  <bean name="sagaService" type="org.apache.camel.saga.InMemorySagaService"/>
+</camel>
+----
 
-[summary="Saga block: AUTO completion completes or compensates at its end; joining vs starting blocks; end() in Java; nested sagas; transacted",summary-hash=5d808655]
-=== Scope of a Saga
+YAML::
++
+[source,yaml]
+----
+- beans:
+    - name: sagaService
+      type: org.apache.camel.saga.InMemorySagaService
+----
+====
 
-A saga is a block, as the xref:circuitBreaker-eip.adoc[Circuit Breaker] EIP: it covers only the steps nested in it.
+[summary="A compensation can be called more than once, before its step is done, and for a step that failed; retries; what happens when it fails",summary-hash=11596dfa]
+== What a Compensation Must Handle
 
-A saga block that starts a saga (`REQUIRED` when the exchange is not in a saga yet, or `REQUIRES_NEW`) completes it
-when the block ends with the `AUTO` completion mode (default), or compensates it when a step of the block fails. The
-steps before and after such a block run outside the saga, and a failure after the block does not compensate the saga,
-as it is already completed.
+[cols="1,2",options="header"]
+|===
+| It can be called | So
 
-With the `AUTO` completion mode, the exchange at the end of the block that started the saga decides:
+| For the step that failed
+| The credit may or may not be reserved. Look first, and do nothing when there is nothing to undo.
 
-* The exchange has an exception: the saga is compensated, and the exchange still fails with that exception.
-* The exchange has no exception: the saga is completed. This also applies when a failure was handled inside the block,
-such as by a `doCatch`, or by an `onException` with `handled(true)`.
+| More than once
+| The second call must not refund the credit again. When the compensation fails, Camel tries again: the service in memory does this 5 times, every 5 seconds.
 
-So a failure must reach the end of the saga block to compensate the saga. When a step calls another service, the
-failure of that service must come back as an exception, for example an HTTP error status that the HTTP component turns
-into an exception. To compensate the saga on purpose, use a xref:throwException-eip.adoc[Throw Exception], or the
-`MANUAL` completion mode with `saga:compensate`.
+| Before its step is done
+| This can happen after a timeout. Remember that the order is cancelled, so that the step does not create it later.
+|===
 
-A saga block that joins the saga of the exchange (`REQUIRED`, `MANDATORY` or `SUPPORTS`) does not complete it: the saga
-ends with the block that started it. With the `MANUAL` completion mode, the exchange stays in the saga after the block,
-until the saga is completed or compensated with the xref:components::saga-component.adoc[Saga] component.
-This also applies to a nested `REQUIRES_NEW` block with the `MANUAL` completion mode: the steps of the outer block after
-it run in the inner saga, not in the outer one, and a `saga:complete` or `saga:compensate` there acts on the inner saga.
-The outer saga still completes or compensates when its own block ends.
+When the compensation still fails after all attempts, somebody must look at it. Camel logs a warning, and the exception of the message has the failure as a
+suppressed exception.
 
-In the Java DSL, `end()` ends the saga block. Without `end()`, the saga covers all the steps after it in the route.
-An `end()` that ends an EIP nested in the saga (such as a `filter` or a `choice`) does not end the saga.
-In the YAML DSL, a `saga` without `steps` likewise takes the steps written after it.
+[summary="InMemorySagaService for tests or LRASagaService with a coordinator for production",summary-hash=fa014ee9]
+== [[_saga_service_configuration]][[_using_the_in_memory_saga_service]]The Saga Service
+
+[cols="1,2,2",options="header"]
+|===
+| | `InMemorySagaService` | <<_using_the_lra_saga_service,LRA>>
+
+| For
+| Development and tests
+| Production
+
+| When the application stops in the middle of a saga
+| The saga is lost, and nothing is undone
+| The coordinator knows it, and calls the compensations
+
+| Steps in other applications
+| No
+| Yes, over HTTP, also when they do not use Camel
+
+| What you need
+| Nothing, it is in Camel
+| `camel-lra`, and a coordinator that runs next to your applications
+|===
+
+[[_scope_of_a_saga]]
+[summary="The saga covers the steps in its block; a handled error completes the saga; steps after the block are not part; the drawn route; Java, XML and YAML",summary-hash=a523370e]
+== Which Steps Belong to the Saga
+
+Only the steps in the block are part of the saga. When the block ends, the saga is complete, and later errors do not undo it:
 
 [tabs]
 ====
@@ -571,11 +259,11 @@ Java::
 [source,java]
 ----
 from("direct:order")
-  .saga().compensation("direct:cancelOrder")
-    .to("direct:reserveCredit")
-    .to("direct:reserveStock")
-  .end()
-  .to("direct:notify"); // not part of the saga
+    .saga().compensation("direct:cancelOrder")
+        .to("direct:reserveCredit")
+        .to("direct:reserveStock")
+    .end()
+    .to("direct:notify"); // not part of the saga
 ----
 
 XML::
@@ -617,88 +305,68 @@ The route above, drawn by Camel:
 
 image::eip/route-saga.png["Diagram: from direct:order to a saga with direct:reserveCredit and direct:reserveStock in it, and then to direct:notify",268]
 
-A saga must have at least one nested step, otherwise the route fails to start.
+WARNING: Only an exception at the end of the block undoes the saga. When you handle the error in the block, such as with a `doCatch`, or with `onException` and
+`handled(true)`, the saga is complete. To undo it on purpose, use xref:throwException-eip.adoc[Throw Exception].
 
-A route can have more than one saga, and a saga can be nested in another saga, or in another EIP. The propagation
-mode of the inner saga decides whether it is part of the outer saga (`REQUIRED`, the default, so the inner saga is
-completed or compensated with the outer saga) or a saga of its own (`REQUIRES_NEW`, completed when its block ends).
-A `REQUIRES_NEW` saga that is already completed is not compensated when the outer saga is compensated later.
-See <<Choosing Propagation>>.
+* In Java, `end()` ends the block. Without it, all steps to the end of the route are in the saga. The same is true for a `saga` without `steps` in YAML.
+* `transacted`, `onException`, `onCompletion` and `intercept` are for the whole route, and must be before the saga.
+* A route can have more than one saga, and a saga can be in another one. See <<_choosing_propagation>>.
 
-A `transacted` applies to the entire route, so it cannot be inside a saga: place the `transacted` before the saga.
-The same applies to the other route-level definitions, such as `onException`, `onCompletion` and `intercept`.
+[[_handling_completion_events]]
+[summary="completion calls a route when the saga is complete, such as to send the order to the warehouse; Java, XML and YAML",summary-hash=9f378640]
+== Do Something When the Saga Is Complete
 
-[summary="completion endpoint direct:completeOrder runs when the saga completes, sending to a JMS queue; completions may be called more than once",summary-hash=8cf3ab28]
-=== Handling Completion Events
-
-It is often required to do some processing when the Saga is completed.
-Compensation endpoints are invoked when something wrong happens and the Saga is canceled.
-Equivalently, *completion endpoints* can be invoked to do further processing when the Saga is completed successfully.
-
-For example, in the order service above, we may need to know when the order is completed (and the credit reserved) to actually start preparing the order.
-We will not want to start to prepare the order if the payment is not done (unlike most modern CPUs that give you access to reserved memory before ensuring that you have rights to read it).
-
-This can be done easily with a modified version of the `direct:newOrder` endpoint:
+The warehouse must not pack the order before the credit is reserved. A step can have a `completion`, which is called when the whole saga is complete. It gets the
+same options as the compensation:
 
 [tabs]
 ====
-
 Java::
-+
-The compensation route is the same as in the previous example above
 +
 [source,java]
 ----
 from("direct:newOrder")
-  .saga()
-    .propagation(SagaPropagation.MANDATORY)
-    .compensation("direct:cancelOrder")
-    .completion("direct:completeOrder") // completion endpoint
-    .transform().header(Exchange.SAGA_LONG_RUNNING_ACTION)
-    .bean("orderManagerService", "newOrder")
-    .log("Order ${body} created");
+    .saga().propagation(SagaPropagation.MANDATORY)
+            .option("orderId", header("orderId"))
+            .compensation("direct:cancelOrder")
+            .completion("direct:packOrder")
+        .to("bean:orders?method=create")
+    .end();
 
-// direct:cancelOrder is the same as in the previous example
-
-// called on successful completion
-from("direct:completeOrder")
-  .transform().header(Exchange.SAGA_LONG_RUNNING_ACTION)
-  .bean("orderManagerService", "findExternalId")
-  .to("jms:prepareOrder")
-  .log("Order ${body} sent for preparation");
+from("direct:packOrder")
+    .setBody(header("orderId"))
+    .to("jms:queue:pack");
 ----
 
 XML::
 +
-The compensation route is the same as in the previous example above
-+
 [source,xml]
 ----
-<route>
-    <from uri="direct:newOrder"/>
-    <saga propagation="MANDATORY" completion="direct:completeOrder" compensation="direct:cancelOrder">
-        <transform>
-            <header>Long-Running-Action</header>
-        </transform>
-        <bean ref="orderManagerService" method="newOrder"/>
-        <log message="Order ${body} created"/>
-    </saga>
-</route>
+<camel>
 
-<route>
-    <from uri="direct:completeOrder"/>
-    <transform>
-        <header>Long-Running-Action</header>
-    </transform>
-    <bean ref="orderManagerService" method="findExternalId"/>
-    <to uri="jms:prepareOrder"/>
-    <log message="Order ${body} sent for preparation"/>
-</route>
+  <route>
+    <from uri="direct:newOrder"/>
+    <saga propagation="MANDATORY" compensation="direct:cancelOrder"
+          completion="direct:packOrder">
+      <option key="orderId">
+        <header>orderId</header>
+      </option>
+      <to uri="bean:orders?method=create"/>
+    </saga>
+  </route>
+
+  <route>
+    <from uri="direct:packOrder"/>
+    <setBody>
+      <header>orderId</header>
+    </setBody>
+    <to uri="jms:queue:pack"/>
+  </route>
+
+</camel>
 ----
 
 YAML::
-+
-The compensation route is the same as in the previous example above
 +
 [source,yaml]
 ----
@@ -709,367 +377,139 @@ The compensation route is the same as in the previous example above
         - saga:
             propagation: MANDATORY
             compensation: direct:cancelOrder
-            completion: direct:completeOrder
-            steps:
-              - transform:
-                  expression:
-                    header:
-                      expression: Long-Running-Action
-              - bean:
-                  ref: orderManagerService
-                  method: newOrder
-              - log:
-                  message: "Order ${body} created"
-- route:
-    from:
-      uri: direct:completeOrder
-      steps:
-        - transform:
-            expression:
-              header:
-                expression: Long-Running-Action
-        - bean:
-            ref: orderManagerService
-            method: findExternalId
-        - to:
-            uri: jms:prepareOrder
-        - log:
-            message: "Order ${body} sent for preparation"
-----
-====
-
-When the Saga is completed, the order is sent to a JMS queue for preparation.
-
-Like compensating actions, also completion actions may be called multiple times by the Saga coordinator.
-Especially in case of errors, like network errors.
-In this example, the service listening to the `prepareOrder` JMS queue should be prepared to hold possible duplicates.
-
-TIP: Check the xref:idempotentConsumer-eip.adoc[Idempotent Consumer EIP] for examples on how to handle duplicates.
-
-[summary="option CreditId with the body as a custom id, read as a header in the compensation route; propagation SUPPORTS, in Java, XML and YAML",summary-hash=4af415c6]
-=== Using Custom Identifiers and Options
-
-The example shown so far uses the `Exchange.SAGA_LONG_RUNNING_ACTION` as identifier for the resources `order` and `credit`.
-This is not always a desired approach, as it may pollute the business logic and the data model.
-
-An alternative approach is to use Saga options to "register" custom identifiers.
-For example, the credit service may be refactored as follows:
-
-[tabs]
-====
-
-Java::
-+
-Notice the listing below is not using the `Exchange.SAGA_LONG_RUNNING_ACTION` header at all.
-+
-[source,java]
-----
-// action
-from("direct:reserveCredit")
-  .bean("idService", "generateCustomId") // generate a custom ID and set it in the body
-  .to("direct:creditReservation");
-
-// delegate action
-from("direct:creditReservation")
-  .saga()
-    .propagation(SagaPropagation.SUPPORTS)
-    .option("CreditId", body()) // mark the current body as needed in the compensating action
-    .compensation("direct:creditRefund")
-    .bean("creditService", "reserveCredit")
-    .log("Credit ${header.amount} reserved. Custom Id used is ${body}");
-
-// called only if the saga is canceled
-from("direct:creditRefund")
-  .transform(header("CreditId")) // retrieve the CreditId option from headers
-  .bean("creditService", "refundCredit")
-  .log("Credit for Custom Id ${body} refunded");
-----
-
-XML::
-+
-Notice the listing below is not using the `Long-Running-Action` header at all.
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:reserveCredit"/>
-    <bean ref="idService" method="generateCustomId"/>
-    <to uri="direct:creditReservation"/>
-</route>
-
-<route>
-    <from uri="direct:creditReservation"/>
-    <saga propagation="SUPPORTS" compensation="direct:creditRefund">
-        <option key="CreditId">
-            <simple>${body}</simple>
-        </option>
-        <bean ref="creditService" method="reserveCredit"/>
-        <log message="Credit ${header.amount} reserved. Custom Id used is ${body}"/>
-    </saga>
-</route>
-
-<route>
-    <from uri="direct:creditRefund"/>
-    <transform>
-        <header>CreditId</header>
-    </transform>
-    <bean ref="creditService" method="refundCredit"/>
-    <log message="Credit for Custom Id ${body} refunded"/>
-</route>
-----
-
-YAML::
-+
-Notice the listing below is not using the `Long-Running-Action` header at all.
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:reserveCredit
-      steps:
-        - bean:
-            ref: idService
-            method: generateCustomId
-        - to:
-            uri: direct:creditReservation
-- route:
-    from:
-      uri: direct:creditReservation
-      steps:
-        - saga:
-            propagation: SUPPORTS
+            completion: direct:packOrder
             option:
-              - key: CreditId
+              - key: orderId
                 expression:
-                  simple: "${body}"
-            compensation: direct:creditRefund
+                  header:
+                    expression: orderId
             steps:
-              - bean:
-                  ref: creditService
-                  method: reserveCredit
-              - log:
-                  message: "Credit ${header.amount} reserved. Custom Id used is ${body}"
+              - to:
+                  uri: bean:orders?method=create
 - route:
     from:
-      uri: direct:creditRefund
+      uri: direct:packOrder
       steps:
-        - transform:
+        - setBody:
             expression:
               header:
-                expression: CreditId
-        - bean:
-            ref: creditService
-            method: refundCredit
-        - log:
-            message: "Credit for Custom Id ${body} refunded"
+                expression: orderId
+        - to:
+            uri: jms:queue:pack
 ----
 ====
 
+A completion can also be called more than once. The xref:idempotentConsumer-eip.adoc[Idempotent Consumer] can skip the second one.
 
-Since the `direct:creditReservation` endpoint can be now called also from outside a Saga, the propagation mode can be set to `SUPPORTS`.
+[[_setting_timeouts]]
+[summary="timeout on the saga and on each step, the earliest one counts; there is no default; the compensations are called after it",summary-hash=07472644]
+== Always Set a Timeout
 
-TIP: Multiple `option`(s) can be declared in a Saga route.
+There is no default. Without a `timeout`, a saga that is not finished stays open for ever. When the time is over, Camel calls the compensations.
 
-[summary="No default timeout; timeout on participants (1m) and at saga level (5m), the earliest wins and cancels the saga, in Java, XML and YAML",summary-hash=549fa8ad]
-=== Setting Timeouts
+You can set it on the saga, as in the example, and on each step. The earliest one counts. The value is a time such as `30s`, `5m` or `2h`.
 
-Sagas are long-running actions, but this does not mean that they should not have a bounded timeframe to execute.
-*Setting timeouts on Sagas is always a good practice* as it guarantees that a Saga does not remain stuck forever in the case of machine failure.
+[summary="Table of propagation modes: REQUIRED (default), REQUIRES_NEW, MANDATORY, SUPPORTS, NOT_SUPPORTED, NEVER",summary-hash=8b92995e]
+== Choosing Propagation
 
-[NOTE]
-====
-There is no default timeout on Sagas.
-If no timeout is specified, a Saga may remain open indefinitely in the case of failure.
-Always set an explicit timeout, especially when using `MANUAL` completion mode.
-====
+`propagation` says what a saga block does when the message is in a saga already, and when it is not:
 
-When the timeout expires, the Saga EIP will decide to *cancel the Saga* (and compensate all participants), unless a different decision has been taken before.
-
-Timeouts can be set on Saga participants as follows:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-from("direct:newOrder")
-  .saga()
-    .timeout(1, TimeUnit.MINUTES) // newOrder requires that the saga is completed within 1 minute
-    .propagation(SagaPropagation.MANDATORY)
-    .compensation("direct:cancelOrder")
-    .completion("direct:completeOrder")
-    // ...
-    .log("Order ${body} created");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:newOrder"/>
-    <saga propagation="MANDATORY" timeout="1m" completion="direct:completeOrder" compensation="direct:cancelOrder">
-        <log message="Order ${body} created"/>
-    </saga>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:newOrder
-      steps:
-        - saga:
-            propagation: MANDATORY
-            timeout: 1m
-            compensation: direct:cancelOrder
-            completion: direct:completeOrder
-            steps:
-              - log:
-                  message: "Order ${body} created"
-----
-====
-
-All participants, e.g., credit service, order service, can set their own timeout.
-When a participant joins an existing transaction, the timeout of the already active saga can be influenced.
-It should calculate the moment in time
-the saga would become eligible for cancellation based on the time which the request enters the method and the timeout.
-When this moment is earlier than the moment calculated for the saga at that time,
-this new moment becomes the timeout moment for the saga.
-So when multiple participants define a timeout period, the earliest one will trigger the cancellation of the saga.
-
-A timeout can also be specified at Saga level as follows:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-from("direct:buy")
-  .saga().timeout(5, TimeUnit.MINUTES) // timeout at saga level
-    .to("direct:newOrder")
-    .to("direct:reserveCredit");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:buy"/>
-    <saga timeout="5m">
-        <to uri="direct:newOrder"/>
-        <to uri="direct:reserveCredit"/>
-    </saga>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:buy
-      steps:
-        - saga:
-            timeout: "5m"
-            steps:
-              - to:
-                  uri: direct:newOrder
-              - to:
-                  uri: direct:reserveCredit
-----
-====
-
-
-[summary="Table of propagation modes: REQUIRED (default), REQUIRES_NEW, MANDATORY, SUPPORTS, NOT_SUPPORTED, NEVER",summary-hash=89c18448]
-=== Choosing Propagation
-
-In the examples above, we have used the `MANDATORY` and `SUPPORTS` propagation modes, but also the `REQUIRED` propagation mode,
-that is the default propagation used when nothing else is specified.
-
-These propagation modes map 1:1 the equivalent modes used in transactional contexts. Here's a summary of their meaning:
-
-[width="100%",cols="2m,8",options="header"]
+[cols="1m,2,2",options="header"]
 |===
-| Propagation | Description
-| `REQUIRED` | Join the existing saga or create a new one if it does not exist.
-| `REQUIRES_NEW` | Always create a new saga. Suspend the old saga and resume it when the new one terminates.
-| `MANDATORY` | A saga must be already present. The existing saga is joined.
-| `SUPPORTS` | If a saga already exists, then join it.
-| `NOT_SUPPORTED` | If a saga already exists, it is suspended and resumed when the current block completes.
-| `NEVER` | The current block must never be invoked within a saga.
+| Propagation | The message is in a saga | It is not
+
+| REQUIRED
+| Joins it
+| Starts a saga. This is the default.
+
+| MANDATORY
+| Joins it
+| Fails
+
+| SUPPORTS
+| Joins it
+| Runs without a saga
+
+| REQUIRES_NEW
+| Starts its own saga, which is complete when the block ends. It is not undone when the outer saga fails later.
+| Starts a saga
+
+| NOT_SUPPORTED
+| Runs outside of the saga
+| Runs without a saga
+
+| NEVER
+| Fails
+| Runs without a saga
 |===
 
-[summary="completionMode=MANUAL with a timeout for asynchronous sagas, completed by saga:complete or saga:compensate from a callback route",summary-hash=02ec386a]
-=== Using Manual Completion (Advanced)
+Only the block that starts the saga ends it. A block that joins does not.
 
-When a Saga cannot be all executed in a synchronous way, but it requires e.g. communication with external services using asynchronous communication channels,
-the completion mode cannot be set to `AUTO` (default).
-That is because the saga is not completed when the exchange that creates it is done.
+[[_using_manual_completion_advanced]]
+[summary="completionMode MANUAL keeps the saga open after the block, until saga:complete or saga:compensate, for work that takes hours; Java, XML and YAML",summary-hash=8a0b5c3e]
+== A Saga That Takes Hours or Days
 
-This is often the case for Sagas that have long execution times (hours, days). In these cases, the `MANUAL` completion mode should be used.
+When a step waits for an answer that comes later, such as a payment, the saga cannot end with the block. With `completionMode=MANUAL`, it stays open until a route
+sends to `saga:complete` or `saga:compensate` of the xref:ROOT:saga-component.adoc[Saga] component:
 
 [tabs]
 ====
-
 Java::
 +
 [source,java]
 ----
-from("direct:mysaga")
-  .saga()
-    .completionMode(SagaCompletionMode.MANUAL)
-    .completion("direct:finalize")
-    .timeout(2, TimeUnit.HOURS)
-    .to("seda:newOrder")
-    .to("seda:reserveCredit");
+from("direct:order")
+    .saga().completionMode(SagaCompletionMode.MANUAL).timeout("2h")
+            .option("orderId", header("orderId"))
+            .completion("direct:packOrder")
+            .compensation("direct:cancelOrder")
+        .to("seda:askForPayment")
+    .end();
 
-// Put here asynchronous processing for seda:newOrder and seda:reserveCredit
-// They will send asynchronous callbacks to seda:operationCompleted
-
-from("seda:operationCompleted") // an asynchronous callback
-  .saga()
-    .propagation(SagaPropagation.MANDATORY)
-    .bean("controlService", "actionExecuted")
-    .filter(simple("${body} == 'ok'"))
-      .to("saga:complete") // complete the current saga manually (saga component)
-    .end(); // ends the filter
-
-// You can put here the direct:finalize endpoint to execute final actions
+from("seda:paymentResult")
+    .saga().propagation(SagaPropagation.MANDATORY)
+        .choice()
+            .when(simple("${body} == 'paid'"))
+                .to("saga:complete")
+            .otherwise()
+                .to("saga:compensate")
+        .end()
+    .end();
 ----
 
 XML::
 +
 [source,xml]
 ----
-<route>
-    <from uri="direct:mysaga"/>
-    <saga completionMode="MANUAL" timeout="2h0m0s" completion="direct:finalize">
-        <to uri="seda:newOrder"/>
-        <to uri="seda:reserveCredit"/>
-    </saga>
-</route>
+<camel>
 
-<route>
-    <from uri="seda:operationCompleted"/>
+  <route>
+    <from uri="direct:order"/>
+    <saga completionMode="MANUAL" timeout="2h"
+          completion="direct:packOrder" compensation="direct:cancelOrder">
+      <option key="orderId">
+        <header>orderId</header>
+      </option>
+      <to uri="seda:askForPayment"/>
+    </saga>
+  </route>
+
+  <route>
+    <from uri="seda:paymentResult"/>
     <saga propagation="MANDATORY">
-        <bean ref="controlService" method="actionExecuted"/>
-        <filter>
-            <simple>${body} == 'ok'</simple>
-            <to uri="saga:complete"/>
-        </filter>
+      <choice>
+        <when>
+          <simple>${body} == 'paid'</simple>
+          <to uri="saga:complete"/>
+        </when>
+        <otherwise>
+          <to uri="saga:compensate"/>
+        </otherwise>
+      </choice>
     </saga>
-</route>
+  </route>
+
+</camel>
 ----
 
 YAML::
@@ -1078,47 +518,181 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:mysaga
+      uri: direct:order
       steps:
         - saga:
             completionMode: MANUAL
             timeout: 2h
-            completion: direct:finalize
+            completion: direct:packOrder
+            compensation: direct:cancelOrder
+            option:
+              - key: orderId
+                expression:
+                  header:
+                    expression: orderId
             steps:
               - to:
-                  uri: seda:newOrder
-              - to:
-                  uri: seda:reserveCredit
+                  uri: seda:askForPayment
 - route:
     from:
-      uri: seda:operationCompleted
+      uri: seda:paymentResult
       steps:
         - saga:
             propagation: MANDATORY
             steps:
-              - bean:
-                  ref: controlService
-                  method: actionExecuted
-              - filter:
-                  expression:
-                    simple:
-                      expression: "${body} == 'ok'"
-                  steps:
-                    - to:
-                        uri: saga:complete
+              - choice:
+                  when:
+                    - expression:
+                        simple:
+                          expression: "${body} == 'paid'"
+                      steps:
+                        - to:
+                            uri: saga:complete
+                  otherwise:
+                    steps:
+                      - to:
+                          uri: saga:compensate
 ----
 ====
 
-Setting the completion mode to `MANUAL` means that the saga is not completed when the exchange is processed in the route `direct:mysaga` but
-it will last longer (max duration is set to 2 hours).
+When the payment does not come in 2 hours, the order is cancelled.
 
-When both asynchronous actions are completed, the saga is completed.
-The call to complete is done using the Camel Saga Component's `saga:complete` endpoint.
-There is a similar endpoint for manually compensating the Saga (`saga:compensate`).
+The steps of the route after this block are still in the saga. This is also the case when the block is in another saga: a `saga:complete` there ends the inner one.
 
-Apparently, the addition of the saga markers adds little value to the flow:
-it works also if you remove all Saga EIP configuration.
-But Sagas add a lot of value,
-since they guarantee that even in the presence of unexpected issues (servers crashing, messages are lost, etc.)
-there will always be a consistent outcome: order placed and credit reserved, or none of them changed.
-In particular, if the Saga is not completed within 2 hours, the compensation mechanism will take care of fixing the status.
+[[_using_the_lra_saga_service_in_spring_boot]]
+[summary="camel-lra with a coordinator such as Narayana; camel.lra.coordinatorUrl and localParticipantUrl for Camel Main, coordinator-url for Spring Boot; dependencies; container",summary-hash=e057dd71]
+== [[_using_the_lra_saga_service]]Sagas in Production with LRA
+
+LRA (_Long Running Actions_) is a specification of MicroProfile. A _coordinator_ is a service of its own that remembers the sagas, and calls your applications over HTTP to complete or
+compensate a step. Camel works with each coordinator that follows the specification, such as the one of
+https://www.narayana.io/[Narayana]. To try it, run it as a container:
+
+[source,bash]
+----
+docker run -p 8080:8080 quay.io/jbosstm/lra-coordinator
+----
+
+Add `camel-lra`, and a component that can serve the xref:manual::rest-dsl.adoc[Rest DSL], because the coordinator calls your application. The steps stay as they are:
+
+[tabs]
+====
+Camel CLI::
++
+.application.properties
+[source,properties]
+----
+camel.jbang.dependencies = camel:lra,camel:platform-http
+camel.server.port = 8081
+
+camel.lra.coordinatorUrl = http://localhost:8080
+camel.lra.localParticipantUrl = http://localhost:8081
+----
+
+Camel Main::
++
+.pom.xml
+[source,xml]
+----
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-lra</artifactId>
+</dependency>
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-platform-http-main</artifactId>
+</dependency>
+----
++
+.application.properties
+[source,properties]
+----
+camel.server.enabled = true
+camel.server.port = 8081
+
+camel.lra.coordinatorUrl = http://localhost:8080
+camel.lra.localParticipantUrl = http://localhost:8081
+----
+
+Spring Boot::
++
+.pom.xml
+[source,xml]
+----
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-lra-starter</artifactId>
+</dependency>
+
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-servlet-starter</artifactId>
+</dependency>
+
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-webmvc</artifactId>
+</dependency>
+----
++
+.application.properties
+[source,properties]
+----
+server.port = 8081
+camel.servlet.mapping.context-path = /api/*
+
+camel.lra.enabled = true
+camel.lra.coordinator-url = http://localhost:8080
+camel.lra.local-participant-url = http://localhost:8081/api
+----
+====
+
+`localParticipantUrl` is the address at which the coordinator can reach your application, so it is often not `localhost`. Camel adds the path `/lra-participant` to it. With the servlet of
+Spring Boot, it needs the context path too, here `/api`.
+
+The https://github.com/apache/camel-spring-boot-examples/tree/main/saga[saga example] for Spring Boot has several applications in one saga.
+
+[summary="The Long-Running-Action header carries the saga to other applications over HTTP; only LRAs of the own coordinator are accepted, allowedCoordinatorUrls",summary-hash=34951111]
+=== Steps in Other Applications
+
+The header `Long-Running-Action` has the URL of the saga at the coordinator. Camel sends it with an HTTP request, and an application that gets it joins the saga, such as with
+`propagation=MANDATORY`.
+
+Camel only joins a saga of its own coordinator. When your applications use different URLs for the same coordinator, such as two host names or a proxy, list the other ones, with the
+context path, in `camel.lra.allowedCoordinatorUrls`.
+
+[[_signing_the_participant_callbacks]]
+[summary="callbackSecret signs the callback URLs of the coordinator, HTTP 403 without a valid signature; the same secret on all instances; otherwise do not expose /lra-participant",summary-hash=d842f200]
+=== Keep the Callbacks Safe
+
+The path `/lra-participant` is for the coordinator only. Somebody else who can call it could cancel an order. So do one of these, or better both:
+
+* Do not make the path `/lra-participant` available outside the network of the coordinator.
+* Set a secret. Camel signs the URLs that it gives to the coordinator, and answers a call without the right signature with the status 403:
+
+[source,properties]
+----
+camel.lra.callbackSecret = {{env:LRA_CALLBACK_SECRET}}
+----
+
+Use a long random value, and the same one for all instances of the application, because the coordinator can call any of them. An empty value stops the start of the application. Change the
+secret only when no saga is open: the calls for older sagas are rejected after it.
+
+NOTE: Who has a signed URL can call it again for its own saga. Keep the storage and the log of the coordinator private.
+
+[summary="The table of options of the Saga EIP",summary-hash=a2c40cd3]
+== Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END
+
+[summary="The Long-Running-Action header: the globally unique saga id, set on actions, compensations and completions, propagated to remote systems",summary-hash=4d7ca49c]
+== Exchange headers
+
+The following exchange headers are set on each `Exchange` participating in a Saga (normal actions, compensating actions and completions):
+
+[width="100%",cols="4m,2m,5",options="header"]
+|===
+| Property | Type | Description
+| `Long-Running-Action` | `String` | A globally unique identifier for the Saga that can be propagated to remote systems using transport-level headers (e.g., HTTP).
+|===

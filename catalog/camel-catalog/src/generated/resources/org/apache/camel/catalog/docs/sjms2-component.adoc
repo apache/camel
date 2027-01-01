@@ -7,33 +7,25 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: messaging
+//Manually maintained attributes
+:infra: artemis
 
 The Simple JMS Component is a JMS component that only uses JMS APIs
 and no third-party framework such as Spring JMS.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+TIP: Is this the right one? See xref:manual::choosing.adoc#_message_brokers[Which one should I use] for message brokers.
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-sjms2</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
+include::partial$component-facts.adoc[]
 
-[summary="sjms2:[queue:|topic:]destinationName URI; queue by default, topic: prefix required for topics; tables of options and headers",summary-hash=23edc488]
+[summary="sjms2:[queue:|topic:]destinationName URI; queue by default, topic: prefix required for topics; tables of options and headers",summary-hash=696aa35c]
 == URI format
 
 ----
 sjms2:[queue:|topic:]destinationName[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where `destinationName` is a JMS queue or topic name. By default, the
 `destinationName` is interpreted as a queue name. For example, to
@@ -60,11 +52,10 @@ You append query options to the URI using the following format,
 `?option=value&option=value&...`
 
 
-[summary="SJMS2 since 3.8 mirrors camel-jms without Spring; no shared request-reply queues, no Spring or JTA transactions, local transactions only",summary-hash=eba1aeab]
+[summary="SJMS2 mirrors camel-jms without Spring; no shared request-reply queues, no Spring or JTA transactions, local transactions only",summary-hash=147e88fb]
 == Usage
 
-The component was reworked from Camel 3.8 onwards
-to be similar to the existing Camel JMS component that is based on Spring JMS.
+The component is similar to the Camel JMS component, which is based on Spring JMS.
 
 The reason is to offer many of the same features and functionality from the JMS component,
 but for users that require lightweight without having to include the Spring Framework.
@@ -86,7 +77,7 @@ creates, the component uses it, and no configuration is needed. With several, se
 `camel.component.sjms2.connection-factory = #myFactory`, or `connectionFactory=#myFactory` on the endpoint.
 The producer opens a connection for each message it sends, so use a pooling `ConnectionFactory`.
 
-[summary="CamelJmsDestinationName header overrides the endpoint destination, set by a bean, examples in Java, XML and YAML; the producer removes the header",summary-hash=4c21dbbc]
+[summary="CamelJmsDestinationName header overrides the endpoint destination, set by a bean, examples in Java, XML and YAML; the producer removes the header",summary-hash=5781179f]
 === Reuse endpoint and send to different destinations computed at runtime
 
 If you need to send messages to a lot of different JMS destinations, it
@@ -157,7 +148,7 @@ setting the `CamelJmsDestinationName` header as follows:
 ----
 public void setJmsHeader(Exchange exchange) {
    String id = ....
-   exchange.getIn().setHeader("CamelJmsDestinationName", "order:" + id");
+   exchange.getIn().setHeader("CamelJmsDestinationName", "order:" + id);
 }
 ----
 

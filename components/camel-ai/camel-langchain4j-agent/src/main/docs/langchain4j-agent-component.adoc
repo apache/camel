@@ -7,14 +7,14 @@
 :supportlevel: Preview
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: ai
 //Manually maintained attributes
 :group: AI
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: ollama
 
 The LangChain4j Agent component provides comprehensive AI agent capabilities by integrating with the https://github.com/langchain4j/langchain4j[LangChain4j library]. This component supports advanced AI agent patterns including tool calling, MCP (Model Context Protocol) integration, conversation memory, retrieval-augmented generation (RAG), and input/output guardrails.
+
+include::partial$component-facts.adoc[]
 
 [summary="Feature list: Agent API, ai-tool route tools, MCP tools, conversation memory, RAG, guardrails, AgentConfiguration, multimodal files",summary-hash=eff48432]
 == Features
@@ -40,13 +40,15 @@ The component has been simplified to use only two main options:
 
 All other configuration (chat models, memory, RAG, guardrails, custom tools, MCP clients) is now handled through the `AgentConfiguration` when creating agents.
 
-[summary="langchain4j-agent:agentId, where agentId identifies the agent; tables of options and headers",summary-hash=5d6d1409]
+[summary="langchain4j-agent:agentId, where agentId identifies the agent; tables of options and headers",summary-hash=367304bd]
 == URI format
 
 [source]
 ----
 langchain4j-agent:agentId[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *agentId* is a unique identifier for the agent instance.
 
@@ -286,7 +288,7 @@ The customizer runs in `AbstractAgent.configureBuilder()` after all standard Cam
 
 The producer applies some endpoint options after the customizer, so they win over the same builder options set by the customizer: `guardrailTags` and `guardrailMaxRetries` (see <<Route guardrails>>), and with `toolSearch=true` the `toolSearchStrategy` option, also when it keeps its default `KEYWORD`.
 
-[summary="guardrailTags with ai-guardrail input and output routes, outcomes, startup and fail-closed rules, retry and reprompt, guardrailMaxRetries",summary-hash=e555b2b6]
+[summary="guardrailTags with ai-guardrail input and output routes, outcomes, startup and fail-closed rules, retry and reprompt, guardrailMaxRetries",summary-hash=09799a82]
 ==== Route guardrails
 
 With the `guardrailTags` option, Camel routes check the prompt and the answer of the agent: the routes that start from
@@ -366,19 +368,27 @@ from("ai-guardrail:no-ssn?type=input&tags=support")
       steps:
         - choice:
             when:
-              - simple: "${body} regex '(?s).*\\b\\d{3}-\\d{2}-\\d{4}\\b.*'"
+              - expression:
+                  simple:
+                    expression: "${body} regex '(?s).*\\b\\d{3}-\\d{2}-\\d{4}\\b.*'"
                 steps:
                   - setHeader:
                       name: CamelAiGuardrailOutcome
-                      constant: failure
+                      expression:
+                        constant:
+                          expression: failure
                   - setHeader:
                       name: CamelAiGuardrailMessage
-                      constant: SSN is not allowed
+                      expression:
+                        constant:
+                          expression: SSN is not allowed
             otherwise:
               steps:
                 - setHeader:
                     name: CamelAiGuardrailOutcome
-                    constant: success
+                    expression:
+                      constant:
+                        expression: success
 ----
 
 The route guardrails run before the guardrail classes of the `AgentConfiguration` (`withInputGuardrailClasses`,
@@ -543,14 +553,14 @@ YAML::
 ----
 ====
 
-[summary="AgentWithMemory with a MessageWindowChatMemory ChatMemoryProvider and persistent store; camel-langchain4j-agent-api dependency",summary-hash=9422599b]
+[summary="AgentWithMemory with a MessageWindowChatMemory ChatMemoryProvider and persistent store; camel-langchain4j-agent-api dependency",summary-hash=5e813d1e]
 ==== Creating an Agent with Memory
 
 ._Java-only: LangChain4j `ChatMemoryProvider` and `AgentConfiguration` setup_
 [source, java]
 ----
 // Create chat model (same as above)
-ChatModel chatModel = OpenAiChatModel.builder()...
+ChatModel chatModel = ...
 
 // Create memory provider
 ChatMemoryProvider memoryProvider = memoryId -> MessageWindowChatMemory.builder()

@@ -64,7 +64,7 @@ model loaded for 30 minutes and for a context window of 32k or 64k (see <<_worki
 `OLLAMA_CONTEXT_LENGTH` overrides it), so follow-up questions reuse the cached prompt instead of reloading
 the model.
 
-[summary="Tool groups sql, tracing, resilience, http and chaos loaded from the integration status, e.g. tui_execute_sql and tui_http_request; prompt cache kept",summary-hash=6f9f28c9]
+[summary="Tool groups sql, tracing, resilience, http and chaos loaded from the integration status, e.g. tui_execute_sql and tui_http_request; prompt cache kept",summary-hash=b98e8c0f]
 === Tool groups from the selected integration
 
 On top of the core set, the panel loads the tool groups the selected integration needs, read from the status
@@ -95,6 +95,9 @@ the tools and the prompt stay the same from question to question and Ollama keep
 An integration without any group yet is read again on each question, since one that just started may not
 have written its status completely. With the `sql`, `tracing`, `resilience` and `http` groups the static prefix grows
 by about 800 tokens; the `chaos` group adds one line.
+
+The tools that record and replay messages (see xref:camel-jbang-tui-testing.adoc#_replay[Replay]) do not depend on the
+integration: they come with the core set once you recorded or replayed messages. Before that, `/tools full` has them.
 
 The full tool set (`/tools full` and hosted providers) is not affected by the groups. `/tools` and `/context`
 show the loaded groups.

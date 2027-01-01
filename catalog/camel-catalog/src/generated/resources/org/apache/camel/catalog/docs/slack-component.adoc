@@ -7,28 +7,14 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: social
 
 The Slack component allows you to connect to an instance
 of http://www.slack.com/[Slack] and to send and receive the messages.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-slack</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="slack:#channel to send to a channel and slack:@userID for a direct message; the tables of options and headers",summary-hash=4d01cb5b]
+[summary="slack:#channel to send to a channel and slack:@userID for a direct message; the tables of options and headers",summary-hash=37574b9f]
 == URI format
 
 To send a message to a channel.
@@ -43,6 +29,7 @@ To send a direct message to a Slack user.
 slack:@userID[?options]
 ----
 
+include::partial$component-options-links.adoc[]
 
 [summary="Producer needs an incoming webhook or Slack app token; body sent as text, Message body with blocks and attachments, Map sent as toString",summary-hash=f969a693]
 == Usage
@@ -55,21 +42,22 @@ The producer sends the message body as the text of the message: bytes, a stream 
 `com.slack.api.model.Message` body is sent with its blocks and attachments. Marshal a Map or another object to text
 first, as it is otherwise sent as its `toString()`. The message body is unchanged after the call.
 
-[summary="SlackComponent as a Spring bean with the webhookUrl or the app token property",summary-hash=5b80abee]
-=== Configuring in Spring XML
+[summary="camel.component.slack.webhookUrl or camel.component.slack.token in application.properties",summary-hash=6e4b2566]
+=== Configuring the component
 
-The SlackComponent with XML must be configured as a Spring bean that contains the incoming webhook url or the app token for the integration as a
-parameter.
+Set the incoming webhook url, or the app token, on the component. All routes then use it:
 
-[source,xml]
+[source,properties]
 ----
-<bean id="slack" class="org.apache.camel.component.slack.SlackComponent">
-    <property name="webhookUrl" value="https://hooks.slack.com/services/YOUR_TEAM_ID/YOUR_BOT_ID/YOUR_WEBHOOK_SECRET"/>
-    <property name="token" value="xoxb-YOUR_SLACK_APP_TOKEN"/>
-</bean>
+camel.component.slack.webhookUrl = https://hooks.slack.com/services/YOUR_TEAM_ID/YOUR_BOT_ID/YOUR_WEBHOOK_SECRET
 ----
 
-NOTE: for Java, you can configure this using Java code.
+or
+
+[source,properties]
+----
+camel.component.slack.token = xoxb-YOUR_SLACK_APP_TOKEN
+----
 
 [summary="token instead of webhookUrl; Block Kit Message or SlackMessage bodies; channel, username, iconUrl, iconEmoji; webhook JSON keys; chat:write scopes",summary-hash=e3632538]
 === Producer

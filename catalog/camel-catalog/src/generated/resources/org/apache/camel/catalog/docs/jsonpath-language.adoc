@@ -6,12 +6,12 @@
 :since: 2.13
 :supportlevel: Stable
 :tabs-sync-option:
-
-*Since Camel {since}*
+:category: json
 
 Camel supports https://github.com/json-path/JsonPath/[JSONPath] to allow
 using xref:manual::expression.adoc[Expression] or xref:manual::predicate.adoc[Predicate] on JSON messages.
 
+include::partial$language-facts.adoc[]
 
 [summary="The table of jsonpath language options, such as resultType, suppressExceptions, allowSimple, writeAsString, unpackArray and source",summary-hash=2817f056]
 == JSONPath Options
@@ -581,7 +581,7 @@ YAML::
 ----
 ====
 
-[summary="The inline jsonpath function of Simple with variable:cars as the source to count a JSON array; Java, XML, YAML",summary-hash=6e54d56d]
+[summary="The inline jsonpath function of Simple with variable:cars as the source to count a JSON array; Java, XML, YAML",summary-hash=e1db6186]
 === Using variables as source
 
 By default, the message body is the source for the jsonpath evaluation.
@@ -626,9 +626,13 @@ YAML::
       steps:
         - setVariable:
             name: cars
-            constant: '["Ford", "BMW", "Fiat"]'
+            expression:
+              constant:
+                expression: '["Ford", "BMW", "Fiat"]'
         - setBody:
-            simple: "${jsonpath(variable:cars , $.length())}"
+            expression:
+              simple:
+                expression: "${jsonpath(variable:cars , $.length())}"
         - to:
             uri: mock:cars
 ----

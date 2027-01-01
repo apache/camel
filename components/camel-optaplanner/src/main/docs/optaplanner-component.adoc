@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: workflow
 
 The http://www.optaplanner.org/[OptaPlanner] component solves the planning problem contained in a
 message with http://www.optaplanner.org/[OptaPlanner].
@@ -20,27 +17,16 @@ it.
 The component supports consumer listening for `SolverManager` results and
 producer for processing Solution and ProblemChange.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-------------------------------------------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-optaplanner</artifactId>
-    <version>x.x.x</version><!-- use the same version as your Camel core version -->
-</dependency>
-------------------------------------------------------------------------------------
-
-[summary="optaplanner:problemName with query options; the tables of options and headers",summary-hash=e0f0e2c1]
+[summary="optaplanner:problemName with query options; the tables of options and headers",summary-hash=d6f87f19]
 == URI format
 
 ----------------------------------
 optaplanner:problemName[?options]
 ----------------------------------
 
-You can append query options to the URI in the following format,
-`?option=value&option=value&...`
+include::partial$component-options-links.adoc[]
 
 [summary="PlanningSolution body is solved, ProblemChange added; consumer gets CamelOptaPlannerBestSolution; shared SolverManager, CamelOptaPlannerProblemId",summary-hash=f6671e73]
 == Message Body

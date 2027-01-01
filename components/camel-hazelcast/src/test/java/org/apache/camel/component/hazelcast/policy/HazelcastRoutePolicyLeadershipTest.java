@@ -35,11 +35,13 @@ import com.hazelcast.map.IMap;
 import org.apache.camel.CamelContext;
 import org.apache.camel.Consumer;
 import org.apache.camel.Endpoint;
+import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
 import org.apache.camel.Producer;
 import org.apache.camel.Route;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.camel.spi.ExceptionHandler;
 import org.apache.camel.support.DefaultComponent;
 import org.apache.camel.support.DefaultConsumer;
 import org.apache.camel.support.DefaultEndpoint;
@@ -80,7 +82,7 @@ class HazelcastRoutePolicyLeadershipTest {
     void stop() {
         if (context != null) {
             // the other node goes away first, so the stop does not wait for the tryLock of the policy's thread
-            if (member != null) {
+            if (member != null && member.getLifecycleService().isRunning()) {
                 member.getMap(LOCK_MAP).forceUnlock(LOCK_KEY);
             }
             context.stop();
@@ -358,6 +360,46 @@ class HazelcastRoutePolicyLeadershipTest {
                 .untilAsserted(() -> {
                     assertTrue(context.getRouteController().getRouteStatus("route").isStopped(), "The route is not stopped");
                     assertFalse(ServiceHelper.isStarted(route.getConsumer()), "The consumer of the stopped route runs");
+                });
+    }
+
+    @Test
+    void instanceShutdownWhilePolicyRunsStopsLeadershipLoop() throws Exception {
+        IMap<String, String> locks = member.getMap(LOCK_MAP);
+        locks.lock(LOCK_KEY);
+
+        AtomicInteger handledErrors = new AtomicInteger();
+        TestPolicy policy = newPolicy(TimeUnit.MINUTES.toMillis(1));
+        policy.setRetryDelay(50);
+        policy.setExceptionHandler(new ExceptionHandler() {
+            @Override
+            public void handleException(Throwable exception) {
+                handledErrors.incrementAndGet();
+            }
+
+            @Override
+            public void handleException(String message, Throwable exception) {
+                handledErrors.incrementAndGet();
+            }
+
+            @Override
+            public void handleException(String message, Exchange exchange, Throwable exception) {
+                handledErrors.incrementAndGet();
+            }
+        });
+
+        startContext(policy);
+        awaitLeadershipThread(policy);
+
+        // shut down the Hazelcast instance before the CamelContext/policy stops
+        member.shutdown();
+
+        await().atMost(10, TimeUnit.SECONDS).until(policy::isLeadershipTaskDone);
+        await().during(500, TimeUnit.MILLISECONDS).atMost(10, TimeUnit.SECONDS)
+                .untilAsserted(() -> {
+                    assertFalse(policy.isLeader());
+                    assertTrue(handledErrors.get() <= 1,
+                            "Expected at most 1 handled exception after shutdown, got " + handledErrors.get());
                 });
     }
 

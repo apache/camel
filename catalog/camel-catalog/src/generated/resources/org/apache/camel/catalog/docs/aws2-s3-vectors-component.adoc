@@ -7,12 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: cloud,ai
 //Manually maintained attributes
 :group: AWS
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The AWS S3 Vectors component stores and queries vector embeddings using https://aws.amazon.com/s3/features/vectors/[Amazon S3 Vectors].
 
@@ -20,12 +17,16 @@ Prerequisites
 
 You need an AWS account with access to S3 Vectors. See https://aws.amazon.com/s3/features/vectors/[Amazon S3 Vectors].
 
-[summary="The aws2-s3-vectors URI names the vector bucket; the tables of component options, endpoint options and headers",summary-hash=003284d9]
+include::partial$component-facts.adoc[]
+
+[summary="The aws2-s3-vectors URI names the vector bucket; the tables of component options, endpoint options and headers",summary-hash=e97ad1a6]
 == URI Format
 
 ------------------------------
 aws2-s3-vectors://vectorBucketName[?options]
 ------------------------------
+
+include::partial$component-options-links.adoc[]
 
 You can append query options to the URI:
 
@@ -135,7 +136,7 @@ The vector in the message body is a `List` of numbers, a `float[]` or a `double[
 The YAML DSL has no way to write such a list as a constant, so the YAML examples build it with a Groovy expression
 and need `camel-groovy` on the classpath.
 
-[summary="putVectors with a CamelAwsS3VectorsVectorId header and a vector body, in Java and YAML",summary-hash=f9d30b98]
+[summary="putVectors with a CamelAwsS3VectorsVectorId header and a vector body, in Java and YAML",summary-hash=ad7670ac]
 === Insert Vectors
 
 [tabs]
@@ -160,9 +161,13 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsS3VectorsVectorId
-            constant: doc-001
+            expression:
+              constant:
+                expression: doc-001
         - setBody:
-            groovy: "[0.1, 0.2, 0.3]"
+            expression:
+              groovy:
+                expression: "[0.1, 0.2, 0.3]"
         - to:
             uri: aws2-s3-vectors://my-bucket
             parameters:
@@ -171,7 +176,7 @@ YAML::
 ----
 ====
 
-[summary="queryVectors with a query vector body and the CamelAwsS3VectorsTopK header, logging the result size, in Java and YAML",summary-hash=1d5adca4]
+[summary="queryVectors with a query vector body and the CamelAwsS3VectorsTopK header, logging the result size, in Java and YAML",summary-hash=cb24d010]
 === Query Similar Vectors
 
 [tabs]
@@ -196,10 +201,14 @@ YAML::
       uri: direct:search
       steps:
         - setBody:
-            groovy: "[0.15, 0.25, 0.35]"
+            expression:
+              groovy:
+                expression: "[0.15, 0.25, 0.35]"
         - setHeader:
             name: CamelAwsS3VectorsTopK
-            constant: "5"
+            expression:
+              constant:
+                expression: "5"
         - to:
             uri: aws2-s3-vectors://my-bucket
             parameters:
@@ -248,7 +257,7 @@ YAML::
 ----
 ====
 
-[summary="queryVectors with a CamelAwsS3VectorsMetadataFilter JSON header that keeps the drama vectors, in Java and YAML",summary-hash=3495eec0]
+[summary="queryVectors with a CamelAwsS3VectorsMetadataFilter JSON header that keeps the drama vectors, in Java and YAML",summary-hash=9e92fb9f]
 === Query with a Metadata Filter
 
 [tabs]
@@ -273,10 +282,14 @@ YAML::
       uri: direct:search
       steps:
         - setBody:
-            groovy: "[0.15, 0.25, 0.35]"
+            expression:
+              groovy:
+                expression: "[0.15, 0.25, 0.35]"
         - setHeader:
             name: CamelAwsS3VectorsMetadataFilter
-            constant: '{"genre": {"$eq": "drama"}}'
+            expression:
+              constant:
+                expression: '{"genre": {"$eq": "drama"}}'
         - to:
             uri: aws2-s3-vectors://my-bucket
             parameters:
@@ -287,7 +300,7 @@ YAML::
 ----
 ====
 
-[summary="createVectorIndex with the CamelAwsS3VectorsVectorDimensions, DataType (float32) and DistanceMetric (cosine) headers, in Java and YAML",summary-hash=d60c312e]
+[summary="createVectorIndex with the CamelAwsS3VectorsVectorDimensions, DataType (float32) and DistanceMetric (cosine) headers, in Java and YAML",summary-hash=488afa58]
 === Create Index
 
 [tabs]
@@ -313,13 +326,19 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsS3VectorsVectorDimensions
-            constant: "1536"
+            expression:
+              constant:
+                expression: "1536"
         - setHeader:
             name: CamelAwsS3VectorsDataType
-            constant: float32
+            expression:
+              constant:
+                expression: float32
         - setHeader:
             name: CamelAwsS3VectorsDistanceMetric
-            constant: cosine
+            expression:
+              constant:
+                expression: cosine
         - to:
             uri: aws2-s3-vectors://my-bucket
             parameters:
@@ -327,25 +346,6 @@ YAML::
               vectorIndexName: my-index
 ----
 ====
-
-[summary="The Maven dependency camel-aws2-s3-vectors for pom.xml, with the same version as Camel core",summary-hash=2a155571]
-== Dependencies
-
-Maven users will need to add the following dependency to their `pom.xml`.
-
-*pom.xml*
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws2-s3-vectors</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-where `x.x.x` is the version number of the latest Camel release.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

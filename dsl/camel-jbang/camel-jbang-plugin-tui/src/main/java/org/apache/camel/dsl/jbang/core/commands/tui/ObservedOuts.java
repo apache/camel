@@ -112,14 +112,18 @@ final class ObservedOuts {
     }
 
     /**
-     * Whether a route names the endpoint with a property placeholder or cut off as it is long, the endpoint being what
-     * the runtime resolved.
+     * Whether a route names the endpoint with a property placeholder or an expression, or cut off as it is long, the
+     * endpoint being what the runtime resolved. Or it is the host of an HTTP address the route names: a toD and an
+     * enrich send to http://localhost:8080 for http://localhost:8080/stock/${header.id}, with the path in a header.
      */
     private static boolean named(List<About.Out> known, String routeId, String base) {
+        boolean host = "http".equals(scheme(base)) && base.indexOf('/') < 0;
         for (About.Out o : known) {
-            if (routeId.equals(o.route()) && o.uri() != null
-                    && matches(AboutReport.baseUri(o.uri()), base)) {
-                return true;
+            if (routeId.equals(o.route()) && o.uri() != null) {
+                String uri = AboutReport.baseUri(o.uri());
+                if (matches(uri, base) || host && uri.startsWith(base + "/")) {
+                    return true;
+                }
             }
         }
         return false;

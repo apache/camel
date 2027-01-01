@@ -8,39 +8,22 @@
 :deprecated: *deprecated*
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: container
 //Manually maintained attributes
 :group: OpenStack
 
-*Since Camel {since}*
-
-*{component-header}*
-
 The Openstack Swift component allows messages to be sent to an OpenStack object storage services.
 
-[summary="Maven dependency camel-openstack, with the version of Camel",summary-hash=f19b7c72]
-== Dependencies
+include::partial$component-facts.adoc[]
 
-Maven users will need to add the following dependency to their `pom.xml`.
-
-.pom.xml
-[source,xml]
----------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-openstack</artifactId>
-    <version>${camel-version}</version>
-</dependency>
----------------------------------------
-
-where `${camel-version`} must be replaced by the actual version of Camel.
-
-
-[summary="The openstack-swift://hosturl URI; the tables of options and headers",summary-hash=c49d451a]
+[summary="The openstack-swift://hosturl URI; the tables of options and headers",summary-hash=1a859b7f]
 == URI Format
 
 ----------------------------
 openstack-swift://hosturl[?options]
 ----------------------------
+
+include::partial$component-options-links.adoc[]
 
 [summary="Producer operations per subsystem, containers and objects, and a YAML example that stores files as objects",summary-hash=cf56469d]
 == Usage

@@ -7,35 +7,26 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: transformation
 
 The Jsonata component allows you to process JSON messages using the
 https://jsonata.org/[JSONATA] specification. This can be
 ideal when doing JSON to JSON transformation and other transformations from JSON.
 
-Maven users will need to add the following dependency to
-their `pom.xml` for this component:
+TIP: Is this the right one? See xref:manual::choosing.adoc#_transforming_a_message[Which one should I use] for transformations.
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-jsonata</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
+include::partial$component-facts.adoc[]
+
  
 
-[summary="jsonata:specName names the JSONata expression on the classpath or as a URL such as file:; the tables of options and headers",summary-hash=0b06c25d]
+[summary="jsonata:specName names the JSONata expression on the classpath or as a URL such as file:; the tables of options and headers",summary-hash=8b1544ac]
 == URI format
 
 ----
 jsonata:specName[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *specName* is the classpath-local URI of the specification to
 invoke; or the complete URL of the remote specification

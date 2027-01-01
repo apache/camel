@@ -7,35 +7,24 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: transformation
 
 The Jolt component allows you to process a JSON messages using a
 https://github.com/jolt-community/jolt-community[JOLT] specification. This can be
 ideal when doing JSON to JSON transformation.
 
-Maven users will need to add the following dependency to
-their `pom.xml` for this component:
+TIP: Is this the right one? See xref:manual::choosing.adoc#_transforming_a_message[Which one should I use] for transformations.
 
-[source,xml]
-------------------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-jolt</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-------------------------------------------------------------
+include::partial$component-facts.adoc[]
 
-
-[summary="jolt:resourceUri with a classpath spec or a full remote URL such as file://; the tables of options and headers",summary-hash=a948e1c4]
+[summary="jolt:resourceUri with a classpath spec or a full remote URL such as file://; the tables of options and headers",summary-hash=c3626d9d]
 == URI format
 
 --------------------------
 jolt:resourceUri[?options]
 --------------------------
+
+include::partial$component-options-links.adoc[]
 
 Where `resourceUri` is the classpath-local URI of the specification to
 invoke; or the complete URL of the remote specification

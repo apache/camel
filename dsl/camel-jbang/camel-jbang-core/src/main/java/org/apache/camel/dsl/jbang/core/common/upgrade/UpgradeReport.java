@@ -70,6 +70,11 @@ public record UpgradeReport(
     // the subprojects with releases of their own
     private static final Pattern SUBPROJECT = Pattern.compile("(?i)\\b(?:karavan|kameleon|camel[ -]k)\\b");
 
+    /** What to know when the notes are checked against a project, mostly for an AI agent. */
+    public static final String TESTS_HINT = "Passing tests do not show that a note does not apply: many changes are in"
+                                            + " behavior that the tests of a project do not cover. Check each note"
+                                            + " against the routes, the code and the configuration.";
+
     // the modules that are in every Camel application, beside the camel-core ones
     private static final Set<String> CAMEL_ITSELF = Set.of(
             "camel-api", "camel-base", "camel-base-engine", "camel-main", "camel-management", "camel-management-api",
@@ -131,8 +136,8 @@ public record UpgradeReport(
                 entries.size());
     }
 
-    /** Whether the artifact is part of every Camel application. */
-    static boolean isCamelItself(String artifact) {
+    /** Whether the artifact is a module of Camel itself, which every application has without declaring it. */
+    public static boolean isCamelItself(String artifact) {
         return artifact.startsWith("camel-core") || CAMEL_ITSELF.contains(artifact);
     }
 
@@ -163,19 +168,9 @@ public record UpgradeReport(
     private static List<Advisory> advisories(
             String from, String to, Set<String> artifacts, List<SecurityAdvisoryModel> all) {
         List<Advisory> answer = new ArrayList<>();
-        for (SecurityAdvisoryModel a : all) {
-            if (!Boolean.TRUE.equals(SecurityAdvisoryHelper.affectsVersion(a.getAffected(), from))) {
-                continue;
-            }
-            List<String> components = a.getComponents();
-            // an advisory that names no component may be about any, unless it is about a subproject
-            if (components == null || components.isEmpty()
-                    ? a.getSummary() == null || !SUBPROJECT.matcher(a.getSummary()).find()
-                    : components.stream().anyMatch(c -> isCamelItself(c) || artifacts.contains(c))) {
-                boolean affected = Boolean.TRUE.equals(SecurityAdvisoryHelper.affectsVersion(a.getAffected(), to));
-                answer.add(new Advisory(
-                        a, !affected, SecurityAdvisoryHelper.upgradeTo(a.getAffected(), a.getFixed(), from)));
-            }
+        for (SecurityAdvisoryModel a : affecting(from, artifacts, all)) {
+            boolean affected = Boolean.TRUE.equals(SecurityAdvisoryHelper.affectsVersion(a.getAffected(), to));
+            answer.add(new Advisory(a, !affected, SecurityAdvisoryHelper.upgradeTo(a.getAffected(), a.getFixed(), from)));
         }
         List<String> severities = List.of("CRITICAL", "HIGH", "MEDIUM", "LOW");
         answer.sort(Comparator.comparingInt((Advisory a) -> {
@@ -183,6 +178,25 @@ public record UpgradeReport(
                     ? severities.indexOf(a.model().getSeverity().toUpperCase()) : -1;
             return index < 0 ? severities.size() : index;
         }).thenComparing(a -> a.model().getCve(), Comparator.reverseOrder()));
+        return answer;
+    }
+
+    /** The advisories that affect a version, for what the integration uses. */
+    static List<SecurityAdvisoryModel> affecting(
+            String version, Set<String> artifacts, List<SecurityAdvisoryModel> all) {
+        List<SecurityAdvisoryModel> answer = new ArrayList<>();
+        for (SecurityAdvisoryModel a : all) {
+            if (!Boolean.TRUE.equals(SecurityAdvisoryHelper.affectsVersion(a.getAffected(), version))) {
+                continue;
+            }
+            List<String> components = a.getComponents();
+            // an advisory that names no component may be about any, unless it is about a subproject
+            if (components == null || components.isEmpty()
+                    ? a.getSummary() == null || !SUBPROJECT.matcher(a.getSummary()).find()
+                    : components.stream().anyMatch(c -> isCamelItself(c) || artifacts.contains(c))) {
+                answer.add(a);
+            }
+        }
         return answer;
     }
 

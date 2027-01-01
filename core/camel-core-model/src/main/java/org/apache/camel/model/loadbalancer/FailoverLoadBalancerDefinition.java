@@ -63,6 +63,12 @@ public class FailoverLoadBalancerDefinition extends LoadBalancerDefinition {
                             + " Use 0 to never failover. Use e.g. 3 to failover at most 3 times before giving up.")
     private String maximumFailoverAttempts;
     @XmlAttribute
+    @Metadata(javaType = "java.time.Duration",
+              description = "Delay before round robin starts again with the first endpoint, when all endpoints have failed for the message."
+                            + " The default is 1 second when the load balancer never gives up,"
+                            + " and no delay when maximumFailoverAttempts is set. Use 0 for no delay.")
+    private String roundRobinDelay;
+    @XmlAttribute
     @Metadata(label = "advanced", javaType = "java.lang.Boolean", defaultValue = "true",
               description = "Whether to inherit the error handler."
                             + " If turned off, the load balancer will fail over immediately on an error"
@@ -79,6 +85,7 @@ public class FailoverLoadBalancerDefinition extends LoadBalancerDefinition {
         this.roundRobin = source.roundRobin;
         this.sticky = source.sticky;
         this.maximumFailoverAttempts = source.maximumFailoverAttempts;
+        this.roundRobinDelay = source.roundRobinDelay;
         this.inheritErrorHandler = source.inheritErrorHandler;
     }
 
@@ -125,6 +132,14 @@ public class FailoverLoadBalancerDefinition extends LoadBalancerDefinition {
 
     public void setMaximumFailoverAttempts(String maximumFailoverAttempts) {
         this.maximumFailoverAttempts = maximumFailoverAttempts;
+    }
+
+    public String getRoundRobinDelay() {
+        return roundRobinDelay;
+    }
+
+    public void setRoundRobinDelay(String roundRobinDelay) {
+        this.roundRobinDelay = roundRobinDelay;
     }
 
     public String getInheritErrorHandler() {

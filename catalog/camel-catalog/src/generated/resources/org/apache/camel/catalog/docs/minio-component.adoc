@@ -8,13 +8,14 @@
 :deprecated: *deprecated*
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: cloud,file
+//Manually maintained attributes
+:infra: minio
 
 The Minio component supports storing and retrieving objects from/to
 https://min.io/[Minio] service.
+
+include::partial$component-facts.adoc[]
 
 [summary="Valid MinIO credentials are needed to access the buckets and folders",summary-hash=5ce20966]
 == Prerequisites
@@ -22,16 +23,16 @@ https://min.io/[Minio] service.
 You must have valid credentials for authorized access to the buckets/folders. More information is available at
 https://min.io/[Minio].
 
-[summary="The minio://bucketName URI with accessKey, secretKey, objectName example (Java, XML, YAML); option and header tables; minioClient in the registry",summary-hash=093b2dca]
+[summary="The minio://bucketName URI with accessKey, secretKey, objectName example (Java, XML, YAML); option and header tables; minioClient in the registry",summary-hash=e1a931cd]
 == URI Format
 
 ----
 minio://bucketName[?options]
 ----
 
-The bucket will be created if it doesn't already exist. +
-You can append query options to the URI in the following format: `?options=value&option2=value&...`
+include::partial$component-options-links.adoc[]
 
+The bucket will be created if it doesn't already exist. +
 For example, to read file `hello.txt` from the bucket `helloBucket`, use the following snippet:
 
 [tabs]
@@ -150,7 +151,7 @@ YAML::
 ----
 ====
 
-[summary="Examples per operation with CamelMinioObjectName, DestinationBucketName, Offset, Length, PresignedURLExpirationTime headers; Java, XML, YAML",summary-hash=ebd04f05]
+[summary="Examples per operation with CamelMinioObjectName, DestinationBucketName, Offset, Length, PresignedURLExpirationTime headers; Java, XML, YAML",summary-hash=8bde3775]
 === Minio Producer Operation examples
 
 - `CopyObject`: this operation copies an object from one bucket to a different one
@@ -199,13 +200,19 @@ YAML::
       steps:
         - setHeader:
             name: CamelMinioDestinationBucketName
-            constant: camelDestinationBucket
+            expression:
+              constant:
+                expression: camelDestinationBucket
         - setHeader:
             name: CamelMinioObjectName
-            constant: camelKey
+            expression:
+              constant:
+                expression: camelKey
         - setHeader:
             name: CamelMinioDestinationObjectName
-            constant: camelDestinationKey
+            expression:
+              constant:
+                expression: camelDestinationKey
         - to:
             uri: minio://mycamelbucket
             parameters:
@@ -256,7 +263,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelMinioObjectName
-            constant: camelKey
+            expression:
+              constant:
+                expression: camelKey
         - to:
             uri: minio://mycamelbucket
             parameters:
@@ -439,7 +448,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelMinioObjectName
-            constant: camelKey
+            expression:
+              constant:
+                expression: camelKey
         - to:
             uri: minio://mycamelbucket
             parameters:
@@ -498,13 +509,19 @@ YAML::
       steps:
         - setHeader:
             name: CamelMinioObjectName
-            constant: camelKey
+            expression:
+              constant:
+                expression: camelKey
         - setHeader:
             name: CamelMinioOffset
-            constant: "0"
+            expression:
+              constant:
+                expression: "0"
         - setHeader:
             name: CamelMinioLength
-            constant: "9"
+            expression:
+              constant:
+                expression: "9"
         - to:
             uri: minio://mycamelbucket
             parameters:
@@ -558,10 +575,14 @@ YAML::
       steps:
         - setHeader:
             name: CamelMinioObjectName
-            constant: camelKey
+            expression:
+              constant:
+                expression: camelKey
         - setHeader:
             name: CamelMinioPresignedURLExpirationTime
-            constant: "3600"
+            expression:
+              constant:
+                expression: "3600"
         - to:
             uri: minio://mycamelbucket
             parameters:
@@ -614,10 +635,14 @@ YAML::
       steps:
         - setHeader:
             name: CamelMinioObjectName
-            constant: camelKey
+            expression:
+              constant:
+                expression: camelKey
         - setHeader:
             name: CamelMinioPresignedURLExpirationTime
-            constant: "3600"
+            expression:
+              constant:
+                expression: "3600"
         - to:
             uri: minio://mycamelbucket
             parameters:
@@ -699,7 +724,7 @@ In this case, the objects consumed will be moved to `myothercamelbucket` bucket 
 The consumer deletes or moves the object it consumed, whatever the route does with the `CamelMinioObjectName` and
 `CamelMinioBucketName` headers. A route can set the object name header to write a copy of the object under another name.
 
-[summary="pojoRequest=true sends a Minio SDK request object such as ListObjectsArgs as the body instead of headers and options",summary-hash=8b76b6b2]
+[summary="pojoRequest=true sends a Minio SDK request object such as ListObjectsArgs as the body instead of headers and options",summary-hash=0e5b973f]
 === Using a POJO as body
 
 Sometimes build a Minio Request can be complex because of multiple options.
@@ -717,24 +742,6 @@ from("direct:minio")
 ----
 
 In this way, you'll pass the request directly without the need of passing headers and options specifically related to this operation.
-
-[summary="The camel-minio Maven dependency to add to the pom",summary-hash=b3cd438a]
-== Dependencies
-
-Maven users will need to add the following dependency to their `pom.xml`.
-
-*pom.xml*
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-minio</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-----
-
-where `$\{camel-version}` must be replaced by the actual version of Camel.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

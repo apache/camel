@@ -25,6 +25,7 @@ import com.ibm.cloud.cloudant.v1.model.ChangesResultItem;
 import com.ibm.cloud.cloudant.v1.model.PostChangesOptions;
 import com.ibm.cloud.sdk.core.http.Response;
 import org.apache.camel.Exchange;
+import org.apache.camel.ExchangePropertyKey;
 import org.apache.camel.Processor;
 import org.apache.camel.resume.ResumeAware;
 import org.apache.camel.resume.ResumeStrategy;
@@ -83,10 +84,17 @@ public class CouchDbConsumer extends ScheduledBatchPollingConsumer implements Re
         Response<ChangesResult> changesResultResponse
                 = couchClient.pollChanges(endpoint.getStyle(), since, getMaxMessagesPerPoll());
 
+        // the skipped changes are not part of the batch
+        int total = 0;
         for (ChangesResultItem changesResultItem : changesResultResponse.getResult().getResults()) {
-            // CouchDB sets deleted only on the changes of deleted documents
-            boolean deleted = Boolean.TRUE.equals(changesResultItem.isDeleted());
-            if (deleted ? !endpoint.isDeletes() : !endpoint.isUpdates()) {
+            if (!isSkipped(changesResultItem)) {
+                total++;
+            }
+        }
+
+        int index = 0;
+        for (ChangesResultItem changesResultItem : changesResultResponse.getResult().getResults()) {
+            if (isSkipped(changesResultItem)) {
                 // move past the skipped change, or a page of skipped changes is polled again forever
                 since = changesResultItem.getSeq();
                 continue;
@@ -94,7 +102,13 @@ public class CouchDbConsumer extends ScheduledBatchPollingConsumer implements Re
 
             lastSequence = changesResultItem.getSeq();
 
-            Exchange exchange = this.createExchange(lastSequence, changesResultItem.getId(), changesResultItem, deleted);
+            Exchange exchange = this.createExchange(lastSequence, changesResultItem.getId(), changesResultItem,
+                    isDeleted(changesResultItem));
+            // add current index and total as properties
+            exchange.setProperty(ExchangePropertyKey.BATCH_INDEX, index);
+            exchange.setProperty(ExchangePropertyKey.BATCH_SIZE, total);
+            exchange.setProperty(ExchangePropertyKey.BATCH_COMPLETE, index == total - 1);
+            index++;
 
             if (LOG.isTraceEnabled()) {
                 LOG.trace("Created exchange [exchange={}, _id={}, seq={}", exchange, changesResultItem.getId(), lastSequence);
@@ -112,6 +126,15 @@ public class CouchDbConsumer extends ScheduledBatchPollingConsumer implements Re
         }
 
         return changesResultResponse.getResult().getResults().size();
+    }
+
+    private boolean isSkipped(ChangesResultItem changesResultItem) {
+        return isDeleted(changesResultItem) ? !endpoint.isDeletes() : !endpoint.isUpdates();
+    }
+
+    private static boolean isDeleted(ChangesResultItem changesResultItem) {
+        // CouchDB sets deleted only on the changes of deleted documents
+        return Boolean.TRUE.equals(changesResultItem.isDeleted());
     }
 
     @Override

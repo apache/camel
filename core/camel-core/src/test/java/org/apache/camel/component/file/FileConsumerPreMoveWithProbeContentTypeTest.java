@@ -23,14 +23,13 @@ import org.apache.camel.component.mock.MockEndpoint;
 import org.junit.jupiter.api.Test;
 
 public class FileConsumerPreMoveWithProbeContentTypeTest extends ContextTestSupport {
-
     @Test
     public void testContentTypeWithPremoveAndProbeContentTypeOptions() throws Exception {
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedBodiesReceived("Hello World");
         mock.expectedHeaderReceived(Exchange.FILE_CONTENT_TYPE, "txt");
 
-        template.sendBodyAndHeader(fileUri(), "Hello World", Exchange.FILE_NAME, "hello.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "Hello World", Exchange.FILE_NAME, "hello.txt");
 
         assertMockEndpointsSatisfied();
     }

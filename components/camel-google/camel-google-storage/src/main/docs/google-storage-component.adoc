@@ -7,28 +7,15 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: cloud
 //Manually maintained attributes
 :group: Google
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: google storage
 
 The Google Storage component provides access to https://cloud.google.com/storage/[Google Cloud Storage] via
 the https://github.com/googleapis/java-storage[Google java storage library].
 
-Maven users will need to add the following dependency to their pom.xml
-for this component:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-google-storage</artifactId>
-    <!-- use the same version as your Camel core version -->
-    <version>x.x.x</version>
-</dependency>
-----
+include::partial$component-facts.adoc[]
 
 [[GoogleStorage-AuthenticationConfiguration]]
 
@@ -81,16 +68,16 @@ String endpoint = "google-storage://myCamelBucket?useWorkloadIdentityFederation=
 ----
 
 
-[summary="google-storage://bucketNameOrArn with options; bucket created by default; read hello.txt with objectName; Java, XML, YAML; options tables",summary-hash=69214b8a]
+[summary="google-storage://bucketNameOrArn with options; bucket created by default; read hello.txt with objectName; Java, XML, YAML; options tables",summary-hash=585d38be]
 == URI Format
 
 ----
 google-storage://bucketNameOrArn?[options]
 ----
 
-By default, the bucket will be created if it doesn't already exist.
-You can append query options to the URI in the following format: `?options=value&option2=value&...`
+include::partial$component-options-links.adoc[]
 
+By default, the bucket will be created if it doesn't already exist.
 For example, to read file `hello.txt` from bucket `myCamelBucket`, use the following snippet:
 
 [tabs]
@@ -188,7 +175,7 @@ YAML::
 ----
 ====
 
-[summary="Upload, copyObject, deleteObject, listBuckets, deleteBucket, listObjects, getObject, createDownloadLink with expiration; Java, XML, YAML",summary-hash=ba1b24d0]
+[summary="Upload, copyObject, deleteObject, listBuckets, deleteBucket, listObjects, getObject, createDownloadLink with expiration; Java, XML, YAML",summary-hash=a6090474]
 === Google Storage Producer Operation examples
 
 - File Upload: This operation will upload a file to the Google Storage based on the body content
@@ -233,9 +220,13 @@ YAML::
       steps:
         - setHeader:
             name: CamelGoogleCloudStorageObjectName
-            constant: camel.txt
+            expression:
+              constant:
+                expression: camel.txt
         - setBody:
-            constant: "Camel rocks!"
+            expression:
+              constant:
+                expression: "Camel rocks!"
         - to:
             uri: google-storage://myCamelBucket
             parameters:
@@ -293,13 +284,19 @@ YAML::
       steps:
         - setHeader:
             name: CamelGoogleCloudStorageObjectName
-            constant: camel.txt
+            expression:
+              constant:
+                expression: camel.txt
         - setHeader:
             name: CamelGoogleCloudStorageDestinationBucketName
-            constant: myCamelBucket_dest
+            expression:
+              constant:
+                expression: myCamelBucket_dest
         - setHeader:
             name: CamelGoogleCloudStorageDestinationObjectName
-            constant: camel_copy.txt
+            expression:
+              constant:
+                expression: camel_copy.txt
         - to:
             uri: google-storage://myCamelBucket
             parameters:
@@ -350,7 +347,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelGoogleCloudStorageObjectName
-            constant: camel.txt
+            expression:
+              constant:
+                expression: camel.txt
         - to:
             uri: google-storage://myCamelBucket
             parameters:
@@ -535,7 +534,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelGoogleCloudStorageObjectName
-            constant: camel.txt
+            expression:
+              constant:
+                expression: camel.txt
         - to:
             uri: google-storage://myCamelBucket
             parameters:
@@ -590,10 +591,14 @@ YAML::
       steps:
         - setHeader:
             name: CamelGoogleCloudStorageObjectName
-            constant: camel.txt
+            expression:
+              constant:
+                expression: camel.txt
         - setHeader:
             name: CamelGoogleCloudStorageDownloadLinkExpirationTime
-            constant: "86400000"
+            expression:
+              constant:
+                expression: "86400000"
         - to:
             uri: google-storage://myCamelBucket
             parameters:

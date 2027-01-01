@@ -7,27 +7,15 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: rpc
 
 This component provides support for Apache Avro's rpc, by
 providing producers and consumers endpoint for using avro over netty or
-http. Before Camel 3.2 this functionality was a part of camel-avro component.
+http.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-avro-rpc</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
+include::partial$component-options-links.adoc[]
 
 [summary="JSON Avro protocol schema with types and messages (KeyValueProtocol); generating classes, or a reflection protocol interface with POJOs",summary-hash=c92ed833]
 == Apache Avro Overview
@@ -178,7 +166,7 @@ resolution in the JVM: for every Avro RPC endpoint, every xref:dataformats:avro-
 every Camel context in the same JVM. A trusted package stays trusted until the JVM is restarted; stopping the endpoint
 or the route does not remove it. Only add packages that hold your own Avro model classes.
 
-[summary="http producer with CamelAvroMessageName or message in the URI; netty consumer with choice; a route per message, singleParameter; Java, XML, YAML",summary-hash=a19a5723]
+[summary="http producer with CamelAvroMessageName or message in the URI; netty consumer with choice; a route per message, singleParameter; Java, XML, YAML",summary-hash=1b0f31c2]
 == Examples
 
 An example of using camel avro producers via http:
@@ -312,11 +300,15 @@ YAML::
       steps:
         - choice:
             when:
-              - simple: "${header.CamelAvroMessageName} == 'put'"
+              - expression:
+                  simple:
+                    expression: "${header.CamelAvroMessageName} == 'put'"
                 steps:
                   - process:
                       ref: putProcessor
-              - simple: "${header.CamelAvroMessageName} == 'get'"
+              - expression:
+                  simple:
+                    expression: "${header.CamelAvroMessageName} == 'get'"
                 steps:
                   - process:
                       ref: getProcessor

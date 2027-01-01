@@ -278,6 +278,56 @@ YAML::
 ----
 ====
 
+*Kerberos (GSSAPI) Authentication*
+
+For a client that authenticates with a keytab, set `saslAuthType=KERBEROS`, `kerberosPrincipal`, and `kerberosKeytab`. The authentication type selects `SASL_SSL` and `GSSAPI` by default. Set `saslKerberosServiceName` to the service name used by the broker (commonly `kafka`). The JVM must also be configured to find the Kerberos realm and KDC, for example with `-Djava.security.krb5.conf=/etc/krb5.conf`.
+
+[source,java]
+----
+from("kafka:my-topic?brokers=localhost:9092&saslAuthType=KERBEROS"
+        + "&kerberosPrincipal=alice@EXAMPLE.COM"
+        + "&kerberosKeytab=/etc/security/keytabs/alice.keytab"
+        + "&saslKerberosServiceName=kafka")
+    .to("log:received");
+----
+
+**Using an external JAAS configuration file**
+
+As an alternative, configure the `KafkaClient` entry in a JAAS file and pass its location to the JVM with `-Djava.security.auth.login.config=/etc/kafka/kafka_client_jaas.conf`:
+
+[source,conf]
+----
+KafkaClient {
+  com.sun.security.auth.module.Krb5LoginModule required
+  useKeyTab=true
+  storeKey=true
+  keyTab="/etc/security/keytabs/alice.keytab"
+  principal="alice@EXAMPLE.COM";
+};
+----
+
+Use `saslAuthType=KERBEROS` without setting `kerberosPrincipal` or `kerberosKeytab`. Camel still configures the `SASL_SSL` protocol and `GSSAPI` mechanism, and Kafka obtains the login configuration from the external JAAS file.
+
+[source,java]
+----
+from("kafka:my-topic?brokers=localhost:9092&saslAuthType=KERBEROS&saslKerberosServiceName=kafka")
+    .to("log:received");
+----
+
+**Using saslJaasConfig directly**
+
+You can also provide the `Krb5LoginModule` entry with `saslJaasConfig`. In this form, set `securityProtocol` and `saslMechanism` explicitly. Use `RAW()` in an endpoint URI so that the spaces and quotes in the JAAS value are preserved:
+
+[source,java]
+----
+from("kafka:my-topic?brokers=localhost:9092&securityProtocol=SASL_SSL&saslMechanism=GSSAPI"
+        + "&saslJaasConfig=RAW(com.sun.security.auth.module.Krb5LoginModule required"
+        + " useKeyTab=true storeKey=true"
+        + " keyTab=\"/etc/security/keytabs/alice.keytab\""
+        + " principal=\"alice@EXAMPLE.COM\";)")
+    .to("log:received");
+----
+
 The simplified configuration is optional. If you need more control or are using a custom JAAS login module, you can still use the traditional approach with explicit `securityProtocol`, `saslMechanism`, and `saslJaasConfig` properties as shown below.
 
 [summary="securityProtocol, saslMechanism and saslJaasConfig with PlainLoginModule or Strimzi OAuthBearerLoginModule; quote values, RAW() in URIs",summary-hash=3778067e]

@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: testing
 
 The *robotframework:* component allows for processing camel exchanges
 in acceptance test suites which are already implemented with its own DSL. 
@@ -26,21 +23,16 @@ you can pass values back into Camel exchange. Therefore, for that reason,
 it actually acts like a template language passing camel exchanges by binding
 data into the test cases implemented. 
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-robotframework</artifactId>
-    <version>x.x.x</version> <!-- use the same version as your Camel core version -->
-</dependency>
-----
+include::partial$component-facts.adoc[]
 
-[summary="robotframework:resourceUri, a file system path to a .robot suite or directory, no classpath: or file:; one run at a time per JVM",summary-hash=db53bc95]
+[summary="robotframework:resourceUri, a file system path to a .robot suite or directory, no classpath: or file:; one run at a time per JVM",summary-hash=4265e4d7]
 == URI format
 
 ----
 robotframework:resourceUri[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *resourceUri* is the file system path of the test suite file (such as `folder/mytests.robot`) or
 directory to run. It is passed to Robot Framework as is, so a relative path is resolved against the current working
@@ -50,7 +42,7 @@ NOTE: Robot Framework runs in the JVM of the application and redirects the JVM w
 standard error during a run. The component therefore runs one Robot Framework execution at a time in a JVM:
 concurrent exchanges, consumers and routes wait for the run in progress to complete.
 
-[summary="CamelRobotResourceUri with allowTemplateFromHeader; body, headers, variables, properties (allowContextMapAll) as string variables; null not passed",summary-hash=32f03b95]
+[summary="CamelRobotResourceUri with allowTemplateFromHeader; body, headers, variables, properties (allowContextMapAll) as string variables; null not passed",summary-hash=4e53e53c]
 == Examples
 
 For example, you could use something like:
@@ -170,7 +162,7 @@ and ``properties.[yourPropertyName]``. The exchange properties are only passed w
 The values are passed as strings. A `null` body, header, variable or property is not passed at all, as a Robot
 Framework variable cannot be `null`. So with no message body (such as the consumer, which polls with an empty
 exchange), there is no `+${body}+` variable. A test can give such a variable a default value in its own
-`*** Variables ***` table, as the values passed from Camel override that table.
+`+*** Variables ***+` table, as the values passed from Camel override that table.
 
 IMPORTANT: Compare the values as strings, for example with `Should Be Equal`. Do not put them into an expression that
 Robot Framework evaluates as Python, such as `Should Be True` or `Evaluate`, as the message body and headers may come

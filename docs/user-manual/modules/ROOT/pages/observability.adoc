@@ -94,7 +94,7 @@ OTLP collector at `http://localhost:4318` by default. If you do not need tracing
 With the Camel CLI, `camel run --observe` turns on the same health, metrics and tracing, and keeps the spans in memory
 so you can see them in the Camel TUI with no collector. See xref:jbang-commands/camel-jbang-run.adoc[camel run].
 
-[summary="camel-opentelemetry2, camel-micrometer-observability, deprecated telemetry-dev and older modules; traceProcessors, excludePatterns, includePatterns",summary-hash=e5e5436c]
+[summary="camel-opentelemetry2, camel-micrometer-observability, deprecated telemetry-dev and older modules; traceProcessors, excludePatterns, includePatterns",summary-hash=7aee526f]
 == Tracing
 
 A trace follows one message through the routes: one span for the route, one for each call to an endpoint, and
@@ -137,7 +137,7 @@ steps too), `camel.opentelemetry2.excludePatterns` and `camel.opentelemetry2.inc
 in xref:components:others:main.adoc[Camel Main].
 
 TIP: Distributed tracing is for production. To see the messages pass through the routes while you develop, the
-xref:tracer.adoc[Tracer] and the xref:backlog-tracer.adoc[Backlog Tracer] log or keep each message at each step, with
+xref:tracer.adoc[Tracer] and the xref:tracer.adoc#_keep_messages_for_a_tool[Backlog Tracer] log or keep each message at each step, with
 its body and headers, and `camel trace` of the Camel CLI shows them.
 
 [summary="camel-micrometer metrics like camel.exchanges.total, micrometer-prometheus at /observe/metrics, camel-opentelemetry-metrics; camel.metrics options",summary-hash=4d1d9fa9]
@@ -202,10 +202,11 @@ xref:management-http-server.adoc[management HTTP server] serves them at `/observ
 
 See xref:health-check.adoc[Health Checks] for the checks, their options and how to write your own.
 
-[summary="Table of tools: JMX, management HTTP server, developer console, Event Notifier, inflight exchanges, startup diagnostics, Camel CLI get, top, trace",summary-hash=435951d7]
+[summary="Table of tools: JMX, management HTTP server, developer console, Event Notifier, inflight exchanges, startup diagnostics, Camel CLI get, top, trace",summary-hash=64df2ed5]
 == Management and troubleshooting
 
-Beside the data for a backend, Camel has tools to look inside one integration and to change it while it runs:
+For an error text or a symptom, start with xref:troubleshooting.adoc[Troubleshooting]. Beside the data for a backend, Camel has
+tools to look inside one integration and to change it while it runs:
 
 [cols="1,3",options="header"]
 |===

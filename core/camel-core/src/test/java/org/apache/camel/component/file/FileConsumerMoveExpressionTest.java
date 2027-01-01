@@ -59,7 +59,7 @@ public class FileConsumerMoveExpressionTest extends ContextTestSupport {
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedBodiesReceived("Hello World");
 
-        template.sendBodyAndHeader(fileUri(), "Hello World", Exchange.FILE_NAME, "report.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "Hello World", Exchange.FILE_NAME, "report.txt");
         assertMockEndpointsSatisfied();
 
         oneExchangeDone.matchesWaitTime();
@@ -83,7 +83,7 @@ public class FileConsumerMoveExpressionTest extends ContextTestSupport {
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedBodiesReceived("Bye World");
 
-        template.sendBodyAndHeader(fileUri(), "Bye World", Exchange.FILE_NAME, "report2.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "Bye World", Exchange.FILE_NAME, "report2.txt");
         assertMockEndpointsSatisfied();
 
         oneExchangeDone.matchesWaitTime();
@@ -108,7 +108,7 @@ public class FileConsumerMoveExpressionTest extends ContextTestSupport {
         mock.expectedBodiesReceived("Bye Big World");
         mock.expectedFileExists(testFile("backup/123.txt"), "Bye Big World");
 
-        template.sendBodyAndHeader(fileUri(), "Bye Big World", Exchange.FILE_NAME, "report3.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "Bye Big World", Exchange.FILE_NAME, "report3.txt");
         assertMockEndpointsSatisfied();
     }
 
@@ -127,7 +127,7 @@ public class FileConsumerMoveExpressionTest extends ContextTestSupport {
         mock.expectedBodiesReceived("Hello Big World");
         mock.expectedFileExists(testFile("backup/report4.txt.bak"));
 
-        template.sendBodyAndHeader(fileUri("test"), "Hello Big World", Exchange.FILE_NAME, "report4.txt");
+        template.sendBodyAndHeader(atomicFileUri("test"), "Hello Big World", Exchange.FILE_NAME, "report4.txt");
         assertMockEndpointsSatisfied();
     }
 
@@ -154,7 +154,7 @@ public class FileConsumerMoveExpressionTest extends ContextTestSupport {
         mock.expectedBodiesReceived("Bean Language Rules The World");
         mock.expectedFileExists(testFile("123"));
 
-        template.sendBodyAndHeader(fileUri(), "Bean Language Rules The World", Exchange.FILE_NAME,
+        template.sendBodyAndHeader(atomicFileUri(), "Bean Language Rules The World", Exchange.FILE_NAME,
                 "report5.txt");
         assertMockEndpointsSatisfied();
     }

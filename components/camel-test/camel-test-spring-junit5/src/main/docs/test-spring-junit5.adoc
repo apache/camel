@@ -6,6 +6,7 @@
 :since: 3.0
 :supportlevel: Stable
 :tabs-sync-option:
+:category: testing,java,spring
 
 *Since Camel {since}*
 
@@ -105,10 +106,10 @@ The test fails at setup with an `IllegalStateException` when the test class has 
 
 A `@CamelSpringBootTest` class without these annotations may have no `CamelContext`.
 
-[summary="Extend CamelSpringTestSupport and implement createApplicationContext to load a Spring XML file; no Spring annotations like @Autowired",summary-hash=51d51d40]
+[summary="Extend CamelSpringTestSupport and implement createApplicationContext to load a Spring XML file; no Spring annotations like @Autowired",summary-hash=091aebbf]
 == Testing classic Spring XML
 
-There are multiple approaches to test Camel Spring 5.x based routes with JUnit 5.
+There are multiple approaches to test routes in Spring XML files with JUnit 5.
 An approach is to extend `org.apache.camel.test.spring.junit5.CamelSpringTestSupport`, for instance:
 
 ._Java-only: extends CamelSpringTestSupport which is a Java test base class._
@@ -251,7 +252,7 @@ void resetMocks() {
 }
 ----
 
-[summary="Table: @CamelSpringBootTest, @CamelSpringTest, @DisableJmx, @EnableRouteCoverage, @MockEndpoints, @UseAdviceWith, @ShutdownTimeout and more",summary-hash=75d58550]
+[summary="Table: @CamelSpringBootTest, @CamelSpringTest, @DisableJmx, @EnableRouteCoverage, @MockEndpoints, @UseAdviceWith, @ShutdownTimeout and more",summary-hash=acdb9c07]
 == Camel test annotations
 
 The following annotations can be used with `camel-spring-junit5` unit testing.

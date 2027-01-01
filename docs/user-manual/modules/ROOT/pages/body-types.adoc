@@ -1,32 +1,32 @@
 = Message Body Types
+:description: What the message body is after each step of a route, how Camel finds a step that cannot take the body before the route runs, the typical mistakes and how to correct them, and the kinds of body
+:tabs-sync-option:
 
 *Available as of Camel 4.24*
 
-Every step of a route needs some kinds of message body and leaves one. The `file` consumer gives the file it read,
-`unmarshal: json` turns text into a `Map` or a `List`, and the `file` producer writes text, bytes, a stream or a file,
-but not a `Map`. When the body one step leaves is not a body the next step can take, the route fails, but only when a
-message gets there.
+The body of a message changes on its way through a route. It can be a file first, then text, then a `Map`. When a step gets a body that it cannot use, the message fails. Camel can find this mistake before the route runs.
 
-Camel describes these bodies in its catalog, as the _body types_ of each component, data format, language and EIP.
-They say what each step needs and what it leaves, with its default options and with the options that change it. Tools
-read them to tell before the route runs what the body is at each step, and where it does not fit.
+[summary="A route that parses JSON and writes a Map to a file, what camel validate source says, and the corrected route",summary-hash=b5947aea]
+== [[_examples]][[_how_it_works_in_a_picture]][[_a_step_that_cannot_take_the_body]]Example
 
-The body types help you:
+This route reads orders as JSON, writes the name of the customer to the log, and copies the order to another folder. It has a mistake:
 
-* *Find a route that cannot work before it runs.* The YAML validator follows the body through the steps of each route,
-  and reports a step that cannot take the body it gets, with a hint of what to add.
-* *Know what a step gives without reading its code.* The documentation page of each component, data format, language
-  and EIP has a _Message Body_ section, and the Camel CLI and its MCP server show the same.
-* *Write routes with AI.* An AI assistant that reads the body types writes steps that fit together, such as a
-  `marshal` before a step that sends text.
-* *See what the body was when the routes ran.* With the message history on, Camel records the body each step has been
-  reached with. A step reached with bodies of more than one kind is a part of the route that needs attention.
+// yaml-validator: skip
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      steps:
+        - unmarshal:
+            json: {}
+        - log:
+            message: "Order of ${body[customer]}"
+        - to:
+            uri: file:outbox
+----
 
-[summary="Text diagram of a file, unmarshal json, log, to file route with needed and left bodies per step; the to step fails without marshal json",summary-hash=3017ffce]
-== How it works, in a picture
-
-Each step has two body types: the bodies it needs, and the body it leaves. A tool lines them up along a route, step by
-step, before the route runs:
+Follow the body through the route, and you see it:
 
 [source,text]
 ----
@@ -43,14 +43,58 @@ step, before the route runs:
                         ⚠ the body is a Map or a List: add marshal: json before this step
 ----
 
-The same body types tell what the body is where a route is not wrong: after `marshal: json` the body is JSON text
-again, which the `file` producer writes.
+You do not have to do this yourself. Camel CLI does it with `camel validate source`, and the source editor of the CLI does it when you save a file:
 
-[summary="Carriers null, text, bytes, stream, file, value, map, pojo, list, iterator with runtime kinds payload, data, collection; unchanged, any, unknown",summary-hash=dc9635c9]
-== Carriers: the kinds of body
+[source,text]
+----
+Line 10: to: file needs the body as text, bytes, a stream or a file, but the body
+here is parsed data (a Map or a List), not text - unmarshal: json turns the text
+into data: add marshal: json before this step
+----
 
-A body type names the _carriers_ of the body: the kinds of Java object it can be in. They are coarse on purpose: a
-carrier that is right is better than a precise Java type that is wrong.
+The editor marks the line, and the Error panel says what is wrong. The notes on the right were added for this page:
+
+image::jbang/camel-tui-source-body-type-problem.png["The orders route in the source editor of the Camel CLI: the to line is marked, and the Error panel says that the file producer needs text, bytes, a stream or a file, but the body is parsed data after unmarshal json"]
+
+With this step before the `to`, the body is text again:
+
+// yaml-validator: skip
+[source,yaml]
+----
+- marshal:
+    json: {}
+----
+
+[summary="Table of four mistakes that the validator finds, with the correction",summary-hash=82bbe203]
+== Typical Mistakes
+
+[cols="1,1",options="header"]
+|===
+| Mistake | What to do
+| You send parsed data to a component that needs text, such as `file` | Add a `marshal` before it
+| You read a field, such as `${body[customer]}`, but the body is still a file or text | Add an `unmarshal` before it
+| You read a field after a `marshal` | Read it before the `marshal`, and keep it in a xref:variables.adoc[variable]
+| You `unmarshal` twice | Remove the second one: the body is data already
+|===
+
+The validator does not know every body. It cannot know what an HTTP server sends, for example, and then it says nothing. See xref:camel-jbang-validation.adoc[Validation] for more.
+
+[summary="The Message Body section of each page, camel doc, and options that change the body",summary-hash=68f698b0]
+== [[_tooling]][[_documentation]][[_options_change_the_body]]What a Step Needs and Leaves
+
+The page of each component, data format, language and EIP has a section _Message Body_. It has the body that the step needs, and the one that it leaves. `camel doc` has the same table:
+
+[source,bash]
+----
+camel doc file
+camel doc xslt
+camel doc eip:split
+----
+
+An option can change the body. For example, `xslt` leaves text, and with `output=bytes` it leaves a `byte[]`. When an option has the name of a class, such as `resultType` of a language or `outputClass` of `sql`, the body is an object of this class.
+
+[summary="Table of the ten kinds of body, and the words unchanged, any and unknown",summary-hash=7d7381ae]
+== [[_carriers_the_kinds_of_body]]The Kinds of Body
 
 [width="100%",cols="1,3,1",options="header"]
 |===
@@ -67,299 +111,16 @@ carrier that is right is better than a precise Java type that is wrong.
 | `iterator` | An `Iterator`, read once, element by element, with no size and no index. | `collection`
 |===
 
-Three more words have a meaning of their own:
+Three more words are in the tables:
 
-* `unchanged` -- the body after the step is the body before it, such as after a `log` or a `to: kafka`.
-* `any` -- the step takes any body, such as a `setHeader`. Only for the bodies a step needs.
-* `unknown` -- the body depends on what the other system sends, or on a class the user configures. Tools must not guess
-  it. Only for the body after a step.
+* `unchanged`: the step does not change the body.
+* `any`: the step takes any body.
+* `unknown`: nobody can know the body before the route runs, because it comes from another system or from your own class.
 
-The _kinds_ are what Camel records at runtime (see xref:components:eips:message-history.adoc[Message History]): a
-step reached with bodies of one kind, such as `String` and `byte[]`, is dynamic but fine; a step reached with a payload
-for some messages and data for others needs attention.
-
-[summary="Sides per model: consumerOut, consumerReply, producerIn/Out, marshal and unmarshal In/Out, expressionIn/Out, transformerIn/Out, eipIn/Out, eipSteps",summary-hash=2abce480]
-== Sides: what a step needs and what it leaves
-
-The body types of a model are a set of _sides_. A side that is not listed is not known.
-
-[width="100%",cols="1,1,3",options="header"]
-|===
-| Model | Side | The body
-.4+| Component | `consumerOut` | The body of the message the consumer creates: what a `from` gives the route.
-| `consumerReply` | The bodies a consumer that answers the caller can reply with: what the route can end with.
-| `producerIn` | The bodies the producer can send or write: what a `to` needs.
-| `producerOut` | The body after the producer.
-.4+| Data format | `marshalIn` | The bodies the data format can marshal.
-| `marshalOut` | The body after `marshal`.
-| `unmarshalIn` | The bodies the data format can unmarshal.
-| `unmarshalOut` | The body after `unmarshal`.
-.2+| Language | `expressionIn` | The bodies the expressions of the language can read.
-| `expressionOut` | The result of an expression.
-.2+| Data type transformer | `transformerIn` | The bodies the transformer can transform.
-| `transformerOut` | The body after the transformer: what `transformDataType` leaves.
-.3+| EIP | `eipIn` | The bodies the EIP needs, such as text for `tokenizer`.
-| `eipOut` | The body after the EIP.
-| `eipSteps` | The body the steps of the EIP start with, such as each part for `split`.
-|===
-
-[summary="Examples: a body a step cannot take, options that change the body, resultType-like options, EIPs, data type transformers, Kamelets",summary-hash=e3b0c442]
-== Examples
-
-[summary="YAML route unmarshal json then to file: the validator error, the source editor Error panel with Shift+F8, and the fix with marshal json",summary-hash=8ca38b6b]
-=== A step that cannot take the body
-
-This route reads JSON files, parses them, and writes them to another directory:
-
-// yaml-validator: skip
-[source,yaml]
-----
-- route:
-    from:
-      uri: file:inbox
-      steps:
-        - unmarshal:
-            json: {}
-        - to:
-            uri: file:outbox
-----
-
-The `file` consumer gives the file (`consumerOut` is `file`), `unmarshal: json` leaves a `Map` or a `List`
-(`unmarshalOut`), and the `file` producer needs text, bytes, a stream or a file (`producerIn`). So the validator
-reports the `to`:
-
-[source,text]
-----
-to: file needs the body as text, bytes, a stream or a file, but the body here is parsed data (a Map or a List), not
-text - unmarshal: json turns the text into data: add marshal: json before this step
-----
-
-The source editor of the Camel CLI checks a file when you save it, and does not save a YAML file with a problem. The
-`to` line is marked, and the Error panel says what is wrong, with *Shift+F8* to fix it with AI (the notes on the right
-were added for this page):
-
-image::jbang/camel-tui-source-body-type-problem.png["The orders route in the source editor of the Camel CLI: the to line is marked, and the Error panel says that the file producer needs text, bytes, a stream or a file, but the body is parsed data after unmarshal json"]
-
-With a `marshal` before it, the body is JSON text again, which the `file` producer writes:
-
-[source,yaml]
-----
-- route:
-    from:
-      uri: file:inbox
-      steps:
-        - unmarshal:
-            json: {}
-        - marshal:
-            json: {}
-        - to:
-            uri: file:outbox
-----
-
-[summary="The xslt producerOut JSON with byOption entries for output=bytes, DOM and file; dependsOn resultHandlerFactory makes the body not known",summary-hash=b207980e]
-=== Options change the body
-
-The body after a step can depend on its options. The `xslt` producer leaves the result as text, unless its `output`
-option says otherwise:
-
-[source,json]
-----
-"producerOut": {
-  "carriers": [ "text" ], "javaType": "java.lang.String", "dependsOn": [ "resultHandlerFactory" ],
-  "byOption": [
-    { "option": "output", "value": "bytes", "carriers": [ "bytes" ], "javaType": "byte[]" },
-    { "option": "output", "value": "DOM", "carriers": [ "pojo" ], "javaType": "org.w3c.dom.Document" },
-    { "option": "output", "value": "file", "carriers": [ "file" ], "javaType": "java.io.File" } ],
-  "description": "The result of the transformation" }
-----
-
-With `output=bytes` the body is a `byte[]`. With a `resultHandlerFactory` the factory decides the body, which the
-catalog cannot know, so it is not known.
-
-[summary="resultType, unmarshalType, convertBodyTo type and sql outputClass make the body that class or null; YAML example with setBody and sql SelectOne",summary-hash=4e9e4d1d]
-=== An option that names the class of the body
-
-Some options name the class the result is converted to: the `resultType` of a language, the `unmarshalType` of a JSON
-data format, the `type` of `convertBodyTo`, or the `outputClass` of `sql` for one row. When such an option is set, the
-body is an object of that class, or null:
-
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:order
-      steps:
-        - setBody:
-            expression:
-              simple:
-                expression: "${header.quantity}"
-                resultType: java.lang.Integer
-        - to:
-            uri: sql:select * from orders where id = :#id
-            parameters:
-              outputType: SelectOne
-              outputClass: com.acme.Order
-----
-
-`setBody` leaves the result of its expression, and with `resultType` that is an `Integer`, a `value`. The `sql`
-producer leaves a `List` of rows by default, and with `outputType=SelectOne` and `outputClass` one `com.acme.Order`,
-or null when there is no row.
-
-[summary="EIP eipOut with from such as marshalOut; variableReceive and variableSend with the * value; split eipSteps as each part and eipOut unchanged",summary-hash=154347f1]
-=== EIPs
-
-The body after an EIP is often the body of something else: `marshal` leaves what its data format writes, `to` what
-the producer of its endpoint leaves, and `setBody` the result of its expression. The catalog says so with `from`,
-instead of copying the body types of every data format, component and language:
-
-[source,json]
-----
-"eipOut": { "from": "marshalOut",
-  "byOption": [ { "option": "variableReceive", "value": "*", "carriers": [ "unchanged" ] } ],
-  "description": "What the data format writes. With variableReceive the result goes into the variable, and the body stays as it was" }
-----
-
-The value `+*+` is any value of the option: with `variableReceive` set to any name, the body stays as it was, whatever
-the data format writes. In the same way, with `variableSend` a step sends the variable instead of the body, and does
-not need the body (`any`). A route starts with the body of the consumer of its `from` endpoint, and with no body (`null`) when
-`from` has `variableReceive`.
-
-An EIP with steps of its own also says what they start with. The steps of a `split` start with each part, and after
-it the body is as it was before the split:
-
-[source,json]
-----
-"eipOut": { "carriers": [ "unchanged" ], "dependsOn": [ "aggregationStrategy" ],
-  "description": "The body as it was before the split, unless an aggregationStrategy is set" },
-"eipSteps": { "carriers": [ "unknown" ],
-  "description": "Each part of what the expression gives, such as an element of a List or a line of text" }
-----
-
-[summary="Body types of transformDataType transformers: application-json takes text, bytes, stream, map, list, pojo and writes Json bytes; toType naming",summary-hash=cca21152]
-=== Data type transformers
-
-A data type transformer, which `transformDataType` runs for its `toType`, has body types as well. `application-json`
-takes text, bytes, a stream, a Map, a List, a POJO or null, and writes Json bytes. Text that is not a Json object or
-array becomes a Json string, and bytes and a stream are read as text. The CloudEvent transformers of the components
-only set headers. The catalog entry of `application-json` (the descriptions shortened):
-
-[source,json]
-----
-"transformerIn": { "carriers": [ "text", "bytes", "stream", "map", "list", "pojo", "null" ],
-  "description": "A Json object or array as text, bytes or a stream, a Map, a List, a JsonNode or a POJO; other text ... becomes a Json string ..." },
-"transformerOut": { "carriers": [ "bytes" ], "javaType": "byte[]", "format": "json",
-  "description": "Json as bytes, with the Content-Type application/json, or the +json media type the message had ..." }
-----
-
-`transformDataType` takes its body from them, by the name of its `toType`: `aws2-s3:application-cloudevents` is the
-transformer `aws2-s3-application-cloudevents` of the catalog.
-
-[summary="Kamelet spec.dataTypes formats name the transformer of the body; application-x-unchanged; the validator and camel_catalog_doc read them",summary-hash=66bc4eb2]
-=== Kamelets
-
-A Kamelet says the body it takes and gives with its data types (`spec.dataTypes`), whose `format` names a data type
-transformer. Camel runs the transformer of the default `in` data type at the start of the Kamelet route, and of the
-default `out` one at its end, so the body of a Kamelet is what that transformer takes and leaves:
-
-[source,yaml]
-----
-spec:
-  dataTypes:
-    out:
-      default: binary
-      types:
-        binary:
-          format: application-octet-stream
-----
-
-A Kamelet that leaves the body as it is can declare the `application-x-unchanged` data type. Examples are a filter,
-or an action that only sets headers. Its transformer changes nothing and sets no `Content-Type`: it takes
-any body, and the body after the Kamelet is the body before it.
-
-The Camel CLI reads the data types of the Kamelets of the Kamelet catalog and of the project's own `.kamelet.yaml`
-files. The YAML validator walks a route that starts with `from: kamelet:aws-s3-source` with bytes. It reports a body
-that a Kamelet sink cannot take before a `to: kamelet:...`. `camel_catalog_doc` lists the data types of a
-Kamelet with the body of each. A Kamelet without data types says nothing about its body.
-
-[summary="Where body types show up: generated Message Body doc sections, camel doc and MCP, the YAML validator, AI assistants, visual editors, runtime",summary-hash=e3b0c442]
-== Tooling
-
-[summary="Each component, data format, language and EIP page has a generated Message Body section with a row per side",summary-hash=ab5ca203]
-=== Documentation
-
-The page of each component, data format, language and EIP has a _Message Body_ section with a row per side, which
-is generated from the catalog.
-
-[summary="camel doc xslt or camel doc eip:split prints the body types table; camel_catalog_doc gives each side as a line of text",summary-hash=1d294c2a]
-=== Camel CLI and its MCP server
-
-`camel doc` prints the same table for a component, data format, language or EIP, such as
-`camel doc xslt` or `camel doc eip:split`. The `camel_catalog_doc` tool of the
-xref:camel-jbang-mcp.adoc[MCP server] gives each side as a line of text, so an AI assistant reads them with the
-options:
-
-[source,text]
-----
-text (java.lang.String). The result of the transformation. With output=bytes: bytes (byte[]); output=DOM: pojo
-(org.w3c.dom.Document); output=file: file (java.io.File). Not known when resultHandlerFactory is set
-----
-
-[summary="camel validate source follows the body: simple and Groovy field reads, toD, wireTap, enrich, pollEnrich variables, unmarshal of parsed data",summary-hash=c6e0c907]
-=== YAML validator
-
-`camel validate source` follows the body through the steps of each route with the body types, and reports a step
-that cannot take the body it gets (see xref:camel-jbang-validation.adoc[Validation]). Where the catalog does not
-know the body, such as after an HTTP consumer, it says nothing, unless a running integration has shown what the body
-is.
-
-A field read is looked for in the simple and Groovy expressions of a step, and in the simple templates it evaluates:
-a log message, the uri of a `toD` or a `wireTap`, and an endpoint option such as the `fileName` of `file`. A `wireTap`
-and an `enrich` send the body to their endpoint, as a `to` does. What a step puts in a variable is followed as well:
-after a `pollEnrich` of a file with `variableReceive: customer`, `+${variable.customer[name]}+` reads the file, not the
-customer, and the validator says to unmarshal the variable in place, with `variableSend` and `variableReceive` set to
-its name. An `unmarshal` of a body or a variable that is parsed data already is reported too, and so is a field read
-after a `marshal` of parsed data, with the hint to read the field into a variable before the marshal (not into a
-header, which is sent on with the message).
-
-The EIPs come from the catalog as well: their `eipOut` says which ones leave the body as it was (`log`, `setHeader`,
-`threads`, a `split` without an aggregation strategy), and their `eipSteps` whose steps start with the body at the EIP
-(`choice`, `filter`, `loop`), not with another body (`aggregate`, `split`) or one the validator cannot know (`doCatch`).
-
-[summary="An AI assistant calls camel_validate_source and camel_catalog_doc to find the missing marshal json; example chat; Shift+F8 in the source editor",summary-hash=f25d50c0]
-=== Asking an AI assistant
-
-An AI assistant with the xref:camel-jbang-mcp.adoc[MCP server] of the Camel CLI can answer "is something wrong with
-my route?". It validates the file with the `camel_validate_source` tool, which follows the body with the body types:
-
-[source,text]
-----
-You:        Is something wrong with my route in orders.camel.yaml? The files never show up in outbox.
-
-Assistant:  (calls camel_validate_source on orders.camel.yaml)
-            {"valid": false, "errors": ["Line 8: to: to: file needs the body as text, bytes, a stream or a file,
-             but the body here is parsed data (a Map or a List), not text - unmarshal: json turns the text into
-             data: add marshal: json before this step"]}
-
-            Yes. unmarshal: json turns each file into a Map (or a List for a JSON array), and the file producer
-            cannot write a Map, so the exchange fails at the to step and nothing reaches outbox. Add
-            marshal: json before the to to write the JSON again. If the route only moves the files, remove the
-            unmarshal instead, as the file consumer gives the file as it is.
-----
-
-The assistant can also read the body types of a step with `camel_catalog_doc`, such as what `unmarshal: json` leaves
-with `useList`, and it validates a route before it writes the file. In the source editor of the Camel CLI, *Shift+F8*
-asks the AI of the Camel CLI to fix the problem of a line.
-
-[summary="A visual route editor can show the body on each arrow and a warning with the step to add; illustration of the example route",summary-hash=a455b7e3]
-=== In a visual route editor
-
-As the body types are in the catalog, a visual route editor can show them too: the body on each arrow, and a warning
-on the step that cannot take it, with the step to add. An illustration of the route above:
-
-image::body-types-route-diagram.svg["An illustration of a route diagram: from file, unmarshal json, log and to file, with the body on each arrow, and a yellow warning triangle on the to step, whose callout says that the body is parsed data and offers to add marshal json before it"]
+The last column is what Camel records while it runs, see <<_at_runtime,below>>.
 
 [summary="Message history records body types per step: BodyTypeRegistry, body-type console, route-structure, camel-report route-coverage -Dcamel.bodyTypes",summary-hash=0a22d7cb]
-=== At runtime
+== [[_at_runtime]]See the Bodies While Camel Runs
 
 With the message history on, such as with `camel run --dev`, Camel records the types and kinds of the bodies each
 step has been reached with:
@@ -392,111 +153,27 @@ The `to` has been reached with a `LinkedHashMap` (data) by one message and a `St
 works for some messages only. The body types in the catalog tell this before the route runs; the ones recorded at
 runtime show what the messages really brought.
 
-[summary="The @BodyTypes and @BodyType annotations with Carrier values on endpoint, data format, language, transformer and EIP model classes; build checks",summary-hash=d07fb413]
-== Declaring body types
+[summary="Example of a question to an AI assistant with the MCP server, and what it answers",summary-hash=d470e17c]
+== [[_asking_an_ai_assistant]][[_camel_cli_and_its_mcp_server]]Ask an AI Assistant
 
-A component declares its body types with the `@BodyTypes` annotation on its endpoint class, a data format and a
-language on their class, a data type transformer on its class, and an EIP on its model class in `camel-core-model`. That is also where the EIPs that other
-modules implement are declared, such as `circuitBreaker`. A subclass does not have the body types of its superclass,
-as it may change the body:
+An AI assistant with the xref:camel-jbang-mcp.adoc[MCP server] of Camel CLI knows the body types, too. It can correct a route, and it can check a route that it has written itself:
 
-[source,java]
+[source,text]
 ----
-@BodyTypes(consumerOut = @BodyType(value = Carrier.FILE, description = "The file as read ..."),
-           producerIn = @BodyType({ Carrier.TEXT, Carrier.BYTES, Carrier.STREAM, Carrier.FILE }),
-           producerOut = @BodyType(Carrier.UNCHANGED))
-@UriEndpoint(firstVersion = "1.0.0", scheme = "file", ...)
-public class FileEndpoint extends GenericFileEndpoint<File> {
+You:        Is something wrong with my route in orders.camel.yaml?
+            The files never show up in outbox.
+
+Assistant:  (calls camel_validate_source)
+            Yes. unmarshal: json turns each file into a Map, and the file
+            component cannot write a Map. Add marshal: json before the to.
+            If the route only copies the files, remove the unmarshal instead.
 ----
 
-The values come from the code that sets the body. The build checks that:
+In the source editor of Camel CLI, *Shift+F8* asks the AI to correct the line.
 
-* each side belongs to the kind of model; a consumer-only component has no producer sides;
-* the options a side names exist, and a value of an option is one the option can have;
-* `unchanged` and `unknown` are only on the body after a step, and `any` only on what a step needs;
-* `from` names a side the body can come from, and a side with `from` has no carriers of its own;
-* a `javaTypeOption` is an option of the body after a step that the side does not also depend on.
+[summary="Reference for tools, component authors and Kamelet authors",summary-hash=a56c3a50]
+== [[_sides_what_a_step_needs_and_what_it_leaves]][[_an_option_that_names_the_class_of_the_body]][[_eips]][[_data_type_transformers]][[_kamelets]][[_yaml_validator]][[_in_a_visual_route_editor]][[_declaring_body_types]][[_reference_the_json_of_the_body_types]][[_reading_a_side_for_a_step]][[_java_api]]See Also
 
-The runtime body types the message history records are checked against them in tests, such as for the EIPs of core.
-
-[summary="The bodyTypes object in catalog JSON: fields carriers, javaType, format, dependsOn, byOption, javaTypeOption, from, description",summary-hash=9012fa98]
-== Reference: the JSON of the body types
-
-This section is for the tools, and the AI assistants, that read the catalog.
-
-The JSON of a component, data format, language or EIP in the catalog has a `bodyTypes` object next to its options, with
-an object per side. Each side has these fields; a field that does not apply is left out:
-
-[width="100%",cols="1,1,4",options="header"]
-|===
-| Field | Type | Meaning
-| `carriers` | array of strings | The carriers of the body: one, or several when the body can be any of them. Left out
-for a side with `from`.
-| `javaType` | string | The Java type of the body, when it is always of this type.
-| `format` | string | The format of the payload, when it is always the same: `json`, `xml`, `csv`, `yaml`, `text` or
-`binary`.
-| `dependsOn` | array of strings | The options the body depends on. The side holds while they keep their default values.
-When the step sets one, only a `byOption` entry for that value says the body; without one it is not known.
-| `byOption` | array of objects | The body for a value of an option: `option`, `value`, `carriers`, and optionally
-`javaType` and `javaTypeOption`. The value `+*+` is any value: the body when the step sets the option at all.
-| `javaTypeOption` | string | The option that names the class of the body, such as `resultType`. When the step sets
-it, the body is an object of that class, or null.
-| `from` | string | For an EIP, the side of another model the body is: `expressionIn`, `expressionOut` (the language
-of its expression), `marshalIn`, `marshalOut`, `unmarshalIn`, `unmarshalOut` (its data format), `producerIn`,
-`producerOut` (its endpoint as a producer), `consumerOut` (its endpoint as a consumer), `transformerIn`,
-`transformerOut` (the data type transformer of `transformDataType`), or `steps` (what its own steps end with).
-| `description` | string | What to know about the body, in a sentence.
-|===
-
-[summary="Ordered rules to resolve a side with the options a step sets: byOption with *, from, placeholders, dependsOn, javaTypeOption; class to carrier mapping",summary-hash=6876c3f6]
-=== Reading a side for a step
-
-To know the body a step leaves, or the bodies it needs, read its side with the options the step sets, in this order:
-
-. *No side:* not known.
-. *A `byOption` entry for any value (`+*+`) whose option the step sets:* its carriers, whatever the rest of the side
-says, `from` and `dependsOn` too. When two of them say different bodies: not known. When the step does not set the
-option, but it can be set elsewhere: not known.
-. *A side with `from`:* when the step sets an option of `dependsOn`, not known. Otherwise, read the side `from` names on
-the model the step uses (the language of its expression, its data format, its endpoint, or the data type transformer
-of its `toType`), with the options of that model. `steps` is the body the steps of the EIP end with.
-. *An option the side names whose value is not known before the route runs* (a `+{{placeholder}}+` or a `+${expression}+`),
-or an option the step does not set but that can be set elsewhere, such as on the component: not known. An insecure
-opt-in (its `security` is `insecure:ssl`, `insecure:serialization` or `insecure:dev`, such as `allowJavaSerializedObject`)
-is not such an option: it keeps its default when the step does not set it, as one turned on for the whole component is
-reported by the xref:security-policy.adoc[security policy] at startup.
-. *An option of `dependsOn` the step sets:* the `byOption` entry for that value says the body. When it has a
-`javaTypeOption` the step sets, the body is an object of that class. Without such an entry: not known.
-. *The `javaTypeOption` of the side, when the step sets it:* an object of the class it names, or null. It wins over the
-`byOption` entries of other options.
-. *The `byOption` entries for the values the step sets:* their carriers (or the class of their `javaTypeOption`). When
-two of them say different bodies: not known.
-. *Otherwise:* the carriers of the side. `unknown` is not known, and `unchanged` is the body before the step.
-
-The values of an option compare in any case, and in any style of an enum constant, as Camel takes them:
-`convert-to-json`, `convertToJson` and `CONVERT_TO_JSON` are one value.
-
-The carrier of a class that a `javaTypeOption` names follows the class: `String` is `text`, `byte[]` is `bytes`, an
-`InputStream` or a `Reader` is `stream`, a `File` or a `Path` is `file`, a number, a boolean or a character is
-`value`, a `Map` is `map`, a `Collection` or an array is `list`, an `Iterator` is `iterator`, `Object` is `unknown`, and
-any other class is `pojo`. The short names Camel takes, such as `String` and `int`, count too.
-
-[summary="CamelCatalog componentModel getBodyType, BodyTypeModel getCarriers and carrierOf, and BodyTypeResolver.resolve of camel-tooling-model; Java example",summary-hash=38a57900]
-=== Java API
-
-The models of `camel-catalog` have the body types, and `BodyTypeResolver` of `camel-tooling-model` reads a side for the
-options of a step, by the rule above. The YAML validator uses it:
-
-[source,java]
-----
-CamelCatalog catalog = new DefaultCamelCatalog();
-
-BodyTypeModel out = catalog.componentModel("xslt").getBodyType(BodyTypeModel.PRODUCER_OUT);
-out.getCarriers();      // [text]
-out.getJavaType();      // java.lang.String
-
-BodyTypeResolver.Resolved bytes = BodyTypeResolver.resolve(out, Map.of("output", "bytes"), Set.of());
-bytes.carriers();       // [bytes]
-
-BodyTypeModel.carrierOf("java.util.Map");   // map
-----
+* xref:body-types-reference.adoc[Body Types Reference], for authors of tools, components and Kamelets
+* xref:message-transformation.adoc[Messages and Data Transformation]
+* xref:type-converter.adoc[Type Converter], which changes the Java type of a body, such as from a file to a `String`

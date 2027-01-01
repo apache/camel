@@ -151,8 +151,8 @@ class CamelMainExporter extends Exporter {
                         }
                         if (!prop.containsKey("camel.server.health-check-enabled")) {
                             if (VersionHelper.isGE(request.camelVersion, "4.14.0")) {
-                                prop.put("camel.management.enabled", "true");
-                                prop.put("camel.management.health-check-enabled", "true");
+                                putDefault(prop, "camel.management.enabled", "true");
+                                putDefault(prop, "camel.management.health-check-enabled", "true");
                             } else {
                                 // old option name for Camel 4.13 and older
                                 prop.put("camel.server.health-check-enabled", "true");
@@ -166,7 +166,7 @@ class CamelMainExporter extends Exporter {
                     }
                     port = ExportHelper.httpManagementPort(settings);
                     if (port != -1) {
-                        prop.put("camel.management.enabled", "true");
+                        putDefault(prop, "camel.management.enabled", "true");
                         prop.put("camel.management.port", port);
                     }
                     // developer console (--console) is configured in-process by camel-jbang, so export the
@@ -217,6 +217,17 @@ class CamelMainExporter extends Exporter {
         PathUtils.deleteDirectory(buildDir);
 
         return 0;
+    }
+
+    /**
+     * Sets the option, unless the application.properties or --property has it.
+     */
+    private void putDefault(Properties prop, String key, String value) {
+        Properties userProps = new CamelCaseOrderedProperties();
+        userProps.putAll(propertiesMap(request.applicationProperties));
+        if (!prop.containsKey(key) && !userProps.containsKey(key)) {
+            prop.put(key, value);
+        }
     }
 
     private void createMavenPom(Path settings, Path profile, Path pom, Set<String> deps, String packageName) throws Exception {

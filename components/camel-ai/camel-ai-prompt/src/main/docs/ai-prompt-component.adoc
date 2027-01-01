@@ -7,34 +7,24 @@
 :supportlevel: Preview
 :tabs-sync-option:
 :component-header: Only consumer is supported
+:category: ai
 //Manually maintained attributes
 :group: AI
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The AI Prompt component exposes Camel routes as reusable prompt templates through an MCP server.
 Each prompt has a name, description, optional title and a set of string arguments. MCP clients discover
 the prompt with `prompts/list` and request the rendered messages with `prompts/get`.
 
-Maven users will need the following dependency:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-ai-prompt</artifactId>
-    <version>x.x.x</version>
-</dependency>
-----
-
-[summary="The ai-prompt URI names the prompt by the promptName identifier shown to MCP clients; the tables of options and headers",summary-hash=7cbfa8ca]
+[summary="The ai-prompt URI names the prompt by the promptName identifier shown to MCP clients; the tables of options and headers",summary-hash=b45f81cc]
 == URI format
 
 ----
 ai-prompt:promptName[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 The *promptName* is the stable identifier shown to MCP clients.
 

@@ -6,19 +6,10 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-The Remove Variable EIP allows you to remove a single variable.
+Removes one xref:manual::variables.adoc[variable], or all of them.
 
-[summary="The table of options of the Remove Variable EIP",summary-hash=a2c40cd3]
-== Options
-
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
-[summary="Remove the variable myVar with removeVariable in Java, XML and YAML; use * as the name to remove all variables",summary-hash=ea438d13]
+[summary="Remove the variable myVar with removeVariable in Java, XML and YAML; use * as the name to remove all variables",summary-hash=b0ac98f0]
 == Example
-
-We want to remove a variable with key "myVar" from the exchange:
 
 [tabs]
 ====
@@ -27,8 +18,8 @@ Java::
 [source,java]
 ----
 from("seda:b")
-  .removeVariable("myVar")
-  .to("mock:result");
+    .removeVariable("myVar")
+    .to("mock:result");
 ----
 
 XML::
@@ -57,4 +48,14 @@ YAML::
 ----
 ====
 
-TIP: If you want to remove all variables from the `Exchange` then use `*` as the name.
+With `+*+` as the name, all variables of the message are removed. This is not a pattern: `+my*+` does not work.
+
+Related: xref:removeHeader-eip.adoc[Remove Header], xref:removeHeaders-eip.adoc[Remove Headers], xref:removeProperty-eip.adoc[Remove Property],
+xref:removeProperties-eip.adoc[Remove Properties] and xref:removeVariable-eip.adoc[Remove Variable].
+
+[summary="The table of options of the Remove Variable EIP",summary-hash=a2c40cd3]
+== Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END

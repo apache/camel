@@ -61,7 +61,6 @@ public class TotalRequestsThrottler extends AbstractThrottler {
     private static final Logger LOG = LoggerFactory.getLogger(TotalRequestsThrottler.class);
 
     private volatile long timePeriodMillis;
-    private final Expression correlationExpression;
     private final Map<String, ThrottlingState> states = new ConcurrentHashMap<>();
 
     public TotalRequestsThrottler(final CamelContext camelContext, final Expression maxRequestsExpression,
@@ -74,7 +73,6 @@ public class TotalRequestsThrottler extends AbstractThrottler {
             throw new IllegalArgumentException("TimePeriodMillis should be a positive number, was: " + timePeriodMillis);
         }
         this.timePeriodMillis = timePeriodMillis;
-        this.correlationExpression = correlation;
     }
 
     @Override
@@ -93,10 +91,7 @@ public class TotalRequestsThrottler extends AbstractThrottler {
                 throw new RouteStoppingException("Run is not allowed");
             }
 
-            String key = DEFAULT_KEY;
-            if (correlationExpression != null) {
-                key = correlationExpression.evaluate(exchange, String.class);
-            }
+            String key = correlationKey(exchange);
             ThrottlingState throttlingState = states.computeIfAbsent(key, ThrottlingState::new);
             throttlingState.calculateAndSetMaxRequestsPerPeriod(exchange);
 

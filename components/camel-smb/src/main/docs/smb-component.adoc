@@ -7,30 +7,24 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: file
+//Manually maintained attributes
+:infra: smb
 
 The Server Message Block (SMB) component provides a way to connect natively to SMB file shares, such as those provided by Microsoft Windows or https://www.samba.org/[Samba].
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_files_on_another_machine[Which one should I use] for files on another machine.
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-smb</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
+include::partial$component-facts.adoc[]
 
-[summary="smb:hostname[:port]/shareName[/path]; the tables of options and headers",summary-hash=9ba923f8]
+[summary="smb:hostname[:port]/shareName[/path]; the tables of options and headers",summary-hash=b22771dd]
 == URI format
 
 ----
 smb:hostname[:port]/shareName[/path][?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 [summary="Writes the body to a file named by CamelFileName or fileName, else from the message ID; YAML route with a dated file name",summary-hash=09032629]
 == Producer

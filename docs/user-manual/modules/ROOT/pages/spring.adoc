@@ -1,40 +1,80 @@
 = Spring
+:description: Camel with Spring Boot, Spring Java configuration or Spring XML, and where to read about transactions, testing and configuration with Spring.
 
-Apache Camel is designed to work first class with Spring in a number of ways, such as:
+For a new application, use Camel on Spring Boot. Camel also runs in a Spring application without Spring Boot, and with
+classic Spring XML files.
 
-* Camel runs on Spring Boot with the Camel Spring Boot project
-* Camel works with Spring XML files (classic Spring XML)
-* Camel works with Spring dependency injection
-* Camel works with Spring configuration and property placeholders
-* Camel works with Spring transactions
-* Camel works with Spring testing
+[summary="A RouteBuilder with @Component on Spring Boot, the camel-spring-boot-starter dependency, and properties in application.properties",summary-hash=e099230e]
+== [[_using_camel_on_spring_boot]][[_using_spring_dependency_injection]]Spring Boot
 
-[summary="Points to the Camel Spring Boot documentation",summary-hash=6e0ca660]
-== Using Camel on Spring Boot
+Write a route in a class with `@Component`. Spring Boot finds it, and starts Camel. You can inject your own beans, and
+those of Camel, such as the `CamelContext` or a xref:producertemplate.adoc[`ProducerTemplate`]:
 
-See the Camel Spring Boot documentation.
+._Java-only: a route as a Spring bean_
+[source,java]
+----
+import org.apache.camel.builder.RouteBuilder;
+import org.springframework.stereotype.Component;
 
-[summary="Classic Spring XML with the XML DSL; links to the Spring XML page, and Spring Main to run XML files without Spring Boot",summary-hash=d3467f88]
-== Using Camel with Spring XML files
+@Component
+public class OrderRoute extends RouteBuilder {
 
-Using Camel with Spring XML files, is a classic way, of using XML DSL with Camel.
-Camel has historically been using Spring XML for a long time. The Spring framework
-started with XML files as a popular and common configuration for building Spring applications.
+    private final OrderService orderService;
 
-To use Camel with Spring XML files see the xref:spring-xml-extensions.adoc[Spring XML] documentation.
+    public OrderRoute(OrderService orderService) {
+        this.orderService = orderService;
+    }
 
-To run Spring XML files from a main class (without Spring Boot), see xref:components:others:spring-main.adoc[Spring Main].
+    @Override
+    public void configure() {
+        from("file:orders")
+            .bean(orderService, "process");
+    }
+}
+----
 
-[summary="No camel-spring-javaconfig; without Spring Boot define a SpringCamelContext @Bean with camel-spring and add the RouteBuilder yourself",summary-hash=1bb71e38]
-== Using Camel with plain Spring Java configuration
+Add `camel-spring-boot-starter`, and the starter of each component that you use, here `camel-file-starter` and
+`camel-bean-starter`. Routes in XML and YAML files work too. See link:/camel-spring-boot/latest/[Camel Spring Boot] for the
+versions, the starters and the options.
 
-There is no `camel-spring-javaconfig` module.
-For Spring with Java configuration, use Camel on Spring Boot, which finds the `RouteBuilder` beans and starts Camel.
+[summary="Table: what you want to do with Spring, and the page for it: property placeholders, transactions, testing, Spring XML, Spring Main, Spring components",summary-hash=ca21273c]
+== [[_using_camel_with_spring_configuration_and_property_placeholders]][[_using_camel_with_spring_transactions]][[_using_camel_with_spring_testing]][[_using_camel_with_spring_xml_files]]What Do You Want to Do?
 
-Without Spring Boot, add the `camel-spring` dependency and define a `SpringCamelContext` as a `@Bean`.
-It starts when Spring refreshes the application context (on the `ContextRefreshedEvent`).
-It does not pick up `RouteBuilder` beans, so add the routes yourself:
+[cols="2,3",options="header"]
+|===
+| You want to | See
 
+| Use values of `application.properties` in a route
+| xref:using-propertyplaceholder.adoc[Property Placeholders]
+
+| Roll back a message and the database together
+| xref:components:eips:transactional-client.adoc[Transactional Client], which uses the transaction manager of Spring
+
+| Test a route
+| xref:components:others:test-spring-junit6.adoc[camel-test-spring-junit6], or
+xref:components:others:test-spring-junit5.adoc[camel-test-spring-junit5] for JUnit 5
+
+| Plug in a service, such as your own `UuidGenerator`, as a `@Bean`
+| xref:camelcontext-autoconfigure.adoc[CamelContext Auto Configuration]
+
+| Skip messages that were received before, with a Spring cache as the store
+| The xref:components:eips:idempotentConsumer-eip.adoc[Idempotent Consumer], with a `SpringCacheIdempotentRepository` of `camel-spring`
+
+| Write routes in XML
+| The xref:components:others:java-xml-io-dsl.adoc[XML DSL], which needs no Spring. An application with routes in a classic Spring
+XML file uses xref:spring-xml-extensions.adoc[Spring XML].
+
+| Run Spring XML files from a main class
+| xref:components:others:spring-main.adoc[Spring Main]
+|===
+
+[summary="No camel-spring-javaconfig; without Spring Boot define a SpringCamelContext @Bean with camel-spring and add the RouteBuilder yourself",summary-hash=5cc01292]
+== [[_using_camel_with_plain_spring_java_configuration]]Spring without Spring Boot
+
+Add the `camel-spring` dependency, and define a `SpringCamelContext` as a `@Bean`. It starts when Spring has created
+all the beans. It does not look for `RouteBuilder` beans, so add the routes yourself:
+
+._Java-only: a CamelContext in a Spring configuration class_
 [source,java]
 ----
 @Configuration
@@ -43,32 +83,10 @@ public class CamelConfig {
     @Bean
     public SpringCamelContext camelContext(ApplicationContext applicationContext) throws Exception {
         SpringCamelContext camelContext = new SpringCamelContext(applicationContext);
-        camelContext.addRoutes(new MyRouteBuilder());
+        camelContext.addRoutes(new OrderRoute());
         return camelContext;
     }
 }
 ----
 
-[summary="Spring dependency injection with Camel on Spring Boot: inject CamelContext, Endpoint and other Camel resources",summary-hash=96f5790b]
-== Using Spring dependency injection
-
-Spring dependency injection is integrated first-class when using Camel and Spring together.
-
-For example when using Camel on Spring Boot, then you can use any kind of Spring dependency and
-be able to inject Camel resources such as `CamelContext`, xref:endpoint.adoc[Endpoint] and many more.
-
-[summary="Link to the Using Property Placeholder page",summary-hash=2d3f29e9]
-== Using Camel with Spring configuration and property placeholders
-
-See xref:using-propertyplaceholder.adoc[Using Property Placeholder] documentation.
-
-[summary="Link to the Transactional Client EIP",summary-hash=b7181fd2]
-== Using Camel with Spring transactions
-
-See xref:components:eips:transactional-client.adoc[Transactional Client] EIP.
-
-[summary="Links to camel-test-spring-junit5 and camel-test-spring-junit6",summary-hash=5f23b133]
-== Using Camel with Spring testing
-
-See xref:components:others:test-spring-junit5.adoc[camel-test-spring-junit5] and xref:components:others:test-spring-junit6.adoc[camel-test-spring-junit6] documentation.
-
+Older examples use a module `camel-spring-javaconfig`. It does not exist any more.

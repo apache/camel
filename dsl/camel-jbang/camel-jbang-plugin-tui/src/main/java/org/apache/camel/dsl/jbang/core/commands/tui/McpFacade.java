@@ -1309,6 +1309,25 @@ class McpFacade {
         return ctx != null && ctx.transformFixOffered;
     }
 
+    /** Whether messages were recorded or replayed, so the AI panel offers its tools for that to a local model too. */
+    boolean replayOffered() {
+        return ctx != null && (ctx.messageRecordings.isUsed() || !ctx.messageReplays.isEmpty());
+    }
+
+    /** The folder of the project of the selected integration, where its recordings are; or null. */
+    Path selectedProjectDirectory() {
+        IntegrationInfo info = ctx.findSelectedIntegration();
+        return info != null ? FormHelper.directory(info) : null;
+    }
+
+    MessageRecordings messageRecordings() {
+        return ctx.messageRecordings;
+    }
+
+    MessageReplays messageReplays() {
+        return ctx.messageReplays;
+    }
+
     /**
      * Asks the user to confirm a call of an AI tool ({@link ToolConfirms}), on the calling (tool) thread. Returns null
      * when the call goes ahead: there is nothing to confirm, the user confirmed it, or a tape drives the monitor (then

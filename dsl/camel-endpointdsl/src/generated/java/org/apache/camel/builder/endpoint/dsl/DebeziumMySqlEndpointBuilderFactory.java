@@ -1503,7 +1503,8 @@ public interface DebeziumMySqlEndpointBuilderFactory {
         /**
          * When set to true, only produce DML events for transactions that were
          * written on the server with matching GTIDs defined by the
-         * gtid.source.includes or gtid.source.excludes, if they were specified.
+         * `gtid.source.includes` or `gtid.source.excludes`, if they were
+         * specified.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1520,7 +1521,8 @@ public interface DebeziumMySqlEndpointBuilderFactory {
         /**
          * When set to true, only produce DML events for transactions that were
          * written on the server with matching GTIDs defined by the
-         * gtid.source.includes or gtid.source.excludes, if they were specified.
+         * `gtid.source.includes` or `gtid.source.excludes`, if they were
+         * specified.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3517,10 +3519,10 @@ public interface DebeziumMySqlEndpointBuilderFactory {
         }
         /**
          * Controls the order in which tables are processed in the initial
-         * snapshot. A descending value will order the tables by row count
-         * descending. A ascending value will order the tables by row count
-         * ascending. A value of disabled (the default) will disable ordering by
-         * row count.
+         * snapshot. A `descending` value will order the tables by row count
+         * descending. A `ascending` value will order the tables by row count
+         * ascending. A value of `disabled` (the default) will disable ordering
+         * by row count.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3848,7 +3850,7 @@ public interface DebeziumMySqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to use socket.setSoLinger(true, 0) when BinaryLogClient
+         * Whether to use `socket.setSoLinger(true, 0)` when BinaryLogClient
          * keepalive thread triggers a disconnect for a stale connection.
          * 
          * The option is a: <code>boolean</code> type.
@@ -3864,7 +3866,7 @@ public interface DebeziumMySqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to use socket.setSoLinger(true, 0) when BinaryLogClient
+         * Whether to use `socket.setSoLinger(true, 0)` when BinaryLogClient
          * keepalive thread triggers a disconnect for a stale connection.
          * 
          * The option will be converted to a <code>boolean</code> type.

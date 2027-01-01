@@ -1,0 +1,367 @@
+= Messaging Concepts
+:page-aliases: message.adoc, message-channel.adoc, message-bus.adoc, message-broker.adoc, message-endpoint.adoc, messaging-gateway.adoc, channel-adapter.adoc, messaging-bridge.adoc, eventDrivenConsumer-eip.adoc
+:tabs-sync-option:
+
+The book xref:enterprise-integration-patterns.adoc[Enterprise Integration Patterns] has names for the basic parts of
+every messaging system. In Camel, these are not steps of a route. They are what a route is made of:
+
+[cols="2,3,3",options="header"]
+|===
+| Pattern | What it is | In Camel
+
+| <<_message>>
+| The data that goes from one application to another
+| The `Message` of an xref:manual::exchange.adoc[Exchange], with a body and headers
+
+| <<_message_channel>>
+| Where the sender puts a message, and the receiver gets it
+| What an endpoint URI points to, such as the queue of `jms:queue:orders`
+
+| <<_message_endpoint>>
+| How an application sends to a channel, or receives from it
+| An xref:manual::endpoint.adoc[Endpoint], used in `from` and `to`
+
+| <<_event_driven_consumer>>
+| A receiver that works when a message arrives
+| The consumer in the `from` of a route
+
+| <<_channel_adapter>>
+| A connection between a messaging system and an application that does not know about messaging
+| A route with a xref:ROOT:index.adoc[component] for the application
+
+| <<_messaging_gateway>>
+| A class that hides the messaging from the rest of the application
+| An interface of your own with `@Produce`
+
+| <<_messaging_bridge>>
+| A connection between two messaging systems
+| A route from one to the other
+
+| <<_message_broker>>
+| A central system that receives messages, and gives them to the right receivers
+| A system that Camel connects to, such as Kafka or ActiveMQ
+
+| <<_message_bus>>
+| One set of channels that all applications share
+| Routes that connect each application to the same broker
+|===
+
+[summary="The Message interface: body, headers with case-insensitive names, message id and timestamp",summary-hash=7f9e1b45]
+== Message
+
+The https://www.enterpriseintegrationpatterns.com/patterns/messaging/Message.html[Message] is what an application sends to
+another one.
+
+image::eip/MessageSolution.gif["A sender sends a message, with a header and a body, to a receiver"]
+
+It is the interface `org.apache.camel.Message`, a part of the xref:manual::exchange.adoc[Exchange]:
+
+[cols="1,4",options="header"]
+|===
+| Part | What it is
+
+| Body
+| The data, of any Java type. See xref:manual::body-types.adoc[Message Body Types].
+
+| Headers
+| Information about the message, such as `CamelFileName`. The names are case-insensitive: `getHeader("JMSCorrelationID")`
+and `${header.jmscorrelationid}` find the same header. The message keeps the name as it was first set: setting the header
+again, with the name in another case, only changes its value.
+
+| Message id
+| The id of the exchange, unless the component has an id of its own, such as JMS.
+
+| Timestamp
+| When the message was made, if the system says so, such as Kafka, JMS and AWS SQS.
+|===
+
+[summary="A channel is the queue or topic behind an endpoint URI, such as jms:queue:foo; links to the kinds of channels",summary-hash=2047eb96]
+== Message Channel
+
+A https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageChannel.html[Message Channel] connects the
+sender and the receiver. The sender does not need to know who receives the message.
+
+image::eip/MessageChannelSolution.gif["A sender application puts a message in a message channel of the messaging system, and a receiver application takes it out"]
+
+In Camel, an endpoint URI points to the channel: `jms:queue:foo` is a queue, `jms:topic:foo` and `kafka:foo` are topics.
+Inside one application, `seda:foo` is a channel in memory.
+
+See xref:point-to-point-channel.adoc[Point to Point Channel] for one receiver, and
+xref:publish-subscribe-channel.adoc[Publish Subscribe Channel] for many.
+
+[summary="A route from a File consumer endpoint to a JMS producer endpoint by their URIs, in Java, XML and YAML",summary-hash=c0f03dd8]
+== Message Endpoint
+
+A https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageEndpoint.html[Message Endpoint] is how an
+application uses a channel.
+
+image::eip/MessageEndpointSolution.gif["The message endpoint of the sender application turns data into a message and sends it to a channel; the message endpoint of the receiver application turns the message into data again"]
+
+In Camel this is the xref:manual::endpoint.adoc[Endpoint] interface. In a route, you write its
+xref:manual::endpoint.adoc[URI], and Camel creates the endpoint with the xref:ROOT:index.adoc[component] of that name. This
+route has two endpoints. It reads files, and sends each one to a queue:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:messages/foo")
+    .to("jms:queue:foo");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="file:messages/foo"/>
+    <to uri="jms:queue:foo"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:messages/foo
+      steps:
+        - to:
+            uri: jms:queue:foo
+----
+====
+
+[summary="The consumer in from starts an exchange when a message arrives; JMS route that calls a bean; compared with the Polling Consumer",summary-hash=9ea39103]
+== Event Driven Consumer
+
+An https://www.enterpriseintegrationpatterns.com/patterns/messaging/EventDrivenConsumer.html[Event Driven Consumer]
+works as soon as a message arrives. The application does not ask for it.
+
+image::eip/EventDrivenConsumerSolution.gif["A sender sends a message, which starts the event-driven consumer of the receiver by itself"]
+
+The consumer in the `from` of a route is one: it creates an exchange for each message, and the route processes it. Camel
+handles the threads. This route calls a bean for each message of a queue:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("jms:queue:foo")
+    .bean(MyBean.class);
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="jms:queue:foo"/>
+    <bean beanType="com.foo.MyBean"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: jms:queue:foo
+      steps:
+        - bean:
+            beanType: com.foo.MyBean
+----
+====
+
+Some components, such as file and FTP, look for new messages at an interval, as the other system cannot tell when there
+is one. For the route there is no difference. See xref:manual::scheduled-polling.adoc[Scheduled Polling].
+
+To get a message at the moment when the route needs it, use a xref:polling-consumer.adoc[Polling Consumer].
+
+[summary="Consume a Kafka topic and call a bean taking a byte array, in Java, XML and YAML; same with POJO consuming and the @Consume annotation",summary-hash=b9c2f2dd]
+== Channel Adapter
+
+A https://www.enterpriseintegrationpatterns.com/patterns/messaging/ChannelAdapter.html[Channel Adapter] connects an
+application to a messaging system, when the application itself does not know about messaging.
+
+image::eip/ChannelAdapterSolution.gif["A channel adapter between an application and a message channel turns the data of the application into messages, and messages into its data"]
+
+The xref:ROOT:index.adoc[components] of Camel do this work. Here, an existing Java class gets the messages of a Kafka
+topic:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("kafka:cheese?brokers={{kafka.host}}:{{kafka.port}}")
+  .to("bean:cheeseBean");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="kafka:cheese?brokers={{kafka.host}}:{{kafka.port}}"/>
+    <to uri="bean:cheeseBean"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: kafka
+      parameters:
+        topic: cheese
+        brokers: "{{kafka.host}}:{{kafka.port}}"
+      steps:
+        - to:
+            uri: bean
+            parameters:
+              beanName: cheeseBean
+----
+====
+
+The class has no Camel code. Camel converts the message to the type of the parameter:
+
+[source,java]
+----
+public class CheeseBean {
+
+  public void receiveCheeseData(byte[] data) {
+    // do something
+  }
+}
+----
+
+Without a route, use `@Consume` on the method. See xref:manual::pojo-consuming.adoc[POJO consuming].
+
+[summary="Hide messaging behind a Java interface with @Produce, so the application calls methods of its own",summary-hash=55f041b5]
+== Messaging Gateway
+
+A https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessagingGateway.html[Messaging Gateway] hides the
+messaging system from the rest of the application, which only calls methods of its own.
+
+image::eip/MessagingGatewaySolution.gif["Two applications that use a messaging system only through their messaging gateways, so the rest of the application does not know about messaging"]
+
+In Camel, write an interface and let Camel implement it with `@Produce`. Each call sends a message, and the reply is the
+return value:
+
+[source,java]
+----
+public interface OrderService {
+    String placeOrder(String order);
+}
+
+public class Shop {
+
+    @Produce("jms:queue:orders")
+    OrderService orders;
+
+    public void checkout(String cart) {
+        String confirmation = orders.placeOrder(cart);
+    }
+}
+----
+
+See xref:manual::pojo-producing.adoc[POJO Producing].
+
+[summary="One route from Kafka to JMS as a bridge between two systems, in Java, XML and YAML; change data capture as an alternative",summary-hash=24ed98fc]
+== Messaging Bridge
+
+A https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessagingBridge.html[Messaging Bridge] copies the
+messages of one messaging system to another.
+
+image::eip/MessagingBridge.gif["A messaging bridge between two messaging systems passes the messages of each system to the other, in both directions"]
+
+In Camel, this is one route. For example, from Kafka to a JMS queue:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("kafka:orders?groupId=bridge")
+  .to("jms:queue:orders");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="kafka:orders?groupId=bridge"/>
+    <to uri="jms:queue:orders"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: kafka:orders
+      parameters:
+        groupId: bridge
+      steps:
+        - to:
+            uri: jms:queue:orders
+----
+====
+
+For both directions, use a second route, with other names for the queue and the topic. Otherwise, each message goes back
+to where it came from, without end.
+
+What happens to a message when the bridge stops in the middle? See
+xref:manual::delivery-guarantees.adoc[Delivery Guarantees].
+
+To copy the changes of a database instead, see xref:change-data-capture.adoc[Change Data Capture].
+
+[summary="Components that connect to a broker: ActiveMQ, Kafka, RabbitMQ, AWS SQS, Azure Service Bus, Google Pub/Sub, MQTT; Camel is not a broker",summary-hash=2db5329e]
+== Message Broker
+
+A https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageBroker.html[Message Broker] receives the
+messages of many applications, and finds out where each one goes.
+
+image::eip/MessageBroker.gif["A message broker in the middle, with six applications that are connected to the broker and not to each other"]
+
+Camel is not a broker: it does not store messages for other applications. It connects to one, and its routes can decide
+where a message goes, for example with xref:choice-eip.adoc[Choice]. Some of the components for brokers are:
+
+* xref:ROOT:kafka-component.adoc[Kafka]
+* xref:ROOT:activemq6-component.adoc[ActiveMQ], or xref:ROOT:jms-component.adoc[JMS] for any JMS broker
+* xref:ROOT:spring-rabbitmq-component.adoc[RabbitMQ]
+* xref:ROOT:paho-mqtt5-component.adoc[MQTT]
+* xref:ROOT:aws2-sqs-component.adoc[AWS SQS], xref:ROOT:azure-servicebus-component.adoc[Azure Service Bus] and
+xref:ROOT:google-pubsub-component.adoc[Google Pub/Sub]
+
+[summary="Applications share the channels of one broker; a Camel route connects one that only writes files",summary-hash=947d4e98]
+== Message Bus
+
+With a https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageBus.html[Message Bus], all applications
+use the same channels and the same kind of messages. You can add or remove an application, and the others do not notice.
+
+image::eip/MessageBusSolution.gif["Three applications send and receive messages over one message bus, one of them through an adapter"]
+
+The bus is usually a broker. Camel connects the applications that cannot use it themselves. The route of
+<<_message_endpoint>> is an example: an application writes files, and Camel puts them on the bus.
+
+[summary="Links to the index of patterns, Exchange, Endpoint, and Request Reply",summary-hash=db6d4688]
+== See Also
+
+* xref:enterprise-integration-patterns.adoc[Enterprise Integration Patterns], the list of all patterns
+* xref:requestReply-eip.adoc[Request Reply and Event Message]
+* xref:manual::exchange.adoc[Exchange]
+* xref:manual::endpoint.adoc[Endpoint]

@@ -113,6 +113,10 @@ class ReplayTab extends AbstractTableTab {
             ctx.changeReplay.accept(run.request());
             return true;
         }
+        if (ke.isKey(KeyCode.F8) && ke.hasShift()) {
+            askAi();
+            return true;
+        }
         if (ke.isChar('i')) {
             ignoreSelected();
             return true;
@@ -157,6 +161,33 @@ class ReplayTab extends AbstractTableTab {
                     ignored != null ? "Ignored: " + ignored : "Cannot ignore " + selected.where() + ": no value of its own",
                     ignored == null);
         }
+    }
+
+    /** Explain with AI (CAMEL-29095): why the selected message is not as it was recorded. */
+    private void askAi() {
+        MessageReplays.Run run = replays.current();
+        Result result = selectedResult();
+        if (ctx.askAiCallback == null || result == null) {
+            return;
+        }
+        if (!ReplayAiPrompt.isDifferent(result)) {
+            if (ctx.notificationCallback != null) {
+                ctx.notificationCallback.accept("Message " + result.message() + " is not different: ask the AI with F8",
+                        false);
+            }
+            return;
+        }
+        MessageReplays.Request request = run.request();
+        IntegrationInfo info = ctx.data.get().stream()
+                .filter(i -> request.pid().equals(i.pid) || request.name().equals(i.name)).findFirst().orElse(null);
+        ctx.askAiCallback.ask(ReplayAiPrompt.of(info, run, result, folder(info, request.folder())));
+    }
+
+    /** The folder of the recording, relative to the one of the integration when it is in there. */
+    private static String folder(IntegrationInfo info, Path folder) {
+        Path path = folder.toAbsolutePath().normalize();
+        Path dir = info != null ? FormHelper.directory(info).toAbsolutePath().normalize() : null;
+        return dir != null && path.startsWith(dir) ? dir.relativize(path).toString() : folder.toString();
     }
 
     private void messageChosen() {
@@ -229,8 +260,7 @@ class ReplayTab extends AbstractTableTab {
         // the report stays when the integration is stopped, or another one is selected
         MessageReplays.Run run = replays.current();
         if (run != shown) {
-            boolean again = shown != null && run != null && shown.request().folder().equals(run.request().folder())
-                    && shown.request().route().equals(run.request().route());
+            boolean again = shown != null && run != null && shown.request().isAgain(run.request());
             shown = run;
             if (!again) {
                 tableState.clearSelection();
@@ -458,11 +488,11 @@ class ReplayTab extends AbstractTableTab {
                 Span.styled(truncate(oneLine(d.now()), max), Theme.error())));
     }
 
-    private static String text(CallsComparison.Change change) {
+    static String text(CallsComparison.Change change) {
         return new CallsComparison.Change(name(change.endpoint()), change.kind()).text();
     }
 
-    private static String oneLine(String value) {
+    static String oneLine(String value) {
         return value.strip().replaceAll("\\s+", " ");
     }
 
@@ -519,7 +549,7 @@ class ReplayTab extends AbstractTableTab {
     }
 
     /** The endpoint without its options: kafka:shipping. */
-    private static String name(String endpoint) {
+    static String name(String endpoint) {
         String name = CallsComparison.show(endpoint).replaceFirst("^stub:(//)?", "").replaceFirst("\\?.*$", "");
         return name.startsWith("http") ? name : name.replaceFirst("^([^:]+)://", "$1:");
     }
@@ -556,6 +586,14 @@ class ReplayTab extends AbstractTableTab {
         }
         hint(spans, "Tab", detailFocused ? "messages" : "detail");
         hintLast(spans, "PgUp/Dn", "scroll");
+    }
+
+    @Override
+    public void renderFKeyHints(List<Span> spans) {
+        Result result = selectedResult();
+        if (ctx.askAiCallback != null && result != null && ReplayAiPrompt.isDifferent(result)) {
+            hint(spans, "Shift+F8", "explain with AI");
+        }
     }
 
     @Override
@@ -597,6 +635,9 @@ class ReplayTab extends AbstractTableTab {
         answer.put("delay", request.delay());
         if (!request.ignore().isEmpty()) {
             answer.put("ignore", new JsonArray(request.ignore()));
+        }
+        if (!request.messages().isEmpty()) {
+            answer.put("messagesReplayed", new JsonArray(request.messages()));
         }
         answer.put("running", !run.isEnded());
         answer.put("recorded", run.total());

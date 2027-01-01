@@ -6,7 +6,7 @@
     "description": "Compression and decompress streams using java.util.zip.Zip*Stream",
     "deprecated": false,
     "firstVersion": "2.11.0",
-    "label": "dataformat,transformation,file",
+    "label": "dataformat,transformation,file,compression",
     "javaType": "org.apache.camel.model.dataformat.ZipFileDataFormat",
     "abstract": false,
     "input": false,

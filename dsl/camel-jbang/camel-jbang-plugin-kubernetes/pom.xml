@@ -53,21 +53,15 @@
             <artifactId>kubernetes-client</artifactId>
             <version>${kubernetes-client-version}</version>
             <exclusions>
+                <!-- camel run uses these JARs also for camel-kubernetes, so do not exclude what it needs: coordination
+                     (leader election with leases) and events (kubernetes-events component) -->
                 <exclusion>
                     <groupId>io.fabric8</groupId>
                     <artifactId>kubernetes-model-apiextensions</artifactId>
                 </exclusion>
                 <exclusion>
                     <groupId>io.fabric8</groupId>
-                    <artifactId>kubernetes-model-coordination</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>io.fabric8</groupId>
                     <artifactId>kubernetes-model-discovery</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>io.fabric8</groupId>
-                    <artifactId>kubernetes-model-events</artifactId>
                 </exclusion>
                 <exclusion>
                     <groupId>io.fabric8</groupId>

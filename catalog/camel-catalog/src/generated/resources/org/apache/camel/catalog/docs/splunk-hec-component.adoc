@@ -7,33 +7,21 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: monitoring
 
 The Splunk HEC component allows sending data to Splunk using the
 https://dev.splunk.com/enterprise/docs/dataapps/httpeventcollector/[HTTP Event Collector].
 
-Maven users will need to add the following dependency to their pom.xml
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-splunk-hec</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-----
-
-[summary="The splunk-hec:splunkURL URI with options; the tables of options and headers",summary-hash=b9d7bb23]
+[summary="The splunk-hec:splunkURL URI with options; the tables of options and headers",summary-hash=fc012631]
 == URI format
 
 ----
 splunk-hec:[splunkURL]?[options]
 ----
 
+include::partial$component-options-links.adoc[]
 
 [summary="What the Splunk HEC producer accepts as the message body",summary-hash=e3b0c442]
 == Usage

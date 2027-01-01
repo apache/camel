@@ -1,32 +1,42 @@
 = Graceful Shutdown
+:description: How Camel stops without losing messages: what happens step by step, the timeout, Kubernetes and Spring Boot, batches and routes that must stop last, and how to stop one route
+:tabs-sync-option:
 
-Camel supports a pluggable shutdown strategy using
-`org.apache.camel.spi.ShutdownStrategy`. It's responsible for shutting
-down routes in a graceful manner. The other resources will still be
-handled by xref:camelcontext.adoc[CamelContext] to shut down. This leaves
-the problem at hand with properly shutting down all the routes reliably
-to the `ShutdownStrategy`.
+When Camel stops, it takes no new messages, and lets the messages that are in the routes finish. This is on by default. What you must decide is how long it may take.
 
-Camel provides a default strategy in the
-`org.apache.camel.impl.engine.DefaultShutdownStrategy` which is capable of
-doing that.
+[summary="Stop taking messages, wait for the ones in the routes, force the rest after the timeout",summary-hash=aa3dd7a7]
+== [[_default_shutdown_strategy]]What Happens When Camel Stops
 
-[summary="DefaultShutdownStrategy: reverse start order, waits for inflight exchanges, 45 second timeout; setTimeout, camel.main.shutdownTimeout; progress log",summary-hash=98a144b4]
-== Default Shutdown Strategy
+. The routes stop taking new messages. The route that started last is the first to stop.
+. Camel waits for the messages that are in the routes, and logs each second how many there are.
+. When all are done, the routes stop.
+. When the timeout comes first, Camel stops the routes anyway.
 
-The default strategy (`DefaultShutdownStrategy`) will gracefully shut down routes:
+This is the log of a route that reads files, and needs two seconds for each. One file was in progress:
 
-* in the reverse order they were started
-* let pending and current in flight exchanges run to completion before shutting down
-* using a timeout of 45 seconds (can be configured) which then forces a _hard_ shutdown
+[source,log]
+----
+Apache Camel 4.25.0 (orders) is shutting down (timeout:45s)
+Waiting as there are still 1 inflight and pending exchanges to complete,
+    timeout in 45 seconds. Inflights per route: [files = 1].
+OUT f1.txt
+    Stopped files (file://inbox)
+Apache Camel 4.25.0 (orders) shutdown in 1s7ms (uptime:5s)
+----
 
-The settings are configurable, so you can change the timeout, and
-whether in case of timeout to force a _hard_ shutdown or ignore.
+The files that Camel had not started with stay in the folder, for the next time.
 
-The timeout is in seconds. To set it to 30 seconds:
+[summary="camel.main.shutdownTimeout in seconds, default 45, and 10 with the Camel CLI",summary-hash=5490425a]
+== Set the Timeout
 
 [tabs]
 ====
+Application Properties::
++
+[source,properties]
+----
+camel.main.shutdownTimeout = 30
+----
 
 Java::
 +
@@ -34,146 +44,152 @@ Java::
 ----
 context.getShutdownStrategy().setTimeout(30);
 ----
-
-Application Properties::
-+
-With Camel Main and Spring Boot, in `application.properties`:
-+
-[source,properties]
-----
-camel.main.shutdownTimeout = 30
-----
-
 ====
 
-The other `camel.main.shutdown*` options, such as `camel.main.shutdownNowOnTimeout`, configure the rest of the strategy.
+The time is in seconds, for all routes together. The default is 45, and 10 when you develop with the Camel CLI. Choose more than your slowest message needs, and less than the platform gives you, see <<_graceful_shutdown_on_kubernetes,Kubernetes>>.
 
-When shutting down the strategy will output to log the progress:
+[summary="After the timeout: files stay, transactions roll back, blocked steps are not stopped by Camel",summary-hash=83d4e586]
+== [[_suppressing_logging_due_to_timeout_not_allowing_all_inflight_messages_to_complete]]When the Time Is Over
+
+Camel then stops the routes, and the messages in them fail at their next step. What happens to them depends on where they came from: a file stays in its folder, and a JMS message in a transaction goes back to the queue. A message that is only in memory is lost.
+
+Java cannot stop a running thread. A call that waits for another system may therefore go on for longer than the timeout. So set a timeout on each client, such as a connect and a response timeout for HTTP, and limit its retries.
+
+[summary="Log lines while waiting and at the timeout; needs inflightRepositoryBrowseEnabled",summary-hash=f137224b]
+=== [[_logging_inflight_exchange_information_on_timeout]]See Which Messages Are Left
+
+To see where the messages are, turn this on:
+
+[source,properties]
+----
+camel.main.inflightRepositoryBrowseEnabled = true
+----
+
+While it waits, Camel then also logs the step, such as `Waiting at: slow/delay1 (slow.camel.yaml:8)`. At the timeout, it lists each message:
 
 [source,log]
----------------------------------
-2026-12-26 13:05:54.155  INFO 69734 --- [           main] el.impl.engine.AbstractCamelContext : Apache Camel 4.24.0 (slow) is shutting down (timeout:10s)
-2026-12-26 13:05:54.157  INFO 69734 --- [ - ShutdownTask] impl.engine.DefaultShutdownStrategy : Waiting as there are still 1 inflight and pending exchanges to complete, timeout in 10 seconds. Inflights per route: [slow = 1]. Waiting at: slow/delay1 (slow.camel.yaml:8)
-2026-12-26 13:05:55.162  INFO 69734 --- [ - ShutdownTask] impl.engine.DefaultShutdownStrategy : Waiting as there are still 1 inflight and pending exchanges to complete, timeout in 9 seconds. Inflights per route: [slow = 1]. Waiting at: slow/delay1 (slow.camel.yaml:8)
-2026-12-26 13:05:57.105  INFO 69734 --- [           main] el.impl.engine.AbstractCamelContext : Routes stopped (total:2)
-2026-12-26 13:05:57.106  INFO 69734 --- [           main] el.impl.engine.AbstractCamelContext :     Stopped inbox (seda://inbox)
-2026-12-26 13:05:57.106  INFO 69734 --- [           main] el.impl.engine.AbstractCamelContext :     Stopped slow (timer://tick)
-2026-12-26 13:05:57.108  INFO 69734 --- [           main] el.impl.engine.AbstractCamelContext : Apache Camel 4.24.0 (slow) shutdown in 2s952ms (uptime:8s)
----------------------------------
+----
+There are 1 inflight exchanges:
+    InflightExchange: [exchangeId=54D185096414D47-0000000000000000,
+        fromRouteId=slow, atRouteId=slow, nodeId=delay1,
+        nodeSource=slow.camel.yaml:8, elapsed=4020, duration=4024]
+----
 
-Notice how the strategy waits while there are inflight exchanges still being
-processed before it shut down the routes and after that Camel itself.
+`elapsed` is the time at this step, and `duration` is the time since the message came in, both in milliseconds.
 
-[summary="Forced shutdown does not stop a running step; interrupts, shutdownAwaitTermination, RouteStoppingException; suppressLoggingOnTimeout",summary-hash=3a5bc89d]
-=== Suppressing logging due to timeout not allowing all inflight messages to complete
+With the Camel CLI, the browsing is on, and the list at the timeout is off.
 
-If a graceful shutdown could not shutdown cleanly within the given
-timeout period, then Camel performs a more aggressive shutdown (hard) by
-forcing routes and thread pools etc to shut down, and the routing
-engine will reject continue processing xref:exchange.adoc[Exchange](s). If
-this happens you may see WARN logs about xref:exchange.adoc[Exchange](s)
-being rejected and other failures due the forced shutdown.
+[summary="Table of the camel.main.shutdown options",summary-hash=dec46599]
+=== [[_jmx_managed]]All Options
 
-The forced shutdown stops the consumers, but it does not stop a step that is running, such as a processor, a bean,
-or a call that blocks or sleeps. Whether the thread of the step is interrupted depends on the consumer: a polling
-consumer, such as xref:components::file-component.adoc[File], cancels its scheduled task, which interrupts its thread.
-A step that does not react to an interrupt runs until it returns, also when you stop a single route with a timeout.
-When the `CamelContext` stops, Camel also shuts down its thread pools, and interrupts their threads that are still
-busy after the `shutdownAwaitTermination` of the `ExecutorServiceManager`. Java cannot stop a running thread, so a
-call that does not react to the interrupt keeps running, and the exchange is then rejected at its next step,
-with a `RouteStoppingException`.
-A route called with xref:components::direct-component.adoc[Direct] runs on the thread of the caller, so stopping
-that route does not stop or free the thread of the calling route.
-A step that can block for a long time must bound the wait itself, for example with the connect and response timeouts
-of the client it calls, and a limit on the retries of that client, so that a call, such as an HTTP request that the
-client retries, returns soon after the shutdown.
+[cols="2,1,3",options="header"]
+|===
+| Option in `camel.main` | Default | What it does
+| `shutdownTimeout` | `45` | How many seconds to wait for the messages
+| `shutdownRoutesInReverseOrder` | `true` | The route that started last stops first
+| `shutdownLogInflightExchangesOnTimeout` | `true` | List the messages that are left at the timeout
+| `shutdownSuppressLoggingOnTimeout` | `false` | Log less about the messages that fail after the timeout
+|===
 
-If you do not want to see these logs, you can suppress this by setting
-the option `suppressLoggingOnTimeout` to true.
+You can change the timeout while Camel runs with xref:jmx.adoc[JMX], too.
 
+[summary="Kubernetes kills the pod after 30 seconds by default: set terminationGracePeriodSeconds",summary-hash=da8e81d4]
+== [[_graceful_shutdown_on_kubernetes]]Kubernetes
+
+Kubernetes tells the application to stop, and kills it after `terminationGracePeriodSeconds`. The default is 30 seconds, which is less than the 45 of Camel. So make this time longer, or `camel.main.shutdownTimeout` shorter:
+
+image::shutdown-grace-period.svg["Timeline of a pod that stops. With the defaults, Kubernetes kills the pod after 30 seconds while Camel would wait up to 45: the connections of the callers break. With a grace period of 60 seconds, Camel completes the messages that need up to 45 seconds, and answers the callers of the rest with an error."]
+
+From the start of the shutdown, the xref:health-check.adoc[health checks] are `DOWN`, and HTTP routes answer new requests with `503`. See also xref:production.adoc[Going to Production].
+
+[summary="The web server stops first, then Camel, each with its own timeout",summary-hash=38482ff4]
+== [[_graceful_shutdown_on_spring_boot]]Spring Boot
+
+The web server stops before Camel, and each has its own timeout:
+
+. The web server takes no new requests, and waits for the active ones. This takes at most `spring.lifecycle.timeout-per-shutdown-phase`, 30 seconds by default.
+. Then Camel stops its routes, in at most `camel.main.shutdown-timeout`.
+
+The platform must give the application the time for both.
+
+[summary="shutdownRunningTask CompleteAllTasks for all files of a batch; shutdownRoute Defer to stop a route last",summary-hash=3cc3788f]
+== [[_fine_grained_configuration]][[_shutdownrunningtask]][[_shutdownroute]]Options of a Route
+
+A file consumer finds many files at once. By default, it finishes the current one and leaves the rest. With `CompleteAllTasks`, it finishes all that it has found:
 
 [tabs]
 ====
-
 Java::
 +
 [source,java]
 ----
-context.getShutdownStrategy().setSuppressLoggingOnTimeout(true);
+from("file:inbox").routeId("files")
+    .shutdownRunningTask(ShutdownRunningTask.CompleteAllTasks)
+    .to("bean:importOrder");
 ----
 
-Application Properties::
+XML::
 +
-Or in `application.properties`:
-+
-[source,properties]
+[source,xml]
 ----
-camel.main.shutdownSuppressLoggingOnTimeout = true
+<route id="files" shutdownRunningTask="CompleteAllTasks">
+    <from uri="file:inbox"/>
+    <to uri="bean:importOrder"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    id: files
+    shutdownRunningTask: CompleteAllTasks
+    from:
+      uri: file:inbox
+      steps:
+        - to:
+            uri: bean:importOrder
 ----
 ====
+[cols="2,2,3",options="header"]
+|===
+| Option | Value | What it does
+| `shutdownRunningTask` | `CompleteCurrentTaskOnly` (default) | Finish the current message of a xref:batch-consumer.adoc[batch]
+| | `CompleteAllTasks` | Finish the whole batch. This needs a timeout that is long enough.
+| `shutdownRoute` | `Default` | Stop taking messages right away
+| | `Defer` | Go on taking messages until the other routes are done. Use it only for a route that gets its messages from your other routes.
+|===
 
-Notice that suppression is _a best effort_ attempt and there may still be some
-logging from 3rd party libraries, which Camel cannot control.
+You do not need `Defer` for routes that start with `direct` or `seda`, as they already wait for the others. For the order of the routes, see xref:configuring-route-startup-ordering-and-autostartup.adoc[Startup Order].
 
-[summary="InflightExchange listing on timeout, inflightRepositoryBrowseEnabled, dev profile behavior; shutdownLogInflightExchangesOnTimeout=false",summary-hash=3da54170]
-=== Logging inflight exchange information on timeout
+[summary="stopRoute in Java, camel cmd stop-route, controlbus; stop with an exception marks the route as failed",summary-hash=8c2efe7e]
+== [[_stop_individual_routes]][[_controlling_ordering_of_routes]]Stop One Route
 
-If a graceful shutdown could not shutdown cleanly within the given
-timeout period, then Camel performs a more aggressive shutdown by
-forcing routes and thread pools etc. to shut down. When the timeout
-happens, then Camel logs information about the current inflight
-exchanges, which shows from which route the exchange origins, and where
-it currently is being routed. For example the logging below, shows that
-there is 1 inflight exchange, that origins from the route slow, and currently is
-still in the route slow at the "delay1" node (line 8 of `slow.camel.yaml`). The elapsed is time in millis how
-long at the current node (eg delay1) and duration is total time in
-mills.
+[cols="1,3",options="header"]
+|===
+| With | How
+| The command line | `camel cmd stop-route --id=orders`
+| A route | `controlbus:route?routeId=orders&action=stop`, see xref:components::controlbus-component.adoc[Control Bus]
+| Java | `context.getRouteController().stopRoute("orders")`, see xref:route-controller.adoc[Route Controller]
+|===
 
-While Camel waits, it logs one line every second with the number of inflight exchanges per route, and where they
-are. The exchanges are listed when the timeout happens (and at DEBUG level of
-`org.apache.camel.impl.engine.DefaultShutdownStrategy` while Camel waits). Where they are, and the listing, need
-browsing of the inflight repository (`camel.main.inflightRepositoryBrowseEnabled = true`); without it, Camel logs only
-the number of inflight exchanges per route.
+This waits for the messages of the route in the same way.
 
-[source,log]
----------------------------------
-INFO DefaultShutdownStrategy : Waiting as there are still 1 inflight and pending exchanges to complete, timeout in 2 seconds. Inflights per route: [slow = 1]. Waiting at: slow/delay1 (slow.camel.yaml:8)
-WARN DefaultShutdownStrategy : Timeout occurred during graceful shutdown. Forcing the routes to be shutdown now. Notice: some resources may still be running as graceful shutdown did not complete successfully.
-INFO DefaultShutdownStrategy : There are 1 inflight exchanges:
-	InflightExchange: [exchangeId=54D185096414D47-0000000000000000, fromRouteId=slow, atRouteId=slow, nodeId=delay1, nodeSource=slow.camel.yaml:8, elapsed=4020, duration=4024]
----------------------------------
+WARNING: Do not call `stopRoute` from the route that it stops. It waits for the message that calls it, until the timeout. Use `controlbus:route?routeId=current&action=stop` in the route instead.
 
-An exchange that is in more than one route (one route calls another) counts once in the total, and in each of its
-routes in the list per route.
+[summary="stopRoute(routeId, cause) makes the health check DOWN",summary-hash=8477e5a8]
+=== [[_stopping_and_marking_routes_as_failed_due_to_an_exception]]Stop a Route as Failed
 
-The `dev` profile (the default with the Camel CLI) turns the listing at the timeout off, and turns inflight browsing
-on. When the listing is off, it is logged at DEBUG level.
+With an exception, the route counts as failed, and its xref:health-check.adoc[health check] is `DOWN`. Without one, the health check is `UNKNOWN`:
 
-If you do not want to see these logs, you can turn this off by setting
-the option `shutdownLogInflightExchangesOnTimeout` to false.
-
-[tabs]
-====
-
-Java::
-+
 [source,java]
----------------------------------
-context.getShutdownStrategy().setLogInflightExchangesOnTimeout(false);
----------------------------------
-
-Application Properties::
-+
-Or in `application.properties`:
-+
-[source,properties]
 ----
-camel.main.shutdownLogInflightExchangesOnTimeout = false
+context.getRouteController().stopRoute("orders", exception);
 ----
-====
 
 [summary="Timeout does not bound a consumer suspend or stop; WARN with the waiting thread; client timeouts; JMS and Spring RabbitMQ bounds",summary-hash=423cc7b7]
-=== A consumer whose suspend or stop does not return
+== [[_a_consumer_whose_suspend_or_stop_does_not_return]]A Consumer That Does Not Stop
 
 The timeout is when Camel stops waiting for the inflight exchanges and switches to the forced shutdown: it does not
 bound the suspend or stop of a consumer. A consumer whose suspend or stop does not return, such as a client call that
@@ -200,146 +216,14 @@ That bound is per consumer: with several routes that consume from a broker that 
 waits for them one after the other until its own timeout elapses. Then the shutdown interrupts the suspend in
 progress, and the consumers that it suspends after that wait for their listener container at most 100 milliseconds.
 
-[summary="Web server shuts down first: server.shutdown=graceful, spring.lifecycle.timeout-per-shutdown-phase; then camel.main.shutdown-timeout",summary-hash=78111ae3]
-=== Graceful shutdown on Spring Boot
+[summary="ShutdownAware for consumers with messages in memory, and your own ShutdownStrategy",summary-hash=25b3b370]
+== [[_implementing_custom_component_or_shutdownstrategy]][[_shutdownstrategy]][[_shutdownaware]]For Developers of Components
 
-On Spring Boot, the embedded web server shuts down before Camel. With the graceful shutdown of the web server
-(`server.shutdown=graceful`, the default), the web server stops taking new requests and waits for its active requests
-to complete (at most `spring.lifecycle.timeout-per-shutdown-phase`, 30 seconds by default).
-Then Camel shuts down its routes, with its own timeout (`camel.main.shutdown-timeout`, 45 seconds by default).
+A consumer that has messages in memory, such as xref:components::seda-component.adoc[SEDA], implements `org.apache.camel.spi.ShutdownAware`:
 
-[summary="ShutdownStrategy can be managed and adjusted at runtime over JMX; timeouts also on the CamelContextMBean",summary-hash=e58bf235]
-=== JMX managed
+* `getPendingExchangesSize` says how many messages wait in memory. Camel waits for them, too.
+* `deferShutdown` returns `true` when the consumer must go on until there are no more messages.
 
-The `ShutdownStrategy` is JMX aware, so you can manage it from a
-JMX console. This allows to adjust the strategy at runtime.
+A xref:batch-consumer.adoc[batch consumer] needs it for `shutdownRunningTask`. See `GenericFileConsumer` for an example.
 
-TIP: The timeout settings can also be changed on the `CamelContextMBean`.
-
-[summary="Routes shut down in the reverse of their startup order; link to Configuring route startup ordering and autostartup",summary-hash=8409ddeb]
-== Controlling ordering of routes
-
-You can configure the order in which routes are started. They are shut down in
-the reverse order: the route that started last is stopped first. See more at
-xref:configuring-route-startup-ordering-and-autostartup.adoc[Configuring
-route startup ordering and autostartup].
-
-[summary="ShutdownRoute and ShutdownRunningTask, set on context or route level; the route level takes precedence",summary-hash=c49b181f]
-== Fine grained configuration
-
-You can control two areas that influence graceful shutdown in the Camel
-routing:
-
-* `ShutdownRoute`
-* `ShutdownRunningTask`
-
-These options can be configured on two levels: _context_ and _route_.
-The route level take precedence over context, meaning that if not
-explicit configured on the route level, then the context level is used.
-
-[summary="ShutdownRoute values Default and Defer; defer internal routes that other routes depend on, not public ones",summary-hash=dc3cdf6e]
-=== ShutdownRoute
-
-This option can control how a given route should act during graceful
-shutdown. It has two values `Default` and `Defer`. The `Default` is
-obviously the default option which lets Camel shutdown the route as
-early as possible. The `Defer` is used to defer shutting down this route
-to a later stage. This is useful when other routes are dependent upon
-it. For example an internal route which other routes reuse.
-
-NOTE: It is best to only defer shutting down internal routes only. Public
-routes should shut down as quickly as possible otherwise it will just
-keep intake new messages which will delay the shutdown processor. Or
-even have it timeout if a lot of new messages keep coming in.
-
-[summary="For batch consumers: CompleteCurrentTaskOnly (default) or CompleteAllTasks, such as a File consumer finishing picked-up files",summary-hash=93e465a8]
-=== ShutdownRunningTask
-
-This option control how a given route consumer acts during shutdown.
-Most route consumer will only operate on a single task (message),
-however the xref:batch-consumer.adoc[Batch Consumer] can operate on many
-messages (in a batch). This option is for batch consumers.
-
-The default value is `CompleteCurrentTaskOnly` which mean that the
-current _in progress_ task (message) will be completed and then the
-consumer will shut down. The other option `CompleteAllTasks` allows the
-consumer to complete all the tasks (messages) before shutting down. For
-example a xref:components::file-component.adoc[File] consumer will process all the pending
-files it has picked up before shutting down.
-
-[summary="getRouteController().stopRoute(routeId) graceful stop; stopping its own route from the message thread waits; Control Bus action=stop",summary-hash=a8c64fbf]
-== Stop individual routes
-
-It is possible to stop (will do a gracefully shut down) an individual route using
-`stopRoute(routeId)` method as shown:
-
-[source,java]
-----
-camelContext.getRouteController().stopRoute(routeId);
-----
-
-NOTE: A graceful stop waits for the inflight messages of the route. When a message stops its own route by calling
-`stopRoute` on the thread that routes it, the stop waits for that message until the shutdown timeout. Stop the route
-from another thread instead, or use the xref:components::controlbus-component.adoc[Control Bus]
-(`controlbus:route?routeId=current&action=stop`), which does so for the route of the message.
-
-TIP: Routes can also be stopped via JMX or external tools such as https://hawt.io/[Hawtio].
-
-To stop the application when its work is done, such as after a number of messages or when it is idle, see "Running
-until the work is done" in xref:components:others:main.adoc[Camel Main].
-
-[summary="stopRoute(routeId, cause) marks the route failed, Health Check reports DOWN; manual stop reports UNKNOWN",summary-hash=e04683a3]
-=== Stopping and marking routes as failed due to an exception
-
-It is possible to stop and fail (will do a gracefully shut down) an individual route using
-`stopRoute(routeId, cause)` method as shown:
-
-[source,java]
-----
-Exception cause = ...
-camelContext.getRouteController().stopRoute(routeId, cause);
-----
-
-This will stop the route and then mark the route as failed with the caused exception.
-
-NOTE: The Camel xref:health-check.adoc[Health Check] detect the route as failed and report it as DOWN.
-If the route is manually stopped, then the route is not marked as failed,
-and the xref:health-check.adoc[Health Check] will report the status as UNKNOWN.
-
-TIP: Routes can also be stopped and failed via JMX or external tools such as https://hawt.io/[Hawtio].
-
-[summary="Custom ShutdownStrategy via setShutdownStrategy, and the ShutdownAware interface for consumers",summary-hash=f1f73cc9]
-== Implementing custom component or ShutdownStrategy
-
-If you develop your own Camel component or want to implement your own
-shutdown strategy then read this section for details.
-
-[summary="Implement org.apache.camel.spi.ShutdownStrategy and set it with CamelContext setShutdownStrategy",summary-hash=12e90bea]
-=== ShutdownStrategy
-
-You can implement your own strategy to control the shutdown by
-implementing the `org.apache.camel.spi.ShutdownStrategy` and the set it
-on the `CamelContext` using the `setShutdownStrategy` method.
-
-[summary="ShutdownAware for in-memory consumers such as SEDA: getPendingExchangesSize, deferShutdown; batch consumers like GenericFileConsumer",summary-hash=eebf5993]
-=== ShutdownAware
-
-The interface `org.apache.camel.spi.ShutdownAware` is an optional
-interface consumers can implement to have fine-grained control during
-shutdown. The `ShutdownStrategy` must be able to deal with consumers
-which implement this interface. This interface was introduced to cater
-for in memory consumers such as xref:components::seda-component.adoc[SEDA] which potentially
-have a number of pending messages on its internal in memory queues. What
-this allows is to let it control the shutdown process to let it complete
-its pending messages.
-
-The method `getPendingExchangesSize` should return the number of pending
-messages which reside on the in memory queues.
-The method `deferShutdown` should return `true` to defer the shutdown
-to a later stage, when there are no more pending and inflight messages.
-
-xref:batch-consumer.adoc[Batch Consumer] should implement
-`ShutdownAware` so they properly support the `ShutdownRunningTask`
-option. See `GenericFileConsumer` for an example.
-
-
+To replace all of this, implement `org.apache.camel.spi.ShutdownStrategy`, and give it to `context.setShutdownStrategy(...)`.

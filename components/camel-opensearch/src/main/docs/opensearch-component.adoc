@@ -7,34 +7,23 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: search,monitoring
+//Manually maintained attributes
+:infra: opensearch
 
 The OpenSearch component allows you to interface with an
 https://opensearch.org/[OpenSearch] 3.x API using the Java API Client library.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-opensearch</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="The opensearch://clusterName URI; the tables of component options, endpoint options and headers",summary-hash=c4796328]
+[summary="The opensearch://clusterName URI; the tables of component options, endpoint options and headers",summary-hash=0834af6b]
 == URI format
 
 ----
 opensearch://clusterName[?options]
 ----
 
+include::partial$component-options-links.adoc[]
 
 [summary="Operations and their bodies, host addresses and basic auth, API keys, per-endpoint clients, documentClass for results",summary-hash=e3b0c442]
 == Usage
@@ -245,7 +234,7 @@ map.put("content", "test");
 String indexId = template.requestBody("direct:index", map, String.class);
 ----
 
-[summary="Search with a JSON String or Map query; useScroll and scrollKeepAliveMs with OpensearchScrollRequestIterator; streaming split; Java, XML, YAML",summary-hash=e28517b9]
+[summary="Search with a JSON String or Map query; useScroll and scrollKeepAliveMs with OpensearchScrollRequestIterator; streaming split; Java, XML, YAML",summary-hash=0a176314]
 === Search Example
 
 Searching on specific field(s) and value use the Operation ´Search´.
@@ -413,7 +402,9 @@ YAML::
               useScroll: true
               scrollKeepAliveMs: 30000
         - split:
-            simple: "${body}"
+            expression:
+              simple:
+                expression: "${body}"
             streaming: true
             steps:
               - to:

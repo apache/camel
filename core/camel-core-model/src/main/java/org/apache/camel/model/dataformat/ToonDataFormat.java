@@ -29,7 +29,7 @@ import org.apache.camel.spi.Metadata;
 /**
  * Marshal JSON-compatible Java values to TOON (Token-Oriented Object Notation) and unmarshal TOON back to Java objects.
  */
-@Metadata(firstVersion = "4.23.0", label = "dataformat,transformation,json", title = "TOON",
+@Metadata(firstVersion = "4.23.0", label = "dataformat,transformation,json,ai", title = "TOON",
           description = "Marshal JSON-compatible Java values to TOON (Token-Oriented Object Notation) and unmarshal TOON back to Java objects.")
 @XmlRootElement(name = "toon")
 @XmlAccessorType(XmlAccessType.FIELD)

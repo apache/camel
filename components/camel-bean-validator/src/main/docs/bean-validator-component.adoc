@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: validation
 
 The Validator component performs bean validation of the message body
 using the Java Bean Validation API
@@ -19,31 +16,19 @@ implementation, which is
 https://docs.jboss.org/hibernate/validator/6.2/reference/en-US/html_single/[Hibernate
 Validator].
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-bean-validator</artifactId>
-    <version>x.y.z</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="The bean-validator:label URI and query options; the tables of component options, endpoint options and headers",summary-hash=58f1a818]
+[summary="The bean-validator:label URI and query options; the tables of component options, endpoint options and headers",summary-hash=bff69f0c]
 == URI format
 
 ----
 bean-validator:label[?options]
 ----
 
+include::partial$component-options-links.adoc[]
+
 Where *label* is an arbitrary text value describing the endpoint.
-You can append query options to the URI in the following format: `?option=value&option=value&...`
-
-
-[summary="validationProviderResolver option referring to a HibernateValidationProviderResolver bean, in Java and XML",summary-hash=3f9aa2ee]
+[summary="validationProviderResolver option referring to a HibernateValidationProviderResolver bean, in Java and XML",summary-hash=28ed6137]
 === Using HibernateValidationProviderResolver
 
 [tabs]
@@ -60,11 +45,11 @@ XML::
 +
 [source,xml]
 ----
-<bean id="myValidationProviderResolver" class="org.apache.camel.component.bean.validator.HibernateValidationProviderResolver"/>
+<bean name="myValidationProviderResolver" type="org.apache.camel.component.bean.validator.HibernateValidationProviderResolver"/>
 ----
 ====
 
-[summary="Validation groups with the group option, @GroupSequence, messageInterpolator, traversableResolver, META-INF/validation.xml; Java, XML, YAML",summary-hash=5d98882f]
+[summary="Validation groups with the group option, @GroupSequence, messageInterpolator, traversableResolver, META-INF/validation.xml; Java, XML, YAML",summary-hash=f95221ec]
 == Example
 
 Assumed we have a java bean with the following annotations
@@ -256,9 +241,11 @@ XML::
 +
 [source,xml]
 ----
-<bean id="myMessageInterpolator" class="my.MessageInterpolator" />
-<bean id="myTraversableResolver" class="my.TraversableResolver" />
-<bean id="myConstraintValidatorFactory" class="my.ConstraintValidatorFactory" />
+<camel>
+  <bean name="myMessageInterpolator" type="my.MessageInterpolator"/>
+  <bean name="myTraversableResolver" type="my.TraversableResolver"/>
+  <bean name="myConstraintValidatorFactory" type="my.ConstraintValidatorFactory"/>
+</camel>
 ----
 ====
 

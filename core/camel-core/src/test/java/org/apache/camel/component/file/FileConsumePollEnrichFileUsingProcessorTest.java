@@ -39,11 +39,11 @@ public class FileConsumePollEnrichFileUsingProcessorTest extends ContextTestSupp
         mock.expectedFileExists(testFile("enrichdata/.done/AAA.dat"));
         mock.expectedFileExists(testFile("enrichdata/BBB.dat"));
 
-        template.sendBodyAndHeader(fileUri("enrichdata"), "Big file",
+        template.sendBodyAndHeader(atomicFileUri("enrichdata"), "Big file",
                 Exchange.FILE_NAME, "AAA.dat");
-        template.sendBodyAndHeader(fileUri("enrichdata"),
+        template.sendBodyAndHeader(atomicFileUri("enrichdata"),
                 "Other Big file", Exchange.FILE_NAME, "BBB.dat");
-        template.sendBodyAndHeader(fileUri("enrich"), "Start",
+        template.sendBodyAndHeader(atomicFileUri("enrich"), "Start",
                 Exchange.FILE_NAME, "AAA.fin");
 
         assertMockEndpointsSatisfied();

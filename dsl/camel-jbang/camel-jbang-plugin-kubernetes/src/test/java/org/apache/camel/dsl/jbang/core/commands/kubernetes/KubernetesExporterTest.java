@@ -22,14 +22,21 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
 
+import io.fabric8.kubernetes.api.model.Container;
+import io.fabric8.kubernetes.api.model.Probe;
 import io.fabric8.kubernetes.api.model.apps.Deployment;
+import io.fabric8.kubernetes.api.model.batch.v1.CronJob;
 import org.apache.camel.dsl.jbang.run.common.RuntimeType;
 import org.apache.camel.dsl.jbang.run.export.ExportContext;
+import org.apache.camel.util.CamelCaseOrderedProperties;
+import org.apache.camel.util.StringHelper;
 import org.apache.maven.model.Model;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledIfSystemProperty;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * The Kubernetes export with the Java API, without the command.
@@ -131,6 +138,132 @@ class KubernetesExporterTest extends KubernetesExportBaseTestSupport {
         Assertions.assertTrue(request.buildProperties.contains("foo=bar"));
         Assertions.assertTrue(request.dependencies.contains("org.apache.camel:camel-health"));
         Assertions.assertEquals("bar", readMavenModel().getProperties().get("foo"));
+    }
+
+    @Test
+    void shouldAddTheHealthProbesOfCamelMain() throws Exception {
+        KubernetesExportRequest request = request();
+
+        Assertions.assertEquals(0, exporter().export(request), printer.getOutput());
+
+        assertProbes("/observe/health", 9876);
+        Container container = containerOfCamelMain();
+        // the time that the application has to start
+        Assertions.assertEquals(2, container.getStartupProbe().getPeriodSeconds());
+        Assertions.assertEquals(60, container.getStartupProbe().getFailureThreshold());
+    }
+
+    @Test
+    void shouldUseThePortAndPathOfTheApplicationInTheHealthProbes() throws Exception {
+        KubernetesExportRequest request = request();
+        request.applicationProperties
+                = new String[] { "camel.management.port=9999", "camel.management.healthPath=/my/health" };
+
+        Assertions.assertEquals(0, exporter().export(request), printer.getOutput());
+
+        assertProbes("/my/health", 9999);
+    }
+
+    @Test
+    void shouldNotAddHealthProbesWhenTheHealthCheckIsOff() throws Exception {
+        KubernetesExportRequest request = request();
+        request.applicationProperties = new String[] { "camel.management.healthCheckEnabled=false" };
+
+        Assertions.assertEquals(0, exporter().export(request), printer.getOutput());
+
+        assertNoProbes(containerOfCamelMain());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "camel.management.healthCheckEnabled=false",
+            "camel.management.health-check-enabled=false",
+            "camel.management.enabled=false" })
+    void shouldKeepTheManagementOptionsOfTheApplicationProperties(String option, @TempDir Path dir) throws Exception {
+        KubernetesExportRequest request = applicationWith(dir, option);
+
+        Assertions.assertEquals(0, exporter().export(request), printer.getOutput());
+
+        assertNoProbes(containerOfCamelMain());
+        Properties exported = new CamelCaseOrderedProperties();
+        exported.putAll(getApplicationProperties(workingDir));
+        Assertions.assertEquals("false", exported.getProperty(option.substring(0, option.indexOf('='))));
+        // once, and not with the other notation as well
+        Assertions.assertEquals(1, exported.stringPropertyNames().stream()
+                .filter(k -> StringHelper.dashToCamelCase(k)
+                        .equals(StringHelper.dashToCamelCase(option.substring(0, option.indexOf('=')))))
+                .count(), exported.toString());
+    }
+
+    @Test
+    void shouldKeepTheManagementPortOfTheApplicationProperties(@TempDir Path dir) throws Exception {
+        KubernetesExportRequest request = applicationWith(dir, "camel.management.port=9999");
+
+        Assertions.assertEquals(0, exporter().export(request), printer.getOutput());
+
+        assertProbes("/observe/health", 9999);
+        Assertions.assertEquals("9999", getApplicationProperties(workingDir).getProperty("camel.management.port"));
+    }
+
+    @Test
+    void shouldAddTheHealthProbesWithTheManagementPortOption() throws Exception {
+        KubernetesExportRequest request = request();
+        request.managementPort = 9998;
+
+        Assertions.assertEquals(0, exporter().export(request), printer.getOutput());
+
+        assertProbes("/observe/health", 9998);
+    }
+
+    private KubernetesExportRequest applicationWith(Path dir, String option) throws Exception {
+        Files.writeString(dir.resolve("application.properties"), option + "\n");
+        Files.writeString(dir.resolve("hello.camel.yaml"), """
+                - route:
+                    from:
+                      uri: timer:hello
+                      steps:
+                        - log:
+                            message: Hello
+                """);
+        KubernetesExportRequest request = request();
+        request.files.clear();
+        request.baseDir = dir;
+        request.gav = "examples:route:1.0.0";
+        return request;
+    }
+
+    @Test
+    void shouldNotAddHealthProbesToACronJob() throws Exception {
+        KubernetesExportRequest request = request();
+        request.traits = new String[] { "cronjob.enabled=true", "cronjob.schedule=\"0 22 * * 1-5\"" };
+
+        Assertions.assertEquals(0, exporter().export(request), printer.getOutput());
+
+        assertNoProbes(getResource(RuntimeType.main, CronJob.class).orElseThrow()
+                .getSpec().getJobTemplate().getSpec().getTemplate().getSpec().getContainers().get(0));
+    }
+
+    private Container containerOfCamelMain() throws Exception {
+        return getDeployment(RuntimeType.main).getSpec().getTemplate().getSpec().getContainers().get(0);
+    }
+
+    private void assertProbes(String path, int port) throws Exception {
+        Container container = containerOfCamelMain();
+        assertProbe(container.getStartupProbe(), path + "/live", port);
+        assertProbe(container.getLivenessProbe(), path + "/live", port);
+        assertProbe(container.getReadinessProbe(), path + "/ready", port);
+    }
+
+    private static void assertProbe(Probe probe, String path, int port) {
+        Assertions.assertNotNull(probe);
+        Assertions.assertEquals(path, probe.getHttpGet().getPath());
+        Assertions.assertEquals(port, probe.getHttpGet().getPort().getIntVal());
+    }
+
+    private static void assertNoProbes(Container container) {
+        Assertions.assertNull(container.getStartupProbe());
+        Assertions.assertNull(container.getLivenessProbe());
+        Assertions.assertNull(container.getReadinessProbe());
     }
 
     @Test

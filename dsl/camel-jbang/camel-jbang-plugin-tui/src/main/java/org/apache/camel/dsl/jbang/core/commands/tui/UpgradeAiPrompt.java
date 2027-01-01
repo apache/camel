@@ -18,7 +18,10 @@ package org.apache.camel.dsl.jbang.core.commands.tui;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
+import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeCves;
+import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeLibraries;
 import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeReport;
 import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeReport.Note;
 
@@ -40,7 +43,7 @@ final class UpgradeAiPrompt {
     private UpgradeAiPrompt() {
     }
 
-    static String of(IntegrationInfo info, UpgradeReport report) {
+    static String of(IntegrationInfo info, UpgradeReport report, UpgradeCvesView.Result cves) {
         boolean project = info != null && info.phantom;
         StringBuilder sb = new StringBuilder("Plan the upgrade of the ").append(project ? "project" : "running integration");
         if (info != null && info.name != null) {
@@ -63,6 +66,7 @@ final class UpgradeAiPrompt {
         if (fixed > 0) {
             sb.append("Security advisories of Camel that the upgrade fixes: ").append(fixed).append(".\n");
         }
+        cves(sb, cves);
         report.components().forEach(c -> sb.append(c.artifact()).append(c.removed() ? " was removed" : " is deprecated")
                 .append(c.since() != null ? (c.removed() ? " in " : " since ") + c.since() : "").append(".\n"));
         notes(sb, "Breaking changes in what it uses", select(report, false, "breaking"));
@@ -70,6 +74,28 @@ final class UpgradeAiPrompt {
         notes(sb, "Breaking changes in Camel itself", select(report, true, "breaking"));
         sb.append(TAIL);
         return sb.toString();
+    }
+
+    /** The CVEs and the major steps of the libraries, when they were loaded. */
+    private static void cves(StringBuilder sb, UpgradeCvesView.Result result) {
+        if (result == null || result.error() != null) {
+            return;
+        }
+        List<UpgradeCves.Cve> left = result.cves().left();
+        sb.append("Known CVEs of Camel").append(result.isComplete() ? " and of the libraries it brings" : "")
+                .append(": the upgrade fixes ").append(result.cves().fixed().size()).append(", and ").append(left.size())
+                .append(" are in the target");
+        if (!left.isEmpty()) {
+            sb.append(": ").append(left.stream().limit(MAX_NOTES)
+                    .map(c -> c.id() + " (" + c.affects().get(0) + ")").collect(Collectors.joining(", ")));
+        }
+        sb.append(".\n");
+        List<UpgradeLibraries.Step> steps = result.libraries().steps();
+        if (!steps.isEmpty()) {
+            sb.append("Libraries with another major version: ").append(steps.stream().limit(MAX_NOTES)
+                    .map(s -> s.label() + " " + s.from() + " to " + s.to()).collect(Collectors.joining(", ")))
+                    .append(".\n");
+        }
     }
 
     private static List<Note> select(UpgradeReport report, boolean camel, String impact) {

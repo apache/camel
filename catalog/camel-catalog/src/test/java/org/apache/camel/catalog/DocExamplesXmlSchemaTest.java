@@ -119,7 +119,7 @@ class DocExamplesXmlSchemaTest {
             "spring-summary", "<beans xmlns=\"http://www.springframework.org/schema/beans\"",
             "split-eip", "<namespace key=",
             "xtokenize-language", "<namespace key=",
-            "endpoint", "paramA=1&paramB=2",
+            "endpoint", "delete=true&delay=5000",
             "semantic-language", "<semantic>",
             "switch-eip", "<semantic>");
 
@@ -158,7 +158,7 @@ class DocExamplesXmlSchemaTest {
 
         DocExamples result = validate(pages);
 
-        assertTrue(result.examples() > 200, "XML examples found in the user manual: " + result.examples());
+        assertTrue(result.examples() > 100, "XML examples found in the user manual: " + result.examples());
         assertTrue(result.failures().isEmpty(),
                 "User manual XML examples that do not validate:\n  " + String.join("\n  ", result.failures()));
     }

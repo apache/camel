@@ -7,33 +7,23 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: messaging
+//Manually maintained attributes
+:infra: kafka
 
 The Kafka component is used for communicating with
 http://kafka.apache.org/[Apache Kafka] message broker.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component.
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-kafka</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="kafka:topic syntax; the options and headers tables, links to Kafka consumer and producer configs; CamelKafkaOverrideTopic for a dynamic topic",summary-hash=33b8e760]
+[summary="kafka:topic syntax; the options and headers tables, links to Kafka consumer and producer configs; CamelKafkaOverrideTopic for a dynamic topic",summary-hash=91bc3a25]
 == URI format
 
 ----
 kafka:topic[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 For more information about Producer/Consumer configuration:
 
@@ -101,19 +91,23 @@ The factory is invoked each time a consumer thread creates its Kafka consumer, s
 it when the endpoint runs more than one consumer thread (`consumersCount` > 1), or to decorate a built-in strategy by
 extending `org.apache.camel.component.kafka.consumer.errorhandler.DefaultPollExceptionStrategyFactory`.
 
-[summary="breakOnFirstError=true stops at the failed record and repolls from the committed offset; what each CommitManager commits at the break",summary-hash=133558a5]
+[summary="breakOnFirstError=true stops at the failed record and repolls from the committed offset; what each CommitManager commits at the break",summary-hash=7d56bbe5]
 === Consumer error handling (advanced)
 
 By default, Camel will poll using the *ERROR_HANDLER* to process exceptions.
 How Camel handles a message that results in an exception can be altered using the `breakOnFirstError` attribute in the configuration.
 By default, a record that fails is logged and skipped, and the consumer continues with the next record.
 With `breakOnFirstError=true`, the consumer stops routing the records of the poll at the failed record.
-It closes its Kafka consumer, creates a new one, and polls again from the last committed offset.
+It keeps the same Kafka consumer, seeks back to the last committed offset, waits `breakOnFirstErrorDelayMs` (1000 ms by default), and polls again.
+A partition with no committed offset is seeked to the first record of the poll, or to the first record of the failed batch when that batch started in an earlier poll, so `autoOffsetReset=latest` does not skip it.
+With `offsetRepository` or a resume strategy, the consumer seeks to the stored offset instead of the Kafka committed offset.
+If the seek-back cannot work out the position, the consumer reconnects and starts from the committed offset. A partition with no committed offset then follows `autoOffsetReset`.
 So the record that failed is consumed again when its offset was not committed.
+The consumer does not leave the group, so a failed record does not trigger a rebalance.
 
 What is committed at the break depends on the `CommitManager`. With a synchronous or asynchronous commit manager,
 Camel commits the offset of the records before the failed one. With the default `NoopCommitManager`, Camel commits
-nothing at the break: the new Kafka consumer starts from the offset that the route (with `KafkaManualCommit`) or the
+nothing at the break: the same Kafka consumer seeks back to the offset that the route (with `KafkaManualCommit`) or the
 Kafka client (with `autoCommitEnable=true`) committed last. Records before the failed one can then be processed again.
 
 You can configure this on the component level, either programmatically in Java, or via configuration properties:
@@ -131,12 +125,13 @@ Or using configuration properties:
 [source,properties]
 ----
 camel.component.kafka.break-on-first-error=true
+camel.component.kafka.break-on-first-error-delay-ms=1000
 ----
 
 It is recommended that you read the section below "Manual commits with the Kafka consumer" to understand how `breakOnFirstError`
 will work based on the `CommitManager` that is configured.
 
-[summary="Redeliveries run on the consumer thread within maxPollIntervalMs and maxPollRecords; poison records; Dead Letter Channel to a Kafka DLQ topic",summary-hash=bcd9c9a3]
+[summary="Redeliveries run on the consumer thread within maxPollIntervalMs and maxPollRecords; poison records; Dead Letter Channel to a Kafka DLQ topic",summary-hash=25a38c4f]
 ==== Retrying a failed record
 
 A consumer thread routes the records of a poll one at a time, and waits for each exchange to complete. The
@@ -146,11 +141,12 @@ to route all the records of one poll below it, redeliveries included: a poll ret
 default) records. Otherwise Kafka considers the consumer failed and rebalances the group, and the records whose offset
 was not committed are consumed again.
 
-With `breakOnFirstError=true`, the new Kafka consumer polls again at once, with no delay. A record that always fails
-(a poison record) is then consumed again and again, and the records after it in the partition are not processed. Use
-the error handler to retry with a delay, and a Dead Letter Channel to move such a record out of the way. After the
-last redelivery, the Dead Letter Channel sends the record to its dead letter endpoint, for example another Kafka
-topic. The exchange is then handled, and the consumer continues with the next record.
+With `breakOnFirstError=true`, the same Kafka consumer seeks back and waits `breakOnFirstErrorDelayMs` (1000 ms by default)
+before it polls again. A record that always fails (a poison record) is then consumed again and again, and the records
+after it in the partition are not processed. Use the error handler to retry with a longer delay, and a Dead Letter
+Channel to move such a record out of the way. After the last redelivery, the Dead Letter Channel sends the record to
+its dead letter endpoint, for example another Kafka topic. The exchange is then handled, and the consumer continues
+with the next record.
 
 [tabs]
 ====
@@ -232,7 +228,7 @@ Suspending the route pauses the Kafka consumers after the records of the current
 polling with the partitions paused, so the consumers stay in the group and the group does not rebalance. On resume,
 the consumers continue from the committed offsets.
 
-[summary="autoOffsetReset latest, earliest, none, by_duration only for groups without committed offsets; seekTo BEGINNING or END on every start",summary-hash=a8ae3cf5]
+[summary="autoOffsetReset latest, earliest, none, by_duration only for groups without committed offsets; seekTo BEGINNING or END on first assignment",summary-hash=d904a478]
 === Where a new consumer group starts reading
 
 The `autoOffsetReset` option controls where a Kafka consumer group begins reading when it has *no previously committed offset* for the topic partition, or when the committed offset is no longer available on the broker (e.g. it has been deleted by retention).
@@ -274,7 +270,7 @@ YAML::
 ----
 ====
 
-NOTE: If you want to reposition an *existing* consumer group on every restart, use the `seekTo` option (`BEGINNING` or `END`) instead. Unlike `autoOffsetReset`, `seekTo` applies unconditionally on each consumer start, regardless of whether committed offsets exist.
+NOTE: If you want to reposition an *existing* consumer group on every restart, use the `seekTo` option (`BEGINNING` or `END`) instead. Unlike `autoOffsetReset`, `seekTo` applies unconditionally when a partition is assigned after the route starts, regardless of whether committed offsets exist, until the first records of that partition have been polled. A later assignment of the same partition, after a rebalance or a reconnect, keeps the committed offset. If the partition moves to another consumer of the same route before that first poll, `seekTo` is applied again on the new owner.
 
 [summary="pausable EIP with KafkaConsumerListener and a check; seeks back to unprocessed records; consumersCount=1, manual commits; prefer RoutePolicy",summary-hash=bb2b264b]
 === Pausable Consumers
@@ -562,7 +558,7 @@ YAML::
 ----
 ====
 
-[summary="Aggregate with GroupedExchangeAggregationStrategy, completionSize and completionTimeout before sending to Kafka for batched async sends",summary-hash=1b990f7c]
+[summary="Aggregate with GroupedExchangeAggregationStrategy, completionSize and completionTimeout before sending to Kafka for batched async sends",summary-hash=687fbb48]
 === Producer Performance
 
 If the producer is performing too slowly for your needs, you may want to aggregate the exchanges before sending.
@@ -608,7 +604,8 @@ YAML::
             completionSize: 100
             completionTimeout: "1000"
             correlationExpression:
-              constant: "true"
+              constant:
+                expression: "true"
             steps:
               - to:
                   uri: kafka:my-topic
@@ -627,7 +624,7 @@ NOTE: the downside of this approach is an increased number of in-flight exchange
 [summary="Sample consumer and producer routes",summary-hash=e3b0c442]
 == Examples
 
-[summary="Consumer routes with groupId logging CamelKafkaTopic, partition, offset, key; multiple topics, topicIsPattern; FileStateRepository offsetRepository",summary-hash=3f4596dd]
+[summary="Consumer routes with groupId logging CamelKafkaTopic, partition, offset, key; multiple topics, topicIsPattern; FileStateRepository offsetRepository",summary-hash=3c7bb3d5]
 === Consuming messages from Kafka
 
 Here is the minimal route you need to read messages from Kafka. Set `groupId` so that the consumer resumes from its
@@ -672,11 +669,16 @@ YAML::
         brokers: "localhost:9092"
         groupId: my-group
       steps:
-        - log: "Message received from Kafka : ${body}"
-        - log: "    on the topic ${headers[CamelKafkaTopic]}"
-        - log: "    on the partition ${headers[CamelKafkaPartition]}"
-        - log: "    with the offset ${headers[CamelKafkaOffset]}"
-        - log: "    with the key ${headers[CamelKafkaKey]}"
+        - log:
+            message: "Message received from Kafka : ${body}"
+        - log:
+            message: "    on the topic ${headers[CamelKafkaTopic]}"
+        - log:
+            message: "    on the partition ${headers[CamelKafkaPartition]}"
+        - log:
+            message: "    with the offset ${headers[CamelKafkaOffset]}"
+        - log:
+            message: "    with the key ${headers[CamelKafkaKey]}"
 ----
 ====
 
@@ -721,11 +723,16 @@ YAML::
         brokers: "localhost:9092"
         groupId: my-group
       steps:
-        - log: "Message received from Kafka : ${body}"
-        - log: "    on the topic ${headers[CamelKafkaTopic]}"
-        - log: "    on the partition ${headers[CamelKafkaPartition]}"
-        - log: "    with the offset ${headers[CamelKafkaOffset]}"
-        - log: "    with the key ${headers[CamelKafkaKey]}"
+        - log:
+            message: "Message received from Kafka : ${body}"
+        - log:
+            message: "    on the topic ${headers[CamelKafkaTopic]}"
+        - log:
+            message: "    on the partition ${headers[CamelKafkaPartition]}"
+        - log:
+            message: "    with the offset ${headers[CamelKafkaOffset]}"
+        - log:
+            message: "    with the key ${headers[CamelKafkaKey]}"
 ----
 ====
 
@@ -771,11 +778,16 @@ YAML::
         groupId: my-group
         topicIsPattern: true
       steps:
-        - log: "Message received from Kafka : ${body}"
-        - log: "    on the topic ${headers[CamelKafkaTopic]}"
-        - log: "    on the partition ${headers[CamelKafkaPartition]}"
-        - log: "    with the offset ${headers[CamelKafkaOffset]}"
-        - log: "    with the key ${headers[CamelKafkaKey]}"
+        - log:
+            message: "Message received from Kafka : ${body}"
+        - log:
+            message: "    on the topic ${headers[CamelKafkaTopic]}"
+        - log:
+            message: "    on the partition ${headers[CamelKafkaPartition]}"
+        - log:
+            message: "    with the offset ${headers[CamelKafkaOffset]}"
+        - log:
+            message: "    with the key ${headers[CamelKafkaKey]}"
 ----
 ====
 
@@ -834,7 +846,7 @@ YAML::
 ----
 ====
 
-[summary="Minimal producer route setting the CamelKafkaKey header, in Java, XML and YAML",summary-hash=ec7a1ebb]
+[summary="Minimal producer route setting the CamelKafkaKey header, in Java, XML and YAML",summary-hash=36853edb]
 === Producing messages to Kafka
 
 Here is the minimal route you need to produce messages to Kafka.
@@ -876,10 +888,14 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            constant: "Message from Camel"
+            expression:
+              constant:
+                expression: "Message from Camel"
         - setHeader:
             name: CamelKafkaKey
-            constant: "Camel"
+            expression:
+              constant:
+                expression: "Camel"
         - to:
             uri: kafka:test
             parameters:

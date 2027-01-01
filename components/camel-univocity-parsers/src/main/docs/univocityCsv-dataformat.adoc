@@ -6,66 +6,22 @@
 :since: 2.15
 :supportlevel: Stable
 :tabs-sync-option:
+:category: csv
 
-*Since Camel {since}*
+This xref:manual::data-format.adoc[Data Format] uses
+https://www.univocity.com/pages/univocity_parsers_tutorial.html[uniVocity-parsers] to read and write
+CSV (Comma Separated Values), where the values are separated by a symbol, usually a comma.
 
-This xref:manual::data-format.adoc[Data
-Format] uses https://www.univocity.com/pages/univocity_parsers_tutorial.html[uniVocity-parsers]
-for reading and writing three kinds of tabular data text files:
+The same library also has a data format for xref:dataformats:univocityFixed-dataformat.adoc[fixed-width] and for xref:dataformats:univocityTsv-dataformat.adoc[TSV].
 
-* CSV (Comma Separated Values), where the values are separated by a
-symbol (usually a comma)
-* fixed-width, where the values have known sizes
-* TSV (Tabular Separated Values), where the fields are separated by a
-tabulation
+include::partial$dataformat-facts.adoc[]
 
-Thus, there are three data formats based on uniVocity-parsers.
+[summary="Marshal a Map or a List of Maps into CSV with univocityHeader for the columns, in Java, XML and YAML; no header line is written",summary-hash=c4fae41e]
+[[_marshalling_usages]]
+== Write (Marshal)
 
-If you use Maven, you can add the following to your `pom.xml`,
-substituting the version number for the latest and greatest release.
-
-[source,xml]
-----------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-univocity-parsers</artifactId>
-    <version>x.x.x</version>
-</dependency>
-----------------------------------------------------
-
-[summary="Most uniVocity-parsers settings are options of the three data formats, shared and dedicated ones; link to the uniVocity settings docs",summary-hash=995f0ff0]
-== Options
-
-Most configuration options of the uniVocity-parsers are available in the
-data formats. If you want more information about a particular option,
-please refer to their
-https://www.univocity.com/pages/univocity_parsers_tutorial#settings[documentation
-page].
-
-The three data formats share common options and have dedicated ones, this
-section presents them all.
-
-[summary="The table of options of the data format",summary-hash=6a8a9705]
-== Options
-
-
-// dataformat options: START
-include::partial$dataformat-options.adoc[]
-// dataformat options: END
-
-
-[summary="Marshal accepts a List of Maps, one per line, or a single Map for one line; other bodies throw an exception",summary-hash=cf3a24ca]
-== Marshalling usages
-
-The marshalling accepts either:
-
-* A list of maps (`List<Map<String, ?>>`), one for each line
-* A single map (`Map<String, ?>`), for a single line
-
-Any other body will throw an exception.
-
-[summary="marshal univocityCsv in Java, XML and YAML",summary-hash=fac78ee4]
-=== Usage example: marshalling a Map into CSV format
+The body is a map for one line, or a list of maps for many lines. Another body fails. The headers say which values of the map
+are written, and in which order:
 
 [tabs]
 ====
@@ -73,8 +29,16 @@ Java::
 +
 [source,java]
 ----
+UniVocityHeader name = new UniVocityHeader();
+name.setName("name");
+UniVocityHeader qty = new UniVocityHeader();
+qty.setName("qty");
+
+UniVocityCsvDataFormat csv = new UniVocityCsvDataFormat();
+csv.setHeaders(List.of(name, qty));
+
 from("direct:input")
-    .marshal().univocityCsv()
+    .marshal(csv)
     .to("mock:result");
 ----
 
@@ -85,7 +49,10 @@ XML::
 <route>
     <from uri="direct:input"/>
     <marshal>
-        <univocityCsv/>
+        <univocityCsv>
+            <univocityHeader>name</univocityHeader>
+            <univocityHeader>qty</univocityHeader>
+        </univocityCsv>
     </marshal>
     <to uri="mock:result"/>
 </route>
@@ -100,14 +67,35 @@ YAML::
       uri: direct:input
       steps:
         - marshal:
-            univocityCsv: {}
+            univocityCsv:
+              univocityHeader:
+                - name: name
+                - name: qty
         - to:
             uri: mock:result
 ----
 ====
 
-[summary="marshal univocityFixed with padding and univocityHeader lengths in Java, XML and YAML",summary-hash=0471e27f]
-=== Usage example: marshalling a Map into fixed-width format
+Two maps with a name and a quantity give this text. The data format does not write a line with the names of the columns:
+
+[source,text]
+----
+apple,5
+"pear, green",12
+----
+
+IMPORTANT: Without headers, the columns are the keys of the maps of the message, in the order in which they first came,
+so the column order follows each message: a message whose map has the same keys in another order writes its columns in
+that order, and the values silently swap places for a reader that expects a fixed order. A key that a later row of a
+list adds is a column of its own row and of the rows after it in that list (the rows before it are shorter), but the
+columns of one message do not stay for the following messages. Set the headers when all messages must have the same
+columns in the same order, in particular when the messages are appended to the same file.
+
+[summary="Unmarshal CSV into a list of maps with headerExtractionEnabled and asMap, in Java, XML and YAML; what each option gives",summary-hash=81b74bb0]
+[[_unmarshalling_usages]]
+== Read (Unmarshal)
+
+This route reads a file whose first line has the names of the columns. Each row becomes a map:
 
 [tabs]
 ====
@@ -116,117 +104,7 @@ Java::
 [source,java]
 ----
 from("direct:input")
-    .marshal().univocityFixed()
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:input"/>
-    <marshal>
-        <univocityFixed padding="_">
-            <univocityHeader length="5"/>
-            <univocityHeader length="5"/>
-            <univocityHeader length="5"/>
-        </univocityFixed>
-    </marshal>
-    <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:input
-      steps:
-        - marshal:
-            univocityFixed:
-              padding: "_"
-        - to:
-            uri: mock:result
-----
-====
-
-[summary="marshal univocityTsv in Java, XML and YAML",summary-hash=1936bef7]
-=== Usage example: marshalling a Map into TSV format
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:input")
-    .marshal().univocityTsv()
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:input"/>
-    <marshal>
-        <univocityTsv/>
-    </marshal>
-    <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:input
-      steps:
-        - marshal:
-            univocityTsv: {}
-        - to:
-            uri: mock:result
-----
-====
-
-[summary="Unmarshal from an InputStream: rows as lists or maps with asMap, collected or read lazily with lazyLoad; close the Closeable iterator",summary-hash=94fd7a0e]
-== Unmarshalling usages
-
-The unmarshalling uses an `InputStream` in order to read the data.
-
-Each row produces either:
-
-* a list with all the values in it (`asMap` option with `false`);
-* A map with all the values indexed by the
-headers (`asMap` option with `true`).
-
-All the rows can either:
-
-* be collected at once into a list (`lazyLoad` option with `false`);
-* be read on the fly using an iterator (`lazyLoad` option with `true`).
-
-NOTE: When using `lazyLoad=true`, the returned iterator holds a reference to the underlying input stream.
-The iterator implements `Closeable`, so you should ensure it is closed when no longer needed
-(for example, by fully consuming it or by explicitly calling `close()` in a processor).
-If the iterator is not closed, the input stream will not be released until garbage collection.
-
-[summary="unmarshal univocityCsv with headerExtractionEnabled=true and asMap=true in Java, XML and YAML",summary-hash=464a1ddf]
-=== Usage example: unmarshalling a CSV format into maps with automatic headers
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:input")
-    .unmarshal().univocityCsv()
+    .unmarshal(dataFormat().univocityCsv().headerExtractionEnabled(true).asMap(true).end())
     .to("mock:result");
 ----
 
@@ -260,8 +138,29 @@ YAML::
 ----
 ====
 
-[summary="unmarshal univocityFixed with univocityHeader lengths in Java, XML and YAML",summary-hash=26fdee16]
-=== Usage example: unmarshalling a fixed-width format into lists
+The options change what you get. All values are strings:
+
+[cols="2,3",options="header"]
+|===
+| Options | Result
+
+| none
+| `[[name, qty], [apple, 5]]`: a list for each row, also for the line with the names
+
+| `headerExtractionEnabled=true`
+| `[[apple, 5]]`
+
+| `headerExtractionEnabled=true` and `asMap=true`
+| `[{name=apple, qty=5}]`
+|===
+
+For a file without a line with names, set the headers as above to get maps.
+
+[summary="lazyLoad=true returns an iterator that reads row by row; use it with a streaming split; close the iterator",summary-hash=10897fa1]
+=== Large files
+
+By default, all rows are read into a list in memory. With `lazyLoad`, the body is an iterator that reads the rows one by one.
+Use it with a streaming xref:eips:split-eip.adoc[Split]:
 
 [tabs]
 ====
@@ -270,8 +169,10 @@ Java::
 [source,java]
 ----
 from("direct:input")
-    .unmarshal().univocityFixed()
-    .to("mock:result");
+    .unmarshal(dataFormat().univocityCsv().headerExtractionEnabled(true).asMap(true).lazyLoad(true).end())
+    .split(body()).streaming()
+        .log("${body}")
+    .end();
 ----
 
 XML::
@@ -281,13 +182,12 @@ XML::
 <route>
     <from uri="direct:input"/>
     <unmarshal>
-        <univocityFixed>
-            <univocityHeader length="5"/>
-            <univocityHeader length="5"/>
-            <univocityHeader length="5"/>
-        </univocityFixed>
+        <univocityCsv headerExtractionEnabled="true" asMap="true" lazyLoad="true"/>
     </unmarshal>
-    <to uri="mock:result"/>
+    <split streaming="true">
+        <simple>${body}</simple>
+        <log message="${body}"/>
+    </split>
 </route>
 ----
 
@@ -300,8 +200,26 @@ YAML::
       uri: direct:input
       steps:
         - unmarshal:
-            univocityFixed: {}
-        - to:
-            uri: mock:result
+            univocityCsv:
+              headerExtractionEnabled: true
+              asMap: true
+              lazyLoad: true
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            streaming: true
+            steps:
+              - log:
+                  message: "${body}"
 ----
 ====
+
+The iterator keeps the input stream open until the last row is read. When you stop earlier, call its `close` method.
+
+[summary="The table of options of the data format",summary-hash=6a8a9705]
+== Options
+
+// dataformat options: START
+include::partial$dataformat-options.adoc[]
+// dataformat options: END

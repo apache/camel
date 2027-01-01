@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: messaging
 
 The Reactive Streams component allows you to exchange messages with reactive
 stream processing libraries compatible with the
@@ -27,25 +24,16 @@ Camel uses an internal implementation of the reactive streams
  _Publisher_ and _Subscriber_, so it's not tied to any specific framework.
 The following reactive frameworks have been used in the integration tests: https://github.com/reactor/reactor-core[Reactor Core 3], https://github.com/ReactiveX/RxJava[RxJava 2].
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-reactive-streams</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="reactive-streams://stream, a logical stream name binding routes to external stream processing; the tables of options and headers",summary-hash=12fe9e7a]
+[summary="reactive-streams://stream, a logical stream name binding routes to external stream processing; the tables of options and headers",summary-hash=e0b0f786]
 == URI format
 
 ----
 reactive-streams://stream?[options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *stream* is a logical stream name used to bind Camel routes to the
 external stream processing systems.
@@ -60,7 +48,7 @@ The library is aimed to support all the communication modes needed by an applica
 * *Request* a transformation to a Camel route (In-Out towards Camel)
 * *Process* data flowing from a Camel route using a reactive processing step (In-Out from Camel)
 
-[summary="Route sends to reactive-streams:numbers; fromStream gives a Publisher for RxJava; ReactiveStreamsNoActiveSubscriptionsException without subscriber",summary-hash=00eac266]
+[summary="Route sends to reactive-streams:numbers; fromStream gives a Publisher for RxJava; ReactiveStreamsNoActiveSubscriptionsException without subscriber",summary-hash=fd392d3d]
 === Getting data from Camel
 To subscribe to data flowing from a Camel route, exchanges should be redirected to
 a named stream, like in the following snippet:
@@ -98,7 +86,9 @@ YAML::
       uri: timer:clock
       steps:
         - setBody:
-            header: CamelTimerCounter
+            expression:
+              header:
+                expression: CamelTimerCounter
         - to:
             uri: reactive-streams:numbers
 ----
@@ -354,7 +344,7 @@ YAML::
 ====
 
 
-[summary="camel.process on direct:reactive for an In-Out reactive step; works on an exchange copy, emitted items become the body; rest:get example",summary-hash=2bab7ec7]
+[summary="camel.process on direct:reactive for an In-Out reactive step; works on an exchange copy, emitted items become the body; rest:get example",summary-hash=f125ff52]
 === Process Camel data into the reactive framework
 
 While a reactive streams _Publisher_ allows exchanging data in a unidirectional way,
@@ -401,7 +391,9 @@ YAML::
       uri: timer:clock
       steps:
         - setBody:
-            header: CamelTimerCounter
+            expression:
+              header:
+                expression: CamelTimerCounter
         - to:
             uri: direct:reactive
         - log:

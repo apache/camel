@@ -320,6 +320,9 @@ class DiagramSupport {
             }
             e.put("selfLoop", edge.selfLoop);
             e.put("backEdge", edge.backEdge);
+            if (edge.poll) {
+                e.put("poll", true);
+            }
             edgesArr.add(e);
         }
         result.put("edges", edgesArr);
@@ -578,6 +581,8 @@ class DiagramSupport {
 
     void reset() {
         close();
+        // a load that runs is of the integration before: it does not keep the next one from loading
+        endLoad();
         invalidateCache();
     }
 
@@ -658,21 +663,6 @@ class DiagramSupport {
         hint(spans, TuiIcons.HINT_NAV, "scroll");
         hint(spans, "PgUp/PgDn", "page");
         hint(spans, "Home/End", "top/end");
-    }
-
-    // ---- Node selection ----
-
-    private static int findTopLeftNode(List<TopologyAsciiRenderer.NodeBox> boxes) {
-        int bestIdx = 0;
-        for (int i = 1; i < boxes.size(); i++) {
-            TopologyAsciiRenderer.NodeBox nb = boxes.get(i);
-            TopologyAsciiRenderer.NodeBox best = boxes.get(bestIdx);
-            if (nb.startRow() < best.startRow()
-                    || (nb.startRow() == best.startRow() && nb.startCol() < best.startCol())) {
-                bestIdx = i;
-            }
-        }
-        return bestIdx;
     }
 
     // ---- Node selection navigation ----
@@ -2189,7 +2179,7 @@ class DiagramSupport {
             JsonArray rawEdges = topoJson.getCollection("edges");
             loadedErrorPathsKnown = rawEdges == null || rawEdges.isEmpty()
                     || rawEdges.stream().anyMatch(o -> o instanceof JsonObject jo && jo.containsKey("kind"));
-            Set<String> errorOnly = TopologyErrorFrame.errorOnlyRoutes(edges, errors);
+            Set<String> errorOnly = TopologyErrorFrame.reachedOnlyOnError(edges, errors);
             loadedErrorPaths = errors.stream()
                     .filter(e -> !hidden.contains(e.fromRouteId) || errorOnly.contains(e.fromRouteId))
                     .map(e -> new TopologyErrorFrame.ErrorPath(e.fromRouteId, e.toRouteId, e.via, e.handling))
@@ -2200,11 +2190,8 @@ class DiagramSupport {
             if (externalMode == 2) {
                 TopologyHelper.expandExternalEdges(nodes, edges);
             }
-            // shown, the routes reached only on error are in the frame (whether utility routes are shown or not)
-            TopologyErrorFrame.Taken frameRoutes = showErrors
-                    ? TopologyErrorFrame.take(nodes, edges, errorOnly)
-                    : new TopologyErrorFrame.Taken(List.of(), TopologyErrorFrame.Externals.NONE);
-            List<TopologyNodeInfo> errorNodes = frameRoutes.routes();
+            TopologyErrorFrame.Taken frameRoutes
+                    = DiagramLayouts.errorRoutes(nodes, edges, errors, showErrors ? errorOnly : null, showDescription);
             removeRoutes(nodes, edges, hidden);
             // the folded groups of routes: a box each (Space)
             foldedLines = TopologyGroupFolds.fold(nodes, edges, routeGroups, zoom.foldedGroups());
@@ -2214,8 +2201,7 @@ class DiagramSupport {
                 int columns = TopologyZoom.columns(topoDensity, boxColumns);
                 nodeW = engineFor(columns).getNodeWidth();
                 TopologyErrorFrame.Placed placed = DiagramLayouts.layoutTopology(
-                        nodes, edges, showErrors ? errorNodes : List.of(), frameRoutes.externals(), loadedErrorPaths,
-                        columns);
+                        nodes, edges, frameRoutes.routes(), frameRoutes.externals(), loadedErrorPaths, columns);
                 TopologyZoom.Zoomed zoomed = TopologyZoom.apply(topoDensity, placed.layout(), placed.frame());
                 topoResult = zoomed.layout();
                 loadedErrorLayer = zoomed.frame();
@@ -2265,6 +2251,10 @@ class DiagramSupport {
         Map<String, List<TopologyDiagramWidget.NodeLine>> finalFoldedLines = foldedLines;
         RouteDensity finalTopoDensity = topoDensity;
         ctx.runner.runOnRenderThread(() -> {
+            if (ctx.selectedPid != null && !ctx.selectedPid.equals(pid)) {
+                // another integration was selected meanwhile
+                return;
+            }
             layoutHidden = hidden;
             layoutBoxColumns = boxColumns;
             layoutShowErrorPaths = showErrors;
@@ -2293,21 +2283,7 @@ class DiagramSupport {
                 List<TopologyAsciiRenderer.NodeBox> boxes
                         = computeNodeBoxes(finalTopoResult, finalNodeW, metrics);
                 nodeBoxes = boxes;
-
-                if (prevRouteId != null && !boxes.isEmpty()) {
-                    int newIdx = -1;
-                    for (int i = 0; i < boxes.size(); i++) {
-                        if (prevRouteId.equals(boxes.get(i).routeId())) {
-                            newIdx = i;
-                            break;
-                        }
-                    }
-                    selectedNodeIndex = newIdx >= 0 ? newIdx : 0;
-                } else if (!boxes.isEmpty() && selectedNodeIndex < 0) {
-                    selectedNodeIndex = findTopLeftNode(boxes);
-                } else if (boxes.isEmpty()) {
-                    selectedNodeIndex = -1;
-                }
+                selectedNodeIndex = DiagramLayouts.selectedBox(boxes, prevRouteId, selectedNodeIndex);
             }
         });
     }

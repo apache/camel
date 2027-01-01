@@ -7,12 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only consumer is supported
+:category: database
 //Manually maintained attributes
 :group: Debezium
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The Debezium SQL Server component is wrapper around https://debezium.io/[Debezium] using https://debezium.io/documentation/reference/stable/development/engine.html[Debezium Engine], which enables Change Data Capture from SQL Server database using Debezium without the need for Kafka or Kafka Connect.
 
@@ -55,25 +52,16 @@ until it runs, or the route is stopped. Each failure is reported to the exceptio
 `DOWN` until the new engine polls. An error while the route starts still fails the start.
 ====
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component.
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-debezium-sqlserver</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="debezium-sqlserver:name URI; the tables of options and headers; links to the Debezium engine and SQL Server connector properties",summary-hash=1c61b434]
+[summary="debezium-sqlserver:name URI; the tables of options and headers; links to the Debezium engine and SQL Server connector properties",summary-hash=cb1ba917]
 == URI format
 
 ----
 debezium-sqlserver:name[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 For more information about configuration:
 https://debezium.io/documentation/reference/stable/development/engine.html#engine-properties[Debezium engine properties]
@@ -143,7 +131,7 @@ xref:kafka-component.adoc[Kafka] component (`camel.component.kafka.*`) do not ap
 [summary="Consuming SQL Server change events and reading their headers, Struct and Schema",summary-hash=e3b0c442]
 == Examples
 
-[summary="Route logging CamelDebeziumIdentifier, SourceMetadata, Operation, Key, Before, DdlSQL (Java, XML, YAML); Struct to Map converter, Struct schema",summary-hash=3b4c5048]
+[summary="Route logging CamelDebeziumIdentifier, SourceMetadata, Operation, Key, Before, DdlSQL (Java, XML, YAML); Struct to Map converter, Struct schema",summary-hash=a0fcdc8e]
 === Consuming events
 
 Here is a very simple route that you can use in order to listen to Debezium events from SQL Server connector.
@@ -223,7 +211,7 @@ If you choose not to convert your body to `Map`, you can obtain the schema infor
 ._Java-only: accessing the Struct schema from a processor_
 [source,java]
 ----
-from("debezium-sqlserver:[name]?[options]])
+from("debezium-sqlserver:dbz-test")
     .process(exchange -> {
         final Struct bodyValue = exchange.getIn().getBody(Struct.class);
         final Schema schemaValue = bodyValue.schema();

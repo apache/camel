@@ -6,12 +6,13 @@
 :since: 4.3
 :supportlevel: Stable
 :tabs-sync-option:
-
-*Since Camel {since}*
+:category: java,script
 
 The Java language (uses jOOR library to compile Java code) allows using Java code in your Camel expression, with some limitations.
 
 The jOOR library integrates with the Java compiler and performs runtime compilation of Java code.
+
+include::partial$language-facts.adoc[]
 
 [summary="The table of options of the Java language",summary-hash=2817f056]
 == Java Options
@@ -527,19 +528,3 @@ The code that you can write is therefore limited to a number of Java statements.
 
 The supported runtime is intended for Java standalone, Spring Boot, Camel Quarkus and other microservices runtimes.
 It is not supported on any kind of Java Application Server runtime.
-
-[summary="The camel-joor Maven dependency to add to pom.xml",summary-hash=6cd03a7b]
-== Dependencies
-
-To use scripting languages in your camel routes, you need to add a dependency on *camel-joor*.
-
-If you use Maven you could add the following to your `pom.xml`, substituting the version number for the latest and greatest release.
-
-[source,xml]
----------------------------------------
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-joor</artifactId>
-  <version>x.x.x</version>
-</dependency>
----------------------------------------

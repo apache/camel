@@ -6,6 +6,7 @@
 :supportlevel: Stable
 
 This page documents all the specific options for the xref:fault-tolerance-eip.adoc[Fault Tolerance] EIP.
+See xref:manual::circuit-breaker-tuning.adoc[Tuning a Circuit Breaker] for how to choose the values.
 
 // eip options: START
 include::partial$eip-options.adoc[]

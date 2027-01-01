@@ -6,8 +6,7 @@
 :since: 2.0
 :supportlevel: Stable
 :tabs-sync-option:
-
-*Since Camel {since}*
+:category: security,xml
 
 The XMLSecurity Data Format facilitates encryption and decryption of XML
 payloads at the Document, Element, and Element Content levels (including
@@ -22,8 +21,7 @@ encryption formats. Additional formats can be easily added later as
 needed. This capability allows Camel users to encrypt/decrypt payloads
 while being dispatched or received along a route.
 
-*Since Camel 2.9* +
- The XMLSecurity Data Format supports asymmetric key encryption. In this
+The XMLSecurity Data Format supports asymmetric key encryption. In this
 encryption model, a symmetric key is generated and used to perform XML
 content encryption or decryption. This "content encryption key" is then
 itself encrypted using an asymmetric encryption algorithm that leverages
@@ -41,6 +39,8 @@ namespace definition mapping can be included as part of the data format
 configuration. This enables true namespace matching, even if the prefix
 values in the XPath query and the target XML document are not equivalent
 strings.
+
+include::partial$dataformat-facts.adoc[]
 
 [summary="The table of XML Security data format options, plus the key and data cipher algorithm defaults",summary-hash=6a8a9705]
 == XMLSecurity Options
@@ -390,8 +390,3 @@ YAML::
             uri: mock:decrypted
 ----
 ====
-
-[summary="The data format is in the camel-xmlsecurity component",summary-hash=0d43e523]
-== Dependencies
-
-This data format is provided within the *camel-xmlsecurity* component.

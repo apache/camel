@@ -6,8 +6,7 @@
 :since: 1.3
 :supportlevel: Stable
 :tabs-sync-option:
-
-*Since Camel {since}*
+:category: script
 
 Camel has support for using http://www.groovy-lang.org/[Groovy].
 
@@ -20,6 +19,8 @@ Filter] EIP.
 ----
 groovy("someGroovyExpression")
 ----
+
+include::partial$language-facts.adoc[]
 
 [summary="Table of the Groovy language options",summary-hash=2817f056]
 == Groovy Options
@@ -186,25 +187,6 @@ e.g., to refer to a file on the classpath you can do:
 [source,java]
 ----
 .setHeader("myHeader").groovy("resource:classpath:mygroovy.groovy")
-----
-
-[summary="Maven dependency on camel-groovy",summary-hash=4fbc110e]
-=== Dependencies
-
-To use scripting languages in your camel routes, you need to add a
-dependency on *camel-groovy*.
-
-If you use Maven you could just add the following to your `pom.xml`,
-substituting the version number for the latest and greatest release (see
-the download page for the latest versions).
-
-[source,xml]
-----
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-groovy</artifactId>
-  <version>x.x.x</version>
-</dependency>
 ----
 
 [summary="Groovy predicate in the message filter checking if any line item is over 100, in Java, XML and YAML",summary-hash=d3d9a417]

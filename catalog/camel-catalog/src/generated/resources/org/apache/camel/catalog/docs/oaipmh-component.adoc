@@ -7,34 +7,21 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: search
 
 The OAI-PMH component is used for harvest OAI-PMH data providers.
 It allows doing requests to OAI-PMH endpoints using all verbs supported by the protocol.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-------------------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-oaipmh</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-------------------------------------------------------------
-
-[summary="oaipmh:baseUrl endpoint URI; the tables of options and headers",summary-hash=c8070183]
+[summary="oaipmh:baseUrl endpoint URI; the tables of options and headers",summary-hash=d9cc5035]
 == URI format
 
 ----------------------------------------------------
 oaipmh:baseUrl[?options]
 ----------------------------------------------------
 
+include::partial$component-options-links.adoc[]
 
 [summary="Both consumer and producer endpoints are supported; examples of each",summary-hash=3c774632]
 == Usage

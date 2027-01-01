@@ -623,7 +623,7 @@
         "ref" : "datasonnet",
         "title" : "DataSonnet",
         "description" : "To use DataSonnet scripts for message transformations",
-        "label" : "language,transformation"
+        "label" : "language,transformation,json"
       }, {
         "name" : "exchangeProperty",
         "type" : "object",
@@ -651,7 +651,7 @@
         "ref" : "hl7Terser",
         "title" : "HL7 Terser",
         "description" : "Get the value of a HL7 message field specified by terse location specification syntax",
-        "label" : "language,hl7"
+        "label" : "language,hl7,health"
       }, {
         "name" : "jactl",
         "type" : "object",
@@ -665,21 +665,21 @@
         "ref" : "java",
         "title" : "Java",
         "description" : "Evaluates a Java (Java compiled once at runtime) expression",
-        "label" : "language"
+        "label" : "language,java,script"
       }, {
         "name" : "jq",
         "type" : "object",
         "ref" : "jq",
         "title" : "JQ",
         "description" : "Evaluates a JQ expression against a JSON message body",
-        "label" : "language,json"
+        "label" : "language,json,transformation"
       }, {
         "name" : "js",
         "type" : "object",
         "ref" : "javaScript",
         "title" : "JavaScript",
         "description" : "Evaluates a JavaScript expression",
-        "label" : "language,javascript"
+        "label" : "language,javascript,script"
       }, {
         "name" : "jsonpath",
         "type" : "object",
@@ -711,21 +711,21 @@
         "ref" : "python",
         "title" : "Python",
         "description" : "Evaluates a Python expression",
-        "label" : "language,python"
+        "label" : "language,python,script"
       }, {
         "name" : "python3",
         "type" : "object",
         "ref" : "python3",
         "title" : "Python 3",
         "description" : "Evaluates a Python 3 expression",
-        "label" : "language,python"
+        "label" : "language,python,script"
       }, {
         "name" : "quickjs",
         "type" : "object",
         "ref" : "quickjs",
         "title" : "QuickJS",
         "description" : "Evaluates a JavaScript expression using QuickJS4J",
-        "label" : "language,javascript"
+        "label" : "language,javascript,script"
       }, {
         "name" : "ref",
         "type" : "object",
@@ -774,7 +774,7 @@
         "ref" : "xQuery",
         "title" : "XQuery",
         "description" : "Evaluates an XQuery expressions against an XML payload",
-        "label" : "language,xml"
+        "label" : "language,xml,transformation"
       }, {
         "name" : "xtokenize",
         "type" : "object",
@@ -3208,9 +3208,8 @@
       }, {
         "name" : "idempotentRepository",
         "type" : "string",
-        "description" : "Sets the reference name of the message id repository to use for storing processed message ids to detect duplicates.",
+        "description" : "Sets the reference name of the message id repository to use for storing processed message ids to detect duplicates. When not set, a single KeyValueRepository in the registry is used.",
         "title" : "Idempotent Repository",
-        "required" : true,
         "displayName" : "Idempotent Repository",
         "kind" : "attribute",
         "index" : 5,
@@ -5900,7 +5899,7 @@
         "type" : "boolean",
         "description" : "Whether exhausted exceptions should be logged including message history. Can be used to include or reduce verbose logging.",
         "title" : "Log Exhausted Message History",
-        "default" : "false",
+        "default" : "true",
         "displayName" : "Log Exhausted Message History",
         "kind" : "attribute",
         "index" : 19,
@@ -6388,7 +6387,7 @@
       }, {
         "name" : "throwExceptionWhenHalfOpenOrOpenState",
         "type" : "boolean",
-        "description" : "Whether to throw io.github.resilience4j.circuitbreaker.CallNotPermittedException when the call is rejected because the circuit breaker is half open or open.",
+        "description" : "Whether to throw io.github.resilience4j.circuitbreaker.CallNotPermittedException when the call is rejected because the circuit breaker is half open or open, and there is no fallback. This is always the case when inheritErrorHandler is enabled, unless this option is set to false.",
         "title" : "Throw Exception When Half Open Or Open State",
         "default" : "false",
         "displayName" : "Throw Exception When Half Open Or Open State",
@@ -6570,7 +6569,7 @@
       }, {
         "name" : "timeoutExecutorService",
         "type" : "string",
-        "description" : "References to a custom thread pool to use when timeout is enabled (uses ForkJoinPool.commonPool() by default).",
+        "description" : "References to a custom thread pool to use when timeout is enabled. By default, a thread pool is created from the default thread pool profile. When asynchronous is enabled, this must be a ScheduledExecutorService.",
         "title" : "Timeout Executor Service",
         "displayName" : "Timeout Executor Service",
         "kind" : "attribute",
@@ -7213,9 +7212,9 @@
       }, {
         "name" : "required",
         "type" : "boolean",
-        "description" : "Whether this template parameter is required. A required parameter must have a value provided when creating a route from the template.",
+        "description" : "Whether this template parameter is required. A required parameter must have a value provided when creating a route from the template, unless it has a default value.",
         "title" : "Required",
-        "default" : "false"
+        "default" : "true"
       } ]
     },
     "routingSlip" : {
@@ -10691,7 +10690,7 @@
     "avro" : {
       "title" : "Avro",
       "description" : "Serialize and deserialize messages using Apache Avro binary data format",
-      "label" : "dataformat,transformation",
+      "label" : "dataformat,transformation,binary",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -10915,7 +10914,7 @@
     "barcode" : {
       "title" : "Barcode",
       "description" : "Transform strings to various 1D/2D barcode bitmap formats and back",
-      "label" : "dataformat,transformation",
+      "label" : "dataformat,transformation,image",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -10972,7 +10971,7 @@
     "base64" : {
       "title" : "Base64",
       "description" : "Encode and decode data using Base64",
-      "label" : "dataformat,transformation",
+      "label" : "dataformat,transformation,encoding",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -11692,7 +11691,7 @@
     "dfdl" : {
       "title" : "DFDL",
       "description" : "Transforms fixed format data such as EDI message from/to XML using a Data Format Description Language (DFDL)",
-      "label" : "dataformat,transformation",
+      "label" : "dataformat,transformation,xml,edi",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -12245,7 +12244,7 @@
     "fory" : {
       "title" : "Fory",
       "description" : "Serialize and deserialize messages using Apache Fory",
-      "label" : "dataformat,transformation",
+      "label" : "dataformat,transformation,binary",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -12302,7 +12301,7 @@
     "grok" : {
       "title" : "Grok",
       "description" : "Unmarshal unstructured data to objects using Logstash based Grok patterns",
-      "label" : "dataformat,transformation",
+      "label" : "dataformat,transformation,monitoring",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -12398,7 +12397,7 @@
     "gzipDeflater" : {
       "title" : "GZip Deflater",
       "description" : "Compress and decompress messages using java.util.zip.GZIP*Stream",
-      "label" : "dataformat,transformation",
+      "label" : "dataformat,transformation,compression",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -12451,7 +12450,7 @@
     "ical" : {
       "title" : "iCal",
       "description" : "Marshal and unmarshal iCal (*.ics) documents to/from model objects",
-      "label" : "dataformat,transformation",
+      "label" : "dataformat,transformation,calendar",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -12851,7 +12850,7 @@
     "jsonApi" : {
       "title" : "JSonApi",
       "description" : "Marshal and unmarshal JSON:API resources using JSONAPI-Converter library",
-      "label" : "dataformat,transformation",
+      "label" : "dataformat,transformation,json",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -13154,7 +13153,7 @@
     "mimeMultipart" : {
       "title" : "MIME Multipart",
       "description" : "Marshal Camel messages with attachments into MIME-Multipart messages and back",
-      "label" : "dataformat,transformation",
+      "label" : "dataformat,transformation,mail,encoding",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -13437,7 +13436,7 @@
     "parquetAvro" : {
       "title" : "Parquet File",
       "description" : "Parquet Avro serialization and de-serialization",
-      "label" : "dataformat,transformation,file",
+      "label" : "dataformat,transformation,file,binary,bigdata",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -13482,7 +13481,7 @@
     "protobuf" : {
       "title" : "Protobuf",
       "description" : "Serialize and deserialize Java objects using Google's Protocol buffers",
-      "label" : "dataformat,transformation",
+      "label" : "dataformat,transformation,binary",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -13723,7 +13722,7 @@
     "rss" : {
       "title" : "RSS",
       "description" : "Transform from ROME SyndFeed Java Objects to XML and vice-versa",
-      "label" : "dataformat,transformation",
+      "label" : "dataformat,transformation,xml",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -13738,7 +13737,7 @@
     "smooks" : {
       "title" : "Smooks",
       "description" : "Transform and bind XML as well as non-XML data, including EDI, CSV, JSON, and YAML using Smooks",
-      "label" : "dataformat,transformation",
+      "label" : "dataformat,transformation,edi,xml,csv,json",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -13774,7 +13773,7 @@
     "soap" : {
       "title" : "SOAP",
       "description" : "Marshal Java objects to SOAP messages and back",
-      "label" : "dataformat,transformation,xml",
+      "label" : "dataformat,transformation,xml,webservice",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -13884,7 +13883,7 @@
     "swiftMx" : {
       "title" : "SWIFT MX",
       "description" : "Encode and decode SWIFT MX messages",
-      "label" : "dataformat,transformation,finance",
+      "label" : "dataformat,transformation,finance,xml",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -13954,7 +13953,7 @@
     "tarFile" : {
       "title" : "Tar File",
       "description" : "Archive files into tarballs or extract files from tarballs",
-      "label" : "dataformat,transformation,file",
+      "label" : "dataformat,transformation,file,compression",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -14010,7 +14009,7 @@
     "thrift" : {
       "title" : "Thrift",
       "description" : "Serialize and deserialize messages using Apache Thrift binary data format",
-      "label" : "dataformat,transformation",
+      "label" : "dataformat,transformation,binary",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -14055,7 +14054,7 @@
     "toon" : {
       "title" : "TOON",
       "description" : "Marshal JSON-compatible Java values to TOON (Token-Oriented Object Notation) and unmarshal TOON back to Java objects.",
-      "label" : "dataformat,transformation,json",
+      "label" : "dataformat,transformation,json,ai",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -14702,7 +14701,7 @@
     "zipDeflater" : {
       "title" : "Zip Deflater",
       "description" : "Compress and decompress streams using java.util.zip.Deflater and java.util.zip.Inflater",
-      "label" : "dataformat,transformation",
+      "label" : "dataformat,transformation,compression",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -14739,7 +14738,7 @@
     "zipFile" : {
       "title" : "Zip File",
       "description" : "Compression and decompress streams using java.util.zip.Zip*Stream",
-      "label" : "dataformat,transformation,file",
+      "label" : "dataformat,transformation,file,compression",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -15546,7 +15545,7 @@
     "datasonnet" : {
       "title" : "DataSonnet",
       "description" : "To use DataSonnet scripts for message transformations",
-      "label" : "language,transformation",
+      "label" : "language,transformation,json",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -15873,7 +15872,7 @@
     "java" : {
       "title" : "Java",
       "description" : "Evaluates a Java (Java compiled once at runtime) expression",
-      "label" : "language",
+      "label" : "language,java,script",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -15984,7 +15983,7 @@
     "jq" : {
       "title" : "JQ",
       "description" : "Evaluates a JQ expression against a JSON message body",
-      "label" : "language,json",
+      "label" : "language,json,transformation",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -16292,7 +16291,7 @@
     "python3" : {
       "title" : "Python 3",
       "description" : "Evaluates a Python 3 expression",
-      "label" : "language,python",
+      "label" : "language,python,script",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -16348,7 +16347,7 @@
     "python" : {
       "title" : "Python",
       "description" : "Evaluates a Python expression",
-      "label" : "language,python",
+      "label" : "language,python,script",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -16404,7 +16403,7 @@
     "quickjs" : {
       "title" : "QuickJS",
       "description" : "Evaluates a JavaScript expression using QuickJS4J",
-      "label" : "language,javascript",
+      "label" : "language,javascript,script",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -17065,6 +17064,15 @@
         "index" : 4,
         "group" : "common"
       }, {
+        "name" : "roundRobinDelay",
+        "type" : "string",
+        "description" : "Delay before round robin starts again with the first endpoint, when all endpoints have failed for the message. The default is 1 second when the load balancer never gives up, and no delay when maximumFailoverAttempts is set. Use 0 for no delay.",
+        "title" : "Round Robin Delay",
+        "displayName" : "Round Robin Delay",
+        "kind" : "attribute",
+        "index" : 5,
+        "group" : "common"
+      }, {
         "name" : "inheritErrorHandler",
         "type" : "boolean",
         "description" : "Whether to inherit the error handler. If turned off, the load balancer will fail over immediately on an error instead of waiting for Camel error handler to exhaust retries.",
@@ -17072,7 +17080,7 @@
         "default" : "true",
         "displayName" : "Inherit Error Handler",
         "kind" : "attribute",
-        "index" : 5,
+        "index" : 6,
         "group" : "advanced",
         "label" : "advanced"
       } ]

@@ -7,12 +7,10 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cloud
 //Manually maintained attributes
 :group: Azure
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: azure key-vault
 
 The azure-key-vault component that integrates https://azure.microsoft.com/en-us/services/key-vault/[Azure Key Vault].
 
@@ -21,26 +19,17 @@ Prerequisites
 You must have a valid Windows Azure Key Vault account. More information is available at
 https://docs.microsoft.com/azure/[Azure Documentation Portal].
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-azure-key-vault</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="azure-key-vault://vaultName with options; the tables of options and headers",summary-hash=05a501b9]
+[summary="azure-key-vault://vaultName with options; the tables of options and headers",summary-hash=ae35651a]
 == URI Format
 
 [source,text]
 ----
 azure-key-vault://vaultName[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 [summary="Connecting with credentials or a SecretClient, the azure: properties function, context reload on secret refresh, producer operations",summary-hash=e3b0c442]
 == Usage
@@ -56,7 +45,7 @@ without the `secretClient` option, and no credentials are needed.
 These options can also be set on the component, for example `camel.component.azure-key-vault.client-id`, as the
 values that each endpoint starts from; an option set on the endpoint replaces the value of the component.
 
-[summary="azure:name placeholders with #field, :default and @version; camel.vault.azure tenantId, clientId, clientSecret, vaultName or azureIdentityEnabled",summary-hash=c05177ad]
+[summary="azure:name placeholders with #field, :default and @version; camel.vault.azure tenantId, clientId, clientSecret, vaultName or azureIdentityEnabled",summary-hash=0559c63f]
 === Using Azure Key Vault Property Function
 
 To use this function, you'll need to provide credentials to Azure Key Vault Service as environment variables:
@@ -116,12 +105,10 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <to uri="{{azure:route}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <to uri="{{azure:route}}"/>
+</route>
 ----
 
 YAML::
@@ -155,12 +142,10 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <to uri="{{azure:route:default}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <to uri="{{azure:route:default}}"/>
+</route>
 ----
 
 YAML::
@@ -208,12 +193,10 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <log message="Username is {{azure:database#username}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <log message="Username is {{azure:database#username}}"/>
+</route>
 ----
 
 YAML::
@@ -247,12 +230,10 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <log message="Username is {{azure:database#username:admin}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <log message="Username is {{azure:database#username:admin}}"/>
+</route>
 ----
 
 YAML::
@@ -286,12 +267,10 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <to uri="{{azure:route@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <to uri="{{azure:route@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}"/>
+</route>
 ----
 
 YAML::
@@ -323,12 +302,10 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <to uri="{{azure:route:default@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <to uri="{{azure:route:default@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}"/>
+</route>
 ----
 
 YAML::
@@ -360,12 +337,10 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <log message="Username is {{azure:database#username:admin@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <log message="Username is {{azure:database#username:admin@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}"/>
+</route>
 ----
 
 YAML::
@@ -605,7 +580,7 @@ Azure Key Vault component provides the following operation on the producer side:
 [summary="Producer examples for each operation and early resolving of properties in Spring Boot",summary-hash=e3b0c442]
 == Examples
 
-[summary="createSecret (text or JSON body), getSecret, deleteSecret (DeletedSecret body), purgeDeletedSecret with CamelAzureKeyVaultSecretName; Java, XML, YAML",summary-hash=bcb9286f]
+[summary="createSecret (text or JSON body), getSecret, deleteSecret (DeletedSecret body), purgeDeletedSecret with CamelAzureKeyVaultSecretName; Java, XML, YAML",summary-hash=546b8426]
 === Producer Examples
 
 - createSecret: this operation will create a secret in Azure Key Vault. The message body is the value of the secret:
@@ -651,9 +626,13 @@ YAML::
       steps:
         - setHeader:
             name: CamelAzureKeyVaultSecretName
-            constant: Test
+            expression:
+              constant:
+                expression: Test
         - setBody:
-            constant: Test
+            expression:
+              constant:
+                expression: Test
         - to:
             uri: azure-key-vault://test123
             parameters:
@@ -699,7 +678,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAzureKeyVaultSecretName
-            constant: Test
+            expression:
+              constant:
+                expression: Test
         - to:
             uri: azure-key-vault://test123
             parameters:
@@ -747,7 +728,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAzureKeyVaultSecretName
-            constant: Test
+            expression:
+              constant:
+                expression: Test
         - to:
             uri: azure-key-vault://test123
             parameters:
@@ -794,7 +777,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAzureKeyVaultSecretName
-            constant: Test
+            expression:
+              constant:
+                expression: Test
         - to:
             uri: azure-key-vault://test123
             parameters:

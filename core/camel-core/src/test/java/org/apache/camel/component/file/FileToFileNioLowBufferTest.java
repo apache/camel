@@ -34,7 +34,7 @@ public class FileToFileNioLowBufferTest extends ContextTestSupport {
         mock.expectedMessageCount(1);
         mock.expectedFileExists(testFile("out/" + TEST_FILE_NAME), body);
 
-        template.sendBodyAndHeader(fileUri("in"), body, Exchange.FILE_NAME, TEST_FILE_NAME);
+        template.sendBodyAndHeader(atomicFileUri("in"), body, Exchange.FILE_NAME, TEST_FILE_NAME);
 
         assertMockEndpointsSatisfied();
     }

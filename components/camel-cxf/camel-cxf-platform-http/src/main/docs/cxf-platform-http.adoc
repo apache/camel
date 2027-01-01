@@ -6,6 +6,7 @@
 :since: 4.24
 :supportlevel: Preview
 :tabs-sync-option:
+:category: soap,webservice,http
 
 *Since Camel {since}*
 
@@ -39,7 +40,7 @@ camel.server.port=8080
 On Spring Boot and Quarkus, use their own transport instead: `camel-cxf-soap-starter` serves the services through the
 CXF servlet under `cxf.path`, and the CXF extension of Quarkus under `quarkus.cxf.path` (both default `/services`).
 
-[summary="Consumer address is a path such as /orders under the /services base path, WSDL at ?wsdl; full URLs fail; worker threads, streaming",summary-hash=80d50237]
+[summary="Consumer address is a path such as /orders under the /services base path, WSDL at ?wsdl; full URLs fail; worker threads, streaming",summary-hash=d7d20129]
 == The address of a service
 
 The address of a cxf consumer is a path, such as `/orders`. The service is served under a base path, default
@@ -55,7 +56,8 @@ same after a `camel export`:
         wsdlURL: classpath:orders.wsdl
         dataFormat: PAYLOAD
       steps:
-        - to: direct:order
+        - to:
+            uri: direct:order
 ----
 
 With the default port, the service is at `\http://localhost:8080/services/orders`, and its WSDL at

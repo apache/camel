@@ -7,10 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: database,security
+//Manually maintained attributes
+:infra: openldap
 
 The LDIF component allows you to do updates on an LDAP server
 from an LDIF body content.
@@ -24,25 +23,16 @@ entry.
 The Apache LDAP API is very sensitive to LDIF syntax errors. If in doubt,
 refer to the unit tests to see an example of each change type.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-ldif</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="ldif:ldapConnectionName names an LdapConnection bean in the registry; producer only; SSL via camel-ldap SocketFactory; tables of options and headers",summary-hash=c4d91f33]
+[summary="ldif:ldapConnectionName names an LdapConnection bean in the registry; producer only; SSL via camel-ldap SocketFactory; tables of options and headers",summary-hash=5bafbe1b]
 == URI format
 
 ----
 ldif:ldapConnectionName[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 The _ldapConnectionName_ portion of the URI is the name of a
 https://directory.apache.org/api/gen-docs/latest/apidocs/org/apache/directory/ldap/client/api/LdapConnection.html[LdapConnection]
@@ -88,7 +78,7 @@ The message is left out when the server sends none (OpenLDAP sends none for an e
 
 An empty or null body is not sent to the server, and the result is an empty String.
 
-[summary="LdapConnection from LdapConnectionConfig and DefaultLdapConnectionFactory, prototype scope, in Spring XML; a Groovy bean in YAML; rebind per message",summary-hash=b35378fb]
+[summary="LdapConnection from LdapConnectionConfig and DefaultLdapConnectionFactory, prototype scope, in Spring Boot; a Groovy bean in YAML; rebind per message",summary-hash=2beb7ec4]
 === LdapConnection
 
 The URI, `ldif:ldapConnectionName`, references a bean with the ID,
@@ -101,24 +91,23 @@ The component closes the connection after each message. When the bean is not a p
 the next message uses the same connection: the component then binds it again,
 with the name and credentials of its `LdapConnectionConfig`, before the changes are applied.
 
-The `LdapConnection` bean may be defined as follows in Spring XML:
+In Spring Boot, the `LdapConnection` bean may be defined as follows:
 
-[source,xml]
+._Java-only: a connection bean with the prototype scope_
+[source,java]
 ----
-<bean id="ldapConnectionOptions" class="org.apache.directory.ldap.client.api.LdapConnectionConfig">
-  <property name="ldapHost" value="${ldap.host}"/>
-  <property name="ldapPort" value="${ldap.port}"/>
-  <property name="name" value="${ldap.username}"/>
-  <property name="credentials" value="${ldap.password}"/>
-  <property name="useSsl" value="false"/>
-  <property name="useTls" value="false"/>
-</bean>
-
-<bean id="ldapConnectionFactory" class="org.apache.directory.ldap.client.api.DefaultLdapConnectionFactory">
-  <constructor-arg index="0" ref="ldapConnectionOptions"/>
-</bean>
-
-<bean id="ldapConnection" factory-bean="ldapConnectionFactory" factory-method="newLdapConnection" scope="prototype"/>
+@Bean
+@Scope("prototype")
+public LdapConnection ldapConnection(
+        @Value("${ldap.host}") String host, @Value("${ldap.port}") int port,
+        @Value("${ldap.username}") String username, @Value("${ldap.password}") String password) {
+    LdapConnectionConfig config = new LdapConnectionConfig();
+    config.setLdapHost(host);
+    config.setLdapPort(port);
+    config.setName(username);
+    config.setCredentials(password);
+    return new DefaultLdapConnectionFactory(config).newLdapConnection();
+}
 ----
 
 In YAML, a Groovy script can make the connection:
@@ -142,10 +131,10 @@ A YAML bean is created once, and the component closes the connection after each 
 and binds it again for the next message.
 As the connection is shared, this works when the route processes one message at a time.
 
-[summary="Java ProducerTemplate sending LDIF and checking each entry status; a YAML route applying LDIF files from a folder and logging the result",summary-hash=c26c8468]
+[summary="Java ProducerTemplate sending LDIF and checking each entry status; a YAML route applying LDIF files from a folder and logging the result",summary-hash=2aaf2a1c]
 == Examples
 
-Following on from the Spring configuration above, the code sample below
+Following on from the configuration above, the code sample below
 sends LDIF content to the LDAP server, and checks the result of each entry.
 
 ._Java-only: sending LDIF content using the ProducerTemplate_

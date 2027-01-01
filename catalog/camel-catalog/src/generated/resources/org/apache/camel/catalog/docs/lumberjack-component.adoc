@@ -7,34 +7,23 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only consumer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: monitoring
 
 The Lumberjack component retrieves logs sent over the network using the Lumberjack protocol,
 from https://www.elastic.co/beats/filebeat/[Filebeat], for instance.
 The network communication can be secured with SSL.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-------------------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-lumberjack</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-------------------------------------------------------------
-
-[summary="The lumberjack URI takes a host and an optional port; the tables of options and headers",summary-hash=787a49aa]
+[summary="The lumberjack URI takes a host and an optional port; the tables of options and headers",summary-hash=574d706e]
 == URI format
 
 ------------------------------------
 lumberjack:host
 lumberjack:host:port
 ------------------------------------
+
+include::partial$component-options-links.adoc[]
 
 [summary="The message body is a Map of String to Object; threads and connections of the Netty server",summary-hash=3362eed1]
 == Usage

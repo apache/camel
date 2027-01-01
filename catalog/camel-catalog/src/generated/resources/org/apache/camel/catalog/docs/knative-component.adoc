@@ -7,27 +7,13 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: cloud
 
 The Knative component provides support for interacting with https://knative.dev/[Knative].
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component.
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-knative</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel version -->
-</dependency>
-----
-
-[summary="The knative:type/name URI with query options",summary-hash=0b8cc060]
+[summary="The knative:type/name URI with query options",summary-hash=1f699da1]
 == URI format
 
 [source,text]
@@ -35,12 +21,7 @@ for this component.
 knative:type/name[?options]
 ----
 
-You can append query options to the URI in the following format:
-
-[source,text]
-----
-?option=value&option=value&...
-----
+include::partial$component-options-links.adoc[]
 
 [summary="The tables of component options, endpoint options and headers",summary-hash=e3b0c442]
 == Options
@@ -181,7 +162,7 @@ public interface KnativeTransport extends Service {
 
 With https://knative.dev/docs/eventing/[Knative eventing] you have the opportunity to produce/consume events on the Knative broker.
 
-[summary="Send to a broker with knative:event and an environment with the broker URL; transformDataType http:application-cloudevents; ceOverride",summary-hash=db5af225]
+[summary="Send to a broker with knative:event and an environment with the broker URL; transformDataType http:application-cloudevents; ceOverride",summary-hash=904b63b5]
 === Producing events
 
 The Apache Camel route is able to produce events by sending requests to the Knative broker.
@@ -274,7 +255,10 @@ YAML::
         - transformDataType:
             toType: http:application-cloudevents
         - to:
-            uri: knative:event/default?kind=Broker&name=default
+            uri: knative:event/default
+            parameters:
+              kind: Broker
+              name: default
 ----
 ====
 
@@ -366,7 +350,7 @@ When using Knative producer with a ProducerTemplate, it is necessary to specify 
 producerTemplate.sendBodyAndHeader("knative:event/broker-test", body, CloudEvent.CAMEL_CLOUD_EVENT_SOURCE, "my-source-name");
 ----
 
-[summary="Consume broker events through an HTTP service and a Trigger resource; CamelCloudEventType headers; source environment, in Java, XML, YAML",summary-hash=c5beeacb]
+[summary="Consume broker events through an HTTP service and a Trigger resource; CamelCloudEventType headers; source environment, in Java, XML, YAML",summary-hash=6b89a367]
 === Consuming events
 
 The Knative event consumption is based on starting a Http service as part of the Camel application.
@@ -443,7 +427,10 @@ YAML::
 ----
 - route:
     from:
-      uri: knative:event/default?kind=Broker&name=default
+      uri: knative:event/default
+      parameters:
+        kind: Broker
+        name: default
       steps:
         - log:
             message: "Received event: ${body}"

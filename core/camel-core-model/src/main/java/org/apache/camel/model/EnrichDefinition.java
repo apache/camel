@@ -334,12 +334,12 @@ public class EnrichDefinition extends ExpressionNode
     /**
      * Sets the Endpoint DSL builder of the endpoint to enrich from. With a builder, the expression becomes its raw uri,
      * which the route model shows. The reifier resolves the builder, as it does for toD. A new expression that is set
-     * later replaces the builder.
+     * later replaces the builder. A null builder leaves the definition without a builder and without an expression.
      *
      * @since 4.25
      */
     public void setEndpointProducerBuilder(EndpointProducerBuilder endpointProducerBuilder) {
-        setExpression(new SimpleExpression(endpointProducerBuilder.getRawUri()));
+        setExpression(endpointProducerBuilder != null ? new SimpleExpression(endpointProducerBuilder.getRawUri()) : null);
         this.endpointProducerBuilder = endpointProducerBuilder;
     }
 

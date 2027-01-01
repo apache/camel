@@ -1229,6 +1229,8 @@ public abstract class BaseMainSupport extends BaseService {
             step = recorder.beginStep(BaseMainSupport.class, "autoconfigure", "Auto Configure");
             autoconfigure(camelContext);
             recorder.endStep(step);
+            // the beans from package scan and camel.beans were bound after the SPI beans were looked up
+            DefaultConfigurationConfigurer.configureBoundStrategies(camelContext);
         }
 
         configureLifecycle(camelContext);
@@ -1247,6 +1249,8 @@ public abstract class BaseMainSupport extends BaseService {
         // new classes defined, so main implementations may have to reconfigure the registry using newly
         // available bean definitions
         postProcessCamelRegistry(camelContext, mainConfigurationProperties);
+        // and the routes may have bound more beans
+        DefaultConfigurationConfigurer.configureBoundStrategies(camelContext);
 
         if (standalone) {
             // the beans that the routes define (such as the beans section of a YAML or XML DSL file) are not
@@ -2331,7 +2335,8 @@ public abstract class BaseMainSupport extends BaseService {
             String value = clusterProperties.getProperty(key);
             int dot = key.indexOf('.');
             if (dot > 0) {
-                String type = key.substring(0, dot);
+                // the keys have been turned into camel case, but the type is a name with dashes (jgroups-raft)
+                String type = StringHelper.camelCaseToDash(key.substring(0, dot));
                 String option = key.substring(dot + 1);
                 byType.computeIfAbsent(type, k -> new OrderedLocationProperties())
                         .put(loc, optionKey(option), value);

@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.UnaryOperator;
 
 import org.apache.camel.diagram.TopologyLayoutEngine.TopologyLayoutEdge;
 import org.apache.camel.diagram.TopologyLayoutEngine.TopologyLayoutNode;
@@ -46,10 +47,12 @@ public class TopologyAsciiRenderer {
     private static final char UNI_BL = '└';
     private static final char UNI_BR = '┘';
     private static final char UNI_ARROW = '▼';
+    private static final char UNI_ARROW_UP = '▲';
     private static final char UNI_DASH_V = '┆';
     private static final char UNI_DASH_H = '┄';
     private static final char UNI_MARK = '●';
     private static final char UNI_EXTERNAL_MARK = '◌';
+    private static final char ERROR_MARK = '!';
 
     private final int nodeWidth;
     private final int boxWidth;
@@ -59,6 +62,8 @@ public class TopologyAsciiRenderer {
     private final List<CounterPos> counterPositions = new ArrayList<>();
     private final List<NodeBox> nodeBoxes = new ArrayList<>();
     private RouteDensity density = RouteDensity.DETAILED;
+    private TopologyErrorFrame errorFrame;
+    private UnaryOperator<String> names = UnaryOperator.identity();
 
     public enum CounterType {
         OK,
@@ -128,6 +133,8 @@ public class TopologyAsciiRenderer {
     public String renderDiagramPlain(TopologyLayoutResult result, TopologyErrorFrame frame) {
         counterPositions.clear();
         nodeBoxes.clear();
+        errorFrame = frame;
+        names = TopologyErrorFrame.namesOf(result.nodes, showDescription);
 
         // a bare route is a mark and its name, which can reach past the column of a box
         int gridWidth = toCol(result.totalWidth) + boxWidth + (density.boxed() ? 4 : 8);
@@ -145,7 +152,7 @@ public class TopologyAsciiRenderer {
             // the frame takes in the lines under its routes
             for (TopologyLayoutNode node : result.nodes) {
                 if (frame.routeIds().contains(node.routeId)) {
-                    for (String line : frame.lines(node.routeId, lineStyle())) {
+                    for (String line : frame.lines(node.routeId, lineStyle(), names)) {
                         gridWidth = Math.max(gridWidth, toCol(node.x) + line.length() + 4);
                     }
                 }
@@ -212,7 +219,7 @@ public class TopologyAsciiRenderer {
         for (TopologyLayoutNode node : result.nodes) {
             if (frame.routeIds().contains(node.routeId)) {
                 int row = toRow(node.y) + boxHeight(node);
-                for (String line : frame.lines(node.routeId, lineStyle())) {
+                for (String line : frame.lines(node.routeId, lineStyle(), names)) {
                     drawText(grid, row++, toCol(node.x), line);
                 }
             }
@@ -220,18 +227,22 @@ public class TopologyAsciiRenderer {
     }
 
     private static boolean isExternalNode(TopologyLayoutNode node) {
-        return "external-in".equals(node.nodeType) || "external-out".equals(node.nodeType);
+        return node.nodeType != null && node.nodeType.startsWith("external");
     }
 
-    /** The first line of a route: the uri of an external system, else the description or the route id. */
+    /**
+     * The line of a route that is only reached on an error, or null; the frame of the error handling says it already.
+     */
+    private String onError(TopologyLayoutNode node) {
+        return node.onError == null || errorFrame != null ? null : ERROR_MARK + " " + node.onError;
+    }
+
+    /** The first line of a box: the description, else the uri of an external system or the id of a route. */
     private String label(TopologyLayoutNode node) {
-        if (isExternalNode(node)) {
-            return node.from;
-        } else if (showDescription && node.description != null && !node.description.isBlank()) {
+        if (showDescription && node.description != null && !node.description.isBlank()) {
             return node.description;
-        } else {
-            return node.routeId;
         }
+        return isExternalNode(node) ? node.from : node.routeId;
     }
 
     /** The messages of a route: ok, and failed after a slash with a !, or empty without metrics. */
@@ -276,12 +287,15 @@ public class TopologyAsciiRenderer {
 
         String line1 = label(node);
         if (density == RouteDensity.COMPACT) {
-            drawCompactNode(grid, node, line1, col, row);
+            drawCompactNode(grid, node, onError(node) != null ? ERROR_MARK + " " + line1 : line1, col, row);
             return;
         }
 
         List<String> lines = new ArrayList<>(wrapText(line1, boxWidth - 4));
-        if (!isExternalNode(node) && !showDescription) {
+        String onError = onError(node);
+        if (onError != null) {
+            lines.addAll(wrapText(onError, boxWidth - 4));
+        } else if (!isExternalNode(node) && !showDescription) {
             String line2 = "(" + node.from + ")";
             List<String> fromLines = wrapText(line2, boxWidth - 4);
             lines.addAll(fromLines);
@@ -429,7 +443,8 @@ public class TopologyAsciiRenderer {
         boolean ext = isExternalNode(node);
         String count = count(node);
         String label = bareLabel(node, count);
-        setChar(grid, row, col + 1, ext ? (unicode ? UNI_EXTERNAL_MARK : 'o') : (unicode ? UNI_MARK : '*'));
+        char mark = ext ? (unicode ? UNI_EXTERNAL_MARK : 'o') : (unicode ? UNI_MARK : '*');
+        setChar(grid, row, col + 1, onError(node) != null ? ERROR_MARK : mark);
         drawText(grid, row, col + 3, label);
         if (ext) {
             counterPositions.add(new CounterPos(row, col + 3, label.length(), CounterType.EXTERNAL));
@@ -509,7 +524,9 @@ public class TopologyAsciiRenderer {
         }
         // the heads last, so no line is drawn over them
         for (TopologyTextLines.Line line : lines.lines()) {
-            setChar(grid, line.head()[0], line.head()[1], unicode ? UNI_ARROW : 'v');
+            // up when the route reads from the system
+            char head = line.edge().poll ? unicode ? UNI_ARROW_UP : '^' : unicode ? UNI_ARROW : 'v';
+            setChar(grid, line.head()[0], line.head()[1], head);
         }
     }
 
@@ -542,13 +559,16 @@ public class TopologyAsciiRenderer {
             return TopologyZoom.boxRows(density);
         }
         if (isExternalNode(node)) {
-            int lines = 1; // URI
+            int lines = wrapText(label(node), boxWidth - 4).size();
             if (metrics && node.exchangesTotal > 0) {
                 lines++;
             }
-            return 2 + lines;
+            return 2 + Math.min(lines, MAX_WRAP_LINES + 1);
         }
-        int lines = 3; // routeId + from (2 lines reserved)
+        String onError = onError(node);
+        int lines = onError == null
+                ? 3 // routeId + from (2 lines reserved)
+                : wrapText(label(node), boxWidth - 4).size() + wrapText(onError, boxWidth - 4).size();
         if (metrics) {
             lines++;
         }

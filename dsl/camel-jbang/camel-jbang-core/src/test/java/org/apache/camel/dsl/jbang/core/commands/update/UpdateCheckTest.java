@@ -23,15 +23,25 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.stream.Stream;
 
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
+import org.apache.camel.catalog.cve.Dependency;
+import org.apache.camel.catalog.cve.OsvClient;
+import org.apache.camel.catalog.cve.VulnerabilitySource;
 import org.apache.camel.dsl.jbang.core.commands.CamelCommandBaseTestSupport;
 import org.apache.camel.dsl.jbang.core.commands.CamelJBangMain;
 import org.apache.camel.dsl.jbang.core.common.CliException;
 import org.apache.camel.dsl.jbang.core.common.CliExitCode;
 import org.apache.camel.dsl.jbang.core.common.CommandLineTestHelper;
+import org.apache.camel.dsl.jbang.run.common.QuarkusHelper.QuarkusPlatformBom;
 import org.apache.camel.dsl.jbang.run.common.StringPrinter;
+import org.apache.camel.tooling.maven.MavenArtifactDescriptor;
+import org.apache.camel.tooling.maven.MavenDownloader;
+import org.apache.camel.tooling.maven.MavenDownloaderImpl;
 import org.apache.camel.tooling.maven.MavenGav;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
@@ -63,6 +73,10 @@ class UpdateCheckTest extends CamelCommandBaseTestSupport {
     // the poms of the Maven repositories, and those that were looked up
     private final Map<String, Path> repository = new HashMap<>();
     private final List<String> lookups = new ArrayList<>();
+    // the Quarkus platforms by the Camel line
+    private final Map<String, QuarkusPlatformBom> platforms = new TreeMap<>();
+    // what the libraries were read for, by Camel version
+    private final Map<String, List<String>> collected = new TreeMap<>();
 
     @Test
     void projectWithAPom() throws Exception {
@@ -105,12 +119,16 @@ class UpdateCheckTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
-    void aLineIsItsNewestRelease() throws Exception {
+    void aReleaseLineIsNotAVersion() throws Exception {
         pom("4.18.2", "camel-kafka");
 
-        JsonObject doc = json("4.22");
-
-        assertThat(doc.getString("to")).startsWith("4.22.").isNotEqualTo("4.22.0");
+        // it can be read as its first release or as its newest one
+        assertUsage(command("4.22"),
+                "The version to update to must be a Camel version of the form x.y.z, was: 4.22. The releases of 4.22 are"
+                                     + " 4.22.0 to 4.22.");
+        assertUsage(command("4.24.0", "--from=4.18"), "--from must be a Camel version of the form x.y.z, was: 4.18.");
+        // one that is not known
+        assertUsage(command("9.1"), "must be a Camel version of the form x.y.z, was: 9.1");
     }
 
     @Test
@@ -136,7 +154,8 @@ class UpdateCheckTest extends CamelCommandBaseTestSupport {
 
         assertThat(command("4.24.0").doCall()).isEqualTo(CliExitCode.OK);
 
-        assertThat(printer.getOutput()).contains("The project already uses Camel 4.24.0").doesNotContain("Notes for");
+        assertThat(printer.getOutput()).contains("The project already uses Camel 4.24.0").doesNotContain("Notes for")
+                .contains("Then give the version before it with --from").doesNotContain("Passing tests");
         assertThat(printer.getStderr()).doesNotContain("camel update run");
     }
 
@@ -189,6 +208,7 @@ class UpdateCheckTest extends CamelCommandBaseTestSupport {
         assertThat(doc).containsEntry("from", "4.18.2").containsEntry("to", "4.22.3").containsEntry("failed", false);
         assertThat((JsonArray) doc.get("artifacts")).containsExactly("camel-kafka");
         assertThat((JsonArray) doc.get("notes")).isNotEmpty();
+        assertThat(doc.getString("hint")).startsWith("Passing tests do not show that a note does not apply");
     }
 
     @ParameterizedTest
@@ -287,6 +307,131 @@ class UpdateCheckTest extends CamelCommandBaseTestSupport {
         assertThat(lookups).containsExactly("com.acme:parent:1.0", "com.acme:bom:2");
     }
 
+    @Test
+    void theLibrariesOfCamel() throws Exception {
+        projectPom("<parent><groupId>com.acme</groupId><artifactId>parent</artifactId><version>1.0</version></parent>"
+                   + "<properties><camel.version>4.18.2</camel.version></properties>"
+                   + managed("com.acme", "bom", "2", IMPORT) + "<dependencies>"
+                   + dependency("org.apache.camel", "camel-kafka", null, "") + dependency("org.p", "pinned", "1.0", "")
+                   + "</dependencies>");
+
+        assertThat(command("4.24.0", "--libraries").doCall()).isEqualTo(CliExitCode.OK);
+
+        assertThat(printer.getOutput()).contains("Libraries that Camel brings")
+                .contains("1 in 4.24.0, 1 with another version than in 4.18.2, with a major step:")
+                .containsPattern("org.a:client +3.9.2 +4.4.0")
+                .contains("1 fixed by the update (1 high), 0 in 4.24.0")
+                .contains("Left out, as the project gives them a version: org.p:pinned")
+                .contains("from com.acme:bom, com.acme:parent: camel dependency audit checks those it uses");
+        Map<String, Object> libraries = json("4.24.0", "--libraries").getMap("libraries");
+        assertThat(libraries).containsKeys("total", "changed", "majorSteps", "cves");
+        // only when asked for
+        assertThat(json("4.24.0")).doesNotContainKey("libraries");
+    }
+
+    @Test
+    void onlyTheVulnerabilities() throws Exception {
+        pom("4.18.2", "camel-kafka");
+
+        assertThat(command("4.24.0", "--cves").doCall()).isEqualTo(CliExitCode.OK);
+
+        assertThat(printer.getOutput()).contains("Known vulnerabilities from Camel 4.18.2 (")
+                .containsPattern("RELEASE +CVES +CAMEL +LIBRARIES").containsPattern("4.18.3 +\\d+")
+                .containsPattern("4.22.3 +\\d+")
+                .containsPattern("HIGH +CVE-1 +org.a:client +4.18.3").doesNotContain("Notes for", "All of those");
+
+        printer = new StringPrinter();
+        assertThat(command("4.24.0", "--cve-id=CVE-1,CVE-2020-1").doCall()).isEqualTo(CliExitCode.OK);
+        assertThat(printer.getOutput()).contains("All of those found are fixed since Camel 4.18.3. Upgrade to 4.18.")
+                .contains("CVE-2020-1: not a CVE of Camel itself", "Only these CVEs were checked");
+
+        JsonObject doc = json("4.24.0", "--cve-id=CVE-1,CVE-2020-1");
+        assertThat(doc).containsEntry("from", "4.18.2").containsEntry("to", "4.24.0").doesNotContainKey("notes");
+        Map<String, Object> cves = doc.getMap("cves");
+        assertThat(cves).hasEntrySatisfying("notFound", v -> assertThat(v).asString().contains("CVE-2020-1"));
+        assertThat((JsonArray) cves.get("fixed")).hasSize(1);
+        assertThat(cves).containsKey("releasesChecked").doesNotContainKey("releases");
+    }
+
+    @Test
+    void theLibrariesOfSpringBoot() throws Exception {
+        projectPom("<parent><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-parent</artifactId>"
+                   + "<version>3.5.1</version></parent><properties><camel.version>4.18.2</camel.version></properties>"
+                   + "<dependencies>" + dependency("org.apache.camel.springboot", "camel-kafka-starter", null, "")
+                   + dependency("org.springframework.boot", "spring-boot-starter-web", null, "") + "</dependencies>");
+
+        assertThat(command("4.24.0", "--cves").doCall()).isEqualTo(CliExitCode.OK);
+
+        // the version of the project, and those the Camel releases are built with
+        assertThat(printer.getOutput()).containsPattern("RELEASE +SPRING BOOT +CVES").containsPattern("4.18.2 +3.5.1 +\\d+")
+                .containsPattern("4.24.0 +9.4.24.0 +\\d+")
+                .doesNotContain("Left out", "The project can use other versions");
+        assertThat(collected.get("4.18.2")).contains("org.apache.camel.springboot:camel-spring-boot-starter:4.18.2",
+                "org.apache.camel.springboot:camel-kafka-starter:4.18.2",
+                "org.springframework.boot:spring-boot-dependencies:pom:3.5.1")
+                .doesNotContain("org.apache.camel:camel-kafka:4.18.2");
+
+        printer = new StringPrinter();
+        assertThat(command("4.24.0", "--libraries").doCall()).isEqualTo(CliExitCode.OK);
+        assertThat(printer.getOutput()).contains("With Spring Boot 3.5.1 -> 9.4.24.0");
+    }
+
+    @Test
+    void theSpringBootVersionThatThePomDoesNotTell() throws Exception {
+        projectPom("<properties><camel.version>4.18.2</camel.version></properties>"
+                   + managed("org.springframework.boot", "spring-boot-dependencies", "${unknown}", IMPORT)
+                   + "<dependencies>"
+                   + dependency("org.apache.camel.springboot", "camel-kafka-starter", "${camel.version}", "")
+                   + "</dependencies>");
+
+        assertThat(command("4.24.0", "--cves").doCall()).isEqualTo(CliExitCode.OK);
+
+        // the one that the Camel release is built with
+        assertThat(printer.getOutput()).containsPattern("4.18.2 +9.4.18.2 +\\d+");
+    }
+
+    @Test
+    void theLibrariesOfQuarkus() throws Exception {
+        repository("io.quarkus.platform:quarkus-camel-bom:3.33.0", managed("org.apache.camel", "camel-direct", "4.18.2", ""));
+        projectPom(managed("io.quarkus.platform", "quarkus-camel-bom", "3.33.0", IMPORT) + "<dependencies>"
+                   + dependency("org.apache.camel.quarkus", "camel-quarkus-kafka", null, "") + "</dependencies>");
+        platforms.put("4.18", new QuarkusPlatformBom("io.quarkus.platform", "3.33.5", "4.18.5", null));
+        platforms.put("4.22", new QuarkusPlatformBom("io.quarkus.platform", "3.40.2", "4.22.2", null));
+        platforms.put("4.24", new QuarkusPlatformBom("io.quarkus.platform", "4.0.2", "4.24.0", null));
+
+        assertThat(command("4.24.0", "--cves").doCall()).isEqualTo(CliExitCode.OK);
+
+        // only the Camel releases that a platform has
+        assertThat(printer.getOutput()).containsPattern("RELEASE +QUARKUS +CVES").containsPattern("4.18.2 +3.33.0 +\\d+")
+                .containsPattern("4.18.5 +3.33.5 +\\d+").containsPattern("4.22.2 +3.40.2 +\\d+")
+                .containsPattern("4.24.0 +4.0.2 +\\d+");
+        assertThat(collected).containsOnlyKeys("4.18.2", "4.18.5", "4.22.2", "4.24.0");
+        assertThat(collected.get("4.24.0")).containsExactlyInAnyOrder("org.apache.camel.quarkus:camel-quarkus-core",
+                "org.apache.camel.quarkus:camel-quarkus-kafka", "io.quarkus.platform:quarkus-bom:pom:4.0.2",
+                "io.quarkus.platform:quarkus-camel-bom:pom:4.0.2");
+
+        // the releases between them have no platform, so the answer names them
+        printer = new StringPrinter();
+        assertThat(command("4.24.0", "--cve-id=CVE-1").doCall()).isEqualTo(CliExitCode.OK);
+        assertThat(printer.getOutput()).contains("Upgrade to 4.18.5, the newest release of 4.18 with a Quarkus platform.")
+                .contains("Not checked, so they can have a CVE or its fix: 4.18.3, 4.18.4, 4.");
+
+        // a release that no platform has
+        printer = new StringPrinter();
+        assertThat(command("4.18.6", "--cves").doCall()).isEqualTo(CliExitCode.OK);
+        assertThat(printer.getOutput()).contains("Only the CVEs of Camel itself. No Quarkus platform with Camel 4.18.6 was"
+                                                 + " found: the newest one of this line, 3.33.5, has Camel 4.18.5")
+                .doesNotContain("QUARKUS");
+    }
+
+    @Test
+    void theLibrariesNeedTheMavenRepositories() throws Exception {
+        pom("4.18.2", "camel-kafka");
+
+        assertUsage(command("4.24.0", "--cves", "--download=false"), "--cves reads the Maven repositories");
+        assertUsage(command("4.24.0", "--libraries", "--download=false"), "--libraries reads the Maven repositories");
+    }
+
     private static final String IMPORT = "<type>pom</type><scope>import</scope>";
 
     private void projectPom(String content) throws Exception {
@@ -316,9 +461,11 @@ class UpdateCheckTest extends CamelCommandBaseTestSupport {
                 e -> assertThat(e.getExitCode()).isEqualTo(CliExitCode.USAGE)).hasMessageContaining(message);
     }
 
-    private JsonObject json(String version) throws Exception {
+    private JsonObject json(String... args) throws Exception {
         printer = new StringPrinter();
-        command(version, "--json").doCall();
+        List<String> all = new ArrayList<>(List.of(args));
+        all.add("--json");
+        command(all.toArray(String[]::new)).doCall();
         return (JsonObject) Jsoner.deserialize(printer.getOutput());
     }
 
@@ -352,6 +499,60 @@ class UpdateCheckTest extends CamelCommandBaseTestSupport {
             protected CamelCatalog loadCatalog(String version) {
                 downloaded.add(version);
                 return new DefaultCamelCatalog(true);
+            }
+
+            @Override
+            protected ProjectUpgradeCheck.Sources sources() {
+                return new ProjectUpgradeCheck.Sources(
+                        downloader(), vulnerabilities(),
+                        v -> platforms.get(v.substring(0, v.lastIndexOf('.'))));
+            }
+
+            @Override
+            protected MavenDownloader downloader() {
+                return new MavenDownloaderImpl() {
+                    @Override
+                    public MavenArtifactDescriptor resolveArtifactDescriptor(String gav, Set<String> repos) {
+                        String version = gav.substring(gav.lastIndexOf(':') + 1);
+                        return new MavenArtifactDescriptor(null, List.of(), Map.of("spring-boot-version", "9." + version));
+                    }
+
+                    @Override
+                    public List<MavenGav> collectArtifacts(
+                            List<String> gavs, List<String> boms, Set<String> repos, boolean snapshots) {
+                        // the extensions of Quarkus have no version: it is the one of the platform
+                        String version = MavenGav.parseGav(gavs.get(0)).getVersion();
+                        if (version == null) {
+                            String platform = MavenGav.parseGav(boms.get(0)).getVersion();
+                            version = platforms.values().stream().filter(p -> platform.equals(p.version()))
+                                    .map(QuarkusPlatformBom::camelVersion).findFirst().orElse("4.18.2");
+                        }
+                        collected.put(version, Stream.concat(gavs.stream(), boms.stream()).toList());
+                        return Stream.of("org.apache.camel:camel-api:" + version, "org.p:pinned:" + version,
+                                "org.a:client:" + ("4.24.0".equals(version)
+                                        ? "4.4.0" : "4.18.2".equals(version) ? "3.9.2" : "3.9.3"))
+                                .map(MavenGav::parseGav).toList();
+                    }
+                };
+            }
+
+            @Override
+            protected VulnerabilitySource vulnerabilities() {
+                return new VulnerabilitySource() {
+                    @Override
+                    public Map<String, List<OsvClient.Vulnerability>> queryBatch(List<Dependency> entries) {
+                        String old = "org.a:client:3.9.2";
+                        return entries.stream().noneMatch(d -> old.equals(d.gav()))
+                                ? Map.of()
+                                : Map.of(old, List.of(new OsvClient.Vulnerability(
+                                        "GHSA-1", "About CVE-1", null, "HIGH", null, null, List.of("CVE-1"), List.of())));
+                    }
+
+                    @Override
+                    public String lastError() {
+                        return null;
+                    }
+                };
             }
 
             @Override

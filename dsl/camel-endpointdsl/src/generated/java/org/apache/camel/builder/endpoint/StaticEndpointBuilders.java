@@ -8430,7 +8430,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * GraphQL (camel-graphql)
-     * Send GraphQL queries and mutations to external systems.
+     * Send GraphQL queries and mutations and receive subscription events.
      * 
      * Category: api
      * Since: 3.0
@@ -8439,11 +8439,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>graphql:httpUri</code>
      * 
      * Path parameter: httpUri (required)
-     * The URL of the GraphQL endpoint of the server, such as
-     * http://example.com/graphql (http or https). Each request is an HTTP POST
-     * with a JSON body that holds the query, operationName and variables.
-     * Endpoint parameters that are not options of this component are added to
-     * the query string of this URL.
+     * The URL of the GraphQL server. Use http or https for queries and
+     * mutations and ws or wss for subscriptions over the graphql-transport-ws
+     * WebSocket subprotocol. Endpoint parameters that are not options of this
+     * component are added to the query string of this URL.
      * 
      * @param path httpUri
      * @return the dsl builder
@@ -8453,7 +8452,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * GraphQL (camel-graphql)
-     * Send GraphQL queries and mutations to external systems.
+     * Send GraphQL queries and mutations and receive subscription events.
      * 
      * Category: api
      * Since: 3.0
@@ -8462,11 +8461,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>graphql:httpUri</code>
      * 
      * Path parameter: httpUri (required)
-     * The URL of the GraphQL endpoint of the server, such as
-     * http://example.com/graphql (http or https). Each request is an HTTP POST
-     * with a JSON body that holds the query, operationName and variables.
-     * Endpoint parameters that are not options of this component are added to
-     * the query string of this URL.
+     * The URL of the GraphQL server. Use http or https for queries and
+     * mutations and ws or wss for subscriptions over the graphql-transport-ws
+     * WebSocket subprotocol. Endpoint parameters that are not options of this
+     * component are added to the query string of this URL.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -16985,21 +16983,21 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: specificationUri
      * The OpenAPI 3.x specification document, JSON or YAML, by default
-     * openapi.json on the classpath. Use the prefix classpath: (the default),
+     * `openapi.json` on the classpath. Use the prefix classpath: (the default),
      * file:, http: or https:, or another scheme of the Camel resource loader
      * such as ref:. The consumer and the producer load and parse the document
      * (with the swagger-parser) when they are created. A document over https is
      * downloaded with the HttpURLConnection of the JDK, which uses the default
      * trust store of the JVM (the javax.net.ssl system properties), not
-     * sslContextParameters. Default value notice: By default loads openapi.json
-     * file
+     * sslContextParameters. Default value notice: By default loads
+     * `openapi.json` file
      * Default value: openapi.json
      * 
      * Path parameter: operationId
      * The operationId of the operation in the specification that the producer
      * calls. Required for the producer, which fails to start when the
      * specification has no such operation. The consumer does not use it: it
-     * serves all operations of the specification. In the URI it follows #, or
+     * serves all operations of the specification. In the URI it follows `#`, or
      * stands alone when the path does not end with .json, .yaml or .yml.
      * 
      * @param path specificationUri#operationId
@@ -17022,21 +17020,21 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: specificationUri
      * The OpenAPI 3.x specification document, JSON or YAML, by default
-     * openapi.json on the classpath. Use the prefix classpath: (the default),
+     * `openapi.json` on the classpath. Use the prefix classpath: (the default),
      * file:, http: or https:, or another scheme of the Camel resource loader
      * such as ref:. The consumer and the producer load and parse the document
      * (with the swagger-parser) when they are created. A document over https is
      * downloaded with the HttpURLConnection of the JDK, which uses the default
      * trust store of the JVM (the javax.net.ssl system properties), not
-     * sslContextParameters. Default value notice: By default loads openapi.json
-     * file
+     * sslContextParameters. Default value notice: By default loads
+     * `openapi.json` file
      * Default value: openapi.json
      * 
      * Path parameter: operationId
      * The operationId of the operation in the specification that the producer
      * calls. Required for the producer, which fails to start when the
      * specification has no such operation. The consumer does not use it: it
-     * serves all operations of the specification. In the URI it follows #, or
+     * serves all operations of the specification. In the URI it follows `#`, or
      * stands alone when the path does not end with .json, .yaml or .yml.
      * 
      * @param componentName to use a custom component name for the endpoint

@@ -7,35 +7,27 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: database
+//Manually maintained attributes
+:infra: postgres
 
 The JPA component enables you to store and retrieve Java objects from
 persistent storage using EJB 3's Java Persistence Architecture (JPA).
 JPA is a standard interface layer that wraps Object/Relational Mapping
 (ORM) products such as OpenJPA, Hibernate, TopLink, and so on.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+TIP: Is this the right one? See xref:manual::choosing.adoc#_relational_databases[Which one should I use] for relational databases.
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-jpa</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
+include::partial$component-facts.adoc[]
 
-[summary="jpa:entityClassName, optional for the producer and mandatory for the consumer; the tables of options and headers",summary-hash=156da39e]
+[summary="jpa:entityClassName, optional for the producer and mandatory for the consumer; the tables of options and headers",summary-hash=49d3883e]
 == URI format
 
 ----
 jpa:entityClassName[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 For sending to the endpoint, the _entityClassName_ is optional. If
 specified, it helps the xref:manual::type-converter.adoc[Type Converter] to
@@ -306,7 +298,7 @@ the query timeout of JDBC, where `0` sets no timeout, so on PostgreSQL its lock 
 without `skipLockedEntity`. With OpenJPA, an entity that another consumer has deleted since the poll listed it fails
 the lock with an `OptimisticLockException`, which rolls back the poll.
 
-[summary="Set entityManagerFactory on JpaComponent; auto lookup from the registry unless ambiguous; each endpoint creates its own otherwise",summary-hash=4a542302]
+[summary="Set entityManagerFactory on JpaComponent; auto lookup from the registry unless ambiguous; each endpoint creates its own otherwise",summary-hash=69ed559a]
 === Configuring EntityManagerFactory
 
 It's strongly advised to configure the JPA component to use a specific
@@ -319,8 +311,10 @@ For example, you can instantiate a JPA component that references the
 
 [source,xml]
 ----
-<bean id="jpa" class="org.apache.camel.component.jpa.JpaComponent">
-   <property name="entityManagerFactory" ref="myEMFactory"/>
+<bean name="jpa" type="org.apache.camel.component.jpa.JpaComponent">
+  <properties>
+    <property key="entityManagerFactory" value="#bean:myEMFactory"/>
+  </properties>
 </bean>
 ----
 
@@ -332,7 +326,7 @@ one `EntityManagerFactory`, none of them is used automatically.
 When the `JpaComponent` has no `EntityManagerFactory`, Camel logs a WARN
 and each endpoint creates its own.
 
-[summary="TransactionStrategy lookup from the registry, DefaultTransactionStrategy with PlatformTransactionManager or JpaTransactionManager; WARN if several",summary-hash=d59b8fc3]
+[summary="TransactionStrategy lookup from the registry, DefaultTransactionStrategy with PlatformTransactionManager or JpaTransactionManager; WARN if several",summary-hash=3066ac30]
 === Configuring TransactionStrategy
 
 The `TransactionStrategy` is a vendor neutral abstraction that allows `camel-jpa`
@@ -355,9 +349,11 @@ explicitly configure a JPA component that references the
 
 [source,xml]
 ----
-<bean id="jpa" class="org.apache.camel.component.jpa.JpaComponent">
-   <property name="entityManagerFactory" ref="myEMFactory"/>
-   <property name="transactionStrategy" ref="myTransactionStrategy"/>
+<bean name="jpa" type="org.apache.camel.component.jpa.JpaComponent">
+  <properties>
+    <property key="entityManagerFactory" value="#bean:myEMFactory"/>
+    <property key="transactionStrategy" value="#bean:myTransactionStrategy"/>
+  </properties>
 </bean>
 ----
 
@@ -722,7 +718,7 @@ YAML::
 If you use the native query option without specifying `resultClass`, you will receive an object array in
 the message body.
 
-[summary="Named parameters: parameters.name option or CamelJpaParameters header; Simple on the producer, literal on the consumer and pollEnrich",summary-hash=cf2e221a]
+[summary="Named parameters: parameters.name option or CamelJpaParameters header; Simple on the producer, literal on the consumer, computed by a dynamic poll or pollEnrich (use RAW)",summary-hash=ccbafda2]
 === Passing parameters to the query
 
 Use named parameters in the query, such as `:name`, instead of putting values from the message into the text of the
@@ -772,11 +768,16 @@ How a value is used depends on where it is set:
 expression for each message, so `${header.x}` is the value of the header `x`.
 * On the consumer, the values of the `parameters` option are used as they are, as there is no message yet when the query
 runs: `${header.x}` is then the text `${header.x}`.
-* With xref:eips:pollEnrich-eip.adoc[Poll Enrich], which uses a consumer, the values of the `parameters` option are also
-used as they are. Known issue: this is also the case when its URI is dynamic, where `${header.x}` should be replaced with
-the header of the message that is enriched (https://issues.apache.org/jira/browse/CAMEL-28884[CAMEL-28884]). Until this
-is fixed, call the endpoint as a producer to use values of that message, for example with
-xref:eips:enrich-eip.adoc[Enrich].
+* With xref:eips:poll-eip.adoc[Poll] and xref:eips:pollEnrich-eip.adoc[Poll Enrich], which use a consumer, the values of
+the `parameters` option are also used as they are. When their URI is dynamic, the URI is computed from the current message
+before the consumer gets it, so `${header.x}` is replaced with the value of the header `x` of that message. As part of a
+URI, the value is URL-decoded (a `+` becomes a space) and a `&` ends it: write `parameters.name=RAW(${header.x})` to keep
+it as it is, see xref:eips:toD-eip.adoc[To D]. The value is also always a String, which the JPA provider can reject for a
+parameter of another type, such as a number. To keep the type of the value, or when the value comes from an untrusted
+sender, which could add options to the URI with it, call the endpoint as a producer, for example with
+xref:eips:enrich-eip.adoc[Enrich]. Each different computed URI is also an endpoint of its own, and creates its own
+`EntityManagerFactory` when none is configured: configure one on the component, see
+<<_configuring_entitymanagerfactory>>.
 * The values of the `CamelJpaParameters` header are used as they are, also a String value such as `${header.x}`. Only the
 producer reads this header.
 
@@ -786,7 +787,7 @@ same rules apply to its values: the producer evaluates the String values as Simp
 To compute the parameters in the route, set them in the `CamelJpaParameters` header, as a `Map` of the parameter names to
 their values. The header is ignored when the `parameters` option is set on the endpoint: the two are not merged.
 
-[summary="persistence-unit with MessageProcessed, JpaMessageIdRepository bean or jpaMessageIdRepository factory; idempotentConsumer in Java, XML, YAML",summary-hash=bc1a9fc5]
+[summary="persistence-unit with MessageProcessed, JpaMessageIdRepository bean or jpaMessageIdRepository factory; idempotentConsumer in Java, XML, YAML",summary-hash=ac5b4da4]
 === Using the JPA-Based Idempotent Repository
 
 Camel supports the Idempotent Consumer EIP, which is used to filter out duplicate messages. A JPA-based idempotent repository is provided.
@@ -815,12 +816,14 @@ referencing the `EntityManagerFactory` built from that persistence unit:
 +
 [source,xml]
 ----
-<bean id="jpaStore" class="org.apache.camel.processor.idempotent.jpa.JpaMessageIdRepository">
+<bean name="jpaStore" type="org.apache.camel.processor.idempotent.jpa.JpaMessageIdRepository">
+  <constructors>
     <!-- Here we refer to the entityManagerFactory -->
-    <constructor-arg index="0" ref="entityManagerFactory"/>
+    <constructor index="0" value="#bean:entityManagerFactory"/>
     <!-- This 2nd parameter is the name (a category name).
          You can have different repositories with different names -->
-    <constructor-arg index="1" value="myProcessorName"/>
+    <constructor index="1" value="myProcessorName"/>
+  </constructors>
 </bean>
 ----
 +

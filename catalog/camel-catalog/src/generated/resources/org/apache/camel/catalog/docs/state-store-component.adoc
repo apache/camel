@@ -7,10 +7,7 @@
 :supportlevel: Preview
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: cache
 
 The State Store component provides a simple, unified key-value store API backed by the
 `KeyValueRepository` SPI from `camel-api`. It is useful for caching, session state, and
@@ -20,6 +17,8 @@ By default, an in-memory backend is used (`MemoryKeyValueRepository` from `camel
 but you can plug in any `KeyValueRepository` implementation. The same `KeyValueRepository`
 can also be used as the backend for the Idempotent Consumer and Aggregator EIPs via the
 `KeyValueIdempotentRepository` and `KeyValueAggregationRepository` adapters.
+
+include::partial$component-facts.adoc[]
 
 [summary="Dedicated Infinispan, Redis or Caffeine components for full features; State Store for a portable key-value API, MuleSoft Object Store migration",summary-hash=f41302e1]
 == When to use State Store vs individual components
@@ -37,12 +36,14 @@ Use State Store when:
 * Your use case is limited to *put, get, delete, contains, keys* operations.
 * You want a *single backend* to serve state store, idempotent consumer, and aggregation patterns.
 
-[summary="state-store:storeName URI; endpoints with the same storeName share a backend in a CamelContext; tables of options and headers",summary-hash=75bc275b]
+[summary="state-store:storeName URI; endpoints with the same storeName share a backend in a CamelContext; tables of options and headers",summary-hash=67d538ee]
 == URI Format
 
 ----
 state-store:storeName[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where `storeName` is a logical name for the store. Endpoints with the same `storeName`
 share the same backend instance within the same `CamelContext`.
@@ -148,7 +149,7 @@ from("direct:init")
 ----
 ====
 
-[summary="YAML route that sets CamelStateStoreKey and calls state-store:myStore?operation=put",summary-hash=1484cd61]
+[summary="YAML route that sets CamelStateStoreKey and calls state-store:myStore?operation=put",summary-hash=276f075f]
 === YAML DSL
 
 [source,yaml]
@@ -159,9 +160,13 @@ from("direct:init")
       steps:
         - setHeader:
             name: CamelStateStoreKey
-            constant: myKey
+            expression:
+              constant:
+                expression: myKey
         - to:
-            uri: state-store:myStore?operation=put
+            uri: state-store:myStore
+            parameters:
+              operation: put
 ----
 
 [summary="Choosing the KeyValueRepository: registry auto-discovery, a backend factory per store name, in-memory default and other backends",summary-hash=e3b0c442]
@@ -197,11 +202,14 @@ NOTE: Autowiring only applies when the registry holds exactly one `StateStoreBac
 more, none is autowired: the component logs a WARN and falls back to the default resolution. Set
 `backendFactory` explicitly to choose one.
 
-[summary="MemoryKeyValueRepository on a ConcurrentHashMap with lazy TTL expiry on access; no extra dependency",summary-hash=105c8431]
+[summary="MemoryKeyValueRepository: how expired entries are removed, maximumSize for a limit; no extra dependency",summary-hash=77aeb599]
 === In-Memory (default)
 
-The default backend (`MemoryKeyValueRepository`) stores entries in a `ConcurrentHashMap`. TTL
-expiry is lazy -- entries are checked and removed on access rather than by a background thread.
+The default backend (`MemoryKeyValueRepository`) stores entries in a map. An expired
+entry is removed when its key is read, and from time to time when new entries with a TTL are stored. There is no background thread.
+
+The number of entries has no limit, unless you make a bean of the backend and set its
+xref:eips:keyValueRepository.adoc#_memorykeyvaluerepository[`maximumSize`].
 
 No additional dependency is needed beyond `camel-state-store`.
 

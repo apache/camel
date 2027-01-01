@@ -7,28 +7,14 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only consumer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: database
 
 This is a component for Apache Camel that allows consuming from PostgreSQL replication slots.
 The component works with PostgreSQL 10 or later.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-------------------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-pg-replication-slot</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-------------------------------------------------------------
-
-[summary="pg-replication-slot://host:port/database/slot:plugin URI; the tables of options and headers",summary-hash=36b5532f]
+[summary="pg-replication-slot://host:port/database/slot:plugin URI; the tables of options and headers",summary-hash=fc091f31]
 == URI format
 
 The pg-replication-slot component uses the following two styles of endpoint URI
@@ -37,6 +23,8 @@ notation:
 -------------------------------------------------
 pg-replication-slot://host:port/database/slot:plugin[?parameters]
 -------------------------------------------------
+
+include::partial$component-options-links.adoc[]
 
 [summary="Tips on empty transactions, duplicates and LSNs, and TLS settings for the replication connection",summary-hash=e3b0c442]
 == Usage

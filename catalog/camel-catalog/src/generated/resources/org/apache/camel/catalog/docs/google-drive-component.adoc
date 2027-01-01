@@ -7,12 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: file,cloud,api
 //Manually maintained attributes
 :group: Google
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The Google Drive component provides access to the
 http://drive.google.com[Google Drive file storage service] via the
@@ -34,20 +31,9 @@ https://developers.google.com/identity/protocols/oauth2/service-account#delegati
 (delegate) and one, several, or all possible
 https://developers.google.com/drive/api/guides/api-specific-auth[Drive API scopes].
 
-Maven users will need to add the following dependency to their pom.xml
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-        <groupId>org.apache.camel</groupId>
-        <artifactId>camel-google-drive</artifactId>
-        <!-- use the same version as your Camel core version -->
-        <version>x.x.x</version>
-</dependency>
-----
-
-[summary="google-drive:apiName/methodName URI; tables of options and headers; strip Camel headers from untrusted senders; credentials never taken from headers",summary-hash=8da39b40]
+[summary="google-drive:apiName/methodName URI; tables of options and headers; strip Camel headers from untrusted senders; credentials never taken from headers",summary-hash=52a4a471]
 == URI Format
 
 The GoogleDrive Component uses the following URI format:
@@ -56,6 +42,7 @@ The GoogleDrive Component uses the following URI format:
 google-drive:apiName/methodName[?options]
 ----
 
+include::partial$component-options-links.adoc[]
 
 [NOTE]
 ====

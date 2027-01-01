@@ -7,10 +7,9 @@
 :supportlevel: Preview
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: security
+//Manually maintained attributes
+:infra: openfga
 
 The OpenFGA component turns a Camel route into a Policy Enforcement Point (PEP) in front of
 https://openfga.dev[OpenFGA], the CNCF authorization engine that implements Google's Zanzibar model. Where a
@@ -34,24 +33,16 @@ that an operator who knows one knows the other:
 | camel-openfga | answers *what the caller's relationship to the resource is* (ReBAC, relationship tuples)
 |===
 
-Maven users will need to add the following dependency to their `pom.xml`.
+include::partial$component-facts.adoc[]
 
-[source,xml]
-------------------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-openfga</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-------------------------------------------------------------
-
-[summary="The openfga URI names the operation: check, batchCheck, listObjects, readTuples, readChanges, writeTuples, write and more; options tables",summary-hash=c727dd48]
+[summary="The openfga URI names the operation: check, batchCheck, listObjects, readTuples, readChanges, writeTuples, write and more; options tables",summary-hash=3cd21c26]
 == URI Format
 
 ------------------------------------------------------------
 openfga:operation[?options]
 ------------------------------------------------------------
+
+include::partial$component-options-links.adoc[]
 
 Where `operation` is one of `check`, `batchCheck`, `listObjects`, `streamedListObjects`, `listRelations`, `listUsers`, `readTuples`,
 `readChanges`, `expand`, `writeTuples`, `deleteTuples` or `write`.
@@ -305,7 +296,7 @@ YAML::
 `listRelations` and `listUsers` round this out: what a subject may do with one object, and who may do something
 with it. Both replace the body with a `List<String>`.
 
-[summary="streamedListObjects returns a closeable OpenFgaObjectIterator for a streaming split; streamMaxResults, streamMaxLineLength, streamingClient",summary-hash=91febe91]
+[summary="streamedListObjects returns a closeable OpenFgaObjectIterator for a streaming split; streamMaxResults, streamMaxLineLength, streamingClient",summary-hash=af246178]
 === Streaming object queries
 
 `streamedListObjects` uses OpenFGA's streamed object query and returns an
@@ -349,7 +340,9 @@ YAML::
               user: "user:${exchangeProperty.subject}"
               type: document
         - split:
-            simple: "${body}"
+            expression:
+              simple:
+                expression: "${body}"
             streaming: true
             steps:
               - to:

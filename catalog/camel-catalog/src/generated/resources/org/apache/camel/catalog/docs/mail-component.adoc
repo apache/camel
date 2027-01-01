@@ -7,26 +7,11 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: mail
 
 The Mail component sends and receives emails with Jakarta Mail (Eclipse Angus Mail).
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-mail</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
+include::partial$component-facts.adoc[]
 
 [TIP]
 ====
@@ -46,7 +31,7 @@ endpoints at it, for example `smtp://localhost:<port>` and `imap://localhost:<po
 The tests of camel-mail itself do this.
 ====
 
-[summary="The smtp, pop3 and imap URIs, smtps, pop3s and imaps for TLS, and the tables of options and headers",summary-hash=1e167cbe]
+[summary="The smtp, pop3 and imap URIs, smtps, pop3s and imaps for TLS, and the tables of options and headers",summary-hash=227b95d2]
 == URI format
 
 Mail endpoints can have one of the following URI formats (for the
@@ -57,6 +42,8 @@ smtp://[username@]host[:port][?options]
 pop3://[username@]host[:port][?options]
 imap://[username@]host[:port][?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 The mail component also supports secure variants of these protocols
 (layered over SSL). You can enable the secure protocols by adding `s` to
@@ -128,7 +115,7 @@ necessary Java Mail API configuration options, or you may provide a
 configured SSLContextParameters through the component or endpoint
 configuration.
 
-[summary="The sslContextParameters option, set in Java or Spring XML on the endpoint or the component",summary-hash=f7506c0f]
+[summary="The sslContextParameters option, set in Java or XML on the endpoint or the component",summary-hash=ef93b86d]
 ==== Using the JSSE Configuration Utility
 
 The mail component supports SSL/TLS configuration
@@ -159,18 +146,19 @@ from(...)
 ----
 
 [[Mail-SpringDSLbasedconfigurationofendpoint]]
-Spring DSL based configuration of endpoint
+XML DSL based configuration of endpoint
 
 [source,xml]
 ----
-...
-<camel:sslContextParameters id="sslContextParameters">
-  <camel:trustManagers>
-    <camel:keyStore resource="/users/home/server/truststore.jks" password="keystorePassword"/>
-  </camel:trustManagers>
-</camel:sslContextParameters>...
-...
-<to uri="smtps://smtp.google.com?username=user@gmail.com&amp;password=password&amp;sslContextParameters=#sslContextParameters"/>...
+<camel>
+  <sslContextParameters id="sslContextParameters"
+                        trustStore="/users/home/server/truststore.jks" trustStorePassword="keystorePassword"/>
+
+  <route>
+    <from uri="direct:mail"/>
+    <to uri="smtps://smtp.google.com?username=user@gmail.com&amp;password=password&amp;sslContextParameters=#sslContextParameters"/>
+  </route>
+</camel>
 ----
 
 [summary="A server certificate not issued by a well-known CA: import it into the trust store of the JVM",summary-hash=4f9466b9]
@@ -526,13 +514,11 @@ package). Set them with `-D` on the JVM, such as `-Dmail.mime.ignoreunknownencod
 read a mail with an unknown `Content-Transfer-Encoding` as it is. A mail that the consumer cannot retrieve or map to an
 exchange fails the whole poll, unless `skipFailedMessage` or `handleFailedMessage` is set.
 
-[summary="maxMessagePerPoll and fetchSize limit how many mails one poll processes",summary-hash=9a96fa63]
+[summary="maxMessagePerPoll and fetchSize limit how many mails one poll processes",summary-hash=d6ec7ca5]
 === Polling Optimization
 
 The parameter maxMessagePerPoll and fetchSize allow you to restrict the number of messages that should be processed for each poll.
 These parameters should help to prevent bad performance when working with folders that contain a lot of messages.
-In previous versions, these parameters have been evaluated too late, so that big mailboxes could still cause performance problems.
-With Camel 3.1, these parameters are evaluated earlier during the poll to avoid these problems.
 
 [summary="A mail is copied (copyTo), deleted, marked SEEN or moved (moveTo) when its exchange completes; a failed one stays unseen",summary-hash=2e422fd5]
 === When a mail is marked as SEEN or deleted
@@ -822,7 +808,7 @@ folder after each poll (`closeFolder=true`). So read the attachments before the 
 as with `seda`, `threads` or the Aggregate EIP, or when the route polls the mails with `pollEnrich`. Otherwise set
 `closeFolder=false` and keep `disconnect=false` (the default), so the folder stays open between polls.
 
-[summary="SplitAttachmentsExpression splits a mail into one message per attachment",summary-hash=28650e77]
+[summary="SplitAttachmentsExpression splits a mail into one message per attachment",summary-hash=a7174ccd]
 === How to split a mail message with attachments
 
 In this example, we consume mail messages which may have a number of
@@ -835,7 +821,7 @@ a custom Expression to the
 Splitter where we provide a List<Message> that
 contains the five messages with the single attachment.
 
-The code is provided out of the box in Camel 2.10 onwards in the
+The code is provided out of the box in the
 `camel-mail` component. The code is in the class:
 `org.apache.camel.component.mail.SplitAttachmentsExpression`, which you
 can find the source code
@@ -859,7 +845,7 @@ the Splitter as shown below
 Each split message has the content of one attachment as its body: a byte array, or a String for a text
 attachment, with the name of the attachment in the `CamelSplitAttachmentId` header.
 
-[summary="The searchTerm options and SimpleSearchTerm filter the mails to consume: subject, body, unseen, sent date",summary-hash=b4458d3f]
+[summary="The searchTerm options and SimpleSearchTerm filter the mails to consume: subject, body, unseen, sent date",summary-hash=538897f0]
 === Using custom SearchTerm
 
 You can configure a `searchTerm` on the `MailEndpoint` which allows you
@@ -998,16 +984,18 @@ YAML::
 ====
 
 The `SimpleSearchTerm` is designed to be easily configurable from a
-POJO, so you can also configure it using a <bean> style in XML
+POJO, so you can also configure it as a bean:
 
-._XML-only: Spring `<bean>` configuration for `SimpleSearchTerm`_
+._XML-only: `<bean>` configuration for `SimpleSearchTerm`_
 [source,xml]
 ----
-<bean id="mySearchTerm" class="org.apache.camel.component.mail.SimpleSearchTerm">
-  <property name="subject" value="Order"/>
-  <property name="to" value="acme-order@acme.com"/>
-  <property name="fromSentDate" value="now"/>
- </bean>
+<bean name="mySearchTerm" type="org.apache.camel.component.mail.SimpleSearchTerm">
+  <properties>
+    <property key="subject" value="Order"/>
+    <property key="to" value="acme-order@acme.com"/>
+    <property key="fromSentDate" value="now"/>
+  </properties>
+</bean>
 ----
 
 You can then refer to this bean, using #beanId in your Camel route as

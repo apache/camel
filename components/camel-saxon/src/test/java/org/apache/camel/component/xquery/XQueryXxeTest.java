@@ -21,6 +21,7 @@ import java.io.StringWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import net.sf.saxon.Configuration;
 import org.apache.camel.Exchange;
 import org.apache.camel.support.DefaultExchange;
 import org.apache.camel.test.junit6.CamelTestSupport;
@@ -30,6 +31,8 @@ import org.junit.jupiter.api.io.TempDir;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Verifies that {@link XQueryBuilder} does not resolve XML external entities when the message body already arrives as a
@@ -85,6 +88,31 @@ public class XQueryXxeTest extends CamelTestSupport {
 
         String result = xquery.evaluate(exchange, String.class);
         assertEquals("hello-world", result);
+    }
+
+    @Test
+    public void testDoctypeInTextBodyIsRefusedByDefault() {
+        XQueryBuilder xquery = XQueryBuilder.xquery("//order").asString();
+        xquery.init(context);
+
+        Exception e = assertThrows(Exception.class, () -> xquery.evaluate(exchangeWithDoctype(), String.class));
+        assertTrue(stackTraceOf(e).contains("disallow-doctype-decl"), stackTraceOf(e));
+    }
+
+    @Test
+    public void testDoctypeInTextBodyIsAcceptedWithConfigurationOfTheUser() {
+        // the documented way to accept a DOCTYPE: the Configuration of the user decides, also for a body that Camel parses
+        XQueryBuilder xquery = XQueryBuilder.xquery("//order").asString();
+        xquery.setConfiguration(new Configuration());
+        xquery.init(context);
+
+        assertEquals("internal", xquery.evaluate(exchangeWithDoctype(), String.class));
+    }
+
+    private Exchange exchangeWithDoctype() {
+        Exchange exchange = new DefaultExchange(context);
+        exchange.getIn().setBody("<!DOCTYPE order [<!ENTITY ok \"internal\">]><order>&ok;</order>");
+        return exchange;
     }
 
     private static String stackTraceOf(Throwable t) {

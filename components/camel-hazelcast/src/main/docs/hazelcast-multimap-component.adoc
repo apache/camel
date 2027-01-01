@@ -7,15 +7,16 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: cache,clustering
 //Manually maintained attributes
 :group: Hazelcast
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: hazelcast
 
 The http://www.hazelcast.com/[Hazelcast] Multimap component is one of Camel Hazelcast Components which allows you to access Hazelcast distributed multimap.
 
+include::partial$component-facts.adoc[]
+
+include::partial$component-options-links.adoc[]
 
 [summary="The tables of component options, endpoint options and message headers",summary-hash=e3b0c442]
 == Options
@@ -237,7 +238,7 @@ You can call them in your test class with:
 template.sendBodyAndHeader("direct:[put|get|removevalue|delete]", "my-foo", "CamelHazelcastObjectId", "4711");
 ----
 
-[summary="Same listeners as the map consumer without update and eviction; choice on CamelHazelcastListenerAction added or removed; Java, XML, YAML",summary-hash=893091eb]
+[summary="Same listeners as the map consumer without update and eviction; choice on CamelHazelcastListenerAction added or removed; Java, XML, YAML",summary-hash=d1bb14b8]
 == multimap cache consumer - from("hazelcast-multimap:foo")
 
 For the multimap cache this component provides the same listeners /
@@ -301,13 +302,17 @@ YAML::
             message: "object..."
         - choice:
             when:
-              - simple: "${header.CamelHazelcastListenerAction} == 'added'"
+              - expression:
+                  simple:
+                    expression: "${header.CamelHazelcastListenerAction} == 'added'"
                 steps:
                   - log:
                       message: "...added"
                   - to:
                       uri: mock:added
-              - simple: "${header.CamelHazelcastListenerAction} == 'removed'"
+              - expression:
+                  simple:
+                    expression: "${header.CamelHazelcastListenerAction} == 'removed'"
                 steps:
                   - log:
                       message: "...removed"

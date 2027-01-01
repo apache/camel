@@ -7,12 +7,10 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cloud,management
 //Manually maintained attributes
 :group: AWS
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: aws ec2
 
 The AWS2 EC2 component supports the ability to create, run, start, stop and terminate
 https://aws.amazon.com/ec2/[AWS EC2] instances.
@@ -23,17 +21,16 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon EC2. More information is available at
 https://aws.amazon.com/ec2/[Amazon EC2].
 
+include::partial$component-facts.adoc[]
 
-[summary="The aws2-ec2://label URI with query options; tables of options and headers; amazonEc2Client or accessKey and secretKey required",summary-hash=998c7ebf]
+[summary="The aws2-ec2://label URI with query options; tables of options and headers; amazonEc2Client or accessKey and secretKey required",summary-hash=e68a78d1]
 == URI Format
 
 ----
 aws2-ec2://label[?options]
 ----
 
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&...`
+include::partial$component-options-links.adoc[]
 
 Required EC2 component options
 
@@ -120,7 +117,7 @@ AWS string value (for example `running` or `STANDARD_IA`). The SDK transport met
 [summary="Producer examples for the instance operations and sending an AWS SDK request as a POJO body",summary-hash=e3b0c442]
 == Examples
 
-[summary="createAndRunInstances with CamelAwsEC2ImageId and other headers in Java, XML, YAML; start, stop, terminate with CamelAwsEC2InstancesIds",summary-hash=17e89a7f]
+[summary="createAndRunInstances with CamelAwsEC2ImageId and other headers in Java, XML, YAML; start, stop, terminate with CamelAwsEC2InstancesIds",summary-hash=98bc66f5]
 === Producer Examples
 
 - createAndRunInstances: this operation will create an EC2 instance and run it
@@ -171,16 +168,24 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsEC2ImageId
-            constant: "ami-fd65ba94"
+            expression:
+              constant:
+                expression: "ami-fd65ba94"
         - setHeader:
             name: CamelAwsEC2InstanceType
-            constant: "t2.micro"
+            expression:
+              constant:
+                expression: "t2.micro"
         - setHeader:
             name: CamelAwsEC2InstanceMinCount
-            constant: "1"
+            expression:
+              constant:
+                expression: "1"
         - setHeader:
             name: CamelAwsEC2InstanceMaxCount
-            constant: "1"
+            expression:
+              constant:
+                expression: "1"
         - to:
             uri: aws2-ec2://TestDomain
             parameters:
@@ -229,7 +234,7 @@ from("direct:terminate")
      .to("aws2-ec2://TestDomain?accessKey=xxxx&secretKey=xxxx&operation=terminateInstances");
 ----
 
-[summary="pojoRequest=true with a RunInstancesRequest built in the body instead of headers, Java example",summary-hash=df04ab3b]
+[summary="pojoRequest=true with a RunInstancesRequest built in the body instead of headers, Java example",summary-hash=e60e81a1]
 === Using a POJO as body
 
 Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as a body.
@@ -244,24 +249,6 @@ from("direct:start")
 ----
 
 In this way, you'll pass the request directly without the need of passing headers and options specifically related to this operation.
-
-[summary="The camel-aws2-ec2 Maven dependency for pom.xml",summary-hash=7f13f6b1]
-== Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-*pom.xml*
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws2-ec2</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-----
-
-where `$\{camel-version}` must be replaced by the actual version of Camel.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

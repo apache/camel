@@ -6,11 +6,12 @@
 :since: 1.5
 :supportlevel: Stable
 :tabs-sync-option:
-
-*Since Camel {since}*
+:category: core
 
 The Header Expression Language allows you to extract values of named
 headers.
+
+include::partial$language-facts.adoc[]
 
 [summary="The table of options of the Header language",summary-hash=2817f056]
 == Header Options
@@ -63,8 +64,3 @@ YAML::
 
 In this case, the list of recipients are contained in the header
 'myHeader'.
-
-[summary="The Header language is part of camel-core; no extra dependency",summary-hash=ff465956]
-== Dependencies
-
-The Header language is part of *camel-core*.

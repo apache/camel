@@ -6,11 +6,12 @@
 :since: 4.4
 :supportlevel: Stable
 :tabs-sync-option:
-
-*Since Camel {since}*
+:category: core
 
 The Variable Expression Language allows you to extract values of named
 variables.
+
+include::partial$language-facts.adoc[]
 
 [summary="The table of options of the Variable language",summary-hash=2817f056]
 == Variable Options
@@ -63,8 +64,3 @@ YAML::
 
 In this case, the list of recipients are contained in the variable
 'myVar'.
-
-[summary="The language is part of camel-core",summary-hash=ff465956]
-== Dependencies
-
-The Header language is part of *camel-core*.

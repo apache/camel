@@ -378,7 +378,7 @@ public class SedaEndpoint extends DefaultEndpoint
                 for (SedaConsumer consumer : queueConsumers) {
                     // the consumer starts and stops its own processor (its route), so the multicast processor, which
                     // is stopped and created again when a consumer starts or stops, must not stop it
-                    processors.add(new ConsumerProcessor(consumer.getAsyncProcessor()));
+                    processors.add(new ConsumerProcessor(consumer));
                 }
                 // create multicast processor
                 multicastStarted = false;
@@ -872,15 +872,26 @@ public class SedaEndpoint extends DefaultEndpoint
      */
     private static final class ConsumerProcessor extends AsyncProcessorSupport {
 
+        private final SedaConsumer consumer;
         private final AsyncProcessor processor;
 
-        private ConsumerProcessor(AsyncProcessor processor) {
-            this.processor = processor;
+        private ConsumerProcessor(SedaConsumer consumer) {
+            this.consumer = consumer;
+            this.processor = consumer.getAsyncProcessor();
         }
 
         @Override
         public boolean process(Exchange exchange, AsyncCallback callback) {
-            return processor.process(exchange, callback);
+            return processor.process(exchange, doneSync -> {
+                try {
+                    if (exchange.getException() != null) {
+                        consumer.getExceptionHandler().handleException("Error processing exchange", exchange,
+                                exchange.getException());
+                    }
+                } finally {
+                    callback.done(doneSync);
+                }
+            });
         }
 
         @Override

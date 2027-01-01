@@ -152,7 +152,7 @@ All producer operations follow the same pattern: set the operation name in the U
 template.sendBodyAndHeaders("keycloak:admin?operation=<operationName>", null, headers);
 ----
 
-[summary="CamelKeycloakOperation is ignored unless allowOperationHeader=true; removeHeaders CamelKeycloak* for untrusted message sources",summary-hash=e6b5cd1e]
+[summary="CamelKeycloakOperation is ignored unless allowOperationHeader=true; removeHeaders CamelKeycloak* for untrusted message sources",summary-hash=e156f56e]
 === Choosing the operation with a header
 
 The endpoint runs its `operation`. The `CamelKeycloakOperation` header is ignored unless the endpoint sets
@@ -162,7 +162,8 @@ the endpoint for one message, so the message chooses what the endpoint does with
 messages come from a trusted source. The option can also be set on the component, for all its endpoints.
 
 When the messages come from an untrusted producer through a consumer that does not filter out `Camel*` headers,
-remove these headers with `removeHeaders("CamelKeycloak*")` before the `keycloak` endpoint.
+remove these headers with `removeHeaders("CamelKeycloak*")` right after the consumer, before the route sets its
+own `CamelKeycloak*` headers.
 
 [summary="pojoRequest=true takes a representation body such as UserRepresentation; Map or JSON text converted; InvalidPayloadException; bulk lists",summary-hash=ebd0a1ac]
 === Representation bodies
@@ -230,7 +231,7 @@ template.sendBodyAndHeaders("keycloak:admin?operation=deleteUser", null, deleteH
 ----
 ====
 
-[summary="createRole, getRole, assignRoleToUser and deleteRole with CamelKeycloakRoleName headers, in Java and YAML",summary-hash=d6fe4830]
+[summary="createRole, getRole, assignRoleToUser and deleteRole with CamelKeycloakRoleName headers, in Java and YAML",summary-hash=0ade1897]
 == Role Operations
 
 [tabs]
@@ -281,7 +282,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelKeycloakRealmName
-            constant: "my-realm"
+            expression:
+              constant:
+                expression: "my-realm"
         - setHeader:
             name: CamelKeycloakRoleName
             expression:
@@ -306,7 +309,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelKeycloakRealmName
-            constant: "my-realm"
+            expression:
+              constant:
+                expression: "my-realm"
         - setHeader:
             name: CamelKeycloakUsername
             expression:
@@ -574,7 +579,7 @@ The operation supports two modes:
 1. **RPT Mode** (default): Returns a Requesting Party Token (RPT) containing the granted permissions
 2. **Permissions-Only Mode**: Returns only the list of permissions without obtaining an RPT token
 
-[summary="keycloak:authz evaluatePermission with CamelKeycloakAccessToken, CamelKeycloakPermissionsOnly, resource names and scopes, in Java and YAML",summary-hash=a274df0f]
+[summary="keycloak:authz evaluatePermission with CamelKeycloakAccessToken, CamelKeycloakPermissionsOnly, resource names and scopes, in Java and YAML",summary-hash=98304d5b]
 === Usage Examples
 
 [tabs]
@@ -626,15 +631,17 @@ YAML::
                 expression: "${header.Authorization.substring(7)}"
         - setHeader:
             name: CamelKeycloakPermissionsOnly
-            constant: "true"
+            expression:
+              constant:
+                expression: "true"
         - to:
-            uri: >
-              keycloak:authz?
-              serverUrl={{keycloak.server-url}}&
-              realm={{keycloak.realm}}&
-              clientId={{keycloak.client-id}}&
-              clientSecret={{keycloak.client-secret}}&
-              operation=evaluatePermission
+            uri: keycloak:authz
+            parameters:
+              serverUrl: "{{keycloak.server-url}}"
+              realm: "{{keycloak.realm}}"
+              clientId: "{{keycloak.client-id}}"
+              clientSecret: "{{keycloak.client-secret}}"
+              operation: evaluatePermission
         - log:
             message: "User has ${body[permissionCount]} permissions, access granted: ${body[granted]}"
 ----
@@ -664,7 +671,7 @@ To use the `evaluatePermission` operation, you must configure Authorization Serv
 
 Bulk operations allow you to perform multiple operations in a single request, improving efficiency and reducing network overhead.
 
-[summary="bulkCreateUsers with a List of UserRepresentation and CamelKeycloakContinueOnError; total, success and failed result, Java and YAML",summary-hash=f0a6f806]
+[summary="bulkCreateUsers with a List of UserRepresentation and CamelKeycloakContinueOnError; total, success and failed result, Java and YAML",summary-hash=7f7f936e]
 === Bulk Create Users
 
 [tabs]
@@ -710,10 +717,14 @@ YAML::
       steps:
         - setHeader:
             name: CamelKeycloakRealmName
-            constant: "my-realm"
+            expression:
+              constant:
+                expression: "my-realm"
         - setHeader:
             name: CamelKeycloakContinueOnError
-            constant: "true"
+            expression:
+              constant:
+                expression: "true"
         - to:
             uri: keycloak:admin
             parameters:
@@ -779,7 +790,7 @@ All bulk operations return a consistent response format:
 4. **Transactions**: Note that Keycloak operations are not transactional - some items may succeed while others fail
 5. **Not-found behaviour**: When `continueOnError=false`, unmatched usernames do not stop the batch — they are always recorded as `notFound`. Role lookups (`bulkAssignRolesToUser`) follow the standard `continueOnError` behaviour: a missing role stops the batch only when `continueOnError=false`; otherwise it counts as `failed`.
 
-[summary="Route that creates a realm, role, client and user, sets a password and assigns a role, in Java and YAML; application.properties config",summary-hash=3eadd4d4]
+[summary="Route that creates a realm, role, client and user, sets a password and assigns a role, in Java and YAML; application.properties config",summary-hash=f80db21c]
 == Complete Producer Example
 
 [tabs]
@@ -844,55 +855,71 @@ YAML::
             message: "Setting up user environment..."
         - setHeader:
             name: CamelKeycloakRealmName
-            constant: "my-company"
+            expression:
+              constant:
+                expression: "my-company"
         - to:
             uri: keycloak:admin
             parameters:
               operation: createRealm
         - setHeader:
             name: CamelKeycloakRoleName
-            constant: "admin"
+            expression:
+              constant:
+                expression: "admin"
         - to:
             uri: keycloak:admin
             parameters:
               operation: createRole
         - setHeader:
             name: CamelKeycloakClientId
-            constant: "my-app"
+            expression:
+              constant:
+                expression: "my-app"
         - to:
             uri: keycloak:admin
             parameters:
               operation: createClient
         - setHeader:
             name: CamelKeycloakUsername
-            constant: "admin.user"
+            expression:
+              constant:
+                expression: "admin.user"
         - setHeader:
             name: CamelKeycloakUserEmail
-            constant: "admin@company.com"
+            expression:
+              constant:
+                expression: "admin@company.com"
         - to:
             uri: keycloak:admin
             parameters:
               operation: createUser
         - setHeader:
             name: CamelKeycloakUserPassword
-            constant: "admin123"
+            expression:
+              constant:
+                expression: "admin123"
         - to:
             uri: keycloak:admin
             parameters:
               operation: resetUserPassword
         - setHeader:
             name: CamelKeycloakRoleName
-            constant: "admin"
+            expression:
+              constant:
+                expression: "admin"
         - to:
             uri: keycloak:admin
             parameters:
               operation: assignRoleToUser
         - transform:
-            constant: "User environment setup completed successfully"
+            expression:
+              constant:
+                expression: "User environment setup completed successfully"
 ----
-
++
 The component configuration, in `application.properties`:
-
++
 [source,properties]
 ----
 camel.component.keycloak.server-url = http://localhost:8080

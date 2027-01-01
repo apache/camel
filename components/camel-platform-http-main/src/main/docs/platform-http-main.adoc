@@ -6,6 +6,7 @@
 :since: 4.0
 :supportlevel: Stable
 :tabs-sync-option:
+:category: http
 
 *Since Camel {since}*
 
@@ -83,6 +84,52 @@ A file on the classpath can be downloaded even if it is not listed (when not usi
 ----
 curl http://localhost:8080/q/download/application.properties
 ----
+
+[summary="staticEnabled serves html, js, css and images from staticSourceDir below staticContextPath; the classpath is served too, so keep secrets out",summary-hash=13328c72]
+== Static files
+
+The server can serve the files of a small web application, next to your routes:
+
+[source,properties]
+----
+camel.server.enabled=true
+camel.server.staticEnabled=true
+camel.server.staticSourceDir=web
+camel.server.staticContextPath=/ui
+----
+
+[cols="1,1",options="header"]
+|===
+| Request | File
+| `/ui/` | `web/index.html`
+| `/ui/page.html` | `web/page.html`
+| `/ui/css/main.css` | `web/css/main.css`
+|===
+
+The default of `staticContextPath` is `/`. A route with the same path goes first.
+
+A file that is not in the directory is looked up on the classpath, in the root and in `META-INF/resources`. So you can
+also put the files in the JAR of the application.
+
+WARNING: Everything on the classpath can be fetched this way, such as `application.properties` in the JAR. Without
+`staticSourceDir`, so can all files of the directory where the application was started. Turn this on for development and
+demos only, or when there are no secrets in these places. For a public website, use a web server.
+
+[summary="A multipart upload goes to a temporary directory and is deleted after the response; maxBodySize gives 413; the options for uploads",summary-hash=663ee9ea]
+== File uploads
+
+xref:ROOT:platform-http-component.adoc#_file_attachments_handling[Platform HTTP] explains how a route gets an uploaded file.
+The server has these options for it:
+
+[cols="3,2,5",options="header"]
+|===
+| Option | Default | Description
+| `camel.server.maxBodySize` | 10 MB | A larger request is answered with status 413. `-1` is no limit.
+| `camel.server.fileUploadEnabled` | `true` | Whether to accept `multipart/form-data` with files.
+| `camel.server.fileUploadDirectory` | a new directory in `java.io.tmpdir` | Where the files are while the route runs.
+| `camel.server.deleteUploadedFilesOnEnd` | `true` | Whether to delete them after the response. To keep a file, let the route copy it.
+| `camel.server.mergeFormAttributes` | `true` | Whether the other fields of the form become headers of the message.
+|===
 
 [summary="Same port 8080: the HTTP server serves /observe and /q with its own host, path, SSL and auth; conflicting options fail startup; camel.management.port",summary-hash=d40e2af1]
 == Sharing the port with the management server

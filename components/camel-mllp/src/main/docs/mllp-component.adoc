@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: health
 
 The MLLP component is specifically designed to handle the nuances of the
 MLLP protocol and provide the functionality required by Healthcare
@@ -37,19 +34,9 @@ charset of MSH-18, or `charsetName` (see <<_character_set>>). Another body, such
 converted to a `byte[]` with the Camel type converter.
 A body that cannot be converted fails the exchange with a `MllpInvalidMessageException`.
 
-Maven users will need to add the following dependency to their pom.xml
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
----------------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-mllp</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
----------------------------------------------------------
-
+include::partial$component-options-links.adoc[]
 
 [summary="Consumer and producer behaviour: HL7 acknowledgements, exchange properties, character set, an example, TLS",summary-hash=e3b0c442]
 == Usage

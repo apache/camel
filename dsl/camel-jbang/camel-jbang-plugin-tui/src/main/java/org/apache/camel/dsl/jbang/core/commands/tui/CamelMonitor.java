@@ -1025,6 +1025,7 @@ public class CamelMonitor extends CamelCommand {
         } finally {
             shellPanel.destroy();
             aiPanel.destroy();
+            ctx.messageRecordings.close();
             ctx.backgroundExecutor.shutdownNow();
             if (ollamaMonitor != null) {
                 ollamaMonitor.close();

@@ -7,12 +7,13 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: security,management
+//Manually maintained attributes
+:infra: keycloak
 
 The Keycloak component supports running operations on Keycloak instance and policy enforcements.
+
+include::partial$component-facts.adoc[]
 
 [summary="Links to the sub-pages: producer (Admin API), consumer (user and admin events), security policies (roles, permissions, introspection)",summary-hash=45be638e]
 == Component Features
@@ -24,17 +25,14 @@ The Keycloak component provides three main functionalities:
 3. **xref:others:keycloak-security.adoc[Security Policies]** - Route-level authorization using Keycloak authentication and authorization services, including role-based access, permission-based access, and OAuth 2.0 token introspection
 
 
-[summary="keycloak://label URI with query options; tables of component options, endpoint options and headers",summary-hash=210fcdc5]
+[summary="keycloak://label URI with query options; tables of component options, endpoint options and headers",summary-hash=e9dd976d]
 == URI Format
 
 ----
 keycloak://label[?options]
 ----
 
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&...`
-
+include::partial$component-options-links.adoc[]
 
 [summary="Short overviews of the producer, the consumer and the security policies, each with a link to its sub-page",summary-hash=e3b0c442]
 == Overview
@@ -85,7 +83,7 @@ template.sendBodyAndHeader("direct:protected", "message",
     "Authorization", "Bearer " + accessToken);
 ----
 
-[summary="Routes protected with .policy(adminPolicy), userPolicy and a rest: route with documentsPolicy, in Java and YAML",summary-hash=6ba0ea9f]
+[summary="Routes protected with .policy(adminPolicy), userPolicy and a rest: route with documentsPolicy, in Java and YAML",summary-hash=9340bcf8]
 === Route Examples
 
 [tabs]
@@ -120,7 +118,9 @@ YAML::
         - policy:
             ref: adminPolicy
         - transform:
-            constant: "Admin access granted"
+            expression:
+              constant:
+                expression: "Admin access granted"
         - to:
             uri: mock:admin
 
@@ -131,7 +131,9 @@ YAML::
         - policy:
             ref: userPolicy
         - transform:
-            constant: "User access granted"
+            expression:
+              constant:
+                expression: "User access granted"
         - to:
             uri: mock:user
 
@@ -146,7 +148,7 @@ YAML::
 ----
 ====
 
-[summary="addFederatedIdentity, removeFederatedIdentity, getFederatedIdentities with CamelKeycloakIdentityProvider and FederatedUserId headers",summary-hash=aeacb3b1]
+[summary="addFederatedIdentity, removeFederatedIdentity, getFederatedIdentities with CamelKeycloakIdentityProvider and FederatedUserId headers",summary-hash=c39d5fca]
 === Federated Identity Operations
 
 Federated identity operations manage the links between a Keycloak user and an external identity provider account
@@ -196,18 +198,28 @@ YAML::
       steps:
         - setHeader:
             name: CamelKeycloakRealmName
-            constant: "myrealm"
+            expression:
+              constant:
+                expression: "myrealm"
         - setHeader:
             name: CamelKeycloakUserId
-            constant: "user-uuid"
+            expression:
+              constant:
+                expression: "user-uuid"
         - setHeader:
             name: CamelKeycloakIdentityProvider
-            constant: "google"
+            expression:
+              constant:
+                expression: "google"
         - setHeader:
             name: CamelKeycloakFederatedUserId
-            constant: "google-account-id"
+            expression:
+              constant:
+                expression: "google-account-id"
         - to:
-            uri: keycloak:admin?operation=addFederatedIdentity
+            uri: keycloak:admin
+            parameters:
+              operation: addFederatedIdentity
 ----
 ====
 
@@ -240,7 +252,7 @@ YAML::
 * Use the principle of least privilege when assigning roles and permissions
 * Consider token expiration and refresh strategies
 
-[summary="CamelAuthorizationException for missing or invalid tokens, missing roles or permissions, unreachable server; onException with 403",summary-hash=0a92625e]
+[summary="CamelAuthorizationException for missing or invalid tokens, missing roles or permissions, unreachable server; onException with 403",summary-hash=3a147e2a]
 == Error Handling
 
 The component throws `CamelAuthorizationException` when:
@@ -276,9 +288,13 @@ YAML::
     steps:
       - setHeader:
           name: "CamelHttpResponseCode"
-          constant: "403"
+          expression:
+            constant:
+              expression: "403"
       - transform:
-          constant: "Access denied"
+          expression:
+            constant:
+              expression: "Access denied"
 ----
 ====
 

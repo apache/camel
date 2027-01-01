@@ -6,113 +6,19 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-The
-http://www.enterpriseintegrationpatterns.com/IdempotentReceiver.html[Idempotent Consumer] from the xref:enterprise-integration-patterns.adoc[EIP
-patterns] is used to filter out duplicate messages.
+An Idempotent Consumer processes each message only once. It takes an id from the message and remembers it. When a message with the same id comes again, the
+steps in its block do not run.
 
-The Idempotent Consumer essentially acts like a
-xref:filter-eip.adoc[Message Filter] to filter out duplicates.
+Duplicates are normal in messaging: a sender tries again after a timeout, or a broker delivers a message again after a restart. When a second
+payment or a second mail is a problem, use an Idempotent Consumer. It is the
+https://www.enterpriseintegrationpatterns.com/patterns/messaging/IdempotentReceiver.html[Idempotent Receiver] from the
+xref:enterprise-integration-patterns.adoc[EIP patterns].
 
-Camel will add the message id eagerly to the repository to detect
-duplication also for xref:manual::exchange.adoc[Exchange]'s' currently in progress.
-On completion Camel will remove the message id from the repository if
-the xref:manual::exchange.adoc[Exchange] failed, otherwise it stays there.
-An Exchange marked with `markRollbackOnly()` or `markRollbackOnlyLast()` counts as
-failed too, even without an exception. Set `removeOnFailure=false` to keep the message id
-of a failed Exchange.
-
-The message id of a failed Exchange is removed when the Exchange is done (unless `completionEager` is
-`true`). If the error handler of a calling route redelivers an Exchange that failed inside the idempotent
-consumer, the redelivered Exchange is processed again: it is not a duplicate of itself. This happens when
-a route calls a sub route with `to("direct:sub")` and the sub route uses `noErrorHandler` (to retry the
-entire sub route), or when the exception escapes a `doTry` block of the sub route. The same holds when a
-`doCatch` of the calling route sends the failed Exchange to the sub route again. An Exchange that failed
-after the idempotent consumer does not run the idempotent consumer again on the redelivery, and with
-`removeOnFailure=false` the redelivery is a duplicate.
-
-[summary="The table of options of the Idempotent Consumer EIP",summary-hash=a2c40cd3]
-== Options
-
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
-[summary="The table of exchange properties of the Idempotent Consumer EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
-
-[summary="Pluggable IdempotentRepository: File, Memory, Caffeine, Cassandra, EHCache, Hazelcast, Infinispan, JCache, JPA, Kafka, MongoDB, Redis, JDBC",summary-hash=f2a471a5]
-== Idempotent Consumer implementations
-
-The idempotent consumer provides a pluggable repository which you can implement
-your own `org.apache.camel.spi.IdempotentRepository`.
-
-Camel provides the following Idempotent Consumer implementations:
-
-* FileIdempotentRepository from `camel-support` JAR
-* MemoryIdempotentRepository from `camel-support` JAR
-* xref:ROOT:caffeine-cache-component.adoc[CaffeineIdempotentRepository]
-* xref:ROOT:cql-component.adoc[CassandraIdempotentRepository]
-xref:ROOT:cql-component.adoc[NamedCassandraIdempotentRepository]
-* xref:ROOT:ehcache-component.adoc[EHCacheIdempotentRepository]
-* xref:ROOT:hazelcast-summary.adoc[HazelcastIdempotentRepository]
-* xref:ROOT:infinispan-component.adoc[InfinispanIdempotentRepository]
-xref:ROOT:infinispan-component.adoc[InfinispanEmbeddedIdempotentRepository]
-xref:ROOT:infinispan-component.adoc[InfinispanRemoteIdempotentRepository]
-* xref:ROOT:jcache-component.adoc[JCacheIdempotentRepository]
-* xref:ROOT:jpa-component.adoc[JpaMessageIdRepository]
-* xref:ROOT:kafka-component.adoc[KafkaIdempotentRepository]
-* xref:ROOT:mongodb-component.adoc[MongoDbIdempotentRepository]
-* xref:ROOT:spring-redis-component.adoc[SpringRedisIdempotentRepository]
-xref:ROOT:spring-redis-component.adoc[SpringRedisStringIdempotentRepository]
-* xref:manual::spring.adoc[SpringCacheIdempotentRepository]
-* xref:ROOT:sql-component.adoc[JdbcMessageIdRepository]
-xref:ROOT:sql-component.adoc[JdbcOrphanLockAwareIdempotentRepository]
-
-[summary="Which repositories add atomically across JVMs: Memory, File, Caffeine only in one JVM; JDBC primary key; Hazelcast, Infinispan, Redis; Kafka eventual",summary-hash=f5727c3c]
-=== Several consumers and clusters
-
-The idempotent consumer calls `add` on the repository, and only the caller that added the key processes the message.
-Whether this holds across JVMs depends on the repository:
-
-* `MemoryIdempotentRepository`, `FileIdempotentRepository` and `CaffeineIdempotentRepository` add atomically only
-within one JVM. Several applications do not share them.
-* `JdbcMessageIdRepository` adds the key in a transaction, and the primary key of the table rejects a second insert of
-the same key. Keep the primary key on `processorName` and `messageId` when you create the table yourself.
-* `HazelcastIdempotentRepository`, `InfinispanRemoteIdempotentRepository`, `SpringRedisIdempotentRepository` and
-`SpringRedisStringIdempotentRepository` add the key atomically in the shared store.
-* `KafkaIdempotentRepository` is eventually consistent. Two applications can both accept the same key before they see
-each other's add, see xref:ROOT:kafka-component.adoc[Kafka].
-
-[summary="remove(key) and clear(); remove the key as last step to reject only in-progress duplicates; JMX DuplicateMessageCount, resetDuplicateMessageCount",summary-hash=8404968d]
-=== Managing the repository
-
-The `IdempotentRepository` API has `remove(key)` to forget one key, so a message with that key is processed again.
-`clear()` forgets all the keys.
-
-To reject a message only while another message with the same key is in progress, remove the key as the last step
-inside the idempotent consumer, for example `.bean(repo, "remove(${header.itemId})")`. A failed exchange already removes
-its key (`removeOnFailure=true`). This works with the default `eager=true` and a repository whose `confirm` does
-nothing, such as `MemoryIdempotentRepository` and `JdbcMessageIdRepository`.
-
-With xref:manual::jmx.adoc[JMX] enabled, each idempotent consumer is a managed processor with:
-
-* the `DuplicateMessageCount` attribute: the number of duplicate messages it has detected
-* the `resetDuplicateMessageCount` operation, which sets this count back to 0
-* the `clear` operation, which clears the repository
-
-[summary="messageId header with MemoryIdempotentRepository, a named repository bean in XML and YAML; FileIdempotentRepository fileName to keep ids",summary-hash=d132c63b]
+[summary="Skip a message whose messageId header was seen before; KeyValueIdempotentRepository in memory; Java, XML and YAML",summary-hash=11b116c4]
 == Example
 
-The idempotent consumer needs an expression that gives the id of each message, and a repository that remembers the ids
-it has seen. In the example below the id is the `messageId` header, and the repository is a `MemoryIdempotentRepository`,
-which keeps the last 1000 ids in memory. A message with an id that is already in the repository is skipped, so it does
-not reach `mock:result`.
-
-In XML and YAML the repository is a bean, and the idempotent consumer refers to it by name.
+The id is the header `messageId`, and the ids are kept in memory. A message with an id that Camel has seen before does not reach
+`mock:result`:
 
 [tabs]
 ====
@@ -121,23 +27,28 @@ Java::
 [source,java]
 ----
 from("direct:start")
-    .idempotentConsumer(header("messageId"), MemoryIdempotentRepository.memoryIdempotentRepository())
-        .to("mock:result");
+    .idempotentConsumer(header("messageId"), new KeyValueIdempotentRepository())
+        .to("mock:result")
+    .end()
+    .log("Done: ${header.messageId}");
 ----
 
 XML::
 +
 [source,xml]
 ----
-<bean name="myRepo" type="org.apache.camel.support.processor.idempotent.MemoryIdempotentRepository"/>
+<camel>
+    <bean name="myRepo" type="org.apache.camel.support.KeyValueIdempotentRepository"/>
 
-<route>
-    <from uri="direct:start"/>
-    <idempotentConsumer idempotentRepository="myRepo">
-        <header>messageId</header>
-        <to uri="mock:result"/>
-    </idempotentConsumer>
-</route>
+    <route>
+        <from uri="direct:start"/>
+        <idempotentConsumer idempotentRepository="myRepo">
+            <header>messageId</header>
+            <to uri="mock:result"/>
+        </idempotentConsumer>
+        <log message="Done: ${header.messageId}"/>
+    </route>
+</camel>
 ----
 
 YAML::
@@ -146,7 +57,190 @@ YAML::
 ----
 - beans:
     - name: myRepo
-      type: org.apache.camel.support.processor.idempotent.MemoryIdempotentRepository
+      type: org.apache.camel.support.KeyValueIdempotentRepository
+
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - idempotentConsumer:
+            expression:
+              header:
+                expression: messageId
+            idempotentRepository: myRepo
+            steps:
+              - to:
+                  uri: mock:result
+        - log:
+            message: "Done: ${header.messageId}"
+----
+====
+
+Only the steps in the block are skipped. The steps after it, here the `log`, run for a duplicate too.
+
+[summary="Use an id of the business, combine values with Simple; a message without id fails, an empty id is one id",summary-hash=f9f12edb]
+== Choosing the id
+
+The id can come from any xref:manual::expression.adoc[expression]. Take something that the sender sets once for each order, payment or event, such as an
+order number. To combine values, use the xref:languages:simple-language.adoc[Simple] language, for example `+${header.customer}-${header.orderNo}+`.
+
+[cols="1,2",options="header"]
+|===
+| The message has | What happens
+
+| No id
+| The message fails with a `NoMessageIdException`.
+
+| An empty text as id
+| This is an id like any other. The first of these messages is processed, and *all others are skipped*. Check the id before, for example with a
+xref:filter-eip.adoc[Filter] or xref:validate-eip.adoc[Validate].
+
+| The id of the broker, such as `JMSMessageID`
+| This finds a message that the broker delivers again. It does not find a message that the sender sends twice, as the broker gives each of them a new id.
+|===
+
+[summary="Table of the repositories: in memory, file, database, cache; which can be used by several applications and which can let ids expire",summary-hash=b9f592ae]
+== [[_idempotent_consumer_implementations]][[_several_consumers_and_clusters]]Where the ids are kept
+
+The ids are in a _repository_. Its class decides whether the ids survive a restart, and whether several instances of the application can share them:
+
+[cols="3,2,3",options="header"]
+|===
+| Repository | Several applications | Ids that are too old
+
+| `KeyValueIdempotentRepository`, without a store
+| No, only in memory
+| *Never removed*, unless you set a <<_a_limit_for_the_ids,limit>>
+
+| `KeyValueIdempotentRepository`, with a xref:keyValueRepository.adoc[key-value store]
+| Yes, when the store is shared and atomic
+| Option `ttl`, or a limit of the store
+
+| `FileIdempotentRepository`
+| No
+| The oldest are removed when the file is larger than 32 MB
+
+| xref:ROOT:sql-component.adoc[`JdbcMessageIdRepository`]
+| Yes, with the primary key on `processorName` and `messageId`
+| Delete old rows of the table yourself
+
+| xref:ROOT:jpa-component.adoc[`JpaMessageIdRepository`]
+| Yes
+| Delete old rows of the table yourself
+
+| xref:ROOT:mongodb-component.adoc[`MongoDbIdempotentRepository`]
+| Yes
+| Delete old documents yourself
+
+| xref:ROOT:cql-component.adoc[`CassandraIdempotentRepository`, `NamedCassandraIdempotentRepository`]
+| Yes
+| Option `ttl`, in seconds
+
+| xref:ROOT:spring-redis-component.adoc[`SpringRedisStringIdempotentRepository`]
+| Yes
+| Option `expiry`, in seconds
+
+| xref:ROOT:spring-redis-component.adoc[`SpringRedisIdempotentRepository`]
+| Yes
+| Never removed
+
+| xref:ROOT:infinispan-component.adoc[`InfinispanRemoteIdempotentRepository`],
+xref:ROOT:hazelcast-summary.adoc[`HazelcastIdempotentRepository`]
+| Yes
+| As the cache or map is configured
+
+| xref:ROOT:kafka-component.adoc[`KafkaIdempotentRepository`]
+| Not strictly: two applications can accept the same id at the same moment
+| As the topic is configured
+
+| xref:ROOT:caffeine-cache-component.adoc[`CaffeineIdempotentRepository`], xref:ROOT:ehcache-component.adoc[`EhcacheIdempotentRepository`]
+| No
+| As the cache is configured
+
+| xref:ROOT:infinispan-embedded-component.adoc[`InfinispanEmbeddedIdempotentRepository`],
+xref:ROOT:jcache-component.adoc[`JCacheIdempotentRepository`], xref:manual::spring.adoc[`SpringCacheIdempotentRepository`]
+| When the cache behind it is shared
+| As the cache is configured
+|===
+
+You can write your own, too: implement `org.apache.camel.spi.IdempotentRepository`.
+
+NOTE: `MemoryIdempotentRepository`, which you find in many older examples, is deprecated since Camel 4.23. It kept only the last 1000 ids, and its successor keeps all ids unless you set a <<_a_limit_for_the_ids,limit>>.
+
+[WARNING]
+====
+Give each Idempotent Consumer a repository of its own. When two of them use the same one, the first adds the id, and the second then takes the message for a
+duplicate and skips it. To share a repository or a key-value store, make the ids different, for example `+orders-${header.messageId}+`.
+====
+
+[summary="ttl on KeyValueIdempotentRepository, and maximumSize on MemoryKeyValueRepository, so the ids do not fill the memory; Java, XML and YAML",summary-hash=736e58a1]
+=== [[_a_limit_for_the_memory]]A limit for the ids
+
+A `KeyValueIdempotentRepository` keeps the id of every message, in memory until the application stops. For an application that runs for a long time, set a limit. There are two, and you can use both:
+
+* `ttl` is how long an id is kept, such as `24h`, counted from the first message with this id. It works with every xref:keyValueRepository.adoc[key-value store], also with Redis or a database.
+* `maximumSize` is how many ids a `MemoryKeyValueRepository` keeps. When there are more, those that were added first are removed.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+MemoryKeyValueRepository store = new MemoryKeyValueRepository();
+store.setMaximumSize(100_000);
+
+KeyValueIdempotentRepository myRepo = new KeyValueIdempotentRepository(store);
+myRepo.setTtl(Duration.ofHours(24));
+
+from("direct:start")
+    .idempotentConsumer(header("messageId"), myRepo)
+        .to("mock:result")
+    .end();
+----
+
+XML::
++
+[source,xml]
+----
+<camel>
+    <bean name="idStore" type="org.apache.camel.support.MemoryKeyValueRepository">
+        <properties>
+            <property key="maximumSize" value="100000"/>
+        </properties>
+    </bean>
+    <bean name="myRepo" type="org.apache.camel.support.KeyValueIdempotentRepository">
+        <properties>
+            <property key="repository" value="#bean:idStore"/>
+            <property key="ttl" value="24h"/>
+        </properties>
+    </bean>
+
+    <route>
+        <from uri="direct:start"/>
+        <idempotentConsumer idempotentRepository="myRepo">
+            <header>messageId</header>
+            <to uri="mock:result"/>
+        </idempotentConsumer>
+    </route>
+</camel>
+----
+
+YAML::
++
+[source,yaml]
+----
+- beans:
+    - name: idStore
+      type: org.apache.camel.support.MemoryKeyValueRepository
+      properties:
+        maximumSize: 100000
+    - name: myRepo
+      type: org.apache.camel.support.KeyValueIdempotentRepository
+      properties:
+        repository: "#bean:idStore"
+        ttl: 24h
+
 - route:
     from:
       uri: direct:start
@@ -162,17 +256,142 @@ YAML::
 ----
 ====
 
-The memory repository forgets the ids when the application stops. To keep them, use `FileIdempotentRepository` or one
-of the repositories listed above. `FileIdempotentRepository` keeps the ids in a file, which you name with its `fileName`
-property, such as when you declare the repository as a bean in YAML. The
-xref:ROOT:file-component.adoc#_using_a_file_based_idempotent_repository[File] component has an example.
+An id that was removed is new again: a late duplicate is processed a second time. So choose a `ttl` that is longer than the time in which duplicates can arrive, and longer than it takes to process a message. Choose a `maximumSize` that is larger than the number of messages in this time.
 
-[summary="skipDuplicate=false lets duplicates through with the CamelDuplicateMessage property, then a choice logs them; Java, XML, YAML",summary-hash=5209f0a6]
-=== Handling the duplicates in the route
+WARNING: Other EIPs can use the same store without being told to. When `idStore` is the only key-value store in the xref:manual::registry.adoc[Registry], each xref:aggregate-eip.adoc[Aggregate] and xref:cache-eip.adoc[Cache] without a repository of its own uses it, too. Then new ids push out the messages of a group that is not complete, and *these messages are lost*. So give such an Aggregate its own `aggregationRepository`.
 
-By default, a duplicate is skipped. When `skipDuplicate` is `false`, a duplicate goes through the idempotent consumer
-too, and the exchange property `CamelDuplicateMessage` is `true`. The route can then decide what to do with it, for
-example log it:
+Both options are new in Camel 4.25. Before, use a xref:keyValueRepository.adoc#_caffeinekeyvaluerepository[Caffeine] store with its `maximumSize`.
+
+[summary="FileIdempotentRepository with fileName keeps the ids after a restart; Java, XML and YAML",summary-hash=b890f01b]
+=== Ids that survive a restart
+
+With a `FileIdempotentRepository`, one application keeps its ids in a file:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+IdempotentRepository repo = FileIdempotentRepository
+    .fileIdempotentRepository(new File("data/ids.dat"));
+
+from("direct:start")
+    .idempotentConsumer(header("messageId"), repo)
+        .to("mock:result")
+    .end();
+----
+
+XML::
++
+[source,xml]
+----
+<camel>
+    <bean name="myRepo" type="org.apache.camel.support.processor.idempotent.FileIdempotentRepository">
+        <properties>
+            <property key="fileName" value="data/ids.dat"/>
+        </properties>
+    </bean>
+
+    <route>
+        <from uri="direct:start"/>
+        <idempotentConsumer idempotentRepository="myRepo">
+            <header>messageId</header>
+            <to uri="mock:result"/>
+        </idempotentConsumer>
+    </route>
+</camel>
+----
+
+YAML::
++
+[source,yaml]
+----
+- beans:
+    - name: myRepo
+      type: org.apache.camel.support.processor.idempotent.FileIdempotentRepository
+      properties:
+        fileName: data/ids.dat
+
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - idempotentConsumer:
+            expression:
+              header:
+                expression: messageId
+            idempotentRepository: myRepo
+            steps:
+              - to:
+                  uri: mock:result
+----
+====
+
+The file consumer has an idempotent repository of its own, see
+xref:ROOT:file-component.adoc#_using_a_file_based_idempotent_repository[File].
+
+[summary="Picture and table of when the id stays or is removed: failure in the block or after it, handled, continued, rollback, completionEager, removeOnFailure, eager",summary-hash=561dd86e]
+== When a message fails
+
+A message that failed must get another chance. So Camel removes the id when the message fails, and the next message with this id is processed:
+
+image::eip/idempotent-consumer-id.svg["By default, the id is added before the steps in the block, and removed at the end of the route when the message failed. With completionEager, this is decided right after the block. With eager set to false, the id is only added at the end of the route, when nothing failed",900]
+
+[cols="3,2",options="header"]
+|===
+| What happened | The next message with the same id
+
+| A step in the block failed, or a step after the block
+| Is processed
+
+| The same, and `onException` has `handled(true)`, or the message went to a dead letter channel
+| Is processed
+
+| The same, and `onException` has `continued(true)`
+| *Is skipped*. The message counts as successful
+
+| The route called `markRollbackOnly()` or `markRollbackOnlyLast()`
+| Is processed
+
+| A step after the block failed, with `completionEager=true`
+| Is skipped. Only the steps in the block count
+
+| Something failed, with `removeOnFailure=false`
+| Is skipped
+|===
+
+The id is removed when the message is done. When a calling route
+xref:manual::error-handler.adoc#_error_handling_across_routes[tries the whole called route again], the message goes through the same Idempotent Consumer
+a second time, and is processed: it is not a duplicate of itself. With `removeOnFailure=false`, it is.
+
+[summary="With eager=true the second of two equal messages is skipped while the first is in progress; with eager=false both are processed",summary-hash=67e89422]
+== Two equal messages at the same time
+
+By default (`eager=true`), Camel adds the id before the steps run. When the same message comes again while the first is in progress, it is skipped.
+When the first then fails, the second is already gone, so the sender must send it again.
+
+With `eager=false`, Camel only looks for the id at the start, and adds it when the message is done. Two equal messages at the same time are then *both* processed.
+
+[summary="With eager=true and a persistent repository, a key added before a crash stays, and the redelivered message is skipped; same transaction, eager=false or JdbcOrphanLockAwareIdempotentRepository",summary-hash=c1ea9837]
+== When the application crashes
+
+With the default `eager=true`, the key is added before the message is processed. When the application crashes in between, a
+repository that survives a restart, such as a file or a database, still has the key. If the source delivers the message
+again, it is then skipped as a duplicate, although it was never processed. To avoid that:
+
+* add the key in the same database transaction as the work, with a `JdbcMessageIdRepository` in a `transacted` route, or
+* set `eager=false`, which adds the key when the message is done. A crash just before that repeats the message, and two
+messages with the same key that are in progress at the same time are both processed, or
+* use the `JdbcOrphanLockAwareIdempotentRepository`, see xref:ROOT:sql-component.adoc[SQL].
+
+See xref:manual::delivery-guarantees.adoc[Delivery Guarantees] for an example with a queue, a database and Kafka.
+
+[summary="skipDuplicate=false lets the duplicate through with the exchange property CamelDuplicateMessage, and a choice decides; Java, XML and YAML",summary-hash=63873c10]
+== Handling the duplicates in the route
+
+To do something with a duplicate, such as to log it or to send the old answer again, set `skipDuplicate` to `false`. The duplicate then goes through the block, too, and
+has the exchange property `CamelDuplicateMessage` with the value `true`:
 
 [tabs]
 ====
@@ -181,7 +400,7 @@ Java::
 [source,java]
 ----
 from("direct:start")
-    .idempotentConsumer(header("messageId"), MemoryIdempotentRepository.memoryIdempotentRepository())
+    .idempotentConsumer(header("messageId"), new KeyValueIdempotentRepository())
         .skipDuplicate(false)
         .choice()
             .when(simple("${exchangeProperty.CamelDuplicateMessage} == true"))
@@ -196,7 +415,7 @@ XML::
 +
 [source,xml]
 ----
-<bean name="myRepo" type="org.apache.camel.support.processor.idempotent.MemoryIdempotentRepository"/>
+<bean name="myRepo" type="org.apache.camel.support.KeyValueIdempotentRepository"/>
 
 <route>
     <from uri="direct:start"/>
@@ -221,7 +440,7 @@ YAML::
 ----
 - beans:
     - name: myRepo
-      type: org.apache.camel.support.processor.idempotent.MemoryIdempotentRepository
+      type: org.apache.camel.support.KeyValueIdempotentRepository
 - route:
     from:
       uri: direct:start
@@ -251,3 +470,34 @@ YAML::
 The route above, drawn by Camel:
 
 image::eip/route-idempotentConsumer.png["Diagram: from direct:start to an idempotent consumer on the header messageId, with a choice in it: a duplicate is logged, and otherwise the message goes to mock:result",716]
+
+[summary="remove(key) and clear(); remove the key as last step to reject only in-progress duplicates; JMX DuplicateMessageCount, resetDuplicateMessageCount",summary-hash=805c8568]
+== Managing the repository
+
+The `IdempotentRepository` API has `remove(key)` to forget one key, so a message with that key is processed again.
+`clear()` forgets all the keys.
+
+To reject a message only while another message with the same key is in progress, remove the key as the last step
+inside the idempotent consumer, for example `.bean(repo, "remove(${header.itemId})")`. A failed exchange already removes
+its key (`removeOnFailure=true`). This works with the default `eager=true` and a repository whose `confirm` does
+nothing, such as `KeyValueIdempotentRepository` and `JdbcMessageIdRepository`.
+
+With xref:manual::jmx.adoc[JMX] enabled, each idempotent consumer is a managed processor with:
+
+* the `DuplicateMessageCount` attribute: the number of duplicate messages it has detected
+* the `resetDuplicateMessageCount` operation, which sets this count back to 0
+* the `clear` operation, which clears the repository
+
+[summary="The table of options of the Idempotent Consumer EIP",summary-hash=a2c40cd3]
+== Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END
+
+[summary="The table of exchange properties of the Idempotent Consumer EIP",summary-hash=e0b1924e]
+== Exchange properties
+
+// eip exchangeProperties: START
+include::partial$eip-exchangeProperties.adoc[]
+// eip exchangeProperties: END

@@ -6,6 +6,7 @@
     "description": "Camel Mail OAuth2 Authenticator for Microsoft Exchange Online",
     "deprecated": false,
     "firstVersion": "3.18.4",
+    "label": "mail,security,cloud",
     "supportLevel": "Stable",
     "groupId": "org.apache.camel",
     "artifactId": "camel-mail-microsoft-oauth",

@@ -6,7 +6,7 @@ This interface provides an abstraction for this pattern of communication between
 The presence of a reply message is optional and depends on the xref:exchange-pattern.adoc[exchange pattern] used in the integration.
 Thanks to this, Apache Camel can support different integration patterns such as:
 
-* xref:components:eips:event-message.adoc[Event Messages]: messages that have only an inbound message
+* xref:next@components:eips:requestReply-eip.adoc#_event_message[Event Messages]: messages that have only an inbound message
 * xref:components:eips:requestReply-eip.adoc[Request and Reply]: the caller waits for a reply message.
 
 [summary="A consumer creates one exchange per message; the anatomy diagram; one current message via getMessage, getOut and setOut deprecated",summary-hash=f3ecde18]
@@ -85,8 +85,8 @@ header. A Camel application that receives the message, and has breadcrumbs enabl
 
 With xref:mdc.adoc[MDC logging], the breadcrumb is in the MDC as `camel.breadcrumbId`.
 
-[summary="Links to the Message Exchange Pattern page and to Using Message Exchange Pattern Annotations",summary-hash=626dfcd2]
+[summary="Links to the Message Exchange Pattern page and to Using Message Exchange Pattern Annotations",summary-hash=f87e510e]
 == Learn More About Exchanges
 
 * xref:manual::exchange-pattern.adoc[Message Exchange Pattern]
-* xref:manual::using-exchange-pattern-annotations.adoc[Using Message Exchange Pattern Annotations]
+* xref:pojo-producing.adoc#_exchange_pattern_annotations[Exchange pattern annotations]

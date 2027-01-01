@@ -7,28 +7,14 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cloud,ai
 //Manually maintained attributes
 :group: Google
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The Google Cloud Speech To Text component provides access to https://cloud.google.com/speech-to-text[Google Cloud Speech-to-Text API] via
 the https://github.com/googleapis/java-speech[Google Cloud Speech Client for Java].
 
-Maven users will need to add the following dependency to their pom.xml
-for this component:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-google-speech-to-text</artifactId>
-    <!-- use the same version as your Camel core version -->
-    <version>x.x.x</version>
-</dependency>
-----
+include::partial$component-facts.adoc[]
 
 [[GoogleSpeechToText-AuthenticationConfiguration]]
 
@@ -60,15 +46,14 @@ component, for example with
 `camel.component.google-speech-to-text.serviceAccountKey=file:/home/user/Downloads/my-key.json`.
 
 
-[summary="google-speech-to-text://operation URI with query options; recognize example in Java, XML, YAML; tables of options and headers",summary-hash=0ae2edaf]
+[summary="google-speech-to-text://operation URI with query options; recognize example in Java, XML, YAML; tables of options and headers",summary-hash=144484a5]
 == URI Format
 
 ----
 google-speech-to-text://operation[?options]
 ----
 
-You can append query options to the URI in the following format,
-`?options=value&option2=value&...`
+include::partial$component-options-links.adoc[]
 
 For example, in order to perform speech recognition on audio data, use the following snippet:
 
@@ -168,7 +153,7 @@ YAML::
 ----
 ====
 
-[summary="recognize with encoding LINEAR16 or FLAC, sampleRateHertz, languageCode; RecognizeRequest with pojoRequest; operation header; response object header",summary-hash=fad38a89]
+[summary="recognize with encoding LINEAR16 or FLAC, sampleRateHertz, languageCode; RecognizeRequest with pojoRequest; operation header; response object header",summary-hash=3c3d6046]
 === Google Cloud Speech To Text Producer Operation examples
 
 - `recognize`: this operation transcribes audio data to text. The message body should contain the audio data as a `byte[]`.
@@ -337,7 +322,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelGoogleCloudSpeechToTextOperation
-            constant: recognize
+            expression:
+              constant:
+                expression: recognize
         - to:
             uri: google-speech-to-text://recognize
             parameters:

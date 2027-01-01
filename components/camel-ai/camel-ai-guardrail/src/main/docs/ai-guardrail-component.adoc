@@ -7,12 +7,9 @@
 :supportlevel: Preview
 :tabs-sync-option:
 :component-header: Only consumer is supported
+:category: ai
 //Manually maintained attributes
 :group: AI
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The AI Guardrail component makes a Camel route a guardrail: it checks the user text before it reaches an AI model
 (`type=input`), or the answer of the model (`type=output`). Guardrails are attached by tag, like
@@ -21,20 +18,9 @@ xref:ai-tool-component.adoc[AI Tool] routes.
 The outcomes and the chain rules are those of LangChain4j, and the routes run as LangChain4j `InputGuardrail` and
 `OutputGuardrail`. Use a route for what a guardrail class cannot do, such as asking a moderation service.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-ai-guardrail</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="ai-guardrail URI with a name, type=input or output, tags, order, implicitSuccess, timeout, or a configuration bean; the tables of options and headers",summary-hash=5263cf30]
+[summary="ai-guardrail URI with a name, type=input or output, tags, order, implicitSuccess, timeout, or a configuration bean; the tables of options and headers",summary-hash=b77a0ff2]
 == URI format
 
 ----
@@ -42,7 +28,9 @@ ai-guardrail:name?type=input|output&tags=tag1,tag2[&order=10][&implicitSuccess=t
 ai-guardrail:name?configuration=#bean
 ----
 
-[summary="The checked text is the body; CamelAiGuardrail* properties; CamelAiGuardrailOutcome success, rewrite, failure, fatal, retry, reprompt; Java, YAML",summary-hash=2515731d]
+include::partial$component-options-links.adoc[]
+
+[summary="The checked text is the body; CamelAiGuardrail* properties; CamelAiGuardrailOutcome success, rewrite, failure, fatal, retry, reprompt; Java, YAML",summary-hash=49e8cd10]
 == Usage
 
 A guardrail route gets the text to check as the body: the user text (`input`) or the answer of the model (`output`).
@@ -86,28 +74,37 @@ YAML::
 +
 [source,yaml]
 ----
-- from:
-    uri: ai-guardrail:no-ssn
-    parameters:
-      type: input
-      tags: support
-      order: 10
-    steps:
-      - choice:
-          when:
-            - simple: "${body} regex '(?s).*\\b\\d{3}-\\d{2}-\\d{4}\\b.*'"
+- route:
+    from:
+      uri: ai-guardrail:no-ssn
+      parameters:
+        type: input
+        tags: support
+        order: 10
+      steps:
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${body} regex '(?s).*\\b\\d{3}-\\d{2}-\\d{4}\\b.*'"
+                steps:
+                  - setHeader:
+                      name: CamelAiGuardrailOutcome
+                      expression:
+                        constant:
+                          expression: failure
+                  - setHeader:
+                      name: CamelAiGuardrailMessage
+                      expression:
+                        constant:
+                          expression: SSN is not allowed
+            otherwise:
               steps:
                 - setHeader:
                     name: CamelAiGuardrailOutcome
-                    constant: failure
-                - setHeader:
-                    name: CamelAiGuardrailMessage
-                    constant: SSN is not allowed
-          otherwise:
-            steps:
-              - setHeader:
-                  name: CamelAiGuardrailOutcome
-                  constant: success
+                    expression:
+                      constant:
+                        expression: success
 ----
 ====
 

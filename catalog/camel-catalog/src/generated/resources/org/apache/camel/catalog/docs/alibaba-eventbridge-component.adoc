@@ -7,35 +7,23 @@
 :supportlevel: Preview
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cloud,messaging
 //Manually maintained attributes
 :group: Alibaba Cloud
 
-*Since Camel {since}*
-
-*{component-header}*
-
 The Alibaba Cloud EventBridge component allows you to publish CloudEvents to an EventBridge event bus.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-alibaba-eventbridge</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="alibaba-eventbridge:operation URI syntax; the tables of component options, endpoint options and message headers",summary-hash=2ab2dd3b]
+[summary="alibaba-eventbridge:operation URI syntax; the tables of component options, endpoint options and message headers",summary-hash=7621041b]
 == URI format
 
 [source]
 ----
 alibaba-eventbridge:operation[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 [summary="Producer details: HTTPS, headers, Map body keys, validation and caching, untrusted ingress, allowedEventSources, response, operations",summary-hash=e3b0c442]
 == Usage

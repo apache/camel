@@ -7,36 +7,25 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: messaging
 //Manually maintained attributes
 :group: Spring
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: rabbitmq
 
 The Spring RabbitMQ component allows you to produce and consume messages from
 http://www.rabbitmq.com/[RabbitMQ] instances. Using the Spring RabbitMQ
 client.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-spring-rabbitmq</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="spring-rabbitmq:exchangeName; the exchange producers send to and consumer queues bind to; tables of options and headers",summary-hash=27136a02]
+[summary="spring-rabbitmq:exchangeName; the exchange producers send to and consumer queues bind to; tables of options and headers",summary-hash=ef9119c4]
 == URI format
 
 ----
 spring-rabbitmq:exchangeName?[options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 The exchange name determines the exchange to which the produced 
 messages will be sent to. In the case of consumers, the exchange name 
@@ -45,7 +34,7 @@ determines the exchange the queue will be bound to.
 [summary="Connection factory, TLS, dead brokers, auto declare, message mapping, delayed delivery, request/reply, dynamic destinations, acknowledgement and retries",summary-hash=e3b0c442]
 == Usage
 
-[summary="CachingConnectionFactory bean; a single ConnectionFactory in the registry is used; connectionFactory per endpoint for several brokers",summary-hash=a2505832]
+[summary="CachingConnectionFactory bean; a single ConnectionFactory in the registry is used; connectionFactory per endpoint for several brokers",summary-hash=5476bacf]
 === Using a connection factory
 
 To connect to RabbitMQ, you need to set up a `ConnectionFactory` (same as with JMS) with the login details such as:
@@ -54,8 +43,10 @@ TIP: It is recommended to use `CachingConnectionFactory` from spring-rabbit as i
 
 [source,xml]
 ----
-<bean id="rabbitConnectionFactory" class="org.springframework.amqp.rabbit.connection.CachingConnectionFactory">
-  <property name="uri" value="amqp://localhost:5672"/>
+<bean name="rabbitConnectionFactory" type="org.springframework.amqp.rabbit.connection.CachingConnectionFactory">
+  <properties>
+    <property key="uri" value="amqp://localhost:5672"/>
+  </properties>
 </bean>
 ----
 
@@ -76,12 +67,10 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-  <route>
-    <from uri="direct:cheese"/>
-    <to uri="spring-rabbitmq:foo?routingKey=cheese"/>
-  </route>
-</camelContext>
+<route>
+  <from uri="direct:cheese"/>
+  <to uri="spring-rabbitmq:foo?routingKey=cheese"/>
+</route>
 ----
 
 YAML::
@@ -133,7 +122,7 @@ CachingConnectionFactory connectionFactory = new CachingConnectionFactory(rabbit
 WARNING: An `amqps://` URI on its own, or `useSslProtocol()` without an `SSLContext`, makes the RabbitMQ client trust
 every server certificate. Use it only for tests.
 
-[summary="Publisher confirms with confirm=auto and confirmTimeout; heartbeat, channelRpcTimeout; duplicates up to prefetchCount; shutdownTimeout on stop",summary-hash=40df6751]
+[summary="Publisher confirms with confirm=auto and confirmTimeout; heartbeat, channelRpcTimeout; duplicates up to prefetchCount; shutdownTimeout on stop",summary-hash=59b4c3dd]
 === Noticing a dead or silent broker
 
 How soon a route notices a broker that stopped answering without closing the connection (the host is gone, or a
@@ -159,10 +148,12 @@ of the client, 10 minutes by default.
 
 [source,xml]
 ----
-<bean id="rabbitConnectionFactory" class="org.springframework.amqp.rabbit.connection.CachingConnectionFactory">
-  <property name="uri" value="amqp://localhost:5672"/>
-  <property name="publisherConfirmType" value="SIMPLE"/>
-  <property name="requestedHeartBeat" value="15"/>
+<bean name="rabbitConnectionFactory" type="org.springframework.amqp.rabbit.connection.CachingConnectionFactory">
+  <properties>
+    <property key="uri" value="amqp://localhost:5672"/>
+    <property key="publisherConfirmType" value="SIMPLE"/>
+    <property key="requestedHeartBeat" value="15"/>
+  </properties>
 </bean>
 ----
 
@@ -378,7 +369,7 @@ YAML::
 ----
 ====
 
-[summary="CamelSpringRabbitmqDeliveryTime header: time to deliver at, quorum queues of RabbitMQ 4.4; accepted types, x-opt-delivery-time, TTL, x-delay plugin",summary-hash=8ba064bc]
+[summary="CamelSpringRabbitmqDeliveryTime header: time to deliver at, quorum queues of RabbitMQ 4.4; accepted types, x-opt-delivery-time, TTL, x-delay plugin",summary-hash=03ad4d3b]
 === Delayed delivery
 
 A quorum queue of RabbitMQ 4.4 or newer holds a message back until its delivery time. No plugin and no queue argument is
@@ -426,7 +417,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelSpringRabbitmqDeliveryTime
-            simple: "${date:now+15m}"
+            expression:
+              simple:
+                expression: "${date:now+15m}"
         - to:
             uri: spring-rabbitmq:orders
             parameters:

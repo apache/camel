@@ -2,6 +2,7 @@
 package org.apache.camel.support;
 
 import javax.annotation.processing.Generated;
+import java.util.Locale;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.spi.PropertyConfigurerGetter;
@@ -16,17 +17,31 @@ public class MemoryKeyValueRepositoryConfigurer extends org.apache.camel.support
 
     @Override
     public boolean configure(CamelContext camelContext, Object obj, String name, Object value, boolean ignoreCase) {
-        return false;
+        org.apache.camel.support.MemoryKeyValueRepository target = (org.apache.camel.support.MemoryKeyValueRepository) obj;
+        switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
+        case "maximumsize":
+        case "maximumSize": target.setMaximumSize(property(camelContext, int.class, value)); return true;
+        default: return false;
+        }
     }
 
     @Override
     public Class<?> getOptionType(String name, boolean ignoreCase) {
-        return null;
+        switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
+        case "maximumsize":
+        case "maximumSize": return int.class;
+        default: return null;
+        }
     }
 
     @Override
     public Object getOptionValue(Object obj, String name, boolean ignoreCase) {
-        return null;
+        org.apache.camel.support.MemoryKeyValueRepository target = (org.apache.camel.support.MemoryKeyValueRepository) obj;
+        switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
+        case "maximumsize":
+        case "maximumSize": return target.getMaximumSize();
+        default: return null;
+        }
     }
 }
 

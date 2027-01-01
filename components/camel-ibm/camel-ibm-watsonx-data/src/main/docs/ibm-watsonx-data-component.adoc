@@ -7,12 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cloud,database
 //Manually maintained attributes
 :group: IBM
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The IBM watsonx.data component provides integration with
 https://www.ibm.com/products/watsonx-data[IBM watsonx.data], an open lakehouse platform for data
@@ -20,6 +17,8 @@ analytics and AI workloads. It allows you to manage catalogs, schemas, tables, q
 storage registrations programmatically.
 
 This component is built on top of the https://github.com/IBM/watsonxdata-java-sdk[IBM watsonx.data Java SDK].
+
+include::partial$component-facts.adoc[]
 
 [summary="An IBM Cloud account with watsonx.data access, an IBM Cloud API key and the watsonx.data service URL of your region",summary-hash=d516c5d4]
 == Prerequisites
@@ -32,12 +31,14 @@ To use this component, you need:
 * An IBM Cloud API key
 * The watsonx.data service URL for your region
 
-[summary="ibm-watsonx-data:label, where label is a logical endpoint name; the tables of options and headers",summary-hash=f46da5a8]
+[summary="ibm-watsonx-data:label, where label is a logical endpoint name; the tables of options and headers",summary-hash=640b1797]
 == URI Format
 
 ----
 ibm-watsonx-data:label[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where `label` is a logical name for the endpoint.
 
@@ -298,7 +299,7 @@ YAML::
 ----
 ====
 
-[summary="Java, XML and YAML: createSchema with the CamelIBMWatsonxDataSchemaName and CamelIBMWatsonxDataCustomPath (s3a path) headers",summary-hash=1f9c7d62]
+[summary="Java, XML and YAML: createSchema with the CamelIBMWatsonxDataSchemaName and CamelIBMWatsonxDataCustomPath (s3a path) headers",summary-hash=0f9153da]
 === Create a Schema
 
 [tabs]
@@ -341,10 +342,14 @@ YAML::
       steps:
         - setHeader:
             name: CamelIBMWatsonxDataSchemaName
-            constant: new_schema
+            expression:
+              constant:
+                expression: new_schema
         - setHeader:
             name: CamelIBMWatsonxDataCustomPath
-            constant: "s3a://my-bucket/new_schema"
+            expression:
+              constant:
+                expression: "s3a://my-bucket/new_schema"
         - to:
             uri: ibm-watsonx-data:lakehouse
             parameters:
@@ -358,7 +363,7 @@ YAML::
 ----
 ====
 
-[summary="Java, XML and YAML: updateTable with CamelIBMWatsonxDataTableName and a JSON text body patch that sets a new name",summary-hash=7e968577]
+[summary="Java, XML and YAML: updateTable with CamelIBMWatsonxDataTableName and a JSON text body patch that sets a new name",summary-hash=6c4d5b0f]
 === Rename a Table
 
 The patch of the table can be a JSON object as text, for example from a file or an HTTP request:
@@ -403,9 +408,13 @@ YAML::
       steps:
         - setHeader:
             name: CamelIBMWatsonxDataTableName
-            constant: orders
+            expression:
+              constant:
+                expression: orders
         - setBody:
-            constant: '{"name": "orders_v2"}'
+            expression:
+              constant:
+                expression: '{"name": "orders_v2"}'
         - to:
             uri: ibm-watsonx-data:lakehouse
             parameters:

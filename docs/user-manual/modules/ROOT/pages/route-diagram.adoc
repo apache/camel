@@ -163,12 +163,19 @@ which other routes, and optionally which external systems (Kafka, HTTP, database
 - **Topology Diagram**: Shows connections _between_ routes — how routes are wired together via shared endpoints
   like `direct`, `seda`, `kafka`, etc.
 
-[summary="External systems such as Kafka brokers, HTTP services, databases and cloud services drawn as separate nodes in the topology",summary-hash=6b71d19b]
+[summary="External systems such as Kafka brokers, HTTP services, databases and cloud services drawn as separate nodes in the topology",summary-hash=3e6b1ead]
 === External Endpoints
 
 External systems such as Kafka brokers, HTTP services, databases, and cloud services can be shown as
 separate nodes in the topology diagram. This makes it easy to see how your Camel routes interact with
 the outside world.
+
+These are the systems that a route consumes from, the ones it sends to (`to`, `toD`, `wireTap`), and the ones it gets
+data from while it routes a message (`enrich`, `pollEnrich`, `poll`). The arrow points from the route to the system, and
+up to the route for `pollEnrich` and `poll`, as the route only reads from the system.
+
+An address with an expression in it, such as `http:stock/items/${header.id}`, is shown as it is written. An address that
+is only an expression, such as `${header.target}`, is not shown, as the system is not known until there is a message.
 
 [summary="endpointIdentity metadata: URIs that differ only in an identity query parameter, such as the couchbase bucket, are different destinations",summary-hash=da64d3d5]
 === Endpoint Identity

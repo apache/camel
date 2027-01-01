@@ -32,6 +32,9 @@ final class McpToolNames {
 
     private static final Map<String, String> NAMES = Map.of(
             "list_processes", "camel_runtime_processes",
+            "trace_control", "camel_runtime_trace",
+            "record_messages", "camel_runtime_record",
+            "replay_messages", "camel_runtime_replay",
             "list_examples", "camel_catalog_examples",
             "get_example_file", "camel_catalog_example_file");
 

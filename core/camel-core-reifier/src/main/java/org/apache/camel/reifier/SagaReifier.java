@@ -24,6 +24,7 @@ import org.apache.camel.Endpoint;
 import org.apache.camel.Expression;
 import org.apache.camel.Processor;
 import org.apache.camel.Route;
+import org.apache.camel.builder.EndpointProducerBuilder;
 import org.apache.camel.model.ProcessorDefinition;
 import org.apache.camel.model.ProcessorDefinitionHelper;
 import org.apache.camel.model.PropertyExpressionDefinition;
@@ -58,33 +59,11 @@ public class SagaReifier extends ProcessorReifier<SagaDefinition> {
                                                + " saga in YAML. See the 4.25 upgrade guide.");
         }
 
-        // compensation
-        String uri = definition.getCompensationEndpointProducerBuilder() != null ? null : definition.getCompensation();
-        // route templates should pre parse uri as they have dynamic values as part of their template parameters
         RouteDefinition rd = ProcessorDefinitionHelper.getRoute(definition);
-        if (uri != null && rd != null && rd.isTemplate() != null && rd.isTemplate()) {
-            uri = EndpointHelper.resolveEndpointUriPropertyPlaceholders(camelContext, uri);
-        }
-        Endpoint compensationEndpoint = null;
-        if (definition.getCompensationEndpointProducerBuilder() != null) {
-            // the builder binds its object-valued options, as for to
-            compensationEndpoint = definition.getCompensationEndpointProducerBuilder().resolve(camelContext);
-        } else if (uri != null) {
-            compensationEndpoint = camelContext.getEndpoint(uri);
-        }
-
-        // completion
-        uri = definition.getCompletionEndpointProducerBuilder() != null ? null : definition.getCompletion();
-        // route templates should pre parse uri as they have dynamic values as part of their template parameters
-        if (uri != null && rd != null && rd.isTemplate() != null && rd.isTemplate()) {
-            uri = EndpointHelper.resolveEndpointUriPropertyPlaceholders(camelContext, uri);
-        }
-        Endpoint completionEndpoint = null;
-        if (definition.getCompletionEndpointProducerBuilder() != null) {
-            completionEndpoint = definition.getCompletionEndpointProducerBuilder().resolve(camelContext);
-        } else if (uri != null) {
-            completionEndpoint = camelContext.getEndpoint(uri);
-        }
+        Endpoint compensationEndpoint
+                = resolveSagaEndpoint(definition.getCompensationEndpointProducerBuilder(), definition.getCompensation(), rd);
+        Endpoint completionEndpoint
+                = resolveSagaEndpoint(definition.getCompletionEndpointProducerBuilder(), definition.getCompletion(), rd);
 
         Map<String, Expression> optionsMap = new TreeMap<>();
         if (definition.getOptions() != null) {
@@ -139,6 +118,21 @@ public class SagaReifier extends ProcessorReifier<SagaDefinition> {
                 .propagation(propagation).completionMode(completionMode).build();
         answer.setDisabled(isDisabled(camelContext, definition));
         return answer;
+    }
+
+    /**
+     * Resolves the endpoint of the compensation or of the completion: the Endpoint DSL builder first, then the uri.
+     */
+    private Endpoint resolveSagaEndpoint(EndpointProducerBuilder builder, String uri, RouteDefinition rd) {
+        if (builder != null) {
+            // the builder binds its object-valued options, as for to
+            return builder.resolve(camelContext);
+        }
+        // route templates should pre parse uri as they have dynamic values as part of their template parameters
+        if (uri != null && rd != null && rd.isTemplate() != null && rd.isTemplate()) {
+            uri = EndpointHelper.resolveEndpointUriPropertyPlaceholders(camelContext, uri);
+        }
+        return uri != null ? camelContext.getEndpoint(uri) : null;
     }
 
     /**

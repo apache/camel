@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: messaging
 
 The Dynamic Router Control endpoint is a special type of endpoint in the Dynamic Router component where routing
 participants can subscribe or unsubscribe dynamically at runtime. By sending control messages to this endpoint,
@@ -18,12 +15,16 @@ participants can specify their own routing rules and alter the dynamic rule base
 real-time. Participants can choose between using URI query parameters, and sending a control message as the exchange
 message body.
 
-[summary="dynamic-router-control:controlAction with options; the tables of options and headers",summary-hash=284715a8]
+include::partial$component-facts.adoc[]
+
+[summary="dynamic-router-control:controlAction with options; the tables of options and headers",summary-hash=20f85337]
 == URI format
 
 ----
 dynamic-router-control:controlAction[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 [summary="predicateBean, predicate and expressionLanguage on the URI or in the message; allowPredicateFromMessage=true, off by default; endpoint fallbacks",summary-hash=c7cd429c]
 == Supplying the subscription predicate
@@ -293,7 +294,7 @@ following:
 Predicate msgType = header("messageType").isEqualTo("payment");
 ----
 
-[summary="subscribeWithPredicateExpression, subscribeWithPredicateBean, subscribeWithPredicateInstance, removeSubscription, getSubscriptionsMap, statistics",summary-hash=79620119]
+[summary="subscribeWithPredicateExpression, subscribeWithPredicateBean, subscribeWithPredicateInstance, removeSubscription, getSubscriptionsMap, statistics",summary-hash=9497829f]
 == JMX Control and Monitoring Operations
 
 The Dynamic Router Control component supports some JMX operations that allow you to control and monitor the component.
@@ -305,7 +306,9 @@ supported.  For more information about JMX, see the xref:manual::jmx.adoc[JMX] d
 .Subscribing with a predicate expression
 [source,java]
 ----
-String subscribeWithPredicateExpression(String, String, String, int, String, String, boolean)
+String subscribeWithPredicateExpression(
+        String subscribeChannel, String subscriptionId, String destinationUri, int priority,
+        String predicate, String expressionLanguage, boolean update)
 ----
 This operation provides the ability to subscribe to a channel with a predicate expression. The parameters, in order, are
 as follows:
@@ -323,7 +326,9 @@ as follows:
 .Subscribing with a predicate bean
 [source,java]
 ----
-String subscribeWithPredicateBean(String, String, String, int, String, boolean)
+String subscribeWithPredicateBean(
+        String subscribeChannel, String subscriptionId, String destinationUri, int priority,
+        String predicateBean, boolean update)
 ----
 This operation provides the ability to subscribe to a channel with the name of a Predicate that has been bound in the
 registry. The parameters, in order, are as follows:
@@ -340,7 +345,9 @@ registry. The parameters, in order, are as follows:
 .Subscribing with a predicate instance
 [source,java]
 ----
-String subscribeWithPredicateInstance(String, String, String, int, Object, boolean)
+String subscribeWithPredicateInstance(
+        String subscribeChannel, String subscriptionId, String destinationUri, int priority,
+        Object predicate, boolean update)
 ----
 This operation provides the ability to subscribe to a channel with an instance of a Predicate. The parameters, in order,
 are as follows:
@@ -357,7 +364,7 @@ are as follows:
 .Unsubscribing
 [source,java]
 ----
-boolean removeSubscription(String, String)
+boolean removeSubscription(String subscribeChannel, String subscriptionId)
 ----
 This operation provides the ability to unsubscribe from a channel. The parameters, in order, are as follows:
 

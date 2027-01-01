@@ -242,7 +242,8 @@ public class MDCService extends ServiceSupport implements CamelMDCService {
 
     // Set/unset those headers selected by the user.
     private void userSelectedHeadersMDC(Exchange exchange, boolean push) {
-        for (String customHeader : getCustomHeaders().split(",")) {
+        for (String name : getCustomHeaders().split(",")) {
+            String customHeader = name.trim();
             if (customHeader.contains("*")) {
                 for (String filteredHeader : filter(exchange.getIn().getHeaders().keySet(), customHeader)) {
                     String value = exchange.getIn().getHeader(filteredHeader, String.class);
@@ -300,7 +301,8 @@ public class MDCService extends ServiceSupport implements CamelMDCService {
         if (customHeaders.equals("*")) {
             return true;
         }
-        for (String customHeader : customHeaders.split(",")) {
+        for (String name : customHeaders.split(",")) {
+            String customHeader = name.trim();
             if (customHeader.contains("*") ? matches(customHeader, header) : customHeader.equals(header)) {
                 return true;
             }
@@ -376,7 +378,8 @@ public class MDCService extends ServiceSupport implements CamelMDCService {
 
     // Set/unset those properties selected by the user.
     private void userSelectedPropertiesMDC(Exchange exchange, boolean push) {
-        for (String customProperty : getCustomProperties().split(",")) {
+        for (String name : getCustomProperties().split(",")) {
+            String customProperty = name.trim();
             if (customProperty.contains("*")) {
                 for (String filteredProperty : filter(exchange.getProperties().keySet(), customProperty)) {
                     String value = exchange.getProperty(filteredProperty, String.class);

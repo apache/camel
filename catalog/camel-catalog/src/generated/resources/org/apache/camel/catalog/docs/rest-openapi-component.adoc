@@ -7,11 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: rest,api
 
 The REST OpenApi configures rest producers from
 https://www.openapis.org/[OpenApi] (Open API) specification document and
@@ -25,25 +21,18 @@ interface. Currently, known working components are:
 
 IMPORTANT: Only OpenAPI spec version 3.x is supported. You cannot use the old Swagger 2.0 spec.
 
-Maven users will need to add the following dependency to their
-`pom.xml` for this component:
+TIP: Is this the right one? See xref:manual::choosing.adoc#_http[Which one should I use] for HTTP.
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-rest-openapi</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
+include::partial$component-facts.adoc[]
 
-[summary="rest-openapi:[specificationPath#]operationId; spec loading, host and basePath overrides, componentName delegate lookup, auth options",summary-hash=9ceea836]
+[summary="rest-openapi:[specificationPath#]operationId; spec loading, host and basePath overrides, componentName delegate lookup, auth options",summary-hash=dafb5678]
 == URI format
 
 ----
 rest-openapi:[specificationPath#]operationId
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where `operationId` is the ID of the operation in the OpenApi
 specification, and `specificationPath` is the path to the
@@ -111,7 +100,7 @@ rest-openapi endpoints call the same operation.
 [summary="Contract-first Rest DSL, calling operations, consumer OAuth bearer validation and restricting $ref external references",summary-hash=e3b0c442]
 == Usage
 
-[summary="Serve a contract with rest().openApi(): each operation routed to direct:operationId; Java, XML, YAML",summary-hash=579e9452]
+[summary="Serve a contract with rest().openApi(): each operation routed to direct:operationId; Java, XML, YAML",summary-hash=fe6452b6]
 === Contract-first REST DSL
 
 To serve the operations of an OpenAPI contract, use the Rest DSL in _contract-first_ mode rather than a
@@ -158,7 +147,9 @@ YAML::
       uri: direct:getPetById
       steps:
         - setBody:
-            simple: '{"id": ${header.petId}, "name": "Rex"}'
+            expression:
+              simple:
+                expression: '{"id": ${header.petId}, "name": "Rex"}'
 ----
 ====
 

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="268" viewBox="0 0 900 268" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>Eight messages that take 0.7 seconds each, with a limit of 3. With TotalRequests, messages 1 to 3 start at once, 4 to 6 after one second, and 7 and 8 after two seconds. With ConcurrentRequests, message 4 to 6 start as soon as 1 to 3 are done</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="900" height="268" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="900" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="900" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="900" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="13" font-weight="600" fill="#151515">Eight messages, each takes 0.7 seconds, with a limit of 3</text>
+  <line x1="210" y1="50" x2="210" y2="236" stroke="#d2d2d2" stroke-dasharray="3 4"/>
+  <text x="210" y="256" font-size="11" fill="#6a6e73" text-anchor="middle">0 s</text>
+  <line x1="410" y1="50" x2="410" y2="236" stroke="#d2d2d2" stroke-dasharray="3 4"/>
+  <text x="410" y="256" font-size="11" fill="#6a6e73" text-anchor="middle">1 s</text>
+  <line x1="610" y1="50" x2="610" y2="236" stroke="#d2d2d2" stroke-dasharray="3 4"/>
+  <text x="610" y="256" font-size="11" fill="#6a6e73" text-anchor="middle">2 s</text>
+  <line x1="810" y1="50" x2="810" y2="236" stroke="#d2d2d2" stroke-dasharray="3 4"/>
+  <text x="810" y="256" font-size="11" fill="#6a6e73" text-anchor="middle">3 s</text>
+  <text x="16" y="84" font-size="13" font-weight="600" fill="#151515" font-family="'Red Hat Mono', Menlo, monospace">TotalRequests</text>
+  <text x="16" y="102" font-size="11" fill="#6a6e73">3 can start per second</text>
+  <rect x="212" y="56" width="136" height="20" rx="4" fill="#f3faf2" stroke="#3e8635" stroke-width="1.5"/>
+  <text x="280.0" y="70.5" font-size="11" font-weight="600" fill="#151515" text-anchor="middle">1</text>
+  <rect x="212" y="80" width="136" height="20" rx="4" fill="#f3faf2" stroke="#3e8635" stroke-width="1.5"/>
+  <text x="280.0" y="94.5" font-size="11" font-weight="600" fill="#151515" text-anchor="middle">2</text>
+  <rect x="212" y="104" width="136" height="20" rx="4" fill="#f3faf2" stroke="#3e8635" stroke-width="1.5"/>
+  <text x="280.0" y="118.5" font-size="11" font-weight="600" fill="#151515" text-anchor="middle">3</text>
+  <rect x="412" y="56" width="136" height="20" rx="4" fill="#f3faf2" stroke="#3e8635" stroke-width="1.5"/>
+  <text x="480.0" y="70.5" font-size="11" font-weight="600" fill="#151515" text-anchor="middle">4</text>
+  <rect x="412" y="80" width="136" height="20" rx="4" fill="#f3faf2" stroke="#3e8635" stroke-width="1.5"/>
+  <text x="480.0" y="94.5" font-size="11" font-weight="600" fill="#151515" text-anchor="middle">5</text>
+  <rect x="412" y="104" width="136" height="20" rx="4" fill="#f3faf2" stroke="#3e8635" stroke-width="1.5"/>
+  <text x="480.0" y="118.5" font-size="11" font-weight="600" fill="#151515" text-anchor="middle">6</text>
+  <rect x="612" y="56" width="136" height="20" rx="4" fill="#f3faf2" stroke="#3e8635" stroke-width="1.5"/>
+  <text x="680.0" y="70.5" font-size="11" font-weight="600" fill="#151515" text-anchor="middle">7</text>
+  <rect x="612" y="80" width="136" height="20" rx="4" fill="#f3faf2" stroke="#3e8635" stroke-width="1.5"/>
+  <text x="680.0" y="94.5" font-size="11" font-weight="600" fill="#151515" text-anchor="middle">8</text>
+  <line x1="16" y1="142" x2="884" y2="142" stroke="#d2d2d2"/>
+  <text x="16" y="178" font-size="13" font-weight="600" fill="#151515" font-family="'Red Hat Mono', Menlo, monospace">ConcurrentRequests</text>
+  <text x="16" y="196" font-size="11" fill="#6a6e73">3 can run at a time</text>
+  <rect x="212" y="150" width="136" height="20" rx="4" fill="#fff4e5" stroke="#f0ab00" stroke-width="1.5"/>
+  <text x="280.0" y="164.5" font-size="11" font-weight="600" fill="#151515" text-anchor="middle">1</text>
+  <rect x="212" y="174" width="136" height="20" rx="4" fill="#fff4e5" stroke="#f0ab00" stroke-width="1.5"/>
+  <text x="280.0" y="188.5" font-size="11" font-weight="600" fill="#151515" text-anchor="middle">2</text>
+  <rect x="212" y="198" width="136" height="20" rx="4" fill="#fff4e5" stroke="#f0ab00" stroke-width="1.5"/>
+  <text x="280.0" y="212.5" font-size="11" font-weight="600" fill="#151515" text-anchor="middle">3</text>
+  <rect x="352.0" y="150" width="136" height="20" rx="4" fill="#fff4e5" stroke="#f0ab00" stroke-width="1.5"/>
+  <text x="420.0" y="164.5" font-size="11" font-weight="600" fill="#151515" text-anchor="middle">4</text>
+  <rect x="352.0" y="174" width="136" height="20" rx="4" fill="#fff4e5" stroke="#f0ab00" stroke-width="1.5"/>
+  <text x="420.0" y="188.5" font-size="11" font-weight="600" fill="#151515" text-anchor="middle">5</text>
+  <rect x="352.0" y="198" width="136" height="20" rx="4" fill="#fff4e5" stroke="#f0ab00" stroke-width="1.5"/>
+  <text x="420.0" y="212.5" font-size="11" font-weight="600" fill="#151515" text-anchor="middle">6</text>
+  <rect x="492.0" y="150" width="136" height="20" rx="4" fill="#fff4e5" stroke="#f0ab00" stroke-width="1.5"/>
+  <text x="560.0" y="164.5" font-size="11" font-weight="600" fill="#151515" text-anchor="middle">7</text>
+  <rect x="492.0" y="174" width="136" height="20" rx="4" fill="#fff4e5" stroke="#f0ab00" stroke-width="1.5"/>
+  <text x="560.0" y="188.5" font-size="11" font-weight="600" fill="#151515" text-anchor="middle">8</text>
+</svg>

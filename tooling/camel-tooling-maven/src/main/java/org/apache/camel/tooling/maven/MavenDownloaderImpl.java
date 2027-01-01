@@ -26,11 +26,14 @@ import java.net.URI;
 import java.net.URL;
 import java.net.UnknownHostException;
 import java.nio.file.Files;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Deque;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -67,11 +70,13 @@ import org.eclipse.aether.artifact.Artifact;
 import org.eclipse.aether.artifact.DefaultArtifact;
 import org.eclipse.aether.collection.CollectRequest;
 import org.eclipse.aether.collection.DependencyCollectionContext;
+import org.eclipse.aether.collection.DependencyCollectionException;
 import org.eclipse.aether.collection.DependencyManagement;
 import org.eclipse.aether.collection.DependencyManager;
 import org.eclipse.aether.collection.DependencySelector;
 import org.eclipse.aether.graph.Dependency;
 import org.eclipse.aether.graph.DependencyFilter;
+import org.eclipse.aether.graph.DependencyNode;
 import org.eclipse.aether.metadata.DefaultMetadata;
 import org.eclipse.aether.repository.AuthenticationContext;
 import org.eclipse.aether.repository.LocalRepository;
@@ -94,6 +99,7 @@ import org.eclipse.aether.transfer.AbstractTransferListener;
 import org.eclipse.aether.transfer.MetadataNotFoundException;
 import org.eclipse.aether.transfer.RepositoryOfflineException;
 import org.eclipse.aether.transfer.TransferEvent;
+import org.eclipse.aether.util.artifact.ArtifactIdUtils;
 import org.eclipse.aether.util.graph.selector.AndDependencySelector;
 import org.eclipse.aether.util.listener.ChainedTransferListener;
 import org.eclipse.aether.util.repository.SimpleArtifactDescriptorPolicy;
@@ -966,6 +972,80 @@ public class MavenDownloaderImpl extends ServiceSupport implements MavenDownload
 
     RepositorySystemSession getRepositorySystemSession() {
         return repositorySystemSession;
+    }
+
+    @Override
+    public List<MavenGav> collectArtifacts(
+            List<String> dependencyGAVs, List<String> bomGAVs, Set<String> extraRepositories, boolean useApacheSnapshots)
+            throws MavenResolutionException {
+        RepositorySystemSession session = preferLocal && !fresh ? getPreferLocalSession() : repositorySystemSession;
+        List<RemoteRepository> repositories = resolutionRepositories(extraRepositories, useApacheSnapshots, session);
+
+        DefaultRepositorySystemSession collectSession = new DefaultRepositorySystemSession(session);
+        // a POM that the repositories do not have is ignored, but not one that cannot be downloaded
+        collectSession.setArtifactDescriptorPolicy(new SimpleArtifactDescriptorPolicy(true, true));
+        if (!session.getConfigProperties().containsKey(ConfigurationProperties.HTTP_RETRY_HANDLER_SERVICE_UNAVAILABLE)) {
+            // hundreds of POMs: when the repository refuses more requests (429), waiting and retrying for each of them,
+            // which is the default, takes many minutes
+            collectSession.setConfigProperty(ConfigurationProperties.HTTP_RETRY_HANDLER_SERVICE_UNAVAILABLE,
+                    "502,503,504");
+        }
+
+        try {
+            Map<String, Dependency> managed = new LinkedHashMap<>();
+            for (String bom : bomGAVs) {
+                for (Dependency d : managedDependencies(collectSession, repositories, bom)) {
+                    managed.putIfAbsent(ArtifactIdUtils.toVersionlessId(d.getArtifact()), d);
+                }
+            }
+            CollectRequest request = new CollectRequest();
+            for (String gav : dependencyGAVs) {
+                String[] parts = gav.split(":");
+                if (parts.length == 2) {
+                    Dependency d = managed.get(ArtifactIdUtils.toVersionlessId(parts[0], parts[1], "jar", ""));
+                    if (d != null) {
+                        request.addDependency(new Dependency(d.getArtifact(), null));
+                    }
+                } else {
+                    request.addDependency(new Dependency(new DefaultArtifact(gav), null));
+                }
+            }
+            request.setManagedDependencies(new ArrayList<>(managed.values()));
+            request.setRepositories(repositories);
+            Map<String, MavenGav> result = new LinkedHashMap<>();
+            Set<DependencyNode> visited = Collections.newSetFromMap(new IdentityHashMap<>());
+            Deque<DependencyNode> nodes = new ArrayDeque<>();
+            nodes.add(repositorySystem.collectDependencies(collectSession, request).getRoot());
+            while (!nodes.isEmpty()) {
+                DependencyNode node = nodes.poll();
+                if (!visited.add(node)) {
+                    continue;
+                }
+                Artifact a = node.getArtifact();
+                // the root has no artifact
+                if (a != null) {
+                    result.putIfAbsent(ArtifactIdUtils.toVersionlessId(a), MavenGav.fromCoordinates(a.getGroupId(),
+                            a.getArtifactId(), a.getBaseVersion(), a.getExtension(), a.getClassifier()));
+                }
+                nodes.addAll(node.getChildren());
+            }
+            return new ArrayList<>(result.values());
+        } catch (DependencyCollectionException | ArtifactDescriptorException e) {
+            MavenResolutionException mre = new MavenResolutionException(e.getMessage(), e);
+            repositories.forEach(r -> mre.getRepositories().add(r.getUrl()));
+            throw mre;
+        }
+    }
+
+    /** What a BOM manages, also through its parents and the BOMs it imports. */
+    private List<Dependency> managedDependencies(
+            RepositorySystemSession session, List<RemoteRepository> repositories, String bom)
+            throws ArtifactDescriptorException {
+        DefaultRepositorySystemSession bomSession = new DefaultRepositorySystemSession(session);
+        // fail on a missing or invalid BOM: without it the versions would be wrong
+        bomSession.setArtifactDescriptorPolicy(new SimpleArtifactDescriptorPolicy(false, false));
+        return repositorySystem.readArtifactDescriptor(bomSession,
+                new ArtifactDescriptorRequest(new DefaultArtifact(bom), repositories, null)).getManagedDependencies();
     }
 
     @Override

@@ -99,6 +99,9 @@ public class SilentRunDependencyResolver implements DependencyResolver {
         // the run only finds the dependencies: the security policy of the profile (such as prod, which fails on an
         // insecure option or a secret in plain text) is for running the exported project, not for exporting it
         main.addOverrideProperty("camel.security.policy", "warn");
+        // the management server (such as with --observe) finds its dependencies, and nobody calls it: it takes any free
+        // port, so the export does not fail when an application runs on the port of the exported project
+        main.addOverrideProperty("camel.management.port", "0");
 
         // such as the report of the validator for a YAML route file that did not load (CAMEL-24851)
         final List<String> runFiles = new ArrayList<>(request.files);

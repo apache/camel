@@ -6,8 +6,7 @@
 :since: 3.19
 :supportlevel: Experimental
 :tabs-sync-option:
-
-*Since Camel {since}*
+:category: python,script
 
 Camel allows https://www.jython.org/[Python] to be
 used as an xref:manual::expression.adoc[Expression] or xref:manual::predicate.adoc[Predicate]
@@ -15,6 +14,8 @@ in Camel routes.
 
 For example, you can use Python in a xref:manual::predicate.adoc[Predicate]
 with the xref:eips:choice-eip.adoc[Content-Based Router] EIP.
+
+include::partial$language-facts.adoc[]
 
 [summary="The table of options of the Python language",summary-hash=2817f056]
 == Python Options
@@ -100,22 +101,3 @@ A Python expression that sets the message body from the body and a header:
         - to:
             uri: log:greeting
 ----
-
-
-[summary="Maven dependency camel-python",summary-hash=8a38ad60]
-== Dependencies
-
-To use Python in your Camel routes, you need to add the dependency on
-*camel-python* which implements the Python language.
-
-If you use Maven, you could add the following to your `pom.xml`,
-substituting the version number for the latest release.
-
-[source,xml]
--------------------------------------
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-python</artifactId>
-  <version>x.x.x</version>
-</dependency>
--------------------------------------

@@ -20,7 +20,7 @@ Exits 1 when --fail-on finds something, so a CI job fails.
 [cols="2,7",options="header"]
 |===
 | Argument | Description
-| `<version>` | The Camel version to update to, such as 4.22.3, or 4.22 for its newest known release. The default is the Camel version of the Camel CLI.
+| `<version>` | The Camel version to update to, such as 4.22.3. The default is the Camel version of the Camel CLI.
 |===
 
 == Examples
@@ -30,6 +30,9 @@ Exits 1 when --fail-on finds something, so a CI job fails.
 camel update check
 camel update check 4.22.3
 camel update check 4.24.0 --from=4.18.2 --all
+camel update check --libraries
+camel update check 4.18.6 --cves
+camel update check 4.18.6 --cve-id=CVE-2026-54512,CVE-2026-42584
 camel update check --fail-on=security
 camel update check --json --details
 ----
@@ -40,12 +43,15 @@ camel update check --json --details
 |===
 | Option | Description | Default | Type
 | `--all` | Lists all the notes about Camel itself (such as camel-core), not only the breaking changes |  | boolean
+| `--cve-id` | As --cves, for these CVEs only (Use commas to separate multiple CVEs) |  | String
+| `--cves` | Only the known vulnerabilities (CVEs) before and after the update, of Camel and of the third-party libraries that its components bring: how many each release up to the new version has, and which release fixes them. Looks them up as --libraries does |  | boolean
 | `--details` | Prints the whole text of the notes, with their links |  | boolean
 | `--download` | Whether to allow automatic downloading JAR dependencies (over the internet) | true | boolean
 | `--fail-on` | Exits 1 when the Camel version in use has a security advisory for what the project uses (security), is past its end of life (eol), or either of them (any) | none | String
 | `--fresh` | Make sure we use fresh (i.e. non-cached) resources | false | boolean
 | `--from` | The Camel version in use. By default it is read from the pom.xml, or from camel.jbang.camel-version in application.properties. |  | String
 | `--json` | Output in JSON Format |  | boolean
+| `--libraries` | Also compares the third-party libraries that the Camel components bring: those that take a major step, and their known vulnerabilities (CVEs) that the update fixes. Reads the POMs of both Camel versions from the Maven repositories, and sends the names and versions of the libraries to OSV.dev |  | boolean
 | `--repo,--repos` | Additional maven repositories for download on-demand (Use commas to separate multiple repositories) |  | String
 | `-h,--help` | Display this help and exit |  | boolean
 |===

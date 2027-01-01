@@ -1,0 +1,18 @@
+[
+  "account",
+  "additionalheader.",
+  "appid",
+  "clientkey",
+  "clientkeydata",
+  "hostedmcptools",
+  "keypair",
+  "pass",
+  "plaintext",
+  "servicekeys",
+  "sharedkey",
+  "sig",
+  "signature",
+  "xamzcredential",
+  "xamzsignature",
+  "xgoogsignature"
+]

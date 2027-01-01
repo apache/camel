@@ -7,10 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: file
+//Manually maintained attributes
+:infra: ftp
 
 This component provides access to remote file systems over the FTP and
 SFTP protocols.
@@ -18,21 +17,11 @@ SFTP protocols.
 When consuming from remote FTP server, make sure you read the section <<FTP-DefaultWhenConsumingFiles,Default when consuming files>>
 further below for details related to consuming files.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+TIP: Is this the right one? See xref:manual::choosing.adoc#_files_on_another_machine[Which one should I use] for files on another machine.
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-ftp</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
+include::partial$component-facts.adoc[]
 
-
-[summary="ftp, sftp and ftps URIs; directory relative to the login directory, default ports, anonymous login, autoCreate; options and headers",summary-hash=319ccd22]
+[summary="ftp, sftp and ftps URIs; directory relative to the login directory, default ports, anonymous login, autoCreate; options and headers",summary-hash=d690b135]
 == URI format
 
 ----
@@ -40,6 +29,8 @@ ftp://[username@]hostname[:port]/directoryname[?options]
 sftp://[username@]hostname[:port]/directoryname[?options]
 ftps://[username@]hostname[:port]/directoryname[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where `directoryname` represents the underlying directory. The directory
 name is a path relative to the directory the user logs in to, usually its home directory.
@@ -67,9 +58,6 @@ no password. +
  If no *port* number is provided, Camel will provide default values
 according to the protocol (ftp = 21, sftp = 22, ftps = 2222).
 
-You can append query options to the URI in the following format,
-`?option=value&option=value&...`
-
 This component uses two different libraries for the actual FTP work. FTP
 and FTPS use http://commons.apache.org/net/[Apache Commons Net] while
 SFTP uses http://www.jcraft.com/jsch/[JCraft JSCH].
@@ -96,7 +84,7 @@ Use the `hostnameVerification` option to control the check. Setting `ftpClient.e
 also turns it on or off, and takes precedence over `hostnameVerification`, but the security policy (for example
 `camel.main.profile=prod`) only checks the `hostnameVerification` option.
 
-[summary="JVM cacerts by default; ftpClient.trustStore.file options or sslContextParameters; ftpClient. and ftpClientConfig. prefixes, #myConfig",summary-hash=0c9f07a2]
+[summary="JVM cacerts by default; ftpClient.trustStore.file options or sslContextParameters; ftpClient. and ftpClientConfig. prefixes, #myConfig",summary-hash=8702d367]
 === FTPS component default trust store
 
 Without trust settings, an `ftps` endpoint checks the certificate of the server against the default trust store of the
@@ -216,10 +204,12 @@ For example:
 
 [source,xml]
 ----
-   <bean id="myConfig" class="org.apache.commons.net.ftp.FTPClientConfig">
-       <property name="lenientFutureDates" value="true"/>
-       <property name="serverLanguageCode" value="fr"/>
-   </bean>
+<bean name="myConfig" type="org.apache.commons.net.ftp.FTPClientConfig">
+  <properties>
+    <property key="lenientFutureDates" value="true"/>
+    <property key="serverLanguageCode" value="fr"/>
+  </properties>
+</bean>
 ----
 
 And then let Camel look up this bean when you use the # notation in the
@@ -606,7 +596,7 @@ Do not set the `charset` option for such files either. With `charset` set, the p
 and encodes it with the charset, which corrupts a binary file, such as an image, a zip or a PDF file. This applies to
 FTP, FTPS and SFTP.
 
-[summary="localWorkDirectory streams downloads to a local .inprogress file instead of memory; file producer renames instead of copying",summary-hash=27bc4c3e]
+[summary="localWorkDirectory streams downloads to a local .inprogress file instead of memory; file producer renames instead of copying",summary-hash=89434ab4]
 === Using Local Work Directory
 
 Camel supports consuming from remote FTP servers and downloading the
@@ -664,6 +654,17 @@ The route above is ultra efficient as it avoids reading the entire file content 
 It will download the remote file directly to a local file stream.
 The `java.io.File` handle is then used as the Exchange body. The file producer leverages this fact and can work directly on the work file `java.io.File` handle and perform a `java.io.File.rename` to the target filename.
 As Camel knows it's a local work file, it can optimize and use a rename instead of a file copy, as the work file is meant to be deleted anyway.
+====
+
+[NOTE]
+====
+When the first `file` producer renames the local work file, it updates the body's `java.io.File` handle to the renamed
+target file and clears the `CamelFileLocalWorkPath` header, so a later `file` producer in the same route pipeline can
+copy from the written file. If the exchange is copied before that rename (for example by a `multicast`), a later branch
+still carries the old `CamelFileLocalWorkPath` header and fails with a `GenericFileOperationFailedException` saying that
+the local work file does not exist (with `parallelProcessing`, the branches race and the losing branch may instead fail
+after falling back to streaming). To share the content across branches, write the file once before the `multicast`, or
+use `convertBodyTo(byte[].class)` first.
 ====
 
 [summary="stepwise=true (CD per directory) vs stepwise=false (full paths), with FTP command traces of both modes",summary-hash=d10c1306]
@@ -848,7 +849,7 @@ Camel supports pluggable filtering strategies. They are described below.
 See also the documentation for filtering strategies on the xref:file-component.adoc[File component].
 ====
 
-[summary="Custom GenericFileFilter bean referenced with filter=#myFilter, in Java, XML and YAML",summary-hash=734b2b23]
+[summary="Custom GenericFileFilter bean referenced with filter=#myFilter, in Java, XML and YAML",summary-hash=fea2414f]
 ==== Custom filtering
 
 Camel supports pluggable filtering strategies. This strategy it to use
@@ -877,13 +878,15 @@ XML::
 +
 [source,xml]
 ----
-   <!-- define our sorter as a plain spring bean -->
-   <bean id="myFilter" class="com.mycompany.MyFileFilter"/>
+<camel>
+  <!-- define our filter as a bean -->
+  <bean name="myFilter" type="com.mycompany.MyFileFilter"/>
 
   <route>
     <from uri="ftp://someuser@someftpserver.com?password=secret&amp;filter=#myFilter"/>
     <to uri="bean:processInbox"/>
   </route>
+</camel>
 ----
 
 YAML::
@@ -951,7 +954,7 @@ YAML::
 ----
 ====
 
-[summary="proxy=#proxy referencing a com.jcraft.jsch.ProxyHTTP bean for SFTP through an HTTP proxy",summary-hash=93df70e1]
+[summary="proxy=#proxy referencing a com.jcraft.jsch.ProxyHTTP bean for SFTP through an HTTP proxy",summary-hash=73b6f16f]
 === Using a proxy with SFTP
 
 To use an HTTP proxy to connect to your remote host, you can configure
@@ -971,16 +974,20 @@ XML::
 +
 [source,xml]
 ----
-<!-- define our sorter as a plain spring bean -->
-<bean id="proxy" class="com.jcraft.jsch.ProxyHTTP">
-  <constructor-arg value="localhost"/>
-  <constructor-arg value="7777"/>
-</bean>
+<camel>
+  <!-- define the proxy as a bean -->
+  <bean name="proxy" type="com.jcraft.jsch.ProxyHTTP">
+    <constructors>
+      <constructor index="0" value="localhost"/>
+      <constructor index="1" value="7777"/>
+    </constructors>
+  </bean>
 
-<route>
-  <from uri="sftp://localhost:9999/root?username=admin&amp;password=admin&amp;proxy=#proxy"/>
-  <to uri="bean:processFile"/>
-</route>
+  <route>
+    <from uri="sftp://localhost:9999/root?username=admin&amp;password=admin&amp;proxy=#proxy"/>
+    <to uri="bean:processFile"/>
+  </route>
+</camel>
 ----
 
 YAML::

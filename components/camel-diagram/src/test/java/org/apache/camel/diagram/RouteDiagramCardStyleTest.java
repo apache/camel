@@ -93,7 +93,8 @@ class RouteDiagramCardStyleTest {
 
     @Test
     void iconOfWhatAnEndpointTalksTo() {
-        assertThat(RouteDiagramIcons.endpointIcon("from", "kafka:orders")).isSameAs(RouteDiagramIcons.icon("mail"));
+        assertThat(RouteDiagramIcons.endpointIcon("from", "kafka:orders")).isSameAs(RouteDiagramIcons.icon("layers"));
+        assertThat(RouteDiagramIcons.endpointIcon("to", "smtp:mail")).isSameAs(RouteDiagramIcons.icon("mail"));
         assertThat(RouteDiagramIcons.endpointIcon("to", "sql:select 1")).isSameAs(RouteDiagramIcons.icon("database"));
         assertThat(RouteDiagramIcons.endpointIcon("to", "aws2-s3:prices")).isSameAs(RouteDiagramIcons.icon("cloud"));
         // a scheme without an icon, a step that is not an endpoint, and a detail without a scheme

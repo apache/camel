@@ -35,8 +35,7 @@ import org.apache.camel.util.ObjectHelper;
 public final class ConsulClusterService extends AbstractCamelClusterService<ConsulClusterView> {
 
     @Metadata(description = "The id of this cluster service. Consul identifies the cluster members and the leader by the ids"
-                            + " of their Consul sessions, not by this id.",
-              required = true)
+                            + " of their Consul sessions, not by this id.")
     private String id;
     @Metadata(description = "The URL of the Consul agent, such as http://localhost:8500 (the default of the Consul client"
                             + " when not set). Use an https URL to connect with sslContextParameters.")

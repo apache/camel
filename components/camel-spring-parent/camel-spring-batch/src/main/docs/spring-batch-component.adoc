@@ -7,36 +7,24 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: workflow
 //Manually maintained attributes
 :group: Spring
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The Spring Batch component and support classes provide integration
 bridge between Camel and https://spring.io/projects/spring-batch[Spring
 Batch] infrastructure.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-spring-batch</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="spring-batch:jobName URI; job from jobRegistry or a Job bean; jobFromHeader=true uses CamelSpringBatchJobName; producer only; options tables",summary-hash=b2c624d4]
+[summary="spring-batch:jobName URI; job from jobRegistry or a Job bean; jobFromHeader=true uses CamelSpringBatchJobName; producer only; options tables",summary-hash=61e187be]
 == URI format
 
 ----
 spring-batch:jobName[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *jobName* represents the name of the Spring Batch job. When a `jobRegistry` is set (on the endpoint or the
 component), the job is looked up in that `JobRegistry` first; a job that is not in it, or every job when no
@@ -191,63 +179,67 @@ BatchStatus currentJobStatus = jobExecution.getStatus();
 Apart from the Component, Camel Spring Batch provides also support
 classes, which can be used to hook into Spring Batch infrastructure.
 
-[summary="CamelItemReader reads batch data from a Camel endpoint through a consumerTemplate, e.g. jms:dataQueue, in a Spring XML batch job",summary-hash=bad4933a]
+[summary="CamelItemReader reads batch data from a Camel endpoint through a consumerTemplate, e.g. jms:dataQueue; Java configuration of the job",summary-hash=809e9c30]
 ==== CamelItemReader
 
 `CamelItemReader` can be used to read batch data directly from the Camel
 infrastructure.
 
 For example, the snippet below is configuring Spring Batch to read data from
-JMS queue.
+a JMS queue.
 
-._XML-only: Spring Batch job with CamelItemReader bean_
-[source,xml]
+._Java-only: Spring Batch job that reads from a Camel endpoint_
+[source,java]
 ----
-<bean id="camelReader" class="org.apache.camel.component.spring.batch.support.CamelItemReader">
-  <constructor-arg ref="consumerTemplate"/>
-  <constructor-arg value="jms:dataQueue"/>
-</bean>
+@Bean
+public CamelItemReader<String> camelReader(ConsumerTemplate consumerTemplate) {
+    return new CamelItemReader<>(consumerTemplate, "jms:dataQueue");
+}
 
-<batch:job id="myJob">
-  <batch:step id="step">
-    <batch:tasklet>
-      <batch:chunk reader="camelReader" writer="someWriter" commit-interval="100"/>
-    </batch:tasklet>
-  </batch:step>
-</batch:job>
+@Bean
+public Job myJob(JobRepository jobRepository, CamelItemReader<String> camelReader, ItemWriter<String> someWriter) {
+    Step step = new StepBuilder("step", jobRepository)
+            .<String, String> chunk(100)
+            .reader(camelReader)
+            .writer(someWriter)
+            .build();
+    return new JobBuilder("myJob", jobRepository).start(step).build();
+}
 ----
 
-[summary="CamelItemWriter writes chunks of processed data to a Camel endpoint through a producerTemplate, e.g. jms:dataQueue, in Spring XML",summary-hash=5545871c]
+[summary="CamelItemWriter writes chunks of processed data to a Camel endpoint through a producerTemplate, e.g. jms:dataQueue; Java configuration of the job",summary-hash=0f53e78b]
 ==== CamelItemWriter
 
 `CamelItemWriter` has similar purpose as `CamelItemReader`, but it is
 dedicated to write chunk of the processed data.
 
-For example, the snippet below is configuring Spring Batch to read data from
-JMS queue.
+For example, the snippet below is configuring Spring Batch to write data to
+a JMS queue.
 
-._XML-only: Spring Batch job with CamelItemWriter bean_
-[source,xml]
+._Java-only: Spring Batch job that writes to a Camel endpoint_
+[source,java]
 ----
-<bean id="camelwriter" class="org.apache.camel.component.spring.batch.support.CamelItemWriter">
-  <constructor-arg ref="producerTemplate"/>
-  <constructor-arg value="jms:dataQueue"/>
-</bean>
+@Bean
+public CamelItemWriter<String> camelWriter(ProducerTemplate producerTemplate) {
+    return new CamelItemWriter<>(producerTemplate, "jms:dataQueue");
+}
 
-<batch:job id="myJob">
-  <batch:step id="step">
-    <batch:tasklet>
-      <batch:chunk reader="someReader" writer="camelwriter" commit-interval="100"/>
-    </batch:tasklet>
-  </batch:step>
-</batch:job>
+@Bean
+public Job myJob(JobRepository jobRepository, ItemReader<String> someReader, CamelItemWriter<String> camelWriter) {
+    Step step = new StepBuilder("step", jobRepository)
+            .<String, String> chunk(100)
+            .reader(someReader)
+            .writer(camelWriter)
+            .build();
+    return new JobBuilder("myJob", jobRepository).start(step).build();
+}
 ----
 
-[summary="CamelItemProcessor implements ItemProcessor with request-reply: the item is the body sent to an endpoint such as direct:processor; Spring XML example",summary-hash=863ba83b]
+[summary="CamelItemProcessor implements ItemProcessor with request-reply: the item is the body sent to an endpoint such as direct:processor; Java configuration",summary-hash=43ddb7bd]
 ==== CamelItemProcessor
 
 `CamelItemProcessor` is the implementation of Spring Batch
-`org.springframework.batch.item.ItemProcessor` interface. The latter
+`org.springframework.batch.infrastructure.item.ItemProcessor` interface. The latter
 implementation relays on the
 xref:eips:requestReply-eip.adoc[Request Reply pattern] to
 delegate the processing of the batch item to the Camel infrastructure.
@@ -258,34 +250,40 @@ For example, the snippet below performs simple processing of the batch
 item using the xref:ROOT:direct-component.adoc[Direct endpoint] and
 the xref:languages:simple-language.adoc[Simple expression language].
 
-._XML-only: Spring Batch job with CamelItemProcessor and Camel route_
-[source,xml]
+._Java-only: Spring Batch job that processes each item with a Camel route_
+[source,java]
 ----
-<camel:camelContext>
-  <camel:route>
-    <camel:from uri="direct:processor"/>
-    <camel:setExchangePattern pattern="InOut"/>
-    <camel:setBody>
-      <camel:simple>Processed ${body}</camel:simple>
-    </camel:setBody>
-  </camel:route>
-</camel:camelContext>
+@Bean
+public RouteBuilder processorRoute() {
+    return new RouteBuilder() {
+        @Override
+        public void configure() {
+            from("direct:processor")
+                .setBody(simple("Processed ${body}"));
+        }
+    };
+}
 
-<bean id="camelProcessor" class="org.apache.camel.component.spring.batch.support.CamelItemProcessor">
-  <constructor-arg ref="producerTemplate"/>
-  <constructor-arg value="direct:processor"/>
-</bean>
+@Bean
+public CamelItemProcessor<String, String> camelProcessor(ProducerTemplate producerTemplate) {
+    return new CamelItemProcessor<>(producerTemplate, "direct:processor");
+}
 
-<batch:job id="myJob">
-  <batch:step id="step">
-    <batch:tasklet>
-      <batch:chunk reader="someReader" writer="someWriter" processor="camelProcessor" commit-interval="100"/>
-    </batch:tasklet>
-  </batch:step>
-</batch:job>
+@Bean
+public Job myJob(
+        JobRepository jobRepository, ItemReader<String> someReader,
+        CamelItemProcessor<String, String> camelProcessor, ItemWriter<String> someWriter) {
+    Step step = new StepBuilder("step", jobRepository)
+            .<String, String> chunk(100)
+            .reader(someReader)
+            .processor(camelProcessor)
+            .writer(someWriter)
+            .build();
+    return new JobBuilder("myJob", jobRepository).start(step).build();
+}
 ----
 
-[summary="CamelJobExecutionListener sends the JobExecution to an endpoint, with SPRING_BATCH_JOB_EVENT_TYPE header BEFORE or AFTER; Spring XML example",summary-hash=dd1cd1e9]
+[summary="CamelJobExecutionListener sends the JobExecution to an endpoint, with SPRING_BATCH_JOB_EVENT_TYPE header BEFORE or AFTER; Java configuration",summary-hash=b541a711]
 ==== CamelJobExecutionListener
 
 `CamelJobExecutionListener` is the implementation of the
@@ -300,24 +298,21 @@ is set to the `BEFORE` or `AFTER` value.
 The example snippet below sends Spring Batch job execution events to the
 JMS queue.
 
-._XML-only: Spring Batch job with CamelJobExecutionListener_
-[source,xml]
+._Java-only: Spring Batch job that sends its events to a Camel endpoint_
+[source,java]
 ----
-<bean id="camelJobExecutionListener" class="org.apache.camel.component.spring.batch.support.CamelJobExecutionListener">
-  <constructor-arg ref="producerTemplate"/>
-  <constructor-arg value="jms:batchEventsBus"/>
-</bean>
+@Bean
+public CamelJobExecutionListener camelJobExecutionListener(ProducerTemplate producerTemplate) {
+    return new CamelJobExecutionListener(producerTemplate, "jms:batchEventsBus");
+}
 
-<batch:job id="myJob">
-  <batch:step id="step">
-    <batch:tasklet>
-      <batch:chunk reader="someReader" writer="someWriter" commit-interval="100"/>
-    </batch:tasklet>
-  </batch:step>
-  <batch:listeners>
-    <batch:listener ref="camelJobExecutionListener"/>
-  </batch:listeners>
-</batch:job>
+@Bean
+public Job myJob(JobRepository jobRepository, Step step, CamelJobExecutionListener camelJobExecutionListener) {
+    return new JobBuilder("myJob", jobRepository)
+            .listener(camelJobExecutionListener)
+            .start(step)
+            .build();
+}
 ----
 
 // component options: START

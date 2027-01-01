@@ -703,8 +703,8 @@ public interface JdbcEndpointBuilderFactory {
 
         /**
          * The update count (Statement.getUpdateCount()) of a statement that
-         * returns no ResultSet, such as an INSERT, UPDATE, DELETE or DDL
-         * statement; the body is then unchanged.
+         * returns no `ResultSet`, such as an `INSERT`, `UPDATE`, `DELETE` or
+         * DDL statement; the body is then unchanged.
          * 
          * The option is a: {@code int} type.
          * 
@@ -716,8 +716,8 @@ public interface JdbcEndpointBuilderFactory {
             return "CamelJdbcUpdateCount";
         }
         /**
-         * The number of rows in the List body of a select with
-         * outputType=SelectList (at most readSize when it is set).
+         * The number of rows in the `List` body of a select with
+         * `outputType=SelectList` (at most `readSize` when it is set).
          * 
          * The option is a: {@code int} type.
          * 
@@ -729,8 +729,8 @@ public interface JdbcEndpointBuilderFactory {
             return "CamelJdbcRowCount";
         }
         /**
-         * The column names of the ResultSet of a select, in column order, as a
-         * java.util.Set.
+         * The column names of the `ResultSet` of a select, in column order, as
+         * a `java.util.Set`.
          * 
          * The option is a: {@code Set<String>} type.
          * 
@@ -742,9 +742,9 @@ public interface JdbcEndpointBuilderFactory {
             return "CamelJdbcColumnNames";
         }
         /**
-         * The values of the query parameters when useHeadersAsParameters has
-         * been enabled: a java.util.Map with the values of the named
-         * parameters, or a java.util.List with the values of the positional
+         * The values of the query parameters when `useHeadersAsParameters` has
+         * been enabled: a `java.util.Map` with the values of the named
+         * parameters, or a `java.util.List` with the values of the positional
          * placeholders, in order (a single value for one placeholder).
          * 
          * The option is a: {@code Object} type.
@@ -758,8 +758,9 @@ public interface JdbcEndpointBuilderFactory {
         }
         /**
          * Set to true to retrieve the keys that the database generates for the
-         * statement, such as an INSERT (Statement.getGeneratedKeys()), into the
-         * CamelGeneratedKeysRows and CamelGeneratedKeysRowCount headers.
+         * statement, such as an `INSERT` (`Statement.getGeneratedKeys()`), into
+         * the `CamelGeneratedKeysRows` and `CamelGeneratedKeysRowCount`
+         * headers.
          * 
          * The option is a: {@code Boolean} type.
          * 
@@ -773,9 +774,10 @@ public interface JdbcEndpointBuilderFactory {
         }
         /**
          * The columns whose generated values to return when
-         * CamelRetrieveGeneratedKeys is true: a String[] of column names or an
-         * int[] of column indexes. When not set, the driver chooses the columns
-         * (Statement.RETURN_GENERATED_KEYS); any other type fails the exchange.
+         * `CamelRetrieveGeneratedKeys` is true: a `String[]` of column names or
+         * an `int[]` of column indexes. When not set, the driver chooses the
+         * columns (`Statement.RETURN_GENERATED_KEYS`); any other type fails the
+         * exchange.
          * 
          * The option is a: {@code String[] or int[]} type.
          * 
@@ -787,7 +789,7 @@ public interface JdbcEndpointBuilderFactory {
             return "CamelGeneratedColumns";
         }
         /**
-         * The number of rows of generated keys in the CamelGeneratedKeysRows
+         * The number of rows of generated keys in the `CamelGeneratedKeysRows`
          * header.
          * 
          * The option is a: {@code int} type.
@@ -800,7 +802,7 @@ public interface JdbcEndpointBuilderFactory {
             return "CamelGeneratedKeysRowCount";
         }
         /**
-         * The generated keys of the statement: a List with a Map of the key
+         * The generated keys of the statement: a `List` with a `Map` of the key
          * column names and values per row.
          * 
          * The option is a: {@code List<Map<String, Object>>} type.

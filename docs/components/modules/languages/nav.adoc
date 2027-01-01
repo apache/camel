@@ -34,7 +34,3 @@
 ** xref:xtokenize-language.adoc[XML Tokenize]
 ** xref:xpath-language.adoc[XPath]
 ** xref:xquery-language.adoc[XQuery]
-** xref:simple-advanced.adoc[Simple - Advanced Features]
-** xref:simple-functions.adoc[Simple - Built-in Functions]
-** xref:simple-ognl.adoc[Simple - OGNL Expressions]
-** xref:simple-operators.adoc[Simple - Built-in Operators]

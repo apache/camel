@@ -1,286 +1,201 @@
 = ProducerTemplate
+:description: Send a message to a Camel endpoint or route from Java code: which method to use, calling a route and getting its answer, headers, errors, calls that do not wait, and using one template for all calls
+:tabs-sync-option:
 
-The `ProducerTemplate` interface allows you to send message exchanges to
-endpoints in a variety of different ways to make it easy to work with
-Camel xref:endpoint.adoc[Endpoint] instances from Java code.
+With a `ProducerTemplate`, your Java code sends a message to any Camel xref:endpoint.adoc[endpoint], such as a queue, or calls a route and gets its answer.
 
-It can be configured with a default endpoint if you just want to send
-lots of messages to the same endpoint; or you can specify an
-xref:endpoint.adoc[Endpoint] or uri as the first parameter.
+[summary="Create the template once with createProducerTemplate or @Produce; sendBody and requestBody with a String answer",summary-hash=f5d713a8]
+== Example
 
-IMPORTANT: You are not meant to create a `ProducerTemplate` for each message
-invocation; you are meant to create a single instance on startup and
-keep it around. Also when you have finished using the `ProducerTemplate` you should call
-the `stop()` method to close down all the resources it has been using.
-
-The `sendBody()` method allows you to send any object to an endpoint
-easily as shown:
-
-._Java-only: sending messages using ProducerTemplate_
+._Java-only: a class that calls Camel_
 [source,java]
 ----
-// create the template once, such as on startup
-ProducerTemplate template = context.createProducerTemplate();
+@BindToRegistry("shop")
+public class Shop {
 
-// send to default endpoint
-template.sendBody("<hello>world!</hello>");
+    @Produce
+    ProducerTemplate template;
 
-// send to a specific queue
-template.sendBody("activemq:MyQueue", "<hello>world!</hello>");
+    public void order(Order order) {
+        // send it, and do not wait for an answer
+        template.sendBody("jms:queue:orders", order);
+    }
 
-// send with a body and header
-template.sendBodyAndHeader("activemq:MyQueue",
-   "<hello>world!</hello>",
-   "CustomerRating", "Gold");
-----
-
-You can also supply an `Exchange` or a `Processor` to customize the exchange.
-
-[summary="sendXXX methods are InOnly (Event Message), requestXXX methods are InOut (Request Reply); requestBody with a type to convert the reply",summary-hash=5dd20c27]
-== Send vs Request methods
-
-The `ProducerTemplate` supports xref:exchange-pattern.adoc[Message Exchange Patterns] (MEP)
-that are used to control the messaging style to use:
-
-* _send methods_ - xref:components:eips:event-message.adoc[Event Message] (InOnly)
-* _request methods_ - xref:components:eips:requestReply-eip.adoc[Request Reply] (InOut)
-
-In other words, all the methods on the `ProducerTemplate` that starts with `sendXXX` are for InOnly messaging,
-and all the methods starting with `requestXXX` are for InOut messaging.
-
-Let's see an example where we invoke an endpoint to get the response (InOut):
-
-._Java-only: using requestBody for request-reply messaging_
-[source,java]
-----
-Object response = template.requestBody("<hello/>");
-
-// you can type convert the response to what you want such as String
-String ret = template.requestBody("<hello/>", String.class);
-
-// or specify the endpoint uri in the method
-String reply = template.requestBody("cxf:bean:HelloWorldService", "<hello/>", String.class);
-----
-
-[summary="requestBody to a direct: endpoint runs the route in the calling thread; sending to file: or jms: does not; FluentProducerTemplate with properties",summary-hash=425f8ddb]
-== Calling a route from Java code
-
-To call a route from Java code and get its reply, let the route start with a
-xref:components::direct-component.adoc[Direct] endpoint, and call it with `requestBody`.
-The route runs in the calling thread, and `requestBody` returns the message body as the route leaves it:
-
-[source,java]
-----
-from("direct:processOrder")
-    .to("bean:orderService");
-----
-
-[source,java]
-----
-String reply = template.requestBody("direct:processOrder", order, String.class);
-----
-
-Sending to the input endpoint of a route, such as `file:inbox` of a route that starts with `from("file:inbox")`,
-does not call that route. The template only runs the producer of that endpoint: it writes a file into the `inbox`
-directory, or with `jms:queue:orders` it sends a message to the queue. The route picks up that file or message
-later, in its own thread, and the template does not get the reply of the route.
-
-To call a route without a body, or with exchange properties or variables, use the `FluentProducerTemplate`:
-
-[source,java]
-----
-Order order = FluentProducerTemplate.on(context)
-    .withExchangeProperty("orderId", 123)
-    .withVariable("source", "web")
-    .to("direct:loadOrder")
-    .request(Order.class);
-----
-
-The `ProducerTemplate` also has methods such as `sendBodyAndProperty` to send with an exchange property.
-
-[summary="asyncSend and asyncRequest return a CompletableFuture; the template thread pool from the default profile; setExecutorService to size it",summary-hash=88df59c7]
-== Asynchronous send and request
-
-The `asyncSend...` and `asyncRequest...` methods return a `CompletableFuture`, and send the message on a thread
-of a thread pool of the template. The template creates this pool at the first asynchronous call, from the default
-thread pool profile (see xref:threading-model.adoc[Threading Model]): 10 threads, then up to 1000 waiting tasks,
-then up to 20 threads, and then the calling thread runs the task itself.
-
-Each template has its own pool, and stops it when the template is stopped, so create one template and reuse it.
-To size or bound the pool, give the template your own with `template.setExecutorService(...)` before the first
-asynchronous call. The template shuts down this executor as well when it is stopped.
-
-[summary="FluentProducerTemplate examples: headers and body, a processor, and a TemplateCustomizer",summary-hash=61ac98d0]
-== Fluent interface
-
-The `FluentProducerTemplate` provides a fluent syntax over the regular `ProducerTemplate`.
-
-Here are some examples:
-
-[summary="FluentProducerTemplate.on(context) with withHeader, withBody, to and request(Integer.class)",summary-hash=2996f737]
-=== Set headers and body
-
-This is the most common style with fluent builders to set headers, and message body as show:
-
-._Java-only: using FluentProducerTemplate with headers and body_
-[source,java]
-----
-Integer result = FluentProducerTemplate.on(context)
-    .withHeader("key-1", "value-1")
-    .withHeader("key-2", "value-2")
-    .withBody("Hello")
-    .to("direct:inout")
-    .request(Integer.class);
-----
-
-[summary="FluentProducerTemplate withProcessor to prepare the message with a lambda before request",summary-hash=8b638a76]
-=== Using a processor
-
-Here we use xref:processor.adoc[Processor] to prepare the message to be sent.
-
-._Java-only: using FluentProducerTemplate with a Processor_
-[source,java]
-----
-Integer result = FluentProducerTemplate.on(context)
-    .withProcessor(exchange -> exchange.getIn().setBody("Hello World"))
-    .to("direct:exception")
-    .request(Integer.class);
-----
-
-[summary="withTemplateCustomizer to call setExecutorService and setMaximumCacheSize on the underlying template",summary-hash=96d57374]
-=== Advanced with a template customizer
-
-This is rarely in use, but a `TemplateCustomizer` can be used for advanced use-cases
-to control various aspects of the `FluentProducerTemplate` such as configuring to use a custom thread pool:
-
-._Java-only: using FluentProducerTemplate with a template customizer_
-[source,java]
-----
-Object result = FluentProducerTemplate.on(context)
-    .withTemplateCustomizer(
-        template -> {
-            template.setExecutorService(myExecutor);
-            template.setMaximumCacheSize(10);
-        }
-    )
-    .withBody("the body")
-    .to("direct:start")
-    .request();
-----
-
-[summary="sendBody and requestBody throw CamelExecutionException (getCause, getExchange, ObjectHelper.getException); send with an Exchange returns it failed",summary-hash=c52fa66c]
-== How do I retrieve the thrown Exception during processing an Exchange?
-
-You have sent an Exchange to Camel, but it fails during processing caused
-by a thrown Exception. How do I retrieve this Exception?
-
-The `sendBody` and `requestBody` methods (and their variants with headers) return the body *only*.
-When processing fails, they throw a `CamelExecutionException`:
-
-* `getCause()` returns the exception that caused the exchange to fail. An EIP such as
-xref:components:eips:multicast-eip.adoc[Multicast] can wrap it in another exception, so use
-`ObjectHelper.getException(MyException.class, e)` to find it in the cause chain.
-* `getExchange()` returns the failed exchange.
-
-._Java-only: catching the exception thrown by requestBody_
-[source,java]
-----
-try {
-    template.requestBody("direct:input", "Hello Paris");
-} catch (CamelExecutionException e) {
-    IllegalArgumentException cause = ObjectHelper.getException(IllegalArgumentException.class, e);
-}
-----
-
-The `send` and `request` methods that take an `Exchange` or a `Processor` do not throw.
-They return the exchange: test if it has failed and get the caused exception from it.
-This is illustrated in the code sample:
-
-._Java-only: retrieving a thrown exception from the returned Exchange_
-[source,java]
-----
-@Test
-public void testOk() {
-    int result = (Integer) template.sendBody("direct:input", ExchangePattern.InOut, "Hello London");
-    assertEquals(1, result);
-}
-
-@Test
-public void testFailure() {
-    // must create an exchange to get the result as an exchange where we can get the caused exception
-    Exchange exchange = getMandatoryEndpoint("direct:input").createExchange(ExchangePattern.InOut);
-    exchange.getIn().setBody("Hello Paris");
-
-    Exchange out = template.send("direct:input", exchange);
-    assertTrue(out.isFailed(), "Should be failed");
-    assertInstanceOf(IllegalArgumentException.class, out.getException());
-    assertEquals("Forced exception", out.getException().getMessage());
-}
-
-protected RouteBuilder createRouteBuilder() throws Exception {
-    return new RouteBuilder() {
-        public void configure() throws Exception {
-            from("direct:input").bean(new ExceptionBean());
-        }
-    };
-}
-
-public static class ExceptionBean {
-    public int doSomething(String request) throws Exception {
-        if (request.equals("Hello London")) {
-            return 1;
-        } else {
-            throw new IllegalArgumentException("Forced exception");
-        }
+    public String price(String product) {
+        // call a route, and get its answer as text
+        return template.requestBody("direct:price", product, String.class);
     }
 }
 ----
 
-[summary="Exchange.MAXIMUM_CACHE_POOL_SIZE global option or camel.main.producerTemplateCacheSize for producer and consumer templates; default 1000",summary-hash=30de5821]
-== Configuring default cache size
+Camel sets the field when the class is a bean that Camel knows. See xref:pojo-producing.adoc[Sending Messages from a Java Class]. In other code, call `context.createProducerTemplate()`.
 
-You can configure globally the default cache size for both `ProducerTemplate` and `ConsumerTemplate`
-which will be created or dependency inject by `CamelContext`.
+[summary="Use one template for the whole application and call stop; a new one for each message uses up threads and memory",summary-hash=dab06a28]
+== [[_reusing_producertemplate]]Use One Template
 
-This can be done on the `CamelContext` as a global option as shown in the following Java code:
+Create the template once, when the application starts, and use it for all messages and from all threads. Do not create one for each message in a processor: each has its own cache and its own threads.
 
-._Java-only: configuring cache size via CamelContext global options_
+When you created it yourself and do not need it any more, call `stop()`.
+
+[summary="Table of methods: send does not wait, request waits; Body, BodyAndHeader, and a Processor for full control; async variants",summary-hash=99a85697]
+== [[_send_vs_request_methods]]Which Method
+
+The first part of the name says if you want an answer:
+
+[cols="2,3",options="header"]
+|===
+| Method | What it does
+
+| `sendBody`
+| Sends a body, with no answer (xref:exchange-pattern.adoc[`InOnly`])
+
+| `requestBody`
+| Sends a body, and returns the body of the answer (`InOut`)
+
+| `sendBodyAndHeader`, `requestBodyAndHeader`, `...AndHeaders`
+| The same, with headers
+
+| `sendBodyAndProperty`, `...AndProperties`
+| The same, with exchange properties
+
+| `send`, `request`
+| Take a `Processor` that fills the message, and return the whole `Exchange`, also with the headers of the answer
+
+| `asyncSendBody`, `asyncRequestBody`, and more
+| Return a `CompletableFuture` at once, see <<_asynchronous_send_and_request,Without Waiting>>
+|===
+
+* `sendBody` waits until the call is done. For a queue, this is when the message is on the queue. For a `direct` endpoint, this is when the route is done.
+* When you do not say the endpoint, it goes to the default one. Set it with `@Produce("jms:queue:orders")` or `setDefaultEndpointUri`.
+
+[summary="Start the route with direct and call requestBody; sending to file:inbox writes a file and does not call the route",summary-hash=19f276d9]
+== [[_calling_a_route_from_java_code]]Calling a Route
+
+To call a route and get its answer, let it start with xref:components::direct-component.adoc[Direct]:
+
+[tabs]
+====
+Java::
++
 [source,java]
 ----
-getCamelContext().getGlobalOptions().put(Exchange.MAXIMUM_CACHE_POOL_SIZE, "50");
+from("direct:price")
+    .to("bean:priceService");
 ----
 
-Or in `application.properties`:
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:price"/>
+    <to uri="bean:priceService"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:price
+      steps:
+        - to:
+            uri: bean:priceService
+----
+====
+`requestBody("direct:price", "pen", String.class)` runs the route in your thread, and returns the body that is there at its end.
+
+IMPORTANT: A template does not call the route when the endpoint is something else, such as `file:inbox`. It writes a file into this folder. The route that reads the folder finds the file later, in its own thread, and you do not get its answer.
+
+[summary="FluentProducerTemplate builds a message with withBody, withHeader, withVariable, withExchangeProperty, then send or request",summary-hash=a269b63d]
+== [[_fluent_interface]][[_set_headers_and_body]][[_using_a_processor]]Many Headers, and More
+
+With a `FluentProducerTemplate` you write the message in small steps. This is easier to read when there is more than one header, and it can set variables too:
+
+._Java-only: a message in small steps_
+[source,java]
+----
+FluentProducerTemplate fluent = context.createFluentProducerTemplate();
+
+String price = fluent
+    .to("direct:price")
+    .withBody("pen")
+    .withHeader("currency", "EUR")
+    .withHeader("country", "DK")
+    .withVariable("source", "web")
+    .request(String.class);
+----
+
+Use `send()` in place of `request(...)` when you do not want an answer. `withProcessor` takes a xref:processor.adoc[Processor] that fills the message. Each call starts with an empty message, so you can use the same template again.
+
+[summary="sendBody and requestBody throw CamelExecutionException with the cause; send and request return an Exchange with getException",summary-hash=e1fcde96]
+== [[_how_do_i_retrieve_the_thrown_exception_during_processing_an_exchange]]When It Fails
+
+It depends on what the method returns:
+
+[cols="2,3",options="header"]
+|===
+| Methods | What happens
+
+| `sendBody`, `requestBody`, and the others that return a body or nothing
+| They throw a `CamelExecutionException`. `getCause()` has the exception of the route.
+
+| `send` and `request`, which return an `Exchange`
+| They do not throw. Look at `exchange.getException()` yourself.
+
+| `asyncRequestBody` and others with a future
+| `get()` throws an `ExecutionException`, with the `CamelExecutionException` as its cause
+|===
+
+._Java-only: finding out what went wrong_
+[source,java]
+----
+try {
+    template.requestBody("direct:price", "pen");
+} catch (CamelExecutionException e) {
+    // look for it in all the causes, as an EIP can wrap it in another one
+    PriceException cause = ObjectHelper.getException(PriceException.class, e);
+}
+----
+
+When the route handles the exception itself, with xref:exception-clause.adoc[`onException`] and `handled`, nothing fails for you. You get the body that the route made then.
+
+[summary="asyncRequestBody returns a CompletableFuture; extractFutureBody waits with a timeout; pool of 10 to 20 threads, set your own",summary-hash=ec0b08f7]
+== [[_asynchronous_send_and_request]]Without Waiting
+
+The methods that start with `async` return at once, and send the message in another thread:
+
+._Java-only: two calls at the same time_
+[source,java]
+----
+CompletableFuture<Object> pen = template.asyncRequestBody("direct:price", "pen");
+CompletableFuture<Object> book = template.asyncRequestBody("direct:price", "book");
+
+// wait 2 seconds at most, or get a TimeoutException
+String price = template.extractFutureBody(pen, 2, TimeUnit.SECONDS, String.class);
+----
+
+The threads come from a pool that the template creates at the first such call. It has 10 threads. When they are all busy, 1,000 calls can wait. After that there are up to 20 threads, and then your own thread does the work. See xref:threading-model.adoc[Threading Model].
+
+For another pool, call `setExecutorService` before the first call. The template also shuts down this pool when it is stopped.
+
+[summary="camel.main.producerTemplateCacheSize sets how many producers are kept, 1000 by default; withTemplateCustomizer for the fluent template",summary-hash=258c4016]
+== [[_configuring_default_cache_size]][[_advanced_with_a_template_customizer]]The Cache
+
+A template keeps up to 1,000 producers, so it does not have to create one for each message. To change this for all templates:
 
 [source,properties]
 ----
 camel.main.producerTemplateCacheSize = 50
 ----
 
-The default maximum cache size is 1000.
+For a single one, call `setMaximumCacheSize` before you use it. A `FluentProducerTemplate` has `withTemplateCustomizer` for this, which gives you the template in it.
 
-[summary="Create one template at startup and inject it into processors and beans, not one per message; call stop() to free threads and resources",summary-hash=6e9f27f3]
-== Reusing ProducerTemplate
-
-When you use a `ProducerTemplate` you should ideally reuse the template for the duration of the lifecycle
-of your Camel application.
-
-A common reason is creating a new `ProducerTemplate` inside a `Processor` or
-xref:ROOT:bean-integration.adoc[bean method invocation].
-
-You are not meant to create a `ProducerTemplate` for each message
-invocation; you are meant to create a single instance on startup and
-keep it around.
-
-When you have finished using the `ProducerTemplate` you should call
-the `stop()` method to close down all the resources it has been using.
-
-If you fail to do so then the Camel application can create more and more resources (threads etc.)
-
-It's better to either explicitly create one on startup and inject
-the `ProducerTemplate` into your `Processor` or bean, for the template to be reused.
-
-[summary="Link to the ConsumerTemplate page",summary-hash=c28df509]
+[summary="ConsumerTemplate, Java class producing, Direct, exchange pattern",summary-hash=e333e7a8]
 == See Also
 
-See xref:consumertemplate.adoc[ConsumerTemplate]
+* xref:consumertemplate.adoc[ConsumerTemplate], to get a message from an endpoint
+* xref:pojo-producing.adoc[Sending Messages from a Java Class]
+* xref:testing.adoc[Testing], where a test has a template already

@@ -7,11 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only consumer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
-
+:category: cloud
 
 The Webhook meta-component allows other Camel components to configure webhooks on a remote webhook provider and
  listen for them.
@@ -22,28 +18,18 @@ The Webhook meta-component allows other Camel components to configure webhooks o
 - xref:telegram-component.adoc[Camel Telegram]
 - xref:whatsapp-component.adoc[Camel WhatsApp]
 
-Maven users can add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-webhook</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
+Typically, other components that support webhook bring `camel-webhook` transitively.
 
-Typically, other components that support webhook will bring this dependency transitively.
-
-[summary="The webhook:endpoint URI wrapping a delegate endpoint; the tables of options and headers",summary-hash=8f7f8f72]
+[summary="The webhook:endpoint URI wrapping a delegate endpoint; the tables of options and headers",summary-hash=ad162707]
 == URI Format
 
 ----
 webhook:endpoint[?options]
 ----
 
+include::partial$component-options-links.adoc[]
 
 [summary="webhook: prefix; webhookAutoRegister, webhookExternalUrl, webhookComponentName (platform-http), webhookPath, webhookBasePath; YAML Telegram route",summary-hash=4bd9245d]
 == Usage

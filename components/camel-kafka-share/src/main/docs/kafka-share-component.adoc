@@ -7,10 +7,9 @@
 :supportlevel: Preview
 :tabs-sync-option:
 :component-header: Only consumer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: messaging
+//Manually maintained attributes
+:infra: kafka
 
 The Kafka Share component consumes the records of http://kafka.apache.org/[Apache Kafka] topics through a
 https://cwiki.apache.org/confluence/display/KAFKA/KIP-932%3A+Queues+for+Kafka[share group] (KIP-932, Queues for Kafka).
@@ -24,25 +23,16 @@ The consumers of a share group work through the records of a topic like a queue:
 A share group has no offsets to commit or seek, no ordering guarantee, no transactions and no topic patterns. Use the
 xref:kafka-component.adoc[Kafka] component to produce records, and to consume them in order with a consumer group.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component.
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-kafka-share</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="kafka-share:topic with a comma-separated topic list and the required groupId share group name; the options and headers tables",summary-hash=cabf233b]
+[summary="kafka-share:topic with a comma-separated topic list and the required groupId share group name; the options and headers tables",summary-hash=fd531543]
 == URI format
 
 ----
 kafka-share:topic[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 The topic can be a comma-separated list of topics. The `groupId` option, the name of the share group, is required.
 
@@ -141,7 +131,7 @@ committed, the broker delivers the records again.
 The `CamelKafkaShareAcknowledge` header starts with `Camel`, so a header with this name in a Kafka record is removed
 by the header filter strategy: only the route can set it.
 
-[summary="CamelKafkaShareDeliveryCount header to REJECT and send a record to a DLQ after repeated failures; noErrorHandler; Java and YAML",summary-hash=c359723a]
+[summary="CamelKafkaShareDeliveryCount header to REJECT and send a record to a DLQ after repeated failures; noErrorHandler; Java and YAML",summary-hash=20afe656]
 === Delivery count and poison records
 
 The `CamelKafkaShareDeliveryCount` header holds how many times the record has been delivered, this delivery included.
@@ -182,19 +172,30 @@ YAML::
         groupId: invoice-ocr
       steps:
         - filter:
-            simple: "${header.CamelKafkaShareDeliveryCount} >= 4"
+            expression:
+              simple:
+                expression: "${header.CamelKafkaShareDeliveryCount} >= 4"
             steps:
               - setHeader:
                   name: CamelKafkaShareAcknowledge
-                  constant: REJECT
-              - to: "kafka:invoices-dlq?brokers={{kafka.brokers}}"
+                  expression:
+                    constant:
+                      expression: REJECT
+              - to:
+                  uri: "kafka:invoices-dlq"
+                  parameters:
+                    brokers: "{{kafka.brokers}}"
               - stop: {}
-        - to: "http://ocr-service/extract"
-        - to: "kafka:invoices-extracted?brokers={{kafka.brokers}}"
+        - to:
+            uri: "http://ocr-service/extract"
+        - to:
+            uri: "kafka:invoices-extracted"
+            parameters:
+              brokers: "{{kafka.brokers}}"
 ----
 ====
 
-[summary="consumersCount threads each with own share consumer; consumers beyond the partition count still receive records; Java and YAML",summary-hash=16a7d819]
+[summary="consumersCount threads each with own share consumer; consumers beyond the partition count still receive records; Java and YAML",summary-hash=f31f8b01]
 === Consumers count
 
 Each consumer (`consumersCount`) runs on its own thread with its own share consumer, as the Kafka client is not thread
@@ -224,8 +225,12 @@ YAML::
         groupId: ticket-triage
         consumersCount: 20
       steps:
-        - to: "langchain4j-chat:triage"
-        - to: "kafka:tickets-triaged?brokers={{kafka.brokers}}"
+        - to:
+            uri: "langchain4j-chat:triage"
+        - to:
+            uri: "kafka:tickets-triaged"
+            parameters:
+              brokers: "{{kafka.brokers}}"
 ----
 ====
 

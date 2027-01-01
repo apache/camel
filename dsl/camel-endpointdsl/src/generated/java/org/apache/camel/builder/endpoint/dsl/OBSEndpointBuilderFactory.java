@@ -1978,8 +1978,8 @@ public interface OBSEndpointBuilderFactory {
             return "CamelHwCloudObsContentMD5";
         }
         /**
-         * Whether the object is a file or a folder, which is an object whose
-         * key ends with /.
+         * Whether the object is a `file` or a `folder`, which is an object
+         * whose key ends with /.
          * 
          * The option is a: {@code String} type.
          * 

@@ -18,6 +18,7 @@ package org.apache.camel.dsl.jbang.core.commands.kubernetes;
 
 import java.io.ByteArrayInputStream;
 import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -25,11 +26,15 @@ import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Properties;
 import java.util.stream.Collectors;
 
+import io.fabric8.kubernetes.api.model.Probe;
+import io.fabric8.kubernetes.api.model.ProbeBuilder;
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.dsl.jbang.core.commands.kubernetes.traits.ContainerTrait;
 import org.apache.camel.dsl.jbang.core.commands.kubernetes.traits.PrometheusTrait;
@@ -55,6 +60,7 @@ import org.apache.camel.dsl.jbang.run.export.ProjectExporter;
 import org.apache.camel.tooling.maven.MavenGav;
 import org.apache.camel.util.CamelCaseOrderedProperties;
 import org.apache.camel.util.FileUtil;
+import org.apache.camel.util.StringHelper;
 
 /**
  * Exports a project as a Maven project that contains a Kubernetes deployment manifest, as
@@ -74,6 +80,13 @@ import org.apache.camel.util.FileUtil;
  * @since 4.25
  */
 public class KubernetesExporter {
+
+    // jkube uses the liveness and readiness groups of Spring Boot for the probes, and these know nothing about Camel
+    // by default: a pod with a route that is down would be ready
+    private static final String SPRING_BOOT_LIVENESS_GROUP
+            = "management.endpoint.health.group.liveness.include=livenessState,camelLivenessState";
+    private static final String SPRING_BOOT_READINESS_GROUP
+            = "management.endpoint.health.group.readiness.include=readinessState,camelReadinessState";
 
     private static final String SRC_MAIN_RESOURCES = "/src/main/resources/";
     private static final List<String> IMAGE_BUILDERS = List.of("docker", "jib");
@@ -351,7 +364,13 @@ public class KubernetesExporter {
         Path settingsPath = request.workDir.resolve(ExportHelper.RUN_SETTINGS_FILE);
         var jkubeVersion = ExportHelper.jkubeMavenPluginVersion(settingsPath,
                 ExportHelper.mapBuildProperties(request.buildProperties));
-        var managementPort = ExportHelper.httpManagementPort(settingsPath);
+        // the options of the management server that the user has set (runtime=main)
+        Properties managementOptions
+                = request.runtime == RuntimeType.main ? managementOptions(request) : new CamelCaseOrderedProperties();
+        var managementPort = request.runtime == RuntimeType.main
+                ? portNumber(managementOptions.getProperty("camel.management.port",
+                        String.valueOf(request.managementPort)))
+                : ExportHelper.httpManagementPort(settingsPath);
         request.buildProperties.add("jkube.version=%s".formatted(jkubeVersion));
 
         boolean cronJobEnabled = traitsSpec.getCronjob() != null
@@ -362,7 +381,7 @@ public class KubernetesExporter {
             addToApplicationProperties(request,
                     "camel.main.duration-max-idle-seconds=" + traitsSpec.getCronjob().getDurationMaxIdleSeconds());
         } else {
-            setContainerHealthPaths(request, managementPort);
+            setContainerHealthPaths(request, managementPort, managementOptions);
         }
         setMetricsPort(request, traitsSpec, managementPort);
 
@@ -478,6 +497,10 @@ public class KubernetesExporter {
             printer.println("Building Kubernetes manifest ...");
 
             new TraitCatalog().apply(traitsSpec, traitContext, request.clusterType, request.runtime);
+            if (RuntimeType.main == request.runtime) {
+                addMainHealthProbes(traitContext,
+                        Paths.get(request.exportDir, "src/main/resources", "application.properties"));
+            }
 
             // Dump each fragment to its respective kind
             var kubeFragments = traitContext.buildItems().stream().map(KubernetesHelper::toJsonMap).toList();
@@ -655,10 +678,11 @@ public class KubernetesExporter {
         prometheus.setContainerPort(port);
     }
 
-    private static void setContainerHealthPaths(KubernetesExportRequest request, int port) {
+    private static void setContainerHealthPaths(
+            KubernetesExportRequest request, int port, Properties managementOptions) {
         // the camel-observability-services artifact is added as dependency if observe=true in run command
         // it renames the container health base path to /observe, so this has to be in the container health probes http path
-        // only quarkus and sb runtimes, because there is no published health endpoints when using runtime=main
+        // jkube adds the probes for the quarkus and sb runtimes, and addMainHealthProbes for runtime=main
         String probePort = port > 0 ? "" + port : "9876";
         if (RuntimeType.quarkus == request.runtime) {
             // jkube reads quarkus properties to set the container health probes path
@@ -670,17 +694,117 @@ public class KubernetesExporter {
             // on the same port as the application; a separate Boot management server would
             // require another embedded servlet container.
             addToApplicationProperties(request, "management.endpoints.web.base-path=/observe",
-                    "management.endpoint.health.probes.enabled=true");
+                    "management.endpoint.health.probes.enabled=true",
+                    SPRING_BOOT_LIVENESS_GROUP,
+                    SPRING_BOOT_READINESS_GROUP);
         } else if (RuntimeType.springBoot == request.runtime) {
             // jkube reads spring-boot properties to set the kubernetes container health probes path
             // in this case, jkube reads from the application.properties and not from the build properties in pom.xml
             addToApplicationProperties(request, "management.endpoints.web.base-path=/observe",
                     "management.server.port=" + probePort,
                     // jkube inspects this property to enable the readiness/liveness probes
-                    "management.endpoint.health.probes.enabled=true");
+                    "management.endpoint.health.probes.enabled=true",
+                    SPRING_BOOT_LIVENESS_GROUP,
+                    SPRING_BOOT_READINESS_GROUP);
         } else if (RuntimeType.main == request.runtime) {
-            addToApplicationProperties(request, "camel.management.port=" + probePort);
+            // the management server serves the health checks, unless the user has turned them off
+            Map<String, String> defaults = new LinkedHashMap<>();
+            defaults.put("camel.management.enabled", "true");
+            defaults.put("camel.management.healthCheckEnabled", "true");
+            defaults.put("camel.management.port", probePort);
+            addToApplicationProperties(request, defaults.entrySet().stream()
+                    .filter(e -> !managementOptions.containsKey(e.getKey()))
+                    .map(e -> e.getKey() + "=" + e.getValue())
+                    .toArray(String[]::new));
         }
+    }
+
+    /**
+     * The camel.management options that the user has set, with their names in camelCase: with --property, or in the
+     * application.properties and the one of the profile.
+     */
+    private static Properties managementOptions(KubernetesExportRequest request) throws IOException {
+        Properties all = new CamelCaseOrderedProperties();
+        String file = request.files.stream().filter(f -> "application.properties".equals(FileUtil.stripPath(f)))
+                .findFirst().orElse("application.properties");
+        for (String name : Arrays.asList(file,
+                request.profile != null ? "application-" + request.profile + ".properties" : null)) {
+            if (name != null && Files.isRegularFile(request.baseDir.resolve(name))) {
+                putManagementOptions(all, request.baseDir.resolve(name));
+            }
+        }
+        if (request.applicationProperties != null) {
+            for (String option : request.applicationProperties) {
+                putManagementOption(all, StringHelper.before(option, "="), StringHelper.after(option, "="));
+            }
+        }
+        return all;
+    }
+
+    /**
+     * The port, or -1 when there is none or it is not a number, such as a property placeholder.
+     */
+    private static int portNumber(String port) {
+        try {
+            return port != null ? Integer.parseInt(port.trim()) : -1;
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    private static void putManagementOptions(Properties all, Path file) throws IOException {
+        Properties prop = new CamelCaseOrderedProperties();
+        RuntimeUtil.loadProperties(prop, file);
+        for (String key : prop.stringPropertyNames()) {
+            putManagementOption(all, key, prop.getProperty(key));
+        }
+    }
+
+    private static void putManagementOption(Properties all, String key, String value) {
+        if (key != null && value != null && key.trim().startsWith("camel.management.")) {
+            all.put(StringHelper.dashToCamelCase(key.trim()), value.trim());
+        }
+    }
+
+    /**
+     * Adds the startup, liveness and readiness probes to the container of the Deployment with runtime=main, which jkube
+     * has no health check enricher for. The port and the path are those of the exported application.properties, and
+     * there are no probes when the application does not serve the health checks on the management port, such as when
+     * they are turned off. A CronJob and a Knative service get no probes.
+     */
+    private static void addMainHealthProbes(TraitContext traitContext, Path applicationProperties) throws IOException {
+        Properties prop = new CamelCaseOrderedProperties();
+        if (Files.exists(applicationProperties)) {
+            RuntimeUtil.loadProperties(prop, applicationProperties);
+        }
+        if (!Boolean.parseBoolean(prop.getProperty("camel.management.enabled"))
+                || !Boolean.parseBoolean(prop.getProperty("camel.management.healthCheckEnabled"))) {
+            return;
+        }
+        int port = portNumber(prop.getProperty("camel.management.port"));
+        if (port <= 0) {
+            // a property placeholder has its value only when the application runs
+            return;
+        }
+        String path = prop.getProperty("camel.management.healthPath", "/observe/health");
+
+        // liveness is down until Camel has started: the startup probe gives it up to 2 minutes
+        Probe startup = healthProbe(path + "/live", port).withPeriodSeconds(2).withFailureThreshold(60).build();
+        Probe liveness = healthProbe(path + "/live", port).build();
+        Probe readiness = healthProbe(path + "/ready", port).withPeriodSeconds(5).build();
+        traitContext.doWithDeployments(d -> {
+            if (!d.buildSpec().getTemplate().getSpec().getContainers().isEmpty()) {
+                d.editSpec().editTemplate().editSpec().editFirstContainer()
+                        .withStartupProbe(startup)
+                        .withLivenessProbe(liveness)
+                        .withReadinessProbe(readiness)
+                        .endContainer().endSpec().endTemplate().endSpec();
+            }
+        });
+    }
+
+    private static ProbeBuilder healthProbe(String path, int port) {
+        return new ProbeBuilder().withNewHttpGet().withPath(path).withNewPort(port).endHttpGet();
     }
 
     /**

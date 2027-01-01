@@ -7,36 +7,25 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: ai
 //Manually maintained attributes
 :group: AI
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: ollama
 
 The LangChain4j Chat Component allows you to integrate with any Large Language Model (LLM) supported by https://github.com/langchain4j/langchain4j[LangChain4j].
 
 TIP: Not sure whether to use this component or xref:openai-component.adoc[OpenAI]? See the xref:ai-llm-integration-guide.adoc[LLM Integration Guide] decision matrix. For provider-agnostic structured JSON output, see <<_structured_output,Structured output>> below. For streaming responses or OpenAI-specific features, see the xref:openai-component.adoc[OpenAI] component.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-langchain4j-chat</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="langchain4j-chat:chatId, where chatId uniquely identifies the endpoint; the tables of component and endpoint options and headers",summary-hash=b5fe8839]
+[summary="langchain4j-chat:chatId, where chatId uniquely identifies the endpoint; the tables of component and endpoint options and headers",summary-hash=3c89c2db]
 == URI format
 
 ----
 langchain4j-chat:chatId[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *chatId* can be any string to uniquely identify the endpoint
 

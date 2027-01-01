@@ -169,7 +169,7 @@ public class GeneratePojoBeanMojo extends AbstractGeneratorMojo {
                 BeanPojoModel model = new BeanPojoModel();
                 ClassInfo ci = a.target().asClass();
                 model.setName(ci.simpleName());
-                boolean deprecated = ci.hasAnnotation(Deprecated.class);
+                boolean deprecated = isDeprecated(ci);
                 String title = annotationValue(a, "title");
                 if (title == null) {
                     title = Strings.camelCaseToDash(model.getName());

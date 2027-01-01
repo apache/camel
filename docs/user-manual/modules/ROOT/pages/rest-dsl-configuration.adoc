@@ -1,65 +1,148 @@
 = Rest DSL - Configuration
+:description: All options of the Rest DSL, for all REST services: component, host and port, the paths, binding, checking requests, CORS, the OpenAPI document, OAuth, and options of the component, endpoint, consumer and data format
 :tabs-sync-option:
 
 xref:rest-dsl.adoc[Back to Rest DSL]
 
-The `restConfiguration` sets up the Rest DSL for all REST services: the component, host and port, options of the
-component, endpoint, consumer and data formats, OAuth and CORS. How request and response bodies are bound to Java
-objects is on xref:rest-dsl-binding.adoc[Rest DSL - Binding].
+These options are for all REST services of the application.
 
-[summary="Table of restConfiguration options: component, host, port, contextPath, bindingMode, apiContextPath, clientRequestValidation, enableCORS; levels",summary-hash=8b4bcf26]
-== Rest DSL configuration options
+[summary="camel.rest properties in application.properties, or restConfiguration in Java, XML and YAML",summary-hash=d27c2573]
+== Example
 
-The Rest DSL supports the following options:
+Set them in `application.properties`:
 
-[width="100%",cols="2,1,1,4",options="header"]
-|===
-| Name | Default | Type | Description
-| *apiComponent*|| String| Sets the name of the Camel component to use as the REST API (openapi)
-| *apiContextPath*|| String| The path, such as /api-doc, where the REST DSL serves the API documentation of the REST services, as an OpenAPI document. The API documentation is only served when this option is set. This requires camel-openapi-java on the classpath. The document is JSON by default, or YAML when the request path ends with .yaml. The path is relative to contextPath, when that option is set.
-| *apiContextRouteId*|| String| Sets the route id to use for the route that services the REST API. The route will by default use an auto assigned route id.
-| *apiHost*|| String| To use a specific hostname for the API documentation (OpenAPI). This can be used to override the generated host with this configured hostname
-| *apiProperties*|| Map| Sets additional options on api level
-| *apiVendorExtension*| false| boolean| Whether a vendor extension is enabled in the Rest APIs. If enabled, then Camel will include additional information as a vendor extension (e.g., keys starting with `x-`) such as route ids, class names etc. Not all third party API gateways and tools support vendor-extensions when importing your API docs.
-| *bindingMode*| off| RestBindingMode| Sets the binding mode to be used by the REST consumer
-| *bindingPackageScan*|| String| Package name to use as base (offset) for classpath scanning of POJO classes that are used by the binding mode, such as the type and outType of the rest verbs. Separate multiple packages with commas.
-| *clientError*|| Map| The answers to the requests that Rest DSL refuses itself, instead of the default answers: a Simple template for each HTTP status code. See xref:rest-dsl-validation.adoc#_customizing_the_answer_to_a_refused_request[Customizing the answer to a refused request].
-| *clientErrorContentType*|| String| The Content-Type of the answers that are configured with `clientError`, such as `application/problem+json`. When not set, it is `application/json`, `application/xml` or `text/plain`, depending on what the answer looks like.
-| *clientRequestValidation*| false| boolean| Whether to enable validation of the client request to check: 1) Content-Type header matches what the Rest DSL consumes; returns HTTP Status 415 if validation error. 2) Accept header matches what the Rest DSL produces; returns HTTP Status 406 if validation error. 3) Missing required data (query parameters, HTTP headers, body); returns HTTP Status 400 if validation error. 4) Parsing error of the message body (JSON, XML or Auto binding mode must be enabled); returns HTTP Status 400 if validation error.
-| *clientResponseValidation*| false| boolean| Whether to check what Camel is returning as response to the client: 1) Status-code and Content-Type matches Rest DSL response messages. 2) Check whether expected headers is included according to the Rest DSL response message headers. 3) If the response body is JSON then check whether it is valid JSON. Returns 500 if validation error detected.
-| *component*|| String| Sets the name of the Camel component to use as the REST consumer
-| *componentProperties*|| Map| Sets additional options on component level
-| *consumerProperties*|| Map| Sets additional options on consumer level
-| *contextPath*|| String| Sets a leading context-path the REST services will be using. This can be used when using components such as camel-servlet where the deployed web application is deployed using a context-path. Or for components such as camel-jetty or camel-netty-http that includes a HTTP server.
-| *corsHeaders*|| Map| Sets the CORS headers to use if CORS has been enabled.
-| *dataFormatProperties*|| Map| Sets additional options on data format level
-| *enableCORS*| false| boolean| To specify whether to enable CORS, which means Camel will automatically include CORS in the HTTP headers in the response.
-| *enableNoContentResponse*| false| boolean| To specify whether to return HTTP 204 with an empty body when a response contains an empty JSON object or XML root object.
-| *endpointProperties*|| Map| Sets additional options on endpoint level
-| *host*|| String| Sets the hostname to use by the REST consumer
-| *hostNameResolver*| allLocalIp | RestHostNameResolver| Sets the resolver to use for resolving hostname
-| *inlineRoutes*| true| boolean| Inline routes in rest-dsl which are linked using direct endpoints. If disabling then each service in Rest DSL is an individual route, meaning that you would have at least two routes per service (rest-dsl, and the route linked from rest-dsl). By default, this allows Camel to optimize and inline this as a single route. However, this requires using direct endpoints, which must be unique per service.
-| *jsonDataFormat*| jackson| String| Sets a custom JSON data format to be used Important: This option is only for setting a custom name of the data format, not to refer to an existing data format instance.
-| *port*|| int| Sets the port to use by the REST consumer, with components that run their own HTTP server, such as jetty, netty-http and undertow. Components that serve the REST services on a shared HTTP server do not listen on it: platform-http uses the port of that server (`camel.server.port` on Camel Main, `server.port` on Spring Boot), and servlet the port of the servlet container. The OpenAPI document uses it, together with `host`, in the server URL when `apiHost` is not set.
-| *producerApiDoc*|| String| Sets the location of the OpenAPI document the REST producer will use to validate the REST uri and query parameters are valid according to the api document.
-| *producerComponent*|| String| Sets the name of the Camel component to use as the REST producer
-| *scheme*|| String| Sets the scheme to use by the REST consumer
-| *skipBindingOnErrorCode*| true| boolean| Whether to skip binding output if there is a custom HTTP error code, and instead use the response body as-is.
-| *useXForwardHeaders*| false| boolean| Whether to use X-Forwarded headers (such as X-Forwarded-Proto) to set the host and scheme in the OpenAPI document, for example behind a reverse proxy.
-| *validationLevels*|| Map| Custom validation levels of the camel-openapi-validator, when client request or response validation is enabled.
-| *xmlDataFormat*| jaxb| String| Sets a custom XML data format to be used. Important: This option is only for setting a custom name of the data format, not to refer to an existing data format instance.
-|===
+[source,properties]
+----
+camel.rest.binding-mode = json
+camel.rest.context-path = /api
+camel.rest.enable-cors = true
+----
 
-For example, to configure the request buffer on the jetty component on port 9091, then we can do as follows:
+Or in the routes:
 
 [tabs]
 ====
-
 Java::
 +
 [source,java]
 ----
-restConfiguration().component("jetty").port(9091).componentProperty("requestBufferSize", "50000");
+restConfiguration()
+    .bindingMode(RestBindingMode.json)
+    .contextPath("/api")
+    .enableCORS(true);
+----
+
+XML::
++
+[source,xml]
+----
+<restConfiguration bindingMode="json" contextPath="/api" enableCORS="true"/>
+----
+
+YAML::
++
+[source,yaml]
+----
+- restConfiguration:
+    bindingMode: json
+    contextPath: /api
+    enableCORS: true
+----
+====
+[summary="Tables with all options by subject: server and paths, bodies, checking, CORS, OpenAPI document, routes, and calling services",summary-hash=40316d81]
+== [[_rest_dsl_configuration_options]]All Options
+
+The names are for Java, XML and YAML. As a property, `bindingMode` is `camel.rest.binding-mode`.
+
+[summary="component, host, port, scheme, contextPath",summary-hash=caa9c2ba]
+=== Server and Paths
+
+[cols="2,4,1",options="header"]
+|===
+| Option | What it does | Default
+| `component` | The component that serves the requests: `platform-http`, `servlet`, `jetty`, `netty-http` or `undertow`. When not set, Camel uses the one that is in the project. | 
+| `contextPath` | A path in front of all services, such as `/api` | 
+| `host` | The host name to listen on | 
+| `port` | The port, for `jetty`, `netty-http` and `undertow`, which start their own server. The others use the port of the server they run on: `camel.server.port` with Camel Main, `server.port` with Spring Boot, and the one of the servlet container. | 
+| `scheme` | `http` or `https` | 
+|===
+
+[summary="bindingMode, bindingPackageScan, jsonDataFormat, xmlDataFormat, skipBindingOnErrorCode, enableNoContentResponse",summary-hash=610532d0]
+=== JSON and XML
+
+See xref:rest-dsl-binding.adoc[Binding] for how to use them.
+
+[cols="2,4,1",options="header"]
+|===
+| Option | What it does | Default
+| `bindingMode` | JSON or XML to Java objects and back: `off`, `json`, `xml`, `json_xml` or `auto` | `off`
+| `bindingPackageScan` | The packages with the classes for the schemas of the contract, separated by commas. See xref:rest-dsl-openapi.adoc#_binding_to_pojo_classes[Contract first]. | 
+| `enableNoContentResponse` | Answer `204` when the JSON object or the XML root is empty | `false`
+| `jsonDataFormat` | The name of the data format for JSON, such as `gson`. It is a name, not a reference to a bean. | `jackson`
+| `skipBindingOnErrorCode` | Send the body as it is when the status is 300 or more | `true`
+| `xmlDataFormat` | The name of the data format for XML, such as `jacksonXml` | `jaxb`
+|===
+
+[summary="clientRequestValidation, clientResponseValidation, clientError, clientErrorContentType, validationLevels",summary-hash=ebe29a12]
+=== Checking Requests and Answers
+
+See xref:rest-dsl-validation.adoc[Error Handling and Validation] for how to use them.
+
+[cols="2,4,1",options="header"]
+|===
+| Option | What it does | Default
+| `clientError` | The text for a refused request: a Simple template for each status code | 
+| `clientErrorContentType` | The `Content-Type` of these texts, such as `application/problem+json`. When not set, it is JSON, XML or text, as the text looks like. | 
+| `clientRequestValidation` | Check each request before the route is called | `false`
+| `clientResponseValidation` | Check the answers of your services too, and send a `500` when they are wrong | `false`
+| `validationLevels` | Turn off single checks of `camel-openapi-validator`, see xref:rest-dsl-openapi.adoc#_checking_the_requests[Checking the requests] | 
+|===
+
+[summary="apiContextPath, apiComponent, apiHost, apiProperties, hostNameResolver, useXForwardHeaders, apiVendorExtension",summary-hash=ad687f3c]
+=== The OpenAPI Document
+
+See xref:components:others:openapi-java.adoc[OpenAPI Java] for services in code, and xref:rest-dsl-openapi.adoc#_expose_api_specification[Contract first].
+
+[cols="2,4,1",options="header"]
+|===
+| Option | What it does | Default
+| `apiComponent` | The component that makes the document | `openapi`
+| `apiContextPath` | The path of the document, such as `/api-doc`. It is only served when this is set. For services in code, it needs `camel-openapi-java`, and it is JSON, or YAML for a path that ends with `.yaml`. | 
+| `apiContextRouteId` | The id of the route that serves the document | 
+| `apiHost` | The host in the document, such as the one of a gateway | 
+| `apiProperties` | More about the API, such as `api.title` and `api.version` | 
+| `apiVendorExtension` | Add information of Camel, such as the route ids, in keys that start with `x-` | `false`
+| `hostNameResolver` | The host in the document when `apiHost` is not set: `allLocalIp`, `localIp`, `localHostName` or `none` | `allLocalIp`
+| `useXForwardHeaders` | Take the host and scheme from headers such as `X-Forwarded-Proto`, when there is a proxy in front | `false`
+|===
+
+[summary="enableCORS, corsHeaders, inlineRoutes, producerComponent, producerApiDoc",summary-hash=f773b525]
+=== Others
+
+[cols="2,4,1",options="header"]
+|===
+| Option | What it does | Default
+| `corsHeaders` | The <<_default_cors_headers,CORS headers>>, instead of the defaults | 
+| `enableCORS` | Send CORS headers, so a web page of another site can call the services | `false`
+| `inlineRoutes` | Make one route of the service and the `direct` route it calls. Such a `direct` can only be used by one service. When it is `false`, there are two routes. | `true`
+| `producerApiDoc` | The OpenAPI document that the xref:components::rest-component.adoc[REST component] checks its calls against | 
+| `producerComponent` | The component that the REST component calls services with | 
+|===
+
+[summary="componentProperty, endpointProperty, consumerProperty, dataFormatProperty, apiProperty and corsHeaderProperty; an example with a request buffer for Jetty",summary-hash=ba15ecb1]
+== Options of the Component and Data Format
+
+An option that is not in the tables can be an option of the component itself. This sets the size of the request buffer of Jetty:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+restConfiguration()
+    .component("jetty").port(9091)
+    .componentProperty("requestBufferSize", "50000");
 ----
 
 XML::
@@ -67,7 +150,7 @@ XML::
 [source,xml]
 ----
 <restConfiguration component="jetty" port="9091">
-  <componentProperty key="requestBufferSize" value="50000"/>
+    <componentProperty key="requestBufferSize" value="50000"/>
 </restConfiguration>
 ----
 
@@ -76,43 +159,28 @@ YAML::
 [source,yaml]
 ----
 - restConfiguration:
-    component: "jetty"
+    component: jetty
     port: "9091"
     componentProperty:
-      - key: "requestBufferSize"
+      - key: requestBufferSize
         value: "50000"
 ----
 ====
+[cols="2,2,3",options="header"]
+|===
+| In the routes | As a property | What it sets
+| `componentProperty` | `camel.rest.component-properties[key]` | The component. You can also use `camel.component.jetty.request-buffer-size`.
+| `endpointProperty` | `camel.rest.endpoint-properties[key]` | The endpoint of each service
+| `consumerProperty` | `camel.rest.consumer-properties[key]` | The consumer of each service
+| `dataFormatProperty` | `camel.rest.data-format-properties[key]` | The data format of the xref:rest-dsl-binding.adoc#_data_format_options_of_the_binding[binding]
+| `apiProperty` | `camel.rest.api-properties[key]` | The OpenAPI document, such as its title
+| `corsHeaderProperty` | `camel.rest.cors-headers[key]` | The CORS headers
+|===
 
+[summary="oauthProfile as an endpoint property with netty-http, the camel-oauth component, and the validation result as an exchange property",summary-hash=a16f2af8]
+== OAuth Bearer Token Validation
 
-If no component has been explicitly configured,
-then Camel will look up if there is a Camel component that integrates with the Rest DSL,
-or if a `org.apache.camel.spi.RestConsumerFactory` is registered in the registry.
-If either one is found, then that is being used.
-
-You can configure properties on these levels.
-
-* api - Is used to set any options on the API documentation, such as the title and version of the OpenAPI document.
-* component - Is used to set any options on the Component class. You can
-also configure these directly on the component.
-* endpoint - Is used set any option on the endpoint level. Many of the
-Camel components has many options you can set on endpoint level.
-* consumer - Is used to set any option on the consumer level.
-* data format - Is used to set any option on the data formats. For
-example, to enable pretty print in the JSON data format.
-* cors headers - If cors is enabled, then custom CORS headers can be
-set. See below for the default values which are used. If a custom
-header is set then that value takes precedence over the default value.
-
-You can set multiple options of the same level, so you can, for
-example, configure two component options, and three endpoint options, etc.
-
-[summary="oauthProfile set with endpointProperty in Java, XML and YAML; camel-oauth profile properties; CamelOAuthTokenValidationResult exchange property",summary-hash=54d37cec]
-== OAuth Bearer token validation
-
-For HTTP consumer components that support OAuth Bearer token validation, such as
-`platform-http`, `servlet`, `jetty`, `netty-http`, and `undertow`, set the `oauthProfile` endpoint
-option with `endpointProperty`:
+To check the token of the `Authorization` header of each request, set `oauthProfile`. It works with `platform-http`, `servlet`, `jetty`, `netty-http` and `undertow`:
 
 [tabs]
 ====
@@ -124,14 +192,16 @@ restConfiguration()
     .component("netty-http")
     .endpointProperty("oauthProfile", "myprofile");
 ----
+
 XML::
 +
 [source,xml]
 ----
 <restConfiguration component="netty-http">
-  <endpointProperty key="oauthProfile" value="myprofile"/>
+    <endpointProperty key="oauthProfile" value="myprofile"/>
 </restConfiguration>
 ----
+
 YAML::
 +
 [source,yaml]
@@ -143,14 +213,11 @@ YAML::
         value: myprofile
 ----
 ====
+Add xref:components:others:oauth.adoc[camel-oauth] to the project, and set the profile with `camel.oauth.<profile>.*` properties. The token is checked before the first step of the route. The HTTP server can have read the request before that.
 
-When using the default validator implementation, add the xref:components:others:oauth.adoc[camel-oauth]
-component to the application classpath and configure the named profile with `camel.oauth.<profile>.*`
-properties. The OAuth check runs before route processors. Depending on the selected HTTP consumer,
-the transport may already have accepted, decoded, or bound parts of the inbound request.
+The route can read the result:
 
-For valid tokens, route code can read the validation result from the exchange property:
-
+._Java-only: what is in the token_
 [source,java]
 ----
 OAuthTokenValidationResult result = exchange.getProperty(
@@ -158,30 +225,28 @@ OAuthTokenValidationResult result = exchange.getProperty(
     OAuthTokenValidationResult.class);
 ----
 
-[summary="Default Access-Control-Allow-* headers and Max-Age; corsAllowCredentials needs a set origin; one origin only, camel.server.corsOrigins for several",summary-hash=c14bb523]
-== Default CORS headers
+[summary="Access-Control headers and their defaults, credentials need an own origin, one origin only",summary-hash=9f791996]
+== [[_default_cors_headers]]CORS
 
-If CORS is enabled, then the following headers are used by default.
-You can configure custom CORS headers that take precedence over the default
-value.
+With `enableCORS`, a web page of another site can call your services. These headers are sent by default:
 
-[width="100%",cols="1,2",options="header",]
+[cols="1,2",options="header"]
 |===
-|Key |Value
-|`Access-Control-Allow-Origin` |*
-|`Access-Control-Allow-Methods` |GET, HEAD, POST, PUT, DELETE, TRACE, OPTIONS, CONNECT, PATCH
-|`Access-Control-Allow-Headers` |Origin, Accept, X-Requested-With, Content-Type, Access-Control-Request-Method, Access-Control-Request-Headers
-|`Access-Control-Max-Age` |3600
+| Header | Value
+| `Access-Control-Allow-Origin` | `*`
+| `Access-Control-Allow-Methods` | `GET, HEAD, POST, PUT, DELETE, TRACE, OPTIONS, CONNECT, PATCH`
+| `Access-Control-Allow-Headers` | `Origin, Accept, X-Requested-With, Content-Type, Access-Control-Request-Method, Access-Control-Request-Headers`
+| `Access-Control-Max-Age` | `3600`
 |===
 
-`Access-Control-Allow-Credentials` is not set by default. You can set it with `corsAllowCredentials(true)`, but
-credentials are only allowed for an origin you configure in `Access-Control-Allow-Origin`, such as
-`https://app.example.com`. With the default origin `*` the `Access-Control-Allow-Credentials` header is left out of the
-response, and Camel logs a WARN when the routes start.
+It is better to name the site that can call them:
 
-`Access-Control-Allow-Origin` is sent as you configure it, as one value, whatever the `Origin` of the request:
-Camel does not compare it with the `Origin` header and does not pick one origin of a list. A browser accepts the
-response only when the header is `*` or exactly its own origin. To allow several origins, use the CORS of the HTTP
-server instead of the CORS of the Rest DSL, for example `camel.server.corsOrigins` of the
-xref:next@components:others:platform-http-main.adoc#_cors[embedded HTTP server], which sends back the origin of the request
-when it is in the list.
+[source,properties]
+----
+camel.rest.enable-cors = true
+camel.rest.cors-headers[Access-Control-Allow-Origin] = https://app.acme.com
+camel.rest.cors-headers[Access-Control-Allow-Credentials] = true
+----
+
+* `Access-Control-Allow-Credentials` is needed when the page sends cookies or a login. It only works with an origin of your own. With `*`, Camel leaves it out and logs a warning.
+* The origin is one value, and Camel sends it as it is, whatever the `Origin` of the request. To allow several sites, use the CORS of the HTTP server instead, such as `camel.server.cors-origins` of the xref:next@components:others:platform-http-main.adoc#_cors[embedded HTTP server]. It sends back the origin of the request when that is in the list.

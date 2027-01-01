@@ -6,8 +6,7 @@
 :since: 4.23
 :supportlevel: Preview
 :tabs-sync-option:
-
-*Since Camel {since}*
+:category: xml
 
 The UBL data format is used for marshalling and unmarshalling
 https://docs.oasis-open.org/ubl/UBL-2.1.html[UBL 2.1 (Universal Business Language)] documents.
@@ -21,6 +20,8 @@ The data format uses the https://github.com/phax/ph-ubl[ph-ubl] library by Phili
 as the underlying JAXB binding layer. It supports all 65 UBL 2.1 document types and
 auto-detects the document type from the Java class name (when marshalling) or from the
 XML root element (when unmarshalling).
+
+include::partial$dataformat-facts.adoc[]
 
 [summary="The table of options of the UBL data format",summary-hash=6a8a9705]
 == UBL Options
@@ -179,22 +180,3 @@ YAML::
             uri: file:output
 ----
 ====
-
-[summary="The camel-ubl Maven dependency for the data format",summary-hash=822f3d18]
-== Dependencies
-
-To use UBL in your Camel routes, you need to add the dependency on *camel-ubl*
-which implements this data format.
-
-If you use Maven, you could add the following to your `pom.xml`,
-substituting the version number for the latest and greatest release.
-
-[source,xml]
-----------------------------------------------------------
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-ubl</artifactId>
-  <version>x.x.x</version>
-  <!-- use the same version as your Camel core version -->
-</dependency>
-----------------------------------------------------------

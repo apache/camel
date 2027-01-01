@@ -6,8 +6,7 @@
 :since: 4.19
 :supportlevel: Stable
 :tabs-sync-option:
-
-*Since Camel {since}*
+:category: json
 
 The Groovy JSon data format is a basic data format to transform JSon to Map objects,
 and back to JSon; using the Groovy JSon builder and slurper.
@@ -16,6 +15,8 @@ This is convenient when working with JSon and using Groovy for data manipulation
 
 This data format is limited in functionality but intended to be easier to use.
 There are none or only a few options to configure.
+
+include::partial$dataformat-facts.adoc[]
 
 [summary="Table of the groovyJson data format options; there are few or no options to configure",summary-hash=6a8a9705]
 == Groovy XML Options
@@ -85,22 +86,3 @@ For example to transform from JSon to `java.util.Map`:
 This will transform the JSon into a `java.util.Map` object which can be manipulated using Java and Groovy code.
 
 To convert back to JSon you just use the opposite direction with _marshal_.
-
-[summary="Maven dependency on camel-groovy, which implements the groovyJson data format",summary-hash=485ddb9e]
-== Dependencies
-
-To use the data format in your camel routes, you need to add
-a dependency on *camel-groovy* which implements this data format.
-
-If you use maven, you could just add the following to your pom.xml,
-substituting the version number for the latest & greatest release (see
-the download page for the latest versions).
-
-[source,xml]
-----------------------------------------
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-groovy</artifactId>
-  <version>x.x.x</version>
-</dependency>
-----------------------------------------

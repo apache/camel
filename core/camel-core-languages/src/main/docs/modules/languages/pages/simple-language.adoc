@@ -6,8 +6,7 @@
 :since: 1.1
 :supportlevel: Stable
 :tabs-sync-option:
-
-*Since Camel {since}*
+:category: core,java
 
 The Simple Expression Language was a really simple language when it was
 created, but has since grown more powerful. It is primarily intended for
@@ -31,7 +30,9 @@ uses `$simple{ }` as placeholders. This can be used in situations to avoid clash
 Spring property placeholder together with Camel.
 ====
 
-[summary="Content-Based Router choice with simple predicates on header foo routing to different endpoints; Java, XML and YAML",summary-hash=5a7857e3]
+include::partial$language-facts.adoc[]
+
+[summary="Content-Based Router choice with simple predicates on header foo routing to different endpoints; Java, XML and YAML",summary-hash=79d39a98]
 == A quick Simple Language example
 
 You often use Simple together with xref:components:eips:enterprise-integration-patterns.adoc[EIPs] such as xref:eips:choice-eip.adoc[Content-Based Router] EIP.
@@ -80,27 +81,28 @@ YAML::
 +
 [source,yaml]
 ----
-- from:
-    uri: direct:a
-    steps:
-      - choice:
-          when:
-            - expression:
-                simple:
-                  expression: "${header.foo} == 'bar'"
+- route:
+    from:
+      uri: direct:a
+      steps:
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${header.foo} == 'bar'"
+                steps:
+                  - to:
+                      uri: direct:b
+              - expression:
+                  simple:
+                    expression: "${header.foo} == 'cheese'"
+                steps:
+                  - to:
+                      uri: direct:c
+            otherwise:
               steps:
                 - to:
-                    uri: direct:b
-            - expression:
-                simple:
-                  expression: "${header.foo} == 'cheese'"
-              steps:
-                - to:
-                    uri: direct:c
-          otherwise:
-            steps:
-              - to:
-                  uri: direct:d
+                    uri: direct:d
 ----
 ====
 
@@ -134,8 +136,3 @@ For detailed documentation on each topic, see the following sub-pages:
 * xref:simple-operators.adoc[Built-in Operators] — Comparison, numeric, ternary, elvis, chain, and boolean operators
 * xref:simple-ognl.adoc[OGNL Expressions] — OGNL dot-notation for invoking methods on POJOs
 * xref:simple-advanced.adoc[Advanced Features] — Init blocks, EIP examples, custom functions, and JavaScript validator
-
-[summary="The Simple language is part of camel-core; no extra dependency",summary-hash=1b15fdf2]
-== Dependencies
-
-The Simple language is part of *camel-core*.

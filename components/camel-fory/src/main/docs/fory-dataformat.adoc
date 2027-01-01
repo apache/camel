@@ -6,14 +6,15 @@
 :since: 4.9
 :supportlevel: Stable
 :tabs-sync-option:
-
-*Since Camel {since}*
+:category: binary
 
 Fory is a Data Format that uses the
 https://fory.apache.org/[Fory Library]
 
 [NOTE]
 Apache Fory is not supporting architecture using Big Endian (s390x, for instance).
+
+include::partial$dataformat-facts.adoc[]
 
 [summary="The table of data format options",summary-hash=6a8a9705]
 == Fory Options
@@ -50,22 +51,3 @@ The data format registers the `unmarshalType` class, so set it on marshal as wel
         - to:
             uri: mock:unmarshal
 ----
-
-[summary="The camel-fory Maven dependency for pom.xml",summary-hash=c2f45854]
-== Dependencies
-
-To use Fory in your camel routes, you need to add the dependency
-on *camel-fory* which implements this data format.
-
-If you use maven, you could add the following to your `pom.xml`,
-substituting the version number for the latest and greatest release.
-
-[source,xml]
-----------------------------------------------------------
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-fory</artifactId>
-  <version>x.x.x</version>
-  <!-- use the same version as your Camel core version -->
-</dependency>
-----------------------------------------------------------

@@ -7,26 +7,13 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: rest
 
 The CXFRS component provides integration with http://cxf.apache.org[Apache CXF] for connecting to JAX-RS 1.1 and 2.0 services hosted in CXF.
 
-Maven users will need to add the following dependency to their pom.xml
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-   <groupId>org.apache.camel</groupId>
-   <artifactId>camel-cxf-rest</artifactId>
-   <version>x.x.x</version>  <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="cxfrs://address or cxfrs:bean:rsEndpoint, with options such as resourceClasses; the tables of options and headers; Spring configuration",summary-hash=6af4ea29]
+[summary="cxfrs://address or cxfrs:bean:rsEndpoint, with options such as resourceClasses; the tables of options and headers; Spring configuration",summary-hash=f934650b]
 == URI format
 
 ----
@@ -38,6 +25,8 @@ Where *address* represents the CXF endpoint's address
 ----
 cxfrs:bean:rsEndpoint
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *rsEndpoint* represents the spring bean's name, which presents the
 CXFRS client or server
@@ -91,10 +80,8 @@ The `camel-cxfrs` producer supports overriding the service address by setting th
  exchange.getIn().setHeader(Exchange.DESTINATION_OVERRIDE_URL, getServiceAddress());
 ----
 
-[summary="SimpleConsumer: JAX-RS parameters as headers, entity as body, @Multipart parts as attachments or headers; response mapping, status code",summary-hash=5fc5cf40]
+[summary="SimpleConsumer: JAX-RS parameters as headers, entity as body, @Multipart parts as attachments or headers; response mapping, status code",summary-hash=ecf069da]
 === Consuming a REST Request - Simple Binding Style
-
-*Since Camel 2.11*
 
 The `Default` binding style is rather low-level, requiring the user to
 manually process the `MessageContentsList` object coming into the route.
@@ -134,7 +121,7 @@ respected, and it becomes the final response.
 * In all cases, Camel headers permitted by custom or default
 `HeaderFilterStrategy` are added to the HTTP response.
 
-[summary="Set bindingStyle=SimpleConsumer on the consumer endpoint; examples in Java, XML and YAML",summary-hash=817a259d]
+[summary="Set bindingStyle=SimpleConsumer on the consumer endpoint; examples in Java, XML and YAML",summary-hash=38e23f58]
 === Enabling the Simple Binding Style
 
 This binding style can be activated by setting the `bindingStyle`
@@ -166,10 +153,14 @@ YAML::
 ----
 - route:
     from:
-      uri: "cxfrs:bean:rsServer?bindingStyle=SimpleConsumer"
+      uri: "cxfrs:bean:rsServer"
+      parameters:
+        bindingStyle: SimpleConsumer
       steps:
         - to:
-            uri: "log:TEST?showAll=true"
+            uri: "log:TEST"
+            parameters:
+              showAll: true
 ----
 ====
 
@@ -193,7 +184,7 @@ is preserved as the _IN_ message body.
 
 * `public Response doAction(DataHandler abcd);`: the _DataHandler_ is unwrapped from the `MessageContentsList` and preserved as the _IN_ message body.
 
-[summary="A JAX-RS POST with @PathParam and @QueryParam, routed by CamelCxfOperationName to a direct route logging headers; Java, XML and YAML",summary-hash=833983d4]
+[summary="A JAX-RS POST with @PathParam and @QueryParam, routed by CamelCxfOperationName to a direct route logging headers; Java, XML and YAML",summary-hash=2053188f]
 === More examples of the Simple Binding Style
 
 Given a JAX-RS resource class with this method:
@@ -244,10 +235,14 @@ YAML::
 ----
 - route:
     from:
-      uri: "cxfrs:bean:rsServer?bindingStyle=SimpleConsumer"
+      uri: "cxfrs:bean:rsServer"
+      parameters:
+        bindingStyle: SimpleConsumer
       steps:
         - recipientList:
-            simple: "direct:${header.CamelCxfOperationName}"
+            expression:
+              simple:
+                expression: "direct:${header.CamelCxfOperationName}"
 - route:
     from:
       uri: direct:newCustomer
@@ -428,7 +423,7 @@ http://cxf.apache.org/docs/jax-rs.html[CXF JAXRS front end]:
 * the http://cxf.apache.org/docs/jax-rs-client-api.html#JAX-RSClientAPI-Proxy-basedAPI[proxy-based client API], with
 `httpClientAPI=false` or the message header `CamelCxfRsUsingHttpAPI` set to `false`.
 
-[summary="CamelHttpPath and CamelHttpMethod (default POST); CamelCxfRsResponseClass; body as entity; query parameters from URI or CamelCxfRsQueryMap",summary-hash=d894414b]
+[summary="CamelHttpPath and CamelHttpMethod (default POST); CamelCxfRsResponseClass; body as entity; query parameters from URI or CamelCxfRsQueryMap",summary-hash=62ddbf3e]
 ==== HTTP centric client API
 
 You need to specify the
@@ -465,7 +460,9 @@ cxfrs URI for the CXFRS http centric client.
 ._Java-only: Java test API (ProducerTemplate)_
 [source,java]
 ----
-Exchange exchange = template.send("cxfrs://http://localhost:9003/testQuery?httpClientAPI=true&q1=12&q2=13"
+Exchange exchange = template.send("cxfrs://http://localhost:9003/testQuery?httpClientAPI=true&q1=12&q2=13", ex -> {
+    ex.setPattern(ExchangePattern.InOut);
+});
 ----
 To support the Dynamical routing, you can override the URI's query
 parameters by using the `CamelCxfRsQueryMap`

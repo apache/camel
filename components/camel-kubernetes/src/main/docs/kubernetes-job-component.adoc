@@ -7,16 +7,18 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: container,cloud
 //Manually maintained attributes
 :group: Kubernetes
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The Kubernetes Job component is one of xref:kubernetes-summary.adoc[Kubernetes Components] which
 provides a producer to execute kubernetes Job operations.
 
+See xref:kubernetes-summary.adoc#_connecting_to_the_cluster[Connecting to the cluster] for the login, and for the role that a pod needs.
+
+include::partial$component-facts.adoc[]
+
+include::partial$component-options-links.adoc[]
 
 [summary="The producer operations supported by the Kubernetes Job component",summary-hash=e3b0c442]
 == Usage
@@ -34,7 +36,7 @@ provides a producer to execute kubernetes Job operations.
 [summary="Producer examples for the Kubernetes Job operations",summary-hash=e3b0c442]
 == Examples
 
-[summary="listJob in Java, XML and YAML; listJobByLabels with CamelKubernetesJobLabels; createJob with a Fabric8 JobSpec in CamelKubernetesJobSpec",summary-hash=660c64aa]
+[summary="listJob in Java, XML and YAML; listJobByLabels with CamelKubernetesJobLabels; createJob with a Fabric8 JobSpec in CamelKubernetesJobSpec",summary-hash=deeab389]
 === Kubernetes Job Producer Examples
 
 - `listJob`: this operation lists the jobs on a kubernetes cluster
@@ -46,7 +48,7 @@ Java::
 [source,java]
 ----
 from("direct:list")
-    .to("kubernetes-job:///?kubernetesClient=#kubernetesClient&operation=listJob")
+    .to("kubernetes-job:local?operation=listJob")
     .to("mock:result");
 ----
 
@@ -56,7 +58,7 @@ XML::
 ----
 <route>
   <from uri="direct:list"/>
-  <to uri="kubernetes-job:///?kubernetesClient=#kubernetesClient&amp;operation=listJob"/>
+  <to uri="kubernetes-job:local?operation=listJob"/>
   <to uri="mock:result"/>
 </route>
 ----
@@ -70,9 +72,8 @@ YAML::
       uri: direct:list
       steps:
         - to:
-            uri: kubernetes-job:///
+            uri: kubernetes-job:local
             parameters:
-              kubernetesClient: "#kubernetesClient"
               operation: listJob
         - to:
             uri: mock:result
@@ -91,7 +92,7 @@ from("direct:listByLabels")
         exchange.getIn().setHeader("CamelKubernetesJobLabels",
             Map.of("key1", "value1", "key2", "value2"));
     })
-    .to("kubernetes-job:///?kubernetesClient=#kubernetesClient&operation=listJobByLabels")
+    .to("kubernetes-job:local?operation=listJobByLabels")
     .to("mock:result");
 ----
 
@@ -131,7 +132,7 @@ from("timer:foo?delay=1000&repeatCount=1")
         js.setTemplate(pts);
         exchange.getIn().setHeader("CamelKubernetesJobSpec", js);
     })
-    .to("kubernetes-job:///{{kubernetes-master-url}}?oauthToken={{kubernetes-oauth-token:}}&operation=createJob")
+    .to("kubernetes-job:local?operation=createJob")
     .log("Job created:")
     .to("log:output");
 ----

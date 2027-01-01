@@ -7,12 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only consumer is supported
+:category: cloud,management,monitoring
 //Manually maintained attributes
 :group: AWS
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The AWS CloudTrail component supports receiving events from Amazon CloudTrail
 service.
@@ -23,17 +20,16 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon CloudTrail. More information is available
 at https://aws.amazon.com/cloudtrail/[AWS CloudTrail]
 
-[summary="aws-cloudtrail://label URI with query options; tables of options and headers",summary-hash=933b30db]
+include::partial$component-facts.adoc[]
+
+[summary="aws-cloudtrail://label URI with query options; tables of options and headers",summary-hash=97cbd292]
 == URI Format
 
 -----------------------------------
 aws-cloudtrail://label[?options]
 -----------------------------------
 
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&...`
-
+include::partial$component-options-links.adoc[]
 
 [summary="Credentials (static, default provider, profile) and what LookupEvents consumes, late events, a YAML example",summary-hash=e3b0c442]
 == Usage

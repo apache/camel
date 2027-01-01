@@ -1,98 +1,102 @@
 = ConsumerTemplate
+:description: Get one message from a Camel endpoint in Java code, such as the next file of a folder or message of a queue: how long to wait, and when the message is done
+:tabs-sync-option:
 
-The `ConsumerTemplate` interface allows you to receive message exchanges from
-endpoints in a variety of different ways to make it easy to work with
-Camel xref:endpoint.adoc[Endpoint] instances from Java code.
+With a `ConsumerTemplate`, your Java code gets _one_ message from an endpoint, at the moment that you want it. To work on every message that comes, write a route instead. To get a message in the middle of a route, use the xref:components:eips:poll-eip.adoc[Poll] EIP.
 
-It can be configured with a default endpoint if you just want to receive
-lots of messages to the same endpoint; or you can specify an
-xref:endpoint.adoc[Endpoint] or uri as the first parameter.
+[summary="receiveBody with a timeout of 5 seconds returns null when there is no message",summary-hash=f55557fc]
+== Example
 
-The `receiveBody()` method allows you to receive any object to an endpoint
-easily as shown:
-
+._Java-only: get the next order from a queue_
 [source,java]
 ----
-ConsumerTemplate template = context.createConsumerTemplate();
+@BindToRegistry("orders")
+public class Orders {
 
-// receive from default endpoint
-Object body = template.receiveBody();
+    @EndpointInject
+    ConsumerTemplate consumer;
 
-// receive from a specific queue
-body = template.receiveBody("activemq:MyQueue");
+    public String next() {
+        // wait 5 seconds at most, and return null when there is none
+        return consumer.receiveBody("jms:queue:orders", 5000, String.class);
+    }
+}
 ----
 
-[summary="receive waits for a message, receiveNoWait does not wait, receiveTimeout waits up to a timeout and returns null; receiveBody with 5000 ms",summary-hash=9fdfbb68]
-== Receive modes
+In other code, call `context.createConsumerTemplate()` once, and use it for all calls. Call `stop()` when you do not need it any more.
 
-The consumer template operates in three modes:
+[summary="Table: receive waits for ever, receive with a timeout, receiveNoWait; each returns null when there is no message",summary-hash=e7ec954d]
+== [[_receive_modes]]How Long to Wait
 
-- **receive** - Consumes from the endpoint, waiting until there is a message (can potentially wait for a long time!).
-- **receiveNoWait** - Consumes from endpoint, not waiting for a message if none exists.
-- **receiveTimeout** - Consumes from the endpoint, waiting until there is a response, or the timeout occurs.
+[cols="2,3",options="header"]
+|===
+| Method | When there is no message
 
-In the previous examples then it was the first mode we used (`receiveBody`).
-For example if there are no messages on the `activemq:MyQueue` then Camel would wait until a message is sent to this queue.
+| `receiveBody(uri, 5000)`
+| Waits up to 5 seconds, and then returns `null`
 
-Often you dont want to wait _forever_ so its often a good idea to use a timeout value, such as 5 seconds:
+| `receiveBodyNoWait(uri)`
+| Returns `null` at once
 
+| `receiveBody(uri)`
+| Waits until there is one, also for ever
+|===
+
+Use a timeout, unless you are sure that a message comes. All three also exist for the whole exchange: `receive(uri, 5000)`, `receiveNoWait(uri)` and `receive(uri)`.
+
+[summary="receiveBody completes the message before it returns, so a failure later loses it; receive needs doneUoW; loop over the files of a folder",summary-hash=31fa26b3]
+== [[_receiving_the_body_or_the_exchange]]When the Message Is Done
+
+[cols="2,3",options="header"]
+|===
+| Method | The message is done
+
+| `receiveBody`
+| Before you get it. A file is already moved to the folder `.camel`, or deleted.
+
+| `receive`
+| When you call `doneUoW(exchange)`. Until then, the file is still in its folder.
+|===
+
+This has two consequences:
+
+* With `receiveBody`, ask for the content, such as `String.class`. A `File` would point to a file that is gone.
+* When your code fails after `receiveBody`, the message does not come back. When you cannot lose it, use `receive`.
+
+This code reads all the files of a folder, and calls `doneUoW` for each. A file that fails goes to another folder. Without `moveFailed` it would stay, and the loop would read it again and again:
+
+._Java-only: read all the files of a folder_
 [source,java]
 ----
-// receive from a specific queue
-body = template.receiveBody("activemq:MyQueue", 5000);
-----
-
-Here we wait at most 5 seconds for a message to be consumed, if there was no message, then `null` is returned as response.
-
-[summary="receiveBody completes the exchange so a file is already moved, use String.class; receive returns the Exchange, call doneUoW; loop over files",summary-hash=460a0871]
-== Receiving the body or the exchange
-
-The `receiveBody` methods complete the exchange before they return. For a file endpoint, the file is then already
-moved (to the `.camel` folder by default) or deleted, so a `File` body points to a file that is gone. Ask for the
-content instead, such as `receiveBody("file:inbox", String.class)`.
-
-The `receive` methods return the `Exchange`, and do not complete it. Call `doneUoW(exchange)` when you are done with
-it, which moves or deletes the file. To consume all the files of a directory, call `receive` with a timeout in a loop
-until it returns `null`:
-
-[source,java]
-----
-ConsumerTemplate consumer = context.createConsumerTemplate();
-
 Exchange exchange;
-while ((exchange = consumer.receive("file:inbox", 5000)) != null) {
+while ((exchange = consumer.receive("file:inbox?moveFailed=failed", 5000)) != null) {
     try {
         String content = exchange.getMessage().getBody(String.class);
         // work with the content
+    } catch (Exception e) {
+        // the file goes to the folder "failed"
+        exchange.setException(e);
     } finally {
         consumer.doneUoW(exchange);
     }
 }
 ----
 
-[summary="Global cache size for ProducerTemplate and ConsumerTemplate: Exchange.MAXIMUM_CACHE_POOL_SIZE or camel.main.consumerTemplateCacheSize; default 1000",summary-hash=a47fd9fe]
-== Configuring default cache size
+WARNING: Always call `doneUoW`. If not, the file stays locked, and other things that belong to the message are not cleaned up.
 
-You can configure globally the default cache size for both `ProducerTemplate` and `ConsumerTemplate`
-which will be created or dependency inject by `CamelContext`.
+[summary="camel.main.consumerTemplateCacheSize sets how many consumers are kept, 1000 by default",summary-hash=d28760ae]
+== [[_configuring_default_cache_size]]The Cache
 
-This can be done on the `CamelContext` as a global option as shown in the following Java code:
-
-[source,java]
-----
-getCamelContext().getGlobalOptions().put(Exchange.MAXIMUM_CACHE_POOL_SIZE, "50");
-----
-
-Or in `application.properties`:
+A template keeps up to 1,000 consumers for later calls. To change this for all templates:
 
 [source,properties]
 ----
 camel.main.consumerTemplateCacheSize = 50
 ----
 
-The default maximum cache size is 1000.
-
-[summary="Link to the ProducerTemplate page",summary-hash=f9e81b84]
+[summary="ProducerTemplate, Poll EIP, polling consumer",summary-hash=4e453369]
 == See Also
 
-See xref:producertemplate.adoc[ProducerTemplate]
+* xref:producertemplate.adoc[ProducerTemplate], to send a message
+* xref:components:eips:poll-eip.adoc[Poll] and xref:components:eips:pollEnrich-eip.adoc[Poll Enrich], to do this in a route
+* xref:components:eips:polling-consumer.adoc[Polling Consumer], for how it works

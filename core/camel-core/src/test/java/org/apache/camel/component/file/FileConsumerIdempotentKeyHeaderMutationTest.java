@@ -39,7 +39,7 @@ public class FileConsumerIdempotentKeyHeaderMutationTest extends ContextTestSupp
     public void testIdempotentKeyUnaffectedByHeaderMutation() throws Exception {
         getMockEndpoint("mock:result").expectedBodiesReceived("Hello World");
 
-        template.sendBodyAndHeader(fileUri(), "Hello World", Exchange.FILE_NAME, TEST_FILE_NAME);
+        template.sendBodyAndHeader(atomicFileUri(), "Hello World", Exchange.FILE_NAME, TEST_FILE_NAME);
 
         assertMockEndpointsSatisfied();
     }

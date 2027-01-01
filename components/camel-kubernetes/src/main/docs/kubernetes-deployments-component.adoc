@@ -7,15 +7,18 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: container,cloud
 //Manually maintained attributes
 :group: Kubernetes
 
-*Since Camel {since}*
-
-*{component-header}*
-
 The Kubernetes Deployments component is one of xref:kubernetes-summary.adoc[Kubernetes Components] which
 provides a producer to execute Kubernetes Deployments operations and a consumer to consume events related to Deployments objects.
+
+See xref:kubernetes-summary.adoc#_connecting_to_the_cluster[Connecting to the cluster] for the login, and for the role that a pod needs.
+
+include::partial$component-facts.adoc[]
+
+include::partial$component-options-links.adoc[]
 
 [summary="The producer operations for Kubernetes Deployments",summary-hash=e3b0c442]
 == Usage
@@ -34,7 +37,7 @@ provides a producer to execute Kubernetes Deployments operations and a consumer 
 [summary="Producer examples listing deployments, and a consumer of Deployment events",summary-hash=e3b0c442]
 == Examples
 
-[summary="listDeployments in Java, XML, YAML; listDeploymentsByLabels with a Map in the CamelKubernetesDeploymentsLabels header, Java only",summary-hash=f7c68200]
+[summary="listDeployments in Java, XML, YAML; listDeploymentsByLabels with a Map in the CamelKubernetesDeploymentsLabels header, Java only",summary-hash=577817b7]
 === Kubernetes Deployments Producer Examples
 
 - `listDeployments`: this operation lists the deployments on a kubernetes cluster
@@ -46,7 +49,7 @@ Java::
 [source,java]
 ----
 from("direct:list")
-    .to("kubernetes-deployments:///?kubernetesClient=#kubernetesClient&operation=listDeployments")
+    .to("kubernetes-deployments:local?operation=listDeployments")
     .to("mock:result");
 ----
 
@@ -56,7 +59,7 @@ XML::
 ----
 <route>
   <from uri="direct:list"/>
-  <to uri="kubernetes-deployments:///?kubernetesClient=#kubernetesClient&amp;operation=listDeployments"/>
+  <to uri="kubernetes-deployments:local?operation=listDeployments"/>
   <to uri="mock:result"/>
 </route>
 ----
@@ -70,9 +73,8 @@ YAML::
       uri: direct:list
       steps:
         - to:
-            uri: kubernetes-deployments:///
+            uri: kubernetes-deployments:local
             parameters:
-              kubernetesClient: "#kubernetesClient"
               operation: listDeployments
         - to:
             uri: mock:result
@@ -91,13 +93,13 @@ from("direct:listByLabels")
         exchange.getIn().setHeader("CamelKubernetesDeploymentsLabels",
             Map.of("key1", "value1", "key2", "value2"));
     })
-    .to("kubernetes-deployments:///?kubernetesClient=#kubernetesClient&operation=listDeploymentsByLabels")
+    .to("kubernetes-deployments:local?operation=listDeploymentsByLabels")
     .to("mock:result");
 ----
 
 This operation returns a List of Deployments from your cluster, using a label selector (with key1 and key2, with value value1 and value2)
 
-[summary="Consumer of Deployment events with oauthToken in Java, XML, YAML; narrow by labelKey, labelValue, namespace, resourceName",summary-hash=96308f05]
+[summary="Consumer of Deployment events in Java, XML, YAML; narrow by labelKey, labelValue, namespace, resourceName",summary-hash=b61f4eed]
 === Kubernetes Deployments Consumer Example
 
 [tabs]
@@ -106,7 +108,7 @@ Java::
 +
 [source,java]
 ----
-from("kubernetes-deployments://{{kubernetes-host}}?oauthToken={{kubernetes-token}}")
+from("kubernetes-deployments:local")
     .to("log:result");
 ----
 
@@ -115,7 +117,7 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="kubernetes-deployments://{{kubernetes-host}}?oauthToken={{kubernetes-token}}"/>
+  <from uri="kubernetes-deployments:local"/>
   <to uri="log:result"/>
 </route>
 ----
@@ -126,9 +128,7 @@ YAML::
 ----
 - route:
     from:
-      uri: kubernetes-deployments://{{kubernetes-host}}
-      parameters:
-        oauthToken: "{{kubernetes-token}}"
+      uri: kubernetes-deployments:local
       steps:
         - to:
             uri: log:result

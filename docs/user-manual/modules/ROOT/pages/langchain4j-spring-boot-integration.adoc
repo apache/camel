@@ -29,7 +29,7 @@ provider].
 | Your own Spring beans use the same model, or you want the settings of the starters
 |===
 
-[summary="Maven: camel-langchain4j-chat-starter and langchain4j-open-ai-spring-boot4-starter with the version of the Camel release; Spring Boot 3 names",summary-hash=a9419bd1]
+[summary="Maven: camel-langchain4j-chat-starter and langchain4j-open-ai-spring-boot4-starter with the version of the Camel release",summary-hash=a9419bd1]
 == Add the dependencies
 
 Add the starter of the Camel component, and the LangChain4j starter of your provider:

@@ -1388,6 +1388,36 @@ public interface KafkaShareEndpointBuilderFactory {
             return this;
         }
         /**
+         * Path to the Kerberos keytab file used when saslAuthType is set to
+         * KERBEROS.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param kerberosKeytab the value to set
+         * @return the dsl builder
+         */
+        default KafkaShareEndpointBuilder kerberosKeytab(String kerberosKeytab) {
+            doSetProperty("kerberosKeytab", kerberosKeytab);
+            return this;
+        }
+        /**
+         * Kerberos principal used when saslAuthType is set to KERBEROS.
+         * Optional when using an external JAAS configuration.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param kerberosPrincipal the value to set
+         * @return the dsl builder
+         */
+        default KafkaShareEndpointBuilder kerberosPrincipal(String kerberosPrincipal) {
+            doSetProperty("kerberosPrincipal", kerberosPrincipal);
+            return this;
+        }
+        /**
          * A list of rules for mapping from principal names to short names
          * (typically operating system usernames). The rules are evaluated in
          * order, and the first rule that matches a principal name is used to

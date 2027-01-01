@@ -6,11 +6,12 @@
 :since: 1.0
 :supportlevel: Stable
 :tabs-sync-option:
-
-*Since Camel {since}*
+:category: xml
 
 JAXB is a Data Format which uses the JAXB XML marshalling standard to unmarshal an XML
 payload into Java objects or to marshal Java objects into an XML payload.
+
+include::partial$dataformat-facts.adoc[]
 
 [summary="The table of the JAXB data format options, included from the catalog",summary-hash=6a8a9705]
 == Options
@@ -19,10 +20,10 @@ payload into Java objects or to marshal Java objects into an XML payload.
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
-[summary="JAXB in Java, Spring XML and YAML; JAXBContext setup, partial marshalling, fragments, schema validation, namespaces, type conversion",summary-hash=e3b0c442]
+[summary="JAXB in Java, XML and YAML; JAXBContext setup, partial marshalling, fragments, schema validation, namespaces, type conversion",summary-hash=e3b0c442]
 == Usage
 
-[summary="new JaxbDataFormat with a package name to build the JAXBContext, or a named data format reference from the registry",summary-hash=fa24fe52]
+[summary="new JaxbDataFormat with a package name to build the JAXBContext, or a named data format reference from the registry",summary-hash=7786e2e6]
 === Using the Java DSL
 
 The following example uses a named DataFormat of `jaxb` which is
@@ -40,8 +41,7 @@ from("activemq:My.Queue").
 ----
 
 You can, if you prefer, use a named reference to a data format which can
-then be defined in your Registry such as via your
-Spring XML file. e.g.
+then be defined in your Registry, or in the `dataFormats` of a YAML or XML file:
 
 ._Java-only: Java DSL with named data format reference_
 [source,java]
@@ -51,40 +51,34 @@ from("activemq:My.Queue").
   to("mqseries:Another.Queue");
 ----
 
-[summary="Spring XML bean of JaxbDataFormat with contextPath, used by custom ref in a marshal route and an unmarshal route",summary-hash=cbb0ba1e]
-=== Using Spring XML
+[summary="XML dataFormats with a jaxb contextPath, used by custom ref in a marshal route and an unmarshal route",summary-hash=7de67908]
+=== Using the XML DSL
 
 The following example shows how to configure the `JaxbDataFormat` and use it in multiple routes.
 
-._XML-only: Spring XML bean and route configuration_
+._XML-only: one JAXB configuration for two routes_
 [source,xml]
 ----
-<beans xmlns="http://www.springframework.org/schema/beans"
-   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-   xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
-    http://camel.apache.org/schema/spring http://camel.apache.org/schema/spring/camel-spring.xsd">
+<camel>
+  <dataFormats>
+    <jaxb id="myJaxb" contextPath="org.apache.camel.example"/>
+  </dataFormats>
 
-  <bean id="myJaxb" class="org.apache.camel.converter.jaxb.JaxbDataFormat">
-    <property name="contextPath" value="org.apache.camel.example"/>
-  </bean>
+  <route>
+    <from uri="direct:start"/>
+    <marshal><custom ref="myJaxb"/></marshal>
+    <to uri="direct:marshalled"/>
+  </route>
 
-  <camelContext xmlns="http://camel.apache.org/schema/spring">
-    <route>
-      <from uri="direct:start"/>
-      <marshal><custom ref="myJaxb"/></marshal>
-      <to uri="direct:marshalled"/>
-    </route>
-    <route>
-      <from uri="direct:marshalled"/>
-      <unmarshal><custom ref="myJaxb"/></unmarshal>
-      <to uri="mock:result"/>
-    </route>
-  </camelContext>
-
-</beans>
+  <route>
+    <from uri="direct:marshalled"/>
+    <unmarshal><custom ref="myJaxb"/></unmarshal>
+    <to uri="mock:result"/>
+  </route>
+</camel>
 ----
 
-[summary="YAML jaxb with contextPath on marshal and unmarshal steps, or defined once in dataFormats and used with custom ref",summary-hash=b65d9212]
+[summary="YAML jaxb with contextPath on marshal and unmarshal steps, or defined once in dataFormats and used with custom ref",summary-hash=544d5448]
 === Using the YAML DSL
 
 In the YAML DSL, you configure the data format on the `marshal` and `unmarshal` steps:
@@ -112,7 +106,7 @@ In the YAML DSL, you configure the data format on the `marshal` and `unmarshal` 
 ----
 
 To use one configuration in many routes, define the data format once in `dataFormats` and refer to it by its id,
-as the Spring XML example does:
+as the XML example does:
 
 [source,yaml]
 ----
@@ -411,7 +405,7 @@ YAML::
 ----
 ====
 
-[summary="filterNonXmlChars replaces non-XML characters with a space; Exchange.FILTER_NON_XML_CHARS; custom xmlStreamWriterWrapper",summary-hash=085bf830]
+[summary="filterNonXmlChars replaces non-XML characters with a space; Exchange.FILTER_NON_XML_CHARS; custom xmlStreamWriterWrapper",summary-hash=dd914b55]
 === Ignoring Non-XML Characters
 
 `JaxbDataFormat` supports ignoring
@@ -444,13 +438,18 @@ JaxbDataFormat customWriterFormat = new JaxbDataFormat("org.apache.camel.foo.bar
 customWriterFormat.setXmlStreamWriterWrapper(new TestXmlStreamWriter());
 ----
 
-The following example shows using the Spring DSL and also enabling
+The following example shows this in XML, and also enables
 Camel's non-XML filtering:
 
 [source,xml]
 ----
-<bean id="testXmlStreamWriterWrapper" class="org.apache.camel.jaxb.TestXmlStreamWriter"/>
-<jaxb filterNonXmlChars="true" contextPath="org.apache.camel.foo.bar" xmlStreamWriterWrapper="#testXmlStreamWriterWrapper" />
+<camel>
+  <bean name="testXmlStreamWriterWrapper" type="org.apache.camel.jaxb.TestXmlStreamWriter"/>
+
+  <dataFormats>
+    <jaxb id="myJaxb" contextPath="org.apache.camel.foo.bar" filterNonXmlChars="true" xmlStreamWriterWrapper="#testXmlStreamWriterWrapper"/>
+  </dataFormats>
+</camel>
 ----
 
 [summary="ignoreJAXBElement (default true) returns the element value; set false to get the JAXBElement from xjc ObjectFactory classes",summary-hash=551cab98]
@@ -477,7 +476,7 @@ You can set the `encoding` option on the `JaxbDataFormat` to configure the
 You can set up which encoding to use when you declare the `JaxbDataFormat`. You can also provide the encoding in the
 Exchange property `Exchange.CHARSET_NAME`. This property will override the encoding set on the `JaxbDataFormat`.
 
-[summary="namespacePrefix refers to a registry Map of namespace URI to prefix instead of ns2, ns3; Spring util:map example",summary-hash=551f4c07]
+[summary="namespacePrefix refers to a registry Map of namespace URI to prefix instead of ns2, ns3; a bean example",summary-hash=1a011481]
 === Controlling namespace prefix mapping
 
 When marshalling using xref:jaxb-dataformat.adoc[JAXB] or xref:jaxb-dataformat.adoc[SOAP] then
@@ -485,17 +484,21 @@ the JAXB implementation will automatically assign namespace prefixes, such
 as `ns2`, `ns3`, `ns4` etc. To control this mapping, Camel allows you to refer
 to a map which contains the desired mapping.
 
-For example, in Spring XML we can define a `Map` with the mapping. In the
-mapping file below, we map SOAP to use soap as a prefix. While our custom
+For example, we can define a `Map` with the mapping as a bean. In the
+bean below, we map SOAP to use soap as a prefix. While our custom
 namespace `http://www.mycompany.com/foo/2` is not using any prefix.
 
 [source,xml]
 ----
- <util:map id="myMap">
-    <entry key="http://www.w3.org/2003/05/soap-envelope" value="soap"/>
+<bean name="myMap" type="java.util.Map" factoryMethod="of">
+  <constructors>
+    <constructor index="0" value="http://www.w3.org/2003/05/soap-envelope"/>
+    <constructor index="1" value="soap"/>
     <!-- we don't want any prefix for our namespace -->
-    <entry key="http://www.mycompany.com/foo/2" value=""/>
- </util:map>
+    <constructor index="2" value="http://www.mycompany.com/foo/2"/>
+    <constructor index="3" value=""/>
+  </constructors>
+</bean>
 ----
 
 To use this in JAXB or SOAP data formats, you refer to
@@ -505,9 +508,9 @@ with the id `myMap`, which was what we defined above.
 
 [source,xml]
 ----
- <marshal>
-    <soap version="1.2" contextPath="com.mycompany.foo" namespacePrefix="myMap"/>
- </marshal>
+<marshal>
+  <soap version="1.2" contextPath="com.mycompany.foo" namespacePrefix="myMap"/>
+</marshal>
 ----
 
 [summary="schema option with classpath:, file: or http: XSDs, comma-separated; accessExternalSchemaProtocols for imports; Java, XML, YAML",summary-hash=9524973f]
@@ -618,22 +621,4 @@ The converter marshals with pretty print. To turn it off, set the global option 
 [source,properties]
 ----
 camel.main.globalOptions[CamelJaxbPrettyPrint] = false
-----
-
-[summary="Maven dependency camel-jaxb for the JAXB data format",summary-hash=003949bf]
-== Dependencies
-
-To use JAXB in your Camel routes, you need to add a dependency on
-*camel-jaxb*, which implements this data format.
-
-If you use Maven, you could add the following to your `pom.xml`,
-substituting the version number for the latest & greatest release.
-
-[source,xml]
-----
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-jaxb</artifactId>
-  <version>x.x.x</version>
-</dependency>
 ----

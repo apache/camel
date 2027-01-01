@@ -1,86 +1,20 @@
 = Route Reload
 
-The route reload functionality in Camel is capable of watching a directory folder
-for file changes, and then automatic trigger reload of the running routes in the Camel application.
+While you write a route, Camel can watch your files: you save, and the new version of the route runs about two seconds later, without a restart.
 
-This functionality is intended for development purposes and not for production use.
+WARNING: This is for development, not for production.
 
-NOTE: This feature is not supported when using Camel Quarkus, as you should be using
-the hot-reloading functionality that comes with Quarkus instead. This functionality
-can also reload Java source code changes and much more.
+[summary="camel run --dev reloads after each save; the log marks the routes that changed",summary-hash=02f1be06]
+== Example
 
-[summary="Watch a file system folder, not the classpath: RouteWatcherReloadStrategy in Java, or camel.main.routes-reload-enabled, -directory, -pattern",summary-hash=42dff264]
-== Using route reloading
+With the Camel CLI, add `--dev`:
 
-You cannot watch for file changes in the Java classpath. It is only possible to watch
-for file changes in the file system (i.e., using `file` and not `classpath`).
-
-The route reloading can be configured in Java or in `application.properties`:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
+[source,bash]
 ----
-CamelContext context = ...
-
-RouteWatcherReloadStrategy reload = new RouteWatcherReloadStrategy();
-reload.setFolder("myfolder/routes");
-reload.setPattern("*.xml");
-
-context.addService(reload);
+camel run * --dev
 ----
 
-Application Properties::
-+
-And with Camel Main or Spring Boot you can configure this in `application.properties`:
-+
-[source,properties]
-----
-# turn on route reloading on file changes
-camel.main.routes-reload-enabled = true
-# the base directory to watch
-camel.main.routes-reload-directory = myfolder/routes
-# pattern(s) for files to watch
-camel.main.routes-reload-pattern = *.xml
-----
-====
-
-[summary="routesReloadDirectory, routesReloadDirectoryRecursive, routesReloadEnabled, routesReloadInterval, routesReloadPattern, routesReloadRemoveAllRoutes",summary-hash=d8f36b78]
-=== Route Reload Options
-
-You can configure the `RouteWatcherReloadStrategy` using the following options:
-
-[width="100%",cols="2,5,^1,2",options="header"]
-|=======================================================================
-| Name | Description | Default | Type
-| `routesReloadDirectory` | Directory to scan for route changes. Camel cannot scan the classpath, so this must be configured to a file directory. Development with Maven as build tool, you can configure the directory to be `src/main/resources` to scan for Camel routes in XML or YAML files. | `src/main/resources/camel` | String
-| `routesReloadDirectoryRecursive` | Whether the directory to scan should include subdirectories. Depending on the number of sub-directories, then this can cause the JVM to start up slower as Camel uses the JDK file-watch service to scan for file changes. | `false` | boolean
-| `routesReloadEnabled` | Used for enabling automatic routes reloading. If enabled, then Camel will watch for file changes in the given reload directory, and trigger reloading routes if files are changed. | `false` | boolean
-| `routesReloadInterval` | How often to scan the reload directory for changed files, in millis. A change is reloaded at the next scan, so a shorter interval reloads it sooner. A longer interval groups more of one save together: two files saved a second apart are one change at 2000 and two at 1000. | `2000` | long
-| `routesReloadPattern` | Used for inclusive filtering of routes from directories. Typical used for specifying to accept routes in XML or YAML files. The default pattern is \*.yaml,*.xml Multiple patterns can be specified separated by comma. | `\*.yaml,*.xml`  | String
-| `routesReloadRestartDuration` | Whether to restart max duration when routes are reloaded. For example if max duration is 60 seconds, and a route is reloaded after 25 seconds, then this will restart the count and wait 60 seconds again. | `false` | boolean
-| `routesReloadRemoveAllRoutes` | When reloading routes should all existing routes be stopped and removed. By default, Camel will stop and remove all existing routes before reloading routes. This ensures that only the reloaded routes will be active. If disabled, then only routes with the same route id are updated, and any existing routes are continued to run. | `true` | boolean
-|=======================================================================
-
-
-[summary="Assign route ids so Camel knows which routes to stop and update on reload, and new ids add new routes",summary-hash=5eef0d39]
-=== Must use route id's
-
-When using route reload, then it is recommended to assign id's to your routes, so Camel
-knows exactly which routes have been updated.
-This is necessary because Apache Camel must stop the existing routes from running before they can be updated.
-
-And adding new routes is therefore possible as they would have a new unique route id specified.
-
-[summary="The reload summary log marks routes (changed) by checksum or (new); the route revision counts the changes in this run",summary-hash=d36fcc66]
-=== Which routes changed
-
-The summary that is logged after a reload says how many of the reloaded routes changed, and marks each one: a route
-that came back with another xref:routes.adoc#_route_checksum_and_revision[checksum] is `(changed)`, and a route that
-was not there before is `(new)`. A route that is saved again as it was is not marked.
+Change something in a route, and save the file. The log shows which routes Camel has loaded again:
 
 [source,text]
 ----
@@ -90,38 +24,129 @@ Routes reloaded summary (total:3 started:3 changed:2)
     Started audit (direct://audit) (source: orders.yaml:14) (new)
 ----
 
-The revision of a route counts the times a reload changed it in this run.
+What is reloaded with `--dev`: routes in YAML, XML and Java, beans, and `application.properties`.
 
-[summary="A failing file goes back to its last loaded content in memory and the previous routes keep running with a WARN; a new file stays off",summary-hash=93b91d10]
-=== When a reload fails
+[summary="Table per runtime: camel run --dev, mvn camel:dev, camel.main.routes-reload-* properties, Quarkus dev mode, RouteWatcherReloadStrategy in Java",summary-hash=0039f27a]
+== [[_using_route_reloading]]Turning It On
 
-When a saved file has a mistake, the reload fails and the routes that ran before keep running: the other files are
-loaded again from disk, and the file with the mistake goes back to the content it had when it last loaded, at startup
-or at the last successful reload. Camel keeps that content in memory. The file on disk is not changed, and its next
-save is loaded as usual. A WARN in the log says that the previous routes were restored.
+[cols="1,2",options="header"]
+|===
+| Application | How
 
-A file that has not loaded before, such as a new file, has no content to go back to: none of its routes run until it
-is fixed.
+| Camel CLI
+| `camel run --dev`
 
-This applies when `routesReloadRemoveAllRoutes` is `true`, which is the default.
+| Maven project with Camel Main
+| xref:camel-maven-plugin.adoc#_cameldev[`mvn camel:dev`], or the properties below
 
-[summary="routesReloadEnabled turns off contentCache on resource components such as xslt, unless contentCache=true is set explicitly",summary-hash=69abba12]
-=== Live reload of resource files
+| Spring Boot
+| The properties below
 
-In addition to reloading routes, when `routesReloadEnabled=true` Camel also disables the
-`contentCache` option on resource-based components (such as `xslt`) whose default is `true`. This
-way, edits to resource files are picked up on the next message without having to restart the
-route.
+| Quarkus
+| `mvn quarkus:dev`. Quarkus has its own reload, so do not use the one of Camel
 
-User properties (e.g. `camel.component.xslt.contentCache=true`) and explicit endpoint/URI settings
-are always respected: set `contentCache=true` to keep caching even when route reload is enabled.
+| Your own `CamelContext`
+| The Java code below
+|===
 
-[summary="Link to Context Reload, and the main-xml and main-yaml standalone examples with live reloading",summary-hash=ca8c4797]
+[tabs]
+====
+Properties::
++
+[source,properties]
+----
+camel.main.routes-reload-enabled = true
+camel.main.routes-reload-directory = src/main/resources/camel
+----
+
+Java::
++
+[source,java]
+----
+RouteWatcherReloadStrategy reload = new RouteWatcherReloadStrategy("src/main/resources/camel");
+reload.setPattern("*.yaml");
+context.addService(reload);
+----
+====
+
+Camel watches files, and cannot watch the classpath. So set the directory of the *source* files, such as `src/main/resources/camel`. Set this only in the configuration for development, such as in `application-dev.properties`.
+
+[summary="By default the first reload removes the routes from Java classes, which Camel cannot load again, and it fails with a duplicate route id in Gradle projects; routes-reload-remove-all-routes=false",summary-hash=a0eae7a5]
+=== [[_must_use_route_ids]]Java Routes and Gradle
+
+By default, a reload first removes all routes, and then loads the files again. With `camel run --dev`, this is no problem. In a Maven or Gradle project, it has two consequences:
+
+* *The routes of your `RouteBuilder` classes are gone after the first reload*, because there is no file to load them from.
+* In a Gradle project, the reload fails with `duplicate route id detected`. Camel knows that `src/main/resources` and `target/classes` of Maven have the same files, but does not know the folders of Gradle.
+
+In both cases, let Camel replace only the routes of the file that you have saved:
+
+[source,properties]
+----
+camel.main.routes-reload-remove-all-routes = false
+----
+
+Then give each route an id of its own, because Camel finds the old version of a route by its id.
+
+[summary="Table: a mistake in a file, a new file, a file that is deleted, a property, a template such as XSLT; what runs after the save",summary-hash=73bc5791]
+== [[_which_routes_changed]][[_when_a_reload_fails]][[_live_reload_of_resource_files]]What Happens When You Save
+
+[cols="2,3",options="header"]
+|===
+| You save | What Camel does
+
+| A route
+| Runs the new version. `(changed)` in the log means that the xref:routes.adoc#_route_checksum_and_revision[checksum] of the route is another one. The other routes start again, too, but are the same.
+
+| A file with a mistake
+| Logs the error, and goes on with the last version that worked. Fix the mistake and save again.
+
+| A new file with a mistake
+| Logs the error. The other routes run.
+
+| `application.properties`
+| Sets the options of the components again, and starts the routes with the new values.
+
+| Nothing, but delete a file
+| Removes its routes.
+
+| A template, such as for XSLT or Velocity
+| Uses it for the next message. For this, Camel turns off the option `contentCache` of these components. If you have set the option yourself, Camel does not change it.
+|===
+
+For the mistake, the log says that the old routes are back:
+
+[source,text]
+----
+Reload failed due to: Failed to create route: orders (source: file:orders.camel.yaml): [...]
+Cannot auto create component: timmer. The previous routes were restored (1 route(s) running,
+1 from the last loaded content of the changed file); the changed file loads on its next save
+----
+
+With `routes-reload-remove-all-routes = false`, a route whose new version has a mistake does not come back until you have fixed it.
+
+[summary="camel.main.routesReload options: directory, subfolders, pattern with ! to exclude, interval, remove all routes, restart duration",summary-hash=e6f229f3]
+== [[_route_reload_options]]Options
+
+With Camel Main, the Camel CLI and Spring Boot, each option starts with `camel.main.`:
+
+[cols="2,5,2",options="header"]
+|===
+| Option | Description | Default
+
+| `routesReloadEnabled` | Turns the reload on | `false`
+| `routesReloadDirectory` | The folder to watch | `src/main/resources/camel`
+| `routesReloadDirectoryRecursive` | Watches the subfolders, too | `false`
+| `routesReloadPattern` | The files to watch, separated by commas. With `!`, you leave something out: `+*,!inbox/**+` is every file but those in the folder `inbox` | `+*.yaml,*.xml+`
+| `routesReloadInterval` | How often Camel looks for changes, in milliseconds. Files that you save within this time are one reload | `2000`
+| `routesReloadRemoveAllRoutes` | Removes all routes before it loads the files again. With `false`, only the routes of the saved file are replaced, see <<_must_use_route_ids,above>> | `true`
+| `routesReloadRestartDuration` | Starts the time of `durationMaxSeconds` again after a reload | `false`
+|===
+
+If a route writes files into the folder that Camel watches, each message can start a reload. Leave the folder of these files out, with the pattern or with `camel run --dev --data-dir=inbox`.
+
+[summary="Related pages: context reload for changed secrets, camel:dev, examples main-xml and main-yaml",summary-hash=592c74dd]
 == See Also
 
-See related xref:context-reload.adoc[].
-
-See the following examples that come with live reloading enabled:
-
-- https://github.com/apache/camel-examples/tree/main/main-xml[Standalone XML DSL]
-- https://github.com/apache/camel-examples/tree/main/main-yaml[Standalone YAML DSL]
+* xref:context-reload.adoc[Context Reload], which starts the routes again when a password has changed, also in production
+* https://github.com/apache/camel-examples/tree/main/main-yaml[An example with YAML] and https://github.com/apache/camel-examples/tree/main/main-xml[one with XML]

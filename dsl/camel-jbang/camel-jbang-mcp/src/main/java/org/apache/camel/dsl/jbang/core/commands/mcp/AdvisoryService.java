@@ -27,6 +27,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.apache.camel.catalog.cve.SecurityAdvisoryHelper;
+import org.apache.camel.tooling.model.ReleaseModel;
 import org.apache.camel.tooling.model.SecurityAdvisoryModel;
 
 /**
@@ -73,6 +74,11 @@ public class AdvisoryService {
                                                      + " for the published advisories.");
         }
         return advisories;
+    }
+
+    /** The Camel releases that the catalog knows. */
+    List<ReleaseModel> releases() {
+        return catalog.camelReleases();
     }
 
     /**

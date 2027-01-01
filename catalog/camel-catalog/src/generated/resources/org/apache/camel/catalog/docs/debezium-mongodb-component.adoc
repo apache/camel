@@ -7,12 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only consumer is supported
+:category: database
 //Manually maintained attributes
 :group: Debezium
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The Debezium MongoDB component is wrapper around https://debezium.io/[Debezium] using https://debezium.io/documentation/reference/1.9/development/engine.html[Debezium Engine], which enables Change Data Capture from MongoDB database using Debezium without the need for Kafka or Kafka Connect.
 
@@ -56,26 +53,17 @@ from the stored offsets, so events since the last saved offset are received agai
 until it runs, or the route is stopped. Each failure is reported to the exception handler, and the health check stays
 `DOWN` until the new engine polls. An error while the route starts still fails the start.
 ====
-Maven users will need to add the following dependency to their `pom.xml`
-for this component.
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-debezium-mongodb</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
+include::partial$component-facts.adoc[]
 
-[summary="debezium-mongodb:name; options and headers tables; links to Debezium properties; CamelDebeziumBefore needs captureModePreImage",summary-hash=94890812]
+[summary="debezium-mongodb:name; options and headers tables; links to Debezium properties; CamelDebeziumBefore needs captureModePreImage",summary-hash=905aaf2f]
 == URI format
 
 ----
 debezium-mongodb:name[?options]
 ----
 
+include::partial$component-options-links.adoc[]
 
 For more information about configuration:
 https://debezium.io/documentation/reference/stable/development/engine.html#engine-properties[Debezium engine properties]
@@ -127,7 +115,7 @@ xref:kafka-component.adoc[Kafka] component (`camel.component.kafka.*`) do not ap
 [summary="Consuming MongoDB change events and unmarshalling them to JSON",summary-hash=e3b0c442]
 == Examples
 
-[summary="debezium-mongodb route logging CamelDebeziumOperation, SourceMetadata and Key, unmarshal JSON for c, u, r; d gives null; Java, XML, YAML",summary-hash=5f141f2f]
+[summary="debezium-mongodb route logging CamelDebeziumOperation, SourceMetadata and Key, unmarshal JSON for c, u, r; d gives null; Java, XML, YAML",summary-hash=7a440b99]
 === Consuming events
 
 Here is a basic route that you can use to listen to Debezium events from MongoDB connector:
@@ -204,7 +192,9 @@ YAML::
             message: "    with the key ${headers.CamelDebeziumKey}"
         - choice:
             when:
-              - simple: "${headers.CamelDebeziumOperation} in 'c,u,r'"
+              - expression:
+                  simple:
+                    expression: "${headers.CamelDebeziumOperation} in 'c,u,r'"
                 steps:
                   - unmarshal:
                       json: {}

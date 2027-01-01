@@ -6,8 +6,7 @@
 :since: 2.0
 :supportlevel: Stable
 :tabs-sync-option:
-
-*Since Camel {since}*
+:category: core
 
 The tokenizer language is a built-in language in `camel-core`, which is
 most often used with the xref:eips:split-eip.adoc[Split] EIP
@@ -20,6 +19,7 @@ tokenization, the use of the xref:xtokenize-language.adoc[XML Tokenize]
 language is recommended as it offers a faster, more efficient
 tokenization specifically for XML documents.
 
+include::partial$language-facts.adoc[]
 
 [summary="The table of options of the Tokenize language",summary-hash=2817f056]
 == Tokenize Options
@@ -160,8 +160,3 @@ YAML::
 == See Also
 
 For more examples see xref:eips:split-eip.adoc[Split] EIP.
-
-[summary="The Tokenize language is part of camel-core",summary-hash=66af87b2]
-== Dependencies
-
-The Tokenize language is part of *camel-core*.

@@ -1212,9 +1212,8 @@ public final class ExchangeHelper {
      * @param failedBeforeNode whether the exchange was already failed when it reached the current node, whose processor
      *                         therefore did not run (such as a failure in the rest binding or in the input type
      *                         validation, before the first step of the route, or a consumer failure bridged to the
-     *                         error handler). The last entry of the message history is then the current node, which its
-     *                         channel added before the error handler saw the failure, so the failure is reported at the
-     *                         input of the route instead.
+     *                         error handler). The failure is then reported at the input of the route, and not at the
+     *                         last entry of the message history.
      */
     @SuppressWarnings("unchecked")
     public static void captureFailureOrigin(Exchange exchange, boolean failedBeforeNode) {
@@ -1222,17 +1221,20 @@ public final class ExchangeHelper {
         if (rc != null) {
             exchange.setProperty(ExchangePropertyKey.FAILURE_ROUTE_ID, rc.getRouteId());
         }
-        List<MessageHistory> history = exchange.getProperty(ExchangePropertyKey.MESSAGE_HISTORY, List.class);
-        if (history != null && !history.isEmpty()) {
-            NamedNode node = history.get(history.size() - 1).getNode();
-            if (failedBeforeNode && rc != null && rc.getRoute() != null) {
-                // the route input (its id is the route id, and its location is the line of the from)
-                node = rc.getRoute();
+        NamedNode node = null;
+        if (failedBeforeNode && rc != null && rc.getRoute() != null) {
+            // the route input (its id is the route id, and its location is the line of the from). There is no message
+            // history when no step has run
+            node = rc.getRoute();
+        } else {
+            List<MessageHistory> history = exchange.getProperty(ExchangePropertyKey.MESSAGE_HISTORY, List.class);
+            if (history != null && !history.isEmpty()) {
+                node = history.get(history.size() - 1).getNode();
             }
-            if (node != null) {
-                exchange.setProperty(ExchangePropertyKey.FAILURE_NODE_ID, node.getId());
-                exchange.setProperty(ExchangePropertyKey.FAILURE_LOCATION, LoggerHelper.getLineNumberLoggerName(node));
-            }
+        }
+        if (node != null) {
+            exchange.setProperty(ExchangePropertyKey.FAILURE_NODE_ID, node.getId());
+            exchange.setProperty(ExchangePropertyKey.FAILURE_LOCATION, LoggerHelper.getLineNumberLoggerName(node));
         }
     }
 

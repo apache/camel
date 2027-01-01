@@ -151,6 +151,35 @@ class AskToolsTest {
     }
 
     @Test
+    void aRecordingOfMessagesIsAskedFirst() throws IOException {
+        AskTools tools = tools(false);
+        tools.context().setDefaultDirectory(Files.createDirectory(dir.resolve("project")));
+
+        assertThat(tools.executeTool("record_messages",
+                new JsonObject(Map.of("routeId", "orders", "folder", "recordings/orders"))))
+                .contains("rejected").contains("record messages of route orders to files");
+        assertThat(asked).singleElement().extracting(ToolConfirms.Call::target).isEqualTo("recordings/orders");
+
+        // the user knows when the files get the secrets
+        assertThat(asked.get(0).reason()).doesNotContain("not hidden");
+        asked.clear();
+        tools.executeTool("record_messages", new JsonObject(Map.of("routeId", "orders", "mask", false)));
+        assertThat(asked).singleElement().extracting(ToolConfirms.Call::reason).asString()
+                .contains("Authorization", "not hidden");
+
+        // the messages of another folder may be anything
+        asked.clear();
+        assertThat(tools.executeTool("replay_messages",
+                new JsonObject(Map.of("routeId", "orders", "folder", "x", "directory", dir.toString())))).contains("rejected");
+        assertThat(asked).singleElement().extracting(ToolConfirms.Call::title)
+                .isEqualTo("send a file from outside the project");
+        asked.clear();
+        tools.executeTool("replay_messages", new JsonObject(
+                Map.of("routeId", "orders", "folder", "x", "directory", dir.resolve("project").toString())));
+        assertThat(asked).isEmpty();
+    }
+
+    @Test
     void aCamelCommandThatChangesSomethingIsAskedFirst() {
         assertThat(tools(false).executeTool("cli_exec", new JsonObject(Map.of("command", "camel stop orders"))))
                 .contains("rejected");

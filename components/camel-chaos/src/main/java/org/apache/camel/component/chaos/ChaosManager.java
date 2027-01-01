@@ -716,6 +716,20 @@ public final class ChaosManager {
     }
 
     /**
+     * Whether a rule with that id was in place and is gone now, and the report still has it: it was removed, replaced
+     * by another rule of its own, or ended by its experiment or by the exploration. A remove sent again, such as after
+     * a lost answer, can say so instead of that there is no such rule.
+     *
+     * @param  id the id of the rule
+     * @return    whether there is no rule with that id now, and the report has one
+     */
+    public boolean wasRemoved(String id) {
+        synchronized (lock) {
+            return indexOf(id) < 0 && findRule(id) != null;
+        }
+    }
+
+    /**
      * Removes all rules.
      *
      * @return the number of rules removed

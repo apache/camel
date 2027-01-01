@@ -7,35 +7,22 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: validation
 
 The JSON Schema Validator component validates the JSON in the message body
 against JSON Schemas v4, v6, v7, v2019-09 draft and v2020-12(partial) using the NetworkNT JSON Schema library
 (https://github.com/networknt/json-schema-validator).
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-json-validator</artifactId>
-    <version>x.y.z</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-
-[summary="json-validator:resourceUri names the JSON Schema on the classpath, file system or a URL; the tables of options and headers",summary-hash=9d40cc48]
+[summary="json-validator:resourceUri names the JSON Schema on the classpath, file system or a URL; the tables of options and headers",summary-hash=34f64bfa]
 == URI format
 
 ----
 json-validator:resourceUri[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *resourceUri* is some URL to a local resource on the classpath or a
 full URL to a remote resource or resource on the file system which contains 

@@ -7,10 +7,7 @@
 :supportlevel: Preview
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: database
 
 The Hibernate component provides integration with relational databases using **Hibernate ORM 8**.
 
@@ -22,18 +19,9 @@ The component can either reuse an existing Hibernate `SessionFactory` or bootstr
 
 The component does not use Jakarta Persistence (JPA), `camel-jpa`, or Spring `PlatformTransactionManager`.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-hibernate</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
+include::partial$component-options-links.adoc[]
 
 WARNING: When using Spring Boot, the component does not work with the Hibernate ORM and Jakarta Persistence
 versions managed by Spring Boot. See <<hibernate-spring-boot,Using with Spring Boot>>.
@@ -428,10 +416,10 @@ The component does not use `camel-jpa`, Jakarta Persistence, Spring `PlatformTra
 [summary="Java, XML and YAML examples of the producer operations, consumers, streaming and SessionFactory setup",summary-hash=e3b0c442]
 == Examples
 
-[summary="selectionQuery with a named status parameter in Java, XML and YAML",summary-hash=60245a60]
+[summary="selectionQuery with a named status parameter in Java, XML and YAML",summary-hash=b3d50476]
 === Selection query
 
-[%tabs]
+[tabs]
 ====
 Java::
 +
@@ -466,10 +454,10 @@ YAML::
 ----
 ====
 
-[summary="mutationQuery updating status by id in Java, XML and YAML",summary-hash=83257b18]
+[summary="mutationQuery updating status by id in Java, XML and YAML",summary-hash=64465f83]
 === Mutation query
 
-[%tabs]
+[tabs]
 ====
 Java::
 +
@@ -504,10 +492,10 @@ YAML::
 ----
 ====
 
-[summary="statelessOperation=insert in Java, XML and YAML",summary-hash=0bb89ddf]
+[summary="statelessOperation=insert in Java, XML and YAML",summary-hash=08eb4435]
 === Stateless insert
 
-[%tabs]
+[tabs]
 ====
 Java::
 +
@@ -542,10 +530,10 @@ YAML::
 ----
 ====
 
-[summary="statelessOperation=upsert in Java, XML and YAML",summary-hash=8103c559]
+[summary="statelessOperation=upsert in Java, XML and YAML",summary-hash=ca566140]
 === Stateless upsert
 
-[%tabs]
+[tabs]
 ====
 Java::
 +
@@ -580,10 +568,10 @@ YAML::
 ----
 ====
 
-[summary="Consumer with selectionQuery, maximumResults, initialDelay and delay in Java, XML and YAML",summary-hash=c1b4c002]
+[summary="Consumer with selectionQuery, maximumResults, initialDelay and delay in Java, XML and YAML",summary-hash=4afb49c1]
 === Polling consumer
 
-[%tabs]
+[tabs]
 ====
 Java::
 +
@@ -621,10 +609,10 @@ YAML::
 ----
 ====
 
-[summary="Consumer with skipLocked=true and maximumResults in Java, XML and YAML",summary-hash=7279aa38]
+[summary="Consumer with skipLocked=true and maximumResults in Java, XML and YAML",summary-hash=64f713b4]
 === Competing consumers with SKIP LOCKED
 
-[%tabs]
+[tabs]
 ====
 Java::
 +
@@ -661,10 +649,10 @@ YAML::
 ----
 ====
 
-[summary="streaming=true selection query with the Stream consumed in a processor; Java, XML and YAML",summary-hash=1ea64644]
+[summary="streaming=true selection query with the Stream consumed in a processor; Java, XML and YAML",summary-hash=5fbeb0e3]
 === Streaming
 
-[%tabs]
+[tabs]
 ====
 Java::
 +
@@ -708,10 +696,10 @@ YAML::
 ----
 ====
 
-[summary="HibernateComponent with an existing sessionFactory in Java, as an XML bean, and a YAML route",summary-hash=b766794e]
+[summary="HibernateComponent with an existing sessionFactory in Java, as an XML bean, and a YAML route",summary-hash=74cb08be]
 === Native Hibernate SessionFactory configuration
 
-[%tabs]
+[tabs]
 ====
 Java::
 +
@@ -729,8 +717,10 @@ XML::
 +
 [source,xml]
 ----
-<bean id="hibernate" class="org.apache.camel.component.hibernate.HibernateComponent">
-    <property name="sessionFactory" ref="sessionFactory"/>
+<bean name="hibernate" type="org.apache.camel.component.hibernate.HibernateComponent">
+  <properties>
+    <property key="sessionFactory" value="#bean:sessionFactory"/>
+  </properties>
 </bean>
 ----
 
@@ -749,10 +739,10 @@ YAML::
 ----
 ====
 
-[summary="HibernateComponent with dataSource, entityClasses and schemaAction in Java and as an XML bean; YAML route",summary-hash=fb57145b]
+[summary="HibernateComponent with dataSource, entityClasses and schemaAction in Java; YAML route",summary-hash=771e3198]
 === Bootstrapping a SessionFactory
 
-[%tabs]
+[tabs]
 ====
 Java::
 +
@@ -765,21 +755,6 @@ component.setEntityClasses(new Class[] {
 });
 component.setSchemaAction("update");
 context.addComponent("hibernate", component);
-----
-
-XML::
-+
-[source,xml]
-----
-<bean id="hibernate" class="org.apache.camel.component.hibernate.HibernateComponent">
-    <property name="dataSource" ref="dataSource"/>
-    <property name="entityClasses">
-        <array>
-            <value>com.example.MyEntity</value>
-        </array>
-    </property>
-    <property name="schemaAction" value="update"/>
-</bean>
 ----
 
 YAML::

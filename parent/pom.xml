@@ -117,11 +117,11 @@
         <camunda-client-java-version>8.10.7</camunda-client-java-version>
         <cassandra-driver-version>4.19.4</cassandra-driver-version>
         <cedar-java-version>4.11.0</cedar-java-version>
-        <clickhouse-client-version>0.11.0</clickhouse-client-version>
+        <clickhouse-client-version>0.11.3</clickhouse-client-version>
         <jta-api-1.2-version>1.2</jta-api-1.2-version>
         <chunk-templates-version>3.6.2</chunk-templates-version>
         <citrus-version>5.2.1</citrus-version>
-        <classgraph-version>4.8.199</classgraph-version>
+        <classgraph-version>4.8.202</classgraph-version>
         <cloudant-version>0.10.28</cloudant-version>
         <com-ibm-mq-jakarta-client-version>10.0.1.0</com-ibm-mq-jakarta-client-version>
         <cometd-java-client-version>9.0.1</cometd-java-client-version>
@@ -379,7 +379,7 @@
         <mapstruct-version>1.6.3</mapstruct-version>
         <!-- needed from tooling/archetypes -->
         <maven-version>3.10.3</maven-version>
-        <mima-version>3.0.4</mima-version>
+        <mima-version>3.0.5</mima-version>
         <maven-antrun-plugin-version>3.2.0</maven-antrun-plugin-version>
         <maven-archetype-plugin-version>3.4.1</maven-archetype-plugin-version>
         <maven-archetype-packaging-version>3.4.1</maven-archetype-packaging-version>
@@ -419,7 +419,7 @@
         <neo4j-version>6.3.0</neo4j-version>
         <netty-version>4.2.22.Final</netty-version>
         <networknt-json-schema-validator-version>3.0.9</networknt-json-schema-validator-version>
-        <nimbus-jose-jwt>10.10</nimbus-jose-jwt>
+        <nimbus-jose-jwt>10.11.1</nimbus-jose-jwt>
         <olingo2-version>2.0.13</olingo2-version>
         <olingo4-version>5.0.0</olingo4-version>
         <onnxruntime-version>1.32.0</onnxruntime-version>
@@ -549,7 +549,7 @@
         <tahu-version>1.0.21</tahu-version>
         <tamboui-version>0.7.0</tamboui-version>
         <testcontainers-version>2.0.5</testcontainers-version>
-        <thymeleaf-version>3.1.7.RELEASE</thymeleaf-version>
+        <thymeleaf-version>3.1.8.RELEASE</thymeleaf-version>
         <tika-version>4.3.0</tika-version>
         <twilio-version>13.3.1</twilio-version>
         <twitter4j-version>4.1.2</twitter4j-version>

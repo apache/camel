@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: cloud,api,chat
 
 The Telegram component provides access to the https://core.telegram.org/bots/api[Telegram Bot API].
 It allows a Camel-based application to send and receive messages by acting as a Bot, participating in
@@ -29,27 +26,16 @@ the ones starting with a '/' character), ask the BotFather to *disable the priva
 */setprivacy* command.
 ====
 
+include::partial$component-facts.adoc[]
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-telegram</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="The telegram:type URI, e.g. telegram:bots with authorizationToken; the tables of options and headers",summary-hash=efa4d8a4]
+[summary="The telegram:type URI, e.g. telegram:bots with authorizationToken; the tables of options and headers",summary-hash=bde93fe9]
 == URI format
 
 ----
 telegram:type[?options]
 ----
 
+include::partial$component-options-links.adoc[]
 
 [summary="Producer, consumer and reactive chatbot mode; JSON transformer, finding the chat ID, custom keyboards, webhook mode",summary-hash=18d338fb]
 == Usage
@@ -322,7 +308,7 @@ public class ChatBotLogic {
 Every non-null string returned by the `chatBotProcess` method is automatically routed to the
 chat that originated the request (as the `CamelTelegramChatId` header is used to route the message).
 
-[summary="Log incoming messages with showHeaders to find CamelTelegramChatId, then push messages with the chatId option from a timer route",summary-hash=ed53b012]
+[summary="Log incoming messages with showHeaders to find CamelTelegramChatId, then push messages with the chatId option from a timer route",summary-hash=6f1a15ae]
 === Getting the Chat ID
 
 If you want to push messages to a specific Telegram chat when an event occurs, you need to
@@ -406,7 +392,9 @@ YAML::
       uri: timer:tick
       steps:
         - setBody:
-            constant: Hello
+            expression:
+              constant:
+                expression: Hello
         - to:
             uri: telegram:bots
             parameters:

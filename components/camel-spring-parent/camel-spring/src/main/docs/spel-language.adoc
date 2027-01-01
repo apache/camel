@@ -6,8 +6,7 @@
 :since: 2.7
 :supportlevel: Stable
 :tabs-sync-option:
-
-*Since Camel {since}*
+:category: spring
 
 Camel allows
 https://docs.spring.io/spring/docs/current/spring-framework-reference/core.html#expressions[Spring Expression Language (SpEL)]
@@ -21,6 +20,8 @@ Although you can use SpEL in other runtimes, there is some functionality that Sp
 
 An expression can be nested at most 200 levels deep, for example with parentheses or ternary operators. This is a limit
 of Spring Framework 7.1 and newer. A route with an expression that is nested deeper fails to start.
+
+include::partial$language-facts.adoc[]
 
 [summary="The table of options of the SpEL language",summary-hash=2817f056]
 == SpEL Options

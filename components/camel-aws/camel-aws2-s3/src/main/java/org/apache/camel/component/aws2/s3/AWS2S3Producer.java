@@ -433,7 +433,7 @@ public class AWS2S3Producer extends DefaultProducer {
 
         String cannedAcl = exchange.getIn().getHeader(AWS2S3Constants.CANNED_ACL, String.class);
         if (ObjectHelper.isNotEmpty(cannedAcl)) {
-            ObjectCannedACL objectAcl = ObjectCannedACL.valueOf(cannedAcl);
+            ObjectCannedACL objectAcl = AWS2S3Utils.parseObjectCannedAcl(cannedAcl);
             createMultipartUploadRequest.acl(objectAcl);
         }
 
@@ -688,7 +688,7 @@ public class AWS2S3Producer extends DefaultProducer {
 
         String cannedAcl = exchange.getIn().getHeader(AWS2S3Constants.CANNED_ACL, String.class);
         if (ObjectHelper.isNotEmpty(cannedAcl)) {
-            ObjectCannedACL objectAcl = ObjectCannedACL.valueOf(cannedAcl);
+            ObjectCannedACL objectAcl = AWS2S3Utils.parseObjectCannedAcl(cannedAcl);
             putObjectRequest.acl(objectAcl);
         }
 
@@ -825,6 +825,38 @@ public class AWS2S3Producer extends DefaultProducer {
             }
             CopyObjectRequest.Builder copyObjectRequest = CopyObjectRequest.builder().destinationBucket(bucketNameDestination)
                     .destinationKey(destinationKey).sourceBucket(bucketName).sourceKey(keyName);
+
+            String storageClass = AWS2S3Utils.determineStorageClass(exchange, getConfiguration());
+            if (ObjectHelper.isNotEmpty(storageClass)) {
+                copyObjectRequest.storageClass(storageClass);
+            }
+
+            String cannedAcl = exchange.getIn().getHeader(AWS2S3Constants.CANNED_ACL, String.class);
+            if (ObjectHelper.isNotEmpty(cannedAcl)) {
+                copyObjectRequest.acl(AWS2S3Utils.parseObjectCannedAcl(cannedAcl));
+            }
+
+            Map<String, String> objectMetadata = determineMetadata(exchange);
+            if (!objectMetadata.isEmpty()) {
+                copyObjectRequest.metadata(objectMetadata);
+                copyObjectRequest.metadataDirective(MetadataDirective.REPLACE);
+                String contentType = exchange.getIn().getHeader(AWS2S3Constants.CONTENT_TYPE, String.class);
+                if (ObjectHelper.isNotEmpty(contentType)) {
+                    copyObjectRequest.contentType(contentType);
+                }
+                String cacheControl = exchange.getIn().getHeader(AWS2S3Constants.CACHE_CONTROL, String.class);
+                if (ObjectHelper.isNotEmpty(cacheControl)) {
+                    copyObjectRequest.cacheControl(cacheControl);
+                }
+                String contentDisposition = exchange.getIn().getHeader(AWS2S3Constants.CONTENT_DISPOSITION, String.class);
+                if (ObjectHelper.isNotEmpty(contentDisposition)) {
+                    copyObjectRequest.contentDisposition(contentDisposition);
+                }
+                String contentEncoding = exchange.getIn().getHeader(AWS2S3Constants.CONTENT_ENCODING, String.class);
+                if (ObjectHelper.isNotEmpty(contentEncoding)) {
+                    copyObjectRequest.contentEncoding(contentEncoding);
+                }
+            }
 
             if (getConfiguration().isUseAwsKMS()) {
                 // without a key id, S3 uses the AWS managed key aws/s3, as for a multipart upload
@@ -1458,7 +1490,7 @@ public class AWS2S3Producer extends DefaultProducer {
                 throw new IllegalArgumentException("Canned ACL must be specified for putObjectAcl Operation");
             }
 
-            ObjectCannedACL objectCannedACL = ObjectCannedACL.valueOf(cannedAcl);
+            ObjectCannedACL objectCannedACL = AWS2S3Utils.parseObjectCannedAcl(cannedAcl);
             PutObjectAclRequest request = PutObjectAclRequest.builder()
                     .bucket(bucketName)
                     .key(keyName)

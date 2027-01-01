@@ -32,6 +32,7 @@ import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.support.DefaultExchange;
 import org.apache.camel.support.ExchangeHelper;
 import org.apache.camel.tooling.model.BodyTypeModel;
+import org.apache.camel.tooling.model.DocSectionParser;
 import org.apache.camel.tooling.model.EipModel;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
@@ -322,14 +323,14 @@ class CatalogDocsTest {
     @Test
     void docPageReturnsASectionOfAnEipPage() throws Exception {
         // the EIP answer left docPage out without a word, so a model asked for one section after another (qwen4 night)
-        JsonObject section = catalogDoc(Map.of("name", "split", "kind", "eip", "docPage", "Splitting with a delimiter"));
-        assertEquals("Splitting with a delimiter", section.getString("section"));
+        JsonObject section = catalogDoc(Map.of("name", "split", "kind", "eip", "docPage", "Splitting With a Delimiter"));
+        assertEquals("Splitting With a Delimiter", section.getString("section"));
         assertTrue(section.getString("doc").contains("delimiter"), section.toJson());
         assertNull(section.get("options"), "the section is the answer");
 
         JsonObject missing = catalogDoc(Map.of("name", "split", "kind", "eip", "docPage", "Split producer binding"));
         assertTrue(missing.getString("error").contains("No section 'split producer binding'"), missing.toJson());
-        assertTrue(missing.getCollection("sections").contains("Splitting with a delimiter"), missing.toJson());
+        assertTrue(missing.getCollection("sections").contains("Splitting With a Delimiter"), missing.toJson());
         assertNotNull(missing.get("sampleHint"));
     }
 
@@ -395,10 +396,34 @@ class CatalogDocsTest {
     }
 
     @Test
+    void aSectionIsFoundByItsEarlierTitles() {
+        // the heading keeps the ids of the titles a section had, and a model asks for the title it knows
+        List<DocSectionParser.Section> sections = DocSectionParser.parse("""
+                == Example
+
+                Text with [[_not_a_heading]] an id.
+
+                == [[_binding_to_pojo_classes]][[_binding]]Java Objects
+
+                More text.
+
+                == Binding to POJO classes with a tool
+
+                The last text.
+                """);
+        assertEquals("Java Objects", CatalogDocs.findSection(sections, "Binding to POJO classes").title());
+        assertEquals("Java Objects", CatalogDocs.findSection(sections, "_binding_to_pojo_classes").title());
+        assertEquals("Java Objects", CatalogDocs.findSection(sections, "binding").title());
+        assertEquals("Java Objects", CatalogDocs.findSection(sections, "Java objects").title());
+        assertEquals("Binding to POJO classes with a tool", CatalogDocs.findSection(sections, "with a tool").title());
+        assertNull(CatalogDocs.findSection(sections, "Not a heading"));
+    }
+
+    @Test
     void docPageOfTheRestEipIsASectionOfTheRestDslPages() throws Exception {
         // the rest EIP has no EIP page: a model asked for its Rest DSL section 12 times in a row (q4f benchmark)
         JsonObject section = catalogDoc(Map.of("name", "rest", "kind", "eip", "docPage", "Rest DSL"));
-        assertEquals("Rest DSL", section.getString("section"), section.toJson());
+        assertEquals("Example", section.getString("section"), section.toJson());
         assertTrue(section.getString("source").startsWith("rest-dsl.adoc"), section.toJson());
         assertTrue(section.getString("doc").contains("- rest:"), "the YAML tab of the page");
 
@@ -411,9 +436,9 @@ class CatalogDocsTest {
         assertFalse(binding.getString("doc").contains("apiContextPath"),
                 "the restConfiguration options are on their own page");
         // the other sections of the binding page, to ask for next; not those of the other Rest DSL pages
-        assertTrue(binding.getCollection("pageSections").contains("The POJO type of a REST verb"), binding.toJson());
-        assertTrue(binding.getCollection("pageSections").contains("Enabling binding"), binding.toJson());
-        assertFalse(binding.getCollection("pageSections").contains("Binding to POJOs using data formats"));
+        assertTrue(binding.getCollection("pageSections").contains("The Body in the Route"), binding.toJson());
+        assertTrue(binding.getCollection("pageSections").contains("JSON or XML"), binding.toJson());
+        assertFalse(binding.getCollection("pageSections").contains("Example"), "not the section of the answer");
         assertFalse(binding.getCollection("pageSections").contains("Rest DSL configuration options"));
 
         JsonObject pojoType = catalogDoc(Map.of("name", "rest-dsl", "docPage", "The POJO type of a REST verb"));
@@ -432,15 +457,15 @@ class CatalogDocsTest {
 
         // the page names as a model writes them
         JsonObject byPage = catalogDoc(Map.of("name", "rest-dsl", "docPage", "Returning an HTTP status code"));
-        assertEquals("Returning an HTTP status code", byPage.getString("section"), byPage.toJson());
+        assertEquals("Status Codes", byPage.getString("section"), byPage.toJson());
 
         JsonObject missing = catalogDoc(Map.of("name", "rest", "kind", "eip", "docPage", "main"));
         assertTrue(missing.getString("error").contains("Rest DSL pages of the user manual"), missing.toJson());
-        assertTrue(missing.getCollection("sections").contains("Rest DSL"), missing.toJson());
+        assertTrue(missing.getCollection("sections").contains("Status Codes"), missing.toJson());
         assertTrue(missing.getString("componentDoc").contains("kind=component"), missing.toJson());
 
         JsonObject rest = catalogDoc(Map.of("name", "rest", "kind", "eip"));
-        assertTrue(rest.getString("restDslDoc").contains("Returning an HTTP status code"), rest.toJson());
+        assertTrue(rest.getString("restDslDoc").contains("Status Codes"), rest.toJson());
         assertNull(catalogDoc(Map.of("name", "split", "kind", "eip")).get("restDslDoc"));
     }
 
@@ -702,10 +727,11 @@ class CatalogDocsTest {
     /** CAMEL-26877: the page of an EIP lists its exchange properties, not the include line that renders them. */
     @Test
     void theEipPageHasItsExchangeProperties() throws Exception {
-        String split = catalogDoc(Map.of("name", "split", "kind", "eip", "includeDoc", true)).getString("doc");
-        assertFalse(split.contains("eip-exchangeProperties"), "the include line is replaced");
-        assertTrue(split.contains("== Exchange properties"), "the section is kept");
-        assertTrue(split.contains("\n* CamelSplitSize (int): The total number of Exchanges that was split."),
+        String loop = catalogDoc(Map.of("name", "loop", "kind", "eip", "includeDoc", true)).getString("doc");
+        assertFalse(loop.contains("eip-exchangeProperties"), "the include line is replaced");
+        assertTrue(loop.contains("== Exchange properties"), "the section is kept");
+        assertTrue(loop.contains(
+                "\n* CamelLoopSize (int): Total number of loops. This is not available if running the loop in while loop mode."),
                 "listed in the section");
         String choice = catalogDoc(Map.of("name", "choice", "kind", "eip", "includeDoc", true)).getString("doc");
         assertFalse(choice.contains("xchange properties"), "no section for an EIP that has none");

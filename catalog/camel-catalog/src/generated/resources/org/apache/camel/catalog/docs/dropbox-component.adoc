@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: cloud,file,api
 
 The Dropbox component allows you to treat
 https://www.dropbox.com[Dropbox] remote folders as a producer or
@@ -29,25 +26,16 @@ You can refer to the
 https://dropbox.tech/developers/migrating-app-permissions-and-access-tokens[Dropbox
 documentation] that explains how to get them.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-dropbox</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="The dropbox://operation URI, where the operation is the action to run on a Dropbox remote folder",summary-hash=7e165576]
+[summary="The dropbox://operation URI, where the operation is the action to run on a Dropbox remote folder",summary-hash=2d4a59d7]
 == URI format
 
 ----
 dropbox://[operation]?[options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *operation* is the specific action (typically is a CRUD action) to
 perform on Dropbox remote folder.
@@ -199,7 +187,7 @@ The following objects are set on message body result:
 |`String` |name of the path deleted on dropbox
 |===
 
-[summary="Download with remotePath and recursive for subfolders; producer or consumer; single file, folder and consumer examples in Java, XML, YAML",summary-hash=b331d9e6]
+[summary="Download with remotePath and recursive for subfolders; producer or consumer; single file, folder and consumer examples in Java, XML, YAML",summary-hash=e5b6e805]
 === Get (download) operation
 
 Download files from Dropbox.
@@ -261,7 +249,9 @@ YAML::
               apiSecret: XXXXXX
               remotePath: /root/folder1/file1.tar.gz
         - to:
-            uri: "file:///home/kermit/?fileName=file1.tar.gz"
+            uri: "file:///home/kermit/"
+            parameters:
+              fileName: file1.tar.gz
 ----
 ====
 
@@ -449,7 +439,7 @@ The following objects are set on message body result:
 |`String` |name of the path moved on dropbox
 |===
 
-[summary="Upload with uploadMode add or force, localPath, remotePath, allowLocalPathFromHeader; file name from CamelDropboxPutFileName or CamelFileName",summary-hash=ab7da902]
+[summary="Upload with uploadMode add or force, localPath, remotePath, allowLocalPathFromHeader; file name from CamelDropboxPutFileName or CamelFileName",summary-hash=c4b6a88b]
 === Put (upload) operation
 
 Upload files on Dropbox.
@@ -618,7 +608,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelDropboxPutFileName
-            constant: myfile.txt
+            expression:
+              constant:
+                expression: myfile.txt
         - to:
             uri: dropbox://put
             parameters:
@@ -655,7 +647,7 @@ remote file uploaded and as value the result of the upload operation, OK
 or KO
 |===
 
-[summary="Search a folder and its subfolders with query or the CamelDropboxQuery header and remotePath; producer or consumer; Java, XML, YAML",summary-hash=82ff4fdc]
+[summary="Search a folder and its subfolders with query or the CamelDropboxQuery header and remotePath; producer or consumer; Java, XML, YAML",summary-hash=26402b66]
 === Search operation
 
 Search inside a remote Dropbox folder including its subdirectories.
@@ -758,7 +750,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelDropboxQuery
-            constant: XXX
+            expression:
+              constant:
+                expression: XXX
         - to:
             uri: dropbox://search
             parameters:

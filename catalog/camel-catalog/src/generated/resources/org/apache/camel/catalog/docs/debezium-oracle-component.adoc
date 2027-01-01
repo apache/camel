@@ -7,13 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only consumer is supported
+:category: database
 //Manually maintained attributes
 :group: Debezium
-
-*Since Camel {since}*
-
-*{component-header}*
-
 
 The Debezium oracle component is wrapper around https://debezium.io/[Debezium] using https://debezium.io/documentation/reference/1.9/development/engine.html[Debezium Engine], that enables Change Data Capture from the Oracle database using Debezium without the need for Kafka or Kafka Connect.
 
@@ -51,25 +47,16 @@ until it runs, or the route is stopped. Each failure is reported to the exceptio
 `DOWN` until the new engine polls. An error while the route starts still fails the start.
 ====
 
-Maven users will need to add the following dependency to their `pom.xml` for this component.
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-debezium-oracle</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="debezium-oracle:name URI; the tables of options and headers; links to the Debezium engine and Oracle connector properties",summary-hash=eb16d890]
+[summary="debezium-oracle:name URI; the tables of options and headers; links to the Debezium engine and Oracle connector properties",summary-hash=3ae9f93d]
 == URI format
 
 ----
 debezium-oracle:name[?options]
 ----
 
+include::partial$component-options-links.adoc[]
 
 For more information about configuration:
 https://debezium.io/documentation/reference/1.18/operations/embedded.html#engine-properties[https://debezium.io/documentation/reference/0.10/operations/embedded.html#engine-properties]
@@ -119,7 +106,7 @@ xref:kafka-component.adoc[Kafka] component (`camel.component.kafka.*`) do not ap
 [summary="A consumer route that logs Debezium events and their headers",summary-hash=e3b0c442]
 == Examples
 
-[summary="Route logging the body and CamelDebeziumIdentifier, SourceMetadata, Operation, Key, Before headers; Java, XML, YAML; Struct to Map; Schema",summary-hash=b673c145]
+[summary="Route logging the body and CamelDebeziumIdentifier, SourceMetadata, Operation, Key, Before headers; Java, XML, YAML; Struct to Map; Schema",summary-hash=48972fdc]
 === Consuming events
 
 Here is a basic route that you can use to listen to Debezium events from oracle connector.
@@ -199,7 +186,7 @@ If you choose not to convert your body to `Map`, you can obtain the schema infor
 ._Java-only: accessing the Struct schema from a processor_
 [source,java]
 ----
-from("debezium-oracle:[name]?[options]])
+from("debezium-oracle:dbz-test")
     .process(exchange -> {
         final Struct bodyValue = exchange.getIn().getBody(Struct.class);
         final Schema schemaValue = bodyValue.schema();

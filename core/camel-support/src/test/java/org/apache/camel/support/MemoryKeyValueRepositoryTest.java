@@ -18,8 +18,16 @@ package org.apache.camel.support;
 
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.IntConsumer;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -411,5 +419,156 @@ class MemoryKeyValueRepositoryTest {
 
         assertThat(repository.get("key1")).isEqualTo("value1");
         assertThat(repository.keys()).containsExactly("key1");
+    }
+
+    @Test
+    void testNoMaximumSizeByDefault() {
+        assertThat(repository.getMaximumSize()).isZero();
+
+        for (int i = 0; i < 5000; i++) {
+            repository.put("key" + i, "value", null);
+        }
+
+        assertThat(repository.size()).isEqualTo(5000);
+        assertThat(repository.contains("key0")).isTrue();
+    }
+
+    @Test
+    void testMaximumSizeRemovesTheEntriesAddedFirst() {
+        repository.setMaximumSize(3);
+
+        repository.put("a", "1", null);
+        assertThat(repository.putIfAbsent("b", "1", null)).isNull();
+        repository.put("c", "1", null);
+        // reading or changing an entry does not change its place
+        repository.get("a");
+        repository.put("a", "2", null);
+        assertThat(repository.putIfAbsent("d", "1", null)).isNull();
+
+        assertThat(repository.keys()).containsExactlyInAnyOrder("b", "c", "d");
+
+        repository.put("e", "1", null);
+        assertThat(repository.keys()).containsExactlyInAnyOrder("c", "d", "e");
+        assertThat(repository.size()).isEqualTo(3);
+    }
+
+    @Test
+    void testMaximumSizeDuplicateDoesNotRemoveAnEntry() {
+        repository.setMaximumSize(2);
+        repository.put("a", "1", null);
+        repository.put("b", "1", null);
+
+        assertThat(repository.putIfAbsent("a", "2", null)).isEqualTo("1");
+
+        assertThat(repository.keys()).containsExactlyInAnyOrder("a", "b");
+    }
+
+    @Test
+    void testMaximumSizeKeepsTheEntriesStoredBefore() {
+        repository.put("a", "1", null);
+        repository.setMaximumSize(10);
+        assertThat(repository.get("a")).isEqualTo("1");
+
+        repository.setMaximumSize(0);
+        assertThat(repository.get("a")).isEqualTo("1");
+        for (int i = 0; i < 20; i++) {
+            repository.put("key" + i, "value", null);
+        }
+        assertThat(repository.size()).isEqualTo(21);
+    }
+
+    @Test
+    void testMaximumSizeAnExpiredIdAddedAgainIsANewEntry() {
+        repository.setMaximumSize(2);
+        repository.putIfAbsent("a", "1", Duration.ofMillis(50));
+        repository.putIfAbsent("b", "1", null);
+        await().atMost(5, TimeUnit.SECONDS).until(() -> repository.putIfAbsent("a", "2", null) == null);
+
+        repository.putIfAbsent("c", "1", null);
+
+        // b is now the one that was added first
+        assertThat(repository.keys()).containsExactlyInAnyOrder("a", "c");
+    }
+
+    @Test
+    void testMaximumSizeWithManyThreads() throws Exception {
+        repository.setMaximumSize(100);
+
+        runInParallel(8, thread -> {
+            for (int i = 0; i < 5000; i++) {
+                String key = thread + "-" + i;
+                repository.putIfAbsent(key, "1", i % 2 == 0 ? Duration.ofMillis(1) : null);
+                repository.contains(key);
+                if (i % 500 == 0) {
+                    repository.keys();
+                }
+                if (i % 3 == 0) {
+                    repository.delete(key);
+                }
+            }
+        });
+
+        assertThat(repository.size()).isLessThanOrEqualTo(100);
+    }
+
+    @Test
+    void testExpiredEntriesThatNobodyReadsAreRemoved() {
+        for (int i = 0; i < 900; i++) {
+            repository.putIfAbsent("old" + i, "1", Duration.ofMillis(20));
+        }
+        repository.put("forever", "1", null);
+        // the one that was added last is removed, because it is read
+        await().atMost(5, TimeUnit.SECONDS).until(() -> !repository.contains("old899"));
+
+        // the other expired entries are still there, as nobody has asked for them
+        assertThat(repository.storedEntries()).isEqualTo(900);
+
+        for (int i = 0; i < 200; i++) {
+            repository.putIfAbsent("new" + i, "1", Duration.ofMinutes(10));
+        }
+
+        assertThat(repository.storedEntries()).isEqualTo(201);
+        assertThat(repository.contains("forever")).isTrue();
+        assertThat(repository.contains("new0")).isTrue();
+    }
+
+    @Test
+    void testPutIfAbsentOfAnExpiredKeyIsWonByOneThread() throws Exception {
+        for (int round = 0; round < 200; round++) {
+            String key = "key" + round;
+            repository.put(key, "old", Duration.ofMillis(1));
+            long expired = System.currentTimeMillis() + 2;
+            await().pollInterval(Duration.ofMillis(1)).until(() -> System.currentTimeMillis() >= expired);
+
+            AtomicInteger winners = new AtomicInteger();
+            runInParallel(4, thread -> {
+                repository.contains(key);
+                if (repository.putIfAbsent(key, "new", null) == null) {
+                    winners.incrementAndGet();
+                }
+            });
+
+            assertThat(winners).hasValue(1);
+            assertThat(repository.get(key)).isEqualTo("new");
+        }
+    }
+
+    private static void runInParallel(int threads, IntConsumer task) throws Exception {
+        CountDownLatch start = new CountDownLatch(1);
+        try (ExecutorService executor = Executors.newFixedThreadPool(threads)) {
+            List<Future<?>> futures = new ArrayList<>();
+            for (int i = 0; i < threads; i++) {
+                int thread = i;
+                futures.add(executor.submit(() -> {
+                    start.await();
+                    task.accept(thread);
+                    return null;
+                }));
+            }
+            start.countDown();
+            for (Future<?> future : futures) {
+                future.get(30, TimeUnit.SECONDS);
+            }
+        }
     }
 }

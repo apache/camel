@@ -1,93 +1,196 @@
 = Error Registry
+:description: Camel keeps the last errors with the message, the step and the stack trace: see them with camel get error, in Java, or in the developer console, and set how many to keep.
+:tabs-sync-option:
 
-The `ErrorRegistry` SPI captures snapshots of exceptions that occur during message routing,
-including the exception, exchange data (headers, body, properties, variables), and message history.
+The error registry keeps the last errors of the routes in memory, each with the message that caused it: where it failed, the exception, the body and headers, and the
+steps before. So you can look at an error after it happened, also when the log does not say enough.
 
-When enabled, the registry stores rich error snapshots that can be browsed globally or scoped to a specific route.
-The exchange data is captured as a detached snapshot at the time of the error, so the original exchange
-can be safely garbage collected after routing completes.
+[summary="camel get error lists the errors; --last with body, headers, properties, history and stack trace",summary-hash=bf688fd0]
+== See the errors
 
-[summary="The error registry is off by default; enable it with context.getErrorRegistry().setEnabled(true) or camel.errorRegistry.enabled=true",summary-hash=63583fe1]
-== Enabling
+With `camel run`, the registry is on. This is what it shows after an order had the text `ten` instead of a number:
 
-The error registry is disabled by default (opt-in). It can be enabled via Java:
-
-[source,java]
+[source,bash]
 ----
-context.getErrorRegistry().setEnabled(true);
+camel get error orders
 ----
 
-Or via configuration properties:
+[source,text]
+----
+ AGO  ROUTE    NODE            HANDLED  COUNT  EXCEPTION                MESSAGE
+  7s  invoice  convertBodyTo1   false       3  InvalidPayloadException  No body available of type: java.lang.Integer...
+  8s  invoice  convertBodyTo1   false       2  InvalidPayloadException  No body available of type: java.lang.Integer...
+----
 
+To see all about the newest one, with the message, the steps and the stack trace:
+
+[source,bash]
+----
+camel get error orders --last
+----
+
+Other options filter the list, such as `--route=invoice`, `--exception=Timeout`, `--ago=5m` and `--handled=false`. The Errors tab of the
+xref:camel-jbang-tui-errors.adoc[Camel TUI] shows the same, and the error on the diagram of the route.
+
+[summary="Off by default, on with the dev profile; camel.errorRegistry.enabled=true or getErrorRegistry().setEnabled(true)",summary-hash=61b153ba]
+== [[_enabling]]Turn it on
+
+With the `dev` xref:profiles.adoc[profile], such as with `camel run`, it is on. Otherwise it is off. To turn it on:
+
+[tabs]
+====
+Application Properties::
++
 [source,properties]
 ----
 camel.errorRegistry.enabled = true
 ----
 
-[summary="Table of camel.errorRegistry options: maximumEntries, maximumEntriesPerKind, timeToLiveSeconds, bodyMaxChars, bodyIncludeStreams, includeRouteStopping",summary-hash=f961d514]
-== Configuration
+Java::
++
+[source,java]
+----
+context.getErrorRegistry().setEnabled(true);
+----
+====
 
-[width="100%",cols="3,1,1,5",options="header"]
+CAUTION: The registry has the body and the headers of the messages, which can be personal data or passwords. To keep the errors without the body, set
+`camel.errorRegistry.bodyMaxChars = -1`.
+
+[summary="100 errors in total and 3 of the same route, step and exception; COUNT keeps the total; timeToLiveSeconds",summary-hash=0d680afa]
+== How many are kept
+
+The registry keeps the last 100 errors, and *at most 3 of the same kind*: the same route, step and exception. So when one server is down for an hour, its errors do
+not push out all others. `COUNT` says how many there were of this kind, also when the older ones are gone.
+
+Nothing is written to disk. The errors are gone after a restart.
+
+[summary="Table of camel.errorRegistry options: maximumEntries, maximumEntriesPerKind, timeToLiveSeconds, bodyMaxChars, bodyIncludeStreams, includeRouteStopping",summary-hash=56f3689a]
+== [[_configuration]]Options
+
+[cols="4,1,4",options="header"]
 |===
-| Option | Default | Type | Description
-| `camel.errorRegistry.enabled` | `false` | boolean | Whether the error registry is enabled.
-| `camel.errorRegistry.maximumEntries` | `100` | int | Maximum number of error entries to keep. When exceeded, the oldest entries are evicted.
-| `camel.errorRegistry.maximumEntriesPerKind` | `3` | int | Maximum number of error entries of the same kind (same route, node and exception type) to keep, so a storm of one failure does not evict all the other errors.
-| `camel.errorRegistry.timeToLiveSeconds` | `0` | int | Time-to-live for error entries in seconds. Entries older than this are evicted. The default value is 0 (disabled).
-| `camel.errorRegistry.bodyMaxChars` | `32768` | int | Maximum number of characters for the message body in the snapshot.
-| `camel.errorRegistry.bodyIncludeStreams` | `false` | boolean | Whether to include stream-based message bodies.
-| `camel.errorRegistry.bodyIncludeFiles` | `true` | boolean | Whether to include file-based message bodies.
-| `camel.errorRegistry.includeExchangeProperties` | `true` | boolean | Whether to include exchange properties in the snapshot.
-| `camel.errorRegistry.includeExchangeVariables` | `true` | boolean | Whether to include exchange variables in the snapshot.
-| `camel.errorRegistry.includeRouteStopping` | `false` | boolean | Whether to also capture an exchange cut off by a route stop, a route reload or a CamelContext stop (`RouteStoppingException`). Nothing in the route failed, but a consumer that does not roll back may lose the message, so enable it to see how often stops cut off work.
+| Option | Default | Description
+
+| `camel.errorRegistry.enabled`
+| `false`
+| Keep the errors.
+
+| `camel.errorRegistry.maximumEntries`
+| `100`
+| How many errors to keep in total.
+
+| `camel.errorRegistry.maximumEntriesPerKind`
+| `3`
+| How many errors to keep of the same route, step and exception.
+
+| `camel.errorRegistry.timeToLiveSeconds`
+| `0`
+| Remove an error after this time. `0` is never.
+
+| `camel.errorRegistry.bodyMaxChars`
+| `32768`
+| Clip a longer body. `0` is no limit, and `-1` leaves the body out.
+
+| `camel.errorRegistry.bodyIncludeStreams`
+| `false`
+| Include bodies that are streams also when xref:stream-caching.adoc[stream caching] is off.
+
+| `camel.errorRegistry.bodyIncludeFiles`
+| `true`
+| Include the content of files, which must be read for it.
+
+| `camel.errorRegistry.includeExchangeProperties`
+| `true`
+| Include the exchange properties.
+
+| `camel.errorRegistry.includeExchangeVariables`
+| `true`
+| Include the variables.
+
+| `camel.errorRegistry.includeRouteStopping`
+| `false`
+| Also keep a message that was stopped because its route or the application stopped (`RouteStoppingException`). Nothing failed in the route, but some consumers lose such a message, so this shows how often it happens.
 |===
 
-[summary="Fields of each error entry: exchange id, route and from-route id, node id, source location, endpoint URI, exception, handled, message snapshot, thread",summary-hash=ba736ee7]
-== Captured Data
+[summary="Exchange id, route, node, source location, endpoint URI, timestamp, exception, handled, message snapshot, history and thread",summary-hash=ed43daf1]
+== [[_captured_data]][[_message_history]]What is kept of an error
 
-Each error entry captures:
+[cols="1,3",options="header"]
+|===
+| What | Description
 
-- *Exchange ID* — the unique exchange identifier
-- *Route ID* — the route where the error occurred (which may differ from the from-route if the exchange was routed across multiple routes)
-- *From Route ID* — the originating route where the exchange was created (the consumer route)
-- *Route Group* — the group of the route where the error occurred (if set)
-- *Node ID* — the EIP processor node where processing failed
-- *Location* — the source file location of the failing node (e.g. "MyRoute.java:42"), requires source location to be enabled
-- *Endpoint URI* — the producer endpoint the exchange was being sent to when the failure occurred. This can be null when the error occurs before any send attempt (e.g. a direct `throwException` in the route). This does _not_ refer to the route's consumer (from) endpoint.
-- *Timestamp* — when the error occurred (milliseconds since epoch)
-- *Exception* — the full exception instance including type, message, and stack trace
-- *Handled* — whether the error was handled by an error handler (e.g. dead letter channel, onException) or is unhandled
-- *Message data* — a detached JSON snapshot of the exchange message (body, headers, and optionally properties and variables)
-- *Message history* — the trace of every node the message was routed through up until the failure point (requires message history to be enabled)
-- *Processing thread* — the name of the thread that was processing the exchange at the time of the error
+| Exchange id
+| The id of the message
 
-[summary="With Message History enabled on the CamelContext, each error entry also holds the trace of nodes routed up to the failure",summary-hash=db6cd986]
-== Message History
+| Route and step
+| Where it failed. The `From Route` is the route where the message started, which can be another one.
 
-When xref:components:eips:message-history.adoc[Message History] is enabled on the `CamelContext`, the error registry
-also captures the message history trace for each error. This shows every node the message was
-routed through up until the point of failure, which is very useful for debugging.
+| Location
+| The source file and line, when `camel.main.sourceLocationEnabled` is on
 
-[summary="The errors dev console and its filter options: routeId, limit, exception, ago, handled, stackTrace",summary-hash=f978def2]
-== Dev Console
+| Endpoint
+| Where the message was sent to when it failed. It is empty when the failing step did not send it.
 
-A dev console named `errors` is available for browsing captured errors.
+| Exception
+| With the stack trace
 
-Options:
+| Handled
+| `true` when a clause such as xref:exception-clause.adoc[`onException`] with `handled(true)`, or a dead letter queue, took the message
 
-* `routeId` — filter by route id
-* `limit` — limit the number of entries displayed (unset or 0 shows all)
-* `exception` — only the errors whose exception class name contains this text (case insensitive)
-* `ago` — only the errors captured within this time before now, such as `60s`, `5m` or `1h`
-* `handled` — only the errors that an error handler handled (`true`) or that failed the exchange (`false`)
-* `stackTrace` — set to `true` to include stack traces in the output (stack traces are captured by default but not displayed unless this option is set, to keep the output concise)
+| Message
+| The body, headers, properties and variables, as they were when it failed. This is a copy: the registry does not hold on to the exchange.
 
-[summary="The ManagedErrorRegistry MBean: enable or disable, browse entries globally or by route, set maximum entries and time-to-live, clear",summary-hash=4f424824]
-== JMX
+| History
+| The steps before, when `camel.main.messageHistory` is on
 
-A JMX MBean (`ManagedErrorRegistry`) is registered when JMX is enabled, providing operations to:
+| Thread and time
+| When it failed, and in which thread
+|===
 
-* Enable/disable the error registry
-* Browse error entries (globally or by route)
-* Configure maximum entries, time-to-live, and capture options
-* Clear all entries
+`sourceLocationEnabled` and `messageHistory` are on with the `dev` profile. Without the history, the step is not known either.
+
+[summary="getErrorRegistry().browse() and forRoute(id).browse() return BacklogErrorEventMessage with route, node, exception and handled",summary-hash=7548ce9a]
+== In Java
+
+[source,java]
+----
+ErrorRegistryView errors = context.getErrorRegistry()
+    .forRoute("invoice");
+
+for (BacklogErrorEventMessage error : errors.browse()) {
+    LOG.info("{} at {}: {}", error.getRouteId(), error.getToNode(),
+        error.getException().getMessage());
+}
+----
+
+`browse(10)` returns the last 10, and `clear()` removes them. Without `forRoute`, these are the errors of all routes.
+
+[summary="Developer console errors with routeId, limit, exception, ago, handled and stackTrace; MBean DefaultErrorRegistry",summary-hash=0a9efbbc]
+== [[_dev_console]][[_jmx]]With HTTP or JMX
+
+The xref:camel-console.adoc[developer console] `errors` has these options:
+
+[cols="1,3",options="header"]
+|===
+| Option | Shows only
+
+| `routeId`
+| the errors of this route
+
+| `limit`
+| so many errors
+
+| `exception`
+| the errors with this text in the class name of the exception
+
+| `ago`
+| the errors in this time before now, such as `60s`, `5m` or `1h`
+
+| `handled`
+| the errors that were handled (`true`), or not (`false`)
+|===
+
+With `stackTrace=true`, it shows the stack traces too.
+
+In JMX, the MBean `type=services,name=DefaultErrorRegistry` has operations to see and remove the errors, and attributes to turn it on and to change the options.

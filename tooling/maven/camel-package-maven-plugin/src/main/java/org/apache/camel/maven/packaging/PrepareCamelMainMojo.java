@@ -224,7 +224,7 @@ public class PrepareCamelMainMojo extends AbstractGeneratorMojo {
                 } else if ("org.apache.camel.spi.RestBindingMode".equals(javaType)) {
                     enums = Arrays.asList("auto,off,json,xml,json_xml".split(","));
                 } else if ("org.apache.camel.spi.RestHostNameResolver".equals(javaType)) {
-                    enums = Arrays.asList("allLocalIp,localIp,localHostName".split(","));
+                    enums = Arrays.asList("allLocalIp,localIp,localHostName,none".split(","));
                 } else if ("org.apache.camel.util.concurrent.ThreadPoolRejectedPolicy".equals(javaType)) {
                     enums = Arrays.asList("Abort,CallerRuns,DiscardOldest,Discard".split(","));
                 } else if ("java.util.concurrent.TimeUnit".equals(javaType)) {
@@ -628,6 +628,10 @@ public class PrepareCamelMainMojo extends AbstractGeneratorMojo {
                     new MainGroupModel(
                             "camel.vault.kubernetescm", "Camel Kubernetes Configmaps Vault configurations",
                             "org.apache.camel.vault.KubernetesConfigMapVaultConfiguration"));
+            model.getGroups().add(
+                    new MainGroupModel(
+                            "camel.vault.springConfig", "Camel Spring Cloud Config Vault configurations",
+                            "org.apache.camel.vault.SpringCloudConfigConfiguration"));
             model.getGroups().add(
                     new MainGroupModel(
                             "camel.vault.hashicorp", "Camel Hashicorp Vault configurations",

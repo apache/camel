@@ -29,6 +29,7 @@ import dev.tamboui.terminal.Frame;
 import dev.tamboui.text.Span;
 import dev.tamboui.tui.event.KeyCode;
 import dev.tamboui.tui.event.KeyEvent;
+import dev.tamboui.tui.event.KeyModifiers;
 import org.apache.camel.util.json.JsonObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -370,5 +371,43 @@ class HistoryTabRenderTest {
         assertEquals("(first step)", HistoryTab.changedWords("", true).content());
         assertEquals("nothing", HistoryTab.changedWords("    ", false).content());
         assertEquals("body, properties", HistoryTab.changedWords("B P ", false).content());
+    }
+
+    @Test
+    void recordsTheRouteOfTheSelectedExchange() {
+        List<String> routes = new ArrayList<>();
+        ctx.recordMessages = routes::add;
+        HistoryTab tab = new HistoryTab(ctx, traces, new HashMap<>());
+        KeyEvent r = KeyEvent.ofChar('r', KeyModifiers.NONE);
+        assertTrue(tab.handleKeyEvent(r));
+
+        traces.set(List.of(createTrace("EX-001", "orders", "Done", true, true)));
+        TuiTestHelper.renderToString(tab, 120, 30);
+        tab.onTabSelected();
+        assertTrue(tab.handleKeyEvent(r));
+
+        assertEquals(Arrays.asList(null, "orders"), routes);
+    }
+
+    @Test
+    void showsHowFarTheRecordingIs() {
+        List<Runnable> tasks = new ArrayList<>();
+        ctx.messageRecordings = new MessageRecordings(run -> new MessageRecordings.Recorded(3, 3, ""), tasks::add);
+        ctx.recordMessages = route -> {
+        };
+        HistoryTab tab = new HistoryTab(ctx, traces, new HashMap<>());
+        assertFalse(TuiTestHelper.renderToString(tab, 120, 30).contains("Recording"));
+        assertTrue(footer(tab).contains("record"), footer(tab));
+
+        ctx.messageRecordings.start(MessageRecordingsTest.request());
+        ctx.messageRecordings.running().saved(3);
+        assertTrue(TuiTestHelper.renderToString(tab, 120, 30).contains("Recording orders: 3 of 20"));
+        assertTrue(footer(tab).contains("stop recording"), footer(tab));
+        traces.set(List.of(createTrace("EX-001", "orders", "Done", true, true)));
+        assertTrue(TuiTestHelper.renderToString(tab, 120, 30).contains("Recording orders: 3 of 20"));
+
+        tasks.get(0).run();
+        assertFalse(TuiTestHelper.renderToString(tab, 120, 30).contains("Recording"));
+        assertFalse(footer(tab).contains("stop recording"), footer(tab));
     }
 }

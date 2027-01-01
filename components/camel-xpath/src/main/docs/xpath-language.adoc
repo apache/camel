@@ -6,8 +6,7 @@
 :since: 1.1
 :supportlevel: Stable
 :tabs-sync-option:
-
-*Since Camel {since}*
+:category: core,xml
 
 Camel supports http://www.w3.org/TR/xpath[XPath] to allow an
 xref:manual::expression.adoc[Expression] or xref:manual::predicate.adoc[Predicate] to be
@@ -16,6 +15,8 @@ used in the xref:manual::dsl.adoc[DSL].
 For example, you could use XPath to create a
 predicate in a xref:eips:filter-eip.adoc[Message Filter]
 or as an expression for a xref:eips:recipientList-eip.adoc[Recipient List].
+
+include::partial$language-facts.adoc[]
 
 [summary="The table of the XPath language options, included from the catalog",summary-hash=2817f056]
 == XPath Language options
@@ -29,7 +30,7 @@ include::partial$language-options.adoc[]
 
 You can use namespaces with XPath expressions using the `Namespaces` helper class.
 
-[summary="namespacesRef to a Namespaces bean with namespaces[prefix] properties, for XML and YAML DSL; inline namespaces win",summary-hash=fad5c81f]
+[summary="namespacesRef to a Namespaces bean with namespaces[prefix] properties, for XML and YAML DSL; inline namespaces win",summary-hash=795b4e9a]
 === Sharing namespaces via a registry bean
 
 When the same prefix to URI mappings are needed by several expressions, you can register a
@@ -97,7 +98,8 @@ YAML::
                 expression: "/c:number = 55"
                 namespacesRef: "myNamespaces"
             steps:
-              - to: "mock:result"
+              - to:
+                  uri: "mock:result"
 ----
 ====
 
@@ -110,7 +112,7 @@ If an expression declares namespaces inline as well, then the inline namespaces 
 The `namespacesRef` option is also available on the xref:xquery-language.adoc[XQuery] and
 xref:xtokenize-language.adoc[XML Tokenize] languages.
 
-[summary="namespaceMappings as prefix=uri pairs separated by commas or new lines, from a property placeholder; precedence rules",summary-hash=e3591a56]
+[summary="namespaceMappings as prefix=uri pairs separated by commas or new lines, from a property placeholder; precedence rules",summary-hash=5d513575]
 === Several namespaces in one string
 
 The `namespaceMappings` option takes the namespaces inline, as one string of `prefix=uri` mappings separated by commas
@@ -143,7 +145,8 @@ YAML::
                 expression: "/c:order/w:wine = 'Rioja'"
                 namespaceMappings: "{{namespaces}}"
             steps:
-              - to: "mock:rioja"
+              - to:
+                  uri: "mock:rioja"
 ----
 ====
 
@@ -331,11 +334,10 @@ when the return type is a `NodeSet`, such as when using with a xref:eips:split-e
 
 Here's an example showing some of these functions in use.
 
-[summary="Filter with a namespace prefix foo declared via Namespaces in Java or on camelContext in Spring XML; Java, XML, YAML",summary-hash=c0bc3c6c]
+[summary="Filter with a namespace prefix foo declared via Namespaces in Java or on the route in XML; Java, XML, YAML",summary-hash=56874895]
 === Functions example
 
-If you prefer to configure your routes in your Spring
-XML file, then you can use XPath expressions as follows
+A route that filters with a namespace:
 
 [tabs]
 ====
@@ -354,23 +356,13 @@ XML::
 +
 [source,xml]
 ----
-<beans xmlns="http://www.springframework.org/schema/beans"
-       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-       xsi:schemaLocation="
-       http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
-       http://camel.apache.org/schema/spring http://camel.apache.org/schema/spring/camel-spring.xsd">
-
-  <camelContext id="camel" xmlns="http://camel.apache.org/schema/spring"
-                xmlns:foo="http://example.com/person">
-    <route>
-      <from uri="activemq:MyQueue"/>
-      <filter>
-        <xpath>/foo:person[@name='James']</xpath>
-        <to uri="mqseries:SomeOtherQueue"/>
-      </filter>
-    </route>
-  </camelContext>
-</beans>
+<route xmlns:foo="http://example.com/person">
+  <from uri="activemq:MyQueue"/>
+  <filter>
+    <xpath>/foo:person[@name='James']</xpath>
+    <to uri="mqseries:SomeOtherQueue"/>
+  </filter>
+</route>
 ----
 
 YAML::
@@ -529,7 +521,7 @@ YAML::
 ----
 ====
 
-[summary="xpath with String.class or resultType; @XPath resultType; a String result gives only the first node, use NodeList or Split",summary-hash=71c587b1]
+[summary="xpath with String.class or resultType; @XPath resultType; a String result gives only the first node, use NodeList or Split",summary-hash=3f7c74cd]
 == Setting a result type
 
 The XPath expression will return a result type using
@@ -561,7 +553,7 @@ Using `@XPath` annotation:
 
 [source,java]
 ----
-@XPath(value = "concat('foo-',//order/name/)", resultType = String.class) String name)
+public void process(@XPath(value = "concat('foo-', //order/name)", resultType = String.class) String name)
 ----
 
 Where we use the xpath function concat to prefix the order name with
@@ -741,7 +733,7 @@ YAML::
 ----
 ====
 
-[summary="Declare namespace prefixes: Namespaces builder in Java, xmlns on routes or beans in XML, namespace list on the YAML expression",summary-hash=396ae19a]
+[summary="Declare namespace prefixes: Namespaces builder in Java, xmlns on routes or beans in XML, namespace list on the YAML expression",summary-hash=7aaf97cf]
 == Using namespaces
 
 An XPath expression that uses a namespace prefix needs the namespace declared. In Java DSL use
@@ -817,38 +809,25 @@ Namespaces ns = new Namespaces("c", "http://acme.com/cheese")
 ----
 
 When using namespaces in XML DSL, then it is different, as you set up the namespaces
-in the XML root tag (or one of the `camelContext`, `routes`, `route` tags).
+in the XML root tag (`camel` or `routes`), or in the `route` tag.
 
-In the XML example below we use Spring XML where the namespace is declared in the root tag `beans`,
-in the line with `xmlns:foo="http://example.com/person"`:
+In the XML example below, the namespace is declared with `xmlns:foo="http://example.com/person"`:
 
-._XML-only:_
+._XML-only: a namespace_
 [source,xml]
 ----
-<beans xmlns="http://www.springframework.org/schema/beans"
-       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-       xmlns:foo="http://example.com/person"
-       xsi:schemaLocation="
-       http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
-       http://camel.apache.org/schema/spring http://camel.apache.org/schema/spring/camel-spring.xsd
-    ">
-
-  <camelContext xmlns="http://camel.apache.org/schema/spring">
-    <route>
-      <from uri="direct:start"/>
-      <filter>
-        <xpath logNamespaces="true">/foo:person[@name='James']</xpath>
-        <to uri="mock:result"/>
-      </filter>
-    </route>
-  </camelContext>
-
-</beans>
+<route xmlns:foo="http://example.com/person">
+  <from uri="direct:start"/>
+  <filter>
+    <xpath logNamespaces="true">/foo:person[@name='James']</xpath>
+    <to uri="mock:result"/>
+  </filter>
+</route>
 ----
 
 This namespace uses `foo` as prefix, so the `<xpath>` expression uses `foo:` to use this namespace.
 
-[summary="Unprefixed names match no default namespace; bind a prefix to its URI, or use local-name() or the Saxon *: wildcard",summary-hash=ca89d3cf]
+[summary="Unprefixed names match no default namespace; bind a prefix to its URI, or use local-name() or the Saxon *: wildcard",summary-hash=c2aab810]
 === Default namespaces
 
 A default namespace is declared without a prefix, as in `<order xmlns="http://acme.com/order">`.
@@ -915,8 +894,8 @@ YAML::
 
 Other ways to match elements in a default namespace:
 
-* Match on the local name only, ignoring the namespace: `/*[local-name()='order']/*[local-name()='item']`.
-* With `saxon=true` (XPath 2.0 and later), use the namespace wildcard: `/*:order/*:item`.
+* Match on the local name only, ignoring the namespace: `+/*[local-name()='order']/*[local-name()='item']+`.
+* With `saxon=true` (XPath 2.0 and later), use the namespace wildcard: `+/*:order/*:item+`.
 See <<_using_saxon,Using Saxon>>.
 
 [summary="@XPath on a bean method parameter to bind a value extracted from the message; SOAP and XML namespaces available",summary-hash=2a93bfff]
@@ -941,7 +920,7 @@ public class Foo {
 }
 ----
 
-[summary="XPathBuilder.matches and evaluate with a CamelContext and a String or Document; reuse the builder, parse the payload once",summary-hash=43c75463]
+[summary="XPathBuilder.matches and evaluate with a CamelContext and a String or Document; reuse the builder, parse the payload once",summary-hash=9aae4e39]
 == Using XPathBuilder without an Exchange
 
 You can now use the `org.apache.camel.language.xpath.XPathBuilder` without the
@@ -959,7 +938,7 @@ For example, you can do something like this:
 
 [source,java]
 ----
-boolean matches = XPathBuilder.xpath("/foo/bar/@xyz").matches(context, "<foo><bar xyz='cheese'/></foo>"));
+boolean matches = XPathBuilder.xpath("/foo/bar/@xyz").matches(context, "<foo><bar xyz='cheese'/></foo>");
 ----
 
 This will match the given predicate.
@@ -1002,7 +981,7 @@ public void handle(CamelContext context, String xml) {
 }
 ----
 
-[summary="saxon=true with camel-saxon for XPath 2.0+, camel.language.xpath.saxon property, factoryRef to an XPathFactory bean, objectModel",summary-hash=766d2a07]
+[summary="saxon=true with camel-saxon for XPath 2.0+, camel.language.xpath.saxon property, factoryRef to an XPathFactory bean, objectModel",summary-hash=42e66247]
 == Using Saxon
 
 To use https://www.saxonica.com/[Saxon] as the XPath engine, for example for XPath 2.0 and later functions such as
@@ -1072,7 +1051,7 @@ where the bean is declared as:
 
 [source,xml]
 ----
-<bean id="saxonFactory" class="net.sf.saxon.xpath.XPathFactoryImpl"/>
+<bean name="saxonFactory" type="net.sf.saxon.xpath.XPathFactoryImpl"/>
 ----
 
 Or set the Saxon object model with `objectModel`:
@@ -1211,7 +1190,7 @@ e.g., to refer to a file on the classpath you can do:
 .setHeader("myHeader").xpath("resource:classpath:myxpath.txt", String.class)
 ----
 
-[summary="A simple template with the xpath function of simple to build smaller XML or plain text from the body; Java, XML, YAML",summary-hash=e248ad9a]
+[summary="A simple template with the xpath function of simple to build smaller XML or plain text from the body; Java, XML, YAML",summary-hash=3c146feb]
 == Transforming an XML message
 
 For basic XML transformation where you have a fixed structure, you can represent with a combination of using
@@ -1287,12 +1266,14 @@ YAML::
       uri: direct:start
       steps:
         - transform:
-            simple: |
-              <user>
-                <rool>${xpath(/order/@id)}</rool>
-                <country>${xpath(/order/address/co/text())}</country>
-                <fullname>${xpath(/order/first/text())}</fullname>
-              </user>
+            expression:
+              simple:
+                expression: |
+                  <user>
+                    <rool>${xpath(/order/@id)}</rool>
+                    <country>${xpath(/order/address/co/text())}</country>
+                    <fullname>${xpath(/order/first/text())}</fullname>
+                  </user>
         - to:
             uri: mock:result
 ----
@@ -1336,26 +1317,10 @@ YAML::
       uri: direct:start
       steps:
         - transform:
-            simple: "The order ${xpath(/order/@id)} is being shipped to ${xpath(/order/address/co/text())}"
+            expression:
+              simple:
+                expression: "The order ${xpath(/order/@id)} is being shipped to ${xpath(/order/address/co/text())}"
         - to:
             uri: mock:result
 ----
 ====
-
-[summary="Maven dependency camel-xpath for the XPath language",summary-hash=aeb7fdea]
-== Dependencies
-
-To use XPath in your camel routes, you need to add the dependency on
-*camel-xpath*, which implements the XPath language.
-
-If you use Maven, you could add the following to your `pom.xml`,
-substituting the version number for the latest & greatest release.
-
-[source,xml]
-----
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-xpath</artifactId>
-  <version>x.x.x</version>
-</dependency>
-----

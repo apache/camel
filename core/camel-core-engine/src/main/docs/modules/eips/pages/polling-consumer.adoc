@@ -27,6 +27,9 @@ method.
 
 - Use the xref:manual::consumertemplate.adoc[ConsumerTemplate] to poll on demand.
 
+NOTE: A consumer that polls on a schedule at the start of a route, such as `from("file:inbox")`, is something else: see
+xref:manual::scheduled-polling.adoc[Scheduled Polling].
+
 [summary="Which way to poll: Poll Enrich EIP inside a route, ConsumerTemplate programmatically, or a PollingConsumer instance from the low-level API",summary-hash=51205aef]
 == Using Polling Consumer
 
@@ -69,7 +72,7 @@ https://github.com/apache/camel/blob/main/core/camel-api/src/main/java/org/apach
 |Attempts to receive a message exchange immediately without waiting and returning null if a message exchange is not available yet
 |=======================================================================
 
-[summary="Custom implementations vs the default EventDrivenPollingConsumer; pollingConsumerQueueSize, BlockWhenFull, BlockTimeout URI options",summary-hash=7dc82dba]
+[summary="Custom implementations vs the default EventDrivenPollingConsumer; pollingConsumerQueueSize, BlockWhenFull, BlockTimeout URI options",summary-hash=2cdc1b91]
 === Two kinds of Polling Consumer implementations
 
 In Camel there are two kinds of `PollingConsumer` implementations:
@@ -93,7 +96,7 @@ if the internal queue is full. If the value is `0` or negative then no timeout i
 timeout is triggered then a `ExchangeTimedOutException` is thrown.
 |=======================================================================
 
-You can configure these options in endpoints xref:manual::uris.adoc[URIs], such
+You can configure these options in endpoints xref:manual::endpoint.adoc[URIs], such
 as shown below:
 
 [source,java]

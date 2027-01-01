@@ -7,29 +7,46 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: database,ai
 //Manually maintained attributes
 :group: AI
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: qdrant
 
 The Qdrant Component provides support for interacting with the https://qdrant.tech[Qdrant Vector Database].
 
-include::partial$maven-dependencies.adoc[]
+include::partial$component-facts.adoc[]
 
-[summary="qdrant:collection names a set of points; action option or CamelQdrantAction header (header wins) selects the action; the tables of options and headers",summary-hash=0037fec7]
+[summary="qdrant:collection names a set of points; action option or CamelQdrantAction header (header wins) selects the action; the tables of options and headers",summary-hash=4e3f7bc2]
 == URI format
 
 ----
 qdrant:collection[?options]
 ----
 
+include::partial$component-options-links.adoc[]
+
 Where *collection* represents a named set of points (vectors with a payload) defined in your database.
 
 The `action` option of the endpoint, or the `CamelQdrantAction` header, selects the action, such as `qdrant:myCollection?action=SIMILARITY_SEARCH`.
 The header, when set, wins over the option, so one endpoint can also run several actions. Without either, the producer fails.
 
+
+[summary="host, gRPC port 6334, apiKey and tls in application.properties; UNAUTHENTICATED error",summary-hash=2e62449e]
+== Connect and log in
+
+Set the server and the key once, in `application.properties`. All endpoints use them:
+
+[source,properties]
+----
+camel.component.qdrant.host = qdrant.example.com
+camel.component.qdrant.port = 6334
+camel.component.qdrant.apiKey = {{env:QDRANT_API_KEY}}
+camel.component.qdrant.tls = true
+----
+
+`port` is the gRPC port of Qdrant. The REST port `6333` does not work. Without `tls`, the key goes over the network in clear text.
+
+Without a key, the route starts, and the first message fails: `UNAUTHENTICATED: Must provide an API key or an Authorization bearer token`.
 
 [summary="Java and YAML examples of collection and point actions; in YAML a Groovy expression builds Qdrant client objects such as VectorParams or PointStruct",summary-hash=aad1be13]
 == Examples

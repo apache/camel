@@ -7,12 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cloud,database
 //Manually maintained attributes
 :group: AWS
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The AWS2 Athena component supports running queries with https://aws.amazon.com/athena/[AWS Athena] and working with results.
 
@@ -22,15 +19,16 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon Athena.  More information is available at
 https://aws.amazon.com/athena/[AWS Athena].
 
-[summary="The aws2-athena://label URI; tables of options and headers; amazonAthenaClient in the registry or accessKey and secretKey required",summary-hash=4deea261]
+include::partial$component-facts.adoc[]
+
+[summary="The aws2-athena://label URI; tables of options and headers; amazonAthenaClient in the registry or accessKey and secretKey required",summary-hash=02e2a28c]
 == URI Format
 
 ----
 aws2-athena://label[?options]
 ----
 
-You can append query options to the URI in the following format: `?options=value&option2=value&...`
-
+include::partial$component-options-links.adoc[]
 
 Required Athena component options
 
@@ -106,7 +104,7 @@ The examples below set the SQL in the message body, so they set `useMessageBodyF
 [summary="Examples: running queries, credentials providers, operations, custom AthenaClient, header overrides, waiting and retrying",summary-hash=e3b0c442]
 == Examples
 
-[summary="Run a query with waitTimeout, then getQueryResults as StreamList split and logged, or as S3Pointer; Java, XML and YAML",summary-hash=fd3c0051]
+[summary="Run a query with waitTimeout, then getQueryResults as StreamList split and logged, or as S3Pointer; Java, XML and YAML",summary-hash=705aa8eb]
 === Producer Examples
 
 For example, to run a simple query, wait up to 60 seconds for completion, and log the results:
@@ -154,7 +152,9 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            constant: SELECT 1
+            expression:
+              constant:
+                expression: SELECT 1
         - to:
             uri: aws2-athena://label
             parameters:
@@ -167,7 +167,9 @@ YAML::
               operation: getQueryResults
               outputType: StreamList
         - split:
-            simple: "${body}"
+            expression:
+              simple:
+                expression: "${body}"
             streaming: true
             steps:
               - to:
@@ -216,7 +218,9 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            constant: SELECT 1
+            expression:
+              constant:
+                expression: SELECT 1
         - to:
             uri: aws2-athena://label
             parameters:
@@ -309,7 +313,7 @@ YAML::
 ----
 ====
 
-[summary="Headers such as CamelAwsAthenaOutputLocation override options; result headers OutputLocation and NextToken are not reused as input",summary-hash=dae2c13f]
+[summary="Headers such as CamelAwsAthenaOutputLocation override options; result headers OutputLocation and NextToken are not reused as input",summary-hash=9cea63ad]
 === Overriding query parameters with message headers
 
 Message headers listed in "Message headers evaluated by the Athena producer" override the corresponding
@@ -353,7 +357,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsAthenaOutputLocation
-            constant: "s3://other/location/"
+            expression:
+              constant:
+                expression: "s3://other/location/"
         - to:
             uri: aws2-athena:label
             parameters:
@@ -376,7 +382,7 @@ is not taken as the input of a later operation in the same route:
 
 A header that the route sets itself is always used.
 
-[summary="Each operation: getQueryExecution by id, getQueryResults as StreamList, SelectList or S3Pointer, listQueryExecutions, startQueryExecution with retry",summary-hash=d073387f]
+[summary="Each operation: getQueryExecution by id, getQueryResults as StreamList, SelectList or S3Pointer, listQueryExecutions, startQueryExecution with retry",summary-hash=f6b17cb8]
 === Athena Producer Operation examples
 
 - getQueryExecution: this operation returns information about a query given its query execution ID
@@ -467,7 +473,9 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            constant: SELECT 1
+            expression:
+              constant:
+                expression: SELECT 1
         - to:
             uri: aws2-athena://label
             parameters:
@@ -529,7 +537,9 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            constant: SELECT 1
+            expression:
+              constant:
+                expression: SELECT 1
         - to:
             uri: aws2-athena://label
             parameters:
@@ -614,7 +624,9 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            constant: SELECT 1
+            expression:
+              constant:
+                expression: SELECT 1
         - to:
             uri: aws2-athena://label
             parameters:
@@ -676,7 +688,9 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            constant: SELECT 1
+            expression:
+              constant:
+                expression: SELECT 1
         - to:
             uri: aws2-athena://label
             parameters:
@@ -782,7 +796,9 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            constant: SELECT 1
+            expression:
+              constant:
+                expression: SELECT 1
         - to:
             uri: aws2-athena://label
             parameters:
@@ -834,7 +850,9 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            constant: SELECT 1
+            expression:
+              constant:
+                expression: SELECT 1
         - to:
             uri: aws2-athena://label
             parameters:
@@ -889,7 +907,9 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            constant: SELECT 1
+            expression:
+              constant:
+                expression: SELECT 1
         - to:
             uri: aws2-athena://label
             parameters:
@@ -915,7 +935,7 @@ or "resource limit exhaustion" will sometimes succeed if retried).  While waitin
 for the query to complete, the query status would first be checked after an
 initial delay of 10 seconds, and subsequently every 1 second until the query completes.
 
-[summary="startQueryExecution with waitTimeout, maxAttempts and retry=retryable then getQueryResults; or a loopDoWhile polling getQueryExecution",summary-hash=f0ca3f06]
+[summary="startQueryExecution with waitTimeout, maxAttempts and retry=retryable then getQueryResults; or a loopDoWhile polling getQueryExecution",summary-hash=b5046828]
 === Putting it all together
 
 [tabs]
@@ -955,7 +975,9 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            constant: SELECT 1
+            expression:
+              constant:
+                expression: SELECT 1
         - to:
             uri: aws2-athena://label
             parameters:
@@ -1028,7 +1050,9 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            constant: SELECT 1
+            expression:
+              constant:
+                expression: SELECT 1
         - to:
             uri: aws2-athena://label
             parameters:
@@ -1037,10 +1061,14 @@ YAML::
               outputLocation: s3://bucket/path/
         - loop:
             doWhile: true
-            simple: "${header.CamelAwsAthenaQueryExecutionState} != 'SUCCEEDED'"
+            expression:
+              simple:
+                expression: "${header.CamelAwsAthenaQueryExecutionState} != 'SUCCEEDED'"
             steps:
               - delay:
-                  constant: "1000"
+                  expression:
+                    constant:
+                      expression: "1000"
               - to:
                   uri: aws2-athena://label
                   parameters:
@@ -1057,24 +1085,6 @@ YAML::
 
 Caution: the preceding example would block indefinitely, however, if the query did not complete with a
 status of SUCCEEDED.
-
-[summary="Maven dependency camel-aws2-athena for pom.xml",summary-hash=b11e3705]
-== Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-*pom.xml*
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws2-athena</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-----
-
-where `$\{camel-version}` must be replaced by the actual version of Camel.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

@@ -7,14 +7,16 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: messaging
 //Manually maintained attributes
 :group: Ignite
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: ignite
 
 The Ignite Messaging endpoint is one of camel-ignite endpoints that allow you to send and consume messages from an https://apacheignite.readme.io/docs/messaging[Ignite topic].
+
+include::partial$component-facts.adoc[]
+
+include::partial$component-options-links.adoc[]
 
 [summary="Needs an Ignite node; publish and consume an orders topic in YAML; CamelIgniteMessagingTopic header, CamelIgniteMessagingReceivedTopic property",summary-hash=ae382920]
 == Usage

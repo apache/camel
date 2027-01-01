@@ -1461,6 +1461,8 @@ public class ModelParser extends BaseParser {
                 case "route": doAdd(doParseRouteDefinition(), def.getRoutes(), def::setRoutes); break;
                 case "sslContextParameters": doAdd(doParseSSLContextParametersDefinition(), def.getSslContextParameters(), def::setSslContextParameters); break;
                 case "templatedRoute": doAdd(doParseTemplatedRouteDefinition(), def.getTemplatedRoutes(), def::setTemplatedRoutes); break;
+                case "transformers": def.setTransformers(doParseTransformersDefinition()); break;
+                case "validators": def.setValidators(doParseValidatorsDefinition()); break;
                 default:
                     DataFormatDefinition v = doParseDataFormatDefinitionRef(key);
                     if (v != null) {
@@ -1518,6 +1520,35 @@ public class ModelParser extends BaseParser {
                 case "trustStorePassword": def.setTrustStorePassword(val); yield true;
                 default: yield false;
             }, noElementHandler(), noValueHandler());
+    }
+    protected TransformersDefinition doParseTransformersDefinition() throws IOException, XmlPullParserException {
+        return doParse(new TransformersDefinition(), noAttributeHandler(), (def, key) -> switch (key) {
+                case "dataFormatTransformer": doAdd(doParseDataFormatTransformerDefinition(), def.getTransformers(), def::setTransformers); yield true;
+                case "endpointTransformer": doAdd(doParseEndpointTransformerDefinition(), def.getTransformers(), def::setTransformers); yield true;
+                case "loadTransformer": doAdd(doParseLoadTransformerDefinition(), def.getTransformers(), def::setTransformers); yield true;
+                case "customTransformer": doAdd(doParseCustomTransformerDefinition(), def.getTransformers(), def::setTransformers); yield true;
+                default: yield false;
+            }, noValueHandler());
+    }
+    public Optional<TransformersDefinition> parseTransformersDefinition() throws IOException, XmlPullParserException {
+        if (hasTag("transformers")) {
+            return Optional.of(doParseTransformersDefinition());
+        }
+        return Optional.empty();
+    }
+    protected ValidatorsDefinition doParseValidatorsDefinition() throws IOException, XmlPullParserException {
+        return doParse(new ValidatorsDefinition(), noAttributeHandler(), (def, key) -> switch (key) {
+                case "endpointValidator": doAdd(doParseEndpointValidatorDefinition(), def.getValidators(), def::setValidators); yield true;
+                case "predicateValidator": doAdd(doParsePredicateValidatorDefinition(), def.getValidators(), def::setValidators); yield true;
+                case "customValidator": doAdd(doParseCustomValidatorDefinition(), def.getValidators(), def::setValidators); yield true;
+                default: yield false;
+            }, noValueHandler());
+    }
+    public Optional<ValidatorsDefinition> parseValidatorsDefinition() throws IOException, XmlPullParserException {
+        if (hasTag("validators")) {
+            return Optional.of(doParseValidatorsDefinition());
+        }
+        return Optional.empty();
     }
     protected RestConfigurationDefinition doParseRestConfigurationDefinition() throws IOException, XmlPullParserException {
         return doParse(new RestConfigurationDefinition(), (def, key, val) -> switch (key) {
@@ -2493,6 +2524,7 @@ public class ModelParser extends BaseParser {
                 case "inheritErrorHandler": def.setInheritErrorHandler(val); yield true;
                 case "maximumFailoverAttempts": def.setMaximumFailoverAttempts(val); yield true;
                 case "roundRobin": def.setRoundRobin(val); yield true;
+                case "roundRobinDelay": def.setRoundRobinDelay(val); yield true;
                 case "sticky": def.setSticky(val); yield true;
                 default: yield identifiedTypeAttributeHandler().accept(def, key, val);
             }, (def, key) -> switch (key) {
@@ -2801,15 +2833,6 @@ public class ModelParser extends BaseParser {
                 default: yield transformerDefinitionAttributeHandler().accept(def, key, val);
             }, noElementHandler(), noValueHandler());
     }
-    protected TransformersDefinition doParseTransformersDefinition() throws IOException, XmlPullParserException {
-        return doParse(new TransformersDefinition(), noAttributeHandler(), (def, key) -> switch (key) {
-                case "dataFormatTransformer": doAdd(doParseDataFormatTransformerDefinition(), def.getTransformers(), def::setTransformers); yield true;
-                case "endpointTransformer": doAdd(doParseEndpointTransformerDefinition(), def.getTransformers(), def::setTransformers); yield true;
-                case "loadTransformer": doAdd(doParseLoadTransformerDefinition(), def.getTransformers(), def::setTransformers); yield true;
-                case "customTransformer": doAdd(doParseCustomTransformerDefinition(), def.getTransformers(), def::setTransformers); yield true;
-                default: yield false;
-            }, noValueHandler());
-    }
     protected CustomValidatorDefinition doParseCustomValidatorDefinition() throws IOException, XmlPullParserException {
         return doParse(new CustomValidatorDefinition(), (def, key, val) -> switch (key) {
                 case "className": def.setClassName(val); yield true;
@@ -2838,14 +2861,6 @@ public class ModelParser extends BaseParser {
                     return true;
                 }
                 return false;
-            }, noValueHandler());
-    }
-    protected ValidatorsDefinition doParseValidatorsDefinition() throws IOException, XmlPullParserException {
-        return doParse(new ValidatorsDefinition(), noAttributeHandler(), (def, key) -> switch (key) {
-                case "endpointValidator": doAdd(doParseEndpointValidatorDefinition(), def.getValidators(), def::setValidators); yield true;
-                case "predicateValidator": doAdd(doParsePredicateValidatorDefinition(), def.getValidators(), def::setValidators); yield true;
-                case "customValidator": doAdd(doParseCustomValidatorDefinition(), def.getValidators(), def::setValidators); yield true;
-                default: yield false;
             }, noValueHandler());
     }
     protected ProcessorDefinition doParseProcessorDefinitionRef(String key) throws IOException, XmlPullParserException {

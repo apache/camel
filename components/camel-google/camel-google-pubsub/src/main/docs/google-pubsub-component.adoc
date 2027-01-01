@@ -7,31 +7,18 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: cloud,messaging
 //Manually maintained attributes
 :group: Google
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: google pub-sub
 
 The Google Pubsub component provides access
 to https://cloud.google.com/pubsub/[Cloud Pub/Sub Infrastructure] via
 the https://github.com/googleapis/java-pubsub[Google Cloud Java Client for Google Cloud Pub/Sub].
 
-Maven users will need to add the following dependency to their pom.xml
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-google-pubsub</artifactId>
-    <!-- use the same version as your Camel core version -->
-    <version>x.x.x</version>
-</dependency>
-----
-
-[summary="google-pubsub://project-id:destinationName, where the destination is a topic or a subscription; the tables of options and headers",summary-hash=c5258f5e]
+[summary="google-pubsub://project-id:destinationName, where the destination is a topic or a subscription; the tables of options and headers",summary-hash=9d583796]
 == URI Format
 
 The Google Pubsub Component uses the following URI format:
@@ -39,6 +26,8 @@ The Google Pubsub Component uses the following URI format:
 ----
 google-pubsub://project-id:destinationName?[options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Destination Name can be either a topic or a subscription name.
 

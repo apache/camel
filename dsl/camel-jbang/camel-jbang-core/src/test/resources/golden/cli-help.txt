@@ -1689,8 +1689,8 @@ Options:
       --font-size=<font-size>
                             Font size in logical pixels for node text
                             Default: 12
-      --description         Prefer route description over route id in node
-                            labels
+      --description         Prefer the description over the id of a route, and
+                            over the uri of an external system, in node labels
       --metric              Whether to include live metrics (only possible for a
                             running Camel application)
                             Default: true
@@ -2175,7 +2175,8 @@ Usage: camel debug [-h] [--remote-attach] [--breakpoint=<breakpoint>]
                     [--health] [--metrics] [--observe] [--jvm-debug]
                     [--jvm-args=<jvm-args>] [--name=<name>]
                     [--exclude=<exclude>] [--reload] [--properties=<properties>]
-                    [--prop=<prop>] [--stub=<stub>] [--chaos]
+                    [--prop=<prop>] [--stub=<stub>] [--stub-answers=<folder>]
+                    [--stub-delay=<recorded|none|factor>] [--chaos]
                     [--chaos-report=<file>] [--sanitizer]
                     [--local-kamelet-dir=<local-kamelet-dir>] [--modeline]
                     [--open-api=<open-api>] [--code=<code>] [--verbose]
@@ -2466,6 +2467,17 @@ Options:
                             component name or pattern. Multiple names can be
                             separated by comma. (all = stub all endpoints,
                             remote = stub only remote components).
+      --stub-answers=<folder>
+                            The stubs give the answers that external systems
+                            gave when the messages were recorded in this folder
+                            (camel trace --save --with-reply), to develop
+                            without these systems. Without --stub it stubs all
+                            remote components
+      --stub-delay=<recorded|none|factor>
+                            How long the stubs of --stub-answers wait before
+                            they answer: recorded is as long as the real system
+                            took (the default), none is not at all, and a number
+                            such as 0.5 or 3 is a factor of the recorded time
       --chaos=<file>        Add camel-chaos, to turn on faults while running
                             (camel cmd chaos-add); on with profile dev, never
                             with prod. With a scenario file (such as
@@ -3757,10 +3769,12 @@ Usage: camel dev [-h] [--runtime=<runtime>] [--source-dir=<source-dir>]
                   [--health] [--metrics] [--observe] [--jvm-debug]
                   [--jvm-args=<jvm-args>] [--name=<name>] [--exclude=<exclude>]
                   [--reload] [--properties=<properties>] [--prop=<prop>]
-                  [--stub=<stub>] [--chaos] [--chaos-report=<file>]
-                  [--sanitizer] [--local-kamelet-dir=<local-kamelet-dir>]
-                  [--modeline] [--open-api=<open-api>] [--code=<code>]
-                  [--verbose] [--ignore-loading-error] [--lazy-bean] [--prompt]
+                  [--stub=<stub>] [--stub-answers=<folder>]
+                  [--stub-delay=<recorded|none|factor>] [--chaos]
+                  [--chaos-report=<file>] [--sanitizer]
+                  [--local-kamelet-dir=<local-kamelet-dir>] [--modeline]
+                  [--open-api=<open-api>] [--code=<code>] [--verbose]
+                  [--ignore-loading-error] [--lazy-bean] [--prompt]
                   [--skip-plugins] [--example] [<files>]
 
 Options:
@@ -4000,6 +4014,17 @@ Options:
                             component name or pattern. Multiple names can be
                             separated by comma. (all = stub all endpoints,
                             remote = stub only remote components).
+      --stub-answers=<folder>
+                            The stubs give the answers that external systems
+                            gave when the messages were recorded in this folder
+                            (camel trace --save --with-reply), to develop
+                            without these systems. Without --stub it stubs all
+                            remote components
+      --stub-delay=<recorded|none|factor>
+                            How long the stubs of --stub-answers wait before
+                            they answer: recorded is as long as the real system
+                            took (the default), none is not at all, and a number
+                            such as 0.5 or 3 is a factor of the recorded time
       --chaos=<file>        Add camel-chaos, to turn on faults while running
                             (camel cmd chaos-add); on with profile dev, never
                             with prod. With a scenario file (such as
@@ -5586,14 +5611,20 @@ Examples:
 
 == camel get transformer --help
 Get list of data type transformers
-Usage: camel get transformer [-h] [--sort=<sort>] [--json] [<name>]
+Usage: camel get transformer [-h] [--sort=<sort>] [--watch] [--json]
+                              [--duration=<duration>] [<name>]
 
 Options:
-  -h, --help         Display this help and exit
-      --sort=<sort>  Sort by pid, name or age
-                     Default: pid
-      --json         Output in JSON Format
-  <name>             Name or pid of running Camel integration
+  -h, --help                Display this help and exit
+      --sort=<sort>         Sort by pid, name or age
+                            Default: pid
+      --watch               Execute periodically and showing output fullscreen
+      --json                Output in JSON Format
+      --duration=<duration>
+                            How long to keep watching or following, in millis or
+                            as a duration such as 30s (default: until Enter is
+                            pressed)
+  <name>                    Name or pid of running Camel integration
 
 Examples:
   camel get transformer
@@ -6235,10 +6266,12 @@ Usage: camel run [-h] [--runtime=<runtime>] [--source-dir=<source-dir>]
                   [--health] [--metrics] [--observe] [--jvm-debug]
                   [--jvm-args=<jvm-args>] [--name=<name>] [--exclude=<exclude>]
                   [--reload] [--properties=<properties>] [--prop=<prop>]
-                  [--stub=<stub>] [--chaos] [--chaos-report=<file>]
-                  [--sanitizer] [--local-kamelet-dir=<local-kamelet-dir>]
-                  [--modeline] [--open-api=<open-api>] [--code=<code>]
-                  [--verbose] [--ignore-loading-error] [--lazy-bean] [--prompt]
+                  [--stub=<stub>] [--stub-answers=<folder>]
+                  [--stub-delay=<recorded|none|factor>] [--chaos]
+                  [--chaos-report=<file>] [--sanitizer]
+                  [--local-kamelet-dir=<local-kamelet-dir>] [--modeline]
+                  [--open-api=<open-api>] [--code=<code>] [--verbose]
+                  [--ignore-loading-error] [--lazy-bean] [--prompt]
                   [--skip-plugins] [--example] [<files>]
 
 Options:
@@ -6478,6 +6511,17 @@ Options:
                             component name or pattern. Multiple names can be
                             separated by comma. (all = stub all endpoints,
                             remote = stub only remote components).
+      --stub-answers=<folder>
+                            The stubs give the answers that external systems
+                            gave when the messages were recorded in this folder
+                            (camel trace --save --with-reply), to develop
+                            without these systems. Without --stub it stubs all
+                            remote components
+      --stub-delay=<recorded|none|factor>
+                            How long the stubs of --stub-answers wait before
+                            they answer: recorded is as long as the real system
+                            took (the default), none is not at all, and a number
+                            such as 0.5 or 3 is a factor of the recorded time
       --chaos=<file>        Add camel-chaos, to turn on faults while running
                             (camel cmd chaos-add); on with profile dev, never
                             with prod. With a scenario file (such as
@@ -7552,13 +7596,21 @@ update commands:
 == camel update check --help
 Check what an update of a Camel project to a newer version brings, without
 changing the project
-Usage: camel update check [-h] [--all] [--details] [--download]
-                           [--fail-on=<fail-on>] [--fresh] [--from=<from>]
-                           [--json] [--repo=<repo>] [<version>]
+Usage: camel update check [-h] [--all] [--cve-id=<cve-id>] [--cves] [--details]
+                           [--download] [--fail-on=<fail-on>] [--fresh]
+                           [--from=<from>] [--json] [--libraries]
+                           [--repo=<repo>] [<version>]
 
 Options:
       --all                 Lists all the notes about Camel itself (such as
                             camel-core), not only the breaking changes
+      --cve-id=<cve-id>     As --cves, for these CVEs only (Use commas to
+                            separate multiple CVEs)
+      --cves                Only the known vulnerabilities (CVEs) before and
+                            after the update, of Camel and of the third-party
+                            libraries that its components bring: how many each
+                            release up to the new version has, and which release
+                            fixes them. Looks them up as --libraries does
       --details             Prints the whole text of the notes, with their links
       --download            Whether to allow automatic downloading JAR
                             dependencies (over the internet)
@@ -7574,12 +7626,17 @@ Options:
                             application.properties.
   -h, --help                Display this help and exit
       --json                Output in JSON Format
+      --libraries           Also compares the third-party libraries that the
+                            Camel components bring: those that take a major
+                            step, and their known vulnerabilities (CVEs) that
+                            the update fixes. Reads the POMs of both Camel
+                            versions from the Maven repositories, and sends the
+                            names and versions of the libraries to OSV.dev
       --repo, --repos=<repo>
                             Additional maven repositories for download on-demand
                             (Use commas to separate multiple repositories)
-  <version>                 The Camel version to update to, such as 4.22.3, or
-                            4.22 for its newest known release. The default is
-                            the Camel version of the Camel CLI.
+  <version>                 The Camel version to update to, such as 4.22.3. The
+                            default is the Camel version of the Camel CLI.
 
 Exits 1 when --fail-on finds something, so a CI job fails.
 
@@ -7587,6 +7644,9 @@ Examples:
   camel update check
   camel update check 4.22.3
   camel update check 4.24.0 --from=4.18.2 --all
+  camel update check --libraries
+  camel update check 4.18.6 --cves
+  camel update check 4.18.6 --cve-id=CVE-2026-54512,CVE-2026-42584
   camel update check --fail-on=security
   camel update check --json --details
 
@@ -7862,10 +7922,12 @@ stderr:
                     [--health] [--metrics] [--observe] [--jvm-debug]
                     [--jvm-args=<jvm-args>] [--name=<name>] [--exclude=<exclude>]
                     [--reload] [--properties=<properties>] [--prop=<prop>]
-                    [--stub=<stub>] [--chaos] [--chaos-report=<file>]
-                    [--sanitizer] [--local-kamelet-dir=<local-kamelet-dir>]
-                    [--modeline] [--open-api=<open-api>] [--code=<code>]
-                    [--verbose] [--ignore-loading-error] [--lazy-bean] [--prompt]
+                    [--stub=<stub>] [--stub-answers=<folder>]
+                    [--stub-delay=<recorded|none|factor>] [--chaos]
+                    [--chaos-report=<file>] [--sanitizer]
+                    [--local-kamelet-dir=<local-kamelet-dir>] [--modeline]
+                    [--open-api=<open-api>] [--code=<code>] [--verbose]
+                    [--ignore-loading-error] [--lazy-bean] [--prompt]
                     [--skip-plugins] [--example] [<files>]
   Try 'camel run --help' for more information.
 

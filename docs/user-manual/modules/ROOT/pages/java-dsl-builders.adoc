@@ -1,0 +1,213 @@
+= Type-Safe Builders for the Java DSL
+:page-aliases: component-dsl.adoc, dataformat-dsl.adoc, language-dsl.adoc
+
+The Java DSL has builders with a method for each option of an endpoint, a component, a data format or a language. The Java
+compiler checks the names of the options, and your IDE completes and explains them.
+
+[cols="2,3,2",options="header"]
+|===
+| To configure | Start with | Maven artifact
+
+| an endpoint
+| `from(kafka("cheese"))` in an `EndpointRouteBuilder`, see xref:Endpoint-dsl.adoc[Endpoint DSL]
+| `camel-endpointdsl`
+
+| a component
+| `ComponentsBuilderFactory.kafka()`, see <<_component_dsl>>
+| `camel-componentdsl`
+
+| a data format
+| `dataFormat().csv()` in a `RouteBuilder`, see <<_data_format_dsl>>
+| none, part of `camel-core-model`
+
+| an expression of a language
+| `expression().tokenize()` in a `RouteBuilder`, see <<_language_dsl>>
+| none, part of `camel-core-model`
+|===
+
+Camel generates the builders from the metadata of each component, data format and language, so they have all options.
+They are for Java only.
+
+[summary="ComponentsBuilderFactory.kafka() with brokers and register(camelContext, name) instead of new KafkaComponent; camel-componentdsl dependency",summary-hash=121ce513]
+== Component DSL
+
+This Kafka component is made with its constructor:
+
+[source,java]
+----
+KafkaComponent kafka = new KafkaComponent();
+kafka.getConfiguration().setBrokers("localhost:9092");
+
+camelContext.addComponent("kafka", kafka);
+----
+
+The same with the `ComponentsBuilderFactory`, which has a builder for each component:
+
+[source,java]
+----
+ComponentsBuilderFactory.kafka()
+                        .brokers("localhost:9092")
+                        .register(camelContext, "kafka");
+----
+
+. `ComponentsBuilderFactory.kafka()` gives the builder of the Kafka component.
+. `.brokers(...)` sets an option. The method takes a `String`, so it can also be a property placeholder, such as `{{kafka.brokers}}`.
+. `.register(camelContext, "kafka")` adds the component to the Camel context with the name `kafka`. With another name, you can have several Kafka components with different settings.
+
+Add this dependency:
+
+[source,xml]
+----
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-componentdsl</artifactId>
+    <version>x.x.x</version>
+</dependency>
+----
+
+[summary="Three ways to use a data format with an option: CsvDataFormat with setters, marshal().csv(), and dataFormat().csv().delimiter().end()",summary-hash=499d828d]
+== Data Format DSL
+
+There are three ways to use a data format with an option. The first one makes the data format with its constructor:
+
+._Java-only: creating a CSV data format with its constructor_
+[source,java]
+----
+public class MyRoutes extends RouteBuilder {
+    @Override
+    public void configure() {
+        CsvDataFormat dataFormat = new CsvDataFormat(); // <1>
+        dataFormat.setDelimiter("|"); // <2>
+        from("direct:format")
+            .setBody(constant(Map.of("foo", "abc", "bar", 123)))
+            .marshal(dataFormat); // <3>
+    }
+}
+----
+<1> Instantiate the expected data format
+<2> Configure the data format according to the needs
+<3> Use the data format with the expected configuration
+
+The second one uses the methods of `marshal()` and `unmarshal()`. This is the shortest, but these methods have only a few of the options:
+
+._Java-only: simplified marshalling using DataFormatClause utility method_
+[source,java]
+----
+public class MyRoutes extends RouteBuilder {
+    @Override
+    public void configure() {
+        from("direct:format")
+            .setBody(constant(Map.of("foo", "abc", "bar", 123)))
+            .marshal()
+            .csv(); // <1>
+    }
+}
+----
+<1> Select the `csv` data format with the default delimiter
+
+The third one is the Data Format DSL, with a method for each option:
+
+._Java-only: configuring CSV marshalling using the Data Format DSL builder_
+[source,java]
+----
+public class MyRoutes extends RouteBuilder {
+    @Override
+    public void configure() {
+        from("direct:format")
+            .setBody(constant(Map.of("foo", "abc", "bar", 123)))
+            .marshal(
+                dataFormat() // <1>
+                    .csv() // <2>
+                        .delimiter("|") // <3>
+                    .end() // <4>
+            );
+    }
+}
+----
+<1> Give access to all the supported data formats
+<2> Select the `csv` data format
+<3> Configure the data format according to the needs
+<4> Build the data format with the expected configuration
+
+[summary="Three ways to make an expression: new TokenizerExpression, split().tokenize(), and expression().tokenize().token().regex().end(); reuse in a variable",summary-hash=a93f024a]
+== Language DSL
+
+The same three ways exist for expressions. With the constructor:
+
+._Java-only: creating a tokenizer expression with its constructor_
+[source,java]
+----
+public class MyRoutes extends RouteBuilder {
+    @Override
+    public void configure() {
+        TokenizerExpression expression = new TokenizerExpression("(\\W+)\\s*"); // <1>
+        expression.setRegex("true"); // <2>
+        from("file:data")
+            .split(expression) // <3>
+            .process("processEntry");
+    }
+}
+----
+<1> Instantiate the expected expression
+<2> Configure the expression according to the needs
+<3> Use the expression with the expected configuration
+
+With the methods of `split()`, `setBody()`, `setHeader(String)`, `aggregate()` and others, which have only a few of the options:
+
+._Java-only: simplified tokenizer using ExpressionClause utility method_
+[source,java]
+----
+public class MyRoutes extends RouteBuilder {
+    @Override
+    public void configure() {
+        from("file:data")
+            .split()
+            .tokenize("(\\W+)\\s*", true) // <1>
+            .process("processEntry");
+    }
+}
+----
+<1> Select the `tokenize` language with a specific regular expression
+
+With the Language DSL, which has a method for each option:
+
+._Java-only: configuring a tokenizer using the Language DSL builder_
+[source,java]
+----
+public class MyRoutes extends RouteBuilder {
+    @Override
+    public void configure() {
+        from("file:data")
+            .split(
+                expression() // <1>
+                    .tokenize() // <2>
+                        .token("(\\W+)\\s*") // <3>
+                        .regex(true) // <3>
+                    .end()) // <4>
+                .process("processEntry");
+    }
+}
+----
+<1> Give access to all the supported languages
+<2> Select the `tokenize` language
+<3> Configure the expression according to the needs
+<4> Build the expression with the expected configuration
+
+A long expression can be made before the route:
+
+._Java-only: pre-creating an expression before the route_
+[source,java]
+----
+public class MyRoutes extends RouteBuilder {
+    @Override
+    public void configure() {
+        var token = expression().tokenize().token("(\\W+)\\s*").regex(true).end(); // <1>
+
+        from("file:data")
+            .split(token) // <2>
+                .process("processEntry");
+    }
+}
+----
+<1> Pre create the expression
+<2> Use the expression in the route

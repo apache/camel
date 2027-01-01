@@ -6,8 +6,7 @@
 :since: 4.24
 :supportlevel: Preview
 :tabs-sync-option:
-
-*Since Camel {since}*
+:category: xml,json
 
 The XSD JSON data format maps XML to JSON and back, driven by an XML Schema: an `.xsd` file, or a `.wsdl` file whose
 inline types are read. It is meant for the XML payloads of SOAP services, for example with camel-cxf in `PAYLOAD`
@@ -26,6 +25,8 @@ the right order and the route has to know the namespaces. With the schema:
 `unmarshal` reads XML into JSON text, and `marshal` writes XML from JSON (JSON text in a `String`, bytes, a stream or
 a file, or a `Map`). The schema is read once, when the data format starts. The module has one third-party dependency,
 https://ws.apache.org/xmlschema/[Apache XmlSchema], the library that Apache CXF uses as well.
+
+include::partial$dataformat-facts.adoc[]
 
 [summary="The table of options of the XSD JSON data format",summary-hash=6a8a9705]
 == XSD JSON Options
@@ -312,7 +313,7 @@ YAML::
 ----
 ====
 
-[summary="YAML example: set the CamelXsdJsonElement header from a header before marshal, to pick the root element per message",summary-hash=aad8e880]
+[summary="YAML example: set the CamelXsdJsonElement header from a header before marshal, to pick the root element per message",summary-hash=b628090b]
 === The element per message
 
 [source,yaml]
@@ -323,7 +324,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelXsdJsonElement
-            simple: "${header.operation}"
+            expression:
+              simple:
+                expression: "${header.operation}"
         - marshal:
             xsdJson:
               schema: classpath:orders.wsdl
@@ -346,19 +349,4 @@ try (XsdJsonSamples samples = new XsdJsonSamples(camelContext, "classpath:orders
     String json = samples.json("getOrder");
     String xml = samples.xml("getOrder");
 }
-----
-
-[summary="The camel-xsd-json Maven dependency, with the same version as Camel core",summary-hash=003b955a]
-== Dependencies
-
-Maven users need to add the following dependency:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-xsd-json</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
 ----

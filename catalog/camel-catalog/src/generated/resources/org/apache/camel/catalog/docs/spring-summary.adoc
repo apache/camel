@@ -99,10 +99,10 @@ inline namespace declaration:
 </camel:camelContext>
 ----
 
-[summary="Ways to add routes to a Spring XML CamelContext, with a link to Camel Spring XML Auto Configuration",summary-hash=88b62d54]
+[summary="Ways to add routes to a Spring XML CamelContext, with a link to Camel Spring XML Auto Configuration",summary-hash=6b98b168]
 == Additional configuration of Spring XML
 
-See more details at xref:manual::advanced-configuration-of-camelcontext-using-spring.adoc[Camel Spring XML Auto Configuration].
+See more details at xref:manual::spring-xml-extensions.adoc#_additional_configuration_of_spring_xml[Additional configuration of Spring XML].
 
 [summary="RouteBuilder implementations defined as Spring beans and referenced in the camel context",summary-hash=f1e467d8]
 === Using Java Code
@@ -146,7 +146,7 @@ bean tag, then that class will be skipped. You can include those beans
 using `<routeBuilder ref="theBeanId"/>` or the `<contextScan>` feature.
 ====
 
-[summary="packageScan with package, includes and excludes Ant-style patterns on class names; excludes first; ?, * and ** matching examples",summary-hash=beafddf9]
+[summary="packageScan with package, includes and excludes Ant-style patterns on class names; excludes first; ?, * and ** matching examples",summary-hash=f089102b]
 === Using <packageScan>
 
 The component allows selective inclusion and
@@ -195,10 +195,10 @@ Under the covers, this is using _ant path_ styles, which matches as follows
 
 For example:
 
-`**.*Excluded*` would match `org.simple.Excluded`,
+`+**.*Excluded*+` would match `org.simple.Excluded`,
 `org.apache.camel.SomeExcludedRoute` or `org.example.RouteWhichIsExcluded`
 
-`**.??cluded*` would match `org.simple.IncludedRoute`, `org.simple.Excluded`
+`+**.??cluded*+` would match `org.simple.IncludedRoute`, `org.simple.Excluded`
 but not match `org.simple.PrecludedRoute`
 
 [summary="contextScan picks up RouteBuilder beans from the Spring ApplicationContext, such as @Component classes found by component-scan",summary-hash=32a8bda6]

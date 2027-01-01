@@ -7,26 +7,14 @@
 :supportlevel: Preview
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: messaging
+//Manually maintained attributes
+:infra: iggy
 
 The Iggy component is used for communicating with
 https://iggy.incubator.apache.org/[Iggy] message broker.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component.
-
-[source,xml]
-------------------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-iggy</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-------------------------------------------------------------
+include::partial$component-facts.adoc[]
 
 [summary="The Iggy client needs Netty 4.2.x; import the netty-bom 4.2.x in dependencyManagement when the application uses Netty 4.1.x",summary-hash=a14e30b8]
 == Netty Version Requirement
@@ -49,13 +37,14 @@ you will need to import the Netty 4.2.x BOM in your `dependencyManagement` secti
 </dependencyManagement>
 ------------------------------------------------------------
 
-[summary="The iggy URI names the topic; the tables of component options, endpoint options and headers",summary-hash=1d8847ab]
+[summary="The iggy URI names the topic; the tables of component options, endpoint options and headers",summary-hash=a3315869]
 == URI format
 
 ---------------------------
 iggy:topic[?options]
 ---------------------------
 
+include::partial$component-options-links.adoc[]
 
 // component-configure options: START
 
@@ -64,6 +53,35 @@ iggy:topic[?options]
 // endpoint options: START
 
 // endpoint options: END
+
+[summary="host, port, username and password in application.properties, always needed; tlsEnabled; IggyMissingCredentialsException, INVALID_CREDENTIALS",summary-hash=9449d8a3]
+== Connect and log in
+
+Set the server and the login once, in `application.properties`. All endpoints use them:
+
+[source,properties]
+----
+camel.component.iggy.host = iggy.example.com
+camel.component.iggy.port = 8090
+camel.component.iggy.username = orders
+camel.component.iggy.password = {{env:IGGY_PASSWORD}}
+----
+
+Iggy always needs a login. For TLS, set `tlsEnabled` to `true`. When the certificate comes from a private authority, give its certificate as a PEM file with
+`tlsCertificatePath`.
+
+A route with a wrong login does not start:
+
+[cols="1,1",options="header"]
+|===
+| The error has | It means
+
+| `IggyMissingCredentialsException`
+| There is no user name or password.
+
+| `INVALID_CREDENTIALS`
+| The user name or password is wrong.
+|===
 
 [summary="Producer sends byte[], InputStream, ByteBuffer, file as bytes, others as UTF-8 text; List as one message each; consumer sets a byte[] body",summary-hash=fc5d40da]
 == Message body
@@ -130,7 +148,7 @@ YAML::
 ----
 ====
 
-[summary="Producer sending a constant text body to a topic with streamName, host and port; Java, XML and YAML",summary-hash=b1bbe6d2]
+[summary="Producer sending a constant text body to a topic with streamName, host and port; Java, XML and YAML",summary-hash=c11d5a83]
 === Producing messages to Iggy
 
 Here is a minimal route to produce messages to an Iggy topic:
@@ -168,7 +186,9 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            constant: "Message from Camel"
+            expression:
+              constant:
+                expression: "Message from Camel"
         - to:
             uri: iggy:my_topic
             parameters:

@@ -38,7 +38,7 @@ public class PollEnrichFileDefaultAggregationStrategyTest extends ContextTestSup
         mock.expectedFileExists(testFile("enrich/.done/AAA.fin"));
         mock.expectedFileExists(testFile("enrichdata/.done/AAA.dat"));
 
-        template.sendBodyAndHeader(fileUri("enrich"), "Start",
+        template.sendBodyAndHeader(atomicFileUri("enrich"), "Start",
                 Exchange.FILE_NAME, "AAA.fin");
 
         context.getRouteController().startAllRoutes();
@@ -48,7 +48,7 @@ public class PollEnrichFileDefaultAggregationStrategyTest extends ContextTestSup
                 .until(() -> context.getRoutes().stream()
                         .allMatch(r -> context.getRouteController()
                                 .getRouteStatus(r.getRouteId()) == ServiceStatus.Started));
-        template.sendBodyAndHeader(fileUri("enrichdata"), "Big file",
+        template.sendBodyAndHeader(atomicFileUri("enrichdata"), "Big file",
                 Exchange.FILE_NAME, "AAA.dat");
         log.info("... write done");
 

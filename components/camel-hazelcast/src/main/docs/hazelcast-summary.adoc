@@ -47,99 +47,102 @@ for this component:
 [summary="Ways to give the Hazelcast instance: by name, by bean reference, on the component, or as a client of an existing cluster",summary-hash=e3b0c442]
 == Using hazelcast reference
 
-[summary="Spring XML example: a Config named HZ.INSTANCE and hazelcast-map endpoints with hazelcastInstanceName, put and get via CamelHazelcastOperationType",summary-hash=faea492d]
+[summary="XML example: a Config named HZ.INSTANCE and hazelcast-map endpoints with hazelcastInstanceName, put and get via CamelHazelcastOperationType",summary-hash=661742b2]
 === By its name
 
-._XML-only: Spring bean configuration with Hazelcast instance by name_
+._XML-only: bean configuration with Hazelcast instance by name_
 [source,xml]
 ----
-<bean id="hazelcastLifecycle" class="com.hazelcast.core.LifecycleService"
-      factory-bean="hazelcastInstance" factory-method="getLifecycleService"
-      destroy-method="shutdown" />
+<camel>
+  <bean name="config" type="com.hazelcast.config.Config">
+    <constructors>
+      <constructor index="0" value="HZ.INSTANCE"/>
+    </constructors>
+  </bean>
 
-<bean id="config" class="com.hazelcast.config.Config">
-    <constructor-arg type="java.lang.String" value="HZ.INSTANCE" />
-</bean>
+  <bean name="hazelcastInstance" type="com.hazelcast.core.Hazelcast" factoryMethod="newHazelcastInstance" destroyMethod="shutdown">
+    <constructors>
+      <constructor index="0" value="#bean:config"/>
+    </constructors>
+  </bean>
 
-<bean id="hazelcastInstance" class="com.hazelcast.core.Hazelcast" factory-method="newHazelcastInstance">
-    <constructor-arg type="com.hazelcast.config.Config" ref="config"/>
-</bean>
-<camelContext xmlns="http://camel.apache.org/schema/spring">
-    <route id="testHazelcastInstanceBeanRefPut">
-        <from uri="direct:testHazelcastInstanceBeanRefPut"/>
-        <setHeader name="CamelHazelcastOperationType">
-            <constant>put</constant>
-        </setHeader>
-        <to uri="hazelcast-map:testmap?hazelcastInstanceName=HZ.INSTANCE"/>
-    </route>
+  <route>
+    <from uri="direct:put"/>
+    <setHeader name="CamelHazelcastOperationType">
+      <constant>put</constant>
+    </setHeader>
+    <to uri="hazelcast-map:testmap?hazelcastInstanceName=HZ.INSTANCE"/>
+  </route>
 
-    <route id="testHazelcastInstanceBeanRefGet">
-        <from uri="direct:testHazelcastInstanceBeanRefGet" />
-        <setHeader name="CamelHazelcastOperationType">
-            <constant>get</constant>
-        </setHeader>
-        <to uri="hazelcast-map:testmap?hazelcastInstanceName=HZ.INSTANCE"/>
-        <to uri="seda:out" />
-    </route>
-</camelContext>
+  <route>
+    <from uri="direct:get"/>
+    <setHeader name="CamelHazelcastOperationType">
+      <constant>get</constant>
+    </setHeader>
+    <to uri="hazelcast-map:testmap?hazelcastInstanceName=HZ.INSTANCE"/>
+    <to uri="seda:out"/>
+  </route>
+</camel>
 ----
 
-[summary="Spring XML example: a HazelcastInstance bean referenced with hazelcastInstance=#hazelcastInstance on hazelcast-map put and get routes",summary-hash=7828ea67]
+[summary="XML example: a HazelcastInstance bean referenced with hazelcastInstance=#hazelcastInstance on hazelcast-map put and get routes",summary-hash=1fb4c5ab]
 === By instance
 
-._XML-only: Spring bean configuration with Hazelcast instance by reference_
+._XML-only: bean configuration with Hazelcast instance by reference_
 [source,xml]
 ----
-<bean id="hazelcastInstance" class="com.hazelcast.core.Hazelcast"
-      factory-method="newHazelcastInstance" />
-<bean id="hazelcastLifecycle" class="com.hazelcast.core.LifecycleService"
-      factory-bean="hazelcastInstance" factory-method="getLifecycleService"
-      destroy-method="shutdown" />
+<camel>
+  <bean name="hazelcastInstance" type="com.hazelcast.core.Hazelcast" factoryMethod="newHazelcastInstance" destroyMethod="shutdown"/>
 
-<camelContext xmlns="http://camel.apache.org/schema/spring">
-    <route id="testHazelcastInstanceBeanRefPut">
-        <from uri="direct:testHazelcastInstanceBeanRefPut"/>
-        <setHeader name="CamelHazelcastOperationType">
-            <constant>put</constant>
-        </setHeader>
-        <to uri="hazelcast-map:testmap?hazelcastInstance=#hazelcastInstance"/>
-    </route>
+  <route>
+    <from uri="direct:put"/>
+    <setHeader name="CamelHazelcastOperationType">
+      <constant>put</constant>
+    </setHeader>
+    <to uri="hazelcast-map:testmap?hazelcastInstance=#hazelcastInstance"/>
+  </route>
 
-    <route id="testHazelcastInstanceBeanRefGet">
-        <from uri="direct:testHazelcastInstanceBeanRefGet" />
-        <setHeader name="CamelHazelcastOperationType">
-            <constant>get</constant>
-        </setHeader>
-        <to uri="hazelcast-map:testmap?hazelcastInstance=#hazelcastInstance"/>
-        <to uri="seda:out" />
-    </route>
-</camelContext>
+  <route>
+    <from uri="direct:get"/>
+    <setHeader name="CamelHazelcastOperationType">
+      <constant>get</constant>
+    </setHeader>
+    <to uri="hazelcast-map:testmap?hazelcastInstance=#hazelcastInstance"/>
+    <to uri="seda:out"/>
+  </route>
+</camel>
 ----
 
-[summary="Set hazelcastInstance on the component (HazelcastMapComponent) so all its endpoints share it; Spring XML with Config and NetworkConfig port",summary-hash=c53df06b]
+[summary="Set hazelcastInstance on the component (HazelcastMapComponent) so all its endpoints share it; XML with Config and NetworkConfig port",summary-hash=8ce4f0c9]
 === Configuring HazelcastInstance on component
 
 You can also configure the hazelcast instance on the component which will then be used by all hazelcast endpoints.
-In the example above we set up this for the hazelcast map component and setup hazelcast via verbose `<bean>` configurations.
+In the example below, we set it up for the hazelcast map component:
 
 [source,xml]
 ------------------------------------------------------------------------------
-<bean id="config" class="com.hazelcast.config.Config">
-    <constructor-arg type="java.lang.String" value="HZ.INSTANCE" />
-    <property name="networkConfig" ref="myNetworkConfig"/>
-</bean>
+<camel>
+  <bean name="config" type="com.hazelcast.config.Config">
+    <constructors>
+      <constructor index="0" value="HZ.INSTANCE"/>
+    </constructors>
+    <properties>
+      <property key="networkConfig.port" value="1234"/>
+    </properties>
+  </bean>
 
-<bean id="myNetworkConfig" class="com.hazelcast.config.NetworkConfig">
-  <property name="port">1234</property>
-</bean>
+  <bean name="myHazelcastInstance" type="com.hazelcast.core.Hazelcast" factoryMethod="newHazelcastInstance" destroyMethod="shutdown">
+    <constructors>
+      <constructor index="0" value="#bean:config"/>
+    </constructors>
+  </bean>
 
-<bean id="myHazelcastInstance" class="com.hazelcast.core.Hazelcast" factory-method="newHazelcastInstance">
-    <constructor-arg type="com.hazelcast.config.Config" ref="config"/>
-</bean>
-
-<bean id="hazelcast" class="org.apache.camel.component.hazelcast.map.HazelcastMapComponent">
-  <property name="hazelcastInstance" ref="myHazelcastInstance"/>
-</bean>
+  <bean name="hazelcast-map" type="org.apache.camel.component.hazelcast.map.HazelcastMapComponent">
+    <properties>
+      <property key="hazelcastInstance" value="#bean:myHazelcastInstance"/>
+    </properties>
+  </bean>
+</camel>
 ------------------------------------------------------------------------------
 
 [summary="No instance option starts an embedded member; use hazelcastInstance=#myClient, or hazelcastMode=client with ClientConfig or hazelcastConfigUri",summary-hash=4c20ee9b]
@@ -269,5 +272,13 @@ wrote, and the messages that the other one added are lost. This applies to both 
 compare-and-set, so the repository fails to start with `optimistic=true`. A lock around the read would not make it safe
 for several aggregators either, as a member reads the group from its own copy, which can miss a write that another
 member has just made.
+
+[summary="HazelcastRoutePolicy leader election with an IMap lock; disable the Hazelcast shutdown hook or shut the instance down after the CamelContext",summary-hash=9d974a2e]
+== Route policy
+
+`HazelcastRoutePolicy` uses a Hazelcast `IMap` lock to coordinate leader election across clustered routes. When you
+supply your own `HazelcastInstance`, disable Hazelcast's JVM shutdown hook (`hazelcast.shutdownhook.enabled=false`) or
+shut down the instance only after the `CamelContext` stops. If the instance becomes inactive while the policy is still
+running, the leadership loop logs a warning once and exits instead of retrying in a loop.
 
 

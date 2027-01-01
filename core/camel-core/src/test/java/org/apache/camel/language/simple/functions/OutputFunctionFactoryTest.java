@@ -44,9 +44,7 @@ public class OutputFunctionFactoryTest extends AbstractSimpleFunctionFactoryTest
     public void testPretty() {
         assertEquals("Hello", evaluate("pretty('Hello')", String.class));
 
-        // XmlPrettyPrinter only emits text content when indent > 1 (i.e., inside a nested element).
-        // Text directly inside the root element is silently dropped, so "world!" does not appear.
-        assertEquals("<hello id=\"m123\">\n</hello>", evaluate("pretty(${body})", String.class));
+        assertEquals("<hello id=\"m123\">\n  world!\n</hello>", evaluate("pretty(${body})", String.class));
 
         exchange.getMessage().setBody("{\"name\": \"Jack\", \"id\": 123}");
         assertEquals("{\n\t\"name\": \"Jack\",\n\t\"id\": 123\n}\n", evaluate("pretty(${body})", String.class));
@@ -88,6 +86,21 @@ public class OutputFunctionFactoryTest extends AbstractSimpleFunctionFactoryTest
         assertEquals("42", evaluate("toJson(${header.myNum})", String.class));
         // pretty mode
         assertEquals("42", evaluate("toPrettyJson(${header.myNum})", String.class));
+    }
+
+    @Test
+    public void testBodyWhenArgumentIsOmitted() {
+        exchange.getMessage().setBody(Map.of("name", "Jack"));
+        assertEquals("{\"name\":\"Jack\"}", evaluate("toJson()", String.class));
+        assertEquals(Jsoner.prettyPrint("{\"name\":\"Jack\"}"), evaluate("toPrettyJson()", String.class));
+        exchange.getMessage().setBody("{\"id\": 123}");
+        assertEquals("{\n\t\"id\": 123\n}\n", evaluate("pretty()", String.class));
+        // the empty text is still the empty text
+        assertEquals("", evaluate("pretty('')", String.class));
+        assertEquals("", evaluate("toJson('')", String.class));
+        exchange.getMessage().setBody(null);
+        assertNull(evaluate("toJson()", Object.class));
+        assertNull(evaluate("pretty()", Object.class));
     }
 
     // --- compact( ---

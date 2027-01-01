@@ -37,7 +37,7 @@ class XsltFromFileExceptionTest extends ContextTestSupport {
         getMockEndpoint("mock:result").expectedMessageCount(1);
         getMockEndpoint("mock:error").expectedMessageCount(0);
 
-        template.sendBodyAndHeader(fileUri(), "<hello>world!</hello>", Exchange.FILE_NAME, "hello.xml");
+        template.sendBodyAndHeader(atomicFileUri(), "<hello>world!</hello>", Exchange.FILE_NAME, "hello.xml");
 
         // Do not use oneExchangeDone here: the producer write to fileUri() can satisfy
         // the global whenDone(1) notify before the file consumer route runs.
@@ -58,7 +58,7 @@ class XsltFromFileExceptionTest extends ContextTestSupport {
         getMockEndpoint("mock:error").expectedMessageCount(1);
 
         // the last tag is not ended properly
-        template.sendBodyAndHeader(fileUri(), "<hello>world!</hello", Exchange.FILE_NAME, "hello2.xml");
+        template.sendBodyAndHeader(atomicFileUri(), "<hello>world!</hello", Exchange.FILE_NAME, "hello2.xml");
 
         // Do not use oneExchangeDone here: the producer write to fileUri() can satisfy
         // the global whenDone(1) notify before the file consumer route runs.

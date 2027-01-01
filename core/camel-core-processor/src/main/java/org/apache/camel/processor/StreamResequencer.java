@@ -38,6 +38,7 @@ import org.apache.camel.processor.resequencer.SequenceSender;
 import org.apache.camel.spi.ExceptionHandler;
 import org.apache.camel.spi.IdAware;
 import org.apache.camel.spi.RouteIdAware;
+import org.apache.camel.spi.ShutdownPrepared;
 import org.apache.camel.spi.StepIdAware;
 import org.apache.camel.support.ExchangeHelper;
 import org.apache.camel.support.LoggingExceptionHandler;
@@ -63,7 +64,8 @@ import org.slf4j.LoggerFactory;
  * @see ResequencerEngine
  */
 public class StreamResequencer extends BaseProcessorSupport
-        implements SequenceSender<Exchange>, Navigate<Processor>, Traceable, IdAware, RouteIdAware, StepIdAware {
+        implements SequenceSender<Exchange>, Navigate<Processor>, Traceable, IdAware, RouteIdAware, StepIdAware,
+        ShutdownPrepared {
 
     private static final Logger LOG = LoggerFactory.getLogger(StreamResequencer.class);
 
@@ -78,6 +80,7 @@ public class StreamResequencer extends BaseProcessorSupport
     private Delivery delivery;
     private int capacity;
     private boolean ignoreInvalidExchanges;
+    private volatile boolean forcedShutdown;
     private long deliveryAttemptInterval = 1000L;
 
     /**
@@ -226,6 +229,7 @@ public class StreamResequencer extends BaseProcessorSupport
     @Override
     protected void doStart() throws Exception {
         ServiceHelper.startService(processor);
+        forcedShutdown = false;
         delivery = new Delivery();
         engine.start();
         delivery.start();
@@ -241,6 +245,57 @@ public class StreamResequencer extends BaseProcessorSupport
             delivery.cancel();
         }
         ServiceHelper.stopService(processor);
+    }
+
+    @Override
+    protected void doShutdown() throws Exception {
+        int size = engine.size();
+        if (size > 0) {
+            LOG.warn("Route: {} is shutdown, and {} messages that were waiting in resequencer: {} are lost", routeId, size,
+                    id);
+        }
+        super.doShutdown();
+    }
+
+    @Override
+    public void prepareShutdown(boolean suspendOnly, boolean forced) {
+        if (suspendOnly) {
+            return;
+        }
+        if (forced) {
+            // the shutdown is in a hurry, so do not send more messages
+            forcedShutdown = true;
+            return;
+        }
+        // when only the route is stopped, the messages are kept for the next start
+        if (camelContext.getStatus().isStopping() && isRunAllowed()) {
+            sendWaitingExchanges();
+        }
+    }
+
+    /**
+     * Sends the waiting exchanges in order, without the ones that are missing. They are only in memory, and the callers
+     * were already told that they succeeded.
+     */
+    private void sendWaitingExchanges() {
+        int size = engine.size();
+        if (size > 0) {
+            LOG.info("Route: {} sending {} waiting messages from resequencer: {} before shutdown", routeId, size, id);
+        }
+        boolean more = true;
+        while (more && !Thread.currentThread().isInterrupted()) {
+            if (forcedShutdown || camelContext.getShutdownStrategy().isTimeoutOccurred()) {
+                break;
+            }
+            try {
+                more = engine.deliverNow();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            } catch (Exception e) {
+                // the exchange is no longer in the engine, so go on with the next one
+                getExceptionHandler().handleException(e);
+            }
+        }
     }
 
     /**

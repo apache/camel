@@ -7,12 +7,10 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cloud,management
 //Manually maintained attributes
 :group: AWS
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: aws sts
 
 The AWS2 STS component supports the assumeRole, getSessionToken and getFederationToken operations of
 https://aws.amazon.com/sts/[AWS STS].
@@ -29,17 +27,16 @@ The default region of the AWS2 STS component is aws-global, which sends the requ
 `sts.amazonaws.com`. Set the `region` option, such as `eu-west-1`, to use the regional endpoint of STS in that region.
 ====
 
-[summary="aws2-sts://label URI; tables of options and headers; requires stsClient, accessKey and secretKey, or default or profile credentials",summary-hash=b7a37ba4]
+include::partial$component-facts.adoc[]
+
+[summary="aws2-sts://label URI; tables of options and headers; requires stsClient, accessKey and secretKey, or default or profile credentials",summary-hash=6630bea1]
 == URI Format
 
 ----
 aws2-sts://label[?options]
 ----
 
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&...`
-
+include::partial$component-options-links.adoc[]
 
 Required STS component options
 
@@ -121,7 +118,7 @@ variable rather than in a header, as message headers are logged, traced and sent
 [summary="Producer examples for assumeRole, getSessionToken and getFederationToken, and an AssumeRoleRequest POJO body",summary-hash=e3b0c442]
 == Examples
 
-[summary="assumeRole with CamelAwsStsRoleArn and RoleSessionName, getSessionToken, getFederationToken with CamelAwsStsFederatedName; Java, XML, YAML",summary-hash=4466630b]
+[summary="assumeRole with CamelAwsStsRoleArn and RoleSessionName, getSessionToken, getFederationToken with CamelAwsStsFederatedName; Java, XML, YAML",summary-hash=a72f3ead]
 === Producer Examples
 
 - assumeRole: this operation will make an AWS user assume a different role temporary
@@ -164,10 +161,14 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsStsRoleArn
-            constant: "arn:123"
+            expression:
+              constant:
+                expression: "arn:123"
         - setHeader:
             name: CamelAwsStsRoleSessionName
-            constant: groot
+            expression:
+              constant:
+                expression: groot
         - to:
             uri: aws2-sts://test
             parameters:
@@ -250,7 +251,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsStsFederatedName
-            constant: federation-account
+            expression:
+              constant:
+                expression: federation-account
         - to:
             uri: aws2-sts://test
             parameters:
@@ -259,7 +262,7 @@ YAML::
 ----
 ====
 
-[summary="pojoRequest=true with an AssumeRoleRequest built by the AWS SDK builder as the body, instead of headers; Java only",summary-hash=9bf56775]
+[summary="pojoRequest=true with an AssumeRoleRequest built by the AWS SDK builder as the body, instead of headers; Java only",summary-hash=44efae25]
 === Using a POJO as body
 
 Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as the body.
@@ -274,24 +277,6 @@ from("direct:createUser")
 ----
 
 In this way, you'll pass the request directly without the need of passing headers and options specifically related to this operation.
-
-[summary="Maven dependency camel-aws2-sts with the Camel version",summary-hash=d8fd31c5]
-== Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-*pom.xml*
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws2-sts</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-----
-
-where `$\{camel-version}` must be replaced by the actual version of Camel.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

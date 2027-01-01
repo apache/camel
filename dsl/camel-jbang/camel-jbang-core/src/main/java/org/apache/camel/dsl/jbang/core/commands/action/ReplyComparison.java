@@ -121,6 +121,16 @@ public final class ReplyComparison {
         return false;
     }
 
+    /** Whether the value at a path in the body is one to leave out, such as /items/0/id. */
+    boolean isIgnored(String path) {
+        return !path.isEmpty() && ignored.stream().anyMatch(p -> p.matcher(path).matches());
+    }
+
+    /** A key as a part of a path: a / or ~ in it is escaped, as in a JSON pointer. */
+    static String escape(String key) {
+        return key.replace("~", "~0").replace("/", "~1");
+    }
+
     /** Whether to leave out what the route sends to other systems. */
     boolean isIgnoreCalls() {
         return ignoreCalls;
@@ -283,7 +293,7 @@ public final class ReplyComparison {
     }
 
     /** The status code an HTTP client got for the recorded answer. */
-    private static int recordedCode(TraceRecorder.Reply recorded) {
+    static int recordedCode(TraceRecorder.Reply recorded) {
         String code = header(recorded.headers(), TraceRecorder.HTTP_CODE);
         if (code != null && code.matches("\\d{3}")) {
             return Integer.parseInt(code);
@@ -291,7 +301,7 @@ public final class ReplyComparison {
         return recorded.isFailed() ? 500 : 200;
     }
 
-    private static String header(Map<String, String> headers, String name) {
+    static String header(Map<String, String> headers, String name) {
         for (Map.Entry<String, String> e : headers.entrySet()) {
             if (name.equalsIgnoreCase(e.getKey())) {
                 return e.getValue();
@@ -330,15 +340,14 @@ public final class ReplyComparison {
     }
 
     private void compareJson(String path, Object recorded, Object now, List<Difference> answer) {
-        if (!path.isEmpty() && ignored.stream().anyMatch(p -> p.matcher(path).matches())) {
+        if (isIgnored(path)) {
             return;
         }
         if (recorded instanceof JsonObject before && now instanceof JsonObject after) {
             Set<String> keys = new LinkedHashSet<>(before.keySet());
             keys.addAll(after.keySet());
             for (String key : keys) {
-                // a / or ~ in a key is escaped in a JSON pointer
-                String child = path + "/" + key.replace("~", "~0").replace("/", "~1");
+                String child = path + "/" + escape(key);
                 compareChild(child, before.containsKey(key), before.get(key), after.containsKey(key), after.get(key),
                         answer);
             }
@@ -356,7 +365,7 @@ public final class ReplyComparison {
             String path, boolean inRecorded, Object recorded, boolean inNow, Object now, List<Difference> answer) {
         if (inRecorded && inNow) {
             compareJson(path, recorded, now, answer);
-        } else if (ignored.stream().noneMatch(p -> p.matcher(path).matches())) {
+        } else if (!isIgnored(path)) {
             answer.add(new Difference(BODY + path, inRecorded ? text(recorded) : NONE, inNow ? text(now) : NONE));
         }
     }

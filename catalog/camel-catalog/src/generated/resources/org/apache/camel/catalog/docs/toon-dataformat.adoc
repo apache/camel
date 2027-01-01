@@ -6,8 +6,7 @@
 :since: 4.23
 :supportlevel: Preview
 :tabs-sync-option:
-
-*Since Camel {since}*
+:category: json,ai
 
 The TOON data format marshals JSON-compatible Java values to
 https://github.com/toon-format/spec[TOON (Token-Oriented Object Notation)]
@@ -21,6 +20,8 @@ component for Camel 4.23.x.
 The implementation uses the official Java library
 https://github.com/toon-format/toon-java[JToon]. Camel does not implement a
 TOON parser or encoder of its own.
+
+include::partial$dataformat-facts.adoc[]
 
 [summary="The table of options of the TOON data format",summary-hash=6a8a9705]
 == TOON Options
@@ -180,19 +181,4 @@ from("direct:toonToObject")
         Object graph = exchange.getMessage().getBody();
         // typically a Map, List, or JSON scalar
     });
-----
-
-[summary="Maven dependency on camel-toon, with the same version as Camel core",summary-hash=d95ede0f]
-== Dependencies
-
-Maven users need to add the following dependency:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-toon</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
 ----

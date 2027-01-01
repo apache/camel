@@ -1,12 +1,104 @@
-= Large payloads
+= Large Payloads
 
-Camel can move large files, such as several gigabytes, between components without loading them into memory.
-This does not happen with every configuration, though: a few defaults and a few route constructs load the whole
-message body into the heap. This page explains which ones, and how to configure the most common components to
-stream large payloads.
+Camel can move files of many gigabytes with little memory. But with the default settings, some components and some steps load the whole message into memory, and the application stops with an `OutOfMemoryError`. This page shows what to change.
+
+[summary="Checklist: spooling or streamCache false, streaming options of the component, no String of the body, the prod profile, and a table of a 600 MB test",summary-hash=2c13b9b4]
+== In Short
+
+. Use the streaming option of the component, such as `streamDownload=true` for SFTP. See the <<_components,table of the components>>.
+. Turn on <<_stream_caching,spooling to disk>>. Or turn stream caching off for the route.
+. Do not make a `String` of the body, such as with `+log("${body}")+`. See <<_route_steps_that_load_the_whole_body>>.
+. Run with the `prod` xref:profiles.adoc[profile]. See <<_the_dev_profile>>.
+
+This is what we got with a file of 600 MB, and a Java heap of 160 MB:
+
+[cols="3,2,1",options="header"]
+|===
+| Route | Settings | Result
+
+.3+| Download with xref:components::http-component.adoc[HTTP], write to a file
+| Defaults
+| `OutOfMemoryError`
+
+| Spooling
+| Works
+
+| `disableStreamCache=true`, and stream caching off for the route
+| Works
+
+.3+| Upload to xref:components::platform-http-component.adoc[Platform HTTP], write to a file
+| Defaults
+| Status 413
+
+| `useStreaming=true`
+| `OutOfMemoryError`
+
+| `useStreaming=true` and spooling
+| Works
+|===
+
+[summary="A route in Java, XML and YAML that downloads a large file over HTTP to disk: streamCache false on the route and disableStreamCache=true",summary-hash=f0b423eb]
+== [[_downloading_a_large_file_over_http]]Example
+
+This route downloads a large file, without a copy in memory or on disk:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("timer:download?repeatCount=1")
+    .streamCache("false")
+    .to("http:localhost:8099/big.bin?disableStreamCache=true")
+    .to("file:downloads?fileName=big.bin");
+----
+
+XML::
++
+[source,xml]
+----
+<route streamCache="false">
+  <from uri="timer:download?repeatCount=1"/>
+  <to uri="http:localhost:8099/big.bin?disableStreamCache=true"/>
+  <to uri="file:downloads?fileName=big.bin"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    streamCache: false
+    from:
+      uri: timer:download
+      parameters:
+        repeatCount: 1
+      steps:
+        - to:
+            uri: http:localhost:8099/big.bin
+            parameters:
+              disableStreamCache: true
+        - to:
+            uri: file:downloads
+            parameters:
+              fileName: big.bin
+----
+====
+
+More routes are <<_examples,below>>.
+
+[summary="The dev profile, default of camel run, makes a String of each body for the tracer; use --profile=prod, or camel.trace.standby=false",summary-hash=eaa2395d]
+== The dev Profile
+
+`camel run` uses the `dev` xref:profiles.adoc[profile], and there Camel keeps the last messages for tools, such as `camel trace`. For this, it reads the whole body of a message into memory, also when the body is a file. So even a route that only copies a file fails when the file is larger than the memory, or larger than 2 GB. There are two ways out:
+
+* Use the `prod` profile, with `camel run --profile=prod`.
+* Keep the `dev` profile, and set `camel.trace.standby = false` in `application.properties`. Or set `camel.trace.bodyMaxChars = -1` to have the messages without their body.
 
 [summary="Stream caching is on but spooling off, so big streams land in the heap; streamCachingSpoolEnabled and SpoolDirectory, or streamCache false",summary-hash=093fe850]
-== Stream caching
+== Stream Caching
 
 xref:stream-caching.adoc[Stream caching] is enabled by default, but spooling to disk is *not*. When a message body
 is a stream, such as an `InputStream` returned by a component, stream caching copies it into a re-readable cache
@@ -44,26 +136,71 @@ A body that is a file (`java.io.File`, `java.nio.file.Path`, or the file of the 
 component) is not cached, as it can already be read many times. Keeping a large payload as a file is often the
 cheapest option.
 
-[summary="Steps that read the whole body: convertBodyTo String, the body in Simple or log, unmarshal, Tracer, Split without streaming, Rest binding",summary-hash=c0b059df]
-== Route steps that load the whole body
+[summary="Steps that read the whole body: convertBodyTo String, the body in Simple or log, unmarshal, Tracer, Split without streaming, Rest binding",summary-hash=58925d55]
+== [[_route_steps_that_load_the_whole_body]]Steps That Load the Whole Body
 
 Even when the components stream, the following steps load the whole body into memory:
 
 * converting the body to a `String` or `byte[]`, for example with `convertBodyTo(String.class)`
 * using `+${body}+` in a xref:components:languages:simple-language.adoc[Simple] expression, including `+.log("${body}")+`
 * unmarshalling the whole body with a data format, such as JSON or XML
-* tracing the body with the xref:tracer.adoc[Tracer] or the xref:backlog-tracer.adoc[Backlog Tracer]; the body is
+* the tools of the <<_the_dev_profile,dev profile>>
+* tracing the body with the xref:tracer.adoc[Tracer] or the xref:tracer.adoc#_keep_messages_for_a_tool[Backlog Tracer]; the body is
 converted before it is clipped to the maximum number of characters
 * the xref:components:eips:split-eip.adoc[Split] EIP without `streaming()`
 * the binding of the xref:rest-dsl.adoc[Rest DSL] when `bindingMode` is not `off`: it reads the whole request body as
 a `String` before the route runs, also when the verb has no `type`. Keep `bindingMode` at `off` (the default) for a
 service that receives large bodies
 
-To process a large file record by record, split it in streaming mode, for example
-`split(body().tokenize("\n")).streaming()`.
+To process a large file record by record, split it in streaming mode. With `group`, each message has many lines:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:inbox")
+    .split().tokenize("\n", 1000).streaming()
+        .to("direct:orders")
+    .end();
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:inbox"/>
+  <split streaming="true">
+    <tokenize token="\n" group="1000"/>
+    <to uri="direct:orders"/>
+  </split>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      steps:
+        - split:
+            streaming: true
+            expression:
+              tokenize:
+                token: "\n"
+                group: "1000"
+            steps:
+              - to:
+                  uri: direct:orders
+----
+====
 
 [summary="Marshal output goes to a stream cache, 2 GB byte array limit; maxDecompressedSize for GZip, Zip and Tar; usingIterator per entry",summary-hash=9629f1bd]
-== Data formats
+== Data Formats
 
 When a route marshals with any data format, Camel writes the result into a stream cache. The same happens when a
 route unmarshals with the xref:components:dataformats:gzipDeflater-dataformat.adoc[GZip Deflater],
@@ -172,7 +309,7 @@ closed to release the connection.
 |===
 
 [summary="Request size limits: camel.server.maxBodySize (10 MB default), Quarkus and Spring Boot properties; useStreaming rejects multipart",summary-hash=f3bc0923]
-=== Platform HTTP request size limits
+=== Platform HTTP Request Size Limits
 
 The size of an uploaded request is limited by the runtime:
 
@@ -254,7 +391,7 @@ off for the whole CamelContext (`camel.main.streamCachingEnabled = false`), and 
 for the routes that need it.
 
 [summary="Java examples streaming SFTP to HTTP, Platform HTTP to AWS S3, AWS S3 to SFTP, and a large HTTP download to a file",summary-hash=e3b0c442]
-== Examples
+== [[_examples]]More Examples
 
 [summary="Java: sftp with streamDownload=true and streamCache false to http, chunked; or localWorkDirectory to download to disk",summary-hash=82b2d10c]
 === From SFTP to HTTP
@@ -308,15 +445,4 @@ from("aws2-s3:my-bucket?includeBody=false&autocloseBody=true")
     .streamCache("false")
     .setHeader(Exchange.FILE_NAME, header(AWS2S3Constants.KEY))
     .to("sftp:host/outbox?username=...");
-----
-
-[summary="Java: timer route with streamCache false calling http with disableStreamCache=true and writing the response to a file",summary-hash=5b507ac9]
-=== Downloading a large file over HTTP
-
-[source,java]
-----
-from("timer:download?repeatCount=1")
-    .streamCache("false")
-    .to("http:server/big-file?disableStreamCache=true")
-    .to("file:downloads?fileName=big-file");
 ----

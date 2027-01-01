@@ -412,9 +412,7 @@ public class KameletMain extends MainCommandLineSupport {
                 "download") {
             @Override
             protected void doProcess(String arg, String parameter, LinkedList<String> remainingArgs) {
-                if (arg.equals("-download")) {
-                    setDownload("true".equalsIgnoreCase(parameter));
-                }
+                setDownload("true".equalsIgnoreCase(parameter));
             }
         });
         addOption(new ParameterOption(
@@ -422,9 +420,7 @@ public class KameletMain extends MainCommandLineSupport {
                 "repos") {
             @Override
             protected void doProcess(String arg, String parameter, LinkedList<String> remainingArgs) {
-                if (arg.equals("-repos")) {
-                    setRepositories(parameter);
-                }
+                setRepositories(parameter);
             }
         });
     }

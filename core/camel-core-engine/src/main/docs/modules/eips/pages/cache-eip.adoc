@@ -6,21 +6,15 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-The Cache EIP provides a transparent read-through cache for a block of processing steps.
+Keeps the result of its steps, and uses it for the next message with the same key. Use it for steps that are slow or cost money, such as the call of a web service, when their answer does not change for some time.
 
-On *cache hit* (key found), the cached value is set as the message body and the nested steps are skipped entirely.
-On *cache miss*, the nested steps execute normally and the resulting message body is stored in the cache for subsequent
-requests with the same key.
+* The key is not in the cache: the steps run, and the body after them goes into the cache.
+* The key is in the cache: the steps do not run. The body from the cache is the new body.
 
-[summary="Cache components (caffeine, ehcache, jcache, infinispan) for explicit GET/PUT vs the cache EIP block, like Spring Cacheable; Java, XML, YAML",summary-hash=bf2d4975]
-== Cache EIP vs Cache Components
+[summary="cache with a key, ttl 10m around an HTTP call; the steps run once per key; Java, XML and YAML",summary-hash=48a40b4b]
+== [[_examples]]Example
 
-Camel includes several cache *components* (`camel-caffeine`, `camel-ehcache`, `camel-jcache`, `camel-infinispan`, etc.)
-that provide endpoint-level cache operations (explicit GET/PUT/INVALIDATE). Those are useful for fine-grained cache
-management (bulk ops, invalidation, event listening).
-
-The Cache *EIP* covers the most common use case — _"cache the result of this expensive block by key with a TTL"_ —
-without manual plumbing. It is analogous to `@Cacheable` in Spring:
+The route gets a product from a web service, and keeps the answer for 10 minutes:
 
 [tabs]
 ====
@@ -28,22 +22,109 @@ Java::
 +
 [source,java]
 ----
-// Without Cache EIP: 7+ lines of plumbing, tied to one cache technology
-from("direct:start")
-    .setHeader("CamelCaffeineAction", constant("GET"))
-    .setHeader("CamelCaffeineKey", header("productId"))
-    .to("caffeine-cache:products")
-    .choice()
-        .when(header("CamelCaffeineActionHasResult").isEqualTo(false))
-            .to("http://expensive-service")
-            .setHeader("CamelCaffeineAction", constant("PUT"))
-            .to("caffeine-cache:products")
-    .end();
+from("direct:product")
+    .cache(simple("product-${header.productId}")).ttl("10m")
+        .toD("http://product-service/api/product/${header.productId}")
+        .convertBodyTo(String.class)
+    .end()
+    .to("direct:continue");
+----
 
-// With Cache EIP: 2 lines, backend-agnostic
-from("direct:start")
-    .cache(simple("${header.productId}"))
-        .to("http://expensive-service")
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:product"/>
+  <cache ttl="10m">
+    <simple>product-${header.productId}</simple>
+    <toD uri="http://product-service/api/product/${header.productId}"/>
+    <convertBodyTo type="String"/>
+  </cache>
+  <to uri="direct:continue"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:product
+      steps:
+        - cache:
+            expression:
+              simple:
+                expression: "product-${header.productId}"
+            ttl: 10m
+            steps:
+              - toD:
+                  uri: "http://product-service/api/product/${header.productId}"
+              - convertBodyTo:
+                  type: String
+        - to:
+            uri: direct:continue
+----
+====
+
+image::eip/route-cache.png["Diagram: from direct:start to a cache by product id, with the call of the product service and the conversion in it, and then the step after the cache",308]
+
+Without a `ttl`, the entry stays until the application stops, or until you remove it.
+
+[summary="Only the body is cached, as String or byte[]; headers of the block are missing on a hit; errors are not cached but a fallback body is; no lock between messages",summary-hash=fa88f540]
+== [[_what_is_cached]][[_error_handling]]What You Should Know
+
+[cols="1,2",options="header"]
+|===
+| What | How it works
+
+| The body
+| Must be text (`String`) or bytes. A stream, such as the answer of an HTTP call, is stored as bytes. With `convertBodyTo` to a `String`, as in the example, it is the same type from the cache and from the service.
+
+| An object, such as a `Map`
+| Is not cached. There is a `WARN` in the log, and the steps run each time. Do the `unmarshal` after the cache.
+
+| Headers
+| Are not cached. A header that you set in the steps is missing when the body is from the cache.
+
+| No body (`null`)
+| Is only cached with `cacheNull`.
+
+| No key
+| When the key is `null`, such as for a missing header, the steps run, and nothing is cached. When it is a part of a text, as in `product-${header.productId}`, all messages without the header have the same key.
+
+| The steps fail
+| Nothing is cached, and the next message tries again. But when you handle the error in the steps, with a `doCatch` or `onFallback`, the default value that you set there is cached. Put these around the cache instead.
+
+| Many messages at the same time
+| When the key is not in the cache yet, the steps run for each of them.
+
+| The cache has a problem
+| The steps run, and a `WARN` is in the log. The message does not fail.
+|===
+
+[summary="keyValueRepository names the store; a single KeyValueRepository bean is used by all caches, so give keys a prefix; else a store in memory per cache EIP",summary-hash=6085a127]
+== [[_using_with_keyvaluerepository]]Where the Entries Are
+
+By default, each Cache EIP has its own store in memory. It has no limit, and it is empty after a restart. To use another store, such as Redis for all nodes of an application, or xref:keyValueRepository.adoc#_memorykeyvaluerepository[memory with a limit], make a bean
+of a xref:keyValueRepository.adoc[key-value store], and set its name:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+CaffeineKeyValueRepository store = new CaffeineKeyValueRepository();
+store.setMaximumSize(10_000);
+bindToRegistry("productCache", store);
+
+from("direct:product")
+    .cache(simple("product-${header.productId}"))
+            .ttl("10m").keyValueRepository("productCache")
+        .toD("http://product-service/api/product/${header.productId}")
+        .convertBodyTo(String.class)
     .end();
 ----
 
@@ -51,90 +132,103 @@ XML::
 +
 [source,xml]
 ----
-<!-- Without Cache EIP: manual plumbing, tied to one cache technology -->
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelCaffeineAction">
-    <constant>GET</constant>
-  </setHeader>
-  <setHeader name="CamelCaffeineKey">
-    <header>productId</header>
-  </setHeader>
-  <to uri="caffeine-cache:products"/>
-  <choice>
-    <when>
-      <simple>${header.CamelCaffeineActionHasResult} == false</simple>
-      <to uri="http://expensive-service"/>
-      <setHeader name="CamelCaffeineAction">
-        <constant>PUT</constant>
-      </setHeader>
-      <to uri="caffeine-cache:products"/>
-    </when>
-  </choice>
-</route>
+<camel>
 
-<!-- With Cache EIP: backend-agnostic -->
+  <bean name="productCache"
+        type="org.apache.camel.component.caffeine.processor.CaffeineKeyValueRepository">
+    <properties>
+      <property key="maximumSize" value="10000"/>
+    </properties>
+  </bean>
+
+  <route>
+    <from uri="direct:product"/>
+    <cache ttl="10m" keyValueRepository="productCache">
+      <simple>product-${header.productId}</simple>
+      <toD uri="http://product-service/api/product/${header.productId}"/>
+      <convertBodyTo type="String"/>
+    </cache>
+  </route>
+
+</camel>
+----
+
+YAML::
++
+[source,yaml]
+----
+- beans:
+    - name: productCache
+      type: org.apache.camel.component.caffeine.processor.CaffeineKeyValueRepository
+      properties:
+        maximumSize: 10000
+- route:
+    from:
+      uri: direct:product
+      steps:
+        - cache:
+            expression:
+              simple:
+                expression: "product-${header.productId}"
+            ttl: 10m
+            keyValueRepository: productCache
+            steps:
+              - toD:
+                  uri: "http://product-service/api/product/${header.productId}"
+              - convertBodyTo:
+                  type: String
+----
+====
+
+CAUTION: When there is exactly one such bean, every Cache EIP uses it, also without `keyValueRepository`. Start the key with a text of its own, such as `product-`. Otherwise, a cache of customers can give you a product with the
+same number.
+
+[summary="Call delete(key) or clear() on the store bean from another route, such as on a JMS event; Java, XML and YAML",summary-hash=c004edef]
+== [[_cache_invalidation]][[_invalidating_from_another_route]][[_clearing_the_entire_cache]]Remove an Entry
+
+When you hear that a product has changed, remove it from the cache. The store is a bean, so call its method `delete` with the key:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("jms:topic:product.changes")
+    .bean("productCache", "delete('product-${header.productId}')");
+----
+
+XML::
++
+[source,xml]
+----
 <route>
-  <from uri="direct:start"/>
-  <cache>
-    <simple>${header.productId}</simple>
-    <to uri="http://expensive-service"/>
-  </cache>
+  <from uri="jms:topic:product.changes"/>
+  <bean ref="productCache" method="delete('product-${header.productId}')"/>
 </route>
 ----
 
 YAML::
 +
-// yaml-validator: skip
 [source,yaml]
 ----
-# Without Cache EIP: manual plumbing, tied to one cache technology
 - route:
     from:
-      uri: direct:start
+      uri: jms:topic:product.changes
       steps:
-        - setHeader:
-            name: CamelCaffeineAction
-            expression:
-              constant:
-                expression: GET
-        - setHeader:
-            name: CamelCaffeineKey
-            expression:
-              header:
-                expression: productId
-        - to:
-            uri: caffeine-cache:products
-        - choice:
-            when:
-              - expression:
-                  simple:
-                    expression: "${header.CamelCaffeineActionHasResult} == false"
-                steps:
-                  - to:
-                      uri: http://expensive-service
-                  - setHeader:
-                      name: CamelCaffeineAction
-                      expression:
-                        constant:
-                          expression: PUT
-                  - to:
-                      uri: caffeine-cache:products
-
-# With Cache EIP: backend-agnostic
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - cache:
-            expression:
-              simple:
-                expression: "${header.productId}"
-            steps:
-              - to:
-                  uri: http://expensive-service
+        - bean:
+            ref: productCache
+            method: "delete('product-${header.productId}')"
 ----
 ====
+
+The method `clear` removes all entries.
+
+[summary="Cache EIP for the result of steps, cache components such as caffeine-cache for single operations",summary-hash=957f556b]
+== [[_cache_eip_vs_cache_components]]The EIP or a Cache Component?
+
+Use the Cache EIP to keep the result of some steps. Use a component, such as xref:ROOT:caffeine-cache-component.adoc[Caffeine], xref:ROOT:jcache-component.adoc[JCache] or xref:ROOT:infinispan-component.adoc[Infinispan], when a route
+must put, get or remove entries itself, or must react to a change of an entry.
 
 [summary="The table of options of the Cache EIP",summary-hash=a2c40cd3]
 == Options
@@ -143,372 +237,9 @@ YAML::
 include::partial$eip-options.adoc[]
 // eip options: END
 
-[summary="Only a String or byte[] body is stored; streams read into bytes, convertBodyTo(String.class), a Map or POJO is not cached (WARN); cacheNull",summary-hash=d9de3341]
-== What is cached
+[summary="Links to the key-value stores, and to the State Store component",summary-hash=47c90f9d]
+== More Information
 
-The cache stores the message body at the end of the steps, as a `String` or a `byte[]`, the only
-types a `KeyValueRepository` stores. A store outside the JVM (Redis, a database, Kafka, ...) keeps a
-`String` as its text, so another application can read a cached JSON or XML body as it is. A body read
-from a stream is stored as bytes: use `convertBodyTo(String.class)` inside the block to store it as text.
-
-* A stream body, such as the body after an HTTP call, is read into a `byte[]` (or into a `String` for a
-  character stream) before it is stored, and the message continues with that value. It is cached in every
-  store, and every message that gets it from the cache gets the whole content. A failure to read the stream
-  fails the exchange, as it would without the cache.
-* A body of another type, such as a `Map` or a POJO after `unmarshal`, is not cached: the cache logs a
-  WARN such as `The cache value must be a String or byte[], but was HashMap. Convert the body inside the
-  cache block (convertBodyTo String).` (the first time, then at DEBUG), and the steps run again for the next message.
-  Cache the text (unmarshal after the cache block) or convert the body inside the block, for example with
-  `convertBodyTo(String.class)`.
-* A `null` body is cached only with `cacheNull` enabled.
-
-[summary="A failed cache read runs the steps, a failed write is only logged, and failed exchanges are never cached",summary-hash=e3db5dba]
-== Error Handling
-
-Cache errors are handled gracefully:
-
-* If the cache read fails, the nested steps execute normally (graceful degradation).
-* If the cache write fails after a successful execution, the error is logged but does *not* propagate to the exchange.
-* Failed exchanges (those with an exception) are *never* cached.
-
-[summary="Auto-created in-memory store, ttl with keyValueRepository, and the expression clause form cache().simple(); Java, XML, YAML",summary-hash=59b436df]
-== Examples
-
-Cache with an auto-created in-memory store (zero config):
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .cache(simple("${header.productId}"))
-        .to("http://product-service/api/product")
-    .end()
-    .unmarshal().json()
-    .to("direct:continue");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <cache>
-    <simple>${header.productId}</simple>
-    <to uri="http://product-service/api/product"/>
-  </cache>
-  <unmarshal>
-    <json/>
-  </unmarshal>
-  <to uri="direct:continue"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - cache:
-            expression:
-              simple:
-                expression: "${header.productId}"
-            steps:
-              - to:
-                  uri: http://product-service/api/product
-        - unmarshal:
-            json: {}
-        - to:
-            uri: direct:continue
-----
-====
-
-The route above, drawn by Camel:
-
-image::eip/route-cache.png["Diagram: from direct:start to a cache by product id, with the call of the product service in it, and then the steps after the cache",268]
-
-Cache with TTL and an explicit `KeyValueRepository`:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .cache(simple("${header.productId}"))
-        .ttl("10m")
-        .keyValueRepository("myCache")
-        .to("http://product-service/api/product")
-    .end()
-    .to("direct:continue");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <cache keyValueRepository="myCache" ttl="10m">
-    <simple>${header.productId}</simple>
-    <to uri="http://product-service/api/product"/>
-  </cache>
-  <to uri="direct:continue"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - cache:
-            expression:
-              simple:
-                expression: "${header.productId}"
-            keyValueRepository: myCache
-            ttl: 10m
-            steps:
-              - to:
-                  uri: http://product-service/api/product
-        - to:
-            uri: direct:continue
-----
-====
-
-Expression clause form:
-
-[source,java]
-----
-from("direct:start")
-    .cache().simple("${header.productId}")
-        .ttl("5m")
-        .to("http://product-service/api/product")
-    .end()
-    .to("direct:continue");
-----
-
-[summary="KeyValueRepository SPI as store, MemoryKeyValueRepository default, BindToRegistry bean, auto-discovery of a single bean and shared keys",summary-hash=e00de5fd]
-== Using with KeyValueRepository
-
-The Cache EIP uses the `org.apache.camel.spi.KeyValueRepository` SPI as its backing store.
-If no repository is configured, a `MemoryKeyValueRepository` is auto-created.
-
-Any `KeyValueRepository` implementation can be used — the same SPI that backs the
-xref:idempotentConsumer-eip.adoc[Idempotent Consumer] and
-xref:aggregate-eip.adoc[Aggregator] patterns.
-
-To use a specific store, register a `KeyValueRepository` bean in the Camel registry:
-
-[source,java]
-----
-@BindToRegistry("myCache")
-public KeyValueRepository myCache() {
-    return new MemoryKeyValueRepository();
-}
-----
-
-Then reference it in the route:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .cache(simple("${header.key}"))
-        .keyValueRepository("myCache")
-        .to("http://service")
-    .end();
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <cache keyValueRepository="myCache">
-    <simple>${header.key}</simple>
-    <to uri="http://service"/>
-  </cache>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - cache:
-            expression:
-              simple:
-                expression: "${header.key}"
-            keyValueRepository: myCache
-            steps:
-              - to:
-                  uri: http://service
-----
-====
-
-If a single `KeyValueRepository` bean exists in the registry, it is auto-discovered — no explicit reference needed.
-
-NOTE: When no `KeyValueRepository` bean is registered, each `.cache()` block auto-creates its own isolated in-memory
-store — no risk of key collisions. However, if exactly *one* `KeyValueRepository` bean exists in the registry, all
-`.cache()` blocks will auto-discover and share it. In that case, ensure cache keys are unique across blocks
-(e.g. include a domain prefix: `simple("product:${header.productId}")` vs `simple("order:${header.orderId}")`),
-or reference distinct named repositories explicitly via `.keyValueRepository("name")`.
-
-[summary="Entries expire after the ttl; invalidate one entry on demand with delete(key) on the KeyValueRepository",summary-hash=33f33eff]
-== Cache Invalidation
-
-The Cache EIP uses TTL-based expiration by default — entries expire automatically after the configured `ttl`.
-For scenarios where you need to invalidate a specific cache entry on demand (e.g. when a foreign system notifies you
-that data has changed), you can call `delete(key)` on the underlying `KeyValueRepository` directly.
-
-[summary="Shared named KeyValueRepository; a JMS route calls delete with the productId header from a processor or bean; Java, XML, YAML",summary-hash=d59b4985]
-=== Invalidating from Another Route
-
-Register a named `KeyValueRepository` and share it between the caching route and an invalidation route:
-
-[source,java]
-----
-// Shared cache store
-@BindToRegistry("productCache")
-public KeyValueRepository productCache() {
-    return new MemoryKeyValueRepository();
-}
-----
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-// Route that caches product lookups
-from("direct:getProduct")
-    .cache(simple("${header.productId}"))
-        .keyValueRepository("productCache")
-        .ttl("30m")
-        .to("http://product-service/api/product")
-    .end();
-
-// Route that invalidates on external change events
-from("jms:topic:product.changes")
-    .process(exchange -> {
-        String productId = exchange.getIn().getHeader("productId", String.class);
-        KeyValueRepository cache = exchange.getContext().getRegistry()
-            .lookupByNameAndType("productCache", KeyValueRepository.class);
-        cache.delete(productId);
-    })
-    .log("Invalidated cache for product ${header.productId}");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:getProduct"/>
-  <cache keyValueRepository="productCache" ttl="30m">
-    <simple>${header.productId}</simple>
-    <to uri="http://product-service/api/product"/>
-  </cache>
-</route>
-
-<!-- Invalidation route -->
-<route>
-  <from uri="jms:topic:product.changes"/>
-  <bean ref="productCache" method="delete(${header.productId})"/>
-  <log message="Invalidated cache for product ${header.productId}"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:getProduct
-      steps:
-        - cache:
-            expression:
-              simple:
-                expression: "${header.productId}"
-            keyValueRepository: productCache
-            ttl: 30m
-            steps:
-              - to:
-                  uri: http://product-service/api/product
-
-# Invalidation route
-- route:
-    from:
-      uri: jms:topic:product.changes
-      steps:
-        - bean:
-            ref: productCache
-            method: "delete(${header.productId})"
-        - log:
-            message: "Invalidated cache for product ${header.productId}"
-----
-====
-
-[summary="Call clear() on the KeyValueRepository from a processor or a bean call; Java, XML, YAML",summary-hash=32a9ef4c]
-=== Clearing the Entire Cache
-
-To clear all entries from a `KeyValueRepository`, call `clear()`:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:clearAll")
-    .process(exchange -> {
-        KeyValueRepository cache = exchange.getContext().getRegistry()
-            .lookupByNameAndType("productCache", KeyValueRepository.class);
-        cache.clear();
-    });
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:clearAll"/>
-  <bean ref="productCache" method="clear"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:clearAll
-      steps:
-        - bean:
-            ref: productCache
-            method: clear
-----
-====
+* xref:keyValueRepository.adoc[The key-value stores], with a table to choose from
+* xref:ROOT:state-store-component.adoc[State Store], for a store that your routes read and write themselves
+* xref:idempotentConsumer-eip.adoc[Idempotent Consumer], to skip messages that you already had

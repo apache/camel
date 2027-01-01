@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="330" viewBox="0 0 880 330" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>An application with a schedule of 8:00 to 18:00 is deployed at 10:00: with autoStartup false the route stays stopped until 8:00 the next day, with auto-startup it runs from 10:00 until 18:00 and again from 8:00, and with suspend and resume times it is suspended between 18:00 and 8:00</title>
+  <rect x="0" y="0" width="880" height="330" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="880" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="880" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="880" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="13" font-weight="600" fill="#151515">A schedule of 8:00 to 18:00, in an application that is deployed at 10:00</text>
+
+  <line x1="262.6" y1="74" x2="262.6" y2="276" stroke="#d2d2d2" stroke-dasharray="2 4"/>
+  <text x="262.6" y="68" font-size="11" fill="#6a6e73" text-anchor="middle">8:00</text>
+  <line x1="425.8" y1="74" x2="425.8" y2="276" stroke="#d2d2d2" stroke-dasharray="2 4"/>
+  <text x="425.8" y="68" font-size="11" fill="#6a6e73" text-anchor="middle">18:00</text>
+  <line x1="654.2" y1="74" x2="654.2" y2="276" stroke="#d2d2d2" stroke-dasharray="2 4"/>
+  <text x="654.2" y="68" font-size="11" fill="#6a6e73" text-anchor="middle">8:00</text>
+  <line x1="817.4" y1="74" x2="817.4" y2="276" stroke="#d2d2d2" stroke-dasharray="2 4"/>
+  <text x="817.4" y="68" font-size="11" fill="#6a6e73" text-anchor="middle">18:00</text>
+  <text x="344.2" y="54" font-size="11" font-weight="600" fill="#6a6e73" text-anchor="middle">Day 1</text>
+  <text x="735.8" y="54" font-size="11" font-weight="600" fill="#6a6e73" text-anchor="middle">Day 2</text>
+  <rect x="16" y="84" width="848" height="52" rx="6" fill="#ffffff" fill-opacity="0.7" stroke="#d2d2d2"/>
+  <text x="28" y="108" font-size="13" font-weight="600" fill="#151515">Not auto-started</text>
+  <text x="28" y="124" font-size="11" fill="#6a6e73" font-family="'Red Hat Mono', Menlo, monospace">autoStartup=false</text>
+  <rect x="654.2" y="96" width="163.2" height="28" rx="4" fill="#0066cc" stroke="#004080"/>
+  <rect x="16" y="148" width="848" height="52" rx="6" fill="#ffffff" fill-opacity="0.7" stroke="#d2d2d2"/>
+  <text x="28" y="172" font-size="13" font-weight="600" fill="#151515">Auto-started</text>
+  <text x="28" y="188" font-size="11" fill="#6a6e73" font-family="'Red Hat Mono', Menlo, monospace">the default</text>
+  <rect x="295.3" y="160" width="130.5" height="28" rx="4" fill="#0066cc" stroke="#004080"/>
+  <rect x="654.2" y="160" width="163.2" height="28" rx="4" fill="#0066cc" stroke="#004080"/>
+  <rect x="16" y="212" width="848" height="52" rx="6" fill="#ffffff" fill-opacity="0.7" stroke="#d2d2d2"/>
+  <text x="28" y="236" font-size="13" font-weight="600" fill="#151515">Suspend and resume</text>
+  <text x="28" y="252" font-size="11" fill="#6a6e73" font-family="'Red Hat Mono', Menlo, monospace">suspend 18:00, resume 8:00</text>
+  <rect x="295.3" y="224" width="130.5" height="28" rx="4" fill="#0066cc" stroke="#004080"/>
+  <rect x="425.8" y="224" width="228.4" height="28" rx="4" fill="#f0ab00" stroke="#c58c00"/>
+  <rect x="654.2" y="224" width="163.2" height="28" rx="4" fill="#0066cc" stroke="#004080"/>
+  <line x1="295.3" y1="74" x2="295.3" y2="276" stroke="#c9190b" stroke-width="2"/>
+  <text x="297.3" y="290" font-size="11" fill="#c9190b" text-anchor="middle">deployed</text>
+  <rect x="409.5" y="298" width="16" height="14" rx="3" fill="#0066cc" stroke="#004080"/>
+  <text x="431.5" y="309" font-size="11" fill="#6a6e73">the route takes messages</text>
+  <rect x="588.9" y="298" width="16" height="14" rx="3" fill="#f0ab00" stroke="#c58c00"/>
+  <text x="610.9" y="309" font-size="11" fill="#6a6e73">the consumer is suspended</text>
+</svg>

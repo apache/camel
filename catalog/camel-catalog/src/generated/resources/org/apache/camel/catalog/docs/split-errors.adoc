@@ -1,0 +1,474 @@
+= Splitting When Parts Fail
+:description: What the Split EIP does when a part fails, and how to stop, tolerate some errors, or treat the whole message as one unit of work.
+:tabs-sync-option:
+
+A part of a message can fail, such as one line of a file that has a wrong format. This page is about what happens to the
+other parts, and to the message. The xref:split-eip.adoc[Split] page has the basics.
+
+[summary="What the Split EIP does by default when a part fails, and with stopOnException, maxFailedRecords, errorThreshold and shareUnitOfWork",summary-hash=3b84d82c]
+== What Happens When a Part Fails
+
+image::eip/split-errors.svg["A message of six parts, where part 3 and part 5 fail. By default, all parts are processed, and then the message fails with the last exception. With stopOnException the split stops at part 3. With maxFailedRecords 2 it stops at part 5, and with 3 the message goes on. With errorThreshold 0.3 it stops at part 3. With a dead letter channel, the two parts are sent to the dead letter queue, and the message goes on. With shareUnitOfWork as well, the whole message is sent to the queue for each failed part, and the message ends."]
+
+*By default*, the Splitter processes all the parts. Then the message fails with the last exception, so the steps after the
+split do not run.
+
+*An error handler that handles the exception*, such as a xref:dead-letter-channel.adoc[Dead Letter Channel], changes this.
+It takes care of each part that fails, and for the Splitter this part has not failed. So the message goes on after the split.
+
+[cols="1,1",options="header"]
+|===
+| You want | Use
+
+| The good parts, and the bad ones in a dead letter queue | A dead letter channel, and no option on the Split
+| Nothing after the first bad part | `stopOnException`
+| To accept a few bad parts, but not a file that is all wrong | `maxFailedRecords` or `errorThreshold`
+| The whole message in the dead letter queue when a part is bad | `shareUnitOfWork` with `stopOnException`
+| To decide in Java code | An `AggregationStrategy` that looks at the exception, see <<_errors_in_the_aggregationstrategy>>
+|===
+
+[summary="By default the split goes on after a failed part; stopOnException stops it and lets the error handler handle the exception",summary-hash=f474505f]
+== Stop processing in case of exception
+
+When the 17th of 1000 rows fails, the Splitter by default processes the other 983 rows, and then the message fails.
+
+With `stopOnException`, the Splitter stops at the 17th row, and the message fails with its exception:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:start")
+    .split(body().tokenize(",")).stopOnException()
+        .process(new MyProcessor())
+        .to("mock:split")
+    .end()
+    .to("direct:cheese");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:start"/>
+    <split stopOnException="true">
+        <tokenize token=","/>
+        <process ref="myProcessor"/>
+        <to uri="mock:split"/>
+    </split>
+    <to uri="direct:cheese"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - split:
+            stopOnException: true
+            expression:
+              tokenize:
+                token: ","
+            steps:
+              - process:
+                  ref: myProcessor
+              - to:
+                  uri: mock:split
+        - to:
+            uri: direct:cheese
+----
+====
+
+When `MyProcessor` throws an exception, the Splitter does not process the rest of the parts, and the message is not sent to
+`direct:cheese`.
+
+With `parallelProcessing`, other parts can be in progress at that moment, or even be done. So more parts than the ones
+before the failure may have been processed.
+
+[summary="An AggregationStrategy decides what a failed part means: getException on the new exchange, and the input exchange to keep the original message",summary-hash=6a7b1225]
+== Errors in the AggregationStrategy
+
+An `AggregationStrategy` gets every part, also the ones that failed. The exchange that it returns is the result of the split,
+so the strategy decides whether the message fails. This one returns the input message, and puts the parts that failed in a header:
+
+._Java-only: an AggregationStrategy is Java code_
+[source,java]
+----
+public class CollectFailedParts implements AggregationStrategy {
+
+    @Override
+    public Exchange aggregate(Exchange oldExchange, Exchange newExchange) {
+        return newExchange; // not used, the method with the input exchange is called
+    }
+
+    @Override
+    public Exchange aggregate(Exchange oldExchange, Exchange newExchange, Exchange inputExchange) {
+        if (newExchange.getException() != null) {
+            String failed = inputExchange.getMessage().getHeader("failed", "", String.class);
+            inputExchange.getMessage().setHeader("failed",
+                    failed + newExchange.getMessage().getBody(String.class) + "\n");
+        }
+        return inputExchange;
+    }
+}
+----
+
+The message goes on after the split. When the parts 3 and 5 fail, the header `failed` has these two.
+
+A strategy that only combines the bodies can hide errors, or not: it often returns the first exchange, so the message fails when
+the first part failed, and goes on when any other part failed. So look at `newExchange.getException()` in each strategy that you write.
+
+[summary="The Stop EIP ends only the current part, or the whole split with stopOnException; reading only the first lines of a file in a processor",summary-hash=4bbc0290]
+== Stopping a split early
+
+By default, the Splitter goes through all the parts. The xref:stop-eip.adoc[Stop] EIP inside the split block ends
+only the current split message, and the Splitter goes on with the next part. With `stopOnException`, the Stop EIP
+ends the whole split instead: the Splitter routes no more parts, and the steps after the split are not run either,
+as the exchange is stopped.
+
+The `CamelSplitComplete` property is set by the Splitter on each part. Setting it in the route does not end the split.
+
+To read only the first lines of a large file and go on with the route, do not split it. Read the lines in a
+processor or bean from the body as a stream, and close the stream:
+
+[source,java]
+----
+from("file:inbox")
+    .process(exchange -> {
+        List<String> lines = new ArrayList<>();
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(
+                exchange.getMessage().getBody(InputStream.class), StandardCharsets.UTF_8))) {
+            String line;
+            while (lines.size() < 10 && (line = reader.readLine()) != null) {
+                lines.add(line);
+            }
+        }
+        exchange.setVariable("firstLines", lines);
+    })
+    .to("direct:next");
+----
+
+The body of the File consumer is the file, and each `getBody(InputStream.class)` opens the file again, so the body
+is still the whole file for the rest of the route.
+
+[summary="stopOnException is all or nothing; maxFailedRecords and errorThreshold let the split continue through some failures",summary-hash=8d7a8efe]
+== Error handling with maxFailedRecords and errorThreshold
+
+The `stopOnException` option is all-or-nothing: a single failure stops the entire split.
+For more fine-grained control, the Splitter provides two error threshold options that let processing
+continue through some failures while stopping when the error rate becomes unacceptable.
+
+[summary="maxFailedRecords sets the number of failed parts that aborts the split with an exception, in Java, XML and YAML",summary-hash=1de4877d]
+=== maxFailedRecords
+
+The `maxFailedRecords` option sets the maximum number of failed split items before aborting.
+Processing continues as long as the failure count stays below this threshold. When the threshold
+is reached, the splitter stops and sets an exception on the exchange.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:start")
+    .split(body()).maxFailedRecords(5)
+        .process(exchange -> {
+            // processing logic that may throw exceptions
+        })
+        .to("mock:result");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:start"/>
+    <split maxFailedRecords="5">
+        <simple>${body}</simple>
+        <process ref="myProcessor"/>
+        <to uri="mock:result"/>
+    </split>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - split:
+            maxFailedRecords: 5
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - process:
+                  ref: myProcessor
+              - to:
+                  uri: mock:result
+----
+====
+
+In this example, the first 4 failures are tolerated and processing continues.
+When the 5th failure occurs, the splitter stops and the exchange will have an exception set.
+
+[summary="errorThreshold as a failure ratio 0.0-1.0; combined with maxFailedRecords; not with stopOnException; parallelProcessing gives varying ratios",summary-hash=fe28c43a]
+=== errorThreshold
+
+The `errorThreshold` option sets the maximum allowed failure ratio as a fraction between 0.0 and 1.0.
+After each failure, the ratio of failed items to total processed items is calculated. If this ratio
+meets or exceeds the threshold, the splitter stops.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:start")
+    .split(body()).errorThreshold(0.5)
+        .process(exchange -> {
+            // processing logic that may throw exceptions
+        })
+        .to("mock:result");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:start"/>
+    <split errorThreshold="0.5">
+        <simple>${body}</simple>
+        <process ref="myProcessor"/>
+        <to uri="mock:result"/>
+    </split>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - split:
+            errorThreshold: 0.5
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - process:
+                  ref: myProcessor
+              - to:
+                  uri: mock:result
+----
+====
+
+In this example, if 50% or more of the processed items have failed, the splitter stops.
+
+Both `maxFailedRecords` and `errorThreshold` can be combined. The splitter stops when either
+threshold is exceeded.
+
+When the splitter stops because a threshold is reached, the exchange keeps the original input message
+and has the exception set, the same as with `stopOnException`.
+
+IMPORTANT: Only a part that fails for the Splitter counts. When an error handler handles the exception, such as a dead
+letter channel or `onException` with `handled`, or a `doCatch` in the split, the part counts as a success and the threshold is never reached.
+
+IMPORTANT: The `stopOnException` option is mutually exclusive with `maxFailedRecords` and
+`errorThreshold`. You cannot use `stopOnException` together with either of these options.
+
+NOTE: When error thresholds are configured, individual item exceptions are cleared from sub-exchanges
+after being recorded in the `SplitResult`. This means a custom `AggregationStrategy` will not see
+individual item exceptions — use the `SplitResult` exchange property to access failure details instead.
+
+NOTE: When using `errorThreshold` with `parallelProcessing`, the failure ratio may vary slightly
+between runs because the ratio is calculated as failures are reported, and the order in which
+parallel items complete is non-deterministic. For deterministic abort behavior with parallel
+processing, prefer `maxFailedRecords` (absolute count) over `errorThreshold` (ratio).
+
+[summary="The CamelSplitResult exchange property with SplitResult: total, success and failure counts, isAborted, and the failures with index and exception",summary-hash=d82db327]
+=== SplitResult
+
+When `maxFailedRecords` or `errorThreshold` is configured, the splitter makes a
+`SplitResult` object available as an exchange property (`CamelSplitResult`) after the split completes.
+This provides structured information about the outcome:
+
+[source,java]
+----
+Exchange result = template.send("direct:start",
+        e -> e.getIn().setBody(myItems));
+
+SplitResult splitResult = result.getProperty(Exchange.SPLIT_RESULT, SplitResult.class);
+if (splitResult != null) {
+    int total = splitResult.getTotalItems();       // total items (or chunks when group() is used)
+    int success = splitResult.getSuccessCount();   // successful items
+    int failures = splitResult.getFailureCount();  // failed items
+    boolean aborted = splitResult.isAborted();     // true if a threshold was exceeded
+
+    // inspect individual failures
+    for (SplitResult.Failure failure : splitResult.getFailures()) {
+        int index = failure.index();               // 0-based index of failed item
+        Exception ex = failure.exception();        // the exception that occurred
+    }
+}
+----
+
+[summary="shareUnitOfWork with a dead letter channel and useOriginalMessage: the whole message goes to the DLQ; on completions; waitForTaskToComplete",summary-hash=592af21c]
+== Sharing unit of work
+
+By default, each part has a unit of work of its own. For the error handler, the original message of a part is the part, and so
+this is what a dead letter channel with `useOriginalMessage` sends to the dead letter queue.
+
+When the message is a success or a failure as a whole, you want the whole message in the dead letter queue instead.
+For this, share the unit of work of the message with its parts, and stop at the first part that fails:
+
+[tabs]
+====
+
+Java::
++
+[source,java]
+----
+errorHandler(deadLetterChannel("mock:dead").useOriginalMessage()
+        .maximumRedeliveries(3).redeliveryDelay(0));
+
+from("direct:start")
+    .to("mock:a")
+    // share unit of work in the splitter, which tells Camel to propagate failures from
+    // processing the split messages back to the result of the splitter, which allows
+    // it to act as a combined unit of work
+    .split(body().tokenize(",")).shareUnitOfWork().stopOnException()
+        .to("mock:b")
+        .to("direct:line")
+    .end()
+    .to("mock:result");
+
+from("direct:line")
+    .to("log:line")
+    .process(new MyProcessor())
+    .to("mock:line");
+----
+
+XML::
++
+[source,xml]
+----
+<!-- define error handler as DLC, with use original message enabled -->
+<routeConfiguration>
+  <errorHandler>
+    <deadLetterChannel deadLetterUri="mock:dead" useOriginalMessage="true">
+      <redeliveryPolicy maximumRedeliveries="3" redeliveryDelay="0"/>
+    </deadLetterChannel>
+  </errorHandler>
+</routeConfiguration>
+
+<route>
+  <from uri="direct:start"/>
+  <to uri="mock:a"/>
+  <!-- share unit of work in the splitter, which tells Camel to propagate failures from
+       processing the split messages back to the result of the splitter, which allows
+       it to act as a combined unit of work -->
+  <split shareUnitOfWork="true" stopOnException="true">
+    <tokenize token=","/>
+    <to uri="mock:b"/>
+    <to uri="direct:line"/>
+  </split>
+  <to uri="mock:result"/>
+</route>
+
+<!-- route for processing each split line -->
+<route>
+  <from uri="direct:line"/>
+  <to uri="log:line"/>
+  <process ref="myProcessor"/>
+  <to uri="mock:line"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- errorHandler:
+    deadLetterChannel:
+      deadLetterUri: mock:dead
+      useOriginalMessage: true
+      redeliveryPolicy:
+        maximumRedeliveries: 3
+        redeliveryDelay: "0"
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - to:
+            uri: mock:a
+        - split:
+            shareUnitOfWork: true
+            stopOnException: true
+            expression:
+              tokenize:
+                token: ","
+            steps:
+              - to:
+                  uri: mock:b
+              - to:
+                  uri: direct:line
+        - to:
+            uri: mock:result
+
+- route:
+    from:
+      uri: direct:line
+      steps:
+        - to:
+            uri: log:line
+        - process:
+            ref: myProcessor
+        - to:
+            uri: mock:line
+----
+
+====
+
+This is what happens when a part fails:
+
+. The error handler tries the part again, up to three times.
+. It sends the original message to the dead letter queue. As the unit of work is shared, this is the whole message and not the part.
+. The Splitter stops, because of `stopOnException`.
+. The message ends. It is not sent to `mock:result`.
+
+IMPORTANT: Without `stopOnException`, the Splitter goes on with the other parts, and each part that fails sends the
+whole message to the dead letter queue again. A message with five bad parts is then five times in the queue.
+
+The parts that were processed before the failure are not undone. When the whole message is sent again from the dead letter queue,
+they are processed again. An xref:idempotentConsumer-eip.adoc[Idempotent Consumer] in the split can skip them.
+
+With a shared unit of work, the on completions of the message (such as the consumer committing or rolling back the
+file) run when the Splitter is done, with its outcome. A split message sent to an asynchronous endpoint such as `seda`
+hands over only the on completions that the split message added itself; use `waitForTaskToComplete=Always` on the
+endpoint to make the split wait for it.
+
+[summary="Links to the Split page, big messages, the dead letter channel and the error handler",summary-hash=35c67609]
+== See Also
+
+* xref:split-eip.adoc[Split]
+* xref:split-streaming.adoc[Splitting Big Messages]
+* xref:dead-letter-channel.adoc[Dead Letter Channel]
+* xref:manual:ROOT:error-handler.adoc[Error Handler]

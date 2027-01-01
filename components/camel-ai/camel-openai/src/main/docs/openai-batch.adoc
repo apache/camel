@@ -14,7 +14,7 @@ Four operations cover the flow:
 * `batch-cancel` - cancels a batch that is still running
 * `batch-results` - downloads the output file, or the error file
 
-[summary="batch body as JSONL (File, InputStream, String) or a Map keyed by custom_id; String values built from model, systemMessage etc.; batchEndpoint",summary-hash=1747497b]
+[summary="batch body as JSONL (File, InputStream, String) or a Map keyed by custom_id; String values built from model, systemMessage etc.; batchEndpoint",summary-hash=481bc168]
 == Building the input
 
 The body of the `batch` operation is either the JSONL itself (`File`, `Path`, `WrappedFile`, `InputStream`,
@@ -68,7 +68,11 @@ YAML::
       uri: direct:classify
       steps:
         - to:
-            uri: "openai:batch?batchEndpoint=/v1/chat/completions&model=gpt-4o-mini&systemMessage=Classify the ticket"
+            uri: "openai:batch"
+            parameters:
+              batchEndpoint: /v1/chat/completions
+              model: gpt-4o-mini
+              systemMessage: Classify the ticket
         - log:
             message: "Batch ${header.CamelOpenAIBatchId} is ${header.CamelOpenAIBatchStatus}"
 ----

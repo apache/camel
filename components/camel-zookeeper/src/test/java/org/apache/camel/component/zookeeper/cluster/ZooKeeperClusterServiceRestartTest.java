@@ -35,7 +35,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import static org.awaitility.Awaitility.await;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -95,6 +97,25 @@ class ZooKeeperClusterServiceRestartTest {
         serviceA.stop();
         await().atMost(20, TimeUnit.SECONDS).untilAsserted(
                 () -> assertTrue(viewB.getLocalMember().isLeader(), "The restarted service did not take the leadership"));
+    }
+
+    @Test
+    void servicesWithoutAnIdElectOneLeader() throws Exception {
+        ZooKeeperClusterService serviceA = newService(null);
+        CamelClusterView viewA = serviceA.getView(NAMESPACE);
+        await().atMost(20, TimeUnit.SECONDS).until(() -> viewA.getLocalMember().isLeader());
+
+        ZooKeeperClusterService serviceB = newService(null);
+        CamelClusterView viewB = serviceB.getView(NAMESPACE);
+        await().atMost(20, TimeUnit.SECONDS).until(() -> viewB.getMembers().size() == 2);
+        assertFalse(viewB.getLocalMember().isLeader());
+        assertNotEquals(serviceA.getId(), serviceB.getId());
+
+        // the generated id stays when the service is started again
+        String id = serviceB.getId();
+        serviceB.stop();
+        serviceB.start();
+        assertEquals(id, serviceB.getId());
     }
 
     private ZooKeeperClusterService newService(String id) throws Exception {

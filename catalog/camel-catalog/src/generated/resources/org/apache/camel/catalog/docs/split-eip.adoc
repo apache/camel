@@ -6,47 +6,31 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-How can we process a message if it contains multiple elements, each of which may have to be processed in a different way?
+Takes a message with many elements apart, such as an order with its items or a file with its lines, and runs the steps in it once for each element.
 
 image::eip/Sequencer.gif["A new order with three items goes through a splitter, and comes out as three messages with an order item each"]
 
-Use a Splitter to break out the composite message into a series of individual messages, each containing data related to one item.
+It is the https://www.enterpriseintegrationpatterns.com/patterns/messaging/Sequencer.html[Splitter] from the xref:enterprise-integration-patterns.adoc[EIP patterns]. Two more pages go with this one:
 
-The http://www.enterpriseintegrationpatterns.com/patterns/messaging/Sequencer.html[Splitter] from the xref:enterprise-integration-patterns.adoc[EIP patterns] allows you to split a message into a number of pieces and process them individually.
+* xref:split-streaming.adoc[Splitting Big Messages]: big files with little memory, and going on where the last run stopped
+* xref:split-errors.adoc[Splitting When Parts Fail]: how to stop, to tolerate some errors, or to treat the message as a whole
 
-[summary="The table of options of the Split EIP",summary-hash=a2c40cd3]
-== Options
+[summary="Each item of a JSON order goes to direct:item, then the whole order goes on; split with jq; Java, XML and YAML; diagram",summary-hash=d70c6b7e]
+== [[_using_split]][[_ending_a_split_block]]Example
 
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
-[summary="The table of exchange properties of the Split EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
-
-[summary="Splitting the body into lines with tokenize and a new-line token, sending each part to direct:b, in Java, XML and YAML",summary-hash=b44c0c8e]
-== Using Split
-
-The following example shows how to take a request from the `direct:a` endpoint,
-then split into sub messages, which each are sent to the `direct:b` endpoint.
-
-The example splits the message body using a tokenizer to split into lines
-using the new-line character as separator.
+The body is an order in JSON. Each item goes to `direct:item`. When all of them are done, the order goes to `direct:done`:
 
 [tabs]
 ====
-
 Java::
 +
 [source,java]
 ----
-from("direct:a")
-    .split(body().tokenize("\n"))
-        .to("direct:b");
+from("direct:order")
+    .split().jq(".items[]")
+        .to("direct:item")
+    .end()
+    .to("direct:done");
 ----
 
 XML::
@@ -54,11 +38,12 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="direct:a"/>
+  <from uri="direct:order"/>
   <split>
-    <tokenize token="\n"/>
-    <to uri="direct:b"/>
+    <jq>.items[]</jq>
+    <to uri="direct:item"/>
   </split>
+  <to uri="direct:done"/>
 </route>
 ----
 
@@ -68,45 +53,85 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:a
+      uri: direct:order
       steps:
         - split:
             expression:
-              tokenize:
-                token: "\n"
+              jq:
+                expression: ".items[]"
             steps:
               - to:
-                  uri: direct:b
+                  uri: direct:item
+        - to:
+            uri: direct:done
 ----
 ====
+
+[source,json]
+----
+{"id": 7, "items": [{"sku": "pen"}, {"sku": "book"}]}
+----
 
 The route above, drawn by Camel:
 
-image::eip/route-split.png["Diagram: from direct:a to a split of the body by line, with direct:b in it",268]
+image::eip/route-split.png["Diagram: from direct:order to a split of the items, with direct:item in it, and then to direct:done",268]
 
-[summary="Default split by type: Collection, Map entries, arrays, Iterator, Iterable, NodeList, String by comma; delimiter=single; body() or simple",summary-hash=9638e8fa]
-=== Splitting the message body
+* `direct:item` is called for `{"sku":"pen"}`, and then for `{"sku":"book"}`, one after the other.
+* `direct:done` gets the order as it was before the Split. To get the results of the parts instead, see <<_aggregating,Joining the Results>>.
+* In Java, `end()` is the end of the Split. Without it, `direct:done` would be called for each item.
 
-A common use case is to split a list/set/collection/map, array, or something that is iterable
-from the message body.
+[summary="Table: body() for lists and maps, tokenize for lines, jq or JSONPath for JSON, XPath or xtokenize for XML, unmarshal for CSV, a bean",summary-hash=5f250e00]
+== [[_splitting_the_message_body]][[_splitting_with_an_expression]]How to Split What
 
-The Split EIP will by default split the message body based on the value type:
+[cols="2,3",options="header"]
+|===
+| You have | Split with
 
-- `java.util.Collection`:  splits by each element from the collection/list/set.
-- `java.util.Map`:  splits by each `Map.Entry` from the map. A JSON object unmarshalled into a `Map` is therefore split into its fields.
-- `Object[]`:  splits the array by each element
-- `Iterator`:  splits by the iterator
-- `Iterable`:  splits by the iterable
-- `org.w3c.dom.NodeList`:  splits the XML document by each element from the list
-- `String`:  splits the string value by comma as separator
+| A list, an array, or another Java collection
+| The body itself: `split(body())` in Java, or the xref:languages:simple-language.adoc[Simple] expression `+${body}+`
 
-For any other type, the message body is not split, and instead used _as-is_, meaning that
-the Split EIP will be split into a single message (the same).
+| Lines of text
+| xref:languages:tokenize-language.adoc[Tokenize] with the token `\n`
 
-To not split the value, whatever its type, set `delimiter` to `single`: the whole value, such as a `Map` or a `List`,
-is then the body of one split message.
+| JSON
+| xref:languages:jq-language.adoc[jq], such as `.items[]`, or xref:languages:jsonpath-language.adoc[JSONPath]
 
-To use this with the splitter, you should _just_ use body as the expression:
+| XML
+| xref:languages:xpath-language.adoc[XPath], such as `//item`, or xref:languages:xtokenize-language.adoc[XML Tokenize] for big files
+
+| CSV and other formats with records
+| xref:unmarshal-eip.adoc[Unmarshal] first, and then the body
+
+| A Zip or Tar file
+| The body, after xref:unmarshal-eip.adoc[unmarshal] with the xref:dataformats:zipFile-dataformat.adoc[Zip File] data format
+
+| Something else
+| A method of a xref:languages:bean-language.adoc[bean] that returns a list or an iterator
+|===
+
+When you split the body, its type decides what a part is:
+
+[cols="2,3",options="header"]
+|===
+| Type | Parts
+
+| `Collection`, `Iterable`, `Iterator`, array
+| Each element
+
+| `Map`
+| Each entry. This is also so for a JSON object that you have unmarshalled.
+
+| `String`
+| Split at each comma, see <<_splitting_with_a_delimiter>>
+
+| Any other type
+| One part, with the whole body
+|===
+
+[summary="delimiter splits a String at another character than a comma; delimiter=single turns splitting off; Java, XML and YAML",summary-hash=431a39e6]
+=== Splitting With a Delimiter
+
+A `String` is split at each comma. For another character, set `delimiter`. This route splits text such as `pen;book;ink`:
 
 [tabs]
 ====
@@ -114,64 +139,10 @@ Java::
 +
 [source,java]
 ----
-from("direct:splitUsingBody")
-    .split(body())
-        .to("mock:result");
-----
-
-XML::
-+
-In XML, you use xref:components:languages:simple-language.adoc[Simple] to refer to the message body:
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:splitUsingBody"/>
-  <split>
-     <simple>${body}</simple>
-     <to uri="mock:result"/>
-  </split>
-</route>
-----
-
-YAML::
-+
-In YAML, you use xref:components:languages:simple-language.adoc[Simple] to refer to the message body:
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:splitUsingBody
-      steps:
-        - split:
-            expression:
-              simple:
-                expression: "${body}"
-            steps:
-              - to:
-                  uri: mock:result
-----
-====
-
-[summary="The delimiter option instead of the Tokenize language, splitting the body on new lines, in Java, XML and YAML",summary-hash=a23b0b09]
-=== Splitting with a delimiter
-
-The Split EIP has special support for splitting using a delimiter, instead of using
-xref:components:languages:tokenize-language.adoc[Tokenize] language.
-
-The first example can also be done as follows:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-from("direct:a")
-    .split(body()).delimiter("\n")
-        .to("direct:b");
+from("direct:names")
+    .split(body()).delimiter(";")
+        .to("direct:name")
+    .end();
 ----
 
 XML::
@@ -179,10 +150,10 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="direct:a"/>
-  <split delimiter="\n">
+  <from uri="direct:names"/>
+  <split delimiter=";">
     <simple>${body}</simple>
-    <to uri="direct:b"/>
+    <to uri="direct:name"/>
   </split>
 </route>
 ----
@@ -193,73 +164,25 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:a
+      uri: direct:names
       steps:
         - split:
-            delimiter: "\n"
+            delimiter: ";"
             expression:
               simple:
                 expression: "${body}"
             steps:
               - to:
-                  uri: direct:b
+                  uri: direct:name
 ----
 ====
 
-[summary="Splitting with any language such as XPath; an XPath inside the split starts above the part root element, use /*/@sku, with namespaces",summary-hash=3b5b3f8f]
-=== Splitting with an expression
+With the delimiter `single`, nothing is split, whatever the type is: there is one part with the whole body.
 
-The splitter can use any xref:manual:ROOT:expression.adoc[Expression],
-so you could use any of the supported languages such as
-xref:components:languages:simple-language.adoc[Simple], xref:components:languages:xpath-language.adoc[XPath],
-xref:components:languages:jsonpath-language.adoc[JSonPath], xref:components:languages:groovy-language.adoc[Groovy] to perform the split.
+[summary="Inside a split with XPath, a path must start at the root of the part: /*/@sku and not @sku; namespaces; Java, XML and YAML",summary-hash=2221dacc]
+=== XPath in the Split
 
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("activemq:my.queue")
-    .split(xpath("//foo/bar"))
-        .to("file:some/directory");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="activemq:my.queue"/>
-    <split>
-        <xpath>//foo/bar</xpath>
-        <to uri="file:some/directory"/>
-    </split>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: activemq:my.queue
-      steps:
-        - split:
-            expression:
-              xpath:
-                expression: //foo/bar
-            steps:
-              - to:
-                  uri: file:some/directory
-----
-====
-
-When you split with XPath, each part is evaluated as its own document, with the node as its root element.
-An XPath inside the split, for example to set a variable from the part, starts a relative path at that document,
-above the root element: `@sku` finds nothing there, and gives empty text with no error.
-Start the path at the root element instead:
+When you split with XPath, each part is a document of its own. So start the paths in the Split at its root element. `@sku` finds nothing, with no error, and `/*/@sku` is right:
 
 [tabs]
 ====
@@ -274,14 +197,14 @@ from("direct:stock")
         // not @sku or s:available: they start above the item element
         .setVariable("sku", xpath("/*/@sku", String.class, ns))
         .setVariable("available", xpath("/s:item/s:available", String.class, ns))
-        .to("mock:item");
+        .to("direct:item");
 ----
 
 XML::
 +
 [source,xml]
 ----
-<routes xmlns="http://camel.apache.org/schema/xml-io" xmlns:s="urn:acme:stock">
+<camel xmlns:s="urn:acme:stock">
   <route>
     <from uri="direct:stock"/>
     <split>
@@ -293,10 +216,10 @@ XML::
       <setVariable name="available">
         <xpath resultType="String">/s:item/s:available</xpath>
       </setVariable>
-      <to uri="mock:item"/>
+      <to uri="direct:item"/>
     </split>
   </route>
-</routes>
+</camel>
 ----
 
 YAML::
@@ -332,19 +255,16 @@ YAML::
                         - key: s
                           value: urn:acme:stock
               - to:
-                  uri: mock:item
+                  uri: direct:item
 ----
 ====
 
 See xref:next@components:languages:xpath-language.adoc#_xpath_inside_a_split[XPath inside a Split] for more.
 
-[summary="parallelProcessing processes each part on its own thread; synchronous to keep the calling thread; AggregationStrategy aggregates one at a time",summary-hash=0c3b2577]
-=== Splitting with parallel processing
+[summary="group=3 puts 3 parts into one message with a List body; the last can be smaller; Java, XML and YAML",summary-hash=ef4a56a9]
+== [[_chunking_with_group]]Many Elements in One Part
 
-You can enable parallel processing with Split EIP so each split message
-is processed by its own thread in parallel.
-
-The example below enabled parallel mode:
+It is often faster to process 100 rows at once than one at a time. With `group`, each part is a list with that many elements:
 
 [tabs]
 ====
@@ -352,11 +272,10 @@ Java::
 +
 [source,java]
 ----
-from("direct:a")
-  .split(body()).parallelProcessing()
-    .to("direct:b")
-    .to("direct:c")
-    .to("direct:d");
+from("direct:rows")
+    .split(body()).group(100)
+        .to("direct:insertRows")
+    .end();
 ----
 
 XML::
@@ -364,13 +283,11 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="direct:a"/>
-    <split parallelProcessing="true">
-        <simple>${body}</simple>
-        <to uri="direct:b"/>
-        <to uri="direct:c"/>
-        <to uri="direct:d"/>
-    </split>
+  <from uri="direct:rows"/>
+  <split group="100">
+    <simple>${body}</simple>
+    <to uri="direct:insertRows"/>
+  </split>
 </route>
 ----
 
@@ -380,42 +297,27 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:a
+      uri: direct:rows
       steps:
         - split:
-            parallelProcessing: true
+            group: 100
             expression:
               simple:
                 expression: "${body}"
             steps:
               - to:
-                  uri: direct:b
-              - to:
-                  uri: direct:c
-              - to:
-                  uri: direct:d
+                  uri: direct:insertRows
 ----
 ====
 
-[IMPORTANT]
-====
-When parallel processing is enabled, then the Camel routing engin will continue processing
-using last used thread from the parallel thread pool. However, if you want to use the original
-thread that called the splitter, then make sure to enable the synchronous option as well.
-====
+With 250 rows, there are three parts: with 100, 100 and 50 rows.
 
-With `parallelProcessing`, the split messages are processed in parallel, but the `AggregationStrategy` aggregates
-them one at a time. So do the slow work in the steps of the Split, and not in the `AggregationStrategy`.
+The xref:languages:tokenize-language.adoc[Tokenize] language has its own `group` option. It joins lines to one text, and not to a list. See xref:split-streaming.adoc#_splitting_files_by_grouping_n_lines_together[Splitting files by grouping N lines together].
 
-[summary="end() in Java DSL to continue routing after the split; the closing split tag in XML; YAML steps after the split",summary-hash=32df0108]
-=== Ending a Split block
+[summary="aggregationStrategy joins the results of the parts into one message, here a list; without it the original message goes on; Java, XML and YAML",summary-hash=d9e66453]
+== [[_aggregating]][[_split_and_aggregate_example]][[_what_is_returned_from_split_eip_when_its_complete]]Joining the Results
 
-You may want to continue routing the exchange after the Split EIP. In Java DSL you need to use `end()`
-to mark where split ends, and where other EIPs can be added to continue the route.
-
-In the example below then sending to mock:result happens after the Split EIP has finished.
-In other words, the message should finish splitting the entire message before the message
-continues.
+After the Split, the route goes on with the original message. What the steps did to the parts is gone. To go on with the results, set an xref:aggregation-strategy.adoc[aggregation strategy], which says how to join them. This route asks for the price of each item, and returns a list with all the prices:
 
 [tabs]
 ====
@@ -423,30 +325,93 @@ Java::
 +
 [source,java]
 ----
-from("direct:a")
-  .split(body()).parallelProcessing()
-    .to("direct:b")
-    .to("direct:c")
-    .to("direct:d")
-  .end()
-  .to("mock:result");
+from("direct:prices")
+    .split(body(), new GroupedBodyAggregationStrategy())
+        .to("http:shop.acme.com/price")
+        .convertBodyTo(String.class)
+    .end()
+    .log("All prices: ${body}");
 ----
 
 XML::
 +
-And in XML its intuitive as `</split>` marks the end of the block:
+[source,xml]
+----
+<camel>
+
+  <bean name="toList"
+        type="org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy"/>
+
+  <route>
+    <from uri="direct:prices"/>
+    <split aggregationStrategy="toList">
+      <simple>${body}</simple>
+      <to uri="http:shop.acme.com/price"/>
+      <convertBodyTo type="String"/>
+    </split>
+    <log message="All prices: ${body}"/>
+  </route>
+
+</camel>
+----
+
+YAML::
++
+[source,yaml]
+----
+- beans:
+    - name: toList
+      type: org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy
+- route:
+    from:
+      uri: direct:prices
+      steps:
+        - split:
+            aggregationStrategy: toList
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - to:
+                  uri: http:shop.acme.com/price
+              - convertBodyTo:
+                  type: String
+        - log:
+            message: "All prices: ${body}"
+----
+====
+
+The results are in the order of the parts, also with `parallelProcessing`. With `streaming` as well, they are in the order in which they were ready.
+
+NOTE: An xref:aggregate-eip.adoc[Aggregate] EIP _in_ the Split does not change what comes out of the Split. It works on its own, and sends its groups only to its own steps.
+
+[summary="parallelProcessing runs up to 10 parts at the same time; executorService, synchronous; order and speed",summary-hash=292e1fab]
+== [[_splitting_with_parallel_processing]]At the Same Time
+
+By default, one part runs after the other. With `parallelProcessing`, up to 10 run at the same time:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:order")
+    .split().jq(".items[]").parallelProcessing()
+        .to("direct:item")
+    .end();
+----
+
+XML::
 +
 [source,xml]
 ----
 <route>
-    <from uri="direct:a"/>
-    <split parallelProcessing="true">
-        <simple>${body}</simple>
-        <to uri="direct:b"/>
-        <to uri="direct:c"/>
-        <to uri="direct:d"/>
-    </split>
-    <to uri="mock:result"/>
+  <from uri="direct:order"/>
+  <split parallelProcessing="true">
+    <jq>.items[]</jq>
+    <to uri="direct:item"/>
+  </split>
 </route>
 ----
 
@@ -456,49 +421,45 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:a
+      uri: direct:order
       steps:
         - split:
             parallelProcessing: true
             expression:
-              simple:
-                expression: "${body}"
+              jq:
+                expression: ".items[]"
             steps:
               - to:
-                  uri: direct:b
-              - to:
-                  uri: direct:c
-              - to:
-                  uri: direct:d
-        - to:
-            uri: mock:result
+                  uri: direct:item
 ----
 ====
 
-[summary="The original input message is returned unless a custom AggregationStrategy is used; an Aggregate EIP inside the split does not change it",summary-hash=d32d94b8]
-=== What is returned from Split EIP when its complete
+* The route still waits until all the parts are done.
+* For another number of threads, set `executorService` to a xref:manual::threading-model.adoc[thread pool or thread pool profile].
+* The parts do not take part in the transaction of the route, as this belongs to one thread.
+* The steps after the Split run on a thread of the pool. To go on with the first thread, set `synchronous`.
+* The results are joined one at a time. So do the slow work in the steps, and not in the aggregation strategy.
 
-The Splitter will by default return the original input message.
+[summary="CamelSplitComplete is true for the last part, CamelSplitIndex starts at 0, CamelSplitSize; a filter that logs once at the end",summary-hash=bae14818]
+== [[_doing_something_after_the_last_split_message]]First, Last, and How Many
 
-You can control this by using a custom `AggregationStrategy`.
+Each part has these exchange properties:
 
-NOTE: An xref:aggregate-eip.adoc[Aggregate] EIP inside the split block does not change what the Split EIP returns.
-The aggregator works on copies of the split messages, and sends the combined message to its own outputs.
-That message never becomes the result of the Split EIP.
-To combine the split messages into the result, use the `AggregationStrategy` of the Split EIP, as shown in <<_aggregating,Aggregating>>.
+[cols="2,3",options="header"]
+|===
+| Property | Value
 
-[summary="A Filter on CamelSplitComplete for the last part, CamelSplitSize for the total, also in streaming mode; split copies lose headers and variables",summary-hash=23f090e9]
-=== Doing something after the last split message
+| `CamelSplitIndex`
+| The number of the part, from 0
 
-The split messages are copies of the input message, and the Splitter returns the original input message when it is
-complete. So a header, property or variable that you set while processing a split message is gone after the split.
+| `CamelSplitComplete`
+| `true` for the last part
 
-To do something once all the messages are split, such as logging how many lines a file had, use a
-xref:filter-eip.adoc[Filter] inside the split that matches only the last split message.
-The exchange property `CamelSplitComplete` is `true` for the last split message, and `CamelSplitSize` holds the total number of split messages.
-This also works in streaming mode, where `CamelSplitSize` is only set on the last split message (unless the
-iterator only finds its end after the last element, see
-xref:split-eip.adoc#_reading_one_element_at_a_time[Reading one element at a time]).
+| `CamelSplitSize`
+| How many parts there are. With `streaming`, only the last part has it.
+|===
+
+This route logs the number of lines at the end of each file:
 
 [tabs]
 ====
@@ -510,7 +471,7 @@ from("file:inbox")
     .split(body().tokenize("\n")).streaming()
         .to("direct:line")
         .filter(exchangeProperty(Exchange.SPLIT_COMPLETE))
-            .log("File ${file:name} done: ${exchangeProperty.CamelSplitSize} lines")
+            .log("${file:name}: ${exchangeProperty.CamelSplitSize} lines")
         .end()
     .end();
 ----
@@ -526,7 +487,7 @@ XML::
         <to uri="direct:line"/>
         <filter>
             <simple>${exchangeProperty.CamelSplitComplete}</simple>
-            <log message="File ${file:name} done: ${exchangeProperty.CamelSplitSize} lines"/>
+            <log message="${file:name}: ${exchangeProperty.CamelSplitSize} lines"/>
         </filter>
     </split>
 </route>
@@ -554,82 +515,25 @@ YAML::
                       expression: "${exchangeProperty.CamelSplitComplete}"
                   steps:
                     - log:
-                        message: "File ${file:name} done: ${exchangeProperty.CamelSplitSize} lines"
+                        message: "${file:name}: ${exchangeProperty.CamelSplitSize} lines"
 ----
 ====
 
-[summary="Split exchanges are shallow copies: maps copied, mutable values and body parts shared, thread safety; onPrepare with a deep copy Processor",summary-hash=f1b55b80]
-=== What the split messages share
+[summary="Parts are shallow copies: headers and variables are separate, but objects in them are shared; onPrepare makes a deep copy",summary-hash=4cf38d2f]
+== [[_what_the_split_messages_share]]What the Parts Share
 
-Each split message is a new `Exchange`, which is a copy of the input exchange with the split part as its message body.
-The copy is shallow: the headers, attachments, exchange properties and variables are copied into new maps, but their values are not copied.
+Each part has its own copy of the headers, exchange properties and variables. So a part can set a header, and the other parts and the original message do not see it.
 
-* Setting or removing a header, property or variable in a split message does not affect the other split messages,
-  or the input message.
-* A mutable value is the same object in all the split messages and in the input message.
-  For example, when an exchange property holds an `AtomicInteger` or a `List` before the split, all the split messages
-  update the same instance. The change is also visible after the split.
-  With parallel processing, such an object must be thread-safe.
-* The split parts are not copied either. When the body is a `List` of objects, each split message gets the object of the list
-  as its body. A change to that object is also visible in the input message that the Split EIP returns.
+But Camel does not copy the _objects_ in them. A list in an exchange property is the same list for all parts, and also after the Split. The same is true for the elements: when a part changes its `Order` object, the original message has the changed one too.
 
-To give each split message its own copy, use `onPrepare` with a `Processor` that makes a deep copy.
-The processor is called for each split message, before it is routed:
+* This is a simple way to collect something. With `parallelProcessing`, the object must be safe for many threads.
+* To avoid it, set `onPrepare` to a processor that copies the object. Camel calls it for each part first:
 
-[tabs]
-====
-Java::
-+
+._Java-only: a processor that copies the order_
 [source,java]
 ----
-from("direct:start")
-    .split(body()).onPrepare(new DeepCopyOrder())
-        .to("direct:order")
-    .end();
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:start"/>
-    <split onPrepare="deepCopyOrder">
-        <simple>${body}</simple>
-        <to uri="direct:order"/>
-    </split>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - split:
-            expression:
-              simple:
-                expression: "${body}"
-            onPrepare: deepCopyOrder
-            steps:
-              - to:
-                  uri: direct:order
-- beans:
-    - name: deepCopyOrder
-      type: com.example.DeepCopyOrder
-----
-====
-
-In XML and YAML, `onPrepare` refers to the `Processor` bean by its name in the registry.
-A processor that copies the body could look like this:
-
-._Java-only: a Processor is Java code_
-[source,java]
-----
-public class DeepCopyOrder implements Processor {
+@BindToRegistry("copyOrder")
+public class CopyOrder implements Processor {
 
     @Override
     public void process(Exchange exchange) {
@@ -639,102 +543,16 @@ public class DeepCopyOrder implements Processor {
 }
 ----
 
-[summary="aggregationStrategy with a custom MyAggregationStrategy, #class: syntax in XML and YAML; aggregate with 3 exchanges to access the original input",summary-hash=d3de2221]
-=== Aggregating
-
-The `AggregationStrategy` is used for aggregating all the split exchanges together
-as a single response exchange, that becomes the outgoing exchange after the Split EIP block.
-
-The example now aggregates with the `MyAggregationStrategy` class:
-
 [tabs]
 ====
 Java::
 +
 [source,java]
 ----
-from("direct:a")
-  .split(body(), new MyAggregationStrategy())
-    .to("direct:b")
-    .to("direct:c")
-    .to("direct:d")
-  .end()
-  .to("mock:result");
-----
-
-XML::
-+
-And in XML we can refer to the FQN class name with `#class:` syntax as shown below:
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:a"/>
-    <split aggregationStrategy="#class:com.foo.MyAggregationStrategy">
-        <simple>${body}</simple>
-        <to uri="direct:b"/>
-        <to uri="direct:c"/>
-        <to uri="direct:d"/>
-    </split>
-    <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:a
-      steps:
-        - split:
-            aggregationStrategy: "#class:com.foo.MyAggregationStrategy"
-            expression:
-              simple:
-                expression: "${body}"
-            steps:
-              - to:
-                  uri: direct:b
-              - to:
-                  uri: direct:c
-              - to:
-                  uri: direct:d
-        - to:
-            uri: mock:result
-----
-====
-
-[NOTE]
-====
-The Multicast, Recipient List, and Splitter EIPs have special support for using `AggregationStrategy` with
-access to the original input exchange. You may want to use this when you aggregate messages and
-there has been a failure in one of the messages, which you then want to enrich on the original
-input message and return as response; it's the aggregate method with 3 exchange parameters.
-====
-
-[summary="Default mode keeps all parts in memory and knows the split size; streaming mode iterates on demand without a known size",summary-hash=776cbd98]
-=== Splitting modes
-
-The Split EIP operates in two modes when splitting:
-
-- _default mode_:  The message is split into sub messages, which allows to know the total split size. However, this causes all sub messages to be kept temporary in-memory.
-- _streaming mode_:  The message is split on-demand. This uses an iterator to keep track of the splitting index, but avoids loading all sub messages into memory. However, the total size cannot be known ahead of time.
-
-[summary="streaming with tokenize, or a custom bean splitter method returning a List or Iterator; returning a List of Message replaces headers, CamelFileName",summary-hash=5fcde1b0]
-=== Using streaming mode
-
-You can split in streaming mode as shown:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:streaming")
-  .split(body().tokenize(",")).streaming()
-    .to("activemq:my.parts");
+from("direct:orders")
+    .split(body()).onPrepare("copyOrder")
+        .to("direct:changeOrder")
+    .end();
 ----
 
 XML::
@@ -742,222 +560,10 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="direct:streaming"/>
-    <split streaming="true">
-        <tokenize token=","/>
-        <to uri="activemq:my.parts"/>
-    </split>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:streaming
-      steps:
-        - split:
-            streaming: true
-            expression:
-              tokenize:
-                token: ","
-            steps:
-              - to:
-                  uri: activemq:my.parts
-----
-====
-
-You can also supply a custom xref:components:languages:bean-language.adoc[Bean]
-to perform the splitting in streaming mode like this:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:streaming")
-  .split(method(new MyCustomSplitter(), "splitMe")).streaming()
-    .to("activemq:my.parts");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:streaming"/>
-    <split streaming="true">
-        <method ref="#class:com.foo.MyCustomSplitter" method="splitMe"/>
-        <to uri="activemq:my.parts"/>
-    </split>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:streaming
-      steps:
-        - split:
-            streaming: true
-            expression:
-              method:
-                ref: "#class:com.foo.MyCustomSplitter"
-                method: splitMe
-            steps:
-              - to:
-                  uri: activemq:my.parts
-----
-====
-
-Then the custom bean could, for example, be implemented as follows:
-
-[source,java]
-----
-public class MyCustomSplitter {
-
-    public List splitMe(Exchange exchange) {
-        Object body = exchange.getMessage().getBody();
-
-        List answer = new ArrayList();
-        // split the message body how you like
-        return answer;
-    }
-}
-----
-
-The bean should just return something that the splitter can work with when splitting, such as a `List` or `Iterator` etc.
-
-TIP: The bean method `splitMe` uses `Exchange` as parameter, however, Camel supports
-xref:manual:ROOT:bean-binding.adoc[Bean Parameter Binding], which allows using other parameters types instead.
-
-The bean can also return a `List` of `Message` objects, to give each split message headers of its own.
-A returned `Message` replaces the whole message of the split exchange, headers and attachments included.
-So the split message has only the headers set on the returned `Message`, and not the headers of the input message.
-Copy the headers you still need, such as `CamelFileName`:
-
-[source,java]
-----
-public class MyCustomSplitter {
-
-    public List<Message> splitMe(Exchange exchange) {
-        String fileName = exchange.getMessage().getHeader(Exchange.FILE_NAME, String.class);
-        List<Message> answer = new ArrayList<>();
-        for (String line : exchange.getMessage().getBody(String.class).split("\n")) {
-            Message message = new DefaultMessage(exchange.getContext());
-            message.setHeader(Exchange.FILE_NAME, fileName);
-            message.setHeader("lineLength", line.length());
-            message.setBody(line);
-            answer.add(message);
-        }
-        return answer;
-    }
-}
-----
-
-[summary="Streaming takes the next element after the previous part is done; hasNext and next returning null; CamelSplitComplete false, no CamelSplitSize",summary-hash=5b32f740]
-==== Reading one element at a time
-
-In streaming mode (without parallel processing and without `group`), the Splitter takes the next element from the
-iterator only when the previous split message is done, also when it completes asynchronously.
-So an element can be a stream, such as a part of a multipart message read from one input stream, that the route
-consumes before the next element is read.
-
-Such an iterator often cannot tell whether there is a next element without reading it.
-The Splitter calls `hasNext()` right after `next()`, before it routes the element, so `hasNext()` must not wait
-for the element to be consumed: it can answer `true`, and `next()` returns `null` when it finds that there are no more
-elements, with `hasNext()` answering `false` from then on.
-The Splitter skips the `null` element and completes; a `null` element while `hasNext()` still answers `true` is skipped
-too, and the split goes on.
-
-As the end of such an iterator is not known when the last element is routed, the Splitter sets `CamelSplitComplete`
-to `false` on all the split messages, and does not set `CamelSplitSize` on any of them.
-To do something after the last element, use the steps after the Split, or the `onCompletion` method of the
-`AggregationStrategy`.
-In the default (non-streaming) mode, the Splitter reads all the elements before it routes the first one (dropping
-the `null` element), so the size is known and the last split message is complete.
-
-[summary="XPath and Saxon load the whole XML into memory; stream big XML with the Tokenize or XML Tokenize language",summary-hash=5549c69b]
-=== Streaming big XML payloads
-
-[NOTE]
-====
-*Splitting big XML payloads*
-
-The XPath engine in Java and Saxon will load the entire XML content into memory. And thus they are not well suited for very big
-XML payloads. Instead, you can use a custom Expression which will iterate the XML payload in a streamed fashion.
-You can use the Tokenizer language which supports this when you supply the start and end tokens.
-You can use the XMLTokenizer language which is specifically provided for tokenizing XML documents.
-====
-
-There are two tokenizers that can be used to tokenize an XML payload:
-
-- xref:components:languages:tokenize-language.adoc[Tokenize] language
-- xref:components:languages:xtokenize-language.adoc[XML Tokenize] language
-
-[summary="tokenizeXML with start and end tags in streaming mode, xml=true, inheritNamespaceTagName (also *) for namespaces; StAX component alternative",summary-hash=9e4068cc]
-=== Streaming big XML payloads using Tokenize language
-
-The first tokenizer uses the same principle as in the text tokenizer to scan the XML payload and extract a sequence of tokens.
-If you have a big XML payload, from a file source, and want to split it in streaming mode, then you can use the
-xref:components:languages:tokenize-language.adoc[Tokenize] language with start/end tokens to do this with low memory footprint.
-
-[NOTE]
-====
-*StAX component*
-
-The Camel StAX component can also be used to split big XML files in a streaming mode.
-See more details at xref:components::stax-component.adoc[StAX].
-====
-
-For example, you may have an XML payload structured as follows:
-
-[source,xml]
-----
-<orders>
-  <order>
-    <!-- order stuff here -->
-  </order>
-  <order>
-    <!-- order stuff here -->
-  </order>
-...
-  <order>
-    <!-- order stuff here -->
-  </order>
-</orders>
-----
-
-Now to split this big file using xref:components:languages:xpath-language.adoc[XPath]
-would cause the entire content to be loaded into memory. So instead, we can use the
-xref:components:languages:tokenize-language.adoc[Tokenize] language to do this as follows:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("file:inbox")
-  .split().tokenizeXML("order").streaming()
-     .to("activemq:queue:order");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="file:inbox"/>
-  <split streaming="true">
-    <tokenize token="order" xml="true"/>
-    <to uri="activemq:queue:order"/>
+  <from uri="direct:orders"/>
+  <split onPrepare="copyOrder">
+    <simple>${body}</simple>
+    <to uri="direct:changeOrder"/>
   </split>
 </route>
 ----
@@ -968,1084 +574,38 @@ YAML::
 ----
 - route:
     from:
-      uri: file:inbox
+      uri: direct:orders
       steps:
         - split:
-            streaming: true
-            expression:
-              tokenize:
-                token: order
-                xml: true
-            steps:
-              - to:
-                  uri: activemq:queue:order
-----
-====
-
-This will split the file using the tag name of the child nodes (more precisely speaking, the local name of the element without its namespace prefix if any),
-which mean it will grab the content between the `<order>` and `</order>` tags (incl. the tags).
-
-So for example, a split message would be structured as follows:
-
-[source,xml]
-----
-<order>
-  <!-- order stuff here -->
-</order>
-----
-
-If you want to inherit namespaces from a root/parent tag, then you can do this as well by providing the name of the root/parent tag:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-from("file:inbox")
-  .split().tokenizeXML("order", "orders").streaming()
-     .to("activemq:queue:order");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="file:inbox"/>
-  <split streaming="true">
-    <tokenize token="order" inheritNamespaceTagName="orders" xml="true"/>
-    <to uri="activemq:queue:order"/>
-  </split>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: file:inbox
-      steps:
-        - split:
-            streaming: true
-            expression:
-              tokenize:
-                token: order
-                inheritNamespaceTagName: orders
-                xml: true
-            steps:
-              - to:
-                  uri: activemq:queue:order
-----
-====
-
-You can set `inheritNamespaceTagName` property to `*` to include the preceding context in each token (i.e., generating each token enclosed in its ancestor elements). It is noted that each token must share the same ancestor elements in this case.
-The above tokenizer works well on simple structures but has some inherent limitations in handling more complex XML structures.
-
-[summary="xtokenize with a StAX parser, namespaces and path notation; extraction modes i, w, u, t; needs a StAX reader such as Woodstox",summary-hash=fd3d0c21]
-=== Streaming big XML payloads using XML Tokenize language
-
-The second tokenizer (xref:components:languages:xtokenize-language.adoc[XML Tokenize]) uses a StAX parser
-to overcome these limitations. This tokenizer recognizes XML namespaces and also handles simple and complex XML
-structures more naturally and efficiently.
-
-To split with XML namespaces on a tag with a local namespace such as `{urn:shop}order`, we can write:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-var ns = new org.apache.camel.support.builder.Namespaces("ns1", "urn:shop");
-
-from("file:inbox")
-  .split().xtokenize("//ns1:order", 'i', ns).streaming()
-    .to("activemq:queue:order");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="file:inbox"/>
-    <split streaming="true">
-        <xtokenize>//ns1:order
-            <namespace key="ns1" value="urn:shop"/>
-        </xtokenize>
-        <to uri="activemq:queue:order"/>
-    </split>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: file:inbox
-      steps:
-        - split:
-            streaming: true
-            expression:
-              xtokenize:
-                expression: //ns1:order
-                namespace:
-                  - key: ns1
-                    value: urn:shop
-            steps:
-              - to:
-                  uri: activemq:queue:order
-----
-====
-
-Two arguments control the behavior of the tokenizer:
-
-. The first argument specifies the element using a path notation This path notation uses a subset of xpath with wildcard support.
-. The second argument represents the extraction mode.
-
-The available extraction modes are:
-
-[width="100%",cols="3,6",options="header"]
-|===
-| Mode | Description
-| i | injecting the contextual namespace bindings into the extracted token (default)
-| w | wrapping the extracted token in its ancestor context
-| u | unwrapping the extracted token to its child content
-| t | extracting the text content of the specified element
-|===
-
-Having an input XML:
-
-[source,xml]
-----
-<m:orders xmlns:m="urn:shop" xmlns:cat="urn:shop:catalog">
-  <m:order><id>123</id><date>2014-02-25</date>...</m:order>
-...
-</m:orders>
-----
-
-Each mode will result in the following tokens:
-
-[width="100%",cols="3,6",options="header"]
-|===
-| Mode | Description
-| i | <m:order xmlns:m="urn:shop" xmlns:cat="urn:shop:catalog"><id>123</id><date>2014-02-25</date>...</m:order>
-| w | <m:orders xmlns:m="urn:shop" xmlns:cat="urn:shop:catalog">
-
-  <m:order><id>123</id><date>2014-02-25</date>...</m:order>
-
-</m:orders>
-| u | <id>123</id><date>2014-02-25</date>...
-| t | 1232014-02-25...
-|===
-
-In Spring XML, the equivalent route would be written as follows:
-
-NOTE: Notice how the namespace in XML can also be defined in the root tag such as `<camelContext>`.
-
-._XML-only:_
-[source,xml]
-----
-<camelContext xmlns:ns1="urn:shop">
-  <route>
-    <from uri="file:inbox"/>
-    <split streaming="true">
-      <xtokenize>//ns1:order</xtokenize>
-      <to uri="activemq:queue:order"/>
-    </split>
-  </route>
-</camelContext>
-----
-
-or setting the extraction mode explicitly as
-
-[source,xml]
-----
-<xtokenize mode="i">//ns1:order</xtokenize>
-----
-
-Note that this StAX based tokenizer uses StAX Location API and requires a StAX Reader implementation (such as Woodstox)
-that correctly returns the offset position pointing to the beginning of each event triggering segment (the offset position
-of `<` at each start and end element event). If you use a StAX Reader which does not implement that API correctly,
-it results in invalid XML snippets after the split.
-
-For example, the snippet could be wrongly terminated:
-
-[source,xml]
-----
-<Start>...<</Start> .... <Start>...</</Start>
-----
-
-[summary="tokenize with group=1000 to split big files into chunks of N lines in streaming mode; the output is always a String",summary-hash=523bdf52]
-=== Splitting files by grouping N lines together
-
-The xref:components:languages:tokenize-language.adoc[Tokenize] language
-can be used for grouping N parts together, for example, to split big files into chunks of 1000 lines.
-
-Doing this is easy as the following example shows:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("file:inbox")
-  .split().tokenize("\n", 1000).streaming()
-     .to("activemq:queue:order");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="file:inbox"/>
-  <split streaming="true">
-    <tokenize token="\n" group="1000"/>
-    <to uri="activemq:queue:order"/>
-  </split>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: file:inbox
-      steps:
-        - split:
-            streaming: true
-            expression:
-              tokenize:
-                token: "\n"
-                group: "1000"
-            steps:
-              - to:
-                  uri: activemq:queue:order
-----
-====
-
-The `group` value must be a positive number dictating how many elements to combine in a group.
-Each part will be combined using the token.
-
-In the example above, the message being sent to the activemq order queue, will contain 1000 lines,
-and each line separated by the token (which is a new line token).
-
-The output when using the group option is always a `java.lang.String` type.
-
-[summary="Split on @ with a custom MyOrderStrategy AggregationStrategy, a handleOrder bean per part, and a combined response for an InOut caller",summary-hash=e02d2918]
-=== Split and aggregate example
-
-This sample shows how you can split an Exchange, process each split message,
-aggregate and return a combined response to the original caller.
-
-The route below illustrates this and how the split supports a custom `AggregationStrategy`
-to build up the combined response message.
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-// this routes starts from the direct:start endpoint
-// the body is then split based on @ separator
-// the splitter in Camel supports InOut as well, and for that we need
-// to be able to aggregate what response we need to send back, so we provide our
-// own strategy with the class MyOrderStrategy.
-from("direct:start")
-    .split(body().tokenize("@"), new MyOrderStrategy())
-        // each split message is then send to this bean where we can process it
-        .to("bean:MyOrderService?method=handleOrder")
-        // this is important to end the splitter route as we do not want to do more routing
-        // on each split message
-    .end()
-    // after we have split and handled each message, we want to send a single combined
-    // response back to the original caller, so we let this bean build it for us,
-    // this bean will receive the result of the aggregate strategy: MyOrderStrategy
-    .to("bean:MyOrderService?method=buildCombinedResponse");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:start"/>
-    <split aggregationStrategy="#class:com.foo.MyOrderStrategy">
-        <tokenize token="@"/>
-        <to uri="bean:MyOrderService?method=handleOrder"/>
-    </split>
-    <to uri="bean:MyOrderService?method=buildCombinedResponse"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - split:
-            aggregationStrategy: "#class:com.foo.MyOrderStrategy"
-            expression:
-              tokenize:
-                token: "@"
-            steps:
-              - to:
-                  uri: bean:MyOrderService?method=handleOrder
-        - to:
-            uri: bean:MyOrderService?method=buildCombinedResponse
-----
-====
-
-And the OrderService bean is as follows:
-
-[source,java]
-----
-public static class MyOrderService {
-
-    private static int counter;
-
-    /**
-     * We just handle the order by returning an id line for the order
-     */
-    public String handleOrder(String line) {
-        LOG.debug("HandleOrder: {}", line);
-        return "(id=" + ++counter + ",item=" + line + ")";
-    }
-
-    /**
-     * We use the same bean for building the combined response to send
-     * back to the original caller
-     */
-    public String buildCombinedResponse(String line) {
-        LOG.debug("BuildCombinedResponse: {}", line);
-        return "Response[" + line + "]";
-    }
-}
-----
-
-And our custom `AggregationStrategy` that is responsible for holding the in progress aggregated message that after
-the splitter is ended will be sent to the `buildCombinedResponse` method for final processing before the combined
-response can be returned to the waiting caller.
-
-[source,java]
-----
-/**
- * This is our own order aggregation strategy where we can control
- * how each split message should be combined. As we do not want to
- * loos any message we copy from the new to the old to preserve the
- * order lines as we process them
- */
-public static class MyOrderStrategy implements AggregationStrategy {
-
-    public Exchange aggregate(Exchange oldExchange, Exchange newExchange) {
-        // put order together in old exchange by adding the order from new exchange
-
-        if (oldExchange == null) {
-            // the first time we aggregate we only have the new exchange,
-            // so we just return it
-            return newExchange;
-        }
-
-        String orders = oldExchange.getIn().getBody(String.class);
-        String newLine = newExchange.getIn().getBody(String.class);
-
-        LOG.debug("Aggregate old orders: {}", orders);
-        LOG.debug("Aggregate new order: {}", newLine);
-
-        // put orders together separating by semicolon
-        orders = orders + ";" + newLine;
-        // put combined order back on old to preserve it
-        oldExchange.getIn().setBody(orders);
-
-        // return old as this is the one that has all the orders gathered until now
-        return oldExchange;
-    }
-}
-----
-
-So let's run the sample and see how it works.
-
-We send an Exchange to the direct:start endpoint containing a message body with the String value: `A@B@C`. The flow is:
-
-[source,text]
-----
-HandleOrder: A
-HandleOrder: B
-Aggregate old orders: (id=1,item=A)
-Aggregate new order: (id=2,item=B)
-HandleOrder: C
-Aggregate old orders: (id=1,item=A);(id=2,item=B)
-Aggregate new order: (id=3,item=C)
-BuildCombinedResponse: (id=1,item=A);(id=2,item=B);(id=3,item=C)
-Response to caller: Response[(id=1,item=A);(id=2,item=B);(id=3,item=C)]
-----
-
-[summary="The Split EIP group option combines N parts into one message with a List body; differs from the group option of Tokenize",summary-hash=6f7f4c35]
-=== Chunking with group
-
-The `group` option on the Split EIP allows grouping N split items together into a single message
-with a `java.util.List` body. This is useful when you want to process items in batches rather than
-one at a time.
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .split(body()).group(3)
-        .to("mock:batch");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:start"/>
-    <split group="3">
-        <simple>${body}</simple>
-        <to uri="mock:batch"/>
-    </split>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - split:
-            group: 3
+            onPrepare: copyOrder
             expression:
               simple:
                 expression: "${body}"
             steps:
               - to:
-                  uri: mock:batch
+                  uri: direct:changeOrder
 ----
 ====
 
-If the input has 7 items, the route above produces 3 exchanges: one with items 1-3, one with items 4-6,
-and one with item 7.
+[summary="The table of options of the Split EIP",summary-hash=a2c40cd3]
+== Options
 
-NOTE: This `group` option is on the Split EIP definition itself and works with any expression.
-It is different from the `group` option on the xref:components:languages:tokenize-language.adoc[Tokenize] language,
-which groups tokenized text lines together.
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END
 
-[summary="stopOnException is all or nothing; maxFailedRecords and errorThreshold let the split continue through some failures",summary-hash=8d7a8efe]
-=== Error handling with maxFailedRecords and errorThreshold
+[summary="The table of exchange properties of the Split EIP",summary-hash=e0b1924e]
+== Exchange properties
 
-The `stopOnException` option is all-or-nothing: a single failure stops the entire split.
-For more fine-grained control, the Splitter provides two error threshold options that let processing
-continue through some failures while stopping when the error rate becomes unacceptable.
+// eip exchangeProperties: START
+include::partial$eip-exchangeProperties.adoc[]
+// eip exchangeProperties: END
 
-[summary="maxFailedRecords sets the number of failed parts that aborts the split with an exception, in Java, XML and YAML",summary-hash=1de4877d]
-==== maxFailedRecords
-
-The `maxFailedRecords` option sets the maximum number of failed split items before aborting.
-Processing continues as long as the failure count stays below this threshold. When the threshold
-is reached, the splitter stops and sets an exception on the exchange.
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .split(body()).maxFailedRecords(5)
-        .process(exchange -> {
-            // processing logic that may throw exceptions
-        })
-        .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:start"/>
-    <split maxFailedRecords="5">
-        <simple>${body}</simple>
-        <process ref="myProcessor"/>
-        <to uri="mock:result"/>
-    </split>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - split:
-            maxFailedRecords: 5
-            expression:
-              simple:
-                expression: "${body}"
-            steps:
-              - process:
-                  ref: myProcessor
-              - to:
-                  uri: mock:result
-----
-====
-
-In this example, the first 4 failures are tolerated and processing continues.
-When the 5th failure occurs, the splitter stops and the exchange will have an exception set.
-
-[summary="errorThreshold as a failure ratio 0.0-1.0; combined with maxFailedRecords; not with stopOnException; parallelProcessing gives varying ratios",summary-hash=887e4976]
-==== errorThreshold
-
-The `errorThreshold` option sets the maximum allowed failure ratio as a fraction between 0.0 and 1.0.
-After each failure, the ratio of failed items to total processed items is calculated. If this ratio
-meets or exceeds the threshold, the splitter stops.
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .split(body()).errorThreshold(0.5)
-        .process(exchange -> {
-            // processing logic that may throw exceptions
-        })
-        .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:start"/>
-    <split errorThreshold="0.5">
-        <simple>${body}</simple>
-        <process ref="myProcessor"/>
-        <to uri="mock:result"/>
-    </split>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - split:
-            errorThreshold: 0.5
-            expression:
-              simple:
-                expression: "${body}"
-            steps:
-              - process:
-                  ref: myProcessor
-              - to:
-                  uri: mock:result
-----
-====
-
-In this example, if 50% or more of the processed items have failed, the splitter stops.
-
-Both `maxFailedRecords` and `errorThreshold` can be combined. The splitter stops when either
-threshold is exceeded.
-
-When the splitter stops because a threshold is reached, the exchange keeps the original input message
-and has the exception set, the same as with `stopOnException`.
-
-IMPORTANT: The `stopOnException` option is mutually exclusive with `maxFailedRecords` and
-`errorThreshold`. You cannot use `stopOnException` together with either of these options.
-
-NOTE: When error thresholds are configured, individual item exceptions are cleared from sub-exchanges
-after being recorded in the `SplitResult`. This means a custom `AggregationStrategy` will not see
-individual item exceptions — use the `SplitResult` exchange property to access failure details instead.
-
-NOTE: When using `errorThreshold` with `parallelProcessing`, the failure ratio may vary slightly
-between runs because the ratio is calculated as failures are reported, and the order in which
-parallel items complete is non-deterministic. For deterministic abort behavior with parallel
-processing, prefer `maxFailedRecords` (absolute count) over `errorThreshold` (ratio).
-
-[summary="The CamelSplitResult exchange property with SplitResult: total, success and failure counts, isAborted, and the failures with index and exception",summary-hash=d82db327]
-==== SplitResult
-
-When `maxFailedRecords` or `errorThreshold` is configured, the splitter makes a
-`SplitResult` object available as an exchange property (`CamelSplitResult`) after the split completes.
-This provides structured information about the outcome:
-
-[source,java]
-----
-Exchange result = template.send("direct:start",
-        e -> e.getIn().setBody(myItems));
-
-SplitResult splitResult = result.getProperty(Exchange.SPLIT_RESULT, SplitResult.class);
-if (splitResult != null) {
-    int total = splitResult.getTotalItems();       // total items (or chunks when group() is used)
-    int success = splitResult.getSuccessCount();   // successful items
-    int failures = splitResult.getFailureCount();  // failed items
-    boolean aborted = splitResult.isAborted();     // true if a threshold was exceeded
-
-    // inspect individual failures
-    for (SplitResult.Failure failure : splitResult.getFailures()) {
-        int index = failure.index();               // 0-based index of failed item
-        Exception ex = failure.exception();        // the exception that occurred
-    }
-}
-----
-
-[summary="Watermarks with the ResumeStrategy SPI to skip already processed items on repeated runs, in memory or backed by Kafka",summary-hash=65561263]
-=== Watermark tracking
-
-The Splitter supports watermark tracking for incremental processing scenarios using Camel's
-`ResumeStrategy` SPI. A watermark records how far processing has progressed, so subsequent
-runs can skip already-processed items.
-
-This is useful when processing a data source repeatedly (e.g., polling a database or file)
-where you want to resume from where the last run left off. You can use any `ResumeStrategy`
-implementation for persistence — from a simple in-memory strategy for testing to a Kafka-backed
-strategy for production use.
-
-[summary="resumeStrategy with a watermarkKey stores the last processed split index and skips those items on the next run",summary-hash=8fbf241c]
-==== Index-based watermark
-
-The simplest form uses the split index as the watermark. On each run, items up to and including
-the stored watermark index are skipped. After successful processing, the watermark is updated
-to the last processed index.
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-ResumeStrategy strategy = ... // any ResumeStrategy implementation
-
-from("direct:start")
-    .split(body()).resumeStrategy(strategy, "myJob")
-        .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:start"/>
-    <split resumeStrategy="#myStrategy" watermarkKey="myJob">
-        <simple>${body}</simple>
-        <to uri="mock:result"/>
-    </split>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - split:
-            resumeStrategy: "#myStrategy"
-            watermarkKey: myJob
-            expression:
-              simple:
-                expression: "${body}"
-            steps:
-              - to:
-                  uri: mock:result
-----
-====
-
-On the first run with 5 items, all are processed and the watermark is stored as `"4"` (the last 0-based index).
-On the next run with the same 5 items, items 0 through 4 are skipped and nothing is processed.
-If the data source grows to 8 items, only items 5, 6, and 7 are processed.
-
-[summary="watermarkExpression stores a value of the last processed item; CamelSplitWatermark property; not updated on abort; sequential runs only",summary-hash=f93a3c18]
-==== Value-based watermark
-
-For more control, you can use a `watermarkExpression` to extract a watermark value from each processed item.
-The value from the last successfully processed item (by index order) is stored.
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-ResumeStrategy strategy = ... // any ResumeStrategy implementation
-
-from("direct:start")
-    .split(body())
-        .resumeStrategy(strategy, "dateJob")
-        .watermarkExpression("${body}")
-        .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:start"/>
-    <split resumeStrategy="#myStrategy" watermarkKey="dateJob" watermarkExpression="${body}">
-        <simple>${body}</simple>
-        <to uri="mock:result"/>
-    </split>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - split:
-            resumeStrategy: "#myStrategy"
-            watermarkKey: dateJob
-            watermarkExpression: "${body}"
-            expression:
-              simple:
-                expression: "${body}"
-            steps:
-              - to:
-                  uri: mock:result
-----
-====
-
-With value-based watermarking, the previous watermark value is exposed as the exchange property
-`CamelSplitWatermark` before split processing begins. You can use this to filter items in your
-processing logic.
-
-NOTE: The `watermarkExpression` option uses the Simple language for expression evaluation.
-
-NOTE: The watermark is only updated when the split completes successfully. If the split is aborted
-(e.g., due to exceeding `maxFailedRecords`), the watermark is not updated, which allows the
-failed batch to be retried. The same applies when the `watermarkExpression` fails, or when the resume
-strategy fails to store the watermark: the split fails with that exception, and the items are processed again.
-
-IMPORTANT: Watermark tracking assumes sequential route invocations (e.g., batch jobs triggered by
-a `timer` or `scheduler`). If multiple exchanges hit the same route concurrently, they will read
-the same watermark and may process duplicate items. Use a single-consumer pattern for watermark-based routes.
-
-[summary="By default the split goes on after a failed part; stopOnException stops it and lets the error handler handle the exception",summary-hash=ef8e1879]
-=== Stop processing in case of exception
-
-The Splitter will by default continue to process
-the entire Exchange even in case of one of the
-split messages will throw an exception during routing.
-
-For example, if you have an Exchange with 1000 rows that you split.
-During processing of these split messages, an exception is thrown at the 17th.
-What Camel does by default is to process the remainder of the 983 messages.
-You have the chance to deal with the exception when aggregating using an `AggregationStrategy`.
-
-But sometimes you want Apache Camel to stop and let the exception be
-propagated back, and let the Camel xref:manual:ROOT:error-handler.adoc[Error Handler]
-handle it. You can do this by specifying that it should stop in case of an
-exception occurred. This is done by the `stopOnException` option as
-shown below:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .split(body().tokenize(",")).stopOnException()
-        .process(new MyProcessor())
-        .to("mock:split")
-    .end()
-    .to("direct:cheese");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:start"/>
-    <split stopOnException="true">
-        <tokenize token=","/>
-        <process ref="myProcessor"/>
-        <to uri="mock:split"/>
-    </split>
-    <to uri="direct:cheese"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - split:
-            stopOnException: true
-            expression:
-              tokenize:
-                token: ","
-            steps:
-              - process:
-                  ref: myProcessor
-              - to:
-                  uri: mock:split
-        - to:
-            uri: direct:cheese
-----
-====
-
-In the example above, then `MyProcessor` is causing a failure and throws an exception.
-This means the Split EIP will stop after this, and not split anymore.
-
-[summary="The Stop EIP ends only the current part, or the whole split with stopOnException; reading only the first lines of a file in a processor",summary-hash=4bbc0290]
-=== Stopping a split early
-
-By default, the Splitter goes through all the parts. The xref:stop-eip.adoc[Stop] EIP inside the split block ends
-only the current split message, and the Splitter goes on with the next part. With `stopOnException`, the Stop EIP
-ends the whole split instead: the Splitter routes no more parts, and the steps after the split are not run either,
-as the exchange is stopped.
-
-The `CamelSplitComplete` property is set by the Splitter on each part. Setting it in the route does not end the split.
-
-To read only the first lines of a large file and go on with the route, do not split it. Read the lines in a
-processor or bean from the body as a stream, and close the stream:
-
-[source,java]
-----
-from("file:inbox")
-    .process(exchange -> {
-        List<String> lines = new ArrayList<>();
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(
-                exchange.getMessage().getBody(InputStream.class), StandardCharsets.UTF_8))) {
-            String line;
-            while (lines.size() < 10 && (line = reader.readLine()) != null) {
-                lines.add(line);
-            }
-        }
-        exchange.setVariable("firstLines", lines);
-    })
-    .to("direct:next");
-----
-
-The body of the File consumer is the file, and each `getBody(InputStream.class)` opens the file again, so the body
-is still the whole file for the rest of the route.
-
-[summary="shareUnitOfWork with a dead letter channel and useOriginalMessage: the whole message goes to the DLQ; on completions; waitForTaskToComplete",summary-hash=84bf5611]
-=== Sharing unit of work
-
-The Splitter will by default not share unit of work between the parent exchange and each split exchange.
-This means each sub exchange has its own individual unit of work.
-
-For example, you need to split a big message, and regard that process as an atomic-isolated operation
-that either is a success or failure. In case of a failure, you want that big message to be moved into a dead letter queue.
-
-To support this use case, you would have to share the unit of work on the Splitter.
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-errorHandler(deadLetterChannel("mock:dead").useOriginalMessage()
-        .maximumRedeliveries(3).redeliveryDelay(0));
-
-from("direct:start")
-    .to("mock:a")
-    // share unit of work in the splitter, which tells Camel to propagate failures from
-    // processing the split messages back to the result of the splitter, which allows
-    // it to act as a combined unit of work
-    .split(body().tokenize(",")).shareUnitOfWork()
-        .to("mock:b")
-        .to("direct:line")
-    .end()
-    .to("mock:result");
-
-from("direct:line")
-    .to("log:line")
-    .process(new MyProcessor())
-    .to("mock:line");
-----
-
-XML::
-+
-[source,xml]
-----
-<!-- define error handler as DLC, with use original message enabled -->
-<routeConfiguration>
-  <errorHandler>
-    <deadLetterChannel deadLetterUri="mock:dead" useOriginalMessage="true">
-      <redeliveryPolicy maximumRedeliveries="3" redeliveryDelay="0"/>
-    </deadLetterChannel>
-  </errorHandler>
-</routeConfiguration>
-
-<route>
-  <from uri="direct:start"/>
-  <to uri="mock:a"/>
-  <!-- share unit of work in the splitter, which tells Camel to propagate failures from
-       processing the split messages back to the result of the splitter, which allows
-       it to act as a combined unit of work -->
-  <split shareUnitOfWork="true">
-    <tokenize token=","/>
-    <to uri="mock:b"/>
-    <to uri="direct:line"/>
-  </split>
-  <to uri="mock:result"/>
-</route>
-
-<!-- route for processing each split line -->
-<route>
-  <from uri="direct:line"/>
-  <to uri="log:line"/>
-  <process ref="myProcessor"/>
-  <to uri="mock:line"/>
-</route>
-----
-
-Spring XML::
-+
-[source,xml]
-----
-<bean id="myProcessor" class="com.foo.MyProcessor"/>
-
-<camelContext errorHandlerRef="dlc" xmlns="http://camel.apache.org/schema/spring">
-
-  <!-- define error handler as DLC, with use original message enabled -->
-  <errorHandler id="dlc" type="DeadLetterChannel" deadLetterUri="mock:dead" useOriginalMessage="true">
-    <redeliveryPolicy maximumRedeliveries="3" redeliveryDelay="0"/>
-  </errorHandler>
-
-  <route>
-    <from uri="direct:start"/>
-    <to uri="mock:a"/>
-    <!-- share unit of work in the splitter, which tells Camel to propagate failures from
-         processing the split messages back to the result of the splitter, which allows
-         it to act as a combined unit of work -->
-    <split shareUnitOfWork="true">
-      <tokenize token=","/>
-      <to uri="mock:b"/>
-      <to uri="direct:line"/>
-    </split>
-    <to uri="mock:result"/>
-  </route>
-
-  <!-- route for processing each split line -->
-  <route>
-    <from uri="direct:line"/>
-    <to uri="log:line"/>
-    <process ref="myProcessor"/>
-    <to uri="mock:line"/>
-  </route>
-
-</camelContext>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- errorHandler:
-    deadLetterChannel:
-      deadLetterUri: mock:dead
-      useOriginalMessage: true
-      redeliveryPolicy:
-        maximumRedeliveries: 3
-        redeliveryDelay: "0"
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: mock:a
-        - split:
-            shareUnitOfWork: true
-            expression:
-              tokenize:
-                token: ","
-            steps:
-              - to:
-                  uri: mock:b
-              - to:
-                  uri: direct:line
-        - to:
-            uri: mock:result
-
-- route:
-    from:
-      uri: direct:line
-      steps:
-        - to:
-            uri: log:line
-        - process:
-            ref: myProcessor
-        - to:
-            uri: mock:line
-----
-
-====
-
-What would happen is that in case there is an exception thrown during splitting, then
-the error handler will kick in (yes error handling still applies for the sub messages).
-
-The error handler in this example is configured to retry up till three times.
-And when a split message fails all redelivery attempts (its exhausted),
-then this message is *not* moved into that dead letter queue.
-
-The reason is that we have shared the unit of work, so the split message will report the error on the shared unit of work.
-When the Splitter is done, it checks the state of the shared unit of work and checks if any errors occurred.
-If an error occurred it will set the exception on the `Exchange` and mark it for rollback.
-
-The error handler will yet again kick in, as the `Exchange` has been marked as rollback.
-No redelivery attempts are performed (as it was marked for rollback) and the `Exchange`
-will be moved into the dead letter queue.
-
-With a shared unit of work, the on completions of the message (such as the consumer committing or rolling back the
-file) run when the Splitter is done, with its outcome. A split message sent to an asynchronous endpoint such as `seda`
-hands over only the on completions that the split message added itself; use `waitForTaskToComplete=Always` on the
-endpoint to make the split wait for it.
-
-[summary="The Multicast and Recipient List EIP pages, for features that Split shares with them",summary-hash=9d08964e]
+[summary="Splitting Big Messages, When Parts Fail, Aggregation Strategies, Composed Message Processor",summary-hash=a1c53503]
 == See Also
 
-Because xref:multicast-eip.adoc[Multicast] EIP is a baseline for
-the xref:recipientList-eip.adoc[Recipient List] and Split EIPs,
-then you can find more information in those EIPs about features that are also available
-with Split EIP.
+* xref:split-streaming.adoc[Splitting Big Messages]
+* xref:split-errors.adoc[Splitting When Parts Fail]
+* xref:aggregation-strategy.adoc[Aggregation Strategies]
+* xref:composed-message-processor.adoc[Composed Message Processor], to send each part to another service
+* xref:multicast-eip.adoc[Multicast], to send the same message to many places

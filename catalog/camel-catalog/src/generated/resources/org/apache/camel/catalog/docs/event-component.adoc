@@ -8,21 +8,22 @@
 :tabs-sync-option:
 :component-header: Only consumer is supported
 :core:
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: core,monitoring
 
 The Event component allows you to subscribe to Camel internal events such as route lifecycle events
 and exchange events. The component leverages Camel's existing `EventNotifier` mechanism to receive events
 and dispatch them as exchanges into a route.
 
-[summary="event:eventTypes, a comma-separated list of CamelEvent.Type values; wildcards Route*, Exchange*, event:*; the tables of options and headers",summary-hash=b0f0a342]
+include::partial$component-facts.adoc[]
+
+[summary="event:eventTypes, a comma-separated list of CamelEvent.Type values; wildcards Route*, Exchange*, event:*; the tables of options and headers",summary-hash=349b85d1]
 == URI format
 
 ----
 event:eventTypes[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where `eventTypes` is a comma-separated list of event types to subscribe to.
 Event types correspond to `CamelEvent.Type` enum values (case-insensitive).
@@ -794,7 +795,7 @@ YAML::
 ----
 ====
 
-[summary="An event-monitor.yaml with route and exchange event routes and a timer route, started with camel run",summary-hash=0bc9691c]
+[summary="An event-monitor.yaml with route and exchange event routes and a timer route, started with camel run",summary-hash=9369f2ae]
 == JBang Quick Start
 
 You can quickly try the Event component using xref:manual::camel-jbang.adoc[Camel CLI].
@@ -825,7 +826,9 @@ Create a file called `event-monitor.yaml`:
         period: 5000
       steps:
         - setBody:
-            constant: "Hello from myRoute!"
+            expression:
+              constant:
+                expression: "Hello from myRoute!"
         - log:
             message: "${body}"
 ----
@@ -837,7 +840,7 @@ Then run it:
 camel run event-monitor.yaml
 ----
 
-[summary="Events are local to one CamelContext; forward them with a route to Kafka, JMS, AMQP or NATS to share across instances",summary-hash=cc750289]
+[summary="Events are local to one CamelContext; forward them with a route to Kafka, JMS, AMQP or NATS to share across instances",summary-hash=068ea8a4]
 == Distributed Events
 
 The Event component captures events within a single CamelContext (JVM). To propagate events across
@@ -886,7 +889,9 @@ YAML::
       uri: event:RouteStarted,RouteStopped,ExchangeFailed
       steps:
         - setBody:
-            simple: "${header.CamelEventType}: ${header.CamelEventRouteId} at ${header.CamelEventTimestamp}"
+            expression:
+              simple:
+                expression: "${header.CamelEventType}: ${header.CamelEventRouteId} at ${header.CamelEventTimestamp}"
         - to:
             uri: kafka:camel-events
 

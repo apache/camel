@@ -7,31 +7,16 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: document,transformation
 
 The Tika component provides the ability to detect and parse documents with
 Apache Tika. This component uses
 https://tika.apache.org/[Apache Tika] as the underlying library to work
 with documents.
 
-To use the Tika component, Maven users will need to add the
-following dependency to their `pom.xml`:
+include::partial$component-facts.adoc[]
 
-*pom.xml*
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-tika</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
+include::partial$component-options-links.adoc[]
 
 [summary="The detect and parse operations, and how endpoints load the Tika configuration",summary-hash=e3b0c442]
 == Usage

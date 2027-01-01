@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: document
 
 The Printer component provides a way to direct payloads on a route to
 a printer. The payload has to be a formatted piece of payload
@@ -22,20 +19,9 @@ The functionality allows for the payload to be printed on a default
 printer, named local, remote or wireless linked printer using the
 javax printing API under the covers.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-printer</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="The lpr scheme: lpr://localhost/default or lpr://remotehost:port/path/to/printer; the tables of options and headers",summary-hash=b723b80b]
+[summary="The lpr scheme: lpr://localhost/default or lpr://remotehost:port/path/to/printer; the tables of options and headers",summary-hash=fd14650c]
 == URI format
 
 Since the URI scheme for a printer has not been standardized (the
@@ -46,6 +32,8 @@ not uniformly applied by vendors, we have chosen *"lpr"* as the scheme.
 lpr://localhost/default[?options]
 lpr://remotehost:port/path/to/printer[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 [summary="Sending messages to a printer with the producer: doc flavor and PrintException",summary-hash=e3b0c442]
 == Usage

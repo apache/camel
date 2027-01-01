@@ -19,6 +19,7 @@ package org.apache.camel.dsl.jbang.core.commands.tui;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.regex.Pattern;
 
 import org.apache.camel.dsl.jbang.core.commands.LlmClient;
 import org.apache.camel.dsl.jbang.core.commands.ai.AppFeatures;
@@ -34,6 +35,9 @@ import org.apache.camel.dsl.jbang.core.commands.tui.AiPanel.AppStatusSource;
  */
 final class AiToolSet {
 
+    private static final Pattern REPLAY_QUESTION
+            = Pattern.compile("\\b(record|replay)(s|ed|ing|ings)?\\b", Pattern.CASE_INSENSITIVE);
+
     // auto | core | full, see useCoreTools(); loaded from camel.tui.ai.tools, null means auto
     private volatile String toolMode;
     private TuiToolRegistry toolRegistry;
@@ -44,6 +48,7 @@ final class AiToolSet {
     private volatile int toolGroupsReloads = -1;
     private volatile AppFeatures toolGroupsFeatures = AppFeatures.none();
     private volatile TuiToolGroups.Selection toolGroups = TuiToolGroups.Selection.none();
+    private boolean replayAsked;
     private boolean mcpServerActive;
     private int mcpServerPort;
 
@@ -54,6 +59,17 @@ final class AiToolSet {
 
     void setMode(String mode) {
         this.toolMode = mode;
+    }
+
+    /** What the tools depend on, before each question. */
+    void refreshFor(String question, McpFacade facade) {
+        refreshToolGroups(facade);
+        noteQuestion(question);
+    }
+
+    /** Offers the tools that a question asks for by name: record or replay the messages of a route (CAMEL-29095). */
+    void noteQuestion(String question) {
+        replayAsked |= REPLAY_QUESTION.matcher(question).find();
     }
 
     /** The tools the panel runs; null until the MCP facade is wired. */
@@ -81,16 +97,19 @@ final class AiToolSet {
 
     /**
      * The tools the groups of the integration add, and the tool that hands a fixed script back to the Transform tab
-     * once Shift+F8 there asked for a fix (CAMEL-28614; and from then on, so the tools stay the same from question to
-     * question).
+     * once Shift+F8 there asked for a fix (CAMEL-28614), and those that record and replay messages once that was done
+     * (CAMEL-29092) or asked for; from then on, so the tools stay the same from question to question.
      */
     private List<String> extraTools() {
         McpFacade facade = toolRegistry != null ? toolRegistry.facade() : null;
-        if (facade == null || !facade.transformFixOffered()) {
-            return toolGroups.tools();
-        }
         List<String> tools = new ArrayList<>(toolGroups.tools());
-        tools.add(TransformAiFix.TOOL);
+        if (facade != null && facade.transformFixOffered()) {
+            tools.add(TransformAiFix.TOOL);
+        }
+        if (facade != null && (replayAsked || facade.replayOffered())) {
+            tools.addAll(TuiReplayTools.TOOLS);
+            tools.add(TuiReplayTools.RUN);
+        }
         return tools;
     }
 

@@ -8,21 +8,24 @@
 :tabs-sync-option:
 :component-header: Only producer is supported
 :core:
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: core,transformation
 
 The XSLT component allows you to process a message using an
 http://www.w3.org/TR/xslt[XSLT] template. This can be ideal when using
 Templating to generate response for requests.
 
-[summary="The xslt URI names the stylesheet on the classpath, as a file or as a URL; the tables of options and headers",summary-hash=af3972ce]
+TIP: Is this the right one? See xref:manual::choosing.adoc#_transforming_a_message[Which one should I use] for transformations.
+
+include::partial$component-facts.adoc[]
+
+[summary="The xslt URI names the stylesheet on the classpath, as a file or as a URL; the tables of options and headers",summary-hash=3c507fb6]
 == URI format
 
 ----
 xslt:templateName[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 The URI format contains *templateName*, which can be one of the following:
 
@@ -56,6 +59,23 @@ Saxon registers itself this way, so with Saxon on the class path (for example fr
 
 The transformer factory that Camel creates denies access to external resources from a stylesheet,
 see <<_getting_usable_parameters_into_the_xslt,Getting Usable Parameters into the XSLT>>.
+
+[summary="A message body with a DOCTYPE is refused; the system property that accepts it, or a SAXSource with your own XMLReader",summary-hash=31b4ae42]
+=== Message bodies with a DOCTYPE
+
+A message body that Camel has to parse, such as a `String`, an `InputStream` or a file, is refused when it has a
+`<!DOCTYPE ...>` declaration. The transformation fails with an error that names the `disallow-doctype-decl` feature.
+
+If your application only gets trusted documents, set this system property when you start it.
+It applies to the SAX parser that Camel uses to convert message bodies, and external entities are still not read:
+
+[source,text]
+----
+-Dorg.apache.camel.xmlconverter.saxParserFactory.feature:http://apache.org/xml/features/disallow-doctype-decl=false
+----
+
+To accept a `DOCTYPE` in a single route only, set the message body to a `javax.xml.transform.sax.SAXSource` with your own
+`XMLReader` before the `xslt` step. Camel does not change the features of that reader.
 
 [summary="Secure processing denies external access and Java extension functions, and how to allow them",summary-hash=09a09208]
 === Secure processing and extension functions
@@ -177,7 +197,7 @@ YAML::
 ----
 ====
 
-[summary="All headers and variables are stylesheet parameters: declare them with xsl:param; document() and untrusted headers",summary-hash=2efc5fff]
+[summary="All headers and variables are stylesheet parameters: declare them with xsl:param; document() and untrusted headers",summary-hash=532ec123]
 == Getting Usable Parameters into the XSLT
 
 By default, all headers and variables are added as parameters which are then available in
@@ -218,7 +238,9 @@ YAML::
       steps:
         - setHeader:
             name: myParam
-            constant: "42"
+            expression:
+              constant:
+                expression: "42"
         - to:
             uri: xslt:MyTransform.xsl
 ----
@@ -258,7 +280,9 @@ YAML::
       steps:
         - setVariable:
             name: myParam
-            constant: "42"
+            expression:
+              constant:
+                expression: "42"
         - to:
             uri: xslt:MyTransform.xsl
 ----
@@ -312,10 +336,10 @@ stylesheet is compiled (they are part of the route definition) and are not affec
 check.
 ====
 
-[summary="The examples of the page in Spring XML",summary-hash=f963d64e]
-== Spring XML versions
+[summary="A route that transforms the messages between two queues; Java, XML and YAML",summary-hash=81255426]
+== Between two queues
 
-To use the above examples in Spring XML, you would use something like the following code:
+This route transforms the messages of a queue, and sends the result to another queue:
 
 [tabs]
 ====
@@ -332,13 +356,11 @@ XML::
 +
 [source,xml]
 ----
-<camelContext xmlns="http://camel.apache.org/schema/spring">
-  <route>
-    <from uri="activemq:My.Queue"/>
-    <to uri="xslt:org/apache/camel/spring/processor/example.xsl"/>
-    <to uri="activemq:Another.Queue"/>
-  </route>
-</camelContext>
+<route>
+  <from uri="activemq:My.Queue"/>
+  <to uri="xslt:org/apache/camel/spring/processor/example.xsl"/>
+  <to uri="activemq:Another.Queue"/>
+</route>
 ----
 
 YAML::
@@ -395,7 +417,7 @@ Camel will use the prefix from the endpoint configuration as the default prefix.
 
 You can explicitly specify `file:` or `classpath:` loading. The two loading types can be mixed in an XSLT script, if necessary.
 
-[summary="A stylesheet per message with toD, or the CamelXsltResourceUri and CamelXsltStylesheet headers and allowTemplateFromHeader",summary-hash=fe46589b]
+[summary="A stylesheet per message with toD, or the CamelXsltResourceUri and CamelXsltStylesheet headers and allowTemplateFromHeader",summary-hash=cd8729bf]
 == Dynamic stylesheets
 
 To provide a dynamic stylesheet at runtime, you can either:
@@ -440,7 +462,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelXsltResourceUri
-            simple: "file:styles/${header.region}.xsl"
+            expression:
+              simple:
+                expression: "file:styles/${header.region}.xsl"
         - to:
             uri: xslt:template.xsl
             parameters:

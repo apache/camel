@@ -7,12 +7,10 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cloud,messaging
 //Manually maintained attributes
 :group: Azure
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: azure event-grid
 
 The Azure Event Grid component provides the capability to publish events to
 https://learn.microsoft.com/en-us/azure/event-grid/overview[Azure Event Grid] topics
@@ -26,20 +24,9 @@ It provides event routing from any source to any destination with rich filtering
 You must have a valid Microsoft Azure account and an Event Grid topic.
 More information is available at the https://learn.microsoft.com/en-us/azure/event-grid/[Azure Event Grid documentation].
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-azure-eventgrid</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="The azure-eventgrid:topicEndpoint URI; the tables of component options, endpoint options and headers",summary-hash=da62f392]
+[summary="The azure-eventgrid:topicEndpoint URI; the tables of component options, endpoint options and headers",summary-hash=95b2a996]
 == URI Format
 
 [source,text]
@@ -47,6 +34,7 @@ for this component:
 azure-eventgrid:topicEndpoint
 ----
 
+include::partial$component-options-links.adoc[]
 
 [summary="credentialType ACCESS_KEY with accessKey (default), TOKEN_CREDENTIAL with tokenCredential, AZURE_IDENTITY; explicit type wins over accessKey",summary-hash=8d207966]
 == Authentication

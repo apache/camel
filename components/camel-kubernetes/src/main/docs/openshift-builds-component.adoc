@@ -7,16 +7,18 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: container,cloud
 //Manually maintained attributes
 :group: Kubernetes
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The Openshift Builds component is one of xref:kubernetes-summary.adoc[Kubernetes Components] which
 provides a producer to execute Openshift builds operations.
 
+See xref:kubernetes-summary.adoc#_connecting_to_the_cluster[Connecting to the cluster] for the login, and for the role that a pod needs.
+
+include::partial$component-facts.adoc[]
+
+include::partial$component-options-links.adoc[]
 
 [summary="Producer operations listBuilds, listBuildsByLabels, getBuild and how the namespace and label headers are used",summary-hash=e3b0c442]
 == Usage
@@ -35,7 +37,7 @@ Without a namespace, `listBuilds` and `listBuildsByLabels` list the builds of al
 [summary="Producer examples of listing OpenShift builds, all or by labels",summary-hash=e3b0c442]
 == Examples
 
-[summary="listBuilds route in Java, XML and YAML; listBuildsByLabels in Java with a Map in the CamelKubernetesBuildsLabels header",summary-hash=01744232]
+[summary="listBuilds route in Java, XML and YAML; listBuildsByLabels in Java with a Map in the CamelKubernetesBuildsLabels header",summary-hash=a5d2c536]
 === Openshift Builds Producer Examples
 
 - `listBuilds`: this operation lists the builds on an Openshift cluster
@@ -47,7 +49,7 @@ Java::
 [source,java]
 ----
 from("direct:list")
-    .to("openshift-builds:///?kubernetesClient=#kubernetesClient&operation=listBuilds")
+    .to("openshift-builds:local?operation=listBuilds")
     .to("mock:result");
 ----
 
@@ -57,7 +59,7 @@ XML::
 ----
 <route>
   <from uri="direct:list"/>
-  <to uri="openshift-builds:///?kubernetesClient=#kubernetesClient&amp;operation=listBuilds"/>
+  <to uri="openshift-builds:local?operation=listBuilds"/>
   <to uri="mock:result"/>
 </route>
 ----
@@ -71,9 +73,8 @@ YAML::
       uri: direct:list
       steps:
         - to:
-            uri: openshift-builds:///
+            uri: openshift-builds:local
             parameters:
-              kubernetesClient: "#kubernetesClient"
               operation: listBuilds
         - to:
             uri: mock:result
@@ -92,7 +93,7 @@ from("direct:listByLabels")
         exchange.getIn().setHeader("CamelKubernetesBuildsLabels",
             Map.of("key1", "value1", "key2", "value2"));
     })
-    .to("openshift-builds:///?kubernetesClient=#kubernetesClient&operation=listBuildsByLabels")
+    .to("openshift-builds:local?operation=listBuildsByLabels")
     .to("mock:result");
 ----
 

@@ -7,12 +7,10 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cloud,messaging,mobile
 //Manually maintained attributes
 :group: AWS
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: aws sns
 
 The AWS2 SNS component allows messages to be sent to an
 https://aws.amazon.com/sns[Amazon Simple Notification] Topic. The
@@ -25,18 +23,18 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon SNS. More information is available at
 https://aws.amazon.com/sns[Amazon SNS].
 
-[summary="aws2-sns://topicNameOrArn; a missing topic is created only with autoCreateTopic=true",summary-hash=cd0c1891]
+include::partial$component-facts.adoc[]
+
+[summary="aws2-sns://topicNameOrArn; a missing topic is created only with autoCreateTopic=true",summary-hash=8324f73d]
 == URI Format
 
 ----
 aws2-sns://topicNameOrArn[?options]
 ----
 
+include::partial$component-options-links.adoc[]
+
 The topic is created when it does not exist only if the option `autoCreateTopic` is `true`, see <<_topic_auto_creation,Topic Auto-creation>>.
-
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&...`
 
 [summary="The component, endpoint options and headers tables; amazonSNSClient in the registry or accessKey and secretKey are required",summary-hash=ad52138c]
 == URI Options
@@ -268,7 +266,7 @@ This behavior ensures compatibility with AWS SNS constraints while allowing seam
 [summary="Producer examples: send to a topic and send a batch",summary-hash=e3b0c442]
 == Examples
 
-[summary="Send to a topic with subject and autoCreateTopic in Java, XML, YAML; batchEnabled=true with a list of PublishBatchRequestEntry in Java",summary-hash=a991b657]
+[summary="Send to a topic with subject and autoCreateTopic in Java, XML, YAML; batchEnabled=true with a list of PublishBatchRequestEntry in Java",summary-hash=7fe5a3d1]
 === Producer Examples
 
 Sending to a topic
@@ -325,24 +323,6 @@ from("direct:start")
   })
   .to("aws2-sns://camel-topic?subject=The+subject+message&autoCreateTopic=true&batchEnabled=true");
 ----
-
-[summary="Maven dependency org.apache.camel:camel-aws2-sns for pom.xml",summary-hash=6624ee3e]
-== Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-*pom.xml*
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws2-sns</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-----
-
-where `$\{camel-version}` must be replaced by the actual version of Camel.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

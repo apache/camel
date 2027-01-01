@@ -1,96 +1,122 @@
 = Error Handler
+:page-aliases: defaulterrorhandler.adoc
+:description: What Camel does when a step of a route fails: the default error handler, the dead letter channel and no error handler, for which routes they are used, routes that call other routes, and errors of the consumer
+:tabs-sync-option:
 
-Camel supports pluggable
-https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/spi/ErrorHandler.html[ErrorHandler]
-strategies to deal with errors processing an xref:components:eips:eventDrivenConsumer-eip.adoc[Event Driven Consumer].
+Every route has an error handler. It says what happens when a step fails: whether to try again, whether the caller gets the exception, and where the message goes.
 
-Use the error handler together with the xref:exception-clause.adoc[Exception Clause], which handles specific
-exceptions in the xref:dsl.adoc[DSL]. This combination is the recommended way to handle errors.
+[summary="Send messages that fail to a queue after three more attempts, with errorHandler and deadLetterChannel; Java, XML and YAML",summary-hash=e636ca1f]
+== [[_xml_and_yaml_based_configuration]]Example
 
-Related to error handling is the xref:try-catch-finally.adoc[Try Catch Finally] DSL, which you can use directly in a
-route, like the try catch finally of the Java language.
-
-Error handlers can be applied to all the routes of a `RouteBuilder` or to a specific route, as the examples below
-show. The routes of a `RouteBuilder` inherit its error handler.
-
-[summary="Flow diagram: match onException, redeliver the failed step only (not the whole route), then onException steps or dead letter; handled and continued",summary-hash=0cf3deaa]
-== How the error handler deals with a failure
-
-When a step of a route fails, the error handler of the route takes over. It finds the matching `onException`,
-redelivers the failed step as long as the redelivery policy allows, and then decides how the exchange ends:
-
-image::error-handler-flow.svg["When a step fails, the error handler matches an onException, redelivers the failed step while the policy allows, runs the steps of the onException or else the dead letter endpoint, and then the exchange completes, continues or fails"]
-
-A redelivery runs the step that failed again, not the whole route (see
-<<_how_do_i_retry_processing_a_message_from_a_certain_point_back_or_an_entire_route,retrying an entire route>>).
-The xref:exception-clause.adoc[Exception Clause] explains how Camel selects the `onException`, and what `handled`
-and `continued` do.
-
-[summary="Table comparing DefaultErrorHandler, Dead Letter Channel, NoErrorHandler and TransactionErrorHandler: what each does and when to choose it",summary-hash=68ca5a9d]
-== The provided Error Handlers
-
-Camel provides these error handlers out of the box:
-
-[cols="2,3,4",options="header"]
-|===
-| Error handler | What it does with a failure | Choose it when
-
-| xref:defaulterrorhandler.adoc[DefaultErrorHandler] (the default)
-| No redelivery by default. Logs the failure at ERROR, and the exception goes back to the caller.
-| The caller or the consumer should see the failure: an HTTP client gets an error response, and a consumer can roll
-back, so that a message broker can redeliver the message.
-
-| xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel]
-| No redelivery by default. Moves the message to the dead letter endpoint and handles the exception: the caller gets
-no exception.
-| Failed messages should be kept (in a queue, a file or a table) to look at or to retry later, while the consumer
-goes on with the next messages.
-
-| NoErrorHandler
-| No redelivery and no `onException`: the exception goes back to the caller as it is.
-| A route that another route calls, when the calling route should deal with the failure (see
-<<_error_handling_across_routes,Error handling across routes>>).
-
-| TransactionErrorHandler
-| As the DefaultErrorHandler, and a failure that is not handled rolls the transaction back.
-| The route is transacted: Camel uses it for a route with `transacted` (see the
-xref:components:eips:transactional-client.adoc[Transactional Client] EIP).
-|===
-
-[summary="The default: redelivery and onException like the Dead Letter Channel, but no dead letter endpoint; unhandled exceptions go back to the caller",summary-hash=9e539e4f]
-=== DefaultErrorHandler
-
-The DefaultErrorHandler is the default error handler in Camel. It supports redelivery and the
-xref:exception-clause.adoc[Exception Clause] like the xref:components:eips:dead-letter-channel.adoc[Dead Letter
-Channel], but it has no dead letter endpoint: an exception that is not handled is propagated back to the caller.
-
-[summary="Redelivers then moves the message to the dead letter endpoint; default maximumRedeliveries=0, handles and does not log; deadLetterChannel(log:dead)",summary-hash=12020fde]
-=== Dead Letter Channel
-
-The Dead Letter Channel can redeliver the message a number of times before it moves the message to the dead letter
-endpoint. By default it does not redeliver (`maximumRedeliveries=0`): it handles the exception, moves the message to
-the dead letter endpoint, and does not log the failure.
-
-You configure the dead letter endpoint to use:
-
-[source,java]
-----
-errorHandler(deadLetterChannel("log:dead"));
-----
-
-[summary="Disables error handling with noErrorHandler() in Java, noErrorHandler element in XML and YAML",summary-hash=92cc85bb]
-=== No Error Handler
-
-The no error handler is to be used for disabling error handling.
+When a step fails in this example, Camel tries again up to three times. After that, the message goes to the queue `failed-orders`, and the route takes the next order:
 
 [tabs]
 ====
-
 Java::
 +
 [source,java]
 ----
-errorHandler(noErrorHandler());
+errorHandler(deadLetterChannel("jms:queue:failed-orders")
+    .maximumRedeliveries(3).redeliveryDelay(2000));
+
+from("jms:queue:orders")
+    .to("bean:orderService");
+----
+
+XML::
++
+[source,xml]
+----
+<camel>
+    <routeConfiguration>
+        <errorHandler>
+            <deadLetterChannel deadLetterUri="jms:queue:failed-orders">
+                <redeliveryPolicy maximumRedeliveries="3" redeliveryDelay="2000"/>
+            </deadLetterChannel>
+        </errorHandler>
+    </routeConfiguration>
+    <route>
+        <from uri="jms:queue:orders"/>
+        <to uri="bean:orderService"/>
+    </route>
+</camel>
+----
+
+YAML::
++
+[source,yaml]
+----
+- errorHandler:
+    deadLetterChannel:
+      deadLetterUri: jms:queue:failed-orders
+      redeliveryPolicy:
+        maximumRedeliveries: 3
+        redeliveryDelay: "2000"
+- route:
+    from:
+      uri: jms:queue:orders
+      steps:
+        - to:
+            uri: bean:orderService
+----
+====
+For one kind of exception, add an xref:exception-clause.adoc[Exception Clause] (`onException`). For a few steps of a route, use a xref:components:eips:doTry-eip.adoc[Do Try].
+
+[summary="Picture: on a failure, the error handler looks for an onException, tries the failed step again, runs the clause or uses the dead letter endpoint, and the exchange completes, continues or fails",summary-hash=88b1ba9a]
+== [[_how_the_error_handler_deals_with_a_failure]]What Happens When a Step Fails
+
+image::error-handler-flow.svg["When a step fails, the error handler matches an onException, redelivers the failed step while the policy allows, runs the steps of the onException or else the dead letter endpoint, and then the exchange completes, continues or fails"]
+
+* Camel tries again only the step that failed, and not the whole route. To run several steps again, see <<_try_several_steps_again,below>>.
+* By default, it does not try again. For how often and how long to wait, see xref:exception-redelivery.adoc[Redelivery].
+
+[summary="Table: defaultErrorHandler, deadLetterChannel, noErrorHandler and the one for transactions; what the caller gets, and when to use it",summary-hash=f663d40f]
+== [[_the_provided_error_handlers]][[_defaulterrorhandler]][[_dead_letter_channel]][[_no_error_handler]][[_features_support_by_various_error_handlers]]Which Error Handler?
+
+[cols="2,3,3",options="header"]
+|===
+| Error handler | After the last attempt | Use it when
+| `defaultErrorHandler`, when you set nothing
+| It logs an error. The caller or the consumer gets the exception.
+| The caller must know: an HTTP client gets a status 500, and a broker can send the message again
+| `deadLetterChannel`
+| The message goes to another endpoint. The caller gets no exception, and nothing is logged.
+| Nobody waits for the answer, and you want to look at the failed messages later. See xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel].
+| `noErrorHandler`
+| There is only one attempt, and `onException` is not used. The exception goes to the caller.
+| Another route calls this one, and must handle its errors
+|===
+
+[summary="A route with transacted uses its own error handler, and an exception that is not handled rolls back",summary-hash=c5339477]
+=== [[_transactionerrorhandler]][[_using_the_transactional_error_handler]]Transactions
+
+A route with `transacted` gets the error handler for transactions. You do not have to set it. It works as the default one, and when nothing handles the exception, the transaction is rolled back. An exception that you handle does *not* roll back. See xref:components:eips:transactional-client.adoc[Transactional Client].
+
+[summary="Table: errorHandler in a Java class, YAML file, XML routeConfiguration, one route; the route wins",summary-hash=c04a857b]
+== [[_scopes]]For Which Routes?
+
+[cols="2,3",options="header"]
+|===
+| Where you set it | It is used by
+| In a Java class or a YAML file, before the routes
+| The routes of this class or file
+| In a xref:route-configuration.adoc[Route Configuration], also in another file
+| All routes without an error handler of their own. With an `id`, only the routes that use this configuration.
+| In a route
+| This route. It wins over the others.
+|===
+
+In XML, `errorHandler` can only be in a route or in a `routeConfiguration`.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:payment")
+    .errorHandler(noErrorHandler())
+    .to("bean:paymentService");
 ----
 
 XML::
@@ -101,8 +127,8 @@ XML::
     <errorHandler>
         <noErrorHandler/>
     </errorHandler>
-    <from uri="direct:start"/>
-    <to uri="mock:result"/>
+    <from uri="direct:payment"/>
+    <to uri="bean:paymentService"/>
 </route>
 ----
 
@@ -114,100 +140,318 @@ YAML::
     errorHandler:
       noErrorHandler: {}
     from:
-      uri: direct:start
+      uri: direct:payment
       steps:
         - to:
-            uri: mock:result
+            uri: bean:paymentService
+----
+====
+[summary="Table: what the calling route sees when the called route does not handle, handles or continues an exception, or has no error handler",summary-hash=eab3773e]
+== [[_error_handling_across_routes]]Routes That Call Other Routes
+
+When a route calls another one with xref:components::direct-component.adoc[Direct], the error handler of the _called_ route handles the failure. The error handler and the `onException` of the calling route do not run after that:
+
+[cols="3,4",options="header"]
+|===
+| The called route | The calling route
+| Does not handle the exception. This is the default.
+| Fails with the exception. Its next steps do not run, and its `onException` does not run either.
+| Handles it, with a dead letter channel, or `onException` with `handled`
+| Does not fail, but *its next steps do not run*. The answer is the message as the called route left it.
+| Has an `onException` with `continued`
+| Goes on with its next steps
+| Has `noErrorHandler`
+| Handles the exception as its own: it tries again, and its `onException` runs
+| Fails in a xref:components:eips:doTry-eip.adoc[Do Try], and no `doCatch` catches it, or a `doCatch` throws an exception
+| The same, as the error handler of a route is not used in a Do Try
+|===
+
+It is the same for xref:components::seda-component.adoc[SEDA], when the calling route waits for the answer.
+
+An `onException` for all routes of a class or a file runs in the called route, and only once.
+
+NOTE: A `direct` route that a REST service calls is usually made a part of the REST route, see xref:rest-dsl.adoc[Rest DSL]. They are then one route, and an exception that leaves a Do Try in it is not handled by any `onException`.
+
+[summary="doTry around direct catches the exception after the redeliveries of the called route; Java, XML and YAML",summary-hash=3822291a]
+=== Catch the Error of a Called Route
+
+With a Do Try, the calling route gets the exception after the last attempt of the called route:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:order")
+    .doTry()
+        .to("direct:inventory")
+    .doCatch(IOException.class)
+        .setBody(constant("Inventory not available"))
+    .end();
+
+from("direct:inventory")
+    .errorHandler(defaultErrorHandler()
+        .maximumRedeliveries(3).redeliveryDelay(1000))
+    .to("bean:inventory");
 ----
 
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:order"/>
+    <doTry>
+        <to uri="direct:inventory"/>
+        <doCatch>
+            <exception>java.io.IOException</exception>
+            <setBody>
+                <constant>Inventory not available</constant>
+            </setBody>
+        </doCatch>
+    </doTry>
+</route>
+<route>
+    <errorHandler>
+        <defaultErrorHandler>
+            <redeliveryPolicy maximumRedeliveries="3" redeliveryDelay="1000"/>
+        </defaultErrorHandler>
+    </errorHandler>
+    <from uri="direct:inventory"/>
+    <to uri="bean:inventory"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:order
+      steps:
+        - doTry:
+            steps:
+              - to:
+                  uri: direct:inventory
+              - doCatch:
+                  exception:
+                    - java.io.IOException
+                  steps:
+                    - setBody:
+                        expression:
+                          constant:
+                            expression: Inventory not available
+- route:
+    errorHandler:
+      defaultErrorHandler:
+        redeliveryPolicy:
+          maximumRedeliveries: 3
+          redeliveryDelay: "1000"
+    from:
+      uri: direct:inventory
+      steps:
+        - to:
+            uri: bean:inventory
+----
 ====
+[summary="Put the steps in a route with noErrorHandler and call it with direct, so that a redelivery runs all of them",summary-hash=5a4b4673]
+=== [[_how_do_i_retry_processing_a_message_from_a_certain_point_back_or_an_entire_route]]Try Several Steps Again
 
-[summary="Default for routes with transacted; uses springTransactionErrorHandler() or jtaTransactionErrorHandler() if configured, else a temporary one",summary-hash=d4def6fc]
-=== TransactionErrorHandler
+To run several steps again, and not only the one that failed, put them in a route without an error handler. When a step in `direct:book` fails here, the calling route tries again, and both steps run again:
 
-The TransactionErrorHandler is the
-default error handler in Camel for transacted routes.
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:trip")
+    .errorHandler(defaultErrorHandler()
+        .maximumRedeliveries(2).redeliveryDelay(1000))
+    .to("direct:book")
+    .to("bean:sendTicket");
 
-TIP: If you have marked a route as transacted using the *transacted* DSL then
-Camel will automatically use a
-TransactionErrorHandler. It will try
-to lookup the global/per route configured error handler and use it if
-it supports transactions (such as `springTransactionErrorHandler()` or `jtaTransactionErrorHandler()`). If not Camel will
-automatically create a temporary
-TransactionErrorHandler that
-overrules the default error handler. This is convention over
-configuration.
+from("direct:book")
+    .errorHandler(noErrorHandler())
+    .to("bean:findSeat")
+    .to("bean:reserveSeat");
+----
 
-[summary="Which handlers support onException, onWhen, handled, continued, useOriginalBody, retryWhile, onRedelivery, dead letter queue, onPrepareFailure",summary-hash=143c15be]
-== Features support by various Error Handlers
+XML::
++
+[source,xml]
+----
+<route>
+    <errorHandler>
+        <defaultErrorHandler>
+            <redeliveryPolicy maximumRedeliveries="2" redeliveryDelay="1000"/>
+        </defaultErrorHandler>
+    </errorHandler>
+    <from uri="direct:trip"/>
+    <to uri="direct:book"/>
+    <to uri="bean:sendTicket"/>
+</route>
+<route>
+    <errorHandler>
+        <noErrorHandler/>
+    </errorHandler>
+    <from uri="direct:book"/>
+    <to uri="bean:findSeat"/>
+    <to uri="bean:reserveSeat"/>
+</route>
+----
 
-Here is a breakdown of which features are supported by the
-Error Handler(s):
+YAML::
++
+[source,yaml]
+----
+- route:
+    errorHandler:
+      defaultErrorHandler:
+        redeliveryPolicy:
+          maximumRedeliveries: 2
+          redeliveryDelay: "1000"
+    from:
+      uri: direct:trip
+      steps:
+        - to:
+            uri: direct:book
+        - to:
+            uri: bean:sendTicket
+- route:
+    errorHandler:
+      noErrorHandler: {}
+    from:
+      uri: direct:book
+      steps:
+        - to:
+            uri: bean:findSeat
+        - to:
+            uri: bean:reserveSeat
+----
+====
+[summary="Table: Camel tries a step again, or the message broker sends the message again",summary-hash=e48ae92a]
+== [[_how_do_i_retry_failed_messages_forever]]Try Again in Camel, or Let the Broker Send Again
 
-[width="100%",cols="20%,80%",options="header",]
+With a message broker, both can try again:
+
+[cols="1,3,3",options="header"]
 |===
-|Feature |Supported by the following Error Handler
-
-|all scopes |DefaultErrorHandler,
-TransactionErrorHandler,
-Dead Letter Channel
-
-|onException |DefaultErrorHandler,
-TransactionErrorHandler,
-Dead Letter Channel
-
-|onWhen |DefaultErrorHandler,
-TransactionErrorHandler,
-Dead Letter Channel
-
-|continued |DefaultErrorHandler,
-TransactionErrorHandler,
-Dead Letter Channel
-
-|handled |DefaultErrorHandler,
-TransactionErrorHandler,
-Dead Letter Channel
-
-|Custom ExceptionPolicy |DefaultErrorHandler,
-TransactionErrorHandler,
-Dead Letter Channel
-
-|useOriginalBody |DefaultErrorHandler,
-TransactionErrorHandler,
-Dead Letter Channel
-
-|retryWhile |DefaultErrorHandler,
-TransactionErrorHandler,
-Dead Letter Channel
-
-|onRedelivery |DefaultErrorHandler,
-TransactionErrorHandler,
-Dead Letter Channel
-
-|RedeliveryPolicy |DefaultErrorHandler,
-TransactionErrorHandler,
-Dead Letter Channel
-
-|asyncDelayedRedelivery |DefaultErrorHandler,
-TransactionErrorHandler,
-Dead Letter Channel
-
-|redeliverWhileStopping |DefaultErrorHandler,
-TransactionErrorHandler,
-Dead Letter Channel
-
-|dead letter queue |Dead Letter Channel
-
-|onPrepareFailure |DefaultErrorHandler,
-Dead Letter Channel
-
+| | Camel tries again | The broker sends the message again
+| When
+| The error handler has redeliveries
+| The route fails, and the consumer uses transactions
+| What runs
+| Only the step that failed
+| The whole route
+| When Camel stops
+| It depends on the consumer, see xref:delivery-guarantees.adoc[Delivery Guarantees]
+| The message is still in the queue
+| The end
+| Your error handler
+| The dead letter queue of the broker. ActiveMQ uses it after 6 more attempts.
 |===
 
-See xref:exception-clause.adoc[Exception Clause] documentation for
-additional documentation of the features above.
+When the broker sends a message again, the header `CamelRedelivered` or `JMSRedelivered` says so.
+
+With `maximumRedeliveries` -1, Camel tries for ever. The next messages of the queue then wait behind this one, so only do this for errors that will go away, such as a server that is down, and not for a message that is wrong.
+
+[summary="A consumer that cannot connect or poll logs a warning and tries again; the error handler does not see it",summary-hash=773a52ae]
+== [[_errors_in_the_consumer]]Errors of the Consumer
+
+The error handler only sees errors of a message in the route. Before there is a message, for example when the consumer cannot list the files or cannot connect, it logs a warning, and tries again at the next poll.
+
+[summary="bridgeErrorHandler sends errors of the consumer to the error handler of the route; which components support it; endpointBridgeErrorHandler for all",summary-hash=c5c487ed]
+=== [[_bridging_to_the_error_handler_of_the_route]]Send Them to the Error Handler of the Route
+
+With `bridgeErrorHandler`, such an error comes to the `onException` or the dead letter channel of the route, for example to send an alert:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+onException(Exception.class)
+    .handled(true)
+    .log("Cannot read the inbox: ${exception.message}");
+
+from("file:inbox?directoryMustExist=true&autoCreate=false&bridgeErrorHandler=true")
+    .to("direct:orders");
+----
+
+XML::
++
+[source,xml]
+----
+<camel>
+    <routeConfiguration>
+        <onException>
+            <exception>java.lang.Exception</exception>
+            <handled>
+                <constant>true</constant>
+            </handled>
+            <log message="Cannot read the inbox: ${exception.message}"/>
+        </onException>
+    </routeConfiguration>
+    <route>
+        <from uri="file:inbox?directoryMustExist=true&amp;autoCreate=false&amp;bridgeErrorHandler=true"/>
+        <to uri="direct:orders"/>
+    </route>
+</camel>
+----
+
+YAML::
++
+[source,yaml]
+----
+- onException:
+    exception:
+      - java.lang.Exception
+    handled:
+      constant:
+        expression: "true"
+    steps:
+      - log:
+          message: "Cannot read the inbox: ${exception.message}"
+- route:
+    from:
+      uri: file:inbox
+      parameters:
+        directoryMustExist: true
+        autoCreate: false
+        bridgeErrorHandler: true
+      steps:
+        - to:
+            uri: direct:orders
+----
+====
+* The body is the text for the log, and `+${exception}+` is the error. Camel does not try again for such a message.
+* For all endpoints, set `camel.main.endpointBridgeErrorHandler=true`, with Camel Main and Spring Boot.
+
+Not all components can do this:
+
+[cols="1,4",options="header"]
+|===
+| Component | What to do
+| FTP and SFTP | Set also `throwExceptionOnConnectFailed=true`
+| JMS | It is refused. A message that fails is already in the route. For errors of the connection, set `exceptionListener` or `exceptionHandler`.
+| Kafka | Set `pollOnError`, see xref:components::kafka-component.adoc#_consumer_error_handling[Kafka]
+|===
+
+Instead of the bridge, you can set your own `ExceptionHandler` with the option `exceptionHandler` of the endpoint.
+
+[summary="backoffErrorThreshold, backoffMultiplier and pollStrategy of consumers that poll",summary-hash=2785e66d]
+=== [[_retry_and_back_off_in_a_polling_consumer]]When Polling Fails
+
+A consumer that polls, such as `file`, `ftp` or `sql`, can poll less often while a system is down. With `backoffErrorThreshold=3&backoffMultiplier=10`, it skips the next 9 polls after 3 failed ones. See xref:scheduled-polling.adoc[Scheduled Polling].
+
+With `pollStrategy`, your own `PollingConsumerPollStrategy` gets the error. When its method `rollback` returns `true`, the consumer polls again at once.
 
 [summary="Error vs VirtualMachineError (OutOfMemoryError, StackOverflowError): which the error handler recovers; ExitOnOutOfMemoryError; event notifier shutdown",summary-hash=efcd68fc]
-== An Error thrown by a processor
+== [[_an_error_thrown_by_a_processor]]When a Step Throws a Java Error
 
 A plain `Processor` (in `process(...)`, in `bean(...)` for a bean that is a `Processor`, or a producer that is not an
 `AsyncProcessor`) may throw an `Error` instead of an exception. The same rules apply to an `Error` of the expression of
@@ -293,523 +537,11 @@ without throwing the exception; `sendBody(...)` and `requestBody(...)` throw a `
 `Error`, unless the failure was handled (such as by a dead letter channel, `onException(...).handled(true)` or
 `doCatch`).
 
-[summary="Consumer errors before an exchange exists skip the route error handler; the ExceptionHandler logs at WARN; exceptionHandler option",summary-hash=449af429]
-== Errors in the consumer
-
-The error handler of a route, `onException` and `doTry` only see errors of an exchange that is being routed.
-A consumer can also fail before there is an exchange: when it connects, lists files, polls or receives a message.
-Such an error does not reach the error handler of the route.
-
-By default, the consumer gives the error to its `ExceptionHandler`, which logs it at WARN level and ignores it.
-A polling consumer then tries again at the next poll. The `exceptionHandler` option of the endpoint sets a custom
-`org.apache.camel.spi.ExceptionHandler`.
-
-[summary="bridgeErrorHandler=true, camel.main.endpointBridgeErrorHandler; Java, XML, YAML; FTP throwExceptionOnConnectFailed; JMS refuses it; Kafka pollOnError",summary-hash=4f3e8118]
-=== Bridging to the error handler of the route
-
-With `bridgeErrorHandler=true` on the endpoint, the consumer sends such errors to the error handler of the route:
-
-* The consumer creates a new exchange with the exception set, and the log message as the body.
-* There is no redelivery: the exchange is marked as redelivery exhausted.
-* The exchange is processed synchronously, in its own unit of work.
-
-Then `onException` or a dead letter channel handles the error as any other failure.
-With Camel Main or Spring Boot, `camel.main.endpointBridgeErrorHandler=true` turns it on for all endpoints.
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-onException(Exception.class)
-    .handled(true)
-    .log("Cannot read the inbox: ${exception.message}");
-
-from("file:inbox?directoryMustExist=true&autoCreate=false&bridgeErrorHandler=true")
-    .to("direct:orders");
-----
-
-XML::
-+
-[source,xml]
-----
-<camel>
-    <routeConfiguration>
-        <onException>
-            <exception>java.lang.Exception</exception>
-            <handled>
-                <constant>true</constant>
-            </handled>
-            <log message="Cannot read the inbox: ${exception.message}"/>
-        </onException>
-    </routeConfiguration>
-
-    <route>
-        <from uri="file:inbox?directoryMustExist=true&amp;autoCreate=false&amp;bridgeErrorHandler=true"/>
-        <to uri="direct:orders"/>
-    </route>
-</camel>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- onException:
-    exception:
-      - java.lang.Exception
-    handled:
-      constant:
-        expression: "true"
-    steps:
-      - log:
-          message: "Cannot read the inbox: ${exception.message}"
-- route:
-    from:
-      uri: file:inbox
-      parameters:
-        directoryMustExist: true
-        autoCreate: false
-        bridgeErrorHandler: true
-      steps:
-        - to:
-            uri: direct:orders
-----
-====
-
-Only a consumer that tells Camel about the error can bridge it, and the consumer must extend `DefaultConsumer`.
-Some components need another option first: the FTP components only report a failed connect or login with
-`throwExceptionOnConnectFailed=true`. Other components handle their errors themselves:
-
-* JMS refuses `bridgeErrorHandler`: a message that fails already goes to the error handler of the route. Use the
-  `exceptionHandler` or `exceptionListener` option for connection errors.
-* Kafka has its own `pollOnError` option, see
-  xref:components::kafka-component.adoc#_consumer_error_handling[Consumer error handling].
-
-[summary="pollStrategy with PollingConsumerPollStrategy rollback; backoffErrorThreshold, backoffMultiplier and backoffIdleThreshold to skip polls",summary-hash=3819503f]
-=== Retry and back off in a polling consumer
-
-A scheduled polling consumer (such as `file`, `ftp` or `sql`) has more options for errors of the poll:
-
-* `pollStrategy` is a custom `org.apache.camel.spi.PollingConsumerPollStrategy`. Its `rollback` method gets the error of
-  a failed poll. It returns `true` to poll again at once, or `false` (the default) to give the error to the exception
-  handler and wait for the next poll.
-* `backoffErrorThreshold` and `backoffMultiplier` make the consumer skip polls after a number of failed polls in a row.
-  For example, with `backoffErrorThreshold=3&backoffMultiplier=10`, after 3 failed polls in a row the consumer skips
-  the next 9 polls, then tries again.
-* `backoffIdleThreshold` does the same after a number of polls that found nothing.
-
-[summary="Global scope per RouteBuilder or YAML file, not per CamelContext (use route configuration), or per route; Java errorHandler examples",summary-hash=b024b007]
-== Scopes
-
-The error handler is scoped as either:
-
-- Global - the routes of the same `RouteBuilder` in Java, the routes of the same file in YAML, or the routes of the
-`<camelContext>` in classic Spring XML. It is not global to the `CamelContext`: to share an error handler among all
-routes, use a xref:route-configuration.adoc[route configuration].
-- Route - _Individually per route_
-
-The xref:exception-clause.adoc#_scopes[Exception Clause] has the same scopes.
-
-The following example shows how you can register a global error handler for the `RouteBuilder`:
-
-._Java-only: RouteBuilder with global error handler_
-[source,java]
-----
-RouteBuilder builder = new RouteBuilder() {
-    public void configure() {
-        errorHandler(deadLetterChannel("seda:error"));
-
-        // here is our regular route
-        from("seda:a").to("seda:b");
-    }
-};
-----
-
-The following example shows how you can register a route specific error
-handler:
-
-._Java-only: RouteBuilder with route-specific error handler_
-[source,java]
-----
-RouteBuilder builder = new RouteBuilder() {
-    public void configure() {
-        // this route is using a nested error handler
-        from("seda:a")
-            // here we configure the error handler
-            .errorHandler(deadLetterChannel("seda:error"))
-            // and we continue with the routing here
-            .to("seda:b");
-
-        // this route will use the default error handler
-        from("seda:b").to("seda:c");
-    }
-};
-----
-
-[summary="Failure in a called direct or SEDA route is handled there only; handled, continued, doTry escape; noErrorHandler or doTry in the caller",summary-hash=f9b8fd2d]
-== Error handling across routes
-
-When a route calls another route, such as with xref:components::direct-component.adoc[Direct], a failure in the
-called route is dealt with by the error handler of the called route, the route where it happened: its redeliveries,
-its `onException` clauses and its dead letter channel. Once that error handler is done with the failure, the error
-handlers of the calling routes do not deal with it again: they do not redeliver, and their `onException` clauses do
-not run for it. This also applies when the called route has only the default error handler, without any
-`onException`. An exception that escapes a `doTry` block of the called route is the one case that differs, as
-described below.
-
-An `onException` defined for all the routes of a `RouteBuilder`, or in a
-xref:route-configuration.adoc[route configuration], is part of the error handler of each route it applies to. When it
-applies to the called route, it runs there, once, and not again in the calling route. When the called route is in
-another `RouteBuilder`, the `onException` of the calling route's `RouteBuilder` does not run for its failure.
-
-What the calling route sees depends on what the error handler of the called route did with the failure:
-
-* not handled (the default error handler, or an `onException` that does not handle it): the calling route fails with
-  the exception, and its next steps do not run. An exception thrown from an `onException` of the called route is no
-  different: the calling route fails with it, and its `onException` clauses do not run for it.
-* handled (a dead letter channel, or an `onException` with `handled(true)`): the calling route does not fail, and its
-  next steps do not run either. The reply is the message as the called route left it.
-* continued (an `onException` with `continued(true)`): the calling route continues with its next steps.
-
-An exception that escapes a xref:try-catch-finally.adoc[doTry ... doCatch ... doFinally] block of the called route
-(an exception that no `doCatch` catches, or that a `doCatch` or `doFinally` block throws) is different. The error
-handler of a route is not in use for the steps of such a block, so the error handler of the called route does not deal
-with this exception: no redelivery, no `onException` and no dead letter channel of the called route. The error handler
-of the calling route deals with it instead, as if it failed in the calling route: the `onException` clauses of the
-calling route run (also one defined for all the routes of its `RouteBuilder`), and a redelivery of the calling route
-calls the whole called route again.
-
-The same applies with xref:components::seda-component.adoc[SEDA] when the calling route waits for the called route to
-complete (`InOut`).
-
-With the xref:rest-dsl.adoc#_inline_rest_dsl_as_a_single_route[inline routes] of the Rest DSL (the default), a
-`direct` route that a REST service calls and that is inlined is part of the REST route, not a called route. An
-exception that escapes a `doTry` block of that `direct` route then fails the exchange, and no `onException` runs for
-it, as in any single route. Without inline routes, the error handler of the REST route deals with it, as described
-above.
-
-To deal with the failure in the calling route instead, either:
-
-* Turn off the error handler of the called route with `errorHandler(noErrorHandler())`. The failure then goes to the
-  error handler of the calling route, as if it happened there, so its `onException` clauses run. The called route has
-  no redeliveries and no `onException` of its own then, and a redelivery of the calling route sends the message to
-  the called route again, so the whole called route runs again, as shown in
-  <<_how_do_i_retry_processing_a_message_from_a_certain_point_back_or_an_entire_route,retrying an entire route>>.
-* Call the route from a xref:try-catch-finally.adoc[doTry ... doCatch] in the calling route. The `doCatch` catches
-  the exception that the called route fails with, once the error handler of the called route is done with it.
-
-In the example below, the error handler of the `direct:inventory` route redelivers a failure up to 3 times. When the
-last attempt fails too, the `doCatch` of the `direct:order` route catches the exception and sets the reply:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-from("direct:order")
-    .doTry()
-        .to("direct:inventory")
-    .doCatch(IOException.class)
-        .setBody(constant("Inventory not available"))
-    .end();
-
-from("direct:inventory")
-    .errorHandler(defaultErrorHandler().maximumRedeliveries(3).redeliveryDelay(1000))
-    .bean("inventory", "reserve");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:order"/>
-    <doTry>
-        <to uri="direct:inventory"/>
-        <doCatch>
-            <exception>java.io.IOException</exception>
-            <setBody>
-                <constant>Inventory not available</constant>
-            </setBody>
-        </doCatch>
-    </doTry>
-</route>
-
-<route>
-    <errorHandler>
-        <defaultErrorHandler>
-            <redeliveryPolicy maximumRedeliveries="3" redeliveryDelay="1000"/>
-        </defaultErrorHandler>
-    </errorHandler>
-    <from uri="direct:inventory"/>
-    <bean ref="inventory" method="reserve"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:order
-      steps:
-        - doTry:
-            steps:
-              - to:
-                  uri: direct:inventory
-              - doCatch:
-                  exception:
-                    - java.io.IOException
-                  steps:
-                    - setBody:
-                        expression:
-                          constant:
-                            expression: Inventory not available
-- route:
-    errorHandler:
-      defaultErrorHandler:
-        redeliveryPolicy:
-          maximumRedeliveries: 3
-          redeliveryDelay: "1000"
-    from:
-      uri: direct:inventory
-      steps:
-        - bean:
-            ref: inventory
-            method: reserve
-----
-====
-
-[summary="errorHandler element in XML and YAML, errorHandlerRef in Spring XML; inheritance; dead letter channel with redeliveryPolicy and throwException example",summary-hash=a9bc431a]
-== XML and YAML based configuration
-
-Java DSL uses fluent builders to configure the error handler. XML and YAML DSL use an `<errorHandler>` element
-(`errorHandler:` in YAML) on the route or in a xref:route-configuration.adoc[route configuration].
-
-Spring XML files can also configure the error handler with `errorHandlerRef`, see
-xref:spring-xml-extensions.adoc#_error_handler[Spring XML].
-
-TIP: *Error Handler Hierarchy* +
-The error handlers are inherited, so if you only have set a global error
-handler, then it is used everywhere. But you can override this in a route
-and use another error handler.
-
-In this example, we configure a xref:components:eips:dead-letter-channel.adoc[Dead Letter
-Channel] on the route that should redeliver at most 3 times and use a
-little delay before retrying.
-
-The route fails on purpose when an order is not reserved: a xref:components:eips:filter-eip.adoc[Filter]
-with xref:components:eips:throwException-eip.adoc[Throw Exception] in it. After the redeliveries,
-the order goes to the dead letter endpoint. Any exception does the same, such as one that a bean or a processor throws.
-
-[tabs]
-====
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <errorHandler>
-        <deadLetterChannel deadLetterUri="mock:dead">
-            <redeliveryPolicy maximumRedeliveries="3" redeliveryDelay="250"/>
-        </deadLetterChannel>
-    </errorHandler>
-    <from uri="direct:in"/>
-    <filter>
-        <simple>${header.status} != 'reserved'</simple>
-        <throwException exceptionType="java.lang.IllegalStateException" message="Order ${header.orderId} is not reserved"/>
-    </filter>
-    <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    errorHandler:
-      deadLetterChannel:
-        deadLetterUri: mock:dead
-        redeliveryPolicy:
-          maximumRedeliveries: 3
-          redeliveryDelay: "250"
-    from:
-      uri: direct:in
-      steps:
-        - filter:
-            expression:
-              simple:
-                expression: "${header.status} != 'reserved'"
-            steps:
-              - throwException:
-                  exceptionType: java.lang.IllegalStateException
-                  message: "Order ${header.orderId} is not reserved"
-        - to:
-            uri: mock:result
-----
-====
-
-[summary="Transactional error handler uses Spring transactions (camel-spring) or JTA (camel-jta); see Transactional Client",summary-hash=f7a14a3b]
-== Using the transactional error handler
-
-The transactional error handler uses Spring transactions (camel-spring) or JTA (camel-jta).
-
-See xref:components:eips:transactional-client.adoc[Transactional Client] that has many
-samples for how to use and transactional behavior and configuration with
-this error handler.
-
-[summary="maximumRedeliveries=-1 retries forever; broker redelivery as in ActiveMQ vs Camel retry; CamelRedeliveryCounter and CamelRedelivered headers",summary-hash=f3db40fd]
-== How do I retry failed messages forever?
-
-If you want to keep the bad message in the original system (such as a message broker),
-then you are also blocking the following messages that has arrived on the queue after the bad
-message.
-
-For example with  xref:components::activemq-component.adoc[ActiveMQ], Camel will retry consuming a message up til 6 times before
-its moved to the default dead letter queue on the broker (this is ActiveMQ broker specific).
-
-If you configure the xref:defaulterrorhandler.adoc[Default Error Handler] or xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel]
-to use `maximumRedeliveries = -1` then Camel will retry forever.
-
-IMPORTANT: Beware that there is a difference between letting Camel retry processing a message, such as Camel fails to route a message to an external system (producer) vs
-consuming messages from a messaging system that offers redelivery such as xref:components::activemq-component.adoc[ActiveMQ]. The latter allows
-to roll back the entire message and attempt processing the same message again from Camel.
-
-If an external system such as xref:components::activemq-component.adoc[ActiveMQ] is redelivering a message,
-then Camel enriches the message with headers that mark this.
-
-The `CamelRedeliveryCounter` contains the number of times it has been redelivered.
-The `CamelRedelivered` contains a boolean if its redelivered or if it is the first time the message is processed.
-
-See also xref:components:eips:transactional-client.adoc[Transactional Client].
-
-
-[summary="Retry a whole sub route by calling it via direct with noErrorHandler(), onException IOException maximumRedeliveries; Java, XML, YAML",summary-hash=4cda9b0e]
-== How do I retry processing a message from a certain point back or an entire route
-
-By default, Camel will perform any redelivery (retry) attempts
-from the point of failure. So if you want to retry from a point before
-this, you would need to split up your route.
-
-In the example below we have 2 routes (`direct:start`, `direct:sub`). In
-case of a failure anywhere in the `direct:sub` route, then the entire
-route is retried. This happens because we have instructed the `direct:sub`
-route to not use any error handler (e.g. the no error handler). Then we
-link the routes using the xref:components::direct-component.adoc[Direct] component by calling
-the sub route from the 1st route.
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-// in case of io exception then try to redeliver up till 2 times
-// (do not use any delay due faster unit testing)
-onException(IOException.class)
-    .maximumRedeliveries(2).redeliveryDelay(0);
-
-from("direct:start")
-    .to("mock:a")
-    // call sub route (using direct)
-    .to("direct:sub")
-    .to("mock:c");
-
-from("direct:sub")
-    // disable error handler, so the entire route can be retried in case of redelivery
-    .errorHandler(noErrorHandler())
-    .to("mock:b")
-    .bean("myProcessor");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:start"/>
-    <onException>
-        <exception>java.io.IOException</exception>
-        <redeliveryPolicy maximumRedeliveries="2" redeliveryDelay="0"/>
-    </onException>
-    <to uri="mock:a"/>
-    <to uri="direct:sub"/>
-    <to uri="mock:c"/>
-</route>
-
-<route>
-    <errorHandler>
-        <noErrorHandler/>
-    </errorHandler>
-    <from uri="direct:sub"/>
-    <to uri="mock:b"/>
-    <process ref="myProcessor"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- onException:
-    # in case of io exception then try to redeliver up till 2 times
-    # (do not use any delay due faster unit testing)
-    exception:
-      - java.io.IOException
-    redeliveryPolicy:
-      maximumRedeliveries: 2
-      redeliveryDelay: "0"
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: mock:a
-        - to:
-            uri: direct:sub
-        - to:
-            uri: mock:c
-- route:
-    errorHandler:
-      noErrorHandler: {}
-    from:
-      uri: direct:sub
-      steps:
-        - to:
-            uri: mock:b
-        - process:
-            ref: myProcessor
-----
-
-====
-
-The code above is based on a unit test, and as you can see the
-processor below is configured to fail the first 2 attempts.
-So that means the entire `direct:sub` route is redelivered, meaning that
-the `mock:b` endpoint receives the incoming message again.
-
-[source,java]
-----
-public static class MyProcessor implements Processor {
-
-    private int counter;
-
-    @Override
-    public void process(Exchange exchange) throws Exception {
-        // use a processor to simulate error in the first 2 calls
-        if (counter++ < 2) {
-            throw new IOException("Forced");
-        }
-        exchange.getIn().setBody("Bye World");
-    }
-}
-----
+[summary="Links to Exception Clause, Redelivery, Do Try, Dead Letter Channel, Circuit Breaker and Delivery Guarantees",summary-hash=93faf425]
+== See Also
+
+* xref:exception-clause.adoc[Exception Clause]: what to do for a certain exception
+* xref:exception-redelivery.adoc[Redelivery]: how often to try again, how long to wait, and what is logged
+* xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel]: what is in the queue for failed messages
+* xref:components:eips:circuitBreaker-eip.adoc[Circuit Breaker]: stop calling a system that is down
+* xref:delivery-guarantees.adoc[Delivery Guarantees]: can a message get lost?

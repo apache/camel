@@ -6,8 +6,7 @@
 :since: 1.5
 :supportlevel: Stable
 :tabs-sync-option:
-
-*Since Camel {since}*
+:category: core
 
 The Constant Expression Language is really just a way to use a constant value or object.
 
@@ -16,6 +15,8 @@ The Constant Expression Language is really just a way to use a constant value or
 This is a fixed constant value (or object) that is only set once during starting up the route,
 do not use this if you want dynamic values during routing.
 ====
+
+include::partial$language-facts.adoc[]
 
 [summary="The table of options of the Constant language",summary-hash=2817f056]
 == Constant Options
@@ -181,8 +182,3 @@ YAML::
 ====
 
 Use `resource:classpath:` for a file on the classpath, such as `resource:classpath:constant.txt`.
-
-[summary="The Constant language is part of camel-core",summary-hash=5824fda2]
-== Dependencies
-
-The Constant language is part of *camel-core*.

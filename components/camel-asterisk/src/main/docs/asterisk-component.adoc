@@ -7,34 +7,22 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: mobile
 
 The Asterisk component allows you to work easily with an Asterisk PBX Server http://www.asterisk.org/ using https://asterisk-java.org/[asterisk-java]
 
 This component helps to interface with http://www.voip-info.org/wiki-Asterisk+manager+API[Asterisk Manager Interface]
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-------------------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-asterisk</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-------------------------------------------------------------
-
-[summary="The asterisk URI names the endpoint; the tables of component options, endpoint options and headers",summary-hash=620cb317]
+[summary="The asterisk URI names the endpoint; the tables of component options, endpoint options and headers",summary-hash=1ad575fb]
 == URI format
 
 ----
 asterisk:name[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 [summary="QUEUE_STATUS, SIP_PEERS and EXTENSION_STATE actions; ResponseEvents body with getEvents, split on the events; ManagerResponse, ManagerError",summary-hash=1a79b4d5]
 == Action

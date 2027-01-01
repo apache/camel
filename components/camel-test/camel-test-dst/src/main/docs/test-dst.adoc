@@ -6,6 +6,7 @@
 :since: 4.24
 :supportlevel: Preview
 :tabs-sync-option:
+:category: testing,java
 
 *Since Camel {since}*
 
@@ -433,7 +434,7 @@ therefore return later than its latency, and anything it decides at the start ca
 
 Write this down in the fake's Javadoc, as `FakeSqs` does.
 
-[summary="dst.pick chooses endpoint settings such as visibilityTimeout, traced; found CAMEL-25737; dst.sqs.visibilityTimeouts; SplitMix64 seed scrambling",summary-hash=90ad3511]
+[summary="dst.pick chooses endpoint settings such as visibilityTimeout, traced; found CAMEL-25737; dst.sqs.visibilityTimeouts; SplitMix64 seed scrambling",summary-hash=a77c47b4]
 === 5. Let the seed pick the configuration
 
 The seed picks the endpoint configuration as well as the timing, at the start of the run, and the world writes it to
@@ -445,7 +446,8 @@ this.visibilityTimeout = dst.pick(List.of(2, 3, 5, 10));
 this.maxMessagesPerPoll = dst.pick(List.of(1, 2, 5, 10));
 this.concurrentConsumers = dst.pick(List.of(1, 2, 3));
 this.delay = dst.pick(List.of(100L, 500L, 1000L));
-dst.trace("world: visibilityTimeout=" + visibilityTimeout + " maxMessagesPerPoll=" + maxMessagesPerPoll + ...);
+dst.trace("world: visibilityTimeout=" + visibilityTimeout + " maxMessagesPerPoll=" + maxMessagesPerPoll
+          + " concurrentConsumers=" + concurrentConsumers + " delay=" + delay);
 ----
 
 This found CAMEL-25737: with `visibilityTimeout=1` the extender is always late. It is left out of the default set while

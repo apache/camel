@@ -79,6 +79,8 @@ import static org.apache.camel.dsl.jbang.run.common.CamelJBangConstants.*;
  */
 abstract class Exporter {
 
+    static final String CLUSTER_PREFIX = "camel.cluster.";
+
     /**
      * The settings whose files are copied into the exported project. {@code LOCAL_KAMELET_DIR} is not one of them: its
      * directories are where the {@code kamelet} entries are searched, in order, so the project holds only the Kamelets
@@ -1807,6 +1809,37 @@ abstract class Exporter {
         } catch (IOException e) {
             printer().printErr("Error copying the artifact: " + gav + " due to: " + e.getMessage());
         }
+    }
+
+    /**
+     * The types of the cluster services that are configured in the application.properties with
+     * <tt>camel.cluster.type.option</tt>, such as kubernetes or jgroups-raft.
+     */
+    protected Set<String> clusterServiceTypes(Path profile) throws Exception {
+        Properties prop = new CamelCaseOrderedProperties();
+        if (profile != null && Files.exists(profile)) {
+            RuntimeUtil.loadProperties(prop, profile);
+        } else if (sourceApplicationProperties != null) {
+            RuntimeUtil.loadProperties(prop, sourceApplicationProperties);
+        }
+        prop.putAll(propertiesMap(request.applicationProperties));
+        Set<String> answer = new TreeSet<>();
+        for (String key : prop.stringPropertyNames()) {
+            String type = clusterServiceType(key);
+            if (type != null) {
+                answer.add(type);
+            }
+        }
+        return answer;
+    }
+
+    /**
+     * The type of the cluster service of a <tt>camel.cluster.type.option</tt> key, or <tt>null</tt> for another key.
+     */
+    static String clusterServiceType(String key) {
+        String type = key.startsWith(CLUSTER_PREFIX) ? StringHelper.before(key.substring(CLUSTER_PREFIX.length()), ".") : null;
+        // the keys can be in camel case, but the type is a name with dashes (jgroups-raft)
+        return type != null ? StringHelper.camelCaseToDash(type) : null;
     }
 
     protected void copyApplicationPropertiesFiles(Path srcResourcesDir) throws Exception {

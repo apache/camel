@@ -17,6 +17,8 @@
 package org.apache.camel.dsl.yaml;
 
 import java.io.File;
+import java.util.List;
+import java.util.Map;
 import java.util.Properties;
 
 import org.apache.camel.dsl.yaml.support.YamlTestSupport;
@@ -28,8 +30,11 @@ import org.apache.camel.dsl.yaml.support.model.MyDestroyBean;
 import org.apache.camel.dsl.yaml.support.model.MyFacBean;
 import org.apache.camel.dsl.yaml.support.model.MyFacHelper;
 import org.apache.camel.dsl.yaml.support.model.MyFacInstanceHelper;
+import org.apache.camel.spi.Resource;
 import org.apache.camel.support.KeyValueIdempotentRepository;
 import org.apache.camel.support.MemoryKeyValueRepository;
+import org.apache.camel.support.PluginHelper;
+import org.apache.camel.support.ResourceHelper;
 import org.apache.camel.support.processor.idempotent.FileIdempotentRepository;
 import org.junit.jupiter.api.Test;
 
@@ -441,6 +446,37 @@ class BeansTest extends YamlTestSupport {
     }
 
     @Test
+    void beansAreCreatedAgainWhenTheFileIsCorrected() throws Exception {
+        MemoryKeyValueRepository store = new MemoryKeyValueRepository();
+        context.getRegistry().bind("store", store);
+        String yaml = """
+                    - beans:
+                      - name: myBean
+                        type: %s
+                        properties:
+                          field1: %s
+                      - name: myRepo
+                        type: org.apache.camel.support.KeyValueIdempotentRepository
+                        constructors:
+                          0: '#bean:%s'
+                """;
+
+        Resource wrong = ResourceHelper.fromString("reload.yaml", yaml.formatted(MyBean.class.getName(), "one", "typo"));
+        Exception e = assertThrows(Exception.class,
+                () -> PluginHelper.getRoutesLoader(context).updateRoutes(List.of(wrong)));
+        assertThat(messages(e)).contains("Error pre-parsing resource: reload.yaml", "Error creating bean: myRepo",
+                "No bean could be found in the registry for: typo");
+
+        Resource corrected
+                = ResourceHelper.fromString("reload.yaml", yaml.formatted(MyBean.class.getName(), "two", "store"));
+        PluginHelper.getRoutesLoader(context).updateRoutes(List.of(corrected));
+
+        assertThat(context.getRegistry().lookupByNameAndType("myRepo", KeyValueIdempotentRepository.class).getRepository())
+                .isSameAs(store);
+        assertThat(context.getRegistry().lookupByNameAndType("myBean", MyBean.class).getField1()).isEqualTo("two");
+    }
+
+    @Test
     void beansClassNotFoundInWrongPackageSaysDidYouMean() {
         Exception e = assertThrows(Exception.class, () -> loadRoutes("""
                     - beans:
@@ -568,6 +604,107 @@ class BeansTest extends YamlTestSupport {
                 """.formatted(MyBean.class.getName())));
 
         assertThat(messages(e)).contains("a bean item is written as - name: myProcessor");
+    }
+
+    @Test
+    void beansWithDashedMapKeysAndProperties() throws Exception {
+        loadRoutes("""
+                    - beans:
+                      - name: myMapBean
+                        type: %s
+                        properties:
+                          args[x-message-ttl]: 60000
+                          my-args[my-key]: value
+                          items[0]: one
+                          items[1]: two
+                          env[java.naming.provider.url]: tcp://localhost:61616
+                          env[java.naming.factory.initial]: com.acme.InitialContextFactory
+                """.formatted(MyMapBean.class.getName()));
+
+        MyMapBean bean = context.getRegistry().lookupByNameAndType("myMapBean", MyMapBean.class);
+        assertThat(bean).isNotNull();
+        assertThat(bean.getArgs()).containsEntry("x-message-ttl", "60000");
+        assertThat(bean.getMyArgs()).containsEntry("my-key", "value");
+        assertThat(bean.getItems()).containsExactly("one", "two");
+        assertThat(bean.getEnv())
+                .containsEntry("java.naming.provider.url", "tcp://localhost:61616")
+                .containsEntry("java.naming.factory.initial", "com.acme.InitialContextFactory");
+    }
+
+    @Test
+    void beansWithSequencePropertySuggestsIndexedOrMapKey() {
+        Exception e = assertThrows(Exception.class, () -> loadRoutesNoValidate("""
+                    - beans:
+                      - name: myMapBean
+                        type: %s
+                        properties:
+                          args:
+                            - one
+                            - two
+                """.formatted(MyMapBean.class.getName())));
+
+        assertThat(messages(e))
+                .contains("Unsupported type: SEQUENCE for property 'args'")
+                .contains("args[0]: value")
+                .contains("args[key]: value");
+    }
+
+    @Test
+    void beansWithNestedSequencePropertySuggestsIndexedOrMapKey() {
+        Exception e = assertThrows(Exception.class, () -> loadRoutesNoValidate("""
+                    - beans:
+                      - name: myBean
+                        type: %s
+                        properties:
+                          nested:
+                            items:
+                              - one
+                              - two
+                """.formatted(MyBean.class.getName())));
+
+        assertThat(messages(e))
+                .contains("Unsupported type: SEQUENCE for property 'items'")
+                .contains("items[0]: value")
+                .contains("items[key]: value");
+    }
+
+    public static class MyMapBean {
+        private Map<String, Object> args;
+        private Map<String, Object> myArgs;
+        private List<String> items;
+        private Properties env;
+
+        public Map<String, Object> getArgs() {
+            return args;
+        }
+
+        public void setArgs(Map<String, Object> args) {
+            this.args = args;
+        }
+
+        public Map<String, Object> getMyArgs() {
+            return myArgs;
+        }
+
+        public void setMyArgs(Map<String, Object> myArgs) {
+            this.myArgs = myArgs;
+        }
+
+        public List<String> getItems() {
+            return items;
+        }
+
+        public void setItems(List<String> items) {
+            this.items = items;
+        }
+
+        public Properties getEnv() {
+            return env;
+        }
+
+        public void setEnv(Properties env) {
+            this.env = env;
+        }
     }
 
     private static String messages(Throwable e) {

@@ -7,12 +7,9 @@
 :supportlevel: Preview
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cloud,iot,messaging
 //Manually maintained attributes
 :group: Azure
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The Azure IoT Hub component provides the capability to send device-to-cloud
 telemetry and to update device-twin reported properties on
@@ -28,26 +25,17 @@ You must have a valid Microsoft Azure IoT Hub and a per-device connection string
 More information is available at the
 https://learn.microsoft.com/azure/iot-hub/[Azure IoT Hub Documentation].
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-------------------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-azure-iothub</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-------------------------------------------------------------
-
-[summary="azure-iothub:deviceId URI; tables of options and headers",summary-hash=1e4090c5]
+[summary="azure-iothub:deviceId URI; tables of options and headers",summary-hash=7023cf74]
 == URI Format
 
 [source]
 ------------------------------------------------------------
 azure-iothub:deviceId[?options]
 ------------------------------------------------------------
+
+include::partial$component-options-links.adoc[]
 
 [summary="deliveryMode TELEMETRY, TWIN (Map of reported properties) or BOTH with CamelAzureIoTHubTwinProperties; twin needs MQTT or AMQPS, not protocol=HTTPS",summary-hash=d7c6c3e3]
 == Usage

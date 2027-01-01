@@ -7,16 +7,18 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: container,cloud
 //Manually maintained attributes
 :group: Kubernetes
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The Kubernetes Custom Resources component is one of xref:kubernetes-summary.adoc[Kubernetes Components] which
 provides a producer to execute Kubernetes Custom Resources operations and a consumer to consume events related to custom resources.
 
+See xref:kubernetes-summary.adoc#_connecting_to_the_cluster[Connecting to the cluster] for the login, and for the role that a pod needs.
+
+include::partial$component-facts.adoc[]
+
+include::partial$component-options-links.adoc[]
 
 [summary="listCustomResources, listCustomResourcesByLabels, getCustomResource, deleteCustomResource, createCustomResource, updateCustomResource",summary-hash=08723c55]
 == Supported producer operation
@@ -28,7 +30,7 @@ provides a producer to execute Kubernetes Custom Resources operations and a cons
 - `createCustomResource`
 - `updateCustomResource`
 
-[summary="YAML route doing listCustomResources with the namespace and CamelKubernetesCRDName, CRDGroup, CRDScope, CRDVersion, CRDPlural headers",summary-hash=d06f7de4]
+[summary="YAML route doing listCustomResources with the namespace and CamelKubernetesCRDName, CRDGroup, CRDScope, CRDVersion, CRDPlural headers",summary-hash=533217f3]
 == Example
 
 The following route lists the custom resources of one kind in the `default` namespace.
@@ -71,9 +73,8 @@ The headers name the custom resource definition, here the GitHub source of Knati
               constant:
                 expression: githubsources
         - to:
-            uri: kubernetes-custom-resources:///
+            uri: kubernetes-custom-resources:local
             parameters:
-              kubernetesClient: "#kubernetesClient"
               operation: listCustomResources
         - log:
             message: "Found ${body.size()} GitHub sources"

@@ -1,91 +1,157 @@
 = CamelContext Auto Configuration
+:description: Change the CamelContext with properties, or with a bean of your own in the registry, such as a UuidGenerator or an EventNotifier, and which beans Camel uses.
+:tabs-sync-option:
 
-The xref:camelcontext.adoc[CamelContext] is autoconfigured when running Camel with either
-xref:components:others:main.adoc[Camel Main], Camel Spring Boot, Camel Quarkus.
+You can change the xref:camelcontext.adoc[CamelContext] without code that creates it. Camel Main, the Camel CLI, Spring
+Boot and Quarkus do two things when they start:
 
-[summary="Shared camel-main code autoconfigures Main, Spring Boot and Quarkus in two steps: properties from application.properties, then registry services",summary-hash=2ab9c93b]
-== Camel Autoconfiguration
+. They set the options from `application.properties`, such as `camel.main.name`.
+. They look in the xref:registry.adoc[Registry] for beans of certain types, and use them as a service of the CamelContext.
 
-Under these runtimes then the autoconfiguration is performed by shared code from the `camel-main` JAR
-to ensure the configuration is similar on these runtimes.
+[summary="camel.main.* options in application.properties work on Camel Main, the CLI, Spring Boot and Quarkus; a few camel.springboot.* options",summary-hash=c2b1ae95]
+== [[_camel_autoconfiguration]][[_autoconfiguration_of_properties]]Options in Properties
 
-The autoconfiguration is executed in several steps:
+[source,properties]
+----
+camel.main.name = orders
+camel.main.shutdownTimeout = 20
+camel.main.streamCachingSpoolEnabled = true
+----
 
-1. Configure `CamelContext` (and more such as components) from xref:components::properties-component.adoc[properties] from external sources like `application.properties|yaml`
-2. Configure optional services that have been registered in the xref:registry.adoc[Registry]
+There are more than 100, see the xref:components:others:main.adoc[options of Camel Main]. They have the same names on
+Spring Boot. Only a few options of Spring Boot itself start with `+camel.springboot.+`. For the sources of the
+properties, and which one wins, see xref:configuration.adoc[Configuration].
 
-[summary="The 100+ Camel Main options of the camel.main.* table, also used on Spring Boot besides a few camel.springboot.* options",summary-hash=677e5fdf]
-=== Autoconfiguration of Properties
+[summary="Example: a UuidGenerator bean that makes ids such as shop-1; declared in YAML beans, as a Spring @Bean or with main.bind",summary-hash=0ac08ad8]
+== [[_autoconfiguration_of_optional_services]]A Service as a Bean
 
-This is used for configuring the standard set of more than 100 options which are listed in the _Camel Main Options_ table at xref:components:others:main.adoc[Camel Main].
+This class makes short ids for the exchanges, such as `shop-1`:
 
-NOTE: The same `camel.main.*` options are used on Spring Boot; only a few Spring Boot specific options are named
-`camel.springboot.*`.
+._Java-only: a custom UuidGenerator_
+[source,java]
+----
+import java.util.concurrent.atomic.AtomicLong;
 
-[summary="SPI services looked up in the registry: singletons such as UnitOfWorkFactory, ShutdownStrategy, vault configs; multiple such as EventNotifier",summary-hash=ceb1db0c]
-=== Autoconfiguration of Optional Services
+import org.apache.camel.spi.UuidGenerator;
 
-After configuring the standard options, then Camel will look in the xref:registry.adoc[Registry] for custom
-services to be used.
-For example, to plug in a custom `UnitOfWorkFactory`.
+public class OrderIds implements UuidGenerator {
 
-The services can be anything that can be plugged into Camel (typically services that implement an SPI interface `org.apache.camel.spi`).
+    private final AtomicLong counter = new AtomicLong();
 
-The following SPI services can only a single instance (singleton) be in the xref:registry.adoc[Registry].
+    @Override
+    public String generateUuid() {
+        return "shop-" + counter.incrementAndGet();
+    }
+}
+----
+
+Camel uses it when there is a bean of this type. The name of the bean does not matter:
+
+[tabs]
+====
+YAML::
++
+[source,yaml]
+----
+- beans:
+    - name: orderIds
+      type: com.example.OrderIds
+----
+
+Spring Boot::
++
+[source,java]
+----
+@Bean
+public UuidGenerator orderIds() {
+    return new OrderIds();
+}
+----
+
+Camel Main::
++
+[source,java]
+----
+Main main = new Main(MyApplication.class);
+main.bind("orderIds", new OrderIds());
+main.run(args);
+----
+====
+
+On Quarkus, use a CDI bean, see link:/camel-quarkus/latest/[Camel Quarkus].
+
+[summary="@BindToRegistry and camel.beans are too late for most types on Camel Main and the CLI; two beans of a type that allows one are both ignored, without a log",summary-hash=4d338608]
+=== When the Bean Is Not Used
+
+Camel does not log anything in these cases:
+
+* *`@BindToRegistry` and `camel.beans` with Camel Main and the Camel CLI.* Camel looks for the services before it creates
+these beans. Only the types `RoutePolicyFactory`, `EventNotifier`, `InterceptStrategy`, `LifecycleStrategy` and
+`ModelLifecycleStrategy` are found later too, and xref:type-converter.adoc#_writing_your_own_type_converters[type converters]
+with the annotation `@Converter` on the class. For the others, use one of the ways above, or set the service in a
+xref:camelcontext.adoc#_how_to_configure_it[`CamelConfiguration`] class.
+* *Two beans of a type that allows only one*, such as two `UuidGenerator` beans. Camel then uses none of them, and keeps the
+default.
+
+[summary="Types of which the registry can have one bean, such as UuidGenerator, ShutdownStrategy, UnitOfWorkFactory and the vault configurations",summary-hash=c904d9f9]
+== Services with One Bean
 
 [width="100%",cols="2m,8",options="header",]
 |===
-|SPI |Description
-| AsyncProcessorAwaitManager | To use a custom async processor await manager
-| BacklogDebugger | To use a custom xref:backlog-debugger.adoc[backlog debugger]
-| BacklogTracer | To use a custom backlog tracer
-| CliConnectorFactory | To use a custom connector for the xref:camel-jbang.adoc[Camel CLI]
-| ClassResolver | To use a custom class resolver. This is only necessary if you run Camel on a special application server to deal with classloading.
-| Debugger | To use a custom xref:debugger.adoc[debugger]
-| DevConsoleRegistry | To use a custom registry of xref:camel-console.adoc[dev consoles]
-| EndpointServiceRegistry | To use a custom registry of the services (such as hosts and ports) that endpoints use
-| EventFactory | To use a custom event notifier factory
-| ExchangeFactory | To use a custom xref:exchange-pooling.adoc[exchange factory]
-| ExecutorServiceManager | To use a custom xref:threading-model.adoc[thread pool manager]
-| GlobalSSLContextParametersSupplier | To use a custom supplier for xref:camel-configuration-utilities.adoc[JSSE (Java Security)]
-| FactoryFinderResolver | To use a custom factory finder resolver. This is only necessary if you run Camel on a special application server to deal with classloading.
-| HealthCheckRegistry | To use a custom xref:health-check.adoc[health check registry]
-| InflightRepository | To use a custom in flight repository
-| ManagementObjectNameStrategy | To use a custom JMX MBean object naming
-| ManagementStrategy | To use a custom JMX management strategy
-| MessageHistoryFactory | To use a custom factory for xref:components:eips:message-history.adoc[message history]
-| ModelJAXBContextFactory | To use a custom `JAXBContext` factory (only needed if you run Camel on a special application server to deal with JAXB classloading)
-| NodeIdFactory | To use a custom factory for creating auto generated node ids
-| ProcessorFactory | To use a custom factory for creating xref:components:eips:enterprise-integration-patterns.adoc[EIP] processors
-| PropertiesComponent | To use a custom properties component
-| ReactiveExecutor | To use a custom reactive engine in the Camel routing engine
-| RouteController | To use a custom xref:route-controller.adoc[route controller]
-| RuntimeEndpointRegistry | To use a custom runtime xref:endpoint.adoc[endpoint] registry
-| ShutdownStrategy | To use a custom xref:graceful-shutdown.adoc[shutdown strategy]
-| StartupStepRecorder | To use a custom startup recorder
-| ThreadPoolFactory | To use a custom xref:threading-model.adoc[thread pool factory]
-| UnitOfWorkFactory | To use a custom unit of work factory
-| UuidGenerator | To use a custom xref:uuidgenerator.adoc[uuid generator]
-| VariableRepositoryFactory | To use a custom factory of xref:variables.adoc[variable] repositories
-| AwsVaultConfiguration, AzureVaultConfiguration, CyberArkVaultConfiguration, GcpVaultConfiguration, HashicorpVaultConfiguration, KubernetesVaultConfiguration, SqlVaultConfiguration | To configure the access to a xref:security.adoc#_configuration_security_using_vaults[vault]
+|Type of the bean |What it does
+| AsyncProcessorAwaitManager | A custom async processor await manager
+| BacklogDebugger | A custom xref:backlog-debugger.adoc[backlog debugger]
+| BacklogTracer | A custom backlog tracer
+| CliConnectorFactory | A custom connector for the xref:camel-jbang.adoc[Camel CLI]
+| ClassResolver | A custom class resolver. This is only necessary if you run Camel on a special application server to deal with classloading.
+| Debugger | A custom xref:debugger.adoc[debugger]
+| DevConsoleRegistry | A custom registry of xref:camel-console.adoc[dev consoles]
+| EndpointServiceRegistry | A custom registry of the services (such as hosts and ports) that endpoints use
+| EventFactory | A custom factory for the events of an xref:event-notifier.adoc[event notifier]
+| ExchangeFactory | A custom xref:exchange-pooling.adoc[exchange factory]
+| ExecutorServiceManager | A custom xref:threading-model.adoc[thread pool manager]
+| GlobalSSLContextParametersSupplier | A custom supplier for xref:camel-configuration-utilities.adoc[JSSE (Java Security)]
+| FactoryFinderResolver | A custom factory finder resolver. This is only necessary if you run Camel on a special application server to deal with classloading.
+| HealthCheckRegistry | A custom xref:health-check.adoc[health check registry]
+| InflightRepository | A custom in flight repository
+| ManagementObjectNameStrategy | A custom JMX MBean object naming
+| ManagementStrategy | A custom JMX management strategy
+| MessageHistoryFactory | A custom factory for xref:components:eips:message-history.adoc[message history]
+| ModelJAXBContextFactory | A custom `JAXBContext` factory (only needed if you run Camel on a special application server to deal with JAXB classloading)
+| NodeIdFactory | A custom factory for creating auto generated node ids
+| ProcessorFactory | A custom factory for creating xref:components:eips:enterprise-integration-patterns.adoc[EIP] processors
+| PropertiesComponent | A custom properties component
+| ReactiveExecutor | A custom reactive engine in the Camel routing engine
+| RouteController | A custom xref:route-controller.adoc[route controller]
+| RuntimeEndpointRegistry | A custom runtime xref:endpoint.adoc[endpoint] registry
+| ShutdownStrategy | A custom xref:graceful-shutdown.adoc[shutdown strategy]
+| StartupStepRecorder | A custom startup recorder
+| ThreadPoolFactory | A custom xref:threading-model.adoc[thread pool factory]
+| UnitOfWorkFactory | A custom unit of work factory
+| UuidGenerator | The xref:extending-camel.adoc#_uuid_generator[ids] of the exchanges and messages
+| VariableRepositoryFactory | A custom factory of xref:variables.adoc[variable] repositories
+| AwsVaultConfiguration, AzureVaultConfiguration, CyberArkVaultConfiguration, GcpVaultConfiguration, HashicorpVaultConfiguration, IBMSecretsManagerVaultConfiguration, KubernetesConfigMapVaultConfiguration, KubernetesVaultConfiguration, SpringCloudConfigConfiguration, SqlVaultConfiguration | The access to a xref:security.adoc#_configuration_security_using_vaults[vault]
 |===
 
-For the following SPI services, there can be multiple (one or more) implementations in the xref:registry.adoc[Registry].
+[summary="Types of which the registry can have several beans: CamelContextCustomizer, EventNotifier, RoutePolicyFactory, LogListener and more",summary-hash=5e5c6de7]
+== Services with Several Beans
 
 [width="100%",cols="2m,8",options="header",]
 |===
-|SPIs |Description
-| CamelClusterService | Adds all the custom xref:clustering.adoc[camel-cluster services]
-| EndpointStrategy | Adds all the custom xref:endpoint.adoc[endpoint strategies]
-| EventNotifier | Adds all the custom event notifiers
-| CamelContextCustomizer | Adds all the customizers, which are called to customize the `CamelContext`
-| DevConsole | Adds all the custom xref:camel-console.adoc[dev consoles]
-| HealthCheckRepository | Adds all the custom xref:health-check.adoc[health check repositories]
-| InterceptStrategy | Adds all the custom intercept strategies
-| LifecycleStrategy | Adds all the custom lifecycle strategies
-| LogListener | Adds all the log listeners
-| ModelLifecycleStrategy | Adds all the custom model lifecycle strategies
-| RoutePolicyFactory | Adds all the custom xref:route-policy.adoc[route policy factories]
-| ThreadPoolProfile | Adds all the xref:threading-model.adoc[thread pool profiles]
-| TypeConverters | Adds all the custom xref:type-converter.adoc[type converters]
+|Type of the bean |What it does
+| CamelClusterService | Your xref:clustering.adoc[camel-cluster services]
+| EndpointStrategy | Your xref:endpoint.adoc[endpoint strategies]
+| EventNotifier | Your xref:event-notifier.adoc[event notifiers]
+| CamelContextCustomizer | The customizers, which change the `CamelContext`, in the order of `getOrder()`
+| DevConsole | Your xref:camel-console.adoc[dev consoles]
+| HealthCheckRepository | Your xref:health-check.adoc[health check repositories]
+| InterceptStrategy | Your intercept strategies
+| LifecycleStrategy | Your lifecycle strategies
+| LogListener | The log listeners
+| ModelLifecycleStrategy | Your model lifecycle strategies
+| RoutePolicyFactory | Your xref:route-policy.adoc[route policy factories]
+| ThreadPoolProfile | The xref:threading-model.adoc[thread pool profiles], with at most one default profile
+| TypeConverters | Your xref:type-converter.adoc[type converters]
 |===
+
+To write such a class, see xref:extending-camel.adoc[Extending Camel].

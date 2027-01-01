@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only consumer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: scheduling
 
 The Cron component is a generic interface component that allows triggering events at a specific time interval
 specified using the Unix cron syntax (e.g. `+0/2 * * * * ?+` to trigger an event every two seconds).
@@ -26,23 +23,16 @@ The following standard Camel components support the Cron endpoints:
 The Cron component is also supported in **Camel K**, which can use the Kubernetes scheduler to trigger the routes when required by the cron expression.
 Camel K does not require additional libraries to be plugged when using cron expressions compatible with Kubernetes cron syntax.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+TIP: Is this the right one? See xref:manual::choosing.adoc#_something_that_runs_again_and_again[Which one should I use] for timers.
 
-[source,xml]
-------------------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-cron</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-------------------------------------------------------------
+include::partial$component-facts.adoc[]
+
+include::partial$component-options-links.adoc[]
 
 Additional libraries may be needed to plug a specific implementation.
 
 
-[summary="cron:tab?schedule= example in Java, XML and YAML; parts of the expression, 5 to 7 fields; quartz vs spring day-of-week and year rules",summary-hash=84b85a54]
+[summary="cron:tab?schedule= example in Java, XML and YAML; parts of the expression, 5 to 7 fields; quartz vs spring day-of-week and year rules",summary-hash=01ea9833]
 == Usage
 
 The component can be used to trigger events at specified times, as in the following example:
@@ -83,8 +73,9 @@ YAML::
         schedule: "0/1+*+*+*+*+?"
       steps:
         - setBody:
-            constant:
-              expression: event
+            expression:
+              constant:
+                expression: event
         - to:
             uri: log:info
 ----

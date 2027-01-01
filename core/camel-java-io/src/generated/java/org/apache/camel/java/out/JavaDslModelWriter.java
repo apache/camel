@@ -2550,7 +2550,7 @@ public class JavaDslModelWriter extends JavaDslModelWriterSupport {
     protected void doWriteRouteTemplateParameterDefinition(StringBuilder sb, RouteTemplateParameterDefinition def) {
         doWriteAttribute(sb, "description", def.getDescription(), null);
         doWriteAttribute(sb, "name", def.getName(), null);
-        doWriteAttribute(sb, "required", def.getRequired(), null);
+        doWriteAttribute(sb, "required", def.getRequired(), "true");
         doWriteAttribute(sb, "defaultValue", def.getDefaultValue(), null);
     }
     protected void doWriteRouteTemplatesDefinition(StringBuilder sb, RouteTemplatesDefinition def) {
@@ -2947,6 +2947,8 @@ public class JavaDslModelWriter extends JavaDslModelWriterSupport {
                 }
             }
         }
+        doWriteChildElement(sb, "transformers", def.getTransformers(), this::doWriteTransformersDefinition);
+        doWriteChildElement(sb, "validators", def.getValidators(), this::doWriteValidatorsDefinition);
         doWriteChildList(sb, "restConfiguration", def.getRestConfigurations(), this::doWriteRestConfigurationDefinition);
         doWriteChildList(sb, "rest", def.getRests(), this::doWriteRestDefinition);
         doWriteChildList(sb, "routeConfiguration", def.getRouteConfigurations(), this::doWriteRouteConfigurationDefinition);
@@ -3863,6 +3865,7 @@ public class JavaDslModelWriter extends JavaDslModelWriterSupport {
         doWriteAttribute(sb, "roundRobin", def.getRoundRobin(), null);
         doWriteAttribute(sb, "sticky", def.getSticky(), null);
         doWriteAttribute(sb, "maximumFailoverAttempts", def.getMaximumFailoverAttempts(), "-1");
+        doWriteAttribute(sb, "roundRobinDelay", def.getRoundRobinDelay(), null);
         doWriteAttribute(sb, "inheritErrorHandler", def.getInheritErrorHandler(), "true");
         doWriteStringList(sb, null, "exception", def.getExceptions());
     }

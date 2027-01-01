@@ -16,8 +16,6 @@
  */
 package org.apache.camel.main;
 
-import java.util.concurrent.ForkJoinPool;
-
 import org.apache.camel.spi.BootstrapCloseable;
 import org.apache.camel.spi.Configurer;
 import org.apache.camel.spi.Metadata;
@@ -671,8 +669,8 @@ public class Resilience4jConfigurationProperties implements BootstrapCloseable {
     }
 
     /**
-     * References to a custom thread pool to use when timeout is enabled (uses {@link ForkJoinPool#commonPool()} by
-     * default)
+     * References to a custom thread pool to use when timeout is enabled. By default, a thread pool is created from the
+     * default thread pool profile. When asynchronous is enabled, this must be a ScheduledExecutorService.
      */
     public Resilience4jConfigurationProperties withTimeoutExecutorServiceRef(String timeoutExecutorServiceRef) {
         this.timeoutExecutorService = timeoutExecutorServiceRef;

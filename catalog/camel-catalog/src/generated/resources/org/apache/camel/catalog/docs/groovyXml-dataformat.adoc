@@ -6,14 +6,15 @@
 :since: 4.15
 :supportlevel: Stable
 :tabs-sync-option:
-
-*Since Camel {since}*
+:category: xml
 
 The Groovy XML data format is a basic data format to transform XML to Groovy Node objects,
 and back to XML. This is convenient when working with XML and using Groovy for data manipulation.
 
 This data format is limited in functionality but intended to be easier to use.
 There are none or only a few options to configure.
+
+include::partial$dataformat-facts.adoc[]
 
 [summary="Table of the groovyXml data format options; there are few or no options to configure",summary-hash=6a8a9705]
 == Groovy XML Options
@@ -76,22 +77,3 @@ For example to transform from XML to Groovy Node:
 This will transform the XML into a Groovy Node object which can be manipulated using Java and Groovy code.
 
 To convert back to XML you just use the opposite direction with _marshal_.
-
-[summary="Maven dependency on camel-groovy, which implements the groovyXml data format",summary-hash=485ddb9e]
-== Dependencies
-
-To use the data format in your camel routes, you need to add
-a dependency on *camel-groovy* which implements this data format.
-
-If you use maven, you could just add the following to your pom.xml,
-substituting the version number for the latest & greatest release (see
-the download page for the latest versions).
-
-[source,xml]
-----------------------------------------
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-groovy</artifactId>
-  <version>x.x.x</version>
-</dependency>
-----------------------------------------

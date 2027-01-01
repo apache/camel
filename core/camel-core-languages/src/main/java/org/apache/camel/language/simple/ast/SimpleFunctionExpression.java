@@ -121,9 +121,9 @@ public class SimpleFunctionExpression extends LiteralExpression {
         final Predicate predicate;
         try {
             predicate = new SimplePredicateParser(camelContext, text, true, skipFileFunctions, null).parsePredicate();
-        } catch (SimpleParserException e) {
-            // not a predicate after all: say what is wrong with it, at the place it went wrong
-            throw new SimpleParserException(e.getMessage(), token.getIndex());
+        } catch (SimpleIllegalSyntaxException e) {
+            // not a predicate after all: say what is wrong with it at the function, with the text it was read as
+            throw new SimpleParserException(e.getShortMessage() + " in " + text, token.getIndex());
         }
         return new Expression() {
             @Override
@@ -201,6 +201,12 @@ public class SimpleFunctionExpression extends LiteralExpression {
         // predicate above, so a ! in ${!a && b} negates a and not the whole predicate (CAMEL-24984)
         if (function.length() > 1 && function.charAt(0) == '!') {
             return createNegatedExpression(camelContext, function);
+        }
+        // ${header.x + 1}: fail instead of reading a header of that name, or dropping the + 1 of ${sum(1,2) + 1}
+        // (CAMEL-28680)
+        String arithmetic = SimpleSyntaxHints.arithmeticInside(function);
+        if (arithmetic != null) {
+            throw new SimpleParserException("${" + function + "}: " + arithmetic, token.getIndex());
         }
         // return the function directly if we can create function without analyzing the prefix
         Expression answer = DIRECT_FACTORY.createFunction(camelContext, function, token.getIndex());

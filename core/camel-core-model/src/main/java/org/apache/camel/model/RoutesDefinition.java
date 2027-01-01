@@ -37,6 +37,7 @@ import org.apache.camel.spi.Resource;
 import org.apache.camel.spi.ResourceAware;
 import org.apache.camel.support.OrderedComparator;
 import org.apache.camel.util.OrderedLocationProperties;
+import org.apache.camel.util.URISupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -316,10 +317,24 @@ public class RoutesDefinition extends OptionalIdentifiedDefinition<RoutesDefinit
                 // if there are multiple ids configured then we should apply in that same order
                 for (String id : ids) {
                     // sort according to ordered
-                    globalConfigurations.stream().sorted(OrderedComparator.get())
-                            .filter(routesByIdOrPattern(route, id))
-                            .forEach(getRouteConfigurationDefinitionConsumer(route, gcErrorHandler, oe, icp, ifrom, ito, oc,
-                                    gcTransacted));
+                    List<RouteConfigurationDefinition> matched = globalConfigurations.stream()
+                            .sorted(OrderedComparator.get())
+                            .filter(routesByIdOrPattern(route, id.trim()))
+                            .toList();
+                    if (route.getRouteConfigurationId() != null && matched.isEmpty() && !id.trim().isEmpty()) {
+                        // a typo, or a pattern for a configuration that is not there: the route gets no route
+                        // configuration for this id, also not the default one, so say so instead of starting silently
+                        // without the error handling the author expects. It is a warning and not a failure, as the
+                        // configuration can be optional, or have a precondition that is not met. A blank id, as in
+                        // "a, " or "a,,b", is not warned about (split drops the trailing empty id of "a,")
+                        LOG.warn(
+                                "Route: {} has routeConfigurationId: {} which does not match any route configuration",
+                                route.getId() != null ? route.getId()
+                                        : route.getInput() != null ? URISupport.sanitizeUri(route.getInput().getUri()) : null,
+                                id.trim());
+                    }
+                    matched.forEach(getRouteConfigurationDefinitionConsumer(route, gcErrorHandler, oe, icp, ifrom, ito,
+                            oc, gcTransacted));
                 }
 
                 // set error handler before prepare

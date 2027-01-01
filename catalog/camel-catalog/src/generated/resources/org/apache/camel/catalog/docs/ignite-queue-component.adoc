@@ -7,24 +7,26 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cache,clustering,messaging
 //Manually maintained attributes
 :group: Ignite
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: ignite
 
 The Ignite Queue endpoint is one of camel-ignite endpoints that allow you to interact with https://apacheignite.readme.io/docs/queue-and-set[Ignite Queue data structures].
 
 `ADD`, `OFFER`, `PUT`, `CONTAINS`, `REMOVE` and `RETAIN_ALL` use the body as the element, and fail without a body.
 The operation is the `operation` option, or the `CamelIgniteQueueOperation` header; without either, the producer fails.
 
-[summary="Ignite node via ignite-configuration in application.properties, --add-opens on Java 17; YAML routes that ADD to and POLL the tasks queue",summary-hash=93fce168]
+include::partial$component-facts.adoc[]
+
+include::partial$component-options-links.adoc[]
+
+[summary="Ignite node via ignite-configuration in application.properties, --add-opens; YAML routes that ADD to and POLL the tasks queue",summary-hash=c8e167c7]
 == Usage
 
 The component needs an Ignite node: xref:ignite-summary.adoc[Ignite] describes the ways to give it one.
 A node of its own with the default configuration takes one line in `application.properties`.
-On Java 17 and later, Ignite also needs the `--add-opens` JVM options that its documentation lists.
+Ignite also needs the `--add-opens` JVM options that its documentation lists.
 
 [source,properties]
 ----

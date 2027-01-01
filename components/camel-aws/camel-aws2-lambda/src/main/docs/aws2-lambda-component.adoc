@@ -7,12 +7,10 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cloud,serverless
 //Manually maintained attributes
 :group: AWS
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: aws lambda
 
 The AWS2 Lambda component supports create, get, list, delete, and invoke
 https://aws.amazon.com/lambda/[AWS Lambda] functions.
@@ -25,17 +23,16 @@ https://aws.amazon.com/lambda/[AWS Lambda].
 
 When creating a Lambda function, you need to specify an IAM role which has at least the AWSLambdaBasicExecuteRole policy attached.
 
-[summary="aws2-lambda://functionName; the options and headers tables; awsLambdaClient in the registry or accessKey and secretKey are required",summary-hash=d8cd59a5]
+include::partial$component-facts.adoc[]
+
+[summary="aws2-lambda://functionName; the options and headers tables; awsLambdaClient in the registry or accessKey and secretKey are required",summary-hash=485abed3]
 == URI Format
 
 ----
 aws2-lambda://functionName[?options]
 ----
 
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&...`
-
+include::partial$component-options-links.adoc[]
 
 Required Lambda component options
 
@@ -207,7 +204,7 @@ from("direct:start")
     .to("aws2-lambda://GetHelloWithName?operation=invokeFunction&invocationType=Event");
 ----
 
-[summary="create, get, update, delete and list function URL configs; CamelAwsLambdaFunctionUrlAuthType NONE or AWS_IAM; Java, XML, YAML",summary-hash=03eb6340]
+[summary="create, get, update, delete and list function URL configs; CamelAwsLambdaFunctionUrlAuthType NONE or AWS_IAM; Java, XML, YAML",summary-hash=b029b904]
 === Function URL Operations
 
 Function URLs provide a dedicated HTTP(S) endpoint for your Lambda function, enabling direct invocation via HTTP without needing API Gateway.
@@ -250,7 +247,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsLambdaFunctionUrlAuthType
-            constant: NONE
+            expression:
+              constant:
+                expression: NONE
         - to:
             uri: aws2-lambda://myFunction
             parameters:
@@ -341,7 +340,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsLambdaFunctionUrlAuthType
-            constant: AWS_IAM
+            expression:
+              constant:
+                expression: AWS_IAM
         - to:
             uri: aws2-lambda://myFunction
             parameters:
@@ -433,7 +434,7 @@ YAML::
 ----
 ====
 
-[summary="getFunctionConfiguration and updateFunctionConfiguration with memory size, timeout and description headers, in Java, XML and YAML",summary-hash=c4310497]
+[summary="getFunctionConfiguration and updateFunctionConfiguration with memory size, timeout and description headers, in Java, XML and YAML",summary-hash=7b0f92b0]
 === Function Configuration Operations
 
 Function Configuration operations allow you to view and modify your Lambda function's runtime settings.
@@ -525,13 +526,19 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsLambdaFunctionMemorySize
-            constant: "512"
+            expression:
+              constant:
+                expression: "512"
         - setHeader:
             name: CamelAwsLambdaFunctionTimeout
-            constant: "60"
+            expression:
+              constant:
+                expression: "60"
         - setHeader:
             name: CamelAwsLambdaDescription
-            constant: Updated function description
+            expression:
+              constant:
+                expression: Updated function description
         - to:
             uri: aws2-lambda://myFunction
             parameters:
@@ -541,7 +548,7 @@ YAML::
 ----
 ====
 
-[summary="putFunctionConcurrency with CamelAwsLambdaReservedConcurrentExecutions, deleteFunctionConcurrency, getFunctionConcurrency; Java, XML, YAML",summary-hash=9af5fe36]
+[summary="putFunctionConcurrency with CamelAwsLambdaReservedConcurrentExecutions, deleteFunctionConcurrency, getFunctionConcurrency; Java, XML, YAML",summary-hash=a5e5d35d]
 === Concurrency Operations
 
 Concurrency operations allow you to manage reserved concurrency for your Lambda functions.
@@ -584,7 +591,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsLambdaReservedConcurrentExecutions
-            constant: "100"
+            expression:
+              constant:
+                expression: "100"
         - to:
             uri: aws2-lambda://myFunction
             parameters:
@@ -676,7 +685,7 @@ YAML::
 ----
 ====
 
-[summary="addPermission (statement id, action, principal, source ARN headers), removePermission, getPolicy; CORS headers for function URLs in Java",summary-hash=af111268]
+[summary="addPermission (statement id, action, principal, source ARN headers), removePermission, getPolicy; CORS headers for function URLs in Java",summary-hash=a9914d8f]
 === Permission Operations
 
 Permission operations allow you to manage the resource-based policy for your Lambda functions.
@@ -731,16 +740,24 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsLambdaStatementId
-            constant: s3-invoke
+            expression:
+              constant:
+                expression: s3-invoke
         - setHeader:
             name: CamelAwsLambdaAction
-            constant: "lambda:InvokeFunction"
+            expression:
+              constant:
+                expression: "lambda:InvokeFunction"
         - setHeader:
             name: CamelAwsLambdaPrincipal
-            constant: s3.amazonaws.com
+            expression:
+              constant:
+                expression: s3.amazonaws.com
         - setHeader:
             name: CamelAwsLambdaSourceArn
-            constant: "arn:aws:s3:::my-bucket"
+            expression:
+              constant:
+                expression: "arn:aws:s3:::my-bucket"
         - to:
             uri: aws2-lambda://myFunction
             parameters:
@@ -788,7 +805,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsLambdaStatementId
-            constant: s3-invoke
+            expression:
+              constant:
+                expression: s3-invoke
         - to:
             uri: aws2-lambda://myFunction
             parameters:
@@ -860,7 +879,7 @@ from("direct:createFunctionUrlWithCors")
     .to("mock:result");
 ----
 
-[summary="pojoRequest=true sends an AWS SDK request such as GetFunctionRequest from the body, instead of headers and options",summary-hash=88ce6a3c]
+[summary="pojoRequest=true sends an AWS SDK request such as GetFunctionRequest from the body, instead of headers and options",summary-hash=94f34b3e]
 == Using a POJO as body
 
 Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as the body.
@@ -877,24 +896,6 @@ from("direct:getFunction")
 
 In this way, you'll pass the request directly without the need of passing headers and options specifically related to this operation.
 
-
-[summary="Maven dependency org.apache.camel:camel-aws2-lambda for pom.xml",summary-hash=4a7ab5f1]
-== Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-*pom.xml*
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws2-lambda</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-----
-
-where `$\{camel-version}` must be replaced by the actual version of Camel.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

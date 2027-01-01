@@ -7,12 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: ai,cloud
 //Manually maintained attributes
 :group: IBM
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The IBM Watson Text to Speech component allows you to convert written text into natural-sounding speech using
 https://cloud.ibm.com/catalog/services/text-to-speech[IBM Watson Text to Speech service].
@@ -22,16 +19,16 @@ Prerequisites
 You must have a valid IBM Cloud account and an instance of the Watson Text to Speech service.
 More information is available at https://cloud.ibm.com/catalog/services/text-to-speech[IBM Watson Text to Speech].
 
-[summary="ibm-watson-text-to-speech:label URI; tables of options and headers; apiKey required, serviceUrl for a dedicated or private instance",summary-hash=6f7f2aa4]
+include::partial$component-facts.adoc[]
+
+[summary="ibm-watson-text-to-speech:label URI; tables of options and headers; apiKey required, serviceUrl for a dedicated or private instance",summary-hash=dd48b2d0]
 == URI Format
 
 ----
 ibm-watson-text-to-speech:label[?options]
 ----
 
-You can append query options to the URI in the following format:
-
-`?option=value&option2=value&...`
+include::partial$component-options-links.adoc[]
 
 Required Watson Text to Speech component options
 
@@ -58,7 +55,7 @@ If you don't specify an operation explicitly, you must set it via the `operation
 [summary="Examples of synthesis, voices, audio formats, custom models and pronunciation, plus authentication and regional endpoints",summary-hash=e3b0c442]
 == Examples
 
-[summary="synthesize with the default voice from the CamelIBMWatsonTTSText header to a WAV file, in Java, XML and YAML",summary-hash=815fa8bb]
+[summary="synthesize with the default voice from the CamelIBMWatsonTTSText header to a WAV file, in Java, XML and YAML",summary-hash=0691641e]
 === Synthesize Text to Speech
 
 Convert text to speech using the default voice:
@@ -99,7 +96,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelIBMWatsonTTSText
-            constant: "Hello, welcome to IBM Watson Text to Speech!"
+            expression:
+              constant:
+                expression: "Hello, welcome to IBM Watson Text to Speech!"
         - to:
             uri: ibm-watson-text-to-speech:myTTS
             parameters:
@@ -114,7 +113,7 @@ YAML::
 
 This will synthesize the text and produce an audio WAV file.
 
-[summary="synthesize French body text with voice=fr-FR_NicolasV3Voice and accept=audio/mp3 to an MP3 file, in Java, XML and YAML",summary-hash=08707061]
+[summary="synthesize French body text with voice=fr-FR_NicolasV3Voice and accept=audio/mp3 to an MP3 file, in Java, XML and YAML",summary-hash=c8526d4e]
 === Synthesize with Custom Voice
 
 Convert text to speech using a specific voice:
@@ -154,7 +153,9 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            constant: "Bonjour, bienvenue sur IBM Watson!"
+            expression:
+              constant:
+                expression: "Bonjour, bienvenue sur IBM Watson!"
         - to:
             uri: ibm-watson-text-to-speech:myTTS
             parameters:
@@ -224,7 +225,7 @@ from("direct:getVoice")
   });
 ----
 
-[summary="accept parameter values audio/wav (default), audio/mp3, audio/ogg, audio/flac, audio/webm; MP3 example in Java, XML and YAML",summary-hash=3c7b95ea]
+[summary="accept parameter values audio/wav (default), audio/mp3, audio/ogg, audio/flac, audio/webm; MP3 example in Java, XML and YAML",summary-hash=7b25c78c]
 === Audio Format Options
 
 The component supports various audio formats via the `accept` parameter:
@@ -272,7 +273,9 @@ YAML::
       uri: direct:mp3
       steps:
         - setBody:
-            constant: This will be an MP3 file
+            expression:
+              constant:
+                expression: This will be an MP3 file
         - to:
             uri: ibm-watson-text-to-speech:myTTS
             parameters:
@@ -286,7 +289,7 @@ YAML::
 ----
 ====
 
-[summary="synthesize with a custom voice model via the CamelIBMWatsonTTSCustomizationId header, in Java, XML and YAML",summary-hash=cb20da30]
+[summary="synthesize with a custom voice model via the CamelIBMWatsonTTSCustomizationId header, in Java, XML and YAML",summary-hash=d9ef207c]
 === Using Custom Voice Models
 
 If you have created a custom voice model, you can use it for synthesis:
@@ -330,10 +333,14 @@ YAML::
       uri: direct:customVoice
       steps:
         - setBody:
-            constant: Text to synthesize with custom voice
+            expression:
+              constant:
+                expression: Text to synthesize with custom voice
         - setHeader:
             name: CamelIBMWatsonTTSCustomizationId
-            constant: your-customization-guid
+            expression:
+              constant:
+                expression: your-customization-guid
         - to:
             uri: ibm-watson-text-to-speech:myTTS
             parameters:
@@ -398,7 +405,7 @@ You can create API keys in the IBM Cloud console:
 For more information about authentication, see the
 https://cloud.ibm.com/docs/text-to-speech?topic=text-to-speech-getting-started[IBM Watson TTS documentation].
 
-[summary="serviceUrl for a dedicated or regional instance, in Java, XML and YAML; regional URLs for Dallas, Washington, Frankfurt, London, Tokyo, Sydney",summary-hash=1fcf523f]
+[summary="serviceUrl for a dedicated or regional instance, in Java, XML and YAML; regional URLs for Dallas, Washington, Frankfurt, London, Tokyo, Sydney",summary-hash=1a537f4b]
 === Watson Text to Speech Endpoints
 
 If you have a dedicated or regional instance, you can specify a custom service URL:
@@ -438,7 +445,9 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            constant: Hello World
+            expression:
+              constant:
+                expression: Hello World
         - to:
             uri: ibm-watson-text-to-speech:myTTS
             parameters:
@@ -551,7 +560,7 @@ These files can be played with any media player to verify audio quality and comp
 - File format validation checks MP3 ID3 tags and WAV RIFF headers
 - All tests include proper resource cleanup
 
-[summary="Sample console output of a WatsonTextToSpeechIT run",summary-hash=fc0a22de]
+[summary="Sample console output of a WatsonTextToSpeechIT run",summary-hash=4b8e23f9]
 === Example Output
 
 [source]
@@ -566,25 +575,6 @@ Successfully saved MP3 file: target/audio-output/test-output.mp3 (size: 51234 by
 Successfully created audio files in 4 different languages
 [INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0
 ----
-
-[summary="Maven dependency camel-ibm-watson-text-to-speech",summary-hash=1bfd3134]
-== Dependencies
-
-Maven users will need to add the following dependency to their `pom.xml`.
-
-*pom.xml*
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-ibm-watson-text-to-speech</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-where `x.x.x` is the version number of Camel.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

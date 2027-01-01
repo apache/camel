@@ -1,35 +1,41 @@
 = Message Translator
 :tabs-sync-option:
 
-Camel supports the
-http://www.enterpriseintegrationpatterns.com/MessageTranslator.html[Message
-Translator] from the xref:enterprise-integration-patterns.adoc[EIP
-patterns].
+Two systems rarely use the same format. A message translator changes a message of the one into a message that the other understands. It is the
+https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageTranslator.html[Message Translator] from the xref:enterprise-integration-patterns.adoc[EIP patterns].
 
 image::eip/MessageTranslator.gif["A translator receives an incoming message and sends on the same data in another format"]
 
-The Message Translator can be done in different ways in Camel:
+[summary="Table: jq, JSLT, DataSonnet for JSON; XSLT, XQuery for XML; marshal and unmarshal for formats; Velocity, FreeMarker for text; bean, MapStruct for objects",summary-hash=2f111aaa]
+== What to Use
 
-* Using xref:transform-eip.adoc[Transform] or xref:setBody-eip.adoc[Set Body] in the DSL
-* Calling a xref:manual::processor.adoc[Processor] or xref:manual::bean-integration.adoc[bean]
-  to perform the transformation
-* Using template-based xref:ROOT:index.adoc[Components], with the template being the source for how the message is translated
-* Messages can also be transformed using xref:manual::data-format.adoc[Data Format]
-  to marshal and unmarshal messages in different encodings.
+[cols="2,3",options="header"]
+|===
+| From, and to | Use
 
-[summary="Examples of each translation approach: Transform EIP, bean, processor, templating components and data formats",summary-hash=ae4d215a]
-== Example
+| JSON to other JSON
+| xref:languages:jq-language.adoc[jq], xref:ROOT:jslt-component.adoc[JSLT], xref:languages:datasonnet-language.adoc[DataSonnet] or xref:ROOT:jsonata-component.adoc[JSONata]
 
-Each of the approaches above is documented in the following examples:
+| XML to other XML
+| xref:ROOT:xslt-component.adoc[XSLT] or xref:languages:xquery-language.adoc[XQuery]
 
-[summary="Prepending Hello to the body with a Simple expression in transform (setBody in the Java example), in Java, XML and YAML",summary-hash=e7cc1022]
-=== Message Translator with Transform EIP
+| Text to objects, and back, such as CSV, JSON, XML or Avro
+| xref:marshal-eip.adoc[Marshal] and xref:unmarshal-eip.adoc[Unmarshal], with a xref:dataformats:index.adoc[data format]
 
-You can use a xref:transform-eip.adoc[Transform] which uses an
-xref:manual::expression.adoc[Expression] to do the transformation:
+| Values to a text, such as an e-mail
+| A xref:manual::template-engines.adoc[template engine] such as Velocity or FreeMarker, or xref:languages:simple-language.adoc[Simple]
 
-In the example below, we prepend Hello to the message body using the
-xref:components:languages:simple-language.adoc[Simple] language:
+| An object to another object
+| A xref:bean-eip.adoc[bean], or xref:ROOT:mapstruct-component.adoc[MapStruct]
+
+| Only another Java type, such as a stream to a `String`
+| xref:convertBodyTo-eip.adoc[Convert Body To]
+|===
+
+[summary="transform with jq gives the fields other names and adds the prices; Java, XML and YAML",summary-hash=a2485e69]
+== [[_message_translator_with_transform_eip]][[_message_translator_using_data_format]]Example
+
+A shop sends an order, but the warehouse has other names for the fields, and wants the total:
 
 [tabs]
 ====
@@ -37,9 +43,9 @@ Java::
 +
 [source,java]
 ----
-from("direct:cheese")
-    .setBody(simple("Hello ${body}"))
-    .to("log:hello");
+from("direct:order")
+    .transform().jq("{ref: .orderId, total: ([.lines[].price] | add)}")
+    .to("direct:warehouse");
 ----
 
 XML::
@@ -47,39 +53,60 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="activemq:cheese"/>
-    <transform>
-        <simple>Hello ${body}</simple>
-    </transform>
-    <to uri="activemq:wine"/>
+  <from uri="direct:order"/>
+  <transform>
+    <jq>{ref: .orderId, total: ([.lines[].price] | add)}</jq>
+  </transform>
+  <to uri="direct:warehouse"/>
 </route>
 ----
+
 YAML::
 +
 [source,yaml]
 ----
 - route:
     from:
-      uri: activemq
-      parameters:
-        destinationName: cheese
+      uri: direct:order
       steps:
         - transform:
-            simple:
-              expression: Hello ${body}
+            expression:
+              jq:
+                expression: "{ref: .orderId, total: ([.lines[].price] | add)}"
         - to:
-            uri: activemq
-            parameters:
-              destinationName: wine
+            uri: direct:warehouse
 ----
 ====
 
-[summary="Calling method doTransform on the bean myTransformerBean between two activemq queues, in Java, XML and YAML",summary-hash=5b193c80]
-=== Message Translator with Bean
+[source,json]
+----
+{"orderId": 12, "lines": [{"item": "pen", "price": 2.5}, {"item": "book", "price": 20}]}
+----
 
-You can transform a message using Camel's
-xref:manual::bean-integration.adoc[Bean Integration] to call any method on a bean
-that performs the message translation:
+is then:
+
+[source,json]
+----
+{"ref": 12, "total": 22.5}
+----
+
+[summary="A bean method gets an object and returns another one; Java, XML and YAML",summary-hash=84f47f50]
+== [[_message_translator_with_bean]][[_message_translator_with_processor]]With Your Own Java Code
+
+A method of a xref:bean-eip.adoc[bean] gets the object, and returns the new one. It does not need any class of Camel, so you can test it alone:
+
+._Java-only: a bean that translates an order_
+[source,java]
+----
+@BindToRegistry("translator")
+public class OrderTranslator {
+
+    public WarehouseOrder toWarehouse(ShopOrder order) {
+        double total = order.lines().stream().mapToDouble(Line::price).sum();
+        return new WarehouseOrder(order.orderId(), total);
+    }
+}
+----
 
 [tabs]
 ====
@@ -87,9 +114,9 @@ Java::
 +
 [source,java]
 ----
-from("activemq:cheese")
-  .bean("myTransformerBean", "doTransform")
-  .to("activemq:wine");
+from("direct:order")
+    .bean("translator", "toWarehouse")
+    .to("direct:warehouse");
 ----
 
 XML::
@@ -97,9 +124,9 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="activemq:cheese"/>
-    <bean ref="myTransformerBean" method="doTransform"/>
-    <to uri="activemq:wine"/>
+  <from uri="direct:order"/>
+  <bean ref="translator" method="toWarehouse"/>
+  <to uri="direct:warehouse"/>
 </route>
 ----
 
@@ -109,26 +136,22 @@ YAML::
 ----
 - route:
     from:
-      uri: activemq
-      parameters:
-        destinationName: cheese
+      uri: direct:order
       steps:
         - bean:
-            ref: myTransformerBean
-            method: doTransform
+            ref: translator
+            method: toWarehouse
         - to:
-            uri: activemq
-            parameters:
-              destinationName: wine
+            uri: direct:warehouse
 ----
-
 ====
 
-[summary="Transforming with a custom Processor, process with an instance or ref myTransformerProcessor, in Java, XML and YAML",summary-hash=f234a294]
-=== Message Translator with Processor
+When the code needs headers or other parts of the exchange, use a xref:manual::processor.adoc[Processor].
 
-You can also use a xref:manual::processor.adoc[Processor] to do
-the transformation:
+[summary="A Velocity template makes the text of an e-mail; Java, XML and YAML",summary-hash=9fb25899]
+== [[_message_translator_using_templating_components]]With a Template
+
+For a longer text, use a template. Here, `mail.vm` is a file of xref:ROOT:velocity-component.adoc[Velocity] in the resources of your application, such as `+Dear ${headers.name}, we have sent your order.+`:
 
 [tabs]
 ====
@@ -136,9 +159,9 @@ Java::
 +
 [source,java]
 ----
-from("activemq:cheese")
-  .process(new MyTransformerProcessor())
-  .to("activemq:wine");
+from("direct:sent")
+    .to("velocity:mail.vm")
+    .to("direct:mail");
 ----
 
 XML::
@@ -146,9 +169,9 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="activemq:cheese"/>
-    <process ref="myTransformerProcessor"/>
-    <to uri="activemq:wine"/>
+  <from uri="direct:sent"/>
+  <to uri="velocity:mail.vm"/>
+  <to uri="direct:mail"/>
 </route>
 ----
 
@@ -158,70 +181,11 @@ YAML::
 ----
 - route:
     from:
-      uri: activemq
-      parameters:
-        destinationName: cheese
-      steps:
-        - process:
-            ref: myTransformerProcessor
-        - to:
-            uri: activemq
-            parameters:
-              destinationName: wine
-----
-====
-
-[summary="Transforming with a template such as Velocity or XQuery, e.g. velocity:com/acme/MyResponse.vm, in Java, XML and YAML",summary-hash=67eb38b5]
-=== Message Translator using Templating Components
-
-You can also consume a message from one destination, transform it with something like
-xref:ROOT:velocity-component.adoc[Velocity] or xref:ROOT:xquery-component.adoc[XQuery], and then send
-it on to another destination.
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("activemq:cheese")
-    .to("velocity:com/acme/MyResponse.vm")
-    .to("activemq:wine");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="activemq:cheese"/>
-    <to uri="velocity:com/acme/MyResponse.vm"/>
-    <to uri="activemq:wine"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: activemq
-      parameters:
-        destinationName: cheese
+      uri: direct:sent
       steps:
         - to:
-            uri: velocity
-            parameters:
-              resourceUri: com/acme/MyResponse.vm
+            uri: velocity:mail.vm
         - to:
-            uri: activemq
-            parameters:
-              destinationName: wine
+            uri: direct:mail
 ----
 ====
-
-[summary="Points to the Marshal EIP for translating with data formats",summary-hash=60656e86]
-=== Message Translator using Data Format
-
-See xref:marshal-eip.adoc[Marshal] EIP for more details and examples.

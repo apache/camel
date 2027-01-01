@@ -6,14 +6,15 @@
 :since: 4.23
 :supportlevel: Preview
 :tabs-sync-option:
-
-*Since Camel {since}*
+:category: ai
 
 The TypeSafe AI language evaluates a plain-text question against selected exchange state using the
 xref:ROOT:typesafe-ai-component.adoc[TypeSafe AI component]. It returns a Boolean from the Noul probability
 and a configured threshold. Each evaluation makes a synchronous remote request, may incur token
 charges, and preserves the message body. Use the component producer for structured questions,
 Choice classification, Score rubrics, or batching multiple questions in one request.
+
+include::partial$language-facts.adoc[]
 
 [summary="camel.language.typesafe-ai endpoint, threshold, uncertainty, uncertainty-policy and state with defaults; Spring Boot uses component properties",summary-hash=9b662374]
 == Configuration
@@ -130,7 +131,7 @@ Per-use settings take precedence over language properties and endpoint defaults.
 initializes route predicates and manages their endpoints. Programmatic callers should call
 `init(context)` before evaluation. Evaluation does not restart a stopped endpoint.
 
-[summary="CamelTypeSafeAiResult property holds the full JsonObject response; TypeSafeAiUncertainResultException; HTTP and timeout errors; cost of repeated calls",summary-hash=60c5bdef]
+[summary="CamelTypeSafeAiResult property holds the full JsonObject response; TypeSafeAiUncertainResultException; HTTP and timeout errors; cost of repeated calls",summary-hash=ebaf82d3]
 == Results and failures
 
 Each invocation selects fresh state and replaces `CamelTypeSafeAiResult` with the full response
@@ -139,6 +140,9 @@ failure. An uncertain result remains available when `TypeSafeAiUncertainResultEx
 HTTP, timeout and invalid-response failures propagate through Camel's normal exception handling.
 They are distinct from a valid non-match. Repeated conditions, loops and redelivery can each
 make another request; bound them and account for latency and cost.
+
+[summary="The table of options of the TypeSafe AI language and of camel.language.typesafe-ai",summary-hash=2817f056]
+== TypeSafe AI Options
 
 // language options: START
 include::partial$language-options.adoc[]

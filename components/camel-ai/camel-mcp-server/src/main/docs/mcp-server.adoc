@@ -6,6 +6,7 @@
 :since: 4.22
 :supportlevel: Preview
 :tabs-sync-option:
+:category: ai
 
 *Since Camel {since}*
 
@@ -302,7 +303,7 @@ the Camel process as a subprocess:
 }
 ----
 
-[summary="Table of camel.server.mcp-* options (tags, timeouts, path, server info, sessions, protocol era, stateless, origins, OAuth); McpServerBridge wiring",summary-hash=f2c54d7f]
+[summary="Table of camel.server.mcp-* options (tags, timeouts, path, server info, sessions, protocol era, stateless, origins, OAuth); McpServerBridge wiring",summary-hash=eb96031f]
 == Options
 
 The options, configurable as `camel.server.mcp-*` properties on Camel Main /

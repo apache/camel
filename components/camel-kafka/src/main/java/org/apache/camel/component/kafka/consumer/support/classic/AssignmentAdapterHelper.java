@@ -16,9 +16,12 @@
  */
 package org.apache.camel.component.kafka.consumer.support.classic;
 
+import java.util.Set;
+
 import org.apache.camel.component.kafka.KafkaConfiguration;
 import org.apache.camel.component.kafka.SeekPolicy;
 import org.apache.camel.spi.StateRepository;
+import org.apache.kafka.common.TopicPartition;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -30,7 +33,8 @@ final class AssignmentAdapterHelper {
     private AssignmentAdapterHelper() {
     }
 
-    public static PartitionAssignmentAdapter resolveBuiltinResumeAdapters(KafkaConfiguration configuration) {
+    public static PartitionAssignmentAdapter resolveBuiltinResumeAdapters(
+            KafkaConfiguration configuration, Set<TopicPartition> seekToApplied) {
         LOG.debug("No resume strategy was provided ... checking for built-ins ...");
         StateRepository<String, String> offsetRepository = configuration.getOffsetRepository();
         SeekPolicy seekTo = configuration.getSeekTo();
@@ -40,7 +44,7 @@ final class AssignmentAdapterHelper {
             return new OffsetPartitionAssignmentAdapter(offsetRepository);
         } else if (seekTo != null) {
             LOG.info("Using resume from seek policy strategy with seeking from {}", seekTo);
-            return new SeekPolicyPartitionAssignmentAdapter(seekTo);
+            return new SeekPolicyPartitionAssignmentAdapter(seekTo, seekToApplied);
         }
 
         LOG.info("Using NO-OP resume strategy");

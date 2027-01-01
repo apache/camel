@@ -7,28 +7,16 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: ai
 //Manually maintained attributes
 :group: AI
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: ollama
 
 The LLM component provides integration with OpenAI and OpenAI-compatible APIs (Ollama, vLLM, LM Studio, OpenRouter, Azure OpenAI, and others) for chat completion, text embeddings, content moderation, audio transcription, audio translation, text-to-speech, and image generation and editing using the official openai-java SDK.
 
 The Maven artifact remains `camel-openai`. Routes may use either the `llm:` or the `openai:` scheme.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-openai</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
+include::partial$component-facts.adoc[]
 
 [summary="openai:decisions takes a DecisionCreateParams body and returns a Decision; model from the body; 1-200 questions, images; refusal exceptions",summary-hash=9f76eda8]
 == Decisions
@@ -76,13 +64,15 @@ add xref:others:semantic-openai.adoc[camel-semantic-openai]. The OpenAI componen
 dependency on `camel-semantic`. See the
 https://developers.openai.com/api/docs/guides/decisions[Decisions guide] for the provider contract.
 
-[summary="llm:operation or openai: alias; operations chat-completion, decisions, responses, batch, embeddings, audio, moderation, image, webhook",summary-hash=a4f55f26]
+[summary="llm:operation or openai: alias; operations chat-completion, decisions, responses, batch, embeddings, audio, moderation, image, webhook",summary-hash=b274b3bb]
 == URI Format
 
 [source]
 ----
 llm:operation[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 The `openai:` scheme is a supported alias (`openai:operation[?options]`) for existing routes.
 
@@ -351,7 +341,7 @@ Per-exchange overrides use headers: `CamelOpenAITemperature`, `CamelOpenAITopP`.
 
 For provider-specific request fields not exposed as URI options, use `additionalBodyProperty` (see xref:others:openai-providers.adoc[OpenAI-Compatible Providers]).
 
-[summary="Examples using text files from a file consumer as the prompt of openai:chat-completion, in Java, XML and YAML",summary-hash=b1d274d3]
+[summary="Examples using text files from a file consumer as the prompt of openai:chat-completion, in Java, XML and YAML",summary-hash=4bdc6780]
 === File-Backed Prompt with Text File
 
 [tabs]
@@ -382,7 +372,9 @@ YAML::
 ----
 - route:
     from:
-      uri: file:prompts?noop=true
+      uri: file:prompts
+      parameters:
+        noop: true
       steps:
         - to:
             uri: openai:chat-completion
@@ -391,7 +383,7 @@ YAML::
 ----
 ====
 
-[summary="Vision input: image files, S3, Azure or FTP bodies (byte[], InputStream, WrappedFile); CamelOpenAIMediaType header; userMessage required",summary-hash=bbacf765]
+[summary="Vision input: image files, S3, Azure or FTP bodies (byte[], InputStream, WrappedFile); CamelOpenAIMediaType header; userMessage required",summary-hash=1e7d40bf]
 === Image File Input with Vision Model
 
 [tabs]
@@ -422,7 +414,9 @@ YAML::
 ----
 - route:
     from:
-      uri: file:images?noop=true
+      uri: file:images
+      parameters:
+        noop: true
       steps:
         - to:
             uri: openai:chat-completion

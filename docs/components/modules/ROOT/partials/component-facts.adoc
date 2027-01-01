@@ -1,0 +1,13 @@
+// component facts: START
+// The attributes component-starter-page and component-quarkus-page are set by the website build, when the component has a
+// Spring Boot starter or a Camel Quarkus extension in the matching version. The attribute infra is set in the page.
+ifndef::infra[:infra:]
+ifndef::component-starter-page[:component-starter-page:]
+ifndef::component-quarkus-page[:component-quarkus-page:]
+ifndef::component-quarkus-mode[:component-quarkus-mode:]
+
+jsonpathExpression::example$json/{shortname}.json['$','camel.facts($, "{infra}", "{component-starter-page}", "{component-quarkus-page}", "{component-quarkus-mode}")',requires='camel=xref:js/camel.js']
+
+:facts-kind: component
+include::ROOT:partial$project-dependency.adoc[]
+// component facts: END

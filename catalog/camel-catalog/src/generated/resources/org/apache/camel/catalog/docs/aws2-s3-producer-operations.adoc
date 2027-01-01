@@ -3,7 +3,7 @@
 
 xref:ROOT:aws2-s3-component.adoc[Back to AWS S3 Component]
 
-[summary="Set operation on the URI and the key in CamelAwsS3Key; bucket-level operations need no key; CamelAwsS3OverrideBucketName, keyName; Java, XML, YAML",summary-hash=b47b844d]
+[summary="Set operation on the URI and the key in CamelAwsS3Key; bucket-level operations need no key; CamelAwsS3OverrideBucketName, keyName; Java, XML, YAML",summary-hash=7ef41e43]
 == Common Pattern
 
 Most producer operations follow the same pattern: set the `operation` parameter on the endpoint URI,
@@ -43,7 +43,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsS3Key
-            constant: "camelKey"
+            expression:
+              constant:
+                expression: "camelKey"
         - to:
             uri: aws2-s3://mycamelbucket
             parameters:
@@ -164,7 +166,7 @@ YAML::
 ----
 ====
 
-[summary="Table of all producer operations: buckets, objects, getObjectRange, copyObject, presigned links, tagging, ACL, versioning, policy, upload",summary-hash=582f3447]
+[summary="Table of all producer operations: buckets, objects, getObjectRange, copyObject, presigned links, tagging, ACL, versioning, policy, upload",summary-hash=43d61eb9]
 == Operations Reference
 
 [width="100%",cols="3,5,3",options="header"]
@@ -254,7 +256,7 @@ YAML::
 
 | `putObjectAcl`
 | Set the ACL on an object.
-| Use `CamelAwsS3CannedAcl` header with the name of an `ObjectCannedACL` constant (e.g., `PUBLIC_READ`)
+| Use `CamelAwsS3CannedAcl` header with an S3 canned ACL value (e.g., `public-read`) or `ObjectCannedACL` constant name (e.g., `PUBLIC_READ`)
 
 | `getBucketTagging`
 | Get the tags of a bucket.
@@ -324,7 +326,7 @@ In POJO mode the token is read from the `ListObjectsV2Request` body, and the pro
 the answer.
 
 [[uploadObject]]
-[summary="Upload the body with no operation set and the key in CamelAwsS3Key; tag it after with putObjectTagging and CamelAwsS3ObjectTags",summary-hash=3bdc6c98]
+[summary="Upload the body with no operation set and the key in CamelAwsS3Key; tag it after with putObjectTagging and CamelAwsS3ObjectTags",summary-hash=0dff0c9d]
 === Upload (Single Upload)
 
 Upload a file to S3 based on the body content:
@@ -365,9 +367,13 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsS3Key
-            constant: "camel.txt"
+            expression:
+              constant:
+                expression: "camel.txt"
         - setBody:
-            constant: "Camel rocks!"
+            expression:
+              constant:
+                expression: "Camel rocks!"
         - to:
             uri: aws2-s3://mycamelbucket
             parameters:
@@ -406,7 +412,7 @@ from("direct:start")
 ----
 
 [[copyObject]]
-[summary="Copy between buckets with CamelAwsS3BucketDestinationName, CamelAwsS3Key and CamelAwsS3DestinationKey headers; Java, XML, YAML",summary-hash=90a81f36]
+[summary="Copy between buckets with CamelAwsS3BucketDestinationName, CamelAwsS3Key and CamelAwsS3DestinationKey headers; Java, XML, YAML",summary-hash=8e2e632c]
 === copyObject
 
 Copy an object between buckets using destination headers:
@@ -449,13 +455,19 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsS3BucketDestinationName
-            constant: "camelDestinationBucket"
+            expression:
+              constant:
+                expression: "camelDestinationBucket"
         - setHeader:
             name: CamelAwsS3Key
-            constant: "camelKey"
+            expression:
+              constant:
+                expression: "camelKey"
         - setHeader:
             name: CamelAwsS3DestinationKey
-            constant: "camelDestinationKey"
+            expression:
+              constant:
+                expression: "camelDestinationKey"
         - to:
             uri: aws2-s3://mycamelbucket
             parameters:
@@ -467,6 +479,15 @@ YAML::
 ====
 
 This copies the object `camelKey` from `mycamelbucket` to `camelDestinationBucket` with the key `camelDestinationKey`.
+
+`copyObject` also applies the `CamelAwsS3CannedAcl`, `CamelAwsS3Metadata` (sending `MetadataDirective.REPLACE` when
+the map is non-empty), and `CamelAwsS3StorageClass` headers, as well as the `storageClass` endpoint option. With
+`MetadataDirective.REPLACE`, S3 replaces system metadata too (`Content-Type`, `Cache-Control`, `Content-Disposition`,
+and `Content-Encoding`), so `copyObject` forwards `CamelAwsS3ContentType`, `CamelAwsS3ContentControl`,
+`CamelAwsS3ContentDisposition`, and `CamelAwsS3ContentEncoding` when set; otherwise S3 defaults `Content-Type` to
+`binary/octet-stream` and drops the other system headers. Because the consumer and the `getObject` and `headObject`
+operations populate `CamelAwsS3Metadata` and `CamelAwsS3StorageClass`, a consume-then-copy or `getObject`-then-copy
+route will forward those headers onto the copied object unless removed beforehand.
 
 [[getObjectRange]]
 [summary="Download a byte range with the CamelAwsS3RangeStart and CamelAwsS3RangeEnd headers; Java example of the first 10 bytes",summary-hash=20fc038b]

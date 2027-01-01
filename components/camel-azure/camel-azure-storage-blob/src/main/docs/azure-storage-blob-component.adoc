@@ -7,12 +7,10 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: cloud,file
 //Manually maintained attributes
 :group: Azure
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: azure storage-blob
 
 The Azure Storage Blob component is used for storing and retrieving blobs from https://azure.microsoft.com/services/storage/blobs/[Azure Storage Blob] Service using *Azure APIs v12*.
 However, in the case of versions above v12, we will see if this component can adopt these changes depending on how much breaking changes can result.
@@ -22,27 +20,17 @@ Prerequisites
 You must have a valid Windows Azure Storage account. More information is available at
 https://docs.microsoft.com/azure/[Azure Documentation Portal].
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-azure-storage-blob</artifactId>
-    <version>x.x.x</version>
-  <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-
-[summary="accountName/containerName URI, blobName option (no path after container); options tables; auth: serviceClient, credentialType AZURE_IDENTITY, SAS",summary-hash=303154c6]
+[summary="accountName/containerName URI, blobName option (no path after container); options tables; auth: serviceClient, credentialType AZURE_IDENTITY, SAS",summary-hash=19654480]
 == URI Format
 
 [source,text]
 ----
 azure-storage-blob://accountName[/containerName][?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 In the case of a consumer, `accountName`, `containerName` are required.
 
@@ -52,9 +40,6 @@ The path has no segments after `containerName`: set the blob with the `blobName`
 In the case of a producer, it depends on the operation that is being requested, for example, if operation is on a container level, e.b: createContainer, accountName and containerName are only required, but in case of operation being requested in blob level, e.g: getBlob, accountName, containerName and blobName are required.
 
 The blob will be created if it does not already exist.
-You can append query options to the URI in the following format, `?options=value&option2=value&...`
-
-
 *Required information options:*
 
 To use this component, you have multiple options to provide the required Azure authentication information:

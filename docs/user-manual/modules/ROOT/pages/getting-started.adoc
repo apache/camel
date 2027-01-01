@@ -1,20 +1,20 @@
 = Getting Started
 
-You can get started with Apache Camel in a variety of ways, such as:
+New to Camel? Install the Camel CLI with the steps below, and then build
+xref:first-integration.adoc[Your First Integration]. It takes you from an empty folder to a tested service.
 
-- Using the Camel CLI (command line)
-- Using an AI coding assistant
-- Using online Project generators
+[cols="1,2",options="header"]
+|===
+| You want to | Start with
+| Try Camel, or learn it | <<_getting_started_from_the_command_line_cli>>, then xref:first-integration.adoc[Your First Integration]
+| Let an AI assistant write the routes | <<_getting_started_with_an_ai_coding_assistant>>
+| Add Camel to an application that you have | <<_adding_camel_to_an_existing_project>>
+| Create a new Spring Boot or Quarkus project | <<_using_online_project_generators>>, or `camel export` from the Camel CLI
+| Create a new Maven project, with routes in Java | xref:first-maven-project.adoc[Your First Maven Project]
+| Draw routes in a visual designer | <<_using_ui_tooling_with_visual_designers>>
+|===
 
-And some more alternative methods:
-
-- Adding Camel to an existing project
-- Using IDE tooling wizards
-- Using UI tooling with visual designers
-- Using Maven Archetypes
-- Cloning an existing example to modify
-
-[summary="Install the Camel CLI with install.sh or install.ps1 (Java 21+), then camel init hello.yaml, camel run, --dev live coding, --example, camel tui",summary-hash=851f19e8]
+[summary="Install the Camel CLI with install.sh or install.ps1 (Java 21+), then camel init hello.yaml, camel run, --dev live coding, --example, camel tui",summary-hash=ea798956]
 == Getting Started from the command line (CLI)
 
 The Camel CLI is the quickest way to try Camel: no project, no build file and no IDE are needed.
@@ -52,6 +52,24 @@ Create your first Camel integration
 [source,bash]
 ----
 $ camel init hello.yaml
+----
+
+This creates the file `hello.yaml`, with a route that makes a message every second, sets its content, and logs it:
+
+[source,yaml]
+----
+- route:
+    from:
+      uri: timer:yaml
+      parameters:
+        period: "1000"
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "Hello Camel from ${routeId}"
+        - log:
+            message: "${body}"
 ----
 
 TIP: You can also use Java or XML instead of YAML. For example `camel init Hello.java`.
@@ -92,7 +110,9 @@ $ camel tui
 
 *Step 6*
 
-Continue with xref:camel-jbang-getting-started.adoc[Camel CLI - Getting Started], and check out the
+Continue with xref:first-integration.adoc[Your First Integration], which makes a decision, handles errors, has a test,
+and ends in a Spring Boot or Quarkus project.
+See also xref:camel-jbang-getting-started.adoc[Camel CLI - Getting Started], and check out the
 xref:camel-jbang.adoc[Camel CLI] documentation for more details on the powers of the Camel CLI. You will also find
 information how you can _export_ what you have built with the Camel CLI into a vanilla Camel Spring Boot or Camel
 Quarkus project.
@@ -135,7 +155,7 @@ generator, which has great support with Camel.
 [summary="Other ways to start: add Camel to an existing project, IDE wizards, visual designers, Maven archetypes, cloning examples",summary-hash=e3b0c442]
 == Alternative ways of getting started with Camel
 
-[summary="Import camel-bom and declare Camel dependencies without a version; mixed versions fail with NoSuchMethodError; camel-spring-boot-bom",summary-hash=d3a8578f]
+[summary="Import camel-bom and declare Camel dependencies without a version; mixed versions fail with NoSuchMethodError; camel-spring-boot-bom",summary-hash=c1daed67]
 === Adding Camel to an existing project
 
 You can add Camel to any Java project, such as adding the necessary Camel dependencies
@@ -174,7 +194,7 @@ The BOM also sets the version of the Camel JARs that other dependencies bring in
 not third-party libraries.
 
 Add the artifact of each feature you use. For example, the `org.apache.camel.main.Main` class is in `camel-main`,
-and the xref:component-dsl.adoc[Component DSL] is in `camel-componentdsl`.
+and the xref:java-dsl-builders.adoc#_component_dsl[Component DSL] is in `camel-componentdsl`.
 
 Camel JARs of different versions on the classpath fail at runtime, with errors such as `NoSuchMethodError`,
 `AbstractMethodError` or `NoClassDefFoundError` between Camel classes. The `camel dependency outdated` command
@@ -217,9 +237,10 @@ xref:first-maven-project.adoc[Your First Maven Project] is a guide that creates 
 There are tons of Camel examples hosted on GitHub that you can clone and modify,
 such as https://github.com/apache/camel-spring-boot-examples[Camel Spring Boot examples].
 
-[summary="Links to Your First Maven Project and Core Concepts",summary-hash=fa122486]
+[summary="Links to Your First Maven Project and Core Concepts",summary-hash=aa9f2b7a]
 == See Also
 
+* xref:first-integration.adoc[Your First Integration]: a tutorial, from an empty folder to a tested service.
 * xref:first-maven-project.adoc[Your First Maven Project]: a longer guide, which explains the concepts from the code.
 * xref:architecture.adoc[Core Concepts]: the main concepts of Camel, and how they fit together.
 

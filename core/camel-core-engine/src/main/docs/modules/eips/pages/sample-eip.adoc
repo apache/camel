@@ -6,65 +6,30 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-A sampling throttler allows you to extract a sample of the exchanges from the traffic through a route.
+The Sample EIP lets one message through from time to time, and stops the others. Use it to look at a few messages of a
+busy route, such as one per second for a dashboard, or every 100th for a check.
 
 image::eip/Sample.png["The sampling throttler receives messages 1, 2 and 3, and lets only message 3 through"]
 
-The Sample EIP selects a single message in a given time period or every nth message.
-This selected message is allowed to pass through, and all other messages are stopped.
+[[_using_sample_eip]]
+[cols="2,3",options="header"]
+|===
+| Sample by | Which message goes through
 
-[summary="The table of options of the Sample EIP",summary-hash=a2c40cd3]
-== Options
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
+| `samplePeriod`, 1 second when you set nothing
+| The first message, and then the first one after each period
 
-[summary="Sample one message per second, the default time period, with sample() in Java, XML and YAML",summary-hash=199ba19c]
-== Using Sample EIP
+| `messageFrequency`
+| Every nth message: with 10, the messages 10, 20, 30 and so on
+|===
 
-In the example below, we sample one message per second (default time period):
+To limit how many messages go through per second without losing any, use xref:throttle-eip.adoc[Throttle].
 
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:sample")
-    .sample()
-    .to("direct:sampled");
-----
+[[_sampling_using_time_period]]
+[summary="samplePeriod with a duration, one message per 5 seconds; Java, XML and YAML",summary-hash=f78b5d6a]
+== Sampling by Time
 
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:sample"/>
-    <sample/>
-    <to uri="direct:sampled"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:sample
-      steps:
-        - sample: {}
-        - to:
-            uri: direct:sampled
-----
-====
-
-[summary="Sample one message per 5 seconds: sample(Duration.ofSeconds(5)) in Java, samplePeriod=5s in XML and YAML",summary-hash=3f20e4d8]
-=== Sampling using time period
-
-The default time period is 1 second, but this can easily be configured.
-For example, to sample one message per 5 seconds, you can do:
+This route lets one message per 5 seconds through:
 
 [tabs]
 ====
@@ -103,12 +68,13 @@ YAML::
 ----
 ====
 
-[summary="Sample every 10th message: sample(10) in Java, messageFrequency=10 in XML and YAML",summary-hash=737ef42a]
-=== Sampling using message frequency
+Without a period, as in `.sample()`, it is one message per second.
 
-The Sample EIP can also be configured to sample based on frequency instead of a time period.
+[[_sampling_using_message_frequency]]
+[summary="messageFrequency, every 10th message goes through; Java, XML and YAML",summary-hash=871a9e14]
+== Sampling by Number of Messages
 
-For example, to sample every 10th message you can do:
+This route lets every 10th message through:
 
 [tabs]
 ====
@@ -147,14 +113,16 @@ YAML::
 ----
 ====
 
-[summary="Combine wireTap with sample so every message still flows to the regular endpoint while every 10th goes to a sample route; Java, XML, YAML",summary-hash=ad16e51e]
-=== Sampling with wiretap
+[[_sampling_with_wiretap]]
+[summary="The messages that are not in the sample stop, also in the route that called this one; use Wire Tap so that all messages go on",summary-hash=5cafd6e1]
+== What Happens to the Other Messages
 
-The sampling throttler will stop all exchanges not included in the sample. This may be undesirable if you want to
-perform custom processing on the sample while still allowing all 10 messages to flow to an endpoint after the sample EIP.
+The messages that do not go through xref:stop-eip.adoc[stop]: no step after the Sample gets them, and neither do the next
+steps of a route that calls this one with xref:ROOT:direct-component.adoc[Direct].
 
-For this use case, you can combine the sample EIP with wiretap EIP. In the example below, we sample every 10th message
-and send it to direct:sampleProcessing, while all 10 messages are still sent to direct:regularProcessing.
+Most of the time, you want to process all the messages, and look at some of them. For that, send a copy to the
+sampling route with xref:wireTap-eip.adoc[Wire Tap]. Here, `direct:regularProcessing` gets every message, and
+`direct:sampleProcessing` every 10th:
 
 [tabs]
 ====
@@ -210,3 +178,9 @@ YAML::
             uri: direct:sampleProcessing
 ----
 ====
+
+[summary="The table of options of the Sample EIP",summary-hash=a2c40cd3]
+== Options
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END

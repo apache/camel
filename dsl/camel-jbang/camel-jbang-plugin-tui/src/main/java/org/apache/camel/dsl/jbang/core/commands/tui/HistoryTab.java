@@ -173,6 +173,11 @@ class HistoryTab extends AbstractTab {
             return true;
         }
 
+        if (ke.isChar('r') && !diagram.isShowDiagram() && ctx.recordMessages != null) {
+            ctx.recordMessages.accept(selectedRouteId());
+            return true;
+        }
+
         boolean tracerActive = !traces.get().isEmpty();
 
         if (ke.isKey(KeyCode.TAB)) {
@@ -904,6 +909,44 @@ class HistoryTab extends AbstractTab {
         return new SubViewBar.Spec(null, views, toggles, false);
     }
 
+    private void hintRecord(List<Span> spans) {
+        if (ctx.recordMessages != null) {
+            hint(spans, "r", ctx.messageRecordings.running() != null ? "stop recording" : "record");
+        }
+    }
+
+    /** At the bottom of the list while messages are recorded for a replay: the route, and how many so far. */
+    private Title recordingTitle() {
+        MessageRecordings.Run run = ctx.messageRecordings.running();
+        return Title.from(run == null
+                ? Line.empty()
+                : Line.from(Span.styled(" " + TuiIcons.SELECTED + " Recording " + run.request().route() + ": " + run.saved()
+                                        + " of " + run.request().count()
+                                        + (run.isStopped() ? ", stopping " : " "),
+                        Theme.error())));
+    }
+
+    /** The route of the selected exchange or step, else of the first one; null when there is none. */
+    private String selectedRouteId() {
+        if (traces.get().isEmpty()) {
+            List<HistoryEntry> steps = reorderHistoryDepthFirst(historyEntries);
+            return steps.isEmpty() ? null : steps.get(selectedOrFirst(historyTableState, steps.size())).routeId;
+        }
+        if (traceDetailView && traceSelectedExchangeId != null) {
+            List<TraceEntry> steps = getTraceStepsDepthFirst(traceSelectedExchangeId);
+            return steps.isEmpty() ? null : steps.get(selectedOrFirst(traceStepTableState, steps.size())).routeId;
+        }
+        List<String> exchanges = traceSortedExchangeIds;
+        List<TraceEntry> steps = exchanges.isEmpty()
+                ? List.of() : getTraceStepsDepthFirst(exchanges.get(selectedOrFirst(traceTableState, exchanges.size())));
+        return steps.isEmpty() ? null : steps.get(0).routeId;
+    }
+
+    private static int selectedOrFirst(TableState table, int size) {
+        Integer selected = table.selected();
+        return selected != null && selected >= 0 && selected < size ? selected : 0;
+    }
+
     private void hintTryInTransform(List<Span> spans) {
         if (ctx.tryInTransform != null && selectedSample() != null) {
             hint(spans, "t", "try in Transform");
@@ -956,6 +999,7 @@ class HistoryTab extends AbstractTab {
             hint(spans, "g", "waterfall");
             hint(spans, "d", "diagram");
             hintTryInTransform(spans);
+            hintRecord(spans);
             if (!showWaterfall) {
                 hintShowBhpv(spans, showTraceBody, showTraceHeaders, showTraceProperties, showTraceVariables);
             }
@@ -964,6 +1008,7 @@ class HistoryTab extends AbstractTab {
             hint(spans, "s", "sort");
             hint(spans, "d", "diagram");
             hint(spans, "Enter", "details");
+            hintRecord(spans);
             hintLast(spans, "F5", "refresh");
         } else {
             hint(spans, "Esc", "back");
@@ -976,6 +1021,7 @@ class HistoryTab extends AbstractTab {
             hint(spans, "g", "waterfall");
             hint(spans, "d", "diagram");
             hintTryInTransform(spans);
+            hintRecord(spans);
             if (!showWaterfall) {
                 hintShowBhpv(spans, showHistoryBody, showHistoryHeaders, showHistoryProperties, showHistoryVariables);
             }
@@ -1407,7 +1453,8 @@ class HistoryTab extends AbstractTab {
                         Constraint.fill())
                 .highlightStyle(Theme.selectionBg())
                 .highlightSpacing(Table.HighlightSpacing.ALWAYS)
-                .block(Block.builder().borderType(BorderType.ROUNDED).borders(Borders.ALL).title(traceTitle).build())
+                .block(Block.builder().borderType(BorderType.ROUNDED).borders(Borders.ALL).title(traceTitle)
+                        .titleBottom(recordingTitle()).build())
                 .build();
 
         lastTraceTableArea = area;
@@ -1445,8 +1492,8 @@ class HistoryTab extends AbstractTab {
         Style tableHighlight = showFocus && detailFocused ? Theme.selectionBg().dim() : Theme.selectionBg();
         lastTraceStepArea = chunks.get(0);
         detailSplit.setBorderPos(chunks.get(1).y());
-        Table stepTable = buildStepTable(rows, stepTitle, showDescription, tableBorderStyle, tableHighlight,
-                idColumnWidth(area.width()));
+        Table stepTable = buildStepTable(rows, stepTitle, Title.from(Line.empty()), showDescription, tableBorderStyle,
+                tableHighlight, idColumnWidth(area.width()));
         traceStepTableState.scrollToSelected(stepTable.viewportHeight(chunks.get(0)), rows);
         frame.renderStatefulWidget(stepTable, chunks.get(0), traceStepTableState);
         renderTableScrollbar(frame, lastTraceStepArea, stepTable, traceStepTableState, traceStepScrollState,
@@ -1783,8 +1830,8 @@ class HistoryTab extends AbstractTab {
         Style tableHighlight = showFocus && detailFocused ? Theme.selectionBg().dim() : Theme.selectionBg();
         lastHistoryTableArea = chunks.get(0);
         vSplit.setBorderPos(chunks.get(1).y());
-        Table historyTable = buildStepTable(rows, historyTitle, showDescription, tableBorderStyle, tableHighlight,
-                idColumnWidth(area.width()));
+        Table historyTable = buildStepTable(rows, historyTitle, recordingTitle(), showDescription, tableBorderStyle,
+                tableHighlight, idColumnWidth(area.width()));
         historyTableState.scrollToSelected(historyTable.viewportHeight(chunks.get(0)), rows);
         frame.renderStatefulWidget(historyTable, chunks.get(0), historyTableState);
         renderTableScrollbar(frame, lastHistoryTableArea, historyTable, historyTableState, historyTableScrollState,
@@ -2074,7 +2121,7 @@ class HistoryTab extends AbstractTab {
     }
 
     private static Table buildStepTable(
-            List<Row> rows, Object title, boolean descriptionMode,
+            List<Row> rows, Object title, Title bottom, boolean descriptionMode,
             Style borderStyle, Style highlightStyle, int idWidth) {
         Row header = Row.from(
                 rightCell("#", 3, Style.EMPTY.bold()),
@@ -2086,9 +2133,10 @@ class HistoryTab extends AbstractTab {
                 Cell.from(Span.styled("BHPV", Style.EMPTY.bold())),
                 rightCell("ELAPSED", 10, Style.EMPTY.bold()));
         Block block = title instanceof Title t
-                ? Block.builder().borderType(BorderType.ROUNDED).borders(Borders.ALL).borderStyle(borderStyle).title(t).build()
+                ? Block.builder().borderType(BorderType.ROUNDED).borders(Borders.ALL).borderStyle(borderStyle).title(t)
+                        .titleBottom(bottom).build()
                 : Block.builder().borderType(BorderType.ROUNDED).borders(Borders.ALL).borderStyle(borderStyle)
-                        .title(title.toString()).build();
+                        .title(title.toString()).titleBottom(bottom).build();
         return Table.builder()
                 .rows(rows)
                 .header(header)

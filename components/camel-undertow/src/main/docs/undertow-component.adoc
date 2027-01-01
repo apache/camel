@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: http,networking
 
 The Undertow component provides HTTP and WebSocket based endpoints for consuming
 and producing HTTP/WebSocket requests.
@@ -23,20 +20,11 @@ Since the component also supports WebSocket
 connections, it can serve as a drop-in replacement for the Camel websocket
 component or atmosphere-websocket component.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+TIP: Is this the right one? See xref:manual::choosing.adoc#_http[Which one should I use] for HTTP.
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-undertow</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
+include::partial$component-facts.adoc[]
 
-[summary="undertow:http, https, ws and wss URIs; https and wss need sslContextParameters or useGlobalSslContextParameters; shared host and port; options tables",summary-hash=eac1cd63]
+[summary="undertow:http, https, ws and wss URIs; https and wss need sslContextParameters or useGlobalSslContextParameters; shared host and port; options tables",summary-hash=0fa02516]
 == URI format
 
 .HTTP
@@ -50,6 +38,8 @@ undertow:https://hostname[:port][/resourceUri][?options]
 undertow:ws://hostname[:port][/resourceUri][?options]
 undertow:wss://hostname[:port][/resourceUri][?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 A consumer or a WebSocket producer with an `https` or `wss` URI needs an SSL configuration: the
 `sslContextParameters` option of the endpoint or of the component, or `useGlobalSslContextParameters=true` with
@@ -482,7 +472,7 @@ YAML::
 ----
 ====
 
-[summary="undertow:ws consumer that echoes each message back to the same WebSocket channel with a producer; Java, XML, YAML",summary-hash=4ff1d7d1]
+[summary="undertow:ws consumer that echoes each message back to the same WebSocket channel with a producer; Java, XML, YAML",summary-hash=e01ae906]
 === WebSocket Example
 
 In this sample we define a route that exposes a WebSocket service at
@@ -519,7 +509,9 @@ YAML::
       uri: undertow:ws://localhost:8080/myapp/mysocket
       steps:
         - transform:
-            simple: "Echo ${body}"
+            expression:
+              simple:
+                expression: "Echo ${body}"
         - to:
             uri: undertow:ws://localhost:8080/myapp/mysocket
 ----

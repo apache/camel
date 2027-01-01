@@ -7,12 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cloud,security
 //Manually maintained attributes
 :group: AWS
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The AWS Security Hub component allows you to interact with
 https://aws.amazon.com/security-hub/[AWS Security Hub] to manage security findings.
@@ -25,17 +22,16 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon Security Hub. More information is available at
 https://aws.amazon.com/security-hub/[Amazon Security Hub].
 
-[summary="The aws-security-hub://label URI with query options; the tables of component options, endpoint options and headers",summary-hash=2a2a7732]
+include::partial$component-facts.adoc[]
+
+[summary="The aws-security-hub://label URI with query options; the tables of component options, endpoint options and headers",summary-hash=a7d78dd5]
 == URI Format
 
 ----
 aws-security-hub://label[?options]
 ----
 
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&...`
-
+include::partial$component-options-links.adoc[]
 
 [summary="Credentials providers, the producer operations (batchImportFindings, getFindings, batchUpdateFindings, describeHub) and OCSF integration",summary-hash=e3b0c442]
 == Usage
@@ -229,7 +225,7 @@ YAML::
 ----
 ====
 
-[summary="Unmarshal events with the Camel OCSF data format (DetectionFinding), convert to AwsSecurityFinding and batchImportFindings; Java example",summary-hash=688cab37]
+[summary="Unmarshal events with the Camel OCSF data format (DetectionFinding), convert to AwsSecurityFinding and batchImportFindings; Java example",summary-hash=93813d07]
 === OCSF Integration
 
 AWS Security Hub uses the https://schema.ocsf.io/[Open Cybersecurity Schema Framework (OCSF)] for findings. You can use the Camel OCSF DataFormat to work with security events in a vendor-neutral format, then convert them for import into Security Hub.
@@ -247,24 +243,6 @@ from("direct:ocsfToSecurityHub")
     })
     .to("aws-security-hub://findings?operation=batchImportFindings");
 ----
-
-[summary="The camel-aws-security-hub Maven dependency for pom.xml",summary-hash=82c288e8]
-== Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-*pom.xml*
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws-security-hub</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-----
-
-where `$\{camel-version}` must be replaced by the actual version of Camel.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

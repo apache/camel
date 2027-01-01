@@ -7,27 +7,15 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: transformation,ai
 //Manually maintained attributes
 :group: AI
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: docling
 
 The Docling component allows you to convert and process documents using https://github.com/DS4SD/docling[IBM's Docling AI document parser].
 Docling is a powerful Python library that can parse and convert various document formats including PDF, Word documents, PowerPoint presentations, and more into structured formats like Markdown, HTML, JSON, or plain text.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-docling</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
+include::partial$component-facts.adoc[]
 
 [summary="CLI mode (default) needs pip install docling; API mode needs a running docling-serve, via pip or the Docker image on port 5001",summary-hash=fa70e569]
 == Prerequisites
@@ -59,12 +47,14 @@ Or using Docker:
 docker run -p 5001:5001 ghcr.io/docling-project/docling-serve:latest
 ----
 
-[summary="The docling:operation URI, where the path is the processing operation; the tables of options and headers",summary-hash=6dab234a]
+[summary="The docling:operation URI, where the path is the processing operation; the tables of options and headers",summary-hash=e684da40]
 == URI format
 
 ----
 docling:operation[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where `operation` represents the document processing operation to perform.
 

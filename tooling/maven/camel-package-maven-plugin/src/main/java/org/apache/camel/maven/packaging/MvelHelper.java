@@ -29,6 +29,7 @@ public final class MvelHelper {
 
     private static final Pattern URL_ESCAPE = Pattern.compile("(?<!href=\")(http(:?s)?://|(:?s)?ftp(?:s)?://)");
 
+    private static final Pattern ASTERISK_ESCAPE = Pattern.compile("\\\\?\\*");
     private static final Pattern PIPE_ESCAPE = Pattern.compile("(?<!\\\\)\\|");
 
     private MvelHelper() {
@@ -46,7 +47,11 @@ public final class MvelHelper {
         // pipes the description already escapes are left alone
         final String escapedPipes = PIPE_ESCAPE.matcher(escapedCurlyBrackets).replaceAll("\\\\|");
 
-        return URL_ESCAPE.matcher(escapedPipes).replaceAll("\\\\$1");
+        // a star is a wildcard and not bold text; it is a character reference, as Asciidoctor renders the backslash of
+        // \* when the star would not have started bold text
+        final String escapedStars = ASTERISK_ESCAPE.matcher(escapedPipes).replaceAll("&#42;");
+
+        return URL_ESCAPE.matcher(escapedStars).replaceAll("\\\\$1");
     }
 
     /**

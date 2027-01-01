@@ -6,6 +6,7 @@
 :since: 3.0
 :supportlevel: Stable
 :tabs-sync-option:
+:category: testing,java
 
 *Since Camel {since}*
 
@@ -337,4 +338,3 @@ public class MyTestClass extends CamelTestSupport {
 
 The same approach can be used for test code that configures the `CamelContext`. However, in this case, the `configureContext`
 method, which receives an instance of `CamelContextConfiguration`, can be used.
-

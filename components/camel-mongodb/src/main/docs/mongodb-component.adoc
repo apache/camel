@@ -7,10 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: database
+//Manually maintained attributes
+:infra: mongodb
 
 According to Wikipedia: "NoSQL is a movement promoting a loosely defined
 class of non-relational data stores that break with a long history of
@@ -42,20 +41,9 @@ Otherwise, visit http://www.mongodb.org/[http://www.mongodb.org/].
 The MongoDB Camel component uses the MongoDB Java Driver 5.x.
 ====
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-mongodb</artifactId>
-    <version>x.y.z</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="mongodb URI with a connectionBean, hosts or connectionUriString; client lookup order; path is a bean name; endpoint-owned client pools",summary-hash=94423a18]
+[summary="mongodb URI with a connectionBean, hosts or connectionUriString; client lookup order; path is a bean name; endpoint-owned client pools",summary-hash=da2b21b3]
 == URI formats
 
 ----
@@ -63,6 +51,8 @@ mongodb:connectionBean?database=databaseName&collection=collectionName&operation
 mongodb:dummy?hosts=hostnames&database=databaseName&collection=collectionName&operation=operationName[&moreOptions...]
 mongodb:dummy?connectionUriString=RAW(mongodb://host:port)&database=databaseName&collection=collectionName&operation=operationName[&moreOptions...]
 ----
+
+include::partial$component-options-links.adoc[]
 
 The endpoint uses the first client it finds in this order:
 
@@ -109,12 +99,83 @@ the properties `hosts`, `username`, `password` (of a user defined in the `admin`
 `sslValidationEnabled` and `readPreference` (the same values as the endpoint option). The username and password are
 given as they are: the client percent-encodes them.
 
+[summary="hosts, username and password on the endpoint, or connectionUriString; no component options; authSource admin; a shared MongoClient bean; login errors",summary-hash=3fdabd09]
+== Connect and log in
+
+Unlike most components, MongoDB has its address and login on the _endpoint_, not on the component. `camel.component.mongodb.hosts` does not exist. Keep the
+values in `application.properties`, and refer to them:
+
+[source,properties]
+----
+mongo.hosts = mongo.example.com:27017
+mongo.username = orders
+mongo.password = {{env:MONGO_PASSWORD}}
+----
+
+[tabs]
+====
+Java DSL::
++
+[source,java]
+----
+from("direct:save")
+    .to("mongodb:orders?database=shop&collection=orders&operation=insert"
+        + "&hosts={{mongo.hosts}}"
+        + "&username={{mongo.username}}&password=RAW({{mongo.password}})");
+----
+
+XML DSL::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:save"/>
+    <to uri="mongodb:orders?database=shop&amp;collection=orders&amp;operation=insert&amp;hosts={{mongo.hosts}}&amp;username={{mongo.username}}&amp;password=RAW({{mongo.password}})"/>
+</route>
+----
+
+YAML DSL::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:save
+      steps:
+        - to:
+            uri: mongodb:orders
+            parameters:
+              database: shop
+              collection: orders
+              operation: insert
+              hosts: "{{mongo.hosts}}"
+              username: "{{mongo.username}}"
+              password: "{{mongo.password}}"
+----
+====
+
+Do you have one address with everything in it, such as from MongoDB Atlas? Use `connectionUriString` in place of the last three options.
+
+Each endpoint then has its own connections. With several endpoints, create one client for all of them, see <<MongoDB-ConfigurationofdatabaseinSpringXML,Binding a MongoClient bean>>.
+
+The user is looked up in the `admin` database. For a user in another database, set `authSource`.
+
+[cols="1,1",options="header"]
+|===
+| The error has | It means
+
+| `Authentication failed`
+| The user or password is wrong, or the user is in another database.
+
+| `requires authentication`
+| There is no login in the endpoint.
+|===
+
 [summary="MongoClient binding, Spring Boot, producer operations, tailable and change stream consumers, tail tracking, key-value repository, conversions",summary-hash=e3b0c442]
 == Usage
 
-[[MongoDB-ConfigurationofdatabaseinSpringXML]]
-[summary="Bind a shared MongoClient from MongoClients.create in Java, Spring XML or YAML; autowired when only one; the application closes it",summary-hash=df7470bf]
-=== Binding a MongoClient bean
+[summary="Bind a shared MongoClient from MongoClients.create in Java, XML or YAML; autowired when only one; the application closes it",summary-hash=5fe057a8]
+=== [[MongoDB-ConfigurationofdatabaseinSpringXML]]Binding a MongoClient bean
 
 To share one client between endpoints, create a `MongoClient` with `MongoClients.create` and bind it in the registry.
 The connection string can also set the write concern and the read preference. Use the bean name as the endpoint
@@ -132,13 +193,14 @@ MongoClient client = MongoClients.create(
 context.getRegistry().bind("myDb", client);
 ----
 
-Spring XML::
+XML::
 +
 [source,xml]
 ----
-<bean id="myDb" class="com.mongodb.client.MongoClients" factory-method="create" destroy-method="close">
-  <constructor-arg type="java.lang.String"
-                   value="mongodb://localhost:27017/?w=majority&amp;readPreference=secondaryPreferred"/>
+<bean name="myDb" type="com.mongodb.client.MongoClients" factoryMethod="create" destroyMethod="close">
+  <constructors>
+    <constructor index="0" value="mongodb://localhost:27017/?w=majority&amp;readPreference=secondaryPreferred"/>
+  </constructors>
 </bean>
 ----
 
@@ -161,11 +223,11 @@ The endpoint does not close a client it did not create, so the application close
 This example needs only `camel-mongodb` and the MongoDB driver. The `mongo:mongo-client` XML element of older
 examples comes from Spring Data MongoDB, and needs `spring-data-mongodb` on the classpath.
 
-[summary="spring-boot-starter-mongodb creates the mongo MongoClient from spring.mongodb.uri, autowired on the component; Spring Boot 4 property rename",summary-hash=53b2a8be]
+[summary="spring-boot-starter-mongodb creates the mongo MongoClient from spring.mongodb.uri, autowired on the component; Spring Boot 4 property rename",summary-hash=2c0b84b2]
 === Spring Boot
 
 With Spring Boot, add `spring-boot-starter-mongodb` next to `camel-mongodb-starter`. Spring Boot then creates one
-`MongoClient` bean, named `mongo`, from the `spring.mongodb.*` properties, unless the application defines its own
+`MongoClient` bean, named `mongo`, from the `+spring.mongodb.*+` properties, unless the application defines its own
 `MongoClient` bean. As it is the only `MongoClient` in the registry, Camel autowires it on the component, and every
 endpoint that does not set its own client (`mongoConnection`, `hosts` or `connectionUriString`) uses it:
 
@@ -180,7 +242,7 @@ from("direct:findById")
     .to("mongodb:mongo?database=flights&collection=tickets&operation=findById");
 ----
 
-Spring Boot 4 renamed the `spring.data.mongodb.*` properties of earlier versions to `spring.mongodb.*`. With more than
+Spring Boot 4 renamed the `+spring.data.mongodb.*+` properties of earlier versions to `+spring.mongodb.*+`. With more than
 one `MongoClient` bean nothing is autowired: name the bean in the endpoint path instead.
 
 [summary="Producer operations by group: query, create/update, delete, bulk write, other operations and dynamic operations",summary-hash=e3b0c442]
@@ -1011,7 +1073,7 @@ To instruct MongoDB to continue to process remaining write operations in the lis
 Unordered operations are executed in parallel, and this behavior is not guaranteed.
 
 
-[summary="aggregate with a pipeline as List or JSON text, outputType=MongoIterable with split streaming; getDbStats, getColStats, command",summary-hash=8ab09cfc]
+[summary="aggregate with a pipeline as List or JSON text, outputType=MongoIterable with split streaming; getDbStats, getColStats, command",summary-hash=c28858ea]
 ==== Other operations
 
 ===== aggregate
@@ -1030,7 +1092,9 @@ The pipeline can be a `List<Bson>`, or a JSON array of its stages as text: a `St
       uri: direct:aggregate
       steps:
         - setBody:
-            constant: '[{"$match": {"scientist": "Darwin"}}, {"$group": {"_id": "$scientist", "count": {"$sum": 1}}}]'
+            expression:
+              constant:
+                expression: '[{"$match": {"scientist": "Darwin"}}, {"$group": {"_id": "$scientist", "count": {"$sum": 1}}}]'
         - to:
             uri: mongodb:myDb
             parameters:
@@ -1230,7 +1294,7 @@ new objects are inserted, MongoDB will push them as `Document` in natural
 order to your tailable cursor consumer, who will transform them to an
 Exchange and will trigger your route logic.
 
-[summary="Tail tracking with tailTrackIncreasingField to regenerate killed cursors, cursorRegenerationDelay 1000ms; Java, XML and YAML example",summary-hash=e5bd6b06]
+[summary="Tail tracking with tailTrackIncreasingField to regenerate killed cursors, cursorRegenerationDelay 1000ms; Java, XML and YAML example",summary-hash=d244d2c3]
 === How the tailable cursor consumer works
 
 To turn a cursor into a tailable cursor, a few special flags are to be
@@ -1256,11 +1320,9 @@ cursor is to be regenerated, it will run the query with a filter like:
 `increasingField > lastValue`, so that only unread data is consumed.
 
 *Setting the increasing field:* Set the key of the increasing field on
-the endpoint URI `tailTrackIncreasingField` option. In Camel 2.10, it
-must be a top-level field in your data, as nested navigation for this
-field is not yet supported. That is, the "timestamp" field is okay, but
-`nested.timestamp` will not work. Please open a ticket in the Camel JIRA
-if you do require support for nested increasing fields.
+the endpoint URI `tailTrackIncreasingField` option. It must be
+a top-level field in your data: the "timestamp" field is okay, but
+`nested.timestamp` does not work.
 
 *Cursor regeneration delay:* One thing to note is that if new data is
 not already available upon initialisation, MongoDB will kill the cursor
@@ -1583,12 +1645,12 @@ If the oplog no longer has the token to resume after (MongoDB answers ChangeStre
 route was stopped for longer than the oplog window, the consumer logs a WARN and opens the change stream at the current
 time: the changes made since that token may not have been consumed.
 
-[summary="MongoDbKeyValueRepository with optional time to live, a store for Idempotent Consumer, Aggregator, Cache EIP and State Store",summary-hash=b7551176]
+[summary="MongoDbKeyValueRepository with optional time to live, a store for Idempotent Consumer, Aggregator, Cache EIP and State Store",summary-hash=9c56125c]
 === Key-value repository
 
 Since Camel 4.25, the `MongoDbKeyValueRepository` stores key-value entries in a MongoDB collection, with an optional time to
 live. Use it as the store of the Idempotent Consumer, the Aggregator, the Cache EIP and the State Store component. See
-xref:eips:keyValueRepository.adoc[KeyValueRepository Backends].
+xref:eips:keyValueRepository.adoc[Key-Value Stores].
 
 [summary="MongoDbBasicConverters: Map, String, File and InputStream to Document; String to ObjectId; String to List of Bson; auto-discovered",summary-hash=ee5f0894]
 === Type conversions
@@ -1648,10 +1710,10 @@ The transformer sets the `Content-Type` header to `application/json` when it con
 [summary="A route example running getDbStats",summary-hash=e3b0c442]
 == Examples
 
-[summary="getDbStats on a collection with a mongoBean and property placeholders, in Java, XML and YAML",summary-hash=d6f0c778]
+[summary="getDbStats on a collection with a mongoBean and property placeholders, in Java, XML and YAML",summary-hash=eb3eb6c4]
 === Example route
 
-The following route defined in Spring XML executes the operation
+The following route executes the operation
 <<getDbStats>> on a collection.
 
 *Get DB stats for specified collection*

@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: messaging
 
 The Vert.x component is for working with the http://vertx.io/[Vertx]
 https://vertx.io/docs/vertx-core/java/#event_bus[EventBus].
@@ -19,26 +16,16 @@ The vertx https://vertx.io/docs/vertx-core/java/#event_bus[EventBus]
 sends and receives Java objects that it has a message codec for: a `String`, a byte array, a number or a boolean,
 a `JsonObject`, a `JsonArray`, a `Buffer`, or a `Serializable` object.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-vertx</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="The vertx URI names the event bus address; the tables of options and headers",summary-hash=320616dc]
+[summary="The vertx URI names the event bus address; the tables of options and headers",summary-hash=486c23a3]
 == URI format
 
 ----
 vertx:address[?options]
 ----
 
+include::partial$component-options-links.adoc[]
 
 [summary="Send, publish with pubSub (InOnly only) and InOut request-reply on the event bus; no type conversion, streams as Buffer, codecs, null body; YAML",summary-hash=1e71ba09]
 == Usage

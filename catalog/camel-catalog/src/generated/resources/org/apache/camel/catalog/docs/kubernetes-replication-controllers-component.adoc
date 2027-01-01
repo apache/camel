@@ -7,17 +7,19 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: container,cloud
 //Manually maintained attributes
 :group: Kubernetes
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The Kubernetes Replication Controller component is one of xref:kubernetes-summary.adoc[Kubernetes Components] which
 provides a producer to execute Kubernetes Replication controller operations and a consumer to
 consume events related to Replication Controller (RC) objects.
 
+See xref:kubernetes-summary.adoc#_connecting_to_the_cluster[Connecting to the cluster] for the login, and for the role that a pod needs.
+
+include::partial$component-facts.adoc[]
+
+include::partial$component-options-links.adoc[]
 
 [summary="Producer operations supported by the kubernetes-replication-controllers endpoint",summary-hash=e3b0c442]
 == Usage
@@ -36,7 +38,7 @@ consume events related to Replication Controller (RC) objects.
 [summary="Producer and consumer route examples for replication controllers",summary-hash=e3b0c442]
 == Examples
 
-[summary="listReplicationControllers in Java, XML and YAML; listReplicationControllersByLabels with the CamelKubernetesReplicationControllersLabels Map header",summary-hash=a7e76c91]
+[summary="listReplicationControllers in Java, XML and YAML; listReplicationControllersByLabels with the CamelKubernetesReplicationControllersLabels Map header",summary-hash=e2b62e32]
 === Kubernetes Replication Controllers Producer Examples
 
 - `listReplicationControllers`: this operation lists the RCs on a kubernetes cluster
@@ -48,7 +50,7 @@ Java::
 [source,java]
 ----
 from("direct:list")
-    .to("kubernetes-replication-controllers:///?kubernetesClient=#kubernetesClient&operation=listReplicationControllers")
+    .to("kubernetes-replication-controllers:local?operation=listReplicationControllers")
     .to("mock:result");
 ----
 
@@ -58,7 +60,7 @@ XML::
 ----
 <route>
   <from uri="direct:list"/>
-  <to uri="kubernetes-replication-controllers:///?kubernetesClient=#kubernetesClient&amp;operation=listReplicationControllers"/>
+  <to uri="kubernetes-replication-controllers:local?operation=listReplicationControllers"/>
   <to uri="mock:result"/>
 </route>
 ----
@@ -72,9 +74,8 @@ YAML::
       uri: direct:list
       steps:
         - to:
-            uri: kubernetes-replication-controllers:///
+            uri: kubernetes-replication-controllers:local
             parameters:
-              kubernetesClient: "#kubernetesClient"
               operation: listReplicationControllers
         - to:
             uri: mock:result
@@ -93,13 +94,13 @@ from("direct:listByLabels")
         exchange.getIn().setHeader("CamelKubernetesReplicationControllersLabels",
             Map.of("key1", "value1", "key2", "value2"));
     })
-    .to("kubernetes-replication-controllers:///?kubernetesClient=#kubernetesClient&operation=listReplicationControllersByLabels")
+    .to("kubernetes-replication-controllers:local?operation=listReplicationControllersByLabels")
     .to("mock:result");
 ----
 
 This operation returns a list of RCs from your cluster using a label selector (with key1 and key2, with value value1 and value2)
 
-[summary="Watch events of all ReplicationControllers in Java, XML, YAML; narrow with labelKey and labelValue, namespace, resourceName",summary-hash=05844770]
+[summary="Watch events of all ReplicationControllers in Java, XML, YAML; narrow with labelKey and labelValue, namespace, resourceName",summary-hash=f86dd4d0]
 === Kubernetes Replication Controllers Consumer Example
 
 [tabs]
@@ -108,7 +109,7 @@ Java::
 +
 [source,java]
 ----
-from("kubernetes-replication-controllers://{{kubernetes-host}}?oauthToken={{kubernetes-token}}")
+from("kubernetes-replication-controllers:local")
     .to("log:result");
 ----
 
@@ -117,7 +118,7 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="kubernetes-replication-controllers://{{kubernetes-host}}?oauthToken={{kubernetes-token}}"/>
+  <from uri="kubernetes-replication-controllers:local"/>
   <to uri="log:result"/>
 </route>
 ----
@@ -128,9 +129,7 @@ YAML::
 ----
 - route:
     from:
-      uri: kubernetes-replication-controllers://{{kubernetes-host}}
-      parameters:
-        oauthToken: "{{kubernetes-token}}"
+      uri: kubernetes-replication-controllers:local
       steps:
         - to:
             uri: log:result

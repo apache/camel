@@ -134,7 +134,8 @@ class RunFilesTest {
     @ParameterizedTest
     @ValueSource(strings = {
             "route", "routes", "routeTemplate", "routeTemplates", "templatedRoute", "templatedRoutes", "rest", "rests",
-            "routeConfiguration", "routeConfigurations", "dataFormat", "dataFormats", "beans", "camel" })
+            "routeConfiguration", "routeConfigurations", "dataFormat", "dataFormats", "transformers",
+            "validators", "beans", "camel" })
     void aFileWithAnyRootElementOfTheXmlDslIsLoaded(String root) throws Exception {
         Path file = Files.writeString(dir.resolve(root + ".xml"), "<" + root + "></" + root + ">");
         assertThat(RunFiles.knownFile(file.toString())).isTrue();

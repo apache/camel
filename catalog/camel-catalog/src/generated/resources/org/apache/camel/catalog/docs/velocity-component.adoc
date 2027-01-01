@@ -7,35 +7,23 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: transformation
 
 The Velocity component allows you to process a message using an
 http://velocity.apache.org/[Apache Velocity] template. This can be ideal
 when using Templating to generate responses for
 requests.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-velocity</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="velocity:templateName, classpath or file URL; tables of options and headers; headers set in the template, $headers.put, allowContextMapAll",summary-hash=4c5348e7]
+[summary="velocity:templateName, classpath or file URL; tables of options and headers; headers set in the template, $headers.put, allowContextMapAll",summary-hash=9cef9046]
 == URI format
 
 ----
 velocity:templateName[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *templateName* is the classpath-local URI of the template to
 invoke; or the complete URL of the remote template (e.g.:
@@ -102,7 +90,7 @@ VelocityContext velocityContext = new VelocityContext(variableMap);
 exchange.getIn().setHeader("CamelVelocityContext", velocityContext);
 ----
 
-[summary="Pass an EscapeTool in an exchange variable, velocity-tools-generic dependency; esc.xml, html, json, sql, url in the template; Java, XML, YAML",summary-hash=2085bb34]
+[summary="Pass an EscapeTool in an exchange variable, velocity-tools-generic dependency; esc.xml, html, json, sql, url in the template; Java, XML, YAML",summary-hash=dbe94aee]
 === Using Velocity Tools such as EscapeTool
 
 Anything you store in an exchange variable is available to the template via `$variables`.
@@ -139,15 +127,17 @@ XML::
 +
 [source,xml]
 ----
-<bean id="esc" class="org.apache.velocity.tools.generic.EscapeTool"/>
+<camel>
+  <bean name="esc" type="org.apache.velocity.tools.generic.EscapeTool"/>
 
-<route>
-  <from uri="direct:order"/>
-  <setVariable name="esc">
-    <simple>${ref:esc}</simple>
-  </setVariable>
-  <to uri="velocity:com/acme/order.vm"/>
-</route>
+  <route>
+    <from uri="direct:order"/>
+    <setVariable name="esc">
+      <simple>${ref:esc}</simple>
+    </setVariable>
+    <to uri="velocity:com/acme/order.vm"/>
+  </route>
+</camel>
 ----
 
 YAML::

@@ -4,6 +4,7 @@
 :artifactid: camel-knative-http
 :description: Camel Knative HTTP
 :since: 3.15
+:category: cloud,http
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported

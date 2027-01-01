@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: transformation
 
 The *jte:* component allows for processing a message using a
 https://jte.gg/[JTE] template. The JTE is a Java Template Engine, which
@@ -20,24 +17,16 @@ fast performance.
 
 Only use this component if you are familiar with Java programming.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-jte</artifactId>
-    <version>x.x.x</version> <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="jte:templateName URI, a classpath template or a remote URL such as file:; the tables of options and headers",summary-hash=ce63b346]
+[summary="jte:templateName URI, a classpath template or a remote URL such as file:; the tables of options and headers",summary-hash=200d7625]
 == URI format
 
 ----
 jte:templateName[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *templateName* is the classpath-local URI of the template to
 invoke; or the complete URL of the remote template (e.g.:
@@ -97,7 +86,7 @@ loaded again.
 With `preCompile=true`, the templates are precompiled, so `contentCache` has no effect, and the `resourceUri` must be
 the name of a precompiled template, without a scheme such as `classpath:` or `ref:`.
 
-[summary="A REST get route rendering jte:com/acme/response.jte in Java, XML and YAML, and the template reading model.header for the id",summary-hash=fda79eda]
+[summary="A REST get route rendering jte:com/acme/response.jte in Java, XML and YAML, and the template reading model.header for the id",summary-hash=5b8ffdb8]
 == Examples
 
 For example, you could use something like:
@@ -137,8 +126,7 @@ YAML::
 
 To use a JTE template to formulate a response to the REST get call:
 
-._Java-only: example JTE template file content_
-[source,java]
+[source,text]
 ----
 @import org.apache.camel.component.jte.Model
 @param Model model

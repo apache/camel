@@ -27,11 +27,11 @@ public class FileConsumerExcludeExtTest extends ContextTestSupport {
     public void testFileConsumer() throws Exception {
         getMockEndpoint("mock:txt").expectedBodiesReceivedInAnyOrder("Hello World", "Bye World");
 
-        template.sendBodyAndHeader(fileUri(), "Hello World", Exchange.FILE_NAME, "hello.txt");
-        template.sendBodyAndHeader(fileUri(), "<customer>123</customer>", Exchange.FILE_NAME, "customer.xml");
-        template.sendBodyAndHeader(fileUri(), "123", Exchange.FILE_NAME, "order.dat");
-        template.sendBodyAndHeader(fileUri(), "<book>Camel Rocks</book>", Exchange.FILE_NAME, "book.Xml");
-        template.sendBodyAndHeader(fileUri(), "Bye World", Exchange.FILE_NAME, "bye.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "Hello World", Exchange.FILE_NAME, "hello.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "<customer>123</customer>", Exchange.FILE_NAME, "customer.xml");
+        template.sendBodyAndHeader(atomicFileUri(), "123", Exchange.FILE_NAME, "order.dat");
+        template.sendBodyAndHeader(atomicFileUri(), "<book>Camel Rocks</book>", Exchange.FILE_NAME, "book.Xml");
+        template.sendBodyAndHeader(atomicFileUri(), "Bye World", Exchange.FILE_NAME, "bye.txt");
 
         assertMockEndpointsSatisfied();
     }

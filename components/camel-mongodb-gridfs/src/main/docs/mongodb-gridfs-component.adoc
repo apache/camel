@@ -7,30 +7,20 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: database,file
+//Manually maintained attributes
+:infra: mongodb
 
-*Since Camel {since}*
+include::partial$component-facts.adoc[]
 
-*{component-header}*
-
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-mongodb-gridfs</artifactId>
-    <version>x.y.z</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="The mongodb-gridfs:connectionBean URI with database and bucket; tables of component and endpoint options and of message headers",summary-hash=094f67e2]
+[summary="The mongodb-gridfs:connectionBean URI with database and bucket; tables of component and endpoint options and of message headers",summary-hash=3bdf3c69]
 == URI format
 
 ----
 mongodb-gridfs:connectionBean?database=databaseName&bucket=bucketName[&moreOptions...]
 ----
+
+include::partial$component-options-links.adoc[]
 
 [summary="Producer operations create, remove, findOne, listAll, count, and the consumer that polls the bucket for new files",summary-hash=e3b0c442]
 == Usage
@@ -152,13 +142,13 @@ offer it.
 A failure that the route handles, such as with a dead letter channel or `onException` with `handled(true)`, does not
 fail the exchange: the file is then done.
 
-[summary="Examples: a findOne route and a Spring XML bean for the MongoDB connection",summary-hash=e3b0c442]
+[summary="Examples: a findOne route and a bean for the MongoDB connection",summary-hash=e3b0c442]
 == Examples
 
-[summary="A route running findOne on a mongoBean connection with the database from a property placeholder; Java, XML and YAML",summary-hash=deb82579]
+[summary="A route running findOne on a mongoBean connection with the database from a property placeholder; Java, XML and YAML",summary-hash=7b8b2802]
 === Example route
 
-The following route defined in Spring XML executes the operation
+The following route executes the operation
 xref:mongodb-gridfs-component.adoc[*findOne*] on a collection.
 
 *Get a file from GridFS*
@@ -204,23 +194,44 @@ YAML::
 ----
 ====
 
-[summary="Spring XML bean mongoBean of class com.mongodb.Mongo with host and port constructor arguments",summary-hash=c5f482c0]
-=== Configuration of a database in Spring XML
+[summary="The mongoBean of the examples: a MongoClient from MongoClients.create with a connection string, in properties, XML and YAML",summary-hash=947f8323]
+=== Configuration of a database
 
-The following Spring XML creates a bean defining the connection to a
-MongoDB instance.
+The `mongoBean` of the examples is a `MongoClient`, made with the URL of the MongoDB instance:
 
+[tabs]
+====
+Application Properties::
++
+[source,properties]
+----
+camel.beans.mongoBean = #class:com.mongodb.client.MongoClients#create('mongodb://localhost:27017')
+----
+
+XML::
++
 [source,xml]
 ----
-<beans xmlns="http://www.springframework.org/schema/beans"
-    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
-    <bean id="mongoBean" class="com.mongodb.Mongo">
-        <constructor-arg name="host" value="${mongodb.host}" />
-        <constructor-arg name="port" value="${mongodb.port}" />
-    </bean>
-</beans>
+<bean name="mongoBean" type="com.mongodb.client.MongoClients" factoryMethod="create" destroyMethod="close">
+  <constructors>
+    <constructor index="0" value="mongodb://localhost:27017"/>
+  </constructors>
+</bean>
 ----
+
+YAML::
++
+[source,yaml]
+----
+- beans:
+    - name: mongoBean
+      type: com.mongodb.client.MongoClients
+      factoryMethod: create
+      destroyMethod: close
+      constructors:
+        0: mongodb://localhost:27017
+----
+====
 
 // component options: START
 include::partial$component-configure-options.adoc[]

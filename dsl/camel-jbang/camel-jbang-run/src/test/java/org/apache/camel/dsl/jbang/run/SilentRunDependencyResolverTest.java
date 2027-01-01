@@ -16,6 +16,7 @@
  */
 package org.apache.camel.dsl.jbang.run;
 
+import java.net.ServerSocket;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -114,6 +115,23 @@ class SilentRunDependencyResolverTest {
         assertThat(resources.resolve("camel/hello.camel.yaml")).exists();
         assertThat(resources.resolve("application.properties")).content().contains("my.key=1");
         assertThat(dir.resolve("export/pom.xml")).content().contains("<artifactId>camel-timer</artifactId>");
+    }
+
+    @Test
+    void anExportDoesNotUseTheManagementPort() throws Exception {
+        try (ServerSocket used = new ServerSocket(0)) {
+            ExportRequest request = requestWithoutFiles();
+            request.applicationProperties = new String[] {
+                    "camel.management.enabled=true", "camel.management.port=" + used.getLocalPort() };
+
+            export(request);
+
+            assertThat(dir.resolve("export/src/main/resources/application.properties")).content()
+                    .contains("camel.management.port=" + used.getLocalPort());
+            // found by the management server of the run
+            assertThat(dir.resolve("export/pom.xml")).content()
+                    .contains("<artifactId>camel-platform-http-main</artifactId>");
+        }
     }
 
     @Test

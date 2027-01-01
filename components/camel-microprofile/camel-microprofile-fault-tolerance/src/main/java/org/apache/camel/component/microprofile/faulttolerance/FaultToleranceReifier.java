@@ -65,6 +65,8 @@ public class FaultToleranceReifier extends ProcessorReifier<CircuitBreakerDefini
 
         FaultToleranceProcessor answer = new FaultToleranceProcessor(configuration, processor, fallback);
         answer.setDisabled(isDisabled(camelContext, definition));
+        // with the error handler, a rejected call must fail as any other failed call, or the message would be lost
+        answer.setFailWhenOpen(parseBoolean(definition.getInheritErrorHandler(), false));
         // using any existing circuit breakers?
         if (config.getTypedGuard() != null) {
             TypedGuard<Exchange> cb = mandatoryLookup(parseString(config.getTypedGuard()), TypedGuard.class);

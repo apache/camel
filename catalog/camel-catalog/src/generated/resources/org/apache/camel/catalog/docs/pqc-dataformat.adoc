@@ -6,12 +6,13 @@
 :since: 4.16
 :supportlevel: Stable
 :tabs-sync-option:
-
-*Since Camel {since}*
+:category: security
 
 The PQC data format supports encrypting and decrypting payload using Post Quantum Cryptography algorithms.
 
 xref:ROOT:pqc-component.adoc[Back to PQC Component]
+
+include::partial$dataformat-facts.adoc[]
 
 [summary="The table of options of the PQC data format",summary-hash=6a8a9705]
 == PGC DataFormat Options
@@ -488,12 +489,12 @@ from("file:large-files?noop=true")
     .to("file:encrypted");
 ----
 
-[summary="JUnit round-trip test: Bouncy Castle providers, ML-KEM-512 KeyPair, marshal to mock:encrypted and unmarshal to mock:decrypted",summary-hash=22318b68]
+[summary="JUnit round-trip test: Bouncy Castle providers, ML-KEM-512 KeyPair, marshal to mock:encrypted and unmarshal to mock:decrypted",summary-hash=da5610ed]
 == Testing
 
 Example test demonstrating round-trip encryption/decryption:
 
-._Java-only: JUnit 5 test for PQC DataFormat round-trip encryption_
+._Java-only: JUnit test for PQC DataFormat round-trip encryption_
 [source,java]
 ----
 @Test
@@ -513,11 +514,25 @@ void testPQCDataFormatRoundTrip() throws Exception {
     pqcFormat.setKeyEncapsulationAlgorithm("MLKEM");
     pqcFormat.setSymmetricKeyAlgorithm("AES");
 
-    from("direct:start")
-        .marshal(pqcFormat)
-        .to("mock:encrypted")
-        .unmarshal(pqcFormat)
-        .to("mock:decrypted");
+    context.addRoutes(new RouteBuilder() {
+        @Override
+        public void configure() {
+            from("direct:start")
+                .marshal(pqcFormat)
+                .to("mock:encrypted")
+                .unmarshal(pqcFormat)
+                .to("mock:decrypted");
+        }
+    });
+
+    MockEndpoint mock = getMockEndpoint("mock:decrypted");
+    mock.expectedMessageCount(1);
+    mock.message(0).body(String.class).isEqualTo("Hello World");
+
+    template.sendBody("direct:start", "Hello World");
+
+    mock.assertIsSatisfied();
+}
 ----
 
 [summary="Fixes for missing KeyPair IllegalStateException, NoSuchAlgorithmException, failed decryption and OutOfMemoryError with large files",summary-hash=7baeca5b]
@@ -551,35 +566,4 @@ Security.addProvider(new BouncyCastlePQCProvider());
 [source,java]
 ----
 from("file:large-files?noop=true").streamCache(true).marshal(pqcFormat)...
-----
-
-[summary="camel-pqc plus Bouncy Castle bcprov-jdk18on, bcpkix-jdk18on and bcpqc-jdk18on Maven dependencies",summary-hash=dae6d09c]
-== Dependencies
-
-The PQC DataFormat is included in the camel-pqc component. Ensure you have:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-pqc</artifactId>
-    <version>${camel.version}</version>
-</dependency>
-
-<!-- Bouncy Castle PQC provider -->
-<dependency>
-    <groupId>org.bouncycastle</groupId>
-    <artifactId>bcprov-jdk18on</artifactId>
-    <version>${bouncycastle.version}</version>
-</dependency>
-<dependency>
-    <groupId>org.bouncycastle</groupId>
-    <artifactId>bcpkix-jdk18on</artifactId>
-    <version>${bouncycastle.version}</version>
-</dependency>
-<dependency>
-    <groupId>org.bouncycastle</groupId>
-    <artifactId>bcpqc-jdk18on</artifactId>
-    <version>${bouncycastle.version}</version>
-</dependency>
 ----

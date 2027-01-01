@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="430" viewBox="0 0 880 430" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>How a pod stops. With the defaults, Kubernetes kills the pod after 30 seconds, while Camel still waits, up to 45 seconds, for the messages in progress. With a grace period of 60 seconds, Camel ends first, answers the callers and logs what it had to stop.</title>
+  <defs>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- canvas -->
+  <rect x="0" y="0" width="880" height="430" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="880" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="880" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="880" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="13" font-weight="600" fill="#151515">A pod stops while a message takes longer than expected</text>
+
+  <text x="60" y="66" font-size="13" font-weight="600" fill="#151515">Defaults: grace period 30 s, Camel timeout 45 s</text>
+  <text x="60" y="90" font-size="11" fill="#6a6e73">SIGTERM: readiness is DOWN, no new messages</text>
+  <g filter="url(#shadow)"><rect x="60" y="100" width="390" height="40" rx="6" fill="#0066cc"/></g>
+  <text x="74" y="125" font-size="12" font-weight="600" fill="#ffffff">Camel waits for the messages in progress</text>
+  <rect x="450" y="100" width="195" height="40" rx="6" fill="none" stroke="#8a8d90" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="464" y="125" font-size="12" fill="#6a6e73">would wait until 45 s</text>
+  <line x1="450" y1="92" x2="450" y2="158" stroke="#c9190b" stroke-width="2"/>
+  <text x="458" y="158" font-size="11" font-weight="600" fill="#c9190b" text-anchor="start">SIGKILL at 30 s</text>
+  <text x="60" y="178" font-size="12" fill="#c9190b" font-weight="600">Cut off</text>
+  <text x="60" y="196" font-size="12" fill="#151515">The connections of the callers break. Nothing is answered, rolled back or cleaned up.</text>
+  <line x1="24" y1="214" x2="856" y2="214" stroke="#d2d2d2"/>
+  <text x="60" y="242" font-size="13" font-weight="600" fill="#151515">Grace period 60 s, Camel timeout 45 s</text>
+  <text x="60" y="266" font-size="11" fill="#6a6e73">SIGTERM: readiness is DOWN, no new messages</text>
+  <g filter="url(#shadow)"><rect x="60" y="276" width="585" height="40" rx="6" fill="#0066cc"/></g>
+  <text x="74" y="301" font-size="12" font-weight="600" fill="#ffffff">Camel waits for the messages in progress</text>
+  <g filter="url(#shadow)"><rect x="648" y="276" width="60" height="40" rx="6" fill="#f0ab00"/></g>
+  <text x="678" y="301" font-size="12" font-weight="600" fill="#151515" text-anchor="middle">stops</text>
+  <line x1="840" y1="268" x2="840" y2="334" stroke="#c9190b" stroke-width="2" stroke-dasharray="4 4"/>
+  <text x="840" y="266" font-size="11" font-weight="600" fill="#c9190b" text-anchor="end">SIGKILL at 60 s, not needed</text>
+  <text x="60" y="354" font-size="12" fill="#3e8635" font-weight="600">Ends in order</text>
+  <text x="60" y="372" font-size="12" fill="#151515">Messages that need up to 45 s are completed. After that, the callers of the rest get an error, and the log has a warning.</text>
+  <line x1="60" y1="392" x2="840" y2="392" stroke="#8a8d90"/>
+  <line x1="60" y1="388" x2="60" y2="396" stroke="#8a8d90"/>
+  <text x="60" y="412" font-size="11" fill="#6a6e73" text-anchor="middle">0 s</text>
+  <line x1="255" y1="388" x2="255" y2="396" stroke="#8a8d90"/>
+  <text x="255" y="412" font-size="11" fill="#6a6e73" text-anchor="middle">15 s</text>
+  <line x1="450" y1="388" x2="450" y2="396" stroke="#8a8d90"/>
+  <text x="450" y="412" font-size="11" fill="#6a6e73" text-anchor="middle">30 s</text>
+  <line x1="645" y1="388" x2="645" y2="396" stroke="#8a8d90"/>
+  <text x="645" y="412" font-size="11" fill="#6a6e73" text-anchor="middle">45 s</text>
+  <line x1="840" y1="388" x2="840" y2="396" stroke="#8a8d90"/>
+  <text x="840" y="412" font-size="11" fill="#6a6e73" text-anchor="middle">60 s</text>
+</svg>

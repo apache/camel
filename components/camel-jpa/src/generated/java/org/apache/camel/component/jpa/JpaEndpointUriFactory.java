@@ -23,6 +23,7 @@ public class JpaEndpointUriFactory extends org.apache.camel.support.component.En
     private static final Set<String> SECRET_PROPERTY_NAMES;
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Set<String> EXPRESSION_PROPERTY_NAMES;
+    private static final Set<String> PRODUCER_EXPRESSION_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
         Set<String> props = new HashSet<>(51);
@@ -83,6 +84,9 @@ public class JpaEndpointUriFactory extends org.apache.camel.support.component.En
         Set<String> expressionProps = new HashSet<>(1);
         expressionProps.add("parameters.");
         EXPRESSION_PROPERTY_NAMES = Collections.unmodifiableSet(expressionProps);
+        Set<String> producerExpressionProps = new HashSet<>(1);
+        producerExpressionProps.add("parameters.");
+        PRODUCER_EXPRESSION_PROPERTY_NAMES = Collections.unmodifiableSet(producerExpressionProps);
         Map<String, String> prefixes = new HashMap<>(3);
         prefixes.put("entityManagerProperties", "emf.");
         prefixes.put("parameters", "parameters.");
@@ -125,6 +129,11 @@ public class JpaEndpointUriFactory extends org.apache.camel.support.component.En
     @Override
     public Set<String> expressionPropertyNames() {
         return EXPRESSION_PROPERTY_NAMES;
+    }
+
+    @Override
+    public Set<String> producerExpressionPropertyNames() {
+        return PRODUCER_EXPRESSION_PROPERTY_NAMES;
     }
 
     @Override

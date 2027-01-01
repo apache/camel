@@ -6,11 +6,12 @@
 :since: 2.0
 :supportlevel: Stable
 :tabs-sync-option:
-
-*Since Camel {since}*
+:category: core
 
 The ExchangeProperty Expression Language allows you to extract values of
 named exchange properties.
+
+include::partial$language-facts.adoc[]
 
 [summary="The table of options of the ExchangeProperty language",summary-hash=2817f056]
 == Exchange Property Options
@@ -63,8 +64,3 @@ YAML::
 
 In this case, the list of recipients are contained in the property
 'myProperty'.
-
-[summary="The ExchangeProperty language is part of camel-core; no extra dependency",summary-hash=4ae80558]
-== Dependencies
-
-The ExchangeProperty language is part of *camel-core*.

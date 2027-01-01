@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: messaging
 
 The Disruptor component provides asynchronous
 https://en.wikipedia.org/wiki/Staged_event-driven_architecture[SEDA] behavior similarly to the
@@ -56,25 +53,16 @@ joiners only get new exchanges published after they've joined.
 * When a producer blocks on a full Disruptor, it does not respond to
 thread interrupts.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-------------------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-disruptor</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-------------------------------------------------------------
-
-[summary="The disruptor-vm:someId form, where someId is any string that uniquely names the endpoint",summary-hash=98d6660d]
+[summary="The disruptor-vm:someId form, where someId is any string that uniquely names the endpoint",summary-hash=2682faf9]
 == URI format
 
 --------------------------------
  disruptor-vm:someId[?options]
 --------------------------------
+
+include::partial$component-options-links.adoc[]
 
 Where _someId_ can be any string that uniquely identifies the
 endpoint within the current CamelContext.

@@ -18,6 +18,7 @@ package org.apache.camel.util;
 
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
@@ -113,8 +114,12 @@ public final class URISupport {
     public static String sanitizeUri(String uri) {
         String sanitized = uri;
         if (uri != null) {
-            sanitized = sanitizeQueryParameters(sanitized);
+            sanitized = sanitizeQueryParameters(sanitized, false);
+            sanitized = SensitiveUtils.maskHttpUser(sanitized, MASK);
             sanitized = SensitiveUtils.maskUserInfo(sanitized, MASK, false);
+            // the names that are only sensitive as a whole come last, as masking such a value first can hide the start of
+            // a password or of a RAW value, whose end would then stay readable
+            sanitized = sanitizeQueryParameters(sanitized, true);
         }
         return sanitized;
     }
@@ -134,12 +139,16 @@ public final class URISupport {
         Map<String, Object> answer = new LinkedHashMap<>(parameters.size());
         for (Map.Entry<String, Object> entry : parameters.entrySet()) {
             Object value = entry.getValue();
-            answer.put(entry.getKey(), value != null && isSensitiveKey(entry.getKey()) ? MASK : value);
+            boolean bool = value instanceof Boolean || "true".equals(value) || "false".equals(value);
+            boolean mask = value != null
+                    && (isSensitiveKey(entry.getKey(), false, bool) || isSensitiveKey(entry.getKey(), true, bool));
+            answer.put(entry.getKey(), mask ? MASK : value);
         }
         return answer;
     }
 
-    private static String sanitizeQueryParameters(String uri) {
+    // wholeName: mask the names that are only sensitive as a whole name, otherwise the ones with a sensitive keyword
+    private static String sanitizeQueryParameters(String uri, boolean wholeName) {
         StringBuilder sb = null;
         int copied = 0;
         int pos = 0;
@@ -147,7 +156,7 @@ public final class URISupport {
         while (matcher.find(pos)) {
             // the value starts after the = sign
             pos = matcher.end();
-            if (isSensitiveKey(matcher.group(1))) {
+            if (isSensitiveKey(matcher.group(1), wholeName, isBooleanValue(uri, pos))) {
                 int end = valueEnd(uri, pos);
                 if (sb == null) {
                     sb = new StringBuilder(uri.length());
@@ -164,31 +173,125 @@ public final class URISupport {
         return sb.append(uri, copied, uri.length()).toString();
     }
 
-    private static boolean isSensitiveKey(String key) {
-        // ignore dashes the same way as SensitiveUtils.containsSensitive, as options can be configured in dash case
-        String text = key.toLowerCase(Locale.ROOT).replace("-", "");
-        if (SENSITIVE_KEYWORDS.matcher(text).find()) {
+    private static boolean isSensitiveKey(String key, boolean wholeName, boolean booleanValue) {
+        String name = normalizeKey(key);
+        if (wholeName ? SensitiveUtils.isSensitiveUriKey(name, booleanValue) : isSensitiveKeyword(name)) {
+            return true;
+        }
+        if (name.indexOf('%') != -1) {
+            name = normalizeKey(decodeKey(key));
+            return wholeName ? SensitiveUtils.isSensitiveUriKey(name, booleanValue) : isSensitiveKeyword(name);
+        }
+        return false;
+    }
+
+    private static String normalizeKey(String key) {
+        // the uri can be in XML, where the separator is &amp;
+        String answer = key.startsWith("amp;") ? key.substring(4) : key;
+        // ignore dashes the same way as SensitiveUtils.containsSensitive, as options can be configured in dash case,
+        // and the whitespace before the name in a text block
+        return answer.toLowerCase(Locale.ROOT).replace("-", "").trim();
+    }
+
+    private static boolean isSensitiveKeyword(String name) {
+        if (SENSITIVE_KEYWORDS.matcher(name).find()) {
             return true;
         }
         for (String keyword : extraKeywords) {
-            if (text.contains(keyword)) {
+            if (name.contains(keyword)) {
                 return true;
             }
         }
         return false;
     }
 
-    private static int valueEnd(String uri, int start) {
-        int open = start + RAW_TOKEN_PREFIX.length();
-        if (uri.startsWith(RAW_TOKEN_PREFIX, start) && open < uri.length()) {
-            for (int i = 0; i < RAW_TOKEN_START.length; i++) {
-                if (uri.charAt(open) == RAW_TOKEN_START[i]) {
-                    return rawValueEnd(uri, open + 1, RAW_TOKEN_END[i]);
-                }
+    // whether the value that starts at the given index is true or false
+    private static boolean isBooleanValue(String uri, int start) {
+        int end = uri.startsWith("true", start) ? start + 4 : uri.startsWith("false", start) ? start + 5 : -1;
+        if (end == -1) {
+            return false;
+        }
+        if (end < uri.length() && uri.charAt(end) == '&') {
+            return true;
+        }
+        // the uri can be in brackets in a longer text, such as the label of a step
+        while (end < uri.length() && uri.charAt(end) == ']') {
+            end++;
+        }
+        return end == uri.length() || Character.isWhitespace(uri.charAt(end));
+    }
+
+    private static String decodeKey(String key) {
+        String answer = key;
+        // the name is decoded twice when an endpoint is created, by URI and by URIScanner
+        for (int i = 0; i < 2 && answer.indexOf('%') != -1; i++) {
+            try {
+                answer = URLDecoder.decode(answer, CHARSET);
+            } catch (IllegalArgumentException e) {
+                // not percent-encoded, so use the key as it is
+                break;
             }
         }
+        return answer;
+    }
+
+    private static int valueEnd(String uri, int start) {
         int end = uri.indexOf('&', start);
-        return end != -1 ? end : uri.length();
+        if (end == -1) {
+            end = uri.length();
+        }
+        for (int i = 0; i < RAW_TOKEN_START.length; i++) {
+            String token = RAW_TOKEN_PREFIX + RAW_TOKEN_START[i];
+            if (uri.startsWith(token, start)) {
+                return rawValueEnd(uri, start + token.length(), RAW_TOKEN_END[i]);
+            }
+            int open = skipEncoded(uri, start, token);
+            if (open != -1) {
+                // never less than a value that is not RAW, as an encoded token can also be a part of the value
+                return Math.max(end, encodedRawValueEnd(uri, open, String.valueOf(RAW_TOKEN_END[i])));
+            }
+        }
+        return end;
+    }
+
+    // the index after the token, where each of its characters can be percent-encoded, or -1 if it is not there
+    private static int skipEncoded(String uri, int start, String token) {
+        int pos = start;
+        for (int i = 0; i < token.length(); i++) {
+            char ch = token.charAt(i);
+            if (pos < uri.length() && uri.charAt(pos) == ch) {
+                pos++;
+            } else if (pos + 2 < uri.length() && uri.charAt(pos) == '%'
+                    && Character.digit(uri.charAt(pos + 1), 16) == ch >> 4
+                    && Character.digit(uri.charAt(pos + 2), 16) == (ch & 0xF)) {
+                pos += 3;
+            } else {
+                return -1;
+            }
+        }
+        return pos;
+    }
+
+    private static int encodedRawValueEnd(String uri, int from, String tokenEnd) {
+        int last = -1;
+        for (int i = from; i < uri.length(); i++) {
+            int end = skipEncoded(uri, i, tokenEnd);
+            if (end != -1) {
+                if (end == uri.length() || uri.charAt(end) == '&') {
+                    return end;
+                }
+                last = end;
+            }
+        }
+        if (last == -1) {
+            return uri.length();
+        }
+        // text after the last bracket is still a part of the value, unless the uri is part of a longer text (from[uri])
+        while (last < uri.length() && uri.charAt(last) != '&' && uri.charAt(last) != ']'
+                && !Character.isWhitespace(uri.charAt(last))) {
+            last++;
+        }
+        return last;
     }
 
     private static int rawValueEnd(String uri, int from, char tokenEnd) {

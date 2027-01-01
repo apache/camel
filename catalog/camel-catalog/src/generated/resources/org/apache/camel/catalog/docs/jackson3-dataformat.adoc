@@ -6,8 +6,7 @@
 :since: 4.19
 :supportlevel: Stable
 :tabs-sync-option:
-
-*Since Camel {since}*
+:category: json
 
 Jackson 3 is a Data Format that uses the
 https://github.com/FasterXML/jackson[Jackson 3 Library]
@@ -49,6 +48,8 @@ YAML::
             uri: mqseries:Another.Queue
 ----
 ====
+
+include::partial$dataformat-facts.adoc[]
 
 [summary="The table of data format options of jackson3, such as unmarshalType, useList, prettyPrint, include and enableFeatures",summary-hash=6a8a9705]
 == Jackson 3 Options
@@ -394,22 +395,3 @@ camel.main.globalOptions[CamelJacksonTypeConverterToPojo] = true
 The `camel-jackson3` type converter integrates with xref:dataformats:jaxb-dataformat.adoc[JAXB]
 which means you can annotate POJO class with `JAXB` annotations that Jackson can use.
 You can also use Jackson's own annotations in your POJO classes.
-
-[summary="Maven dependency camel-jackson3, same version as Camel core",summary-hash=f18d4b91]
-== Dependencies
-
-To use Jackson 3 in your Camel routes, you need to add the dependency
-on *camel-jackson3*, which implements this data format.
-
-If you use Maven, you could add the following to your `pom.xml`,
-substituting the version number for the latest & greatest release:
-
-[source,xml]
-----
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-jackson3</artifactId>
-  <version>x.x.x</version>
-  <!-- use the same version as your Camel core version -->
-</dependency>
-----

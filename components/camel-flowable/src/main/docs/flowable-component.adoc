@@ -7,19 +7,20 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: workflow
 
 Communicate with the Flowable Event Registry for sending and receiving messages from the Flowable BPMN and CMMN engines.
 
-[summary="flowable:channelKey URI, the key of the channel model in the Flowable Event Registry; the tables of options and headers",summary-hash=e4b263dc]
+include::partial$component-facts.adoc[]
+
+[summary="flowable:channelKey URI, the key of the channel model in the Flowable Event Registry; the tables of options and headers",summary-hash=0df44826]
 == URI format
 
 ------------------------------
 flowable:channelKey[?options]
 ------------------------------
+
+include::partial$component-options-links.adoc[]
 
 Where *channelKey* is the unique key value of the channel model deployed in the Flowable Event Registry.
 
@@ -50,7 +51,7 @@ A route that sends to `flowable:channelKey` can start before the inbound channel
 in the Flowable Event Registry. Once the channel is deployed, the producer sends to it.
 Until then, every send fails with a `FlowableException` that names the channel key.
 
-[summary="Send an event to the Flowable Event Registry with to flowable:exampleChannel; Java, XML and YAML",summary-hash=a93efb24]
+[summary="Send an event to the Flowable Event Registry with to flowable:exampleChannel; Java, XML and YAML",summary-hash=8b53d5e7]
 == Examples
 
 The following example sends an event to the Flowable event registry for further processing:
@@ -86,25 +87,6 @@ YAML::
             uri: flowable:exampleChannel
 ----
 ====
-
-[summary="The camel-flowable Maven dependency for pom.xml",summary-hash=e652b6eb]
-== Dependencies
-
-To use Flowable in your Camel routes, you need to add a dependency on
-*camel-flowable*, which implements the component.
-
-If you use Maven, you can add the following to your `pom.xml`,
-substituting the version number for the latest and greatest release (see
-the download page for the latest versions).
-
-[source,xml]
--------------------------------------
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-flowable</artifactId>
-  <version>x.x.x</version>
-</dependency>
--------------------------------------
 
 // component options: START
 include::partial$component-configure-options.adoc[]

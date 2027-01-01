@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only consumer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: monitoring
 
 Apache Camel has extensive support for JMX to allow you to monitor and
 control the Camel managed objects with a JMX client.
@@ -24,6 +21,34 @@ monitor Camel using JMX.
 If you run Camel standalone with just `camel-core` as a dependency, and you want JMX to enable out of the box, then you need to add `camel-management` as a dependency.
 ====
 
+include::partial$component-facts.adoc[]
+
+include::partial$component-options-links.adoc[]
+
+[summary="jmx:platform needs no login; user and password for a remote JMX service URL; monitorType works on platform only; Authentication failed errors",summary-hash=5fdf4014]
+== Connect and log in
+
+`jmx:platform` needs no login. For another JVM, use its JMX service URL, with `user` and `password` on the endpoint. Keep the values in `application.properties`, and
+refer to them:
+
+[source,yaml]
+----
+- route:
+    from:
+      uri: jmx:service:jmx:rmi:///jndi/rmi://orders.example.com:1099/jmxrmi
+      parameters:
+        user: "{{jmx.user}}"
+        password: "{{jmx.password}}"
+        objectDomain: java.lang
+        key.type: Memory
+      steps:
+        - log:
+            message: "${body}"
+----
+
+NOTE: `monitorType` works with `jmx:platform` only. With another JVM, you get the notifications that its MBeans send themselves.
+
+With a wrong login, the route does not start: `Authentication failed! Invalid username or password`. Without a login, it is `Username or password is null`.
 
 [summary="YAML consumer on jmx:platform with monitorType=gauge on ThreadCount, thresholdHigh, thresholdLow, notifyHigh; body is XML, format=raw for the object",summary-hash=da8c9fdf]
 == Usage

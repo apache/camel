@@ -4,7 +4,7 @@
 Keep what differs between environments, such as host names, credentials and sizes, out of the routes. Camel reads it
 from the configuration of the application, in the same way on Camel Main, Spring Boot and Quarkus.
 
-[summary="Table: camel.main, camel.component, camel.dataformat, camel.language and camel.beans options, endpoint URIs, placeholders; an example",summary-hash=dbc29cfb]
+[summary="Table: camel.main, camel.component, camel.dataformat, camel.language and camel.beans options, endpoint URIs, placeholders; an example",summary-hash=4c75919c]
 == What you can configure
 
 [cols="2,3,3",options="header"]
@@ -26,7 +26,7 @@ xref:camelcontext-autoconfigure.adoc[CamelContext Auto Configuration] for how th
 
 | One endpoint
 | The options in its URI, or the parameters in YAML
-| xref:uris.adoc[URIs]
+| xref:endpoint.adoc[URIs]
 
 | A value used in the routes
 | A placeholder, such as `+{{orderTopic}}+`
@@ -70,9 +70,9 @@ A route then uses the topic without knowing its name:
 * xref:property-placeholder-functions.adoc[Property placeholder functions] read a value from an environment variable, a
 service or a file.
 
-[summary="Read passwords and tokens from a vault, not from application.properties",summary-hash=5d2fa634]
+[summary="Read passwords and tokens from a vault, not from application.properties",summary-hash=6a4c66a3]
 == Secrets
 
 Do not keep passwords and tokens in `application.properties`. Read them from a vault, such as HashiCorp Vault, a cloud
-secrets manager or Kubernetes Secrets, see xref:security.adoc#_configuration_security_using_vaults[Configuration
+secrets manager or Kubernetes Secrets, see xref:vaults.adoc[Configuration
 security using vaults].

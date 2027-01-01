@@ -35,7 +35,9 @@ happened to it, with no AI:
   minutes with the rate now, or `idle`. Out also has the systems the
   integration sent to that its sources do not name, as a `toD` or a
   recipient list computes the endpoint: the URIs one route built for one
-  service are one line (`http://localhost:8080/stock/…`).
+  service are one line (`http://localhost:8080/stock/…`). A system that
+  a route only reads from on its way (`pollEnrich`, `poll`) says
+  `read by` and not `from`.
 - **Last 5m** — the exchanges and how they ended, the cause that
   happened most and when (a chaos rule marked 🎲), and the exchanges
   since it started. An exchange counts once, not once for every route it

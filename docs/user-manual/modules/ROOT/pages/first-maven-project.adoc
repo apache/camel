@@ -131,21 +131,21 @@ public class MyRouteBuilder extends RouteBuilder {
 [summary="Route, endpoint, component, EIP, CamelContext, exchange and processor, each explained from the project",summary-hash=e3b0c442]
 == The concepts, from the code
 
-[summary="from and steps in the configure method of a RouteBuilder; Java, YAML or XML DSL",summary-hash=8dc81df3]
+[summary="from and steps in the configure method of a RouteBuilder; Java, YAML or XML DSL",summary-hash=e79acf8f]
 === Route
 
 A xref:routes.adoc[route] moves a message, step by step, from one source to zero or more destinations. It starts with
 `from`, and each call after it is a step. You write routes in a class that extends
-xref:route-builder.adoc[RouteBuilder], in its `configure` method.
+xref:java-dsl.adoc[RouteBuilder], in its `configure` method.
 
 This route is written in the xref:java-dsl.adoc[Java DSL]. The same route can be written in YAML or XML, see
 xref:dsl.adoc[DSL].
 
-[summary="The endpoint URI component:resource?options, explained with file:src/data?noop=true",summary-hash=1f2e6afc]
+[summary="The endpoint URI component:resource?options, explained with file:src/data?noop=true",summary-hash=3c40ca73]
 === Endpoint and component
 
 `file:src/data?noop=true` and `file:target/messages/uk` are xref:endpoint.adoc[endpoints]: the places a route reads
-messages from and sends messages to. An endpoint is written as a xref:uris.adoc[URI] with three parts:
+messages from and sends messages to. An endpoint is written as a xref:endpoint.adoc[URI] with three parts:
 
 [source,text]
 ----
@@ -182,7 +182,7 @@ xref:components:eips:enterprise-integration-patterns.adoc[Enterprise Integration
 `xpath("/person/city = 'London'")` is a xref:predicate.adoc[predicate]: an expression in one of the
 xref:languages.adoc[languages] of Camel, that is true or false for a message.
 
-[summary="MainApp uses Camel Main to create the CamelContext, add the route and run until ctrl+c",summary-hash=ae2cf9a8]
+[summary="MainApp uses Camel Main to create the CamelContext, add the route and run until ctrl+c",summary-hash=014493ac]
 === CamelContext
 
 `MainApp.java` starts Camel:
@@ -198,7 +198,7 @@ public class MainApp {
 }
 ----
 
-xref:components:others:main.adoc[Camel Main] creates the xref:camelcontext.adoc[CamelContext], adds the route to it, and
+xref:camel-main.adoc[Camel Main] creates the xref:camelcontext.adoc[CamelContext], adds the route to it, and
 runs until you stop it with `ctrl` + `c`. The `CamelContext` is the Camel runtime, which holds the routes, endpoints and
 components. An application normally has one. On Spring Boot and Quarkus, the runtime creates it for you.
 

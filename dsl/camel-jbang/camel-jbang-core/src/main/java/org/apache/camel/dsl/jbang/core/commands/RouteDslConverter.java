@@ -49,6 +49,7 @@ import org.apache.camel.model.TemplatedRouteDefinition;
 import org.apache.camel.model.app.BeansDefinition;
 import org.apache.camel.model.rest.RestConfigurationDefinition;
 import org.apache.camel.model.rest.RestDefinition;
+import org.apache.camel.reifier.ProcessorReifier;
 import org.apache.camel.spi.Resource;
 import org.apache.camel.support.PluginHelper;
 import org.apache.camel.support.ResourceHelper;
@@ -462,7 +463,7 @@ public final class RouteDslConverter {
     private static final Pattern YAML_NOT_CARRIED_OVER = Pattern.compile(
             "(?m)^-\\s+(templatedRoute|sslContextParameters|transformers|validators|semantic)\\s*:");
     private static final Pattern XML_NOT_CARRIED_OVER = Pattern.compile(
-            "<(?:[\\w.-]+:)?(templatedRoute|sslContextParameters|component-scan)[\\s>/]");
+            "<(?:[\\w.-]+:)?(templatedRoute|sslContextParameters|transformers|validators|component-scan)[\\s>/]");
     private static final Pattern XML_COMMENT = Pattern.compile("(?s)<!--.*?-->");
 
     /**
@@ -501,6 +502,8 @@ public final class RouteDslConverter {
         // the rest configuration is not for this context, and a route that a rest calls stays a route of its own
         context.getGlobalOptions().put(RestConfigurationDefinition.DISABLE_REST_CONFIGURATION, "true");
         context.getRestConfiguration().setInlineRoutes(false);
+        // a transformer or validator of the project is not created, as its class is not here
+        context.getGlobalOptions().put(ProcessorReifier.DISABLE_BEAN_OR_PROCESS_PROCESSORS, "true");
         // the beans are taken out and read as definitions: the YAML DSL would create them, running code of the project
         StringBuilder routes = new StringBuilder();
         StringBuilder beans = new StringBuilder();

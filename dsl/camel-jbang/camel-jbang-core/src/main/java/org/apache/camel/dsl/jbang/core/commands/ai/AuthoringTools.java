@@ -86,6 +86,12 @@ public final class AuthoringTools {
 
     static final String NAME_DESC = "Integration name or pid (default: the selected one, or the only one running)";
     static final String VERSION_DESC = CatalogVersion.ARG_DESC;
+    public static final String STUB_DESC
+            = "Components to stub, such as http,sql; or remote for all";
+
+    public static final String STUB_ANSWERS_DESC
+            = "Folder of a recording: the stubs give its answers";
+
     public static final String EDITS_DESC
             = "Several changes to the file in one call, applied in order and written once, so it is never reloaded"
               + " half done, e.g. a to: direct:x and the route from direct:x:"
@@ -375,10 +381,13 @@ public final class AuthoringTools {
                                           + " Citrus test, which camel test run runs",
                         false)
                 .param("name", "string", "Integration name (default: from the first file)", false)
-                .param("dev", "boolean", "Dev mode with reload on file change (default true)", false)
+                .param("dev", "boolean", "Dev mode (default true)", false)
+                .param("stub", "string", STUB_DESC, false)
+                .param("stubAnswers", "string", STUB_ANSWERS_DESC, false)
                 .readOnly(false)
                 .executor((ctx, args) -> {
                     Path dir = ctx.resolveDirectory(args.get("directory"));
+                    List<String> stub = stubArguments(args.get("stub"), args.get("stubAnswers"), dir);
                     List<String> files = new ArrayList<>();
                     String list = args.get("files");
                     if (list != null && !list.isBlank()) {
@@ -389,7 +398,11 @@ public final class AuthoringTools {
                         }
                     }
                     JsonObject result = IntegrationLauncher.run(dir, files, args.get("name"), bool(args, "dev", true),
-                            List.of());
+                            stub);
+                    if (!stub.isEmpty() && "running".equals(result.getString("status"))) {
+                        result.put("message", result.getString("message") + " It was not started with this stub: stop it"
+                                              + " with camel_control stop, then call camel_run again.");
+                    }
                     if ("failed".equals(result.getString("status"))) {
                         // a tool error (MCP isError), which still has the exit code and the output that tell why
                         throw new ToolExecutionException(result.toJson());
@@ -3064,6 +3077,28 @@ public final class AuthoringTools {
         return prefix + (found.size() == 1
                 ? found.get(0) + " exists: pass file " + found.get(0)
                 : String.join(", ", found) + " exist: pass file as the one you mean");
+    }
+
+    /** The --stub and --stub-answers options of camel run, for the arguments that are given. */
+    static List<String> stubArguments(String stub, String stubAnswers, Path dir) {
+        List<String> answer = new ArrayList<>(stubArguments(stub));
+        if (stubAnswers != null && !stubAnswers.isBlank()) {
+            answer.add("--stub-answers=" + resolveFile(dir, stubAnswers));
+        }
+        return answer;
+    }
+
+    /** The --stub option of camel run for the stub argument; none without it. */
+    static List<String> stubArguments(String stub) {
+        if (stub == null || stub.isBlank()) {
+            return List.of();
+        }
+        String value = stub.replaceAll("\\s+", "");
+        if (!value.matches("[\\w*,.+-]+")) {
+            throw new ToolExecutionException(
+                    "stub must be the names of components, comma-separated, such as http,sql; or remote or all, was: " + stub);
+        }
+        return List.of("--stub=" + value);
     }
 
     /**

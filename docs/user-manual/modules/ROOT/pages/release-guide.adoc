@@ -347,7 +347,7 @@ later.
 . Verify the staged artifacts:
 
 * Click your repository to see its content in a tree view below.
-Check that the artifacts are as you expect, and in particular that the `*.asc` (signature) files are there.
+Check that the artifacts are as you expect, and in particular that the `+*.asc+` (signature) files are there.
 If something is wrong, right-click your repository and choose *Drop*. Then roll back your release and repeat the
 process.
 Note the repository URL: you need it in your vote email.

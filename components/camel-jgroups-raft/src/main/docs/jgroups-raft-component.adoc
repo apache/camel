@@ -7,33 +7,21 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: clustering,messaging
 
 http://belaban.github.io/jgroups-raft/[JGroups-raft] is a https://raftconsensus.github.io/[Raft] implementation in http://www.jgroups.org/[JGroups].
 The *jgroups-raft:* component provides interoperability between camel and a JGroups-raft clusters.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component.
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-jgroups-raft</artifactId>
-    <!-- use the same version as your Camel core version -->
-    <version>x.y.z</version>
-</dependency>
-----
-
-[summary="The jgroups-raft:clusterName URI, where clusterName is the JGroups-raft cluster to connect to",summary-hash=c350e421]
+[summary="The jgroups-raft:clusterName URI, where clusterName is the JGroups-raft cluster to connect to",summary-hash=ea32c741]
 == URI format
 
 ----
 jgroups-raft:clusterName[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *clusterName* represents the name of the JGroups-raft cluster, the
 component should connect to.

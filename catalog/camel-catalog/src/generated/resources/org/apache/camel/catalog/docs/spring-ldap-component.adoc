@@ -7,35 +7,23 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: security
 //Manually maintained attributes
 :group: Spring
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The Spring LDAP component provides a Camel wrapper for
 http://www.springsource.org/ldap[Spring LDAP].
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-------------------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-spring-ldap</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-------------------------------------------------------------
-
-[summary="The spring-ldap URI names the Spring LdapTemplate bean, which holds the LDAP URL and credentials; the tables of options and headers",summary-hash=475bf21e]
+[summary="The spring-ldap URI names the Spring LdapTemplate bean, which holds the LDAP URL and credentials; the tables of options and headers",summary-hash=58e02909]
 == URI format
 
 ----------------------------------------
 spring-ldap:springLdapTemplate[?options]
 ----------------------------------------
+
+include::partial$component-options-links.adoc[]
 
 Where *springLdapTemplate* is the name of the
 http://static.springsource.org/spring-ldap/site/apidocs/org/springframework/ldap/core/LdapTemplate.html[Spring

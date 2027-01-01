@@ -38,6 +38,7 @@ of the route it sends to:
 - `⇅` it waits: a call to a `direct` route, or a request-reply over
   a broker (`exchangePattern=InOut`)
 - `▼` it hands the message off: a queue, a topic, a `wireTap`
+- `▲` it reads from an external system: a `pollEnrich` or a `poll`
 
 ## Metrics
 

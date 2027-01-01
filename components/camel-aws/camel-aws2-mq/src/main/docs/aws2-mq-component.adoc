@@ -7,12 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cloud,management
 //Manually maintained attributes
 :group: AWS
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The AWS2 MQ component supports create, run, start, stop and terminate
 https://aws.amazon.com/amazon-mq/[AWS MQ] instances.
@@ -23,16 +20,16 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon MQ. More information is available at
 https://aws.amazon.com/amazon-mq/[Amazon MQ].
 
-[summary="The aws2-mq://label URI and query options; tables of options and headers; amazonMqClient in the registry, or accessKey and secretKey",summary-hash=866941d1]
+include::partial$component-facts.adoc[]
+
+[summary="The aws2-mq://label URI and query options; tables of options and headers; amazonMqClient in the registry, or accessKey and secretKey",summary-hash=bf25dbb0]
 == URI Format
 
 ----
 aws2-mq://label[?options]
 ----
 
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&...`
+include::partial$component-options-links.adoc[]
 
 Required MQ component options
 
@@ -78,7 +75,7 @@ Camel-AWS MQ component provides the following operation on the producer side:
 [summary="Producer examples per operation, and an AWS SDK request POJO as the body with pojoRequest",summary-hash=e3b0c442]
 == Examples
 
-[summary="listBrokers, deleteBroker, rebootBroker in Java, XML, YAML with CamelAwsMQBrokerID; createBroker in Java with CamelAwsMQBroker* headers",summary-hash=595c6bb6]
+[summary="listBrokers, deleteBroker, rebootBroker in Java, XML, YAML with CamelAwsMQBrokerID; createBroker in Java with CamelAwsMQBroker* headers",summary-hash=3498afa7]
 === Producer Examples
 
 - listBrokers: this operation will list the available MQ Brokers in AWS
@@ -178,7 +175,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsMQBrokerID
-            constant: "123"
+            expression:
+              constant:
+                expression: "123"
         - to:
             uri: aws2-mq://test
             parameters:
@@ -223,7 +222,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsMQBrokerID
-            constant: "123"
+            expression:
+              constant:
+                expression: "123"
         - to:
             uri: aws2-mq://test
             parameters:
@@ -232,7 +233,7 @@ YAML::
 ----
 ====
 
-[summary="pojoRequest=true with an AWS SDK ListBrokersRequest as the body instead of headers and options (Java)",summary-hash=f50c17dc]
+[summary="pojoRequest=true with an AWS SDK ListBrokersRequest as the body instead of headers and options (Java)",summary-hash=d3b657e7]
 === Using a POJO as body
 
 Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as the body.
@@ -247,24 +248,6 @@ from("direct:aws2-mq")
 ----
 
 In this way, you'll pass the request directly without the need of passing headers and options specifically related to this operation.
-
-[summary="The camel-aws2-mq Maven dependency for pom.xml",summary-hash=01c1dfa0]
-== Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-*pom.xml*
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws2-mq</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-----
-
-where `$\{camel-version}` must be replaced by the actual version of Camel.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

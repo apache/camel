@@ -8,10 +8,7 @@
 :tabs-sync-option:
 :component-header: Only producer is supported
 :core:
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: core,monitoring
 
 The Log component logs message exchanges to the underlying logging
 mechanism.
@@ -23,12 +20,16 @@ logging via, among others:
 * Logback
 * Java Util Logging
 
-[summary="log:loggerName URI; Logger from the Registry or logger=#myLogger; level option; Throughput logger with groupSize; Log EIP; options",summary-hash=64eebf75]
+include::partial$component-facts.adoc[]
+
+[summary="log:loggerName URI; Logger from the Registry or logger=#myLogger; level option; Throughput logger with groupSize; Log EIP; options",summary-hash=fa848c43]
 == URI format
 
 ----
 log:loggerName[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *loggerName* is the name of the logging category to use. You
 can append query options to the URI in the following format,
@@ -258,7 +259,7 @@ The following will be logged:
 "Received: 1000 new messages, with total 2000 so far. Last group took: 10000 millis which is: 100 messages per second. average: 100"
 ----
 
-[summary="logMask=true on CamelContext or endpoint; DefaultMaskingFormatter; custom MaskingFormatter bean named CamelCustomLogMask",summary-hash=f34b1fcb]
+[summary="logMask=true on CamelContext or endpoint; DefaultMaskingFormatter; custom MaskingFormatter bean named CamelCustomLogMask",summary-hash=54ead3c3]
 === Masking sensitive information like password
 
 You can enable security masking for logging by setting `logMask` flag to `true`.
@@ -272,12 +273,11 @@ To enable mask in Java DSL at CamelContext level:
 camelContext.setLogMask(true);
 ----
 
-And in XML:
+Or in `application.properties`:
 
-._XML-only: enabling log masking on `CamelContext`_
-[source,xml]
+[source,properties]
 ----
-<camelContext logMask="true">
+camel.main.logMask = true
 ----
 
 You can also turn it on|off at endpoint level. To enable mask in Java DSL at endpoint level,
@@ -318,10 +318,11 @@ YAML::
 ====
 
 `org.apache.camel.support.processor.DefaultMaskingFormatter` is used for the masking by default.
+It masks the values of JSON fields, XML elements and `key=value` pairs with a sensitive name, anywhere in the text.
 If you want to use a custom masking formatter, put it into registry with the name `CamelCustomLogMask`.
 Note that the masking formatter must implement `org.apache.camel.spi.MaskingFormatter`.
 
-[summary="The fixed Exchange[...] log line structure; implement ExchangeFormatter; set exchangeFormatter on a LogComponent bean",summary-hash=120a42c2]
+[summary="The fixed Exchange[...] log line structure; implement ExchangeFormatter; set exchangeFormatter on a LogComponent bean",summary-hash=bbf77e23]
 === Full customization of the logging output
 
 With the options outlined in the xref:log-component.adoc[#Formatting] section, you
@@ -358,24 +359,26 @@ in either of two ways:
 
 *Explicitly instantiating the LogComponent in your Registry:*
 
-._XML-only: Spring bean declaration for custom `LogComponent` with `ExchangeFormatter`_
+._XML-only: bean declaration for custom `LogComponent` with `ExchangeFormatter`_
 [source,xml]
 ----
-<bean name="log" class="org.apache.camel.component.log.LogComponent">
-   <property name="exchangeFormatter" ref="myCustomFormatter" />
+<bean name="log" type="org.apache.camel.component.log.LogComponent">
+  <properties>
+    <property key="exchangeFormatter" value="#bean:myCustomFormatter"/>
+  </properties>
 </bean>
 ----
 
-[summary="A bean named logFormatter is picked up for all log endpoints; prototype scope so URI parameters configure each formatter",summary-hash=7806b48d]
+[summary="A bean named logFormatter is picked up for all log endpoints; prototype scope so URI parameters configure each formatter",summary-hash=246cd8d7]
 ==== Convention over configuration:*
 
 Simply by registering a bean with the name `logFormatter`; the Log
 Component is intelligent enough to pick it up automatically.
 
-._XML-only: Spring bean registration for auto-detected `ExchangeFormatter`_
+._XML-only: bean registration for auto-detected `ExchangeFormatter`_
 [source,xml]
 ----
-<bean name="logFormatter" class="com.xyz.MyCustomExchangeFormatter" />
+<bean name="logFormatter" type="com.xyz.MyCustomExchangeFormatter"/>
 ----
 
 [NOTE]
@@ -391,17 +394,18 @@ When using a custom log formatter, you
 can specify parameters in the log uri, which gets configured on the
 custom log formatter. Though when you do that, you should define the
 "logFormatter" as prototype scoped, so it's not shared if you have
-different parameters, e.g.:
+different parameters. This is `@Scope("prototype")` on the bean in Spring Boot, and `@Dependent` in Quarkus. With Camel only:
 
-._XML-only: Spring bean with prototype scope for per-endpoint `ExchangeFormatter`_
-[source,xml]
+._Java-only: a formatter of its own for each endpoint_
+[source,java]
 ----
-<bean name="logFormatter" class="com.xyz.MyCustomExchangeFormatter" scope="prototype"/>
+context.getRegistry().bindAsPrototype("logFormatter", ExchangeFormatter.class, MyCustomExchangeFormatter::new);
 ----
 
 And then we can have Camel routes using the log uri with different
 options:
 
+// doc-examples: skip
 ._XML-only: example `<to>` elements showing different log endpoint URIs_
 [source,xml]
 ----

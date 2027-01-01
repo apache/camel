@@ -1,60 +1,21 @@
 = Transformer
+:description: Declare the data type that a route takes or returns, and let Camel transform the message to it. The kinds of transformers, when Camel runs one, and how it finds it.
 
-Transformer (`org.apache.camel.spi.Transformer`) performs declarative transformation of the message according
-to the declared _Input Type_ and/or _Output Type_ on a route definition which declares
-the expected message type. The default Camel Message implements `DataTypeAware`, which allows to hold the message type
-represented by `DataType`.
+A route can declare the type of data that it takes. When a message comes in with another type, Camel looks for a
+_transformer_ between the two types, and runs it before the first step. The route itself has no code for the other
+format.
 
-If the input type and/or output type is declared by _Input Type_ and/or _Output Type_ in the route
-definition, and in case it is different from actual message type at runtime, Camel internal processor
-looks for a `Transformer` which transforms from the current message type to the expected message
-type and apply. Once transform succeed or message is already in expected type, then the message
-data type is updated.
+This is useful when one route gets the same data in several formats. For a transformation in one place of one route, a
+step such as xref:components:eips:unmarshal-eip.adoc[Unmarshal] or xref:components:eips:to-eip.adoc[To] with a mapping
+component is easier to read. xref:message-transformation.adoc[Messages and Data Transformation] compares all the ways.
 
-[summary="The scheme:name data type format: schemes like java, xml, json or a component such as aws2-s3; java:class name; a scheme alone acts as wildcard",summary-hash=d02cdc9b]
-== Data type format
+[summary="A complete example: orders of a shop and a partner, an xslt transformer, an XSD validator and a route that declares xml:Order; Java, XML, YAML",summary-hash=65af2062]
+== [[_example]]Example
 
-[source,text]
-----
-scheme:name
-----
+A shop and a partner send orders as XML files. The partner uses its own format. The `direct:orders` route declares that
+it takes `xml:Order`, and that the order must be valid:
 
-where *scheme* is the type of data model like `java`, `xml` or `json`, and *name* is the individual data type name.
-The scheme could also represent a Camel component scheme such as `http` or `aws2-s3` in order to reference component specific data types.
-When using the `java` scheme the data type name may be the qualified class name (e.g. `java:org.apache.camel.Foo`)
-If you only specify *scheme* then it hits all the data types which has that scheme like a wildcard.
-
-[summary="Table of transformer kinds: Data Format, Endpoint, Custom (subclass of org.apache.camel.spi.Transformer) and Loading transformers",summary-hash=32d227fd]
-== Supported Transformers
-
-[width="100%",cols="25%,75%",options="header",]
-|===
-| Transformer | Description
-| Data Format Transformer | Transform with using xref:data-format.adoc[]
-| Endpoint Transformer | Transform with using xref:endpoint.adoc[]
-| Custom Transformer | Transform with using custom transformer class. Transformer must be a subclass of `org.apache.camel.spi.Transformer`
-| Loading Transformer | Loads multiple transformer implementations (e.g. via annotation classpath scan). Also preloads known default Camel transformer implementations.
-|===
-
-[summary="scheme, name, fromType and toType options; inputType example in Java, XML and YAML; resolving order: exact, wildcard, scheme:name, lazy load",summary-hash=d36f9405]
-=== Common Options
-
-All transformers have following common options to specify which data type is supported by the transformer. `name` or both of `fromType` and `toType` must be specified.
-
-[width="100%",cols="25%,75%",options="header",]
-|===
-| Name | Description
-| scheme | The supported data type scheme. It is possible to just reference a scheme like `xml` or `json`. For example if `xml` is specified, the transformer is applied for all java -&gt; xml and xml -&gt; java transformation.
-| name | The name of the transformer. If name is specified users may use a combination of a scheme and name (e.g. `xml:Order`) to reference the transformer in a route.
-| fromType | xref:transformer.adoc[Data type] to transform from.
-| toType | xref:transformer.adoc[Data type] to transform to.
-|===
-
-Transformer implementations may use `scheme:name` or the combination of `fromType/toType` as an identifier.
-
-When using the `scheme:name` identifier users may reference the transformer by its full name in a route.
-
-Here we declare the route has a given expected input type:
+image::transformer-validator-flow.svg["Orders of the shop have the type xml:Order and go to the orders route as they are. Orders of the partner have the type xml:PartnerOrder, so a transformer changes them first. A validator checks both before the first step of the orders route."]
 
 [tabs]
 ====
@@ -62,61 +23,251 @@ Java::
 +
 [source,java]
 ----
-from("direct:abc")
-    .inputType("myScheme:myTransformer")
-    .to("log:abc");
+public class Orders extends RouteBuilder {
+    @Override
+    public void configure() {
+        transformer()
+            .fromType("xml:PartnerOrder")
+            .toType("xml:Order")
+            .withUri("xslt:partner-to-order.xsl");
+
+        validator()
+            .type("xml:Order")
+            .withUri("validator:order.xsd");
+
+        from("file:shop")
+            .inputType("xml:Order")
+            .to("direct:orders");
+
+        from("file:partner")
+            .inputType("xml:PartnerOrder")
+            .to("direct:orders");
+
+        from("direct:orders")
+            .inputTypeWithValidate("xml:Order")
+            .log("Order: ${body}");
+    }
+}
 ----
 
 XML::
 +
 [source,xml]
 ----
-<route>
-    <from uri="direct:abc"/>
-    <inputType urn="myScheme:myTransformer"/>
-    <to uri="log:abc"/>
-</route>
+<camel>
+    <transformers>
+        <endpointTransformer uri="xslt:partner-to-order.xsl" fromType="xml:PartnerOrder" toType="xml:Order"/>
+    </transformers>
+    <validators>
+        <endpointValidator uri="validator:order.xsd" type="xml:Order"/>
+    </validators>
+    <route>
+        <from uri="file:shop"/>
+        <inputType urn="xml:Order"/>
+        <to uri="direct:orders"/>
+    </route>
+    <route>
+        <from uri="file:partner"/>
+        <inputType urn="xml:PartnerOrder"/>
+        <to uri="direct:orders"/>
+    </route>
+    <route>
+        <from uri="direct:orders"/>
+        <inputType urn="xml:Order" validate="true"/>
+        <log message="Order: ${body}"/>
+    </route>
+</camel>
 ----
 
 YAML::
 +
 [source,yaml]
 ----
+- transformers:
+    endpointTransformer:
+      uri: xslt:partner-to-order.xsl
+      fromType: xml:PartnerOrder
+      toType: xml:Order
+- validators:
+    endpointValidator:
+      uri: validator:order.xsd
+      type: xml:Order
 - route:
     inputType:
-      urn: myScheme:myTransformer
+      urn: xml:Order
     from:
-      uri: direct:abc
+      uri: file:shop
       steps:
         - to:
-            uri: "log:abc"
+            uri: direct:orders
+- route:
+    inputType:
+      urn: xml:PartnerOrder
+    from:
+      uri: file:partner
+      steps:
+        - to:
+            uri: direct:orders
+- route:
+    inputType:
+      urn: xml:Order
+      validate: true
+    from:
+      uri: direct:orders
+      steps:
+        - log:
+            message: "Order: ${body}"
 ----
 ====
 
-As mentioned earlier the transformer may also skip the name and just use a `scheme` (e.g. `xml`) in order to apply to
-all data type transformations of a given scheme (e.g. `xml:Order`, `xml:OrderResponse`, `xml:anything`)
+The first two routes say which type their messages have. When a message goes to `direct:orders`:
 
-When using the combination of `fromType/toType` as an identifier the transformer gets matched automatically by the given
-data types used on the Camel route (e.g. inputType) and the given Exchange data type (specified by the Exchange message using `DataTypeAware` interface).
+* `<order id="6" amount="1"/>` from the shop has the right type already, so Camel only validates it.
+* `<purchase><number>8</number><quantity>3</quantity></purchase>` from the partner goes through the stylesheet, and
+arrives as `<order id="8" amount="3"/>`.
+* An order that is not valid, such as `<order id="7" amount="0"/>`, fails with a `ValidationException`, and the first
+step does not run. See xref:validator.adoc[Validator].
 
-In general, the transformer resolving mechanism tries to find the best match when searching for a proper transformation
-from a given data type to a given data type. The mechanism tries to find exact matches for `fromType` and `toType` first,
-then wildcard matches (using transformers for the given data type scheme only), then named transformers using `scheme:name` identifiers,
-then named transformers matching `scheme` only.
+To add a second partner, add a transformer for its type, and a route that declares it. The orders route stays the same.
 
-If not already preloaded by the configuration the Transformer resolving mechanism also performs lazy loading of transformer implementations using the factory finder resource path lookup.
+[summary="Data types are scheme:name, such as xml:Order, json:Order, java:com.example.Order or aws2-s3:application-cloudevents; a scheme alone is a wildcard",summary-hash=3241715d]
+== [[_data_type_format]]Data types
 
-[summary="The type and ref options of the dataFormatTransformer; Bindy CSV example in Java, XML and YAML",summary-hash=e46ef174]
-=== DataFormat Transformer Options
+A data type is a name with a scheme, `scheme:name`:
 
-[width="100%",cols="25%,75%",options="header",]
+[cols="2,3",options="header"]
 |===
-| Name | Description
-| type | Data Format type
-| ref | reference to the Data Format ID
+| Data type | Meaning
+
+| `xml:Order`, `json:Order`, `csv:Order`
+| A name that you choose. Camel does not look into the message to see if it is true.
+
+| `java:com.example.Order`
+| A Java class. In Java, you can also use the class: `inputType(Order.class)`. Camel converts the body with the
+xref:type-converter.adoc[type converters] when it has another class.
+
+| `aws2-s3:application-cloudevents`
+| A type of a component. Many components have transformers for their messages, see
+<<_ready_made_transformers,Ready-made transformers>>.
+
+| `xml`
+| Only the scheme. A transformer or validator with this type is used for all types of the scheme.
 |===
 
-Here is an example to specify xref:components:dataformats:bindy-dataformat.adoc[Bindy] DataFormat type:
+[summary="inputType before the first step, outputType after the last, transformDataType as a step; what sets the type of a message, and that setBody keeps it",summary-hash=246d98e3]
+== Where to declare the type
+
+[cols="2,3",options="header"]
+|===
+| Use | When Camel transforms the message
+
+| `inputType` on the route
+| Before the first step
+
+| `outputType` on the route
+| After the last step, when the route did not fail
+
+| The xref:components:eips:transformDataType-eip.adoc[Transform Data Type] EIP
+| At that step
+|===
+
+Each of them also sets the type of the message. So does the xref:rest-dsl-binding.adoc[binding] of the Rest DSL.
+
+IMPORTANT: The type stays on the message when a step changes the body. After `setBody`, Camel still takes the message
+for the old type. When a route changes the format by itself, declare the new type with `outputType`.
+
+[summary="Table by the type that the message has: none, the same, another with or without a transformer, java; No Transformer found",summary-hash=ea92fa5b]
+== When Camel runs a transformer
+
+It depends on the type that the message already has:
+
+[cols="2,3",options="header"]
+|===
+| Type of the message | What Camel does
+
+| None, such as a new message from a consumer
+| *No transformer runs.* The message gets the declared type. With a `java:` type, Camel converts the body to that class.
+
+| The declared type
+| Nothing.
+
+| Another type, and there is a transformer
+| Runs the transformer, and sets the new type.
+
+| A `java:` type, and there is no transformer
+| Converts the body, when the declared type is a Java class too. Otherwise, Camel takes the body as it is.
+
+| Another type, and there is no transformer
+| Fails with `No Transformer found for [from='xml:PartnerOrder', to='xml:Order']`.
+|===
+
+The first row is the usual surprise: with a transformer from `xml:PartnerOrder`, but no route that declares this type,
+the message goes on unchanged. That is why the partner route in the example has an `inputType`.
+
+When the transformation to the `inputType` fails, no step runs, and the xref:error-handler.adoc[error handler] of the
+route gets the error, with its xref:exception-clause.adoc[onException]. When the one to the `outputType` fails, the route has
+ended already, so its error handler does not run: the caller of the route gets the exception.
+
+[summary="The options of each transformer: fromType and toType, or name, or scheme; and the order in which Camel searches",summary-hash=0501a36e]
+== [[_common_options]]How Camel finds the transformer
+
+[cols="1,3",options="header"]
+|===
+| Option | Description
+
+| `fromType`, `toType`
+| The two types. Set both, unless you use `name` or `scheme`.
+
+| `name`
+| A name for the type that the transformer makes, from any other type.
+
+| `scheme`
+| Makes all types with this scheme, from any other type.
+|===
+
+Camel uses the first match:
+
+. The exact `fromType` and `toType`.
+. The same with only the scheme for `fromType`, then for `toType`, then for both.
+. The `name`, and then the `scheme`, of the declared type.
+. A ready-made transformer with the name of the declared type.
+. The `name`, and then the `scheme`, of the type that the message has.
+
+[summary="Table: endpoint, data format, class or bean, load; with the element in XML and YAML and the method in Java",summary-hash=6ea81221]
+== [[_supported_transformers]]Kinds of transformers
+
+[cols="2,2,2,2",options="header"]
+|===
+| Transforms with | Java | XML and YAML | Options
+
+| <<_endpoint_transformer_options,An endpoint>>
+| `withUri`
+| `endpointTransformer`
+| `uri`, or `ref` for the id of an endpoint
+
+| <<_dataformat_transformer_options,A data format>>
+| `withDataFormat`
+| `dataFormatTransformer`
+| The data format
+
+| <<_custom_transformer_options,Your own class>>
+| `withJava`, `withBean`
+| `customTransformer`
+| `className`, or `ref` for the id of a bean
+
+| <<_load_transformer_options,Several classes at once>>
+| `scan`, `withDefaults`
+| `loadTransformer`
+| `packageScan`, `defaults`
+|===
+
+In YAML, each transformer has its own `- transformers:` item.
+
+[summary="endpointTransformer with a uri, such as xslt, jslt or direct to use a route as the transformer; Java, XML, YAML",summary-hash=a630c0d4]
+=== [[_endpoint_transformer_options]]Endpoint
+
+Any endpoint that changes the body can be a transformer: `xslt`, `jslt`, `freemarker`, or a route of your own with
+`direct`:
 
 [tabs]
 ====
@@ -124,12 +275,10 @@ Java::
 +
 [source,java]
 ----
-BindyDataFormat bindy = new BindyDataFormat().type(BindyType.Csv).classType(com.example.Order.class);
-
 transformer()
-    .fromType(com.example.Order.class)
-    .toType("csv:CSVOrder")
-    .withDataFormat(bindy);
+    .fromType("xml:PartnerOrder")
+    .toType("xml:Order")
+    .withUri("direct:partner-to-order");
 ----
 
 XML::
@@ -137,8 +286,47 @@ XML::
 [source,xml]
 ----
 <transformers>
-    <dataFormatTransformer fromType="java:com.example.Order" toType="csv:CSVOrder">
-        <bindy id="csvdf" type="Csv" classType="com.example.Order"/>
+    <endpointTransformer uri="direct:partner-to-order" fromType="xml:PartnerOrder" toType="xml:Order"/>
+</transformers>
+----
+
+YAML::
++
+[source,yaml]
+----
+- transformers:
+    endpointTransformer:
+      uri: direct:partner-to-order
+      fromType: xml:PartnerOrder
+      toType: xml:Order
+----
+====
+
+[summary="dataFormatTransformer: one side is a java type, such as java:com.example.Order to json:Order with the json data format; one per direction",summary-hash=35b59c08]
+=== [[_dataformat_transformer_options]]Data format
+
+One of the two types is a Java class: from Java, the xref:data-format.adoc[data format] marshals, and to Java, it
+unmarshals. For both directions, declare two transformers.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+transformer()
+    .fromType("json:Order")
+    .toType(Order.class)
+    .withDataFormat(dataFormat().json().unmarshalType(Order.class).end());
+----
+
+XML::
++
+[source,xml]
+----
+<transformers>
+    <dataFormatTransformer fromType="json:Order" toType="java:com.example.Order">
+        <json unmarshalType="com.example.Order"/>
     </dataFormatTransformer>
 </transformers>
 ----
@@ -149,73 +337,29 @@ YAML::
 ----
 - transformers:
     dataFormatTransformer:
-      fromType: java:com.example.Order
-      toType: "csv:CSVOrder"
-      bindy:
-        type: "Csv"
-        classType: "com.example.Order"
+      fromType: json:Order
+      toType: java:com.example.Order
+      json:
+        unmarshalType: com.example.Order
 ----
 ====
 
-[summary="The ref and uri options of the endpointTransformer, with withUri examples from xml to json in Java, XML and YAML",summary-hash=99b3a72b]
-== Endpoint Transformer Options
+[summary="Extend org.apache.camel.spi.Transformer with transform(message, from, to), and declare it with customTransformer or withJava",summary-hash=646ee688]
+=== [[_custom_transformer_options]]Your own class
 
-[width="100%",cols="25%,75%",options="header",]
-|===
-| Name | Description
-| ref | Reference to the Endpoint ID
-| uri | Endpoint URI
-|===
+Extend `org.apache.camel.spi.Transformer`:
 
-Here is an example to specify endpoint URI in Java DSL:
-
-[tabs]
-====
-
-Java::
-+
 [source,java]
 ----
-transformer()
-    .fromType("xml")
-    .toType("json")
-    .withUri("component:componentPathOptions?mappingFile=myMapping.xml");
+public class UpperCaseTransformer extends Transformer {
+    @Override
+    public void transform(Message message, DataType from, DataType to) {
+        message.setBody(message.getBody(String.class).toUpperCase());
+    }
+}
 ----
 
-XML::
-+
-[source,xml]
-----
-<transformers>
-    <endpointTransformer uri="component:componentPathOptions?mappingFile=myMapping.xml" fromType="xml" toType="json"/>
-</transformers>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- transformers:
-    endpointTransformer:
-      uri: component:componentPathOptions?mappingFile=myMapping.xml
-      fromType: xml
-      toType: json
-----
-====
-
-[summary="The ref and className options of the customTransformer, a subclass of Transformer; withJava examples in Java, XML and YAML",summary-hash=f9c10b79]
-== Custom Transformer Options
-
-Note that Transformer must be a subclass of `org.apache.camel.spi.Transformer`
-
-[width="100%",cols="25%,75%",options="header",]
-|===
-| Name | Description
-| ref | Reference to the custom Transformer bean ID
-| className | Fully qualified class name of the custom Transformer class
-|===
-
-Here is an example to specify custom Transformer class:
+Then declare it with its types:
 
 [tabs]
 ====
@@ -224,9 +368,9 @@ Java::
 [source,java]
 ----
 transformer()
-    .fromType("xml")
-    .toType("json")
-    .withJava(com.example.MyCustomTransformer.class);
+    .fromType("text:plain")
+    .toType("text:upper")
+    .withJava(UpperCaseTransformer.class);
 ----
 
 XML::
@@ -234,7 +378,7 @@ XML::
 [source,xml]
 ----
 <transformers>
-    <customTransformer className="com.example.MyCustomTransformer" fromType="xml" toType="json"/>
+    <customTransformer className="com.example.UpperCaseTransformer" fromType="text:plain" toType="text:upper"/>
 </transformers>
 ----
 
@@ -244,56 +388,24 @@ YAML::
 ----
 - transformers:
     customTransformer:
-      className: com.example.MyCustomTransformer
-      fromType: xml
-      toType: json
+      className: com.example.UpperCaseTransformer
+      fromType: text:plain
+      toType: text:upper
 ----
 ====
 
-[summary="loadTransformer defaults (text-plain, application-octet-stream, application-x-unchanged) and packageScan for @DataTypeTransformer classes; examples",summary-hash=b9119c42]
-== Load Transformer Options
+[summary="loadTransformer with packageScan finds classes with @DataTypeTransformer; defaults loads text-plain, application-octet-stream and application-x-unchanged",summary-hash=45844da6]
+=== [[_load_transformer_options]]Several classes at once
 
-Users are able to preload known default transformers. Also users may load transformers via classpath scan.
+With the `org.apache.camel.spi.DataTypeTransformer` annotation, a class declares its own types, or its name:
 
-[width="100%",cols="25%,75%",options="header",]
-|===
-| Name | Description
-| defaults | Loads the default transformer implementations (`text-plain`, `application-octet-stream`, `application-x-unchanged`)
-| packageScan | Classpath location to scan for transformer implementations (`.scan(...)` in Java). Transformer implementations must use the `org.apache.camel.spi.DataTypeTransformer` annotation to get recognized by the scanner.
-|===
-
-Here is an example to load default `Transformer` classes:
-
-[tabs]
-====
-Java::
-+
 [source,java]
 ----
-transformer()
-    .withDefaults();
+@DataTypeTransformer(fromType = "text:plain", toType = "text:upper")
+public class UpperCaseTransformer extends Transformer {
 ----
 
-XML::
-+
-[source,xml]
-----
-<transformers>
-    <loadTransformer defaults="true"/>
-</transformers>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- transformers:
-    loadTransformer:
-      defaults: true
-----
-====
-
-Here is an example to load Transformer classes via classpath scan:
+Camel finds these classes in a package, and in the packages below it:
 
 [tabs]
 ====
@@ -320,123 +432,41 @@ YAML::
 ----
 - transformers:
     loadTransformer:
-      packageScan: "com.example.transformers"
+      packageScan: com.example.transformers
 ----
 ====
 
-The classpath scan looks for classes that use the `org.apache.camel.spi.DataTypeTransformer` annotation.
-The annotation defines the transformer name and/or the supported from/to data types.
+The scan looks for class files on the classpath. So `camel run` does not find a class that is a Java source file next to
+your routes. Declare it with <<_custom_transformer_options,`customTransformer`>>, or put it in a JAR.
 
-[source,java]
+`withDefaults()` in Java, or `defaults` set to `true`, loads the transformers `text-plain`, `application-octet-stream`
+and `application-x-unchanged` at startup. Without it, Camel loads each of them when a route needs it.
+
+[summary="Transformers that ship with Camel, such as application-json and aws2-s3:application-cloudevents, load by name; camel catalog transformer lists them",summary-hash=842dece2]
+== Ready-made transformers
+
+Camel has transformers of its own, such as `application-json`, or `aws2-s3:application-cloudevents`, which turns a
+message from Amazon S3 into a CloudEvent. You do not declare them: use the name as the type, and have the JAR of the
+component on the classpath. The Camel CLI lists them:
+
+[source,bash]
 ----
-@DataTypeTransformer(name = "uppercase")
-public class UppercaseDataTypeTransformer extends Transformer {
-
-    @Override
-    public void transform(Message message, DataType fromType, DataType toType) {
-        message.setBody(message.getBody(String.class).toUpperCase());
-    }
-}
-----
-
-[summary="An endpointTransformer with xslt:transform.xsl from xml:ABCOrder to xml:XYZOrder, applied between routes declaring inputType; Java, XML and YAML",summary-hash=623fc5c4]
-== Example
-
-For example to declare the Endpoint Transformer which uses
-xslt component to transform from `xml:ABCOrder` to `xml:XYZOrder`, we can do as follows:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-transformer()
-    .fromType("xml:ABCOrder")
-    .toType("xml:XYZOrder")
-    .withUri("xslt:transform.xsl");
+camel catalog transformer
+camel catalog transformer --filter=cloudevents
 ----
 
-XML::
-+
-[source,xml]
+`camel get transformer` shows the transformers of a running integration:
+
 ----
-<transformers>
-    <endpointTransformer uri="xslt:transform.xsl" fromType="xml:ABCOrder" toType="xml:XYZOrder"/>
-</transformers>
+   PID    NAME    AGE  DATA-TYPE               FROM              TO
+ 3193159  orders  10s                          xml:PartnerOrder  xml:Order
+ 3193159  orders  10s  text-plain
+ 3193159  orders  10s  application-x-unchanged
 ----
 
-YAML::
-+
-[source,yaml]
-----
-- transformers:
-    endpointTransformer:
-      uri: xslt:transform.xsl
-      fromType: xml:ABCOrder
-      toType: xml:XYZOrder
-----
-====
+[summary="Links: Validator, Transform Data Type EIP, Messages and Data Transformation, Data Format",summary-hash=981fa00e]
+== [[_see_also]]See also
 
-If you have the following route definition, above transformer will be applied when `direct:abc` endpoint sends the message to `direct:xyz`:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:abc")
-    .inputType("xml:ABCOrder")
-    .to("direct:xyz");
-
-from("direct:xyz")
-    .inputType("xml:XYZOrder")
-    .to("somewhere:else");
-----
-
-XML::
-+
-[source,xml]
-----
-<routes>
-    <route>
-        <from uri="direct:abc"/>
-        <inputType urn="xml:ABCOrder"/>
-        <to uri="direct:xyz"/>
-    </route>
-    <route>
-        <from uri="direct:xyz"/>
-        <inputType urn="xml:XYZOrder"/>
-        <to uri="somewhere:else"/>
-    </route>
-</routes>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    inputType:
-      urn: xml:ABCOrder
-    from:
-      uri: direct:abc
-      steps:
-        - to:
-            uri: direct:xyz
-- route:
-    inputType:
-      urn: xml:XYZOrder
-    from:
-      uri: direct:xyz
-      steps:
-        - to:
-            uri: somewhere:else
-----
-====
-
-[summary="Link to the related Validator page",summary-hash=762e58f6]
-== See Also
-
-The xref:validator.adoc[Validator] is a related functionality.
+* xref:validator.adoc[Validator]: check the message against the declared type
+* xref:components:eips:transformDataType-eip.adoc[Transform Data Type]: use a transformer as a step
+* xref:message-transformation.adoc[Messages and Data Transformation]: all the ways to change a message

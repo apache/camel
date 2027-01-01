@@ -17,13 +17,17 @@
 package org.apache.camel.dsl.yaml.deserializers;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 import org.apache.camel.CamelContext;
+import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.dsl.yaml.common.YamlDeserializationContext;
 import org.apache.camel.dsl.yaml.common.YamlDeserializerResolver;
 import org.apache.camel.dsl.yaml.common.YamlDeserializerSupport;
@@ -36,9 +40,12 @@ import org.apache.camel.spi.CamelContextCustomizer;
 import org.apache.camel.spi.annotations.YamlIn;
 import org.apache.camel.spi.annotations.YamlProperty;
 import org.apache.camel.spi.annotations.YamlType;
+import org.apache.camel.support.ExceptionHelper;
 import org.apache.camel.support.PluginHelper;
 import org.apache.camel.support.PojoBeanHelper;
 import org.apache.camel.util.ObjectHelper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snakeyaml.engine.v2.api.ConstructNode;
 import org.snakeyaml.engine.v2.nodes.MappingNode;
 import org.snakeyaml.engine.v2.nodes.Node;
@@ -56,11 +63,28 @@ import org.snakeyaml.engine.v2.nodes.SequenceNode;
           })
 public class BeansDeserializer extends YamlDeserializerSupport implements ConstructNode {
 
+    private static final Logger LOG = LoggerFactory.getLogger(BeansDeserializer.class);
+
     private final Set<String> beanCache = new HashSet<>();
+    // the beans of all the resources that could not be created yet, by their key in the cache
+    private final Map<String, BeanFactoryDefinition<?>> postponed = new LinkedHashMap<>();
 
     @Override
     public Object construct(Node node) {
-        final BeansCustomizer answer = new BeansCustomizer();
+        return construct(node, false);
+    }
+
+    /**
+     * As {@link #construct(Node)} for the pre-parsing of a resource, which happens before the beans of
+     * <tt>camel.beans</tt> and of the Java classes are in the registry. A bean that cannot be created yet does not
+     * fail, but is created when the routes of the resource are loaded.
+     */
+    public Object preParse(Node node) {
+        return construct(node, true);
+    }
+
+    private Object construct(Node node, boolean preParse) {
+        final BeansCustomizer answer = new BeansCustomizer(preParse);
         checkBeansIsAList(node);
         final SequenceNode sn = asSequenceNode(node);
         final YamlDeserializationContext dc = getDeserializationContext(node);
@@ -90,7 +114,7 @@ public class BeansDeserializer extends YamlDeserializerSupport implements Constr
             // due to yaml-dsl is pre parsing beans which gets created eager
             // and then later beans can be parsed again such as from Yaml dsl files
             // we need to avoid double creating beans and therefore has a cache to check for duplicates
-            String key = bean.getName() + ":" + bean.getType();
+            String key = beanKey(bean);
             boolean duplicate = beanCache.contains(key);
             if (!duplicate) {
                 answer.addBean(bean);
@@ -103,6 +127,11 @@ public class BeansDeserializer extends YamlDeserializerSupport implements Constr
 
     public void clearCache() {
         beanCache.clear();
+        postponed.clear();
+    }
+
+    private static String beanKey(BeanFactoryDefinition<?> bean) {
+        return bean.getName() + ":" + bean.getType();
     }
 
     /**
@@ -198,10 +227,41 @@ public class BeansDeserializer extends YamlDeserializerSupport implements Constr
         model.addCustomBean(def);
     }
 
+    /**
+     * Creates the postponed beans, for as long as this creates one that another can be waiting for.
+     *
+     * @return why the beans that are still postponed cannot be created, by their key in the cache
+     */
+    private Map<String, RuntimeException> createPostponedBeans(CamelContext camelContext) {
+        Map<String, RuntimeException> failures = new HashMap<>();
+        boolean created = true;
+        while (created && !postponed.isEmpty()) {
+            created = false;
+            failures.clear();
+            for (Map.Entry<String, BeanFactoryDefinition<?>> entry : List.copyOf(postponed.entrySet())) {
+                try {
+                    registerBean(camelContext, null, entry.getValue(), false);
+                    postponed.remove(entry.getKey());
+                    // so it is not created again when its resource is loaded
+                    beanCache.add(entry.getKey());
+                    created = true;
+                } catch (RuntimeException e) {
+                    failures.put(entry.getKey(), e);
+                }
+            }
+        }
+        return failures;
+    }
+
     private class BeansCustomizer implements CamelContextCustomizer {
 
         private final List<BeanFactoryDefinition<?>> delayedRegistrations = new ArrayList<>();
         private final List<BeanFactoryDefinition<?>> beans = new ArrayList<>();
+        private final boolean preParse;
+
+        private BeansCustomizer(boolean preParse) {
+            this.preParse = preParse;
+        }
 
         public void addBean(BeanFactoryDefinition<?> bean) {
             beans.add(bean);
@@ -211,14 +271,40 @@ public class BeansDeserializer extends YamlDeserializerSupport implements Constr
         public void configure(CamelContext camelContext) {
             // first-pass of creating beans
             for (BeanFactoryDefinition<?> bean : beans) {
+                postponed.remove(beanKey(bean));
                 registerBean(camelContext, delayedRegistrations, bean, true);
             }
             beans.clear();
-            // second-pass of creating beans should fail if not possible
             for (BeanFactoryDefinition<?> bean : delayedRegistrations) {
-                registerBean(camelContext, delayedRegistrations, bean, false);
+                postponed.put(beanKey(bean), bean);
+            }
+            // second-pass of creating beans, together with those of the other resources as they can need each other
+            Map<String, RuntimeException> failures = createPostponedBeans(camelContext);
+            for (BeanFactoryDefinition<?> bean : delayedRegistrations) {
+                RuntimeException e = failures.get(beanKey(bean));
+                if (e != null) {
+                    onFailure(bean, e);
+                }
             }
             delayedRegistrations.clear();
+        }
+
+        private void onFailure(BeanFactoryDefinition<?> bean, RuntimeException e) {
+            // forget the bean, so that it is created the next time (when loading the routes, or on reload)
+            beanCache.remove(beanKey(bean));
+            if (preParse) {
+                // it may need a bean that is created later (camel.beans, or from a Java class), so it is created when the
+                // routes are loaded, which fails if it is still not possible. The reason is logged as something else that
+                // needs this bean can fail before that.
+                LOG.info("Bean: {} cannot be created yet, and is created when the routes are loaded, due to: {}",
+                        bean.getName(), ExceptionHelper.messageWithRootCause(e));
+                return;
+            }
+            postponed.remove(beanKey(bean));
+            // say which resource has the bean, as the loader does for a failure during pre-parsing
+            throw bean.getResource() == null
+                    ? e
+                    : new RuntimeCamelException("Error pre-parsing resource: " + bean.getResource().getLocation(), e);
         }
     }
 

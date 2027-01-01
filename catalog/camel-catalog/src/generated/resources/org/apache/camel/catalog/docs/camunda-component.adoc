@@ -7,10 +7,7 @@
 :supportlevel: Preview
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: workflow,saas
 
 The *Camunda* component provides the ability to interact with https://camunda.com/[Camunda 8] process orchestration clusters
 using the https://docs.camunda.io/docs/apis-tools/java-client/[Camunda Java Client].
@@ -27,25 +24,16 @@ You must have access to a Camunda 8 cluster. This can be:
 * A self-managed Camunda 8 instance (e.g. via Docker Compose or Kubernetes)
 ====
 
-To use the Camunda component, Maven users will need to add the
-following dependency to their `pom.xml`:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-camunda</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-----
-
-[summary="camunda://endpoint URI, the endpoint names the operation; tables of options and headers",summary-hash=e6e7550d]
+[summary="camunda://endpoint URI, the endpoint names the operation; tables of options and headers",summary-hash=561bf2bc]
 == URI format
 
 ----
 camunda://[endpoint]?[options]
 ----
 
+include::partial$component-options-links.adoc[]
 
 [summary="How to connect to a Camunda SaaS cluster or to a self-managed Camunda 8 cluster",summary-hash=e3b0c442]
 == Connection Modes
@@ -82,7 +70,7 @@ camunda.setRestAddress("http://localhost:8080");
 [summary="Producer operations and the job worker consumer, with auto-complete and explicit job handling",summary-hash=e3b0c442]
 == Usage
 
-[summary="startProcess, cancelProcess, publishMessage, completeJob, failJob, updateJobRetries, throwError, deployResource; request objects or JSON; errors",summary-hash=3fae62ca]
+[summary="startProcess, cancelProcess, publishMessage, completeJob, failJob, updateJobRetries, throwError, deployResource; request objects or JSON; errors",summary-hash=a2d1af28]
 === Producer Endpoints
 
 [width="100%",cols="10%,90%",options="header",]
@@ -155,7 +143,9 @@ YAML::
         - marshal:
             json: {}
         - setBody:
-            simple: '{"processId":"processId","variables":${body}}'
+            expression:
+              simple:
+                expression: '{"processId":"processId","variables":${body}}'
         - to:
             uri: camunda://startProcess
 ----
@@ -226,7 +216,9 @@ YAML::
       uri: direct:cancel
       steps:
         - setBody:
-            simple: '{"processInstanceKey": 123}'
+            expression:
+              simple:
+                expression: '{"processInstanceKey": 123}'
         - to:
             uri: camunda://cancelProcess
 ----
@@ -274,7 +266,9 @@ YAML::
       uri: direct:message
       steps:
         - setBody:
-            simple: '{"name":"MessageName","correlationKey":"messageKey","timeToLive":100,"variables":{}}'
+            expression:
+              simple:
+                expression: '{"name":"MessageName","correlationKey":"messageKey","timeToLive":100,"variables":{}}'
         - to:
             uri: camunda://publishMessage
 ----
@@ -319,7 +313,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelCamundaResourceName
-            simple: "process.bpmn"
+            expression:
+              simple:
+                expression: "process.bpmn"
         - to:
             uri: camunda://deployResource
 ----
@@ -358,7 +354,7 @@ The JSON of a worker can be sent to the `completeJob`, `failJob`, `updateJobRetr
 they read the job key from its `key` property, as well as from `jobKey`. When the body has no job key, they use the
 `CamelCamundaJobKey` header.
 
-[summary="Job completed on success with a Map body as variables, failed on exception, skipped via CamundaJobHandled; Map output examples in Java, XML, YAML",summary-hash=8395c017]
+[summary="Job completed on success with a Map body as variables, failed on exception, skipped via CamundaJobHandled; Map output examples in Java, XML, YAML",summary-hash=2d0f3d8f]
 ==== Auto-Complete / Auto-Fail
 
 The worker consumer follows the standard job worker pattern:
@@ -453,7 +449,9 @@ YAML::
         timeout: 20
       steps:
         - setBody:
-            simple: "${map('approved',true)}"
+            expression:
+              simple:
+                expression: "${map('approved',true)}"
         - to:
             uri: camunda://completeJob
 ----
@@ -466,7 +464,7 @@ format (`unmarshal().json()`). A `String` body is read as the JSON of a `JobRequ
 properties), so a JSON `String` of another shape gives no variables either.
 
 [[Worker_Flow_Examples]]
-[summary="Explicit completeJob, failJob or throwError; CamelCamundaErrorCode, ErrorMessage and Retries headers; retries 0 creates an incident",summary-hash=2ed8653f]
+[summary="Explicit completeJob, failJob or throwError; CamelCamundaErrorCode, ErrorMessage and Retries headers; retries 0 creates an incident",summary-hash=84477480]
 ==== Advanced Worker Flow Examples
 
 For advanced scenarios, you can explicitly call `completeJob`, `failJob`, or `throwError` in the route.
@@ -504,10 +502,14 @@ YAML::
       steps:
         - setHeader:
             name: CamelCamundaErrorCode
-            constant: INVALID_DATA
+            expression:
+              constant:
+                expression: INVALID_DATA
         - setHeader:
             name: CamelCamundaErrorMessage
-            constant: "Data validation failed"
+            expression:
+              constant:
+                expression: "Data validation failed"
         - to:
             uri: camunda://throwError
 ----

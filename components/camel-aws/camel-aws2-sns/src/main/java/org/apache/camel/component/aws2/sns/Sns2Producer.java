@@ -161,10 +161,8 @@ public class Sns2Producer extends DefaultProducer {
                     mav.stringValue("[" + resultString + "]");
                     result.put(entry.getKey(), mav.build());
                 } else {
-                    // cannot translate the message header to message attribute
-                    // value
-                    LOG.warn("Cannot put the message header key={}, value={} into Sns MessageAttribute", entry.getKey(),
-                            entry.getValue());
+                    // cannot translate the message header to message attribute value
+                    LOG.debug("Cannot put the message header key={} into Sns MessageAttribute", entry.getKey());
                 }
             }
         }

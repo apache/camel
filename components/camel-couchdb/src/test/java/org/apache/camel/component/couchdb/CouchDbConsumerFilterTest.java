@@ -23,6 +23,7 @@ import com.ibm.cloud.cloudant.v1.model.ChangesResult;
 import com.ibm.cloud.sdk.core.http.Response;
 import com.ibm.cloud.sdk.core.util.GsonSingleton;
 import org.apache.camel.Exchange;
+import org.apache.camel.ExchangePropertyKey;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -90,6 +91,28 @@ public class CouchDbConsumerFilterTest extends CamelTestSupport {
         assertEquals("UPDATE", received.get(0).getIn().getHeader(CouchDbConstants.HEADER_METHOD));
         assertEquals("DELETE", received.get(1).getIn().getHeader(CouchDbConstants.HEADER_METHOD));
         verify(client).pollChanges(anyString(), eq("2-x"), anyLong());
+    }
+
+    @Test
+    void testBatchPropertiesDoNotCountTheSkippedChanges() throws Exception {
+        CouchDbConsumer consumer = createConsumer("deletes=false");
+        // the last change is skipped, so the last one that is routed must complete the batch
+        Response<ChangesResult> page = changes(DELETE.formatted("1-x", "doc1"), UPDATE.formatted("2-x", "doc2"),
+                DELETE.formatted("3-x", "doc3"), UPDATE.formatted("4-x", "doc4"), DELETE.formatted("5-x", "doc5"));
+        when(client.pollChanges(anyString(), anyString(), anyLong())).thenReturn(page);
+
+        consumer.poll();
+
+        assertEquals(2, received.size());
+        assertBatch(received.get(0), "doc2", 0, 2, false);
+        assertBatch(received.get(1), "doc4", 1, 2, true);
+    }
+
+    private static void assertBatch(Exchange exchange, String docId, int index, int size, boolean complete) {
+        assertEquals(docId, exchange.getIn().getHeader(CouchDbConstants.HEADER_DOC_ID));
+        assertEquals(index, exchange.getProperty(ExchangePropertyKey.BATCH_INDEX));
+        assertEquals(size, exchange.getProperty(ExchangePropertyKey.BATCH_SIZE));
+        assertEquals(complete, exchange.getProperty(ExchangePropertyKey.BATCH_COMPLETE));
     }
 
     @AfterEach

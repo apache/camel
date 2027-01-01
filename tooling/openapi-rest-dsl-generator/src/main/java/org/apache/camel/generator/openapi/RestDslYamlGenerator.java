@@ -170,8 +170,8 @@ public class RestDslYamlGenerator extends RestDslGenerator<RestDslYamlGenerator>
                 // a step to replace with the implementation: a route without steps fails to start
                 // ("Route ... has no output processors")
                 ArrayNode steps = JsonNodeFactory.instance.arrayNode();
-                steps.add(JsonNodeFactory.instance.objectNode()
-                        .put("log", "Not implemented yet: " + entry.getKey()));
+                ObjectNode log = JsonNodeFactory.instance.objectNode().put("message", "Not implemented yet: " + entry.getKey());
+                steps.add(JsonNodeFactory.instance.objectNode().set("log", log));
                 from.set("steps", steps);
                 route.set("from", from);
                 ((ArrayNode) node).add(xmlMapper.createObjectNode().set("route", route));
@@ -310,7 +310,7 @@ public class RestDslYamlGenerator extends RestDslGenerator<RestDslYamlGenerator>
     }
 
     /**
-     * to tag should be in implicit mode, ex: to: "direct:directX"
+     * to tag should only have the uri, in the canonical notation, ex: to: {uri: "direct:directX"}
      */
     private static Map<String, String> fixToTags(XmlMapper xmlMapper, JsonNode node, String verb) {
         Map<String, String> toTags = new HashMap<>();
@@ -328,7 +328,7 @@ public class RestDslYamlGenerator extends RestDslGenerator<RestDslYamlGenerator>
             if (n.has("to")) {
                 ObjectNode on = (ObjectNode) n;
                 JsonNode uri = n.get("to").get("uri");
-                on.set("to", uri);
+                on.set("to", JsonNodeFactory.instance.objectNode().set("uri", uri));
                 String description = n.has("description") ? n.get("description").asString("") : "";
                 toTags.put(uri.stringValue(null), description);
             }

@@ -32,7 +32,7 @@ public class FhirComponent extends AbstractApiComponent<FhirApiName, FhirConfigu
     @Metadata(label = "advanced",
               description = "The shared configuration of the endpoints: the options set in it apply to every endpoint,"
                             + " unless the endpoint sets them.")
-    private FhirConfiguration configuration;
+    FhirConfiguration configuration; // needed for documentation generation, the value is in the super class
 
     public FhirComponent() {
         super(FhirApiName.class, FhirApiCollection.getCollection());
@@ -49,21 +49,8 @@ public class FhirComponent extends AbstractApiComponent<FhirApiName, FhirConfigu
 
     @Override
     protected void afterPropertiesSet(FhirConfiguration endpointConfiguration) {
-        // ensure a client is set on the config
+        // ensure a client is set on the config (the options of the component are already copied to it)
         if (endpointConfiguration.getClient() == null) {
-            if (configuration != null && configuration.getClient() != null) {
-                endpointConfiguration.setClient(configuration.getClient());
-
-                return;
-            } else if (configuration != null) {
-                if (endpointConfiguration.getServerUrl() == null) {
-                    endpointConfiguration.setServerUrl(configuration.getServerUrl());
-                }
-                if (endpointConfiguration.getFhirContext() == null) {
-                    endpointConfiguration.setFhirContext(configuration.getFhirContext());
-                }
-            }
-
             endpointConfiguration.setClient(createClient(endpointConfiguration));
         }
     }
@@ -82,17 +69,12 @@ public class FhirComponent extends AbstractApiComponent<FhirApiName, FhirConfigu
         return FhirHelper.createClient(config, getCamelContext());
     }
 
-    @Override
-    public FhirConfiguration getConfiguration() {
-        return configuration;
-    }
-
     /**
      * The shared configuration of the endpoints: the options set in it apply to every endpoint, unless the endpoint
      * sets them.
      */
     @Override
     public void setConfiguration(FhirConfiguration configuration) {
-        this.configuration = configuration;
+        super.setConfiguration(configuration);
     }
 }

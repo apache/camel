@@ -6,8 +6,7 @@
 :since: 4.19
 :supportlevel: Stable
 :tabs-sync-option:
-
-*Since Camel {since}*
+:category: binary
 
 Jackson Protobuf is a Data Format which uses the
 https://github.com/FasterXML/jackson/[Jackson library] version 3 with the https://github.com/FasterXML/jackson-dataformats-binary[Protobuf extension]
@@ -60,6 +59,8 @@ YAML::
 ----
 ====
 
+include::partial$dataformat-facts.adoc[]
+
 [summary="The table of options of the Protobuf Jackson 3 data format",summary-hash=6a8a9705]
 == Protobuf Jackson Options
 
@@ -90,22 +91,3 @@ By default, Camel does not look up a `ProtobufMapper` in the registry. To look o
 (and leave `useDefaultObjectMapper` at its default, `true`). Camel then uses the `ProtobufMapper` only when there is exactly
 one in the registry, and otherwise creates its own. The options of the data format that configure the mapper, such as
 `include`, `enableFeatures`, `disableFeatures` and `timezone`, are not applied to a `ProtobufMapper` from the registry.
-
-[summary="The Maven dependency camel-jackson3-protobuf to add to pom.xml",summary-hash=abf6b16a]
-== Dependencies
-
-To use Protobuf Jackson in your Camel routes, you need to add the dependency
-on *camel-jackson3-protobuf*, which implements this data format.
-
-If you use Maven, you could add the following to your pom.xml,
-substituting the version number for the latest & greatest release.
-
-[source,xml]
-----
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-jackson3-protobuf</artifactId>
-  <version>x.x.x</version>
-  <!-- use the same version as your Camel core version -->
-</dependency>
-----

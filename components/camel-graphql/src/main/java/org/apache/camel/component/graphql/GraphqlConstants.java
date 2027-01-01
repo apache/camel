@@ -40,13 +40,12 @@ public final class GraphqlConstants {
               javaType = "String")
     public static final String HTTP_RESPONSE_TEXT = Exchange.HTTP_RESPONSE_TEXT;
     /**
-     * The Content-Type of the HTTP response of the GraphQL server, such as application/json, set after a call that got
-     * a response. The request is always sent as application/json, whatever this header of the message is.
+     * The Content-Type of the HTTP response for a producer, or application/json for each subscription event. The
+     * producer always sends requests as application/json.
      */
-    @Metadata(label = "producer",
-              description = "The Content-Type of the HTTP response of the GraphQL server, such as application/json, set"
-                            + " after a call that got a response. The request is always sent as application/json, whatever"
-                            + " this header of the message is.",
+    @Metadata(label = "common",
+              description = "The Content-Type of the HTTP response for a producer, or application/json for each subscription event."
+                            + " The producer always sends requests as application/json.",
               javaType = "String")
     public static final String CONTENT_TYPE = Exchange.CONTENT_TYPE;
     /**

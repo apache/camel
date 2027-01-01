@@ -147,9 +147,9 @@ public final class SimpleChecks {
 
     /**
      * A function and a number with + or - between them, as if simple added them: it has no such operator, so
-     * ${variable.lines} + 1 is the text "0 + 1", and ${variable.lines + 1} reads a variable of that name. In the
-     * local-model benchmark (qwen4, Dec 2026) 5 failed runs of route-batch-file step 3 counted the lines this way. The
-     * message, or null for any other text.
+     * ${variable.lines} + 1 is the text "0 + 1", and ${variable.lines + 1} fails (before 4.25 it read a variable of
+     * that name). In the local-model benchmark (qwen4, Dec 2026) 5 failed runs of route-batch-file step 3 counted the
+     * lines this way. The message, or null for any other text.
      */
     public static String sumAsText(String text) {
         Matcher outside = SUM_OUTSIDE.matcher(text);
@@ -163,10 +163,10 @@ public final class SimpleChecks {
 
     /**
      * A number added or taken away inside a function, anywhere in the text: ${exchangeProperty.CamelLoopIndex + 1}
-     * reads an exchange property of that name, which is not set, so the function is empty. In the local-model benchmark
-     * (qwen4, Dec 2026) 2 failed runs of contracts-soap-client step 1 wrote the order id this way and asked the service
-     * for the order ORD-100. Inside ${...} it is never literal text, so this is checked in every kind of text, log
-     * messages and predicates too. The message, or null.
+     * fails since 4.25 (CAMEL-28680), and before that read an exchange property of that name, so the function was
+     * empty. In the local-model benchmark (qwen4, Dec 2026) 2 failed runs of contracts-soap-client step 1 wrote the
+     * order id this way and asked the service for the order ORD-100. Inside ${...} it is never literal text, so this is
+     * checked in every kind of text, log messages and predicates too. The message, or null.
      */
     public static String sumInsideFunction(String text) {
         Matcher inside = text != null ? SUM_INSIDE.matcher(text) : null;
@@ -177,7 +177,8 @@ public final class SimpleChecks {
         // form that is a value wherever it stands
         boolean whole = inside.start() == text.length() - text.stripLeading().length()
                 && inside.end() == text.stripTrailing().length();
-        return sumMessage(inside.group(), "a function of that name, not a sum", "${" + inside.group(1) + "}",
+        return sumMessage(inside.group(), "not a sum: it fails, and before Camel 4.25 it read a value of that name",
+                "${" + inside.group(1) + "}",
                 inside.group(2), inside.group(3), whole);
     }
 

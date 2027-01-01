@@ -19,7 +19,10 @@ package org.apache.camel.dsl.jbang.core.commands.tui;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Collectors;
 
+import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeCves;
+import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeLibraries;
 import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeReport;
 import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeReport.Advisory;
 import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeReport.Component;
@@ -28,8 +31,8 @@ import org.apache.camel.tooling.model.SecurityAdvisoryModel;
 import org.apache.camel.tooling.model.UpgradeGuideEntryModel;
 
 /**
- * A row of the Upgrade tab: a security advisory, a component that is removed or deprecated, or a note of the upgrade
- * guides.
+ * A row of the Upgrade tab: a security advisory, a component that is removed or deprecated, a note of the upgrade
+ * guides, or in its CVEs view a vulnerability or a library that takes a major step.
  *
  * @param group   what the row is
  * @param impact  what it means for the upgrade, such as {@code breaking}; the severity for an advisory
@@ -48,7 +51,11 @@ record UpgradeItem(Group group, String impact, String release, String about, Str
         /** A note about Camel itself. */
         CAMEL,
         /** A change that the version in use has, and the target does not have yet. */
-        MISSING
+        MISSING,
+        /** A known vulnerability of Camel or of a library that it brings, before or after the upgrade. */
+        CVE,
+        /** Libraries that take a major step. */
+        LIBRARY
     }
 
     /** The rows of a report, the most important ones first. */
@@ -59,6 +66,41 @@ record UpgradeItem(Group group, String impact, String release, String about, Str
         report.notes().forEach(n -> answer.add(of(n, n.camel() ? Group.CAMEL : Group.NOTE)));
         report.missing().forEach(n -> answer.add(of(n, Group.MISSING)));
         return answer;
+    }
+
+    /** The rows of the CVEs view: the vulnerabilities, those left in the target first, and the major steps. */
+    static List<UpgradeItem> of(UpgradeCves cves, UpgradeLibraries libraries) {
+        List<UpgradeItem> answer = new ArrayList<>();
+        String from = cves.releases().get(0).version();
+        String to = cves.releases().get(cves.releases().size() - 1).version();
+        cves.cves().stream().filter(c -> c.inUse() || c.left()).forEach(c -> answer.add(of(c, from, to)));
+        libraries.steps().forEach(s -> answer.add(new UpgradeItem(
+                Group.LIBRARY, "major step", to, s.label(), s.from() + " -> " + s.to(),
+                "The libraries of `" + s.groupId() + "` go from " + s.from() + " to " + s.to() + ", another major version. "
+                                                                                        + "Check the code that uses them directly.\n\n"
+                                                                                        + s.artifactIds().stream()
+                                                                                                .map(a -> "- " + a + "\n")
+                                                                                                .collect(Collectors
+                                                                                                        .joining()))));
+        return answer;
+    }
+
+    private static UpgradeItem of(UpgradeCves.Cve cve, String from, String to) {
+        // nothing is fixed or new without an upgrade
+        String state = from.equals(to) ? "" : !cve.left() ? " fixed" : cve.inUse() ? " left" : " new";
+        StringBuilder sb = new StringBuilder(text(cve.summary())).append("\n\n");
+        line(sb, "Severity", cve.severity());
+        line(sb, cve.camel() ? "Components" : "Libraries", String.join(", ", cve.affects()));
+        line(sb, "In " + from, cve.inUse() ? "yes" : "no");
+        if (!from.equals(to)) {
+            line(sb, "In " + to, cve.left() ? "yes" : "no");
+        }
+        line(sb, "First compared release without it", cve.fixedIn());
+        line(sb, "Link", "https://osv.dev/vulnerability/" + cve.id());
+        String more = cve.affects().size() > 1 ? " (+" + (cve.affects().size() - 1) + ")" : "";
+        return new UpgradeItem(
+                Group.CVE, cve.severity().toLowerCase(Locale.ROOT) + state, text(cve.fixedIn()),
+                cve.affects().get(0) + more, cve.id() + " " + text(cve.summary()), sb.toString());
     }
 
     private static UpgradeItem of(Advisory advisory, String target) {

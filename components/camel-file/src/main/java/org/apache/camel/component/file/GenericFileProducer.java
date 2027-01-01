@@ -203,6 +203,10 @@ public class GenericFileProducer<T> extends DefaultAsyncProducer {
                 if (!renamed) {
                     throw new GenericFileOperationFailedException("Cannot rename file from: " + tempTarget + " to: " + target);
                 }
+                if (operations instanceof FileOperations) {
+                    // if a local work file was renamed to the temp file, keep the body pointing to the final target
+                    FileOperations.updateBodyFile(exchange, new File(tempTarget), new File(target));
+                }
             }
 
             if (uploadDigest != null) {

@@ -6,7 +6,7 @@
     "description": "Evaluates an XQuery expressions against an XML payload",
     "deprecated": false,
     "firstVersion": "1.0.0",
-    "label": "language,xml",
+    "label": "language,xml,transformation",
     "javaType": "org.apache.camel.model.language.XQueryExpression",
     "abstract": false,
     "input": false,

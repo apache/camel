@@ -7,12 +7,10 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: cloud,file,bigdata
 //Manually maintained attributes
 :group: Azure
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: azure storage-datalake
 
 The Azure storage datalake component is used for storing and retrieving file from Azure Storage Data Lake Service using the *Azure APIs v12*.
 
@@ -20,19 +18,9 @@ Prerequisites
 
 You need to have a valid Azure account with Azure storage set up. More information can be found at https://docs.microsoft.com/azure/[Azure Documentation Portal].
 
-Maven users will need to add the following dependency to their `pom.xml` for this component.
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-azure-storage-datalake</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your camel core version -->
-</dependency>
-----
-
-[summary="azure-storage-datalake:accountName/fileSystemName; no deeper path, use directoryName and fileName; tables of options and headers",summary-hash=8888ea6f]
+[summary="azure-storage-datalake:accountName/fileSystemName; no deeper path, use directoryName and fileName; tables of options and headers",summary-hash=557b962f]
 == Uri Format
 
 [source,text]
@@ -40,14 +28,13 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 azure-storage-datalake:accountName[/fileSystemName][?options]
 ----
 
+include::partial$component-options-links.adoc[]
+
 In the case of the consumer, both `accountName` and `fileSystemName` are required. In the case of the producer, it depends on the operation
 being requested.
 
 The path has no segments after `fileSystemName`: set the directory and file with the `directoryName` and `fileName`
 options. A URI such as `azure-storage-datalake:account/filesystem/folder/file.txt` fails at startup.
-
-You can append query options to the URI in the following format: `?option1=value&option2=value&...`
-
 
 [summary="credentialType SHARED_KEY_CREDENTIAL, CLIENT_SECRET (default), SERVICE_CLIENT_INSTANCE, AZURE_IDENTITY, AZURE_SAS and the options each needs",summary-hash=5e0833b5]
 === Methods of authentication
@@ -298,7 +285,7 @@ from("azure-storage-datalake:cameltesting/filesystem?accountKey=yourAccountKey&p
     .to("mock:results");
 ----
 
-[summary="A route per operation: getFile with OutputStream or InputStream and CamelAzureStorageDataLakeFileRange, flushToFile position, upload, createFile",summary-hash=c704997b]
+[summary="A route per operation: getFile with OutputStream or InputStream and CamelAzureStorageDataLakeFileRange, flushToFile position, upload, createFile",summary-hash=b6dcf598]
 === Producer Examples
 -  `listFileSystem`
 
@@ -352,7 +339,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAzureStorageDataLakeFileSystemName
-            constant: test1
+            expression:
+              constant:
+                expression: test1
         - to:
             uri: azure-storage-datalake:cameltesting
             parameters:
@@ -401,7 +390,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAzureStorageDataLakeFileSystemName
-            constant: test1
+            expression:
+              constant:
+                expression: test1
         - to:
             uri: azure-storage-datalake:cameltesting
             parameters:
@@ -624,7 +615,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAzureStorageDataLakePosition
-            constant: "120"
+            expression:
+              constant:
+                expression: "120"
         - to:
             uri: azure-storage-datalake:cameltesting/filesystem
             parameters:
@@ -705,7 +698,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAzureStorageDataLakePath
-            constant: test/file.txt
+            expression:
+              constant:
+                expression: test/file.txt
         - to:
             uri: azure-storage-datalake:cameltesting/filesystem
             parameters:
@@ -755,7 +750,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAzureStorageDataLakeDirectoryName
-            constant: "test/file/"
+            expression:
+              constant:
+                expression: "test/file/"
         - to:
             uri: azure-storage-datalake:cameltesting/filesystem
             parameters:
@@ -805,7 +802,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAzureStorageDataLakeDirectoryName
-            constant: "test/file/"
+            expression:
+              constant:
+                expression: "test/file/"
         - to:
             uri: azure-storage-datalake:cameltesting/filesystem
             parameters:

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="236" viewBox="0 0 840 236" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>Orders of the shop have the type xml:Order and go to the orders route as they are. Orders of the partner have the type xml:PartnerOrder, so a transformer changes them first. A validator checks both before the first step of the orders route.</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="840" height="236" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="840" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="840" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="840" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="13" font-weight="600" fill="#151515">The orders route declares its input type, and Camel does the rest</text>
+  <rect x="232" y="52" width="592" height="168" rx="8" fill="#e7f1fa" stroke="#73bcf7"/>
+  <text x="248" y="74" font-size="12" font-weight="600" fill="#151515">Orders route, input type <tspan font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">xml:Order</tspan></text>
+  <rect x="16" y="84" width="170" height="52" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1" filter="url(#shadow)"/>
+  <text x="101" y="106" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Shop</text>
+  <text x="101" y="123" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080" text-anchor="middle">xml:Order</text>
+  <rect x="16" y="156" width="170" height="52" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1" filter="url(#shadow)"/>
+  <text x="101" y="178" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Partner</text>
+  <text x="101" y="195" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080" text-anchor="middle">xml:PartnerOrder</text>
+  <rect x="262" y="156" width="170" height="52" rx="8" fill="#ffffff" stroke="#0066cc" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="347" y="178" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Transformer</text>
+  <text x="347" y="195" font-size="11" fill="#6a6e73" text-anchor="middle">to xml:Order</text>
+  <rect x="472" y="84" width="150" height="52" rx="8" fill="#ffffff" stroke="#3e8635" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="547" y="106" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Validator</text>
+  <text x="547" y="123" font-size="11" fill="#6a6e73" text-anchor="middle">checks xml:Order</text>
+  <rect x="662" y="84" width="146" height="52" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1" filter="url(#shadow)"/>
+  <text x="735" y="106" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">First step</text>
+  <text x="735" y="123" font-size="11" fill="#6a6e73" text-anchor="middle">gets valid orders</text>
+  <line x1="186" y1="110" x2="470" y2="110" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="186" y1="182" x2="260" y2="182" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 432 182 L 547 182 L 547 138" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="622" y1="110" x2="660" y2="110" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="340" y="102" font-size="11" fill="#6a6e73" text-anchor="middle">has the type already</text>
+</svg>

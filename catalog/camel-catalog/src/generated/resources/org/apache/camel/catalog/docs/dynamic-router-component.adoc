@@ -8,10 +8,7 @@
 :tabs-sync-option:
 :component-header: Only producer is supported
 :core:
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: messaging,core
 
 The Dynamic Router Component is an implementation of the Dynamic Router EIP.  Participants may send subscription
 messages over a special control channel, at runtime, to specify the conditions under which messages are routed to their
@@ -47,39 +44,23 @@ under some condition(s).
 For some use cases, the core Dynamic Router will be more appropriate.  In other cases, the Dynamic Router Component will
 be a better fit.
 
-[summary="dynamic-router:channel URI; channels keep messaging apart, each with participant subscriptions; the reserved control channel; options tables",summary-hash=6e8efd9a]
+include::partial$component-facts.adoc[]
+
+[summary="dynamic-router:channel URI; channels keep messaging apart, each with participant subscriptions; the reserved control channel; options tables",summary-hash=7b35c0b7]
 == URI format
 
 ----
 dynamic-router:channel[?options]
 ----
 
+include::partial$component-options-links.adoc[]
+
 The `channel` is the routing channel that allows messaging to be logically separate from other channels.  Any string that can be included in a URI is a valid channel name.  Each channel can have a set of participant subscriptions, and can consume messages to be routed to appropriate recipients.  The only reserved channel is the `control` channel.  This is a single channel that handles control messages for participants to subscribe or unsubscribe for messaging over a desired channel.
 
 These messages will be described in greater detail below, with examples.
 
-[summary="Maven and Gradle dependency for camel-dynamic-router; sending to a dynamic-router:orders channel in Java, XML and YAML",summary-hash=ebcfd2a3]
+[summary="Sending to a dynamic-router:orders channel in Java, XML and YAML",summary-hash=bbc3049d]
 == Usage
-
-Maven users will need to add the following dependency to their `pom.xml` for this component:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-dynamic-router</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-Gradle users will need to add the following dependency to their `build.gradle` for this component:
-
-[source,groovy]
-----
-implementation group: 'org.apache.camel', name: 'camel-dynamic-router', version: 'x.x.x'
-// use the same version as your Camel core version
-----
 
 The Dynamic Router component is used in the same way that other components are used. Include the dynamic-router
 URI as a consumer in a route, along with the channel name.
@@ -448,7 +429,7 @@ In the `camel-spring-boot-examples` project, the `dynamic-router-eip-multimodule
 in this category that you can run and/or experiment with to get a practical feel for how you might use this in your own
 multi-JVM application stack.
 
-[summary="JMX subscribeWithPredicateExpression, Bean and Instance, removeSubscription, getSubscriptionsMap, getSubscriptionsStatisticsMap; their errors",summary-hash=79620119]
+[summary="JMX subscribeWithPredicateExpression, Bean and Instance, removeSubscription, getSubscriptionsMap, getSubscriptionsStatisticsMap; their errors",summary-hash=9497829f]
 === JMX Control and Monitoring Operations
 
 The Dynamic Router Control component supports some JMX operations that allow you to control and monitor the component.
@@ -460,7 +441,9 @@ supported.  For more information about JMX, see the xref:manual::jmx.adoc[JMX] d
 .Subscribing with a predicate expression
 [source,java]
 ----
-String subscribeWithPredicateExpression(String, String, String, int, String, String, boolean)
+String subscribeWithPredicateExpression(
+        String subscribeChannel, String subscriptionId, String destinationUri, int priority,
+        String predicate, String expressionLanguage, boolean update)
 ----
 This operation provides the ability to subscribe to a channel with a predicate expression. The parameters, in order, are
 as follows:
@@ -478,7 +461,9 @@ as follows:
 .Subscribing with a predicate bean
 [source,java]
 ----
-String subscribeWithPredicateBean(String, String, String, int, String, boolean)
+String subscribeWithPredicateBean(
+        String subscribeChannel, String subscriptionId, String destinationUri, int priority,
+        String predicateBean, boolean update)
 ----
 This operation provides the ability to subscribe to a channel with the name of a Predicate that has been bound in the
 registry. The parameters, in order, are as follows:
@@ -495,7 +480,9 @@ registry. The parameters, in order, are as follows:
 .Subscribing with a predicate instance
 [source,java]
 ----
-String subscribeWithPredicateInstance(String, String, String, int, Object, boolean)
+String subscribeWithPredicateInstance(
+        String subscribeChannel, String subscriptionId, String destinationUri, int priority,
+        Object predicate, boolean update)
 ----
 This operation provides the ability to subscribe to a channel with an instance of a Predicate. The parameters, in order,
 are as follows:
@@ -512,7 +499,7 @@ are as follows:
 .Unsubscribing
 [source,java]
 ----
-boolean removeSubscription(String, String)
+boolean removeSubscription(String subscribeChannel, String subscriptionId)
 ----
 This operation provides the ability to unsubscribe from a channel. The parameters, in order, are as follows:
 

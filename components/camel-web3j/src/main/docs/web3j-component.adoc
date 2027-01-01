@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: blockchain
 
 The Ethereum blockchain component uses the
 https://github.com/web3j/web3j[web3j] client
@@ -21,30 +18,20 @@ API and allows you to interact with Ethereum compatible nodes such as:
 * https://github.com/jpmorganchase/quorum/wiki[Quorum]
 * https://infura.io[Infura]
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-web3j</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="web3j:// with a host:port or a local IPC path; tables of options and headers; all URI options can also be set as exchange headers",summary-hash=5c98f995]
+[summary="web3j:// with a host:port or a local IPC path; tables of options and headers; all URI options can also be set as exchange headers",summary-hash=ab6fcd7f]
 == URI Format
 
 ----
 web3j://<local/remote host:port or local IPC path>[?options]
 ----
 
+include::partial$component-options-links.adoc[]
 
 All URI options can also be set as exchange headers.
 
-[summary="Java, XML and YAML: ETH_BLOCK_HASH_OBSERVABLE consumer, ETH_GET_BLOCK_BY_HASH with BLOCK_HASH and fullTransactionObjects, ETH_GET_BALANCE",summary-hash=f91941ea]
+[summary="Java, XML and YAML: ETH_BLOCK_HASH_OBSERVABLE consumer, ETH_GET_BLOCK_BY_HASH with BLOCK_HASH and fullTransactionObjects, ETH_GET_BALANCE",summary-hash=63e9dd95]
 == Examples
 
 Listen for new mined blocks and send the block hash to a jms queue:
@@ -120,7 +107,9 @@ YAML::
       steps:
         - setHeader:
             name: BLOCK_HASH
-            simple: "${body}"
+            expression:
+              simple:
+                expression: "${body}"
         - to:
             uri: "web3j://http://127.0.0.1:7545"
             parameters:

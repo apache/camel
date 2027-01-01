@@ -7,12 +7,10 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: ai
 //Manually maintained attributes
 :group: AI
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: ollama
 
 The Spring AI Embeddings component provides support for computing embeddings using https://docs.spring.io/spring-ai/reference/api/embeddings.html[Spring AI embedding models].
 
@@ -28,12 +26,16 @@ Embeddings are numerical vector representations of text that capture semantic re
 This is a low-level component for direct embedding computation. For most use cases, you can use the `camel-spring-ai-chat` component with appropriate configuration for RAG scenarios, or the `camel-spring-ai-vector-store` component which can handle embeddings automatically without requiring this component directly.
 ====
 
-[summary="The spring-ai-embeddings:embeddingId URI, where embeddingId names the endpoint; the tables of options and headers",summary-hash=c7c8d305]
+include::partial$component-facts.adoc[]
+
+[summary="The spring-ai-embeddings:embeddingId URI, where embeddingId names the endpoint; the tables of options and headers",summary-hash=107579cf]
 == URI format
 
 ----
 spring-ai-embeddings:embeddingId[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *embeddingId* can be any string to uniquely identify the endpoint
 

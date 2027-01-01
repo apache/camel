@@ -46,6 +46,8 @@ public class KafkaComponentConfigurer extends PropertyConfigurerSupport implemen
         case "batchingIntervalMs": getOrCreateConfiguration(target).setBatchingIntervalMs(property(camelContext, java.lang.Integer.class, value)); return true;
         case "breakonfirsterror":
         case "breakOnFirstError": getOrCreateConfiguration(target).setBreakOnFirstError(property(camelContext, boolean.class, value)); return true;
+        case "breakonfirsterrordelayms":
+        case "breakOnFirstErrorDelayMs": getOrCreateConfiguration(target).setBreakOnFirstErrorDelayMs(property(camelContext, long.class, value)); return true;
         case "bridgeerrorhandler":
         case "bridgeErrorHandler": target.setBridgeErrorHandler(property(camelContext, boolean.class, value)); return true;
         case "brokers": getOrCreateConfiguration(target).setBrokers(property(camelContext, java.lang.String.class, value)); return true;
@@ -116,6 +118,10 @@ public class KafkaComponentConfigurer extends PropertyConfigurerSupport implemen
         case "kerberosConfigLocation": getOrCreateConfiguration(target).setKerberosConfigLocation(property(camelContext, java.lang.String.class, value)); return true;
         case "kerberosinitcmd":
         case "kerberosInitCmd": getOrCreateConfiguration(target).setKerberosInitCmd(property(camelContext, java.lang.String.class, value)); return true;
+        case "kerberoskeytab":
+        case "kerberosKeytab": getOrCreateConfiguration(target).setKerberosKeytab(property(camelContext, java.lang.String.class, value)); return true;
+        case "kerberosprincipal":
+        case "kerberosPrincipal": getOrCreateConfiguration(target).setKerberosPrincipal(property(camelContext, java.lang.String.class, value)); return true;
         case "kerberosprincipaltolocalrules":
         case "kerberosPrincipalToLocalRules": getOrCreateConfiguration(target).setKerberosPrincipalToLocalRules(property(camelContext, java.lang.String.class, value)); return true;
         case "kerberosrenewjitter":
@@ -328,6 +334,8 @@ public class KafkaComponentConfigurer extends PropertyConfigurerSupport implemen
         case "batchingIntervalMs": return java.lang.Integer.class;
         case "breakonfirsterror":
         case "breakOnFirstError": return boolean.class;
+        case "breakonfirsterrordelayms":
+        case "breakOnFirstErrorDelayMs": return long.class;
         case "bridgeerrorhandler":
         case "bridgeErrorHandler": return boolean.class;
         case "brokers": return java.lang.String.class;
@@ -398,6 +406,10 @@ public class KafkaComponentConfigurer extends PropertyConfigurerSupport implemen
         case "kerberosConfigLocation": return java.lang.String.class;
         case "kerberosinitcmd":
         case "kerberosInitCmd": return java.lang.String.class;
+        case "kerberoskeytab":
+        case "kerberosKeytab": return java.lang.String.class;
+        case "kerberosprincipal":
+        case "kerberosPrincipal": return java.lang.String.class;
         case "kerberosprincipaltolocalrules":
         case "kerberosPrincipalToLocalRules": return java.lang.String.class;
         case "kerberosrenewjitter":
@@ -606,6 +618,8 @@ public class KafkaComponentConfigurer extends PropertyConfigurerSupport implemen
         case "batchingIntervalMs": return getOrCreateConfiguration(target).getBatchingIntervalMs();
         case "breakonfirsterror":
         case "breakOnFirstError": return getOrCreateConfiguration(target).isBreakOnFirstError();
+        case "breakonfirsterrordelayms":
+        case "breakOnFirstErrorDelayMs": return getOrCreateConfiguration(target).getBreakOnFirstErrorDelayMs();
         case "bridgeerrorhandler":
         case "bridgeErrorHandler": return target.isBridgeErrorHandler();
         case "brokers": return getOrCreateConfiguration(target).getBrokers();
@@ -676,6 +690,10 @@ public class KafkaComponentConfigurer extends PropertyConfigurerSupport implemen
         case "kerberosConfigLocation": return getOrCreateConfiguration(target).getKerberosConfigLocation();
         case "kerberosinitcmd":
         case "kerberosInitCmd": return getOrCreateConfiguration(target).getKerberosInitCmd();
+        case "kerberoskeytab":
+        case "kerberosKeytab": return getOrCreateConfiguration(target).getKerberosKeytab();
+        case "kerberosprincipal":
+        case "kerberosPrincipal": return getOrCreateConfiguration(target).getKerberosPrincipal();
         case "kerberosprincipaltolocalrules":
         case "kerberosPrincipalToLocalRules": return getOrCreateConfiguration(target).getKerberosPrincipalToLocalRules();
         case "kerberosrenewjitter":

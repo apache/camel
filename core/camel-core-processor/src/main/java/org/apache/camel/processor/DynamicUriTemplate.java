@@ -18,6 +18,7 @@ package org.apache.camel.processor;
 
 import java.net.URISyntaxException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -39,6 +40,9 @@ import org.slf4j.LoggerFactory;
  * Such an option keeps the text that is written in the uri template, so the endpoint evaluates the template once, as
  * with a static uri, and a value taken from the message is used as it is. Such an option that the uri template does not
  * have (it is only in the computed uri) is rejected.
+ * <p>
+ * An option that only the producer evaluates (see {@link EndpointUriFactory#producerExpressionPropertyNames()}) is not
+ * such an option for poll and pollEnrich, which use a consumer: it gets the computed value.
  */
 final class DynamicUriTemplate {
 
@@ -68,9 +72,9 @@ final class DynamicUriTemplate {
      * @param  uri      the dynamic uri as written in the route
      * @param  producer whether the uri is for a producer (and not a consumer, such as with pollEnrich); the path
      *                  options that are evaluated for each message are producer options, so the path is only kept for a
-     *                  producer
-     * @return          the template, or <tt>null</tt> if the endpoint has no option that is evaluated as an expression,
-     *                  or the scheme of the uri is not known before it is computed
+     *                  producer, and so are the options that only the producer evaluates
+     * @return          the template, or <tt>null</tt> if the endpoint has no option that its producer (or consumer)
+     *                  evaluates as an expression, or the scheme of the uri is not known before it is computed
      */
     static DynamicUriTemplate create(CamelContext context, String uri, boolean producer) {
         if (uri == null || uri.startsWith("language:")) {
@@ -83,7 +87,16 @@ final class DynamicUriTemplate {
                 return null;
             }
             EndpointUriFactory factory = context.getCamelContextExtension().getEndpointUriFactory(scheme);
-            if (factory == null || factory.expressionPropertyNames().isEmpty()) {
+            if (factory == null) {
+                return null;
+            }
+            Set<String> expressionNames = factory.expressionPropertyNames();
+            if (!producer && !factory.producerExpressionPropertyNames().isEmpty()) {
+                // a consumer does not evaluate these options, so it must be given the computed value
+                expressionNames = new HashSet<>(expressionNames);
+                expressionNames.removeAll(factory.producerExpressionPropertyNames());
+            }
+            if (expressionNames.isEmpty()) {
                 return null;
             }
             int pos = indexOfQuery(text);
@@ -96,7 +109,7 @@ final class DynamicUriTemplate {
             Map<String, Object> parameters = pos != -1
                     ? URISupport.parseQuery(text.substring(pos + 1), true, true)
                     : Map.of();
-            return new DynamicUriTemplate(text, scheme, path, pathSyntax, parameters, factory.expressionPropertyNames());
+            return new DynamicUriTemplate(text, scheme, path, pathSyntax, parameters, expressionNames);
         } catch (Exception e) {
             LOG.debug("Cannot parse the dynamic uri: {} as an uri template due to: {}. This exception is ignored.",
                     URISupport.sanitizeUri(uri), e.getMessage(), e);

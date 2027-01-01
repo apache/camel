@@ -7,33 +7,22 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cloud
 //Manually maintained attributes
 :group: Huawei Cloud
 
-*Since Camel {since}*
-
-*{component-header}*
-
 Huawei Cloud Identity and Access Management (IAM) component allows you to integrate with https://www.huaweicloud.com/intl/en-us/product/iam.html[IAM] provided by Huawei Cloud.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-huaweicloud-iam</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="hwcloud-iam:operation URI; the tables of component options, endpoint options and headers",summary-hash=a190c25c]
+[summary="hwcloud-iam:operation URI; the tables of component options, endpoint options and headers",summary-hash=94087b7b]
 == URI Format
 
 ----
 hwcloud-iam:operation[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 [summary="Exchange properties, supported IAM operations, update options in the body, result JSON and the ServiceKeys bean",summary-hash=e3b0c442]
 == Usage
@@ -65,7 +54,7 @@ If any of the above properties are set, they will override their corresponding q
 - getGroupUsers - `groupId` is *required*
 - updateGroup - `groupId` is *required*
 
-[summary="updateUser body as UpdateUserOption or JSON, updateGroup as KeystoneUpdateGroupOption or JSON; Java, XML, YAML; other bodies fail",summary-hash=e454c050]
+[summary="updateUser body as UpdateUserOption or JSON, updateGroup as KeystoneUpdateGroupOption or JSON; Java, XML, YAML; other bodies fail",summary-hash=63101e69]
 === Passing Options Through Exchange Body
 There are many options that can be submitted to https://support.huaweicloud.com/en-us/api-iam/iam_08_0011.html[update a user] (Table 4) or to https://support.huaweicloud.com/en-us/api-iam/iam_09_0004.html[update a group] (Table 4). Since there are multiple user/group options, they must be passed through the exchange body.
 
@@ -113,7 +102,9 @@ YAML::
       uri: direct:triggerRoute
       steps:
         - setBody:
-            constant: '{"name":"user","description":"employee","email":"user@email.com"}'
+            expression:
+              constant:
+                expression: '{"name":"user","description":"employee","email":"user@email.com"}'
         - to:
             uri: hwcloud-iam:updateUser
             parameters:
@@ -168,7 +159,9 @@ YAML::
       uri: direct:triggerRoute
       steps:
         - setBody:
-            constant: '{"name":"group","description":"employees","domain_id":"1234"}'
+            expression:
+              constant:
+                expression: '{"name":"group","description":"employees","domain_id":"1234"}'
         - to:
             uri: hwcloud-iam:updateGroup
             parameters:
@@ -191,7 +184,7 @@ The operations set the exchange body to the JSON of their result, as text: the a
 {"domain_id":"1234","name":"user","email":"user@email.com","pwd_status":true}
 ----
 
-[summary="Keep accessKey and secretKey out of the URI in a ServiceKeys bean referenced with serviceKeys=#bean; Java, XML and YAML",summary-hash=44aacce0]
+[summary="Keep accessKey and secretKey out of the URI in a ServiceKeys bean referenced with serviceKeys=#bean; Java, XML and YAML",summary-hash=b7a0df26]
 === Using ServiceKey Configuration Bean
 
 Access key and secret keys are required to authenticate against cloud IAM service. You can avoid having them being exposed
@@ -202,9 +195,11 @@ Check the following code snippets:
 
 [source,xml]
 ----
-<bean id="myServiceKeyConfig" class="org.apache.camel.component.huaweicloud.common.models.ServiceKeys">
-   <property name="accessKey" value="your_access_key" />
-   <property name="secretKey" value="your_secret_key" />
+<bean name="myServiceKeyConfig" type="org.apache.camel.component.huaweicloud.common.models.ServiceKeys">
+  <properties>
+    <property key="accessKey" value="your_access_key"/>
+    <property key="secretKey" value="your_secret_key"/>
+  </properties>
 </bean>
 ----
 
@@ -250,13 +245,19 @@ YAML::
       steps:
         - setProperty:
             name: CamelHwCloudIamOperation
-            constant: listUsers
+            expression:
+              constant:
+                expression: listUsers
         - setProperty:
             name: CamelHwCloudIamUserId
-            constant: your_user_id
+            expression:
+              constant:
+                expression: your_user_id
         - setProperty:
             name: CamelHwCloudIamGroupId
-            constant: your_group_id
+            expression:
+              constant:
+                expression: your_group_id
         - to:
             uri: hwcloud-iam:listUsers
             parameters:

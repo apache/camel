@@ -7,35 +7,23 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: transformation
 
 The StAX component allows messages to be processed through a SAX
 http://download.oracle.com/javase/6/docs/api/org/xml/sax/ContentHandler.html[ContentHandler]. +
 Another feature of this component is to allow iterating over JAXB
 records using StAX, for example, using the xref:eips:split-eip.adoc[Split EIP].
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-stax</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="stax:content-handler-class, or stax:#myHandler looked up per message; a singleton bean is shared by concurrent messages, use prototype scope",summary-hash=50f64286]
+[summary="stax:content-handler-class, or stax:#myHandler looked up per message; a singleton bean is shared by concurrent messages, use prototype scope",summary-hash=956ba422]
 == URI format
 
 ----
 stax:content-handler-class
 ----
+
+include::partial$component-options-links.adoc[]
 
 example:
 
@@ -96,7 +84,7 @@ For example, with a counting handler that has a `getNumber()` method:
             message: "The file has ${body.number} elements"
 ----
 
-[summary="JAXB Records and Record classes; split(stax(Record.class)).streaming(), namespace aware toggle; StAXBuilder bean in Spring XML and YAML",summary-hash=81aa52b1]
+[summary="JAXB Records and Record classes; split(stax(Record.class)).streaming(), namespace aware toggle; StAXBuilder bean in XML and YAML",summary-hash=1e5c8737]
 === Iterate over a collection using JAXB and StAX
 
 First, we suppose you have JAXB objects.
@@ -205,34 +193,36 @@ from("file:target/in")
         .to("mock:records");
 ----
 
-Alternatively, the example above can use a bean for the `StAXBuilder`, as follows in Spring XML or YAML:
+Alternatively, the example above can use a bean for the `StAXBuilder`, as follows in XML or YAML:
 
 [tabs]
 ====
-Spring XML::
+XML::
 +
 [source,xml]
 ----
+<camel>
   <!-- use STaXBuilder to create the expression we want to use in the route below for splitting the XML file -->
-  <!-- notice we use the factory-method to define the stax method, and to pass in the parameter as a constructor-arg -->
-  <bean id="staxRecord" class="org.apache.camel.component.stax.StAXBuilder" factory-method="stax">
-    <!-- FQN class name of the POJO with the JAXB annotations -->
-    <constructor-arg index="0" value="org.apache.camel.component.stax.model.Record"/>
+  <!-- notice we use the factoryMethod to define the stax method, and to pass in the parameter as a constructor -->
+  <bean name="staxRecord" type="org.apache.camel.component.stax.StAXBuilder" factoryMethod="stax">
+    <constructors>
+      <!-- FQN class name of the POJO with the JAXB annotations -->
+      <constructor index="0" value="org.apache.camel.component.stax.model.Record"/>
+    </constructors>
   </bean>
 
-  <camelContext xmlns="http://camel.apache.org/schema/spring">
-    <route>
-      <!-- pickup XML files -->
-      <from uri="file:target/in"/>
-      <split streaming="true">
-        <!-- split the file using StAX (ref to bean above) -->
-        <!-- and use streaming mode in the splitter -->
-        <ref>staxRecord</ref>
-        <!-- and send each split to a mock endpoint, which will be a Record POJO instance -->
-        <to uri="mock:records"/>
-      </split>
-    </route>
-  </camelContext>
+  <route>
+    <!-- pickup XML files -->
+    <from uri="file:target/in"/>
+    <split streaming="true">
+      <!-- split the file using StAX (ref to bean above) -->
+      <!-- and use streaming mode in the splitter -->
+      <ref>staxRecord</ref>
+      <!-- and send each split to a mock endpoint, which will be a Record POJO instance -->
+      <to uri="mock:records"/>
+    </split>
+  </route>
+</camel>
 ----
 
 YAML::

@@ -6,7 +6,7 @@
     "interfaceType": "org.apache.camel.cluster.CamelClusterService",
     "title": "Kubernetes Cluster Service",
     "description": "Elects a leader among the pods of a Camel cluster with a Kubernetes Lease or ConfigMap resource",
-    "deprecated": true,
+    "deprecated": false,
     "groupId": "org.apache.camel",
     "artifactId": "camel-kubernetes",
     "version": "4.25.0-SNAPSHOT",

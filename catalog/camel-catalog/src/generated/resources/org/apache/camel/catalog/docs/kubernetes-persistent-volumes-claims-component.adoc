@@ -7,16 +7,18 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: container,cloud
 //Manually maintained attributes
 :group: Kubernetes
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The Kubernetes Persistent Volume Claim component is one of xref:kubernetes-summary.adoc[Kubernetes Components] which
 provides a producer to execute Kubernetes Persistent Volume Claims (PVC) operations.
 
+See xref:kubernetes-summary.adoc#_connecting_to_the_cluster[Connecting to the cluster] for the login, and for the role that a pod needs.
+
+include::partial$component-facts.adoc[]
+
+include::partial$component-options-links.adoc[]
 
 [summary="The supported producer operations on Persistent Volume Claims, list to delete",summary-hash=e3b0c442]
 == Usage
@@ -34,7 +36,7 @@ provides a producer to execute Kubernetes Persistent Volume Claims (PVC) operati
 [summary="Producer examples listing PVCs, all of them or by labels",summary-hash=e3b0c442]
 == Example
 
-[summary="listPersistentVolumesClaims in Java, XML and YAML; ByLabels in Java with the CamelKubernetesPersistentVolumesClaimsLabels Map header",summary-hash=2af51ff9]
+[summary="listPersistentVolumesClaims in Java, XML and YAML; ByLabels in Java with the CamelKubernetesPersistentVolumesClaimsLabels Map header",summary-hash=70f3f7ec]
 === Kubernetes Persistent Volume Claims Producer Examples
 
 - `listPersistentVolumesClaims`: this operation lists the PVCs on a kubernetes cluster
@@ -46,7 +48,7 @@ Java::
 [source,java]
 ----
 from("direct:list")
-    .to("kubernetes-persistent-volumes-claims:///?kubernetesClient=#kubernetesClient&operation=listPersistentVolumesClaims")
+    .to("kubernetes-persistent-volumes-claims:local?operation=listPersistentVolumesClaims")
     .to("mock:result");
 ----
 
@@ -56,7 +58,7 @@ XML::
 ----
 <route>
   <from uri="direct:list"/>
-  <to uri="kubernetes-persistent-volumes-claims:///?kubernetesClient=#kubernetesClient&amp;operation=listPersistentVolumesClaims"/>
+  <to uri="kubernetes-persistent-volumes-claims:local?operation=listPersistentVolumesClaims"/>
   <to uri="mock:result"/>
 </route>
 ----
@@ -70,9 +72,8 @@ YAML::
       uri: direct:list
       steps:
         - to:
-            uri: kubernetes-persistent-volumes-claims:///
+            uri: kubernetes-persistent-volumes-claims:local
             parameters:
-              kubernetesClient: "#kubernetesClient"
               operation: listPersistentVolumesClaims
         - to:
             uri: mock:result
@@ -91,7 +92,7 @@ from("direct:listByLabels")
         exchange.getIn().setHeader("CamelKubernetesPersistentVolumesClaimsLabels",
             Map.of("key1", "value1", "key2", "value2"));
     })
-    .to("kubernetes-persistent-volumes-claims:///?kubernetesClient=#kubernetesClient&operation=listPersistentVolumesClaimsByLabels")
+    .to("kubernetes-persistent-volumes-claims:local?operation=listPersistentVolumesClaimsByLabels")
     .to("mock:result");
 ----
 

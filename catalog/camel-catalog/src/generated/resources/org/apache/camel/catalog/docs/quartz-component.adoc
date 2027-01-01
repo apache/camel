@@ -7,29 +7,16 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only consumer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: scheduling
 
 The Quartz component provides a scheduled delivery of messages using
 the http://www.quartz-scheduler.org/[Quartz Scheduler 2.x].
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+TIP: Is this the right one? See xref:manual::choosing.adoc#_something_that_runs_again_and_again[Which one should I use] for timers.
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-quartz</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
+include::partial$component-facts.adoc[]
 
-
-[summary="quartz://groupName/timerName with cron or simple trigger; default group Camel_ plus the context management name; options and headers tables",summary-hash=735b2a67]
+[summary="quartz://groupName/timerName with cron or simple trigger; default group Camel_ plus the context management name; options and headers tables",summary-hash=b1fbe28e]
 == URI format
 
 ----
@@ -38,6 +25,8 @@ quartz://groupName/timerName?options
 quartz://groupName/timerName?cron=expression
 quartz://timerName?cron=expression
 ----
+
+include::partial$component-options-links.adoc[]
 
 The component uses either a `CronTrigger` or a `SimpleTrigger`. If no
 cron expression is provided, the component uses a simple trigger. If no
@@ -49,7 +38,7 @@ followed by the management name of the CamelContext.
 
 Each endpoint represents a different timer (in Quartz terms, a `Trigger` and ``JobDetail`).
 
-[summary="Default org/quartz/quartz.properties; propertiesFile, properties and propertiesRef component options and their precedence; WARN for a root file",summary-hash=e84dbedd]
+[summary="Default org/quartz/quartz.properties; propertiesFile, properties and propertiesRef component options and their precedence; WARN for a root file",summary-hash=86bae8fa]
 === Configuring quartz.properties file
 
 By default, the Camel Quartz component loads the `quartz.properties` file
@@ -67,12 +56,14 @@ The Quartz properties are set with the component options `properties`, `properti
 such as `camel.component.quartz.properties-file=classpath:quartz.properties`, and not in the endpoint URI.
 The `properties` option takes precedence over `propertiesRef`, which takes precedence over `propertiesFile`.
 
-For example, on a `QuartzComponent` bean in Spring XML:
+For example, on a `QuartzComponent` bean:
 
 [source,xml]
 ----
-<bean id="quartz" class="org.apache.camel.component.quartz.QuartzComponent">
-    <property name="propertiesFile" value="com/mycompany/myquartz.properties"/>
+<bean name="quartz" type="org.apache.camel.component.quartz.QuartzComponent">
+  <properties>
+    <property key="propertiesFile" value="com/mycompany/myquartz.properties"/>
+  </properties>
 </bean>
 ----
 

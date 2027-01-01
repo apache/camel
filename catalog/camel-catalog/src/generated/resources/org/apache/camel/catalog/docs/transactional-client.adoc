@@ -1,167 +1,28 @@
 = Transactional Client
 :tabs-sync-option:
 
-Camel supports the
-http://www.enterpriseintegrationpatterns.com/TransactionalClient.html[Transactional
-Client] from the xref:enterprise-integration-patterns.adoc[EIP patterns]
-using JTA transactions.
+In a transaction, all changes happen, or none of them. The most common use is a route that changes more than one row in a database, or that reads a message from a
+queue and stores it in a database. It is the https://www.enterpriseintegrationpatterns.com/TransactionalClient.html[Transactional Client] from the
+xref:enterprise-integration-patterns.adoc[EIP patterns].
 
-How can a client control its transactions with the messaging system?
+image::eip/transaction-steps.svg["When both updates work, the transaction commits. When the second update fails, the transaction rolls back, and the first change is gone too",900]
 
-image::eip/TransactionalClientSolution.gif["The producer of the sender sends the message in a transaction, and the consumer of the receiver receives it in a transaction of its own"]
+[[_using_transactions_in_camel]]
+[summary="transacted after from makes two sql updates one transaction; the second one fails and the first is rolled back; Java, XML and YAML",summary-hash=37f3bc8f]
+== [[_marking_a_route_as_transacted]][[_transaction_example_with_a_database]]Example
 
-Use a Transactional Client—make the client’s session with the messaging system transactional so that the client can specify transaction boundaries.
-
-Transactions are supported by Spring Transactions and also with a JTA Transaction Manager.
-
-Traditionally, a JTA Transaction Manager is included in JEE application servers.
-However, when running microservice applications with Spring Boot, or Quarkus, then
-a third-party JTA transaction manager can be embedded and used.
-
-In Camel transactions are supported by JMS messaging components:
-
-- xref:ROOT:activemq-component.adoc[ActiveMQ 5.x] and xref:ROOT:activemq6-component.adoc[ActiveMQ 6.x]
-- xref:ROOT:jms-component.adoc[JMS] (any JMS broker such as ActiveMQ Artemis)
-- xref:ROOT:sjms-component.adoc[Simple JMS]
-- xref:ROOT:sjms2-component.adoc[Simple JMS 2.x]
-
-And the SQL database components, such as:
-
-- xref:ROOT:jdbc-component.adoc[JDBC]
-- xref:ROOT:jpa-component.adoc[JPA]
-- xref:ROOT:sql-component.adoc[SQL]
-- xref:ROOT:mybatis-component.adoc[MyBatis]
-
-Other components, such as File, FTP and SFTP, HTTP or the cloud storage components, do not take part in the
-transaction: when the transaction rolls back, what they did is not undone. In a transacted route, put such a step
-after the database steps, so that its failure rolls back the database work. When the step succeeds but the commit
-fails afterwards, the step is not undone either. To undo such steps, use the xref:saga-eip.adoc[Saga] EIP with a
-compensation.
-
-[summary="Begin, commit and rollback in Java code vs declarative transactions in Camel, which use the APIs of camel-spring or camel-jta",summary-hash=b10ee779]
-== Understanding Transactions
-
-A transaction is a series of events. The start of a transaction is often named begin, and
-the end is commit (or rollback if the transaction isn’t successfully completed).
-
-If you were to write in Java a locally managed transaction, then it could be something like:
-
-[source,java]
-----
-TransactionManager tm = ...
-Transaction tx = tm.getTransaction();
-try {
-    tx.begin();
-    // code here under transaction
-    tx.commit();
-} catch (Exception e) {
-    tx.rollback();
-}
-----
-
-You start the transaction using the `begin` method. Then you have a series of events to
-do whatever work needs to be done. At the end, you either `commit` or `rollback` the
-transaction, depending on whether an exception is thrown.
-
-You may already be familiar with this principle, and transactions in Camel use the
-same principle at a higher level of abstraction. In Camel transactions, you don’t invoke
-begin and commit methods from Java code; you use declarative transactions, which can
-be configured using Java code or in XML files. Camel doesn't reinvent the wheel and
-implement a transaction manager, which is a complicated piece of technology to build.
-Instead, Camel uses APIs from either `camel-spring` or `camel-jta`.
-
-[summary="Single-resource (local) and multiple-resource (global) transactions, detailed in the two subsections",summary-hash=20bb2769]
-=== Local vs Global Transactions
-
-When talking about transactions, you need to distinguish between single- and
-multiple-resource transactions. The former are also known as local transactions,
-and the latter as global transactions
-
-[summary="One database or messaging system; Spring DataSourceTransactionManager and JmsTransactionManager",summary-hash=545a10a3]
-==== Local Transactions
-
-If you only have a single resource (such as one database, or one messaging system), then
-transactions can be simpler to orchestrate by the transaction manager. This is known as local transactions.
-
-When using local transactions with Spring Transactions, then you can use the dedicated transaction manager
-for the resource type such as:
-
-- `org.springframework.jdbc.datasource.DataSourceTransactionManager`
-- `org.springframework.jms.connection.JmsTransactionManager`
-
-TIP: Consult the Spring documentation for more local transaction managers.
-
-[summary="JMS and JDBC in one transaction need XA: JtaTransactionManager with Atomikos, Narayana or a JEE server, plus vendor setup",summary-hash=9b117112]
-==== Global Transactions
-
-The situation changes when you need to span multiple resources in the
-same transaction, such as JMS and JDBC resources together.
-
-To support multiple resources, you need to use a JTA (XA) capable transaction manager,
-which means using `org.springframework.transaction.jta.JtaTransactionManager` with Spring Transactions.
-
-NOTE: For more information on JTA, see the http://en.wikipedia.org/wiki/Java_Transaction_API[Wikipedia page on the subject].
-here: http://en.wikipedia.org/wiki/X/Open_XA[XA] is also briefly discussed.
-
-That is not all, you also need to use a JTA transaction implementation such as:
-
-- https://www.atomikos.com/[Atomikos]
-- https://narayana.io/[Narayana]
-- A JEE Application Server with JTA
-
-And all of this must be configured correctly to have JTA transaction working.
-You may also need to do special configuration from the vendors of the resources (i.e., database or messaging system)
-to have this work properly with JTA/XA transactions. Consult the documentation of those systems for more details.
-
-[summary="camel-spring uses the Spring TransactionManager API; Spring managers for local JMS and JDBC, a third-party JTA manager for global",summary-hash=e9800b87]
-=== About Spring Transactions
-
-Camel uses Spring Transaction APIs (`camel-spring`) to manage transactions via its `TransactionManager`
-API. Depending on the kinds of resources that are taking part in the transaction,
-an appropriate implementation of the transaction manager must be chosen. Spring
-offers a number of transaction managers out of the box that work for various local
-transactions such as JMS and JDBC. But for global transactions, you must use a third-party
-JTA transaction manager implementation; JTA transaction manager is provided
-by Java EE application servers. Spring doesn't offer that out of the box, only the necessary
-API abstract that Camel uses.
-
-[summary="camel-jta uses the JTA javax.transaction API directly, with a third-party JTA transaction manager or a Java EE server",summary-hash=72c22482]
-=== About JTA Transactions
-
-Camel can also use directly the JTA Transaction APIs (`camel-jta`) to manage transactions via its
-`javax.transaction` API. You must use a third-party
-JTA transaction manager implementation; JTA transaction manager is provided
-by Java EE application servers.
-
-[summary="The steps: set up a Spring or JTA transaction manager, mark routes as transacted, transaction propagations for rare cases",summary-hash=9cf83007]
-== Using Transactions in Camel
-
-In Camel, transactions are used by:
-
-. Setting up transaction manager via either Spring Transactions or JTA Transactions.
-. Marking routes as transacted
-. Using different transaction propagations for rare use-cases
-
-You will later in the two transactional examples further below, see how to set up transaction manager in Camel.
-
-[summary="transacted after from in Java, XML, YAML; route configuration; single manager lookup; auto JdbcTransactionManager in Camel Main; @Primary",summary-hash=249f58b9]
-=== Marking a route as transacted
-
-When using transactions (JTA or Spring Transaction) in Camel then you enable this on routes by using `transacted`
-right after `from` in the routes.
-
-For example, that would be:
+Ann sends money to Bob. Put `transacted` right after `from`, and both updates are in one transaction:
 
 [tabs]
 ====
-
 Java::
 +
 [source,java]
 ----
-from("jms:cheese")
+from("direct:transfer")
     .transacted()
-    .to("bean:foo");
+    .to("sql:update account set balance = balance + :#amount where name = :#to")
+    .to("sql:update account set balance = balance - :#amount where name = :#from");
 ----
 
 XML::
@@ -169,9 +30,10 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="jms:cheese"/>
-    <transacted/>
-    <to uri="bean:foo"/>
+  <from uri="direct:transfer"/>
+  <transacted/>
+  <to uri="sql:update account set balance = balance + :#amount where name = :#to"/>
+  <to uri="sql:update account set balance = balance - :#amount where name = :#from"/>
 </route>
 ----
 
@@ -181,181 +43,253 @@ YAML::
 ----
 - route:
     from:
-      uri: jms:cheese
+      uri: direct:transfer
       steps:
         - transacted: {}
         - to:
-            uri: bean:foo
+            uri: "sql:update account set balance = balance + :#amount where name = :#to"
+        - to:
+            uri: "sql:update account set balance = balance - :#amount where name = :#from"
 ----
-
 ====
 
-When you specify `<transacted/>` in a route, Camel uses transactions for that particular
-route and any other routes that the message may undertake.
+When Ann does not have enough money, the second update fails, because the table has a rule that a balance is never below 0. The first update is rolled back, and the message
+fails with the exception.
 
-The `transacted` applies to the entire route, wherever it is in the route, and the steps keep the order
-they are written in. In the XML and YAML DSL, `transacted` can have nested steps of its own: the steps before it,
-its nested steps and the steps after it all run in the transaction, in that order.
+`transacted` is for the whole route, wherever it is written. For many routes, put it in a xref:manual::route-configuration.adoc[route configuration].
 
-To make many routes transacted, use a xref:manual::route-configuration.adoc[route configuration] with a `transacted`
-instead of a `transacted` in each route.
+[[_about_jta_transactions]]
+[summary="With one DataSource Camel makes the transaction manager itself; Camel CLI, Camel Main, Spring Boot and Quarkus set up; JTA with Narayana for two systems",summary-hash=7e8de233]
+== [[_understanding_transactions]][[_local_vs_global_transactions]][[_local_transactions]][[_global_transactions]][[_about_spring_transactions]]Set Up the Transaction Manager
 
-When a route is specified as `<transacted/>`, then under the hood Camel looks up
-the Spring/JTA transaction manager and uses it.
-This is a convention over configuration.
-
-The convention over configuration applies only when you have a single Spring/JTA transaction
-manager configured. In more complex scenarios, where you either use multiple
-transaction managers or transaction propagation policies, you have to do additional
-configuration.
-
-When there is no transaction manager at all, as with Camel Main and the Camel CLI (`camel run`), and the
-application has exactly one `DataSource`, Camel creates a local `JdbcTransactionManager` for that `DataSource`
-and binds it as `transactionManager`. This needs `camel-spring` and `spring-jdbc` on the classpath. The
-xref:ROOT:sql-component.adoc[SQL] and xref:ROOT:spring-jdbc-component.adoc[Spring JDBC] components take part in
-the transaction, as they get their connections through Spring. The xref:ROOT:jdbc-component.adoc[JDBC] component
-takes its connections from the `DataSource` directly, so it does not.
-
-With two or more transaction managers, a route with `transacted` and no transaction policy fails to start, as Camel
-does not choose one of them (in a Spring application context, it uses the `@Primary` one). Refer to a
-`SpringTransactionPolicy` that has the transaction manager to use, as with `transacted("txRequired")` in the next
-section.
-
-[summary="JMS transacted=true endpoint option vs transacted in the route; acknowledgement, producers in the transaction; two commits, idempotency or XA",summary-hash=0edc90df]
-=== JMS endpoints and transacted routes
-
-The xref:ROOT:jms-component.adoc[JMS] and ActiveMQ components have a `transacted` option of their own, which is not
-the same as `transacted` in the route:
-
-* `transacted=true` on the JMS endpoint (or component) makes the consumer receive and process each message in a JMS
-transaction. When the route fails, the transaction rolls back, and the broker redelivers the message. With one broker
-and no other resource, this is all you need.
-* `transacted` in the route runs the route in a transaction of a Spring or JTA transaction manager, for example to
-include a database.
-* `transacted` in the route does not make the JMS consumer transacted. Without `transacted=true` on the endpoint, and
-with the default acknowledgement mode, the consumer acknowledges the message when it receives it, and the broker does
-not redeliver it when the route fails.
-
-A message that the route sends with the JMS component is part of the transaction of the consumer when the producer uses
-the same connection factory, see
-xref:others:jms-consumer.adoc#_enabling_transacted_consumption[Enabling Transacted Consumption].
-Otherwise, a producer with `transacted=true` sends in a local JMS transaction that is synchronized with the
-transaction of the route (such as a database transaction) and commits right after it. A producer without `transacted`
-sends the message at once, also when the route rolls back later.
-
-With a database transaction manager and a transacted JMS consumer, there are two transactions: the database commits
-first, and the JMS transaction commits after it. When the application stops between the two commits, the database has
-the changes, and the broker redelivers the message. Use an xref:idempotentConsumer-eip.adoc[Idempotent Consumer] to
-detect the redelivered message, or a JTA transaction manager with XA to make it one transaction.
-
-[summary="Thread-bound: route steps and Direct calls are inside; interceptFrom, onCompletion, SEDA and Wire Tap outside; Delay, Throttle, Threads",summary-hash=dc19a2d8]
-=== Transaction boundaries
-
-Spring and JTA transactions are bound to the thread. The transaction of a route covers:
-
-* The steps of the route, also the ones written before `transacted`.
-* The routes that these steps call with xref:ROOT:direct-component.adoc[Direct], as they run in the same thread.
-
-A transacted route that is called with Direct from a route that is not transacted starts its own transaction. The
-transaction ends when the called route returns, so the steps of the caller after the call are outside of it.
-
-These run outside the transaction:
-
-* `interceptFrom` runs before the transaction of its route starts. When the route is called with Direct from a
-transacted route, it runs in the transaction of the caller.
-* `onCompletion` runs after the transaction has ended (committed or rolled back), also with `mode=BeforeConsumer`.
-* A message that the route hands to another thread, such as with xref:ROOT:seda-component.adoc[SEDA] or a
-xref:wireTap-eip.adoc[Wire Tap], is routed outside the transaction.
-
-In a transacted route, the xref:delay-eip.adoc[Delay], xref:throttle-eip.adoc[Throttle] and
-xref:threads-eip.adoc[Threads] EIPs do not hand the message to another thread: they run in the thread of the
-transaction. The transaction stays open while the message waits, so the wait counts towards the timeout of the
-transaction, when it has one.
-
-[summary="Error handler, redeliveries and onException run inside the transaction; begin or commit failures bypass onException; redelivery by the broker",summary-hash=de56c6cf]
-=== Errors and redelivery in a transacted route
-
-The error handler of a transacted route runs inside the transaction, and so do its redeliveries and its
-`onException`. A redelivery retries the failed step in the same transaction, with the same connection, so it does not
-help when that connection is lost. When the error handler does not handle the exception, the transaction is rolled
-back.
-
-A failure to begin, commit or roll back the transaction, such as when the database is down, happens outside the error
-handler: no `onException` of the transacted route runs for it, and the exchange fails with it. To retry the whole
-transaction, let the consumer get the message again, such as a JMS consumer with `transacted=true`, which the broker
-delivers again after the rollback.
-
-[summary="SpringTransactionPolicy beans with PROPAGATION_REQUIRES_NEW and MANDATORY, transacted(ref) per route, transaction name, connection pool sizing",summary-hash=946ecd0a]
-=== Using different transaction propagations
-
-In some rare situations, you may need to use multiple transactions with the same exchange.
-
-For example, an exchange starts off using `PROPAGATION_REQUIRED`, and then you need
-to use another transaction that’s independent of the existing transaction. You can
-do this by using `PROPAGATION_REQUIRES_NEW`, which will start a new transaction.
-
-NOTE: In Camel, a route can only have exactly one transaction policy, which means that if
-you need to change transaction propagation, then you must use a new route.
-
-When the exchange completes, the transaction manager will issue commits
-or rollbacks to these two transactions, which ensures that they both complete at
-the same time. Because two transaction legs are in play, they can have different
-outcomes; for example, transaction 1 can roll back, while transaction 2 commits,
-and vice versa.
-
-In Camel, you need to configure the propagations using `SpringTransactionPolicy`
-as shown in the following Spring XML snippets:
+Camel does not manage the transactions itself. It uses the _transaction manager_ of Spring, or one for the standard JTA. With one database, there is little to do:
 
 [tabs]
 ====
-
-Spring XML::
+Camel CLI::
 +
-[source,xml]
+Camel makes a transaction manager for the one `DataSource`:
++
+.application.properties
+[source,properties]
 ----
-<bean id="txRequired" class="org.apache.camel.spring.spi.SpringTransactionPolicy">
-    <property name="transactionManager" ref="jmsTransactionManager"/>
-</bean>
+camel.jbang.dependencies = camel:sql,com.h2database:h2:2.4.240
 
-<bean id="txRequiresNew" class="org.apache.camel.spring.spi.SpringTransactionPolicy">
-    <property name="transactionManager" ref="jmsTransactionManager"/>
-    <property name="propagationBehaviorName" value="PROPAGATION_REQUIRES_NEW"/>
-</bean>
-
-<bean id="txMandatory" class="org.apache.camel.spring.spi.SpringTransactionPolicy">
-    <property name="transactionManager" ref="jmsTransactionManager"/>
-    <property name="propagationBehaviorName" value="PROPAGATION_MANDATORY"/>
-</bean>
+camel.beans.bank = #class:org.h2.jdbcx.JdbcDataSource
+camel.beans.bank.url = jdbc:h2:mem:bank;DB_CLOSE_DELAY=-1
 ----
++
+Keep `camel:sql` in the dependencies, also when Camel would find it itself. Without it, the route can run without a transaction (https://issues.apache.org/jira/browse/CAMEL-29084[CAMEL-29084]).
+
+Camel Main::
++
+Camel makes a transaction manager for the one `DataSource`. Add `camel-spring` to `camel-sql`.
+
+Spring Boot::
++
+Spring Boot makes the `DataSource` and the transaction manager from `spring.datasource.*`. Add `spring-boot-starter-jdbc` to `camel-sql-starter`.
+
+Quarkus::
++
+Add `camel-quarkus-jta` to `camel-quarkus-sql`. It uses the transaction manager of Quarkus, which is Narayana.
 ====
 
-A `SpringTransactionPolicy` can also set the `name` of its transactions, such as
-`<property name="name" value="txOrders"/>`. The Spring transaction manager logs it at `DEBUG` level
-(`Creating new transaction with name [txOrders]`), and `TransactionSynchronizationManager.getCurrentTransactionName()`
-returns it. Without it, the name is `null`.
+Look in the log at the start. A line such as _Using a local JdbcTransactionManager for transacted routes_ says that it works. The warning _the route runs without a transaction_ says that it
+does not.
 
-Then we have routes where each of the routes uses their different policy:
+[cols="1,2",options="header"]
+|===
+| Your route changes | What you need
+
+| One database
+| The transaction manager of this database, such as `JdbcTransactionManager` or `JpaTransactionManager`
+
+| One message broker
+| Only `transacted=true` on the JMS endpoint. See <<_jms_endpoints_and_transacted_routes,A Message Queue and a Database>>.
+
+| A database and a broker, and it is fine when a message comes again
+| `transacted=true` on the JMS endpoint, and `transacted` in the route with the transaction manager of the database. This is enough for most applications.
+
+| Two databases, or a database and a broker, as one transaction
+| A JTA transaction manager with XA, such as https://www.narayana.io/[Narayana] or https://www.atomikos.com/[Atomikos]. The database driver and the JMS client must support XA too.
+
+| Web services and other systems without transactions
+| A xref:saga-eip.adoc[Saga]
+|===
+
+With two or more transaction managers, a route with `transacted` does not start, because Camel does not choose one. With Spring, it takes the one with `@Primary`. Otherwise, give the
+route a <<_using_different_transaction_propagations,policy>> with the right one.
+
+[summary="SQL, Spring JDBC, JPA, MyBatis and JMS take part; JDBC, files, HTTP and cloud storage do not, and are not undone",summary-hash=794e04be]
+== Which Components Take Part
+
+[cols="1,2",options="header"]
+|===
+| Component | In the transaction
+
+| xref:ROOT:sql-component.adoc[SQL], xref:ROOT:spring-jdbc-component.adoc[Spring JDBC], xref:ROOT:jpa-component.adoc[JPA]
+| Yes
+
+| xref:ROOT:mybatis-component.adoc[MyBatis]
+| Yes, with some xref:ROOT:mybatis-component.adoc#_participating_in_transactions[configuration]
+
+| xref:ROOT:jms-component.adoc[JMS], xref:ROOT:activemq6-component.adoc[ActiveMQ]
+| Yes, see <<_jms_endpoints_and_transacted_routes,below>>
+
+| xref:ROOT:sjms-component.adoc[Simple JMS]
+| Only its own transaction with the broker
+
+| xref:ROOT:kafka-component.adoc[Kafka]
+| Only its own, see xref:others:kafka-transactions.adoc[Kafka transactions]
+
+| xref:ROOT:jdbc-component.adoc[JDBC]
+| No. Use Spring JDBC instead.
+
+| Files, FTP, HTTP, cloud storage and all others
+| No. What they did stays, also after a rollback.
+|===
+
+TIP: Put a step that does not take part, such as an HTTP call, after the database steps. When it fails, the database is rolled back.
+
+[[_transaction_boundaries]]
+[summary="The steps of the route and of routes called with direct; not SEDA, Wire Tap, onCompletion, interceptFrom",summary-hash=6349f953]
+== Which Steps Are in the Transaction
+
+A transaction belongs to one thread. So a step in another thread is not part of it:
+
+[cols="1,1,2",options="header"]
+|===
+| Step | In the transaction | Why
+
+| The steps of the route
+| Yes
+| Also the ones before `transacted`
+
+| A route that is called with xref:ROOT:direct-component.adoc[Direct]
+| Yes
+| It runs in the same thread
+
+| A route that is called with xref:ROOT:seda-component.adoc[SEDA] or xref:wireTap-eip.adoc[Wire Tap]
+| No
+| It runs in another thread
+
+| `onCompletion`
+| No
+| It runs after the commit or the rollback
+
+| `interceptFrom`
+| No
+| It runs before the transaction starts
+|===
+
+When a route without `transacted` calls one that has it, the transaction is only for the called route. It ends when this route returns.
+
+Keep a transaction short, because it holds a connection and locks rows. Also xref:delay-eip.adoc[Delay], xref:throttle-eip.adoc[Throttle] and
+xref:threads-eip.adoc[Threads] keep it open while the message waits: in a transacted route, they do not use another thread.
+
+[[_errors_and_redelivery_in_a_transacted_route]]
+[summary="A handled exception commits the transaction; markRollbackOnly rolls back and still answers; redelivery runs in the same transaction; commit failures",summary-hash=7f043ede]
+== When a Step Fails
+
+WARNING: An exception that you handle does not roll back. After `handled(true)` or a `doCatch`, the transaction commits, and what was done before the error stays.
+
+To answer the caller with a message of your own _and_ roll back, add `markRollbackOnly`:
 
 [tabs]
 ====
-
 Java::
 +
 [source,java]
 ----
-from("activemq:queue:inbox")
-    .transacted("txRequired")
-    .to("direct:audit")
-    .to("direct:order")
-    .to("activemq:queue:order");
+onException(Exception.class)
+    .handled(true)
+    .setBody(constant("The transfer is not possible"))
+    .markRollbackOnly();
 
-from("direct:audit")
-    .transacted("txRequiresNew")
-    .bean("auditLogService", "insertAuditLog");
+from("direct:transfer")
+    .transacted()
+    .to("sql:update account set balance = balance + :#amount where name = :#to")
+    .to("sql:update account set balance = balance - :#amount where name = :#from");
+----
 
-from("direct:order")
-    .transacted("txMandatory")
-    .bean("orderService", "insertOrder");
+XML::
++
+[source,xml]
+----
+<camel>
+
+  <routeConfiguration>
+    <onException>
+      <exception>java.lang.Exception</exception>
+      <handled>
+        <constant>true</constant>
+      </handled>
+      <setBody>
+        <constant>The transfer is not possible</constant>
+      </setBody>
+      <rollback markRollbackOnly="true"/>
+    </onException>
+  </routeConfiguration>
+
+  <route>
+    <from uri="direct:transfer"/>
+    <transacted/>
+    <to uri="sql:update account set balance = balance + :#amount where name = :#to"/>
+    <to uri="sql:update account set balance = balance - :#amount where name = :#from"/>
+  </route>
+
+</camel>
+----
+
+YAML::
++
+[source,yaml]
+----
+- onException:
+    exception:
+      - java.lang.Exception
+    handled:
+      constant:
+        expression: "true"
+    steps:
+      - setBody:
+          expression:
+            constant:
+              expression: The transfer is not possible
+      - rollback:
+          markRollbackOnly: true
+- route:
+    from:
+      uri: direct:transfer
+      steps:
+        - transacted: {}
+        - to:
+            uri: "sql:update account set balance = balance + :#amount where name = :#to"
+        - to:
+            uri: "sql:update account set balance = balance - :#amount where name = :#from"
+----
+====
+
+* The error handler and its redeliveries run in the same transaction, with the same connection. So a redelivery does not help when the connection is lost. Let the broker send the message again
+instead.
+* When the transaction itself cannot start or commit, such as when the database is down, `onException` of this route is not called. The message fails with this exception.
+
+[[_transaction_example_with_jms]]
+[summary="Table of transacted on the JMS endpoint and in the route, and what happens to the row and the message when the route fails; connection factory as a bean for sends; duplicates after a crash",summary-hash=684309c9]
+== [[_jms_endpoints_and_transacted_routes]]A Message Queue and a Database
+
+There are two settings with the same name. `transacted=true` on the JMS endpoint is for the message, and `transacted` in the route is for the database. This route has both:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("jms:queue:orders?transacted=true")
+    .transacted()
+    .to("sql:insert into orders (id, item) values (:#id, :#item)")
+    .to("bean:check");
 ----
 
 XML::
@@ -363,23 +297,10 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="activemq:queue:inbox"/>
-    <transacted ref="txRequired"/>
-    <to uri="direct:audit"/>
-    <to uri="direct:order"/>
-    <to uri="activemq:queue:order"/>
-</route>
-
-<route>
-    <from uri="direct:audit"/>
-    <transacted ref="txRequiresNew"/>
-    <bean ref="auditLogService" method="insertAuditLog"/>
-</route>
-
-<route>
-    <from uri="direct:order"/>
-    <transacted ref="txMandatory"/>
-    <bean ref="orderService" method="insertOrder"/>
+  <from uri="jms:queue:orders?transacted=true"/>
+  <transacted/>
+  <to uri="sql:insert into orders (id, item) values (:#id, :#item)"/>
+  <to uri="bean:check"/>
 </route>
 ----
 
@@ -389,301 +310,188 @@ YAML::
 ----
 - route:
     from:
-      uri: activemq:queue:inbox
+      uri: jms:queue:orders?transacted=true
+      steps:
+        - transacted: {}
+        - to:
+            uri: "sql:insert into orders (id, item) values (:#id, :#item)"
+        - to:
+            uri: bean:check
+----
+====
+
+When the last step fails:
+
+[cols="1,1,2,2",options="header"]
+|===
+| On the endpoint | In the route | The row in the database | The message
+
+| yes
+| yes
+| Rolled back
+| Comes again
+
+| yes
+| no
+| Stays, and there is one more for each attempt
+| Comes again
+
+| no
+| yes
+| Rolled back
+| *Lost*
+
+| no
+| no
+| Stays
+| *Lost*
+|===
+
+After some attempts, the broker moves the message to its dead letter queue.
+
+[summary="With one connection factory bean the sent message is part of the transaction; with broker-url on ActiveMQ each endpoint has its own and the message is sent at once",summary-hash=5fa3d0bd]
+=== Messages That the Route Sends
+
+A message that you send in such a route should only go out when the route works. For this, give the JMS component a connection factory as a bean:
+
+[source,properties]
+----
+camel.beans.broker = #class:org.apache.activemq.ActiveMQConnectionFactory
+camel.beans.broker.brokerURL = tcp://localhost:61616
+
+camel.component.activemq6.connection-factory = #bean:broker
+camel.component.activemq6.transacted = true
+----
+
+With `broker-url` on the ActiveMQ component instead, each endpoint has a connection factory of its own. Then the message can go out at once, and again for each attempt. See also
+xref:others:jms-consumer.adoc#_enabling_transacted_consumption[Enabling Transacted Consumption].
+
+[summary="The database commits first, then the broker; a stop between them delivers the message again; Idempotent Consumer or XA",summary-hash=ce9d60c8]
+=== The Same Message Twice
+
+There are two transactions here: the database commits first, and then the broker. When the application stops between the two, the row is there, and the message comes again. So look if the order
+is there already, such as with an xref:idempotentConsumer-eip.adoc[Idempotent Consumer] that uses the same database. With JTA and XA, it is one transaction, but this is slower and more to set up.
+
+[[_using_different_transaction_propagations]]
+[summary="SpringTransactionPolicy with PROPAGATION_REQUIRES_NEW so an audit row stays after a rollback; transacted(ref); two connections per message; Java, XML and YAML",summary-hash=d6c0cbe0]
+== Keep Something After a Rollback
+
+An audit log must also have the transfers that failed. So this row needs a transaction of its own. Give the route a _policy_ with the _propagation_ `PROPAGATION_REQUIRES_NEW`:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:transfer")
+    .transacted("tx")
+    .to("direct:audit")
+    .to("sql:update account set balance = balance + :#amount where name = :#to")
+    .to("sql:update account set balance = balance - :#amount where name = :#from");
+
+from("direct:audit")
+    .transacted("txNew")
+    .to("sql:insert into audit (name, amount) values (:#from, :#amount)");
+----
+
+XML::
++
+[source,xml]
+----
+<camel>
+
+  <route>
+    <from uri="direct:transfer"/>
+    <transacted ref="tx"/>
+    <to uri="direct:audit"/>
+    <to uri="sql:update account set balance = balance + :#amount where name = :#to"/>
+    <to uri="sql:update account set balance = balance - :#amount where name = :#from"/>
+  </route>
+
+  <route>
+    <from uri="direct:audit"/>
+    <transacted ref="txNew"/>
+    <to uri="sql:insert into audit (name, amount) values (:#from, :#amount)"/>
+  </route>
+
+</camel>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:transfer
       steps:
         - transacted:
-            ref: txRequired
+            ref: tx
         - to:
             uri: direct:audit
         - to:
-            uri: direct:order
+            uri: "sql:update account set balance = balance + :#amount where name = :#to"
         - to:
-            uri: activemq:queue:order
+            uri: "sql:update account set balance = balance - :#amount where name = :#from"
 - route:
     from:
       uri: direct:audit
       steps:
         - transacted:
-            ref: txRequiresNew
-        - bean:
-            ref: auditLogService
-            method: insertAuditLog
-- route:
-    from:
-      uri: direct:order
-      steps:
-        - transacted:
-            ref: txMandatory
-        - bean:
-            ref: orderService
-            method: insertOrder
-----
-====
-
-Notice how the ref attribute on `<transacted>` refers to the corresponding bean id of the transaction policy.
-
-With a JDBC transaction manager such as `DataSourceTransactionManager`, each transaction holds a connection of the
-pool from begin to commit, also when the route makes no database call. A `PROPAGATION_REQUIRES_NEW` transaction takes
-a second connection while the first one is suspended. Size the pool for that: when all the connections are held by
-exchanges that wait for a second one, they wait until the pool times out, or forever when the pool has no timeout.
-
-TIP: **Keep it simple:** Although you can use multiple propagation behaviors with multiple routes in Camel, do
-so with care. Try to design your solutions with as few propagations as possible, because
-complexity increases dramatically when you introduce new propagation behaviors
-
-[summary="Spring XML with an H2 DataSource and DataSourceTransactionManager; transacted direct:okay and direct:fail routes with bookService, Java, XML, YAML",summary-hash=a02d374f]
-== Transaction example with a database
-
-In this sample, we want to ensure that two endpoints are under transaction
-control.
-These two endpoints insert data into a database.
-
-The sample is in its full as a
-https://github.com/apache/camel/blob/main/components/camel-spring-parent/camel-spring-xml/src/test/java/org/apache/camel/spring/interceptor/TransactionalClientDataSourceWithOnExceptionMinimalConfigurationTest.java[unit test].
-
-First, we set up the usual spring stuff in its configuration file.
-Here we have defined a DataSource to the H2 database and most
-importantly the Spring `DataSourceTransactionManager` that is doing the
-heavy lifting of ensuring our transactional policies.
-
-As we use the new convention over configuration, we do *not* need to
-configure a transaction policy bean, so we do not have any
-`PROPAGATION_REQUIRED` beans.
-All the beans needed to be configured are
-*standard* Spring beans only, there is no Camel specific configuration at all.
-
-[tabs]
-====
-
-Spring XML::
-+
-[source,xml]
-----
-<!-- this example uses JDBC so we define a data source -->
-<jdbc:embedded-database id="dataSource" type="H2">
-    <jdbc:script location="classpath:sql/init.sql" />
-</jdbc:embedded-database>
-
-<!-- spring transaction manager -->
-<!-- this is the transaction manager Camel will use for transacted routes -->
-<bean id="txManager" class="org.springframework.jdbc.datasource.DataSourceTransactionManager">
-    <property name="dataSource" ref="dataSource"/>
-</bean>
-
-<!-- bean for book business logic -->
-<bean id="bookService" class="org.apache.camel.spring.interceptor.BookService">
-    <property name="dataSource" ref="dataSource"/>
-</bean>
-----
-====
-
-Then we are ready to define our Camel routes. We have two routes: 1 for
-success conditions, and 1 for a forced rollback condition.
-
-This is, after all, based on a unit test. Notice that we mark each route
-as transacted using the `<transacted/>` XML tag.
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-from("direct:okay")
-    // mark this route as transacted
-    .transacted()
-    .setBody(constant("Tiger in Action"))
-    .bean("bookService")
-    .setBody(constant("Elephant in Action"))
-    .bean("bookService");
-
-from("direct:fail")
-    // mark this route as transacted
-    .transacted()
-    .setBody(constant("Tiger in Action"))
-    .bean("bookService")
-    .setBody(constant("Donkey in Action"))
-    .bean("bookService");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:okay"/>
-    <!-- we mark this route as transacted. Camel will look up the spring transaction manager
-         and use it by default. We can optionally pass in arguments to specify a policy to use
-         that is configured with a spring transaction manager of choice. However, Camel supports
-         convention over configuration as we can just use the defaults out of the box, which
-         suits most situations -->
-    <transacted/>
-    <setBody>
-        <constant>Tiger in Action</constant>
-    </setBody>
-    <bean ref="bookService"/>
-    <setBody>
-        <constant>Elephant in Action</constant>
-    </setBody>
-    <bean ref="bookService"/>
-</route>
-
-<route>
-    <from uri="direct:fail"/>
-    <!-- we mark this route as transacted. See comments above. -->
-    <transacted/>
-    <setBody>
-        <constant>Tiger in Action</constant>
-    </setBody>
-    <bean ref="bookService"/>
-    <setBody>
-        <constant>Donkey in Action</constant>
-    </setBody>
-    <bean ref="bookService"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:okay
-      steps:
-        - transacted: {}
-        - setBody:
-            expression:
-              constant:
-                expression: Tiger in Action
-        - bean:
-            ref: bookService
-        - setBody:
-            expression:
-              constant:
-                expression: Elephant in Action
-        - bean:
-            ref: bookService
-- route:
-    from:
-      uri: direct:fail
-      steps:
-        - transacted: {}
-        - setBody:
-            expression:
-              constant:
-                expression: Tiger in Action
-        - bean:
-            ref: bookService
-        - setBody:
-            expression:
-              constant:
-                expression: Donkey in Action
-        - bean:
-            ref: bookService
-----
-====
-
-That is all that is needed to configure a Camel route as being transacted.
-Remember to use `<transacted/>`. The rest is standard Spring XML to set up the transaction manager.
-
-[summary="Spring XML with a pooled ActiveMQ connection factory, JmsTransactionManager and a transacted activemq component; transacted route, Java, XML, YAML",summary-hash=d0ebd366]
-== Transaction example with JMS
-
-In this sample, we want to listen for messages in a queue and process the
-messages with our business logic java code and send them along. Since
-it is based on a
-https://github.com/apache/camel/blob/main/components/camel-jms/src/test/java/org/apache/camel/component/jms/integration/spring/tx/TransactionMinimalConfigurationIT.java[unit test],
-the destination is a mock endpoint.
-
-First, we configure the standard Spring XML to declare a JMS connection
-factory, a JMS transaction manager and our ActiveMQ component that we
-use in our routing.
-
-[tabs]
-====
-
-Spring XML::
-+
-[source,xml]
-----
-<!-- setup JMS connection factory -->
-<bean id="poolConnectionFactory" class="org.apache.activemq.pool.PooledConnectionFactory" init-method="start" destroy-method="stop">
-    <property name="maxConnections" value="8"/>
-    <property name="connectionFactory" ref="jmsConnectionFactory"/>
-</bean>
-
-<bean id="jmsConnectionFactory" class="org.apache.activemq.ActiveMQConnectionFactory">
-    <property name="brokerURL" value="vm://localhost?broker.persistent=false&amp;broker.useJmx=false"/>
-</bean>
-
-<!-- setup spring jms TX manager -->
-<bean id="jmsTransactionManager" class="org.springframework.jms.connection.JmsTransactionManager">
-    <property name="connectionFactory" ref="poolConnectionFactory"/>
-</bean>
-
-<!-- define our activemq component -->
-<bean id="activemq" class="org.apache.camel.component.activemq.ActiveMQComponent">
-    <property name="connectionFactory" ref="poolConnectionFactory"/>
-    <!-- define the jms consumer/producer as transacted -->
-    <property name="transacted" value="true"/>
-    <!-- set up the transaction manager to use -->
-    <!-- if not provided, then Camel will automatically use a JmsTransactionManager, however, if you
-         for instance use a JTA transaction manager, then you must configure it -->
-    <property name="transactionManager" ref="jmsTransactionManager"/>
-</bean>
-----
-====
-
-And then we configure our routes. Notice that all we have to do is mark the
-route as transacted using the `<transacted/>` XML tag.
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-// 1: from the jms queue
-from("activemq:queue:okay")
-    // 2: mark this route as transacted
-    .transacted()
-    // 3: call our business logic that is myProcessor
-    .process("myProcessor")
-    // 4: if success then send it to the mock
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <!-- 1: from the jms queue -->
-    <from uri="activemq:queue:okay"/>
-    <!-- 2: mark this route as transacted -->
-    <transacted/>
-    <!-- 3: call our business logic that is myProcessor -->
-    <process ref="myProcessor"/>
-    <!-- 4: if success then send it to the mock -->
-    <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: activemq:queue:okay
-      steps:
-        - transacted: {}
-        - process:
-            ref: myProcessor
+            ref: txNew
         - to:
-            uri: mock:result
+            uri: "sql:insert into audit (name, amount) values (:#from, :#amount)"
 ----
 ====
+
+The two policies are beans, here with the `DataSource` that has the name `bank`:
+
+[source,properties]
+----
+camel.beans.txManager = #class:org.springframework.jdbc.support.JdbcTransactionManager
+camel.beans.txManager.dataSource = #bean:bank
+
+camel.beans.tx = #class:org.apache.camel.spring.spi.SpringTransactionPolicy
+camel.beans.tx.transactionManager = #bean:txManager
+
+camel.beans.txNew = #class:org.apache.camel.spring.spi.SpringTransactionPolicy
+camel.beans.txNew.transactionManager = #bean:txManager
+camel.beans.txNew.propagationBehaviorName = PROPAGATION_REQUIRES_NEW
+----
+
+[cols="2,2,2",options="header"]
+|===
+| Propagation | There is a transaction | There is none
+
+| `PROPAGATION_REQUIRED`, the default
+| Takes part in it
+| Starts one
+
+| `PROPAGATION_REQUIRES_NEW`
+| Starts its own, and the other one waits
+| Starts one
+
+| `PROPAGATION_MANDATORY`
+| Takes part in it
+| Fails
+
+| `PROPAGATION_SUPPORTS`
+| Takes part in it
+| Runs without one
+
+| `PROPAGATION_NOT_SUPPORTED`
+| Runs without one, and the other one waits
+| Runs without one
+
+| `PROPAGATION_NEVER`
+| Fails
+| Runs without one
+|===
+
+A route has one policy. To change it, call another route with Direct, as above.
+
+CAUTION: With `PROPAGATION_REQUIRES_NEW`, each message needs two connections at the same time. When all messages have one and wait for the second, nothing goes on. Make the connection pool
+larger than two times the number of messages at a time.
+
+To see a transaction in the log, set the logger `org.springframework.jdbc.support.JdbcTransactionManager` to `DEBUG`. With the property `name` of the policy, its transactions have this name there.

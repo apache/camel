@@ -7,29 +7,15 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cloud,messaging
 //Manually maintained attributes
 :group: Huawei Cloud
 
-*Since Camel {since}*
-
-*{component-header}*
-
 Huawei Cloud Simple Message Notification (SMN) component allows you to integrate with https://www.huaweicloud.com/intl/en-us/product/smn.html[SMN] provided by Huawei Cloud.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-huaweicloud-smn</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="The hwcloud-smn:service URI to send a notification; the tables of component options, endpoint options and headers",summary-hash=198d5a20]
+[summary="The hwcloud-smn:service URI to send a notification; the tables of component options, endpoint options and headers",summary-hash=8b3d7fb8]
 == URI format
 
 To send a notification.
@@ -38,6 +24,7 @@ To send a notification.
 hwcloud-smn:service[?options]
 ----
 
+include::partial$component-options-links.adoc[]
 
 [summary="Producer details: exchange properties read and set, message body, services and operations, route examples, ServiceKeys bean",summary-hash=e3b0c442]
 == Usage
@@ -188,7 +175,7 @@ from("direct:triggerRoute")
 .to("hwcloud-smn:publishMessageService?operation=publishAsTemplatedMessage&accessKey=*********&secretKey=********&projectId=9071a38e7f6a4ba7b7bcbeb7d4ea6efc&region=cn-north-4")
 ----
 
-[summary="Keep accessKey and secretKey out of the URI with a ServiceKeys bean in the registry, referenced by the serviceKeys option",summary-hash=cd2ca0a4]
+[summary="Keep accessKey and secretKey out of the URI with a ServiceKeys bean in the registry, referenced by the serviceKeys option",summary-hash=0763bf2f]
 === Using ServiceKey configuration Bean
 
 Access key and secret keys are required to authenticate against cloud smn service. You can avoid having them being exposed
@@ -198,9 +185,11 @@ Check the following code snippets
 
 [source,xml]
 ----
-<bean id="myServiceKeyConfig" class="org.apache.camel.component.huaweicloud.common.models.ServiceKeys">
-   <property name="accessKey" value="your_access_key" />
-   <property name="secretKey" value="your_secret_key" />
+<bean name="myServiceKeyConfig" type="org.apache.camel.component.huaweicloud.common.models.ServiceKeys">
+  <properties>
+    <property key="accessKey" value="your_access_key"/>
+    <property key="secretKey" value="your_secret_key"/>
+  </properties>
 </bean>
 ----
 ._Java-only: requires Java constants and test configuration properties_

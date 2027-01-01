@@ -107,9 +107,10 @@ final class TopologyGroupFolds {
                 e.fromRouteId = from;
                 e.toRouteId = to;
                 moved.add(e);
-            } else if (e.reply) {
+            } else {
                 // one of the routes of the group waits for the answer: the box does
-                known.reply = true;
+                known.reply |= e.reply;
+                known.poll &= e.poll;
             }
         }
         edges.clear();

@@ -7,28 +7,14 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cloud,ai
 //Manually maintained attributes
 :group: Google
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The Google Cloud Text-to-Speech component provides access to https://cloud.google.com/text-to-speech[Google Cloud Text-to-Speech API] via
 the https://github.com/googleapis/java-texttospeech[Google Cloud Text-to-Speech Client for Java].
 
-Maven users will need to add the following dependency to their pom.xml
-for this component:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-google-text-to-speech</artifactId>
-    <!-- use the same version as your Camel core version -->
-    <version>x.x.x</version>
-</dependency>
-----
+include::partial$component-facts.adoc[]
 
 [[GoogleTextToSpeech-AuthenticationConfiguration]]
 
@@ -55,15 +41,14 @@ export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
 ----
 
 
-[summary="The google-text-to-speech://operation URI; synthesize route in Java, XML and YAML; the tables of options and headers",summary-hash=451f26cd]
+[summary="The google-text-to-speech://operation URI; synthesize route in Java, XML and YAML; the tables of options and headers",summary-hash=da4853ca]
 == URI Format
 
 ----
 google-text-to-speech://operation[?options]
 ----
 
-You can append query options to the URI in the following format,
-`?options=value&option2=value&...`
+include::partial$component-options-links.adoc[]
 
 For example, in order to synthesize speech from text, use the following snippet:
 
@@ -169,7 +154,7 @@ YAML::
 ----
 ====
 
-[summary="synthesize to byte[] with languageCode, voiceName, audioEncoding, speakingRate, pitch; listVoices; pojoRequest; operation header override",summary-hash=99347f95]
+[summary="synthesize to byte[] with languageCode, voiceName, audioEncoding, speakingRate, pitch; listVoices; pojoRequest; operation header override",summary-hash=faece018]
 === Google Cloud Text-to-Speech Producer Operation examples
 
 - `synthesize`: this operation converts text to speech audio. The message body should contain the text to synthesize as a `String`.
@@ -211,7 +196,9 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            constant: "Hello, how are you today?"
+            expression:
+              constant:
+                expression: "Hello, how are you today?"
         - to:
             uri: google-text-to-speech://synthesize
             parameters:
@@ -266,7 +253,9 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            constant: "Bonjour, comment allez-vous?"
+            expression:
+              constant:
+                expression: "Bonjour, comment allez-vous?"
         - to:
             uri: google-text-to-speech://synthesize
             parameters:
@@ -431,10 +420,14 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            constant: Hello world
+            expression:
+              constant:
+                expression: Hello world
         - setHeader:
             name: CamelGoogleCloudTextToSpeechOperation
-            constant: synthesize
+            expression:
+              constant:
+                expression: synthesize
         - to:
             uri: google-text-to-speech://listVoices
             parameters:

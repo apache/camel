@@ -6,10 +6,11 @@
 :since: 3.18
 :supportlevel: Stable
 :tabs-sync-option:
-
-*Since Camel {since}*
+:category: json,transformation
 
 Camel supports https://jqlang.github.io/jq/[JQ] to allow using xref:manual::expression.adoc[Expression] or xref:manual::predicate.adoc[Predicate] on JSON messages.
+
+include::partial$language-facts.adoc[]
 
 [summary="The table of jq language options, such as resultType and source",summary-hash=2817f056]
 == JQ Options
@@ -444,17 +445,3 @@ YAML::
                     uri: jms:queue:book.expensive
 ----
 ====
-
-[summary="Maven dependency camel-jq",summary-hash=1f33b29a]
-== Dependencies
-
-If you use Maven you could just add the following to your `pom.xml`, substituting the version number for the latest and greatest release (see the download page for the latest versions).
-
-[source,xml]
-----
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-jq</artifactId>
-  <version>x.x.x</version>
-</dependency>
-----

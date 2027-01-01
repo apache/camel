@@ -574,8 +574,8 @@ public class JavaSourceParser {
         desc = sanitizeDescription(desc, summary);
         if (desc != null) {
             // the descriptions of the API methods go into Java string literals of the generated sources, and keep the
-            // text they had before the sanitizer kept double quotes and at signs
-            desc = desc.replace("\"", "").replace("@", "").replaceAll("\\s+", " ").trim();
+            // text they had before the sanitizer kept double quotes, at signs and backticks
+            desc = desc.replace("\"", "").replace("@", "").replace("`", "").replaceAll("\\s+", " ").trim();
         }
 
         // skip if its just a http link (such as seen in zendesk client)
