@@ -185,19 +185,19 @@ public class StreamCacheFailureDefaultErrorHandlerTest extends ContextTestSuppor
 
     @Test
     public void testOnCompletionStillRunsWithInterceptStrategy() throws Exception {
-        // the steps of the routes added from now on are wrapped
+        // the steps of the routes added from now on are wrapped, and the route policy makes the first step fail
         context.getCamelContextExtension()
                 .addInterceptStrategy((ctx, definition, target, next) -> new DelegateAsyncProcessor(target));
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
-                from("direct:intercepted")
+                from("direct:intercepted").routePolicy(notWellFormedBodyPolicy())
                         .onCompletion().onFailureOnly().process(e -> steps.add("onCompletion")).end()
                         .process(e -> steps.add("one"));
             }
         });
 
-        Exchange out = template.request("direct:intercepted", e -> e.getIn().setBody(notWellFormed()));
+        Exchange out = template.request("direct:intercepted", e -> e.getIn().setBody("Hello"));
 
         assertInstanceOf(StreamCacheException.class, out.getException());
         assertEquals(List.of("onCompletion"), steps);
@@ -264,12 +264,7 @@ public class StreamCacheFailureDefaultErrorHandlerTest extends ContextTestSuppor
                         .onCompletion().onFailureOnly().process(e -> steps.add("onCompletion")).end()
                         .process(e -> steps.add("one"));
 
-                from("direct:policy").routePolicy(new RoutePolicySupport() {
-                    @Override
-                    public void onExchangeBegin(Route route, Exchange exchange) {
-                        exchange.getIn().setBody(notWellFormed());
-                    }
-                })
+                from("direct:policy").routePolicy(notWellFormedBodyPolicy())
                         .onCompletion().onFailureOnly().process(e -> steps.add("onCompletion")).end()
                         .process(e -> steps.add("one"));
 
@@ -291,6 +286,15 @@ public class StreamCacheFailureDefaultErrorHandlerTest extends ContextTestSuppor
                 from("direct:withDlc").errorHandler(deadLetterChannel("direct:dead"))
                         .process(e -> steps.add("withDlc"));
                 from("direct:dead").process(e -> steps.add("dead"));
+            }
+        };
+    }
+
+    private static RoutePolicySupport notWellFormedBodyPolicy() {
+        return new RoutePolicySupport() {
+            @Override
+            public void onExchangeBegin(Route route, Exchange exchange) {
+                exchange.getIn().setBody(notWellFormed());
             }
         };
     }
