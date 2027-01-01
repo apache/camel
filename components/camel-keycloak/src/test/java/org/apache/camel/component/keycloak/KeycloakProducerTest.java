@@ -437,7 +437,7 @@ public class KeycloakProducerTest extends CamelTestSupport {
     public void testListOrganizations() throws Exception {
         when(keycloakClient.realm(anyString())).thenReturn(realmResource);
         when(realmResource.organizations()).thenReturn(organizationsResource);
-        when(organizationsResource.getAll()).thenReturn(List.of(new OrganizationRepresentation()));
+        when(organizationsResource.list(null, null)).thenReturn(List.of(new OrganizationRepresentation()));
 
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
@@ -542,7 +542,7 @@ public class KeycloakProducerTest extends CamelTestSupport {
         when(realmResource.organizations()).thenReturn(organizationsResource);
         when(organizationsResource.get(anyString())).thenReturn(organizationResource);
         when(organizationResource.members()).thenReturn(organizationMembersResource);
-        when(organizationMembersResource.getAll()).thenReturn(List.of(new MemberRepresentation()));
+        when(organizationMembersResource.list(null, null)).thenReturn(List.of(new MemberRepresentation()));
 
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
