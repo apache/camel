@@ -16,6 +16,8 @@ The CXF component provides integration with
 http://cxf.apache.org[Apache CXF] for connecting to http://cxf.apache.org/docs/jax-ws.html[JAX-WS] services
 hosted in CXF.
 
+include::partial$component-facts.adoc[]
+
 [TIP]
 ====
 When using CXF in streaming mode - check the DataFormat options below, then also
@@ -631,7 +633,7 @@ method, converts one of its elements: the first non-null element that is of that
 convert to it. With several parameters, this can be another parameter than the one you want. Take the parameter from
 the list by its index instead, such as `${body[1]}` in Simple, or `list.get(1)` in Java.
 
-[summary="POJO producer: CamelCxfOperationName, a List or Object[] of parameters, wrapped=true for wrapper objects, defaultOperationName; reply list",summary-hash=9835311d]
+[summary="POJO producer: CamelCxfOperationName, a List or Object[] of parameters, wrapped=true for wrapper objects, defaultOperationName; reply list",summary-hash=441a1ebb]
 === How to prepare the message for the Camel CXF endpoint in POJO data format
 
 The Camel CXF endpoint producer is based on the
@@ -644,8 +646,8 @@ messageContentsList, you can get the result from that list.
 A `List` (or another `Collection`) or an `Object[]` body holds the parameters. Any other body, such as a `String`
 or a `byte[]`, is the one parameter of the operation: a `String` with a comma is not split into several parameters.
 
-For every `OUT` parameter, include a `jakarta.xml.ws.Holder` at the same argument position as in the service method
-signature. An `OUT` parameter is not part of the operation's input message parts, so its `Holder` must be supplied
+When using `wrapped=false`, include a `Holder` for every `OUT` parameter at the same argument position as in the service
+method signature. An `OUT` parameter is not part of the operation's input message parts, so its `Holder` must be supplied
 separately. For an `INOUT` parameter, a `Holder` is optional: use one when you want the response value copied into it.
 When a plain value is supplied for an `INOUT` parameter, the updated value is available in the reply `MessageContentsList`
 at the corresponding output position. Add a separate `Holder` for each `OUT` parameter, in method-parameter order.
@@ -653,8 +655,13 @@ at the corresponding output position. Add a separate `Holder` for each `OUT` par
 For example, for a method declared as `String lookup(String id, @WebParam(mode = WebParam.Mode.OUT) Holder<String> details)`,
 add the input value first and then the holder: `params.add(id); params.add(new Holder<String>());`.
 
-When using `wrapped=true`, pass the request wrapper object first and include the `Holder` for each `OUT` parameter at its
-corresponding Java method-argument position.
+When using `wrapped=true`, the request wrapper object occupies the first Java method-argument position. If the first
+Java method parameter is `OUT`, do not add a `Holder` for it because the wrapper occupies that position; read its output
+value from the reply `MessageContentsList`. For an `OUT` parameter at a later position, add a `Holder` at the matching
+method-argument position. If the wrapper contains multiple input parameters before that `OUT` parameter, fill each
+intervening position with an empty `Holder`. For example, an operation declared as
+`op(String first, String second, @WebParam(mode = WebParam.Mode.OUT) Holder<String> output)` uses
+`params.add(requestWrapper); params.add(new Holder<String>()); params.add(new Holder<String>());`.
 
 For a document-literal wrapped operation, the parameters are the children of the request wrapper element, such as the
 `String` of the `greetMe` operation, not the wrapper object (the generated `GreetMe` class). To send the wrapper

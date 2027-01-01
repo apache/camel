@@ -97,12 +97,12 @@ public class CxfProducerOutHolderTest extends CamelTestSupport {
         Exchange exchange = invoke("echoWithOutHolder", parameters);
 
         assertInstanceOf(IllegalArgumentException.class, exchange.getException());
-        assertTrue(exchange.getException().getMessage().contains("argument at position 2"));
+        assertTrue(exchange.getException().getMessage().contains("Holder at argument position 2"));
         assertEquals(invocationCount, SERVICE.getInvocationCount());
     }
 
     @Test
-    public void testPlainValueForOutParameterIsRejectedByParameterCount() {
+    public void testPlainValueForOutParameterIsRejected() {
         int invocationCount = SERVICE.getInvocationCount();
         List<Object> parameters = new ArrayList<>();
         parameters.add("input");
@@ -111,9 +111,87 @@ public class CxfProducerOutHolderTest extends CamelTestSupport {
         Exchange exchange = invoke("echoWithOutHolder", parameters);
 
         assertInstanceOf(IllegalArgumentException.class, exchange.getException());
-        assertTrue(exchange.getException().getMessage().contains("wrong parameter size"));
-        assertTrue(exchange.getException().getMessage().contains("Parameter size 2"));
+        assertTrue(exchange.getException().getMessage().contains("requires a jakarta.xml.ws.Holder"));
+        assertTrue(exchange.getException().getMessage().contains("argument position 2"));
         assertEquals(invocationCount, SERVICE.getInvocationCount());
+    }
+
+    @Test
+    public void testMissingHolderIsRejectedWhenOutParameterPrecedesInput() {
+        int invocationCount = SERVICE.getInvocationCount();
+
+        Exchange exchange = invoke("outBeforeInput", List.of("input"));
+
+        assertInstanceOf(IllegalArgumentException.class, exchange.getException());
+        assertTrue(exchange.getException().getMessage().contains("Holder at argument position 1"));
+        assertEquals(invocationCount, SERVICE.getInvocationCount());
+    }
+
+    @Test
+    public void testOutHolderIsPopulatedWhenOutParameterPrecedesInput() {
+        int invocationCount = SERVICE.getInvocationCount();
+        Holder<String> output = new Holder<>();
+        List<Object> parameters = new ArrayList<>();
+        parameters.add(output);
+        parameters.add("input");
+
+        Exchange exchange = invoke("outBeforeInput", parameters);
+
+        assertNull(exchange.getException());
+        assertEquals("out before input", output.value);
+        assertEquals(invocationCount + 1, SERVICE.getInvocationCount());
+    }
+
+    @Test
+    public void testOutHolderIsPopulatedWhenWrappedOutParameterIsFirst() {
+        CxfProducerOutBeforeInputRequest request = new CxfProducerOutBeforeInputRequest();
+        request.setInput("input");
+        int invocationCount = SERVICE.getInvocationCount();
+
+        Exchange exchange = invokeWrapped("outBeforeInput", request);
+
+        assertNull(exchange.getException());
+        assertEquals(invocationCount + 1, SERVICE.getInvocationCount());
+        MessageContentsList result = exchange.getMessage().getBody(MessageContentsList.class);
+        assertNotNull(result);
+        assertTrue(result.contains("out before input"), result.toString());
+    }
+
+    @Test
+    public void testMissingHolderIsRejectedWhenWrappedOutParameterFollowsMultipleInputs() {
+        CxfProducerOutHolderTwoInputRequest request = new CxfProducerOutHolderTwoInputRequest();
+        request.setFirst("first");
+        request.setSecond("second");
+        int invocationCount = SERVICE.getInvocationCount();
+        List<Object> parameters = new ArrayList<>();
+        parameters.add(request);
+        parameters.add(new Holder<>());
+
+        Exchange exchange = invokeWrapped("echoTwoInputsWithOutHolder", parameters);
+
+        assertInstanceOf(IllegalArgumentException.class, exchange.getException());
+        assertTrue(exchange.getException().getMessage().contains("Holder at argument position 3"));
+        assertEquals(invocationCount, SERVICE.getInvocationCount());
+    }
+
+    @Test
+    public void testOutHolderIsPopulatedWhenWrappedOutParameterFollowsMultipleInputs() {
+        CxfProducerOutHolderTwoInputRequest request = new CxfProducerOutHolderTwoInputRequest();
+        request.setFirst("first");
+        request.setSecond("second");
+        int invocationCount = SERVICE.getInvocationCount();
+        Holder<String> interveningPlaceholder = new Holder<>();
+        Holder<String> output = new Holder<>();
+        List<Object> parameters = new ArrayList<>();
+        parameters.add(request);
+        parameters.add(interveningPlaceholder);
+        parameters.add(output);
+
+        Exchange exchange = invokeWrapped("echoTwoInputsWithOutHolder", parameters);
+
+        assertNull(exchange.getException());
+        assertEquals("out first second", output.value);
+        assertEquals(invocationCount + 1, SERVICE.getInvocationCount());
     }
 
     @Test
@@ -139,7 +217,7 @@ public class CxfProducerOutHolderTest extends CamelTestSupport {
         Exchange exchange = invoke("outOnly", null);
 
         assertInstanceOf(IllegalArgumentException.class, exchange.getException());
-        assertTrue(exchange.getException().getMessage().contains("argument at position 1"));
+        assertTrue(exchange.getException().getMessage().contains("Holder at argument position 1"));
         assertEquals(invocationCount, SERVICE.getInvocationCount());
     }
 
@@ -168,7 +246,7 @@ public class CxfProducerOutHolderTest extends CamelTestSupport {
         Exchange exchange = invokeWrapped("echoWithOutHolder", request);
 
         assertInstanceOf(IllegalArgumentException.class, exchange.getException());
-        assertTrue(exchange.getException().getMessage().contains("argument at position 2"));
+        assertTrue(exchange.getException().getMessage().contains("Holder at argument position 2"));
         assertEquals(invocationCount, SERVICE.getInvocationCount());
     }
 

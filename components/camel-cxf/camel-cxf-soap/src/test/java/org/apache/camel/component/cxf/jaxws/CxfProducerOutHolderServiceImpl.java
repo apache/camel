@@ -43,6 +43,19 @@ public class CxfProducerOutHolderServiceImpl implements CxfProducerOutHolderServ
     }
 
     @Override
+    public void outBeforeInput(Holder<String> output, String input) {
+        invocationCount.incrementAndGet();
+        output.value = "out before " + input;
+    }
+
+    @Override
+    public String echoTwoInputsWithOutHolder(String first, String second, Holder<String> output) {
+        invocationCount.incrementAndGet();
+        output.value = "out " + first + " " + second;
+        return "echo " + first + " " + second;
+    }
+
+    @Override
     public void outOnly(Holder<String> output) {
         invocationCount.incrementAndGet();
         output.value = "out only";

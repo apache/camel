@@ -39,5 +39,22 @@ public interface CxfProducerOutHolderService {
             int amount,
             @WebParam(name = "customer", mode = WebParam.Mode.INOUT) Holder<String> customer);
 
+    @RequestWrapper(
+                    localName = "outBeforeInput",
+                    targetNamespace = NAMESPACE,
+                    className = "org.apache.camel.component.cxf.jaxws.CxfProducerOutBeforeInputRequest")
+    void outBeforeInput(
+            @WebParam(name = "output", mode = WebParam.Mode.OUT) Holder<String> output,
+            @WebParam(name = "input") String input);
+
+    @RequestWrapper(
+                    localName = "echoTwoInputsWithOutHolder",
+                    targetNamespace = NAMESPACE,
+                    className = "org.apache.camel.component.cxf.jaxws.CxfProducerOutHolderTwoInputRequest")
+    String echoTwoInputsWithOutHolder(
+            @WebParam(name = "first") String first,
+            @WebParam(name = "second") String second,
+            @WebParam(name = "output", mode = WebParam.Mode.OUT) Holder<String> output);
+
     void outOnly(@WebParam(name = "output", mode = WebParam.Mode.OUT) Holder<String> output);
 }

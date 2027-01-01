@@ -313,14 +313,17 @@ public class CxfProducer extends DefaultAsyncProducer {
     private static void checkOutHolderParameters(Object[] parameters, BindingOperationInfo boi) {
         // The response HolderInInterceptor sees the unwrapped operation even when the request
         // is sent with wrapped=true. Validate the same output parts before invoking CXF.
-        if (boi.isUnwrappedCapable() && !boi.isUnwrapped()) {
+        boolean wrapped = boi.isUnwrappedCapable() && !boi.isUnwrapped();
+        if (wrapped) {
             boi = boi.getUnwrappedOperation();
         }
         if (boi.getOperationInfo() == null || boi.getOperationInfo().getOutput() == null) {
             return;
         }
 
-        for (MessagePartInfo part : boi.getOperationInfo().getOutput().getMessageParts()) {
+        var operationInfo = boi.getOperationInfo();
+        var input = operationInfo.getInput();
+        for (MessagePartInfo part : operationInfo.getOutput().getMessageParts()) {
             // CXF's HolderInInterceptor checks non-zero output indexes with a known Java type.
             // Index zero is the return value; negative indexes are not Java parameter positions.
             if (part.getIndex() <= 0 || part.getTypeClass() == null) {
@@ -328,13 +331,22 @@ public class CxfProducer extends DefaultAsyncProducer {
             }
 
             int parameterIndex = part.getIndex() - 1;
-            // INOUT parameters are input parameters too, so a plain value at this position is valid.
-            // For a missing argument, fail before CXF invokes the service and indexes its holder list.
-            if (parameterIndex >= parameters.length) {
+            // With wrapped=true, the request wrapper occupies argument slot zero. An OUT
+            // parameter in that Java position is returned in MessageContentsList instead.
+            if (wrapped && parameterIndex == 0) {
+                continue;
+            }
+
+            // INOUT parameters also have an input part at this Java argument index. A plain
+            // value is valid for them; a pure OUT parameter has no matching input part.
+            boolean inputParameter = input != null && input.getMessageParts().stream()
+                    .anyMatch(inputPart -> inputPart.getIndex() == parameterIndex);
+            if (!inputParameter
+                    && (parameterIndex >= parameters.length || !(parameters[parameterIndex] instanceof Holder<?>))) {
                 throw new IllegalArgumentException(
-                        "The operation " + boi.getName() + " requires an argument at position "
-                                                   + (parameterIndex + 1) + " for output type "
-                                                   + part.getTypeClass().getTypeName()
+                        "The operation " + boi.getName() + " requires a " + Holder.class.getName()
+                                                   + " at argument position " + (parameterIndex + 1)
+                                                   + " for output type " + part.getTypeClass().getTypeName()
                                                    + ". Add a new Holder<>() for this out parameter.");
             }
         }
