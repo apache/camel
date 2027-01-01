@@ -1,1 +1,0 @@
-../../../../../../../../../../../../../../../../../components/camel-test/camel-test-junit6/src/test/java/org/apache/camel/test/junit6/patterns/IsMockEndpointsJUnit6Test.java
