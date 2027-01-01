@@ -7213,7 +7213,9 @@ With `@TestInstance(Lifecycle.PER_CLASS)`, the `CamelContext` is now started bef
 that calls `SpringCamelContext.setNoStart(false)` and starts the `CamelContext` in the test is no longer needed. If the
 test advises the routes in a test method or in a `@BeforeEach` method, add `@UseAdviceWith`, as otherwise the routes are
 already running. When `@DirtiesContext` discards the Spring context after a test method, the Camel annotations are now
-also applied to the new one.
+also applied to the new one. The Camel annotations are now also applied when the beans are injected as constructor
+parameters. Before, the `CamelContext` could be started without them, for example with `@UseAdviceWith`: such a test now
+has to start the `CamelContext` itself.
 
 === camel-test-spring-junit5, camel-test-spring-junit6 - @UseOverridePropertiesWithPropertiesComponent takes effect with @CamelSpringBootTest
 

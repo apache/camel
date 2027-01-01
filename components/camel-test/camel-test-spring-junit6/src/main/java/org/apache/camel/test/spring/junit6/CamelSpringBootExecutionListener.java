@@ -140,12 +140,12 @@ public class CamelSpringBootExecutionListener extends AbstractTestExecutionListe
      * {@link CamelAnnotationsHandler} before it has been started. It's needed as early as possible to prevent other
      * extensions to start it <b>and</b> each time the Spring context is prepared.
      */
-    private static void preventContextStart() {
+    static void preventContextStart() {
         SpringCamelContext.setNoStart(true);
         System.setProperty(PROPERTY_SKIP_STARTING_CAMEL_CONTEXT, "true");
     }
 
-    private static void allowContextStart() {
+    static void allowContextStart() {
         System.clearProperty(PROPERTY_SKIP_STARTING_CAMEL_CONTEXT);
         SpringCamelContext.setNoStart(false);
     }
@@ -247,7 +247,8 @@ public class CamelSpringBootExecutionListener extends AbstractTestExecutionListe
     @Override
     public void afterTestClass(TestContext testContext) throws Exception {
         // the test instance may never have been prepared, such as when a static BeforeAll method or the injection of
-        // constructor parameters fails, and then the start is still prevented
+        // constructor parameters fails, and then the start is still prevented. When this happens with PER_CLASS then this
+        // callback is not called, and CamelSpringBootPreConstructExtension does the same.
         allowContextStart();
         CamelAnnotationsHandler.cleanup();
     }
