@@ -67,6 +67,26 @@ public class OnExceptionUseOriginalMessageTest extends ContextTestSupport {
         assertTrue(result.contains("<firstName>James</firstName>"));
     }
 
+    @Test
+    public void testUseOriginalMessageWithSplitShareUnitOfWork() throws Exception {
+        getMockEndpoint("mock:splitOriginal").expectedBodiesReceived("in", "in");
+        getMockEndpoint("mock:splitOriginal").expectedHeaderValuesReceivedInAnyOrder("foo", "orig", "orig");
+
+        template.sendBodyAndHeader("direct:split", "in", "foo", "orig");
+
+        assertMockEndpointsSatisfied();
+    }
+
+    @Test
+    public void testUseOriginalMessageWithRedeliveryAndSplitShareUnitOfWork() throws Exception {
+        getMockEndpoint("mock:splitRedeliveryOriginal").expectedBodiesReceived("in", "in");
+        getMockEndpoint("mock:splitRedeliveryOriginal").expectedHeaderValuesReceivedInAnyOrder("foo", "orig", "orig");
+
+        template.sendBodyAndHeader("direct:splitRedelivery", "in", "foo", "orig");
+
+        assertMockEndpointsSatisfied();
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
@@ -78,6 +98,34 @@ public class OnExceptionUseOriginalMessageTest extends ContextTestSupport {
                 from("direct:a").setExchangePattern(ExchangePattern.InOut).process(new MyProcessor());
 
                 from("seda:test").to("mock:middle").to("mock:end");
+
+                from("direct:split")
+                        .onException(IllegalArgumentException.class)
+                            .useOriginalMessage()
+                            .handled(true)
+                            .to("mock:splitOriginal")
+                            .setBody(constant("done"))
+                            .setHeader("foo", constant("changed"))
+                        .end()
+                        .setBody(constant("a,b"))
+                        .split(body().tokenize(",")).shareUnitOfWork()
+                            .throwException(new IllegalArgumentException("Forced"))
+                        .end();
+
+                from("direct:splitRedelivery")
+                        .onException(IllegalArgumentException.class)
+                            .maximumRedeliveries(1)
+                            .redeliveryDelay(0)
+                            .useOriginalMessage()
+                            .handled(true)
+                            .to("mock:splitRedeliveryOriginal")
+                            .setBody(constant("done"))
+                            .setHeader("foo", constant("changed"))
+                        .end()
+                        .setBody(constant("a,b"))
+                        .split(body().tokenize(",")).shareUnitOfWork()
+                            .throwException(new IllegalArgumentException("Forced"))
+                        .end();
 
             }
         };
