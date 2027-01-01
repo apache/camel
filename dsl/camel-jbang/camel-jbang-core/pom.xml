@@ -434,7 +434,6 @@
                                 <exception-clause>onException</exception-clause>
                                 <error-handler>errorHandler</error-handler>
                                 <oncompletion>onCompletion</oncompletion>
-                                <try-catch-finally>doTry</try-catch-finally>
                             </pages>
                             <entryPages>
                                 <entryPage>../../camel-yaml-dsl/camel-yaml-dsl/src/main/docs/yaml-dsl.adoc=beans</entryPage>

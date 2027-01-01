@@ -1,5 +1,5 @@
 = Error Handler
-:page-aliases: defaulterrorhandler.adoc
+:page-aliases: defaulterrorhandler.adoc, try-catch-finally.adoc
 :description: What Camel does when a step of a route fails: the default error handler, the dead letter channel and no error handler, for which routes they are used, routes that call other routes, and errors of the consumer
 :tabs-sync-option:
 
