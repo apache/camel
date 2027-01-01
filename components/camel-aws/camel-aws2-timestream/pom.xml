@@ -29,7 +29,7 @@
     <artifactId>camel-aws2-timestream</artifactId>
     <packaging>jar</packaging>
 
-    <name>Camel :: AWS Timestream</name>
+    <name>Camel :: AWS Timestream (deprecated)</name>
     <description>Write records and execute queries on AWS time-series database</description>
 
     <properties>

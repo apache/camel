@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.aws2.timestream;
 
+@Deprecated(since = "4.25")
 public enum Timestream2ClientType {
     write,
     query
