@@ -6,26 +6,11 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-Round Robin mode for the xref:loadBalance-eip.adoc[Load Balancer] EIP.
+Sends each message to the next endpoint in the list, and starts again after the last one. So each endpoint gets the same number
+of messages. It is a policy of the xref:loadBalance-eip.adoc[Load Balance] EIP.
 
-The exchanges are selected in a round-robin fashion.
-This is a well known and classic policy, which spreads the load evenly.
-
-NOTE: When an endpoint fails, the exchange fails. The message does not go to another endpoint. See
-xref:loadBalance-eip.adoc#_when_an_endpoint_is_down[When an Endpoint Is Down].
-
-[summary="The table of options of the Round Robin Load Balancer EIP",summary-hash=a2c40cd3]
-== Options
-
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
-[summary="loadBalance with roundRobin over seda:x, seda:y and seda:z; roundRobinLoadBalancer in Java, XML and YAML",summary-hash=2f388834]
+[summary="loadBalance with roundRobin over seda:x, seda:y and seda:z; roundRobinLoadBalancer in Java, XML and YAML; the endpoints of seven messages",summary-hash=27df8cb5]
 == Example
-
-We want to load balance between three endpoints in round-robin mode.
-
 
 [tabs]
 ====
@@ -46,13 +31,13 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="direct:start"/>
-    <loadBalance>
-       <roundRobinLoadBalancer/>
-       <to uri="seda:x"/>
-       <to uri="seda:y"/>
-       <to uri="seda:z"/>
-    </loadBalance>
+  <from uri="direct:start"/>
+  <loadBalance>
+    <roundRobinLoadBalancer/>
+    <to uri="seda:x"/>
+    <to uri="seda:y"/>
+    <to uri="seda:z"/>
+  </loadBalance>
 </route>
 ----
 
@@ -76,6 +61,31 @@ YAML::
 ----
 ====
 
-The route above, drawn by Camel:
+The route, drawn by Camel:
 
 image::eip/route-roundRobinLoadBalancer.png["Diagram: from direct:start to a load balancer with seda:x, seda:y and seda:z next to each other",760]
+
+Seven messages go to these endpoints:
+
+[cols="2,1,1,1,1,1,1,1",options="header"]
+|===
+| Message | 1 | 2 | 3 | 4 | 5 | 6 | 7
+
+| Endpoint | `x` | `y` | `z` | `x` | `y` | `z` | `x`
+|===
+
+[summary="Each application instance counts on its own; busy endpoints still get messages; a failed endpoint fails the exchange",summary-hash=2b8e381e]
+== Good to Know
+
+* Each instance of the application counts for itself, and starts with the first endpoint.
+* An endpoint that is slow gets as many messages as a fast one. When one server is stronger than the others, use
+xref:weightedLoadBalancer-eip.adoc[Weighted].
+* When an endpoint fails, the exchange fails. The message does not go to another endpoint. See
+xref:loadBalance-eip.adoc#_when_an_endpoint_is_down[When an Endpoint Is Down].
+
+[summary="The table of options of the Round Robin Load Balancer EIP",summary-hash=a2c40cd3]
+== Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END

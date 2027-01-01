@@ -6,24 +6,10 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-Random mode for the xref:loadBalance-eip.adoc[Load Balancer] EIP.
+Sends each message to one of the endpoints, and takes a random one. It is a policy of the xref:loadBalance-eip.adoc[Load Balance] EIP.
 
-The destination endpoints are selected randomly.
-This is a well-known and classic policy, which spreads the load randomly.
-
-NOTE: When an endpoint fails, the exchange fails. The message does not go to another endpoint. See
-xref:loadBalance-eip.adoc#_when_an_endpoint_is_down[When an Endpoint Is Down].
-
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
-[summary="loadBalance().random() across three seda endpoints, shown in Java, XML (randomLoadBalancer) and YAML",summary-hash=3961d1e8]
+[summary="loadBalance().random() across three seda endpoints, in Java, XML (randomLoadBalancer) and YAML; the endpoints of seven messages",summary-hash=21a8126e]
 == Example
-
-We want to load balance between three endpoints in random mode.
-
-This is done as follows:
 
 [tabs]
 ====
@@ -44,13 +30,13 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="direct:start"/>
-    <loadBalance>
-       <randomLoadBalancer/>
-       <to uri="seda:x"/>
-       <to uri="seda:y"/>
-       <to uri="seda:z"/>
-    </loadBalance>
+  <from uri="direct:start"/>
+  <loadBalance>
+    <randomLoadBalancer/>
+    <to uri="seda:x"/>
+    <to uri="seda:y"/>
+    <to uri="seda:z"/>
+  </loadBalance>
 </route>
 ----
 
@@ -73,3 +59,27 @@ YAML::
                   uri: seda:z
 ----
 ====
+
+Seven messages can go to these endpoints, for example:
+
+[cols="2,1,1,1,1,1,1,1",options="header"]
+|===
+| Message | 1 | 2 | 3 | 4 | 5 | 6 | 7
+
+| Endpoint | `y` | `y` | `y` | `z` | `z` | `x` | `z`
+|===
+
+[summary="Few messages are not spread evenly, many are; a failed endpoint fails the exchange",summary-hash=a9a6efb4]
+== Good to Know
+
+* With few messages, one endpoint can get many more than another one. With many messages, each gets about the same number. For
+an equal number at any time, use xref:roundRobinLoadBalancer-eip.adoc[Round Robin].
+* When an endpoint fails, the exchange fails. The message does not go to another endpoint. See
+xref:loadBalance-eip.adoc#_when_an_endpoint_is_down[When an Endpoint Is Down].
+
+[summary="The table of options of the Random Load Balancer EIP",summary-hash=a2c40cd3]
+== Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END

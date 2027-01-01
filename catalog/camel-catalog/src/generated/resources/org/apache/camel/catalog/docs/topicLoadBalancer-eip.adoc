@@ -6,27 +6,16 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-Topic mode for the xref:loadBalance-eip.adoc[Load Balancer] EIP.
-With this policy, all endpoints get a copy of the message.
+Sends each message to all the endpoints, one after the other. Each one gets a copy. It is a policy of the xref:loadBalance-eip.adoc[Load Balance] EIP.
 
-NOTE: The endpoints get the message one after the other. When one fails, the exchange fails, and the endpoints after it do
-not get the message. To go on after a failure, or to collect the replies, use xref:multicast-eip.adoc[Multicast].
+TIP: xref:multicast-eip.adoc[Multicast] does the same and can do more: send to all at the same time, go on after a failure, and
+collect the replies. Use it for a new route.
 
-[summary="The table of options of the Topic Load Balancer EIP",summary-hash=a2c40cd3]
-== Options
-
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
-[summary="loadBalance with topic (topicLoadBalancer) sending each message to all of seda:x, seda:y and seda:z, in Java, XML and YAML",summary-hash=2c15375f]
-== Examples
-
-In this example, we send the message to all three endpoints:
+[summary="loadBalance with topic (topicLoadBalancer) sending each message to all of seda:x, seda:y and seda:z, in Java, XML and YAML",summary-hash=fb1f4b35]
+== [[_examples]]Example
 
 [tabs]
 ====
-
 Java::
 +
 [source,java]
@@ -44,13 +33,13 @@ XML::
 [source,xml]
 ----
 <route>
-<from uri="direct:start"/>
-    <loadBalance>
-       <topicLoadBalancer/>
-       <to uri="seda:x"/>      
-       <to uri="seda:y"/>      
-       <to uri="seda:z"/>       
-    </loadBalance> 
+  <from uri="direct:start"/>
+  <loadBalance>
+    <topicLoadBalancer/>
+    <to uri="seda:x"/>
+    <to uri="seda:y"/>
+    <to uri="seda:z"/>
+  </loadBalance>
 </route>
 ----
 
@@ -72,5 +61,30 @@ YAML::
               - to:
                   uri: seda:z
 ----
-
 ====
+
+Two messages go to these endpoints:
+
+[cols="1,1",options="header"]
+|===
+| Message | Endpoints
+
+| 1
+| `x`, `y`, `z`
+
+| 2
+| `x`, `y`, `z`
+|===
+
+[summary="A failed endpoint stops the message; the endpoints before it have it already; the replies are not used",summary-hash=16435285]
+== Good to Know
+
+* When an endpoint fails, the exchange fails. The endpoints before it have the message already, and those after it do not get it.
+* The route goes on with the message that it had before. The replies of the endpoints are not used.
+
+[summary="The table of options of the Topic Load Balancer EIP",summary-hash=a2c40cd3]
+== Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END
