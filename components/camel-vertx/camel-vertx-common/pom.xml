@@ -52,6 +52,13 @@
                 </exclusion>
             </exclusions>
         </dependency>
+        <!-- only to compile a subclass of the JdkSSLEngineOptions of Vert.x, which has the annotations of this API -->
+        <dependency>
+            <groupId>io.vertx</groupId>
+            <artifactId>vertx-codegen-api</artifactId>
+            <version>${vertx-version}</version>
+            <scope>provided</scope>
+        </dependency>
 
         <!-- testing -->
         <dependency>

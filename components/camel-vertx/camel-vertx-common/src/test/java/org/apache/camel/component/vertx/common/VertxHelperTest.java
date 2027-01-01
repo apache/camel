@@ -17,17 +17,29 @@
 package org.apache.camel.component.vertx.common;
 
 import java.net.Socket;
+import java.security.GeneralSecurityException;
 import java.security.Principal;
 import java.security.PrivateKey;
 import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
+import java.util.List;
+import java.util.Set;
 
 import javax.net.ssl.KeyManager;
+import javax.net.ssl.SNIHostName;
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.SSLEngine;
+import javax.net.ssl.SSLException;
 import javax.net.ssl.X509KeyManager;
 import javax.net.ssl.X509TrustManager;
 
+import io.netty.buffer.ByteBufAllocator;
+import io.netty.handler.ssl.SslContext;
+import io.vertx.core.net.JdkSSLEngineOptions;
 import io.vertx.core.net.NetClientOptions;
+import io.vertx.core.net.OpenSSLEngineOptions;
 import io.vertx.core.net.TCPSSLOptions;
+import io.vertx.core.spi.tls.SslContextFactory;
 import org.apache.camel.CamelContext;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.support.jsse.KeyManagersParameters;
@@ -206,5 +218,125 @@ public class VertxHelperTest {
 
         assertThat(options.isSsl()).isTrue();
         assertThat(options.getTrustOptions()).isNull();
+    }
+
+    @Test
+    public void testSslContextOfSubclassIsUsed() throws Exception {
+        SSLContext sslContext = SSLContext.getInstance("TLS");
+        sslContext.init(null, null, null);
+
+        TCPSSLOptions options = new NetClientOptions();
+        VertxHelper.setupSSLOptions(context, new CustomSSLContextParameters(sslContext), options);
+
+        assertThat(options.isSsl()).isTrue();
+        // Vert.x copies the options when it creates a client or a server
+        SslContext answer = new NetClientOptions((NetClientOptions) options).getSslEngineOptions().sslContextFactory()
+                .forClient(new SNIHostName("camel.apache.org"), "HTTPS")
+                .enabledProtocols(Set.of("TLSv1.3"))
+                .create();
+        assertThat(answer.sessionContext()).isSameAs(sslContext.getClientSessionContext());
+        SSLEngine engine = answer.newEngine(ByteBufAllocator.DEFAULT, "camel.apache.org", 443);
+        assertThat(engine.getUseClientMode()).isTrue();
+        assertThat(engine.getEnabledProtocols()).containsExactly("TLSv1.3");
+        assertThat(engine.getSSLParameters().getEndpointIdentificationAlgorithm()).isEqualTo("HTTPS");
+        assertThat(engine.getSSLParameters().getServerNames()).containsExactly(new SNIHostName("camel.apache.org"));
+    }
+
+    @Test
+    public void testSslContextOfSubclassKeepsItsProtocols() throws Exception {
+        SSLContext sslContext = SSLContext.getInstance("TLSv1.2");
+        sslContext.init(null, null, null);
+
+        TCPSSLOptions options = new NetClientOptions();
+        VertxHelper.setupSSLOptions(context, new CustomSSLContextParameters(sslContext), options);
+
+        SslContextFactory factory = options.getSslEngineOptions().sslContextFactory().forClient(null, "HTTPS");
+        // the protocols that Vert.x enables by default
+        SSLEngine engine = factory.enabledProtocols(options.getEnabledSecureTransportProtocols()).create()
+                .newEngine(ByteBufAllocator.DEFAULT);
+        assertThat(engine.getEnabledProtocols()).containsExactly("TLSv1.2");
+
+        assertThatThrownBy(() -> factory.enabledProtocols(Set.of("TLSv1.3")).create())
+                .isInstanceOf(SSLException.class)
+                .hasMessageContaining("protocols [TLSv1.3]");
+    }
+
+    @Test
+    public void testFailingSslContextOfSubclassFailsTheSetup() {
+        SSLContextParameters sslContextParameters = new SSLContextParameters() {
+            @Override
+            public SSLContext createSSLContext(CamelContext camelContext) throws GeneralSecurityException {
+                throw new GeneralSecurityException("Forced");
+            }
+        };
+
+        TCPSSLOptions options = new NetClientOptions();
+        assertThatThrownBy(() -> VertxHelper.setupSSLOptions(context, sslContextParameters, options))
+                .isInstanceOf(GeneralSecurityException.class)
+                .hasMessage("Forced");
+    }
+
+    @Test
+    public void testSslContextOfSubclassNeedsTheJdkEngine() throws Exception {
+        SSLContextParameters sslContextParameters = new CustomSSLContextParameters(SSLContext.getDefault());
+
+        TCPSSLOptions options = new NetClientOptions().setSslEngineOptions(new OpenSSLEngineOptions());
+        assertThatThrownBy(() -> VertxHelper.setupSSLOptions(context, sslContextParameters, options))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("OpenSSLEngineOptions");
+    }
+
+    @Test
+    public void testSslContextOfSubclassCannotTakeRevocationLists() throws Exception {
+        SSLContextParameters sslContextParameters = new CustomSSLContextParameters(SSLContext.getDefault());
+
+        TCPSSLOptions options = new NetClientOptions().addCrlPath("revoked.pem");
+        assertThatThrownBy(() -> VertxHelper.setupSSLOptions(context, sslContextParameters, options))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("CRL");
+    }
+
+    @Test
+    public void testPlainSslContextParametersKeepKeyAndTrustOptions() throws Exception {
+        KeyStoreParameters keyStore = new KeyStoreParameters();
+        keyStore.setResource("jsse/service.jks");
+        keyStore.setPassword("security");
+        KeyManagersParameters keyManagers = new KeyManagersParameters();
+        keyManagers.setKeyStore(keyStore);
+        keyManagers.setKeyPassword("security");
+        KeyStoreParameters trustStore = new KeyStoreParameters();
+        trustStore.setResource("jsse/truststore.jks");
+        trustStore.setPassword("storepass");
+        TrustManagersParameters trustManagers = new TrustManagersParameters();
+        trustManagers.setKeyStore(trustStore);
+
+        // a subclass that does not create its own SSLContext is handled as the plain class
+        for (SSLContextParameters sslContextParameters : List.of(new SSLContextParameters(), new SSLContextParameters() {
+        })) {
+            sslContextParameters.setKeyManagers(keyManagers);
+            sslContextParameters.setTrustManagers(trustManagers);
+
+            TCPSSLOptions options = new NetClientOptions();
+            // the same options were used with a subclass before
+            VertxHelper.setupSSLOptions(context, new CustomSSLContextParameters(SSLContext.getDefault()), options);
+            VertxHelper.setupSSLOptions(context, sslContextParameters, options);
+
+            assertThat(options.getKeyCertOptions()).isInstanceOf(KeyManagerFactoryOptions.class);
+            assertThat(options.getTrustOptions()).isInstanceOf(TrustManagerFactoryOptions.class);
+            assertThat(options.getSslEngineOptions()).isExactlyInstanceOf(JdkSSLEngineOptions.class);
+        }
+    }
+
+    private static final class CustomSSLContextParameters extends SSLContextParameters {
+        private final SSLContext sslContext;
+
+        private CustomSSLContextParameters(SSLContext sslContext) {
+            this.sslContext = sslContext;
+        }
+
+        @Override
+        public SSLContext createSSLContext(CamelContext camelContext) {
+            return sslContext;
+        }
     }
 }

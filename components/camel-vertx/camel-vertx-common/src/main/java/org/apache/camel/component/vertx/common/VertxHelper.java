@@ -18,12 +18,14 @@ package org.apache.camel.component.vertx.common;
 
 import java.security.KeyStore;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 
 import javax.net.ssl.KeyManager;
 import javax.net.ssl.KeyManagerFactory;
+import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLEngine;
 import javax.net.ssl.TrustManager;
 import javax.net.ssl.TrustManagerFactory;
@@ -60,6 +62,10 @@ public final class VertxHelper {
      * on SSLContextParameters. The named groups include the post-quantum preference that
      * {@link SSLContextParameters#createSSLContext(CamelContext)} applies when none are configured. The signature
      * schemes cannot be applied, as Vert.x has no such setting, and a WARN says so when they are configured.
+     * <p>
+     * When the class of the parameters overrides {@link SSLContextParameters#createSSLContext(CamelContext)}, Vert.x
+     * uses the SSLContext that it returns, instead of the key and trust managers of the parameters or of the given
+     * options. This needs the TLS engine of the JDK, which is the default of Vert.x.
      *
      * @param camelContext         the CamelContext
      * @param sslContextParameters the SSL configuration to use for the KeyManagerFactory & TrustManagerFactory
@@ -83,30 +89,14 @@ public final class VertxHelper {
 
         tcpsslOptions.setSsl(true);
 
-        KeyManager keyManager = sslContextParameters.getKeyManagers() != null
-                ? sslContextParameters.getKeyManagers().getKeyManager() : null;
-        if (keyManager instanceof X509KeyManager x509KeyManager) {
-            tcpsslOptions.setKeyCertOptions(KeyCertOptions.wrap(x509KeyManager));
-        } else if (keyManager != null) {
-            throw new IllegalArgumentException(
-                    "Vert.x requires an X509KeyManager, but the configured key manager is a "
-                                               + keyManager.getClass().getName());
+        // a subclass can build the SSLContext in its own way, without key and trust managers on the parameters
+        boolean ownSSLContext = overridesCreateSSLContext(sslContextParameters);
+        SSLContext sslContext = null;
+        if (ownSSLContext) {
+            sslContext = sslContextParameters.createSSLContext(camelContext);
+            setupSSLContext(sslContext, sslContextParameters, tcpsslOptions);
         } else {
-            KeyManagerFactory keyManagerFactory = createKeyManagerFactory(camelContext, sslContextParameters);
-            if (keyManagerFactory != null) {
-                tcpsslOptions.setKeyCertOptions(new KeyManagerFactoryOptions(keyManagerFactory));
-            }
-        }
-
-        TrustManager trustManager = sslContextParameters.getTrustManagers() != null
-                ? sslContextParameters.getTrustManagers().getTrustManager() : null;
-        if (trustManager != null) {
-            tcpsslOptions.setTrustOptions(TrustOptions.wrap(trustManager));
-        } else {
-            TrustManagerFactory trustManagerFactory = createTrustManagerFactory(camelContext, sslContextParameters);
-            if (trustManagerFactory != null) {
-                tcpsslOptions.setTrustOptions(new TrustManagerFactoryOptions(trustManagerFactory));
-            }
+            setupKeyAndTrustOptions(camelContext, sslContextParameters, tcpsslOptions);
         }
 
         // client authentication of a server
@@ -136,7 +126,10 @@ public final class VertxHelper {
         boolean postQuantum = !namedGroups && isJdkEngine(tcpsslOptions.getSslEngineOptions())
                 && JsseParametersHelper.postQuantumNamedGroups(sslContextParameters) != null;
         if (cipherSuites || protocols || namedGroups || postQuantum) {
-            SSLEngine engine = sslContextParameters.createSSLContext(camelContext).createSSLEngine();
+            if (sslContext == null) {
+                sslContext = sslContextParameters.createSSLContext(camelContext);
+            }
+            SSLEngine engine = sslContext.createSSLEngine();
             if (cipherSuites) {
                 for (String suite : engine.getEnabledCipherSuites()) {
                     tcpsslOptions.addEnabledCipherSuite(suite);
@@ -152,11 +145,109 @@ public final class VertxHelper {
             }
         }
 
-        // Vert.x has no setting for the signature schemes
-        if (sslContextParameters.getSignatureSchemes() != null || sslContextParameters.getSignatureSchemesFilter() != null) {
+        // Vert.x has no setting for the signature schemes (the SSLContext of a subclass applies its own)
+        if (!ownSSLContext
+                && (sslContextParameters.getSignatureSchemes() != null
+                        || sslContextParameters.getSignatureSchemesFilter() != null)) {
             LOG.warn("Vert.x cannot apply the signature schemes of sslContextParameters, as its TLS options have no such"
                      + " setting: the signature schemes of the JVM are used instead");
         }
+    }
+
+    private static void setupKeyAndTrustOptions(
+            CamelContext camelContext, SSLContextParameters sslContextParameters, TCPSSLOptions tcpsslOptions)
+            throws Exception {
+
+        if (tcpsslOptions.getSslEngineOptions() instanceof SSLContextEngineOptions engineOptions) {
+            // the options were set up before, with the SSLContext of other parameters
+            tcpsslOptions.setSslEngineOptions(
+                    new JdkSSLEngineOptions().setUseWorkerThread(engineOptions.getUseWorkerThread()));
+        }
+
+        KeyManager keyManager = sslContextParameters.getKeyManagers() != null
+                ? sslContextParameters.getKeyManagers().getKeyManager() : null;
+        if (keyManager instanceof X509KeyManager x509KeyManager) {
+            tcpsslOptions.setKeyCertOptions(KeyCertOptions.wrap(x509KeyManager));
+        } else if (keyManager != null) {
+            throw new IllegalArgumentException(
+                    "Vert.x requires an X509KeyManager, but the configured key manager is a "
+                                               + keyManager.getClass().getName());
+        } else {
+            KeyManagerFactory keyManagerFactory = createKeyManagerFactory(camelContext, sslContextParameters);
+            if (keyManagerFactory != null) {
+                tcpsslOptions.setKeyCertOptions(new KeyManagerFactoryOptions(keyManagerFactory));
+            }
+        }
+
+        TrustManager trustManager = sslContextParameters.getTrustManagers() != null
+                ? sslContextParameters.getTrustManagers().getTrustManager() : null;
+        if (trustManager != null) {
+            tcpsslOptions.setTrustOptions(TrustOptions.wrap(trustManager));
+        } else {
+            TrustManagerFactory trustManagerFactory = createTrustManagerFactory(camelContext, sslContextParameters);
+            if (trustManagerFactory != null) {
+                tcpsslOptions.setTrustOptions(new TrustManagerFactoryOptions(trustManagerFactory));
+            }
+        }
+    }
+
+    /**
+     * Whether the class of the parameters has its own {@link SSLContextParameters#createSSLContext(CamelContext)}.
+     */
+    private static boolean overridesCreateSSLContext(SSLContextParameters sslContextParameters) {
+        Class<?> type = sslContextParameters.getClass();
+        if (type == SSLContextParameters.class) {
+            return false;
+        }
+        try {
+            return type.getMethod("createSSLContext", CamelContext.class).getDeclaringClass() != SSLContextParameters.class;
+        } catch (NoSuchMethodException e) {
+            // no reflection metadata for the subclass (native image): its SSLContext is right in any case
+            return true;
+        }
+    }
+
+    /**
+     * Makes Vert.x use the given SSLContext, instead of creating one from its key and trust options.
+     */
+    private static void setupSSLContext(
+            SSLContext sslContext, SSLContextParameters sslContextParameters, TCPSSLOptions tcpsslOptions)
+            throws Exception {
+
+        String type = sslContextParameters.getClass().getName();
+        if (sslContext == null) {
+            throw new IllegalArgumentException("createSSLContext of " + type + " returned no SSLContext");
+        }
+
+        SSLEngineOptions engineOptions = tcpsslOptions.getSslEngineOptions();
+        if (engineOptions != null && engineOptions.getClass() != JdkSSLEngineOptions.class
+                && !(engineOptions instanceof SSLContextEngineOptions)) {
+            throw new IllegalArgumentException(
+                    "Vert.x cannot use the SSLContext that " + type + " creates with the configured "
+                                               + engineOptions.getClass().getName()
+                                               + ": use the default engine options (JdkSSLEngineOptions)");
+        }
+        if (isNotEmpty(tcpsslOptions.getCrlPaths()) || isNotEmpty(tcpsslOptions.getCrlValues())) {
+            throw new IllegalArgumentException(
+                    "Vert.x cannot apply the certificate revocation lists (CRL) of its options to the SSLContext that "
+                                               + type + " creates");
+        }
+
+        tcpsslOptions.setSslEngineOptions(
+                new SSLContextEngineOptions(sslContext, engineOptions != null && engineOptions.getUseWorkerThread()));
+
+        // without SSL options, a client of Vert.x uses its defaults and ignores settings such as verifyHost
+        sslOptions(tcpsslOptions);
+
+        if (tcpsslOptions instanceof NetServerOptions && tcpsslOptions.getKeyCertOptions() == null) {
+            // Vert.x refuses to start a server without key options. These hold no key, and are not used.
+            tcpsslOptions.setKeyCertOptions(
+                    new KeyManagerFactoryOptions(KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm())));
+        }
+    }
+
+    private static boolean isNotEmpty(Collection<?> collection) {
+        return collection != null && !collection.isEmpty();
     }
 
     /**

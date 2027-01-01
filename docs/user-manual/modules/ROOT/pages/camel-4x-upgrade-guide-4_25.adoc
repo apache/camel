@@ -7606,6 +7606,25 @@ connections per host. The `vertx-http` producer now provides endpoint options to
 These options are applied even when `webClientOptions` is configured. For example, set `maxPoolSize=100` on the
 endpoint URI to allow up to 100 HTTP/1.x connections per host.
 
+=== camel-vertx-http, camel-vertx-websocket, camel-vertx-mqtt, camel-platform-http-vertx, camel-apicurio-registry - the SSLContext of an SSLContextParameters subclass is used
+
+[.upgrade-impact-behavior]#Behavior change#
+
+When a subclass of `SSLContextParameters` overrides `createSSLContext`, the Vert.x based components now use the
+`SSLContext` that it returns, as camel-http does. Before, they read only the key and trust managers of the parameters,
+which such a subclass does not need to set.
+
+With such a subclass:
+
+- An exception from `createSSLContext` is thrown when the endpoint starts (for a camel-vertx-websocket client, when it
+  connects).
+- The key and trust options of a configured `webClientOptions`, `clientOptions` or `serverOptions` are not used, as the
+  `SSLContext` has its own. Certificate revocation lists in these options fail the setup.
+- Vert.x must use the TLS engine of the JDK, which is its default. The setup fails with `OpenSSLEngineOptions`.
+- A server starts. Before, it failed with `Key/certificate is mandatory for SSL`.
+
+Nothing changes for `SSLContextParameters` itself, and for a subclass that does not override `createSSLContext`.
+
 === camel-weaviate - https uses port 443, scheme and IPv6 in the host, UPDATE_BY_ID without a vector
 
 [.upgrade-impact-breaking]#Breaking#
