@@ -216,12 +216,17 @@ public class XsltSaxonBuilder extends XsltBuilder {
                 // is what actually tells an operator why the function did not read the resource
                 LOG.warn("Refusing to resolve external resource {} for the XSLT unparsed-text() or json-doc() function:"
                          + " protocol '{}' is not permitted by the transformer factory's ACCESS_EXTERNAL_STYLESHEET"
-                         + " restriction",
+                         + " restriction. Load the resource from classpath:, or allow it with the"
+                         + " transformerFactoryConfigurationStrategy endpoint option. Aggregation strategies"
+                         + " do not have that option; configure their TransformerFactory to allow it.",
                         absoluteURI, protocol);
                 throw new XPathException(
                         "Refusing to resolve external resource " + absoluteURI
                                          + " for the XSLT unparsed-text() or json-doc() function: protocol '" + protocol
-                                         + "' is not permitted by the transformer factory's ACCESS_EXTERNAL_STYLESHEET restriction",
+                                         + "' is not permitted by the transformer factory's ACCESS_EXTERNAL_STYLESHEET"
+                                         + " restriction. Load the resource from classpath:, or allow it with the"
+                                         + " transformerFactoryConfigurationStrategy endpoint option. Aggregation strategies"
+                                         + " do not have that option; configure their TransformerFactory to allow it.",
                         "FOUT1170");
             }
             return delegate.resolve(absoluteURI, encoding, config, fallback);

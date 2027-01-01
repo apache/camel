@@ -25,6 +25,7 @@ import javax.xml.XMLConstants;
 import net.sf.saxon.TransformerFactoryImpl;
 import org.apache.camel.CamelExecutionException;
 import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.component.xslt.TransformerFactoryConfigurationStrategy;
 import org.apache.camel.spi.Registry;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.BeforeEach;
@@ -65,6 +66,8 @@ public class XsltSaxonResourceFunctionsExternalAccessTest extends CamelTestSuppo
     protected void bindToRegistry(Registry registry) {
         registry.bind("fileFactory", factoryAllowing("file"));
         registry.bind("allFactory", factoryAllowing("all"));
+        registry.bind("fileStrategy", (TransformerFactoryConfigurationStrategy) (factory, endpoint) -> factory
+                .setAttribute(XMLConstants.ACCESS_EXTERNAL_STYLESHEET, "file"));
     }
 
     private static TransformerFactoryImpl factoryAllowing(String protocols) {
@@ -106,6 +109,10 @@ public class XsltSaxonResourceFunctionsExternalAccessTest extends CamelTestSuppo
                 () -> transform("direct:default", "unparsed-text", uriOf("unparsed-text")));
         assertTrue(messages(e).contains("ACCESS_EXTERNAL_STYLESHEET"),
                 "expected the refusal to name the restriction, got: " + messages(e));
+        assertTrue(messages(e).contains("transformerFactoryConfigurationStrategy"),
+                "expected the refusal to name the remedy, got: " + messages(e));
+        assertTrue(messages(e).contains("Aggregation strategies do not have that option"),
+                "expected the aggregation-strategy remedy, got: " + messages(e));
     }
 
     @ParameterizedTest
@@ -117,6 +124,12 @@ public class XsltSaxonResourceFunctionsExternalAccessTest extends CamelTestSuppo
         assertEquals("included:" + MARKER, transform(endpoint, "json-doc", uriOf("json-doc")));
         assertEquals("included:" + MARKER, transform(endpoint, "collection", uriOf("collection")));
         assertEquals("included:" + MARKER + "\n", transform(endpoint, "transform", uriOf("unparsed-text")));
+    }
+
+    @Test
+    public void externalFileIsReadWhenTheStrategyPermitsIt() {
+        assertEquals("included:" + MARKER + "\n",
+                transform("direct:strategy", "unparsed-text", uriOf("unparsed-text")));
     }
 
     @Test
@@ -142,6 +155,8 @@ public class XsltSaxonResourceFunctionsExternalAccessTest extends CamelTestSuppo
                 from("direct:default").to("xslt-saxon:" + XSL);
                 from("direct:file").to("xslt-saxon:" + XSL + "?transformerFactory=#fileFactory");
                 from("direct:all").to("xslt-saxon:" + XSL + "?transformerFactory=#allFactory");
+                from("direct:strategy").to("xslt-saxon:" + XSL
+                                           + "?transformerFactoryConfigurationStrategy=#fileStrategy");
             }
         };
     }
