@@ -74,13 +74,15 @@ public interface JiraConstants {
      * The key of the issue, for example CAMEL-1234. Required by every producer type except addIssue and addIssueLink.
      * The producers accept an issue key (a project key that starts with a letter and has letters, digits or
      * underscores, a dash and a number) or a numeric issue id, and fail the exchange for any other value. The
-     * watchUpdates consumer sets it to the key of the changed issue.
+     * watchUpdates consumer sets it to the key of the changed issue, and the newComments consumer to the key of the
+     * issue of the comment.
      */
     @Metadata(description = "The key of the issue, for example CAMEL-1234. Required by every producer type except"
                             + " addIssue and addIssueLink. The producers accept an issue key (a project key that starts"
                             + " with a letter and has letters, digits or underscores, a dash and a number) or a"
                             + " numeric issue id, and fail the exchange for any other value. The watchUpdates consumer"
-                            + " sets it to the key of the changed issue.",
+                            + " sets it to the key of the changed issue, and the newComments consumer to the key of the"
+                            + " issue of the comment.",
               javaType = "String")
     String ISSUE_KEY = "CamelJiraIssueKey";
     /**

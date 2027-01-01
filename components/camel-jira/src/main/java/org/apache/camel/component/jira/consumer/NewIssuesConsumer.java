@@ -17,13 +17,16 @@
 package org.apache.camel.component.jira.consumer;
 
 import java.net.URI;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedList;
+import java.util.List;
 import java.util.Queue;
 
 import com.atlassian.jira.rest.client.api.domain.Issue;
 import com.atlassian.jira.rest.client.api.domain.User;
 import org.apache.camel.Processor;
 import org.apache.camel.component.jira.JiraEndpoint;
-import org.apache.camel.util.CastUtils;
 import org.joda.time.DateTime;
 import org.joda.time.DateTimeZone;
 import org.joda.time.format.DateTimeFormat;
@@ -163,8 +166,10 @@ public class NewIssuesConsumer extends AbstractJiraConsumer {
         // it may happen the poll() is called while the route is doing the initial load,
         // this way we need to wait for the latestIssueId being associated to the last indexed issue id
         Queue<Issue> newIssues = getNewIssues();
-        // In the end, we want only *new* issues oldest to newest. New issues returned are ordered descendant already.
-        processBatch(CastUtils.cast(newIssues));
+        // the search returns the newest issue first, but the issues are sent oldest to newest
+        List<Issue> oldestFirst = new ArrayList<>(newIssues);
+        Collections.reverse(oldestFirst);
+        processBatch(new LinkedList<>(oldestFirst));
         return newIssues.size();
     }
 

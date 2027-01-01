@@ -1465,7 +1465,8 @@ public interface JiraEndpointBuilderFactory {
          * an issue key (a project key that starts with a letter and has
          * letters, digits or underscores, a dash and a number) or a numeric
          * issue id, and fail the exchange for any other value. The watchUpdates
-         * consumer sets it to the key of the changed issue.
+         * consumer sets it to the key of the changed issue, and the newComments
+         * consumer to the key of the issue of the comment.
          * 
          * The option is a: {@code String} type.
          * 

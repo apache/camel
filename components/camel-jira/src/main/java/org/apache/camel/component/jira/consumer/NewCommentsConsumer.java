@@ -16,7 +16,7 @@
  */
 package org.apache.camel.component.jira.consumer;
 
-import java.util.Collections;
+import java.util.Comparator;
 import java.util.LinkedList;
 import java.util.Queue;
 import java.util.stream.Collectors;
@@ -24,7 +24,9 @@ import java.util.stream.StreamSupport;
 
 import com.atlassian.jira.rest.client.api.IssueRestClient;
 import com.atlassian.jira.rest.client.api.domain.Comment;
+import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
+import org.apache.camel.component.jira.JiraConstants;
 import org.apache.camel.component.jira.JiraEndpoint;
 import org.apache.camel.util.CastUtils;
 import org.slf4j.Logger;
@@ -50,7 +52,7 @@ public class NewCommentsConsumer extends AbstractJiraConsumer {
 
     @Override
     protected int doPoll() throws Exception {
-        Queue<Comment> newComments = getComments();
+        Queue<IssueComment> newComments = getComments();
         processBatch(CastUtils.cast(newComments));
         return newComments.size();
     }
@@ -62,23 +64,35 @@ public class NewCommentsConsumer extends AbstractJiraConsumer {
         getComments();
     }
 
-    // In the end, we want *new* comments oldest to newest.
+    @Override
+    protected void populateExchange(Exchange exchange, Object item) {
+        IssueComment issueComment = (IssueComment) item;
+        exchange.getIn().setBody(issueComment.comment());
+        exchange.getIn().setHeader(JiraConstants.ISSUE_KEY, issueComment.issueKey());
+    }
+
+    // The new comments of all issues, oldest to newest: Jira gives a newer comment a higher id.
     @SuppressWarnings("ConstantConditions")
-    private Queue<Comment> getComments() {
+    private Queue<IssueComment> getComments() {
         LOG.debug("Start: Jira NewCommentsConsumer: retrieving issue comments. Last comment id: {}", lastCommentId);
         IssueRestClient client = getEndpoint().getClient().getIssueClient();
 
-        LinkedList<Comment> newComments = getIssues().stream()
+        LinkedList<IssueComment> newComments = getIssues().stream()
                 .map(issue -> client.getIssue(issue.getKey()).claim())
-                .flatMap(issue -> StreamSupport.stream(issue.getComments().spliterator(), false))
-                .filter(comment -> comment.getId() > lastCommentId)
+                .flatMap(issue -> StreamSupport.stream(issue.getComments().spliterator(), false)
+                        .map(comment -> new IssueComment(issue.getKey(), comment)))
+                .filter(issueComment -> issueComment.comment().getId() > lastCommentId)
+                .sorted(Comparator.comparing(issueComment -> issueComment.comment().getId()))
                 .collect(Collectors.toCollection(LinkedList::new));
 
-        Collections.reverse(newComments);
-
-        lastCommentId = newComments.stream().mapToLong(Comment::getId).max().orElse(lastCommentId);
+        if (!newComments.isEmpty()) {
+            lastCommentId = newComments.getLast().comment().getId();
+        }
         LOG.debug("End: Jira NewCommentsConsumer: retrieving issue comments. {} new comments since last run.",
                 newComments.size());
         return newComments;
+    }
+
+    private record IssueComment(String issueKey, Comment comment) {
     }
 }

@@ -18,6 +18,7 @@ package org.apache.camel.component.jira.consumer;
 
 import java.net.URI;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -140,7 +141,10 @@ public class NewIssuesConsumerNoIssueAtStartupTest extends CamelTestSupport {
     @Test
     public void everyNewIssueIsConsumed() throws Exception {
         mockResult.expectedMessageCount(NEW_ISSUES);
-        mockResult.expectedBodiesReceived(newIssues.toArray());
+        // the search returns the newest issue first, the consumer sends the oldest first
+        List<Issue> oldestFirst = new ArrayList<>(newIssues);
+        Collections.reverse(oldestFirst);
+        mockResult.expectedBodiesReceived(oldestFirst.toArray());
         mockResult.assertIsSatisfied();
 
         assertTrue(pollQueries.stream().allMatch((JQL + " ORDER BY created DESC")::equals),
