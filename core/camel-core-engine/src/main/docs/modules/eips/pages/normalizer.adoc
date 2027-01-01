@@ -1,23 +1,20 @@
 = Normalizer
 
-Camel supports the
-https://www.enterpriseintegrationpatterns.com/patterns/messaging/Normalizer.html[Normalizer]
-from the xref:enterprise-integration-patterns.adoc[EIP patterns] book.
+You get the same kind of message in several formats, for example customers from two systems. The Normalizer changes them
+all to one format, so the rest of the route has to know only this one.
 
-The normalizer pattern is used to process messages that are semantically equivalent,
-but arrive in different formats. The normalizer transforms the incoming messages into a common format.
+It is the
+https://www.enterpriseintegrationpatterns.com/patterns/messaging/Normalizer.html[Normalizer]
+from the xref:enterprise-integration-patterns.adoc[EIP patterns] book. In Camel, you build it from two other patterns: a
+xref:choice-eip.adoc[Choice] finds out the format, and a xref:message-translator.adoc[Message Translator] for each format
+changes it.
 
 image::eip/NormalizerDetail.gif["Messages in different formats go through a router to a translator for their format, and come out in a common format"]
 
-In Apache Camel, you can implement the normalizer pattern by combining a xref:choice-eip.adoc[Content-Based Router],
-which detects the incoming message's format, with a collection of different xref:message-translator.adoc[Message Translators],
-which transform the different incoming formats into a common format.
-
-[summary="choice with xpath routing two XML formats to a MyNormalizer bean using @XPath parameters; Java, XML, YAML; toD for many formats",summary-hash=806d36cd]
+[summary="A choice with XPath sends an employee and a customer to a bean that makes a Person of each, with @XPath parameters, in Java, XML and YAML; the output",summary-hash=68cde192]
 == Example
 
-This example shows a Message Normalizer that converts two types of XML messages into a common format.
-Messages in this common format are then routed.
+One system sends an `<employee>`, the other one a `<customer>`. Both become a `Person`:
 
 [tabs]
 ====
@@ -26,38 +23,34 @@ Java::
 +
 [source,java]
 ----
-// we need to normalize two types of incoming messages
 from("direct:start")
     .choice()
-        .when().xpath("/employee").to("bean:normalizer?method=employeeToPerson")
-        .when().xpath("/customer").to("bean:normalizer?method=customerToPerson")
+        .when().xpath("/employee")
+            .to("bean:normalizer?method=employeeToPerson")
+        .when().xpath("/customer")
+            .to("bean:normalizer?method=customerToPerson")
     .end()
     .to("mock:result");
 ----
-
 
 XML::
 +
 [source,xml]
 ----
-<camel>
-  <bean name="normalizer" type="org.apache.camel.processor.MyNormalizer"/>
-
-  <route>
-    <from uri="direct:start"/>
-    <choice>
-      <when>
-        <xpath>/employee</xpath>
-        <to uri="bean:normalizer?method=employeeToPerson"/>
-      </when>
-      <when>
-        <xpath>/customer</xpath>
-        <to uri="bean:normalizer?method=customerToPerson"/>
-      </when>
-    </choice>
-    <to uri="mock:result"/>
-  </route>
-</camel>
+<route>
+  <from uri="direct:start"/>
+  <choice>
+    <when>
+      <xpath>/employee</xpath>
+      <to uri="bean:normalizer?method=employeeToPerson"/>
+    </when>
+    <when>
+      <xpath>/customer</xpath>
+      <to uri="bean:normalizer?method=customerToPerson"/>
+    </when>
+  </choice>
+  <to uri="mock:result"/>
+</route>
 ----
 
 YAML::
@@ -91,34 +84,62 @@ YAML::
 ----
 ====
 
-The route above, drawn by Camel:
+The route, drawn by Camel:
 
 image::eip/route-normalizer.png["Diagram: from direct:start to a choice with two branches, for an employee and for a customer, each with a bean that makes a person of it, and then to mock:result",638]
 
-In this case, we're using a Java xref:ROOT:bean-component.adoc[Bean] as the normalizer.
+The bean has one method for each format. `@XPath` takes the value out of the XML message, and what the method returns is the
+new body:
 
-The class looks like this:
-
+._Java-only: the bean that changes the messages_
 [source,java]
 ----
-// Java
+import org.apache.camel.BindToRegistry;
+import org.apache.camel.language.xpath.XPath;
+
+@BindToRegistry("normalizer")
 public class MyNormalizer {
 
-    public void employeeToPerson(Exchange exchange, @XPath("/employee/name/text()") String name) {
-        exchange.getMessage().setBody(createPerson(name));
+    public Person employeeToPerson(@XPath("/employee/name/text()") String name) {
+        return new Person(name);
     }
 
-    public void customerToPerson(Exchange exchange, @XPath("/customer/@name") String name) {
-        exchange.getMessage().setBody(createPerson(name));
-    }
-
-    private String createPerson(String name) {
-        return "<person name=\" + name + \"/>";
+    public Person customerToPerson(@XPath("/customer/@name") String name) {
+        return new Person(name);
     }
 }
 ----
 
-In case there are many incoming formats, then the xref:choice-eip.adoc[Content Based Router]
-may end up with too many choices. In this situation, then an alternative is to use xref:toD-eip.adoc[Dynamic to]
-that computes a xref:ROOT:bean-component.adoc[Bean] endpoint, to be called that acts as
-xref:message-translator.adoc[Message Translator].
+._Java-only: the common format_
+[source,java]
+----
+public record Person(String name) {
+}
+----
+
+[cols="3,2",options="header"]
+|===
+| Incoming message | Body at the end
+
+| `<employee><name>Anna</name></employee>`
+| `Person[name=Anna]`
+
+| `<customer name="Ben"/>`
+| `Person[name=Ben]`
+
+| `<other/>`
+| `<other/>`, not changed
+|===
+
+The annotation is in `camel-xpath`. With the Camel CLI, run the example with `+camel run * --dep=camel-xpath+`.
+
+[summary="Use otherwise to reject an unknown format; a route per format, toD with a bean per format, or a transformer with data types when there are many formats",summary-hash=20a974af]
+== Tips
+
+* A message in an unknown format goes on as it is, as the last row shows. Add an `otherwise` that
+xref:throwException-eip.adoc[throws an exception] or sends it to another endpoint.
+* When each system has its own endpoint, such as its own queue or folder, you know the format already. Then you need no
+Choice: write one small route for each system, and let all of them end at the same `direct` endpoint.
+* With many formats, the Choice gets long. When a header has the name of the format, xref:toD-eip.adoc[To D] can take the bean
+from it, such as `+bean:${header.format}+`. Do this only when you set the header yourself, not a client.
+* When many routes need the same change, declare a xref:manual::transformer.adoc[Transformer] once.
