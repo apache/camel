@@ -285,7 +285,7 @@ from("azure-storage-datalake:cameltesting/filesystem?accountKey=yourAccountKey&p
     .to("mock:results");
 ----
 
-[summary="A route per operation: getFile with OutputStream or InputStream and CamelAzureStorageDataLakeFileRange, flushToFile position, upload, createFile",summary-hash=b6dcf598]
+[summary="A route per operation: getFile with OutputStream or InputStream and CamelAzureStorageDataLakeFileRange, flushToFile position, upload, createFile",summary-hash=f77f3f99]
 === Producer Examples
 -  `listFileSystem`
 
@@ -424,6 +424,7 @@ The `CamelAzureStorageDataLakeFileRange` header selects the byte range to read. 
 returns an `InputStream` or writes to an `OutputStream` supplied as the message body.
 The `CamelAzureStorageDataLakeRequestCondition` header applies request conditions, such as an ETag
 or lease, to both download paths, including streaming reads without a range.
+To give only a lease ID, set the `CamelAzureStorageDataLakeLeaseId` header instead.
 Consumers without `fileDir` also use the streaming path and honor the endpoint `fileOffset` and
 `dataCount` options. Remove these options to consume the entire file.
 

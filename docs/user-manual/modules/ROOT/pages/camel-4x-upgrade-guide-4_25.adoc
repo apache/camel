@@ -865,6 +865,17 @@ without the header that the expression reads) failed with a `NullPointerExceptio
 modes. It now fails with a `RuntimeExchangeException` that says `The correlationExpression was evaluated as null`, as a
 limit expression that gives no value already did. A correlation value of an empty string is still a group of its own.
 
+=== camel-core - useOriginalMessage gives the error handler a copy of the original message
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With `useOriginalMessage()`, the error handler (`onException` or a dead letter channel) now receives a copy of the unit
+of work's original IN message instead of the original instance itself. The same applies to
+`onCompletion().useOriginalBody()`. Previously, modifying the body or headers inside those steps mutated the original
+message, so subsequent failing parts of a `split` or `multicast` with `shareUnitOfWork()`, a second `onCompletion()`
+with `useOriginalBody()`, or a later `+${originalBody}+` saw the modified message. They now see the message as it was
+received.
+
 === camel-health - unhealthyOnRestarting=false and unhealthyOnExhausted=false keep the route and consumer checks UP
 
 [.upgrade-impact-behavior]#Behavior change#
@@ -2608,6 +2619,49 @@ A URI with path segments after the container, such as `azure-storage-blob://acco
 fails at startup; before, the extra segments were silently ignored. Set the blob with the `blobName` option instead. The
 same applies to `azure-storage-datalake` after the file system name (use the `directoryName` and `fileName` options).
 
+=== camel-azure-storage-datalake - createFile no longer sets the CamelAzureStorageDataLakeFileClient header
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The `createFile` operation still returns the created `DataLakeFileClient` as the message body, but it no longer sets the
+`CamelAzureStorageDataLakeFileClient` header on the exchange. Previously, a later file operation in the same route
+silently used that header and acted on the newly created file regardless of its own `fileName`. For example,
+`createFile?directoryName=dir&fileName=a.txt` followed by `appendToFile?fileName=a.txt` appended to `dir/a.txt`, and now
+appends to `a.txt` in the root of the file system, as the file operations take `fileName` from there.
+
+To keep the old behavior, give the file operation the full path, such as `appendToFile?fileName=dir/a.txt`, or set the
+header from the body after `createFile`, and before the body is replaced with the content to append:
+
+[source,java]
+----
+from("direct:start")
+    .to("azure-storage-datalake:account/fs?operation=createFile&directoryName=dir&fileName=a.txt")
+    .setHeader("CamelAzureStorageDataLakeFileClient", body())
+    .setBody(constant("some content"))
+    .to("azure-storage-datalake:account/fs?operation=appendToFile");
+----
+
+With this header, `fileName` and `fileSystemName` are no longer required for a file operation.
+
+=== camel-azure-storage-datalake - The CamelAzureStorageDataLakeLeaseId header is now used
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The producer ignored the `CamelAzureStorageDataLakeLeaseId` header. It is now the lease ID of the request for
+`appendToFile`, `getFile`, `downloadToFile`, `deleteFile`, `flushToFile`, `upload`, `uploadFromFile`, `createFile`,
+`deleteDirectory` and `deleteFileSystem`, unless the `CamelAzureStorageDataLakeRequestCondition` header has a lease ID.
+A route that sets the header, or still has it from an earlier step, now fails with the HTTP status 412 when the lease does
+not match. Remove the header before the operations that must not check the lease.
+
+=== camel-azure-storage-datalake - The recursive consumer with fileDir keeps subdirectories
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The consumer with `fileDir` and `recursive=true` now writes each listed file to its path relative to the `path` option
+under `fileDir`, creating subdirectories as needed, instead of directly into `fileDir`. Previously, files with the same
+name in different directories (for example `a/x.csv` and `b/x.csv`) overwrote each other. A consumer without
+`recursive=true` or with `fileName`, and the `downloadToFile` operation, still write directly into `fileDir`.
+
 === camel-azure-storage-queue - an unsupported credentialType fails at startup
 
 [.upgrade-impact-breaking]#Breaking#
@@ -2954,6 +3008,17 @@ name that a response header is mapped to: with the default `CxfRsHeaderFilterStr
 `org.apache.cxf.message.Message.ENCODING` or `org.apache.cxf.message.Message.RESPONSE_CODE` no longer sets
 `CamelHttpCharacterEncoding` or `CamelHttpResponseCode`. `Content-Type` is mapped as before, and the producer still
 sets `CamelHttpResponseCode` from the status of the response.
+
+=== camel-cxfrs - the proxy-based producer no longer fails with an InvocationTargetException
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With the proxy-based client API (`httpClientAPI=false`) and `synchronous=true`, an HTTP error of the service failed the
+exchange with a `java.lang.reflect.InvocationTargetException`. It is now a `CxfOperationException`, as without
+`synchronous=true`, or the `WebApplicationException` of CXF with `throwExceptionOnFailure=false`. Any other exception
+of the proxy, for example a `ProcessingException` when the connection fails, is no longer wrapped either. Without
+`synchronous=true`, the same applies to an exception that the proxy throws before it sends the request. A route that
+catches `InvocationTargetException` must catch these exceptions instead.
 
 === camel-cyberark-vault - the conjurClient option is an advanced option, the component secretId option is deprecated
 
@@ -4517,6 +4582,35 @@ the route, for example send them to a dead letter topic, so the batch can comple
 [.upgrade-impact-behavior]#Behavior change#
 
 With `breakOnFirstError=true`, a failed record no longer closes the Kafka consumer and creates a new one. The same consumer seeks back to the last committed offset, waits `breakOnFirstErrorDelayMs` milliseconds (default 1000), and polls again. A partition with no committed offset is seeked to the first record of the poll, or to the first record of the failed batch when that batch started in an earlier poll. With `offsetRepository` or a resume strategy, the consumer seeks to the stored offset. If the seek-back cannot work out the position, the consumer reconnects. A partition with no committed offset then follows `autoOffsetReset`. The failed record is still consumed again, and a record that always fails is still retried. The consumer stays in the group, so a break does not trigger a rebalance. Set `breakOnFirstErrorDelayMs=0` to poll again at once. The delay must stay below `max.poll.interval.ms`.
+
+=== camel-kafka - clear() of the Kafka repositories works on a compacted topic
+
+[.upgrade-impact-behavior]#Behavior change#
+
+`KafkaIdempotentRepository.clear()` and `KafkaKeyValueRepository.clear()` now write a clear record with the reserved
+key `camel-repository-clear` to every partition of the topic, instead of one record without a key. A topic with
+`cleanup.policy=compact`, as the documentation of the repositories recommends, rejects a record without a key, so
+`clear()` failed on such a topic and nothing was removed. A clear record is the latest record of the reserved key in
+its partition, so compaction keeps it. Kafka orders records only within a partition, so a clear record removes only
+the entries of its own partition that were written before it: on a restart, on a topic with any number of partitions,
+the entries written before the clear do not come back, and the entries written after it are not removed by a clear
+record of another partition that is read back after them. Before, one clear record could be read back before the
+entries written before it in another partition, which came back on every restart, and after the entries written after
+it in another partition, which it removed.
+
+A clear record written by an older version, without a key or to one partition only, clears only its own partition, so
+entries of the other partitions that were written before it can come back on a restart until the next clear. An older
+version applies every clear record to the whole cache, so do not clear while older instances still use the topic: a
+clear record of one partition can remove entries written after the clear in another partition there. When writing a
+clear record to a partition fails, the other partitions are still tried and the failure is thrown; clear again to
+clear the partitions that failed. When no clear record could be written, the repository keeps its entries; when at
+least one was written, it stays cleared, as that partition is cleared on the other instances and on a restart.
+
+The key `camel-repository-clear` is reserved and cannot be used as a message id of `KafkaIdempotentRepository`, or
+as a key of `KafkaKeyValueRepository`: `add`, `remove`, `put`, `putIfAbsent` and `delete` of that key now throw an
+`IllegalArgumentException`, and a record of that key that is not a clear is ignored with a WARN. A put or add of
+that key after a clear would replace the clear record of its partition in a compacted topic, and the entries before
+the clear would come back on a restart.
 
 === camel-kafka - closing the consumer waits at most commitTimeoutMs
 

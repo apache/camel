@@ -153,9 +153,8 @@ public class PatientLookupService {
 }
 ----
 
-[[_exposing_an_hl7_listener_using_netty_available_from_camel_2_15_onwards]]
 [summary="netty:tcp endpoint with encoders and decoders, HL7MLLPNettyEncoderFactory and HL7MLLPNettyDecoderFactory beans, maxFrameLength",summary-hash=f7b619d6]
-=== Exposing an HL7 listener using Netty
+=== [[_exposing_an_hl7_listener_using_netty_available_from_camel_2_15_onwards]]Exposing an HL7 listener using Netty
 
 The Netty endpoint listens for HL7 requests using TCP on port `8888`:
 
@@ -373,7 +372,7 @@ Here, a HAPI `Message` is marshalled to HL7 XML bytes.
 
 The EDI input is converted to an XML Document, then back to EDI.
 
-[summary="Charset from MSH-18, else the Camel charset property or header; override guessCharsetName; marshal().hl7() shorthand in Java, XML, YAML",summary-hash=19e9aa4c]
+[summary="Charset from MSH-18, else the Camel charset property or header; override guessCharsetName; marshal().hl7() shorthand in Java, XML, YAML",summary-hash=5aeec116]
 === Charset
 
 Both `marshal and unmarshal` evaluate the charset
@@ -408,20 +407,22 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="direct:hl7in"/>
-  <marshal>
-    <hl7/>
-  </marshal>
-  <to uri="jms:queue:hl7out"/>
-</route>
-<route>
-  <from uri="jms:queue:hl7out"/>
-  <unmarshal>
-    <hl7/>
-  </unmarshal>
-  <to uri="patientLookupService"/>
-</route>
+<routes>
+  <route>
+    <from uri="direct:hl7in"/>
+    <marshal>
+      <hl7/>
+    </marshal>
+    <to uri="jms:queue:hl7out"/>
+  </route>
+  <route>
+    <from uri="jms:queue:hl7out"/>
+    <unmarshal>
+      <hl7/>
+    </unmarshal>
+    <to uri="patientLookupService"/>
+  </route>
+</routes>
 ----
 
 YAML::

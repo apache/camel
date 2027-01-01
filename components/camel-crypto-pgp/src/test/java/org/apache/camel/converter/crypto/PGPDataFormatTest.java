@@ -472,6 +472,34 @@ public class PGPDataFormatTest extends AbstractPGPDataFormatTest {
     }
 
     @Test
+    void testExceptionForEncryptionWithoutKeyRing() throws Exception {
+
+        encryptor.setKeyFileName(null); // no public keyring! --> no encryption possible
+
+        MockEndpoint mock = getMockEndpoint("mock:exception");
+        mock.expectedMessageCount(1);
+        template.sendBody("direct:subkey", "Test Message");
+        MockEndpoint.assertIsSatisfied(context);
+
+        checkThrownException(mock, IllegalArgumentException.class, null,
+                "Cannot PGP encrypt message: Neither keyFileName nor encryptionKeyRing is set");
+    }
+
+    @Test
+    void testExceptionForDecryptionWithoutKeyRing() throws Exception {
+
+        decryptor.setKeyFileName(null); // no secret keyring! --> no decryption possible
+
+        MockEndpoint mock = getMockEndpoint("mock:exception");
+        mock.expectedMessageCount(1);
+        template.sendBody("direct:subkey", "Test Message");
+        MockEndpoint.assertIsSatisfied(context);
+
+        checkThrownException(mock, IllegalArgumentException.class, null,
+                "Cannot PGP decrypt message: Neither keyFileName nor encryptionKeyRing is set");
+    }
+
+    @Test
     void testExceptionForSignatureVerificationOptionRequired() throws Exception {
 
         encryptor.setSignatureKeyUserid(null); // no signature
@@ -484,6 +512,21 @@ public class PGPDataFormatTest extends AbstractPGPDataFormatTest {
 
         checkThrownException(mock, PGPException.class, null,
                 "PGP message does not contain any signatures although a signature is expected");
+    }
+
+    @Test
+    void testExceptionForSignedMessageWithoutSignatureKeyRing() throws Exception {
+
+        // encryptor is sending a PGP message with signature! Decryptor uses the default option "optional"
+        decryptor.setSignatureKeyUserids(null);
+        decryptor.setSignatureKeyFileName(null); // no public keyring! --> no signature validation possible
+
+        MockEndpoint mock = getMockEndpoint("mock:exception");
+        mock.expectedMessageCount(1);
+        template.sendBody("direct:subkey", "Test Message");
+        MockEndpoint.assertIsSatisfied(context);
+
+        checkThrownException(mock, IllegalArgumentException.class, null, "signatureKeyFileName");
     }
 
     @Test

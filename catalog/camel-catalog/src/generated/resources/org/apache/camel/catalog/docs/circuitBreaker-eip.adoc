@@ -114,9 +114,8 @@ WARNING: Without a fallback, a message can go through the route although the ser
 always add an `onFallback`. Or let the open circuit breaker throw an exception: set `inheritErrorHandler` to `true`, or with
 Resilience4j, `throwExceptionWhenHalfOpenOrOpenState`.
 
-[[_camels_error_handler_and_circuit_breaker_eip]]
 [summary="onException and the dead letter channel do not see errors inside a circuit breaker unless inheritErrorHandler=true; then a call that the open breaker rejects fails too",summary-hash=06cfc471]
-== Error Handling and Redelivery
+== [[_camels_error_handler_and_circuit_breaker_eip]]Error Handling and Redelivery
 
 The steps in a circuit breaker do not use the xref:manual::error-handler.adoc[error handler] of the route. When a call
 fails, Camel does not try it again, `onException` does not run, and the message does not go to the dead letter channel. The
@@ -311,7 +310,7 @@ YAML::
 ----
 ====
 
-[summary="One breaker per service under a failover load balancer; throwExceptionWhenHalfOpenOrOpenState=true, no onFallback; Resilience4j only",summary-hash=208f1e65]
+[summary="One breaker per service under a failover load balancer; throwExceptionWhenHalfOpenOrOpenState=true, no onFallback; Resilience4j only",summary-hash=6333b9a5]
 == Circuit breaker per endpoint in a failover load balancer
 
 To call one of several services, and skip a service while its breaker is open, put one circuit breaker in front of each
@@ -352,30 +351,30 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="direct:start"/>
-  <loadBalance>
-    <failoverLoadBalancer/>
-    <to uri="direct:service-a"/>
-    <to uri="direct:service-b"/>
-  </loadBalance>
-</route>
-
-<route>
-  <from uri="direct:service-a"/>
-  <circuitBreaker>
-    <resilience4jConfiguration throwExceptionWhenHalfOpenOrOpenState="true"/>
-    <to uri="http://service-a/api"/>
-  </circuitBreaker>
-</route>
-
-<route>
-  <from uri="direct:service-b"/>
-  <circuitBreaker>
-    <resilience4jConfiguration throwExceptionWhenHalfOpenOrOpenState="true"/>
-    <to uri="http://service-b/api"/>
-  </circuitBreaker>
-</route>
+<routes>
+  <route>
+    <from uri="direct:start"/>
+    <loadBalance>
+      <failoverLoadBalancer/>
+      <to uri="direct:service-a"/>
+      <to uri="direct:service-b"/>
+    </loadBalance>
+  </route>
+  <route>
+    <from uri="direct:service-a"/>
+    <circuitBreaker>
+      <resilience4jConfiguration throwExceptionWhenHalfOpenOrOpenState="true"/>
+      <to uri="http://service-a/api"/>
+    </circuitBreaker>
+  </route>
+  <route>
+    <from uri="direct:service-b"/>
+    <circuitBreaker>
+      <resilience4jConfiguration throwExceptionWhenHalfOpenOrOpenState="true"/>
+      <to uri="http://service-b/api"/>
+    </circuitBreaker>
+  </route>
+</routes>
 ----
 
 YAML::
@@ -429,9 +428,8 @@ When a route is stopped and started, the circuit breaker state is reset (an OPEN
 and any collected metrics are cleared. This is by design — a route stop/start is a full lifecycle reset,
 equivalent to a fresh boot.
 
-[[_circuit_breaker_components]]
 [summary="Table: Resilience4j and MicroProfile Fault Tolerance, their dependency, runtimes and features",summary-hash=245ab2d6]
-== Which Implementation?
+== [[_circuit_breaker_components]]Which Implementation?
 
 The circuit breaker needs one of two libraries. The route does not start without it.
 

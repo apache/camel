@@ -34,7 +34,7 @@ consumer (such as JMS or file) takes the messages. To run a task at a given time
 xref:components::quartz-component.adoc[Quartz], xref:components::timer-component.adoc[Timer] or
 xref:components::scheduler-component.adoc[Scheduler] component in the `from` of the route.
 
-[summary="A JMS route started at 8:00 and stopped at 18:00 with CronScheduledRoutePolicy; Java, XML, YAML; routePolicyRef, autoStartup=false",summary-hash=50edf24b]
+[summary="A JMS route started at 8:00 and stopped at 18:00 with CronScheduledRoutePolicy; Java, XML, YAML; routePolicyRef, autoStartup=false",summary-hash=b8dfccf9]
 == Run a route between certain hours
 
 This route takes messages from a JMS queue between 8:00 and 18:00, every day:
@@ -59,17 +59,18 @@ XML::
 +
 [source,xml]
 ----
-<bean name="policy" type="org.apache.camel.routepolicy.quartz.CronScheduledRoutePolicy">
-    <properties>
-        <property key="routeStartTime" value="0 0 8 * * ?"/>
-        <property key="routeStopTime" value="0 0 18 * * ?"/>
-    </properties>
-</bean>
-
-<route id="orders" routePolicyRef="policy" autoStartup="false">
-    <from uri="jms:queue:orders"/>
-    <to uri="log:orders"/>
-</route>
+<camel>
+  <bean name="policy" type="org.apache.camel.routepolicy.quartz.CronScheduledRoutePolicy">
+      <properties>
+          <property key="routeStartTime" value="0 0 8 * * ?"/>
+          <property key="routeStopTime" value="0 0 18 * * ?"/>
+      </properties>
+  </bean>
+  <route id="orders" routePolicyRef="policy" autoStartup="false">
+      <from uri="jms:queue:orders"/>
+      <to uri="log:orders"/>
+  </route>
+</camel>
 ----
 
 YAML::
@@ -163,7 +164,7 @@ For example, `0 0 8 ? * MON-FRI` is at 8:00 from Monday to Friday.
 A Unix cron expression with five fields, such as `* * * * *`, is invalid, and Camel fails to start.
 See xref:components::quartz-component.adoc#_using_cron_triggers[Using Cron Triggers] in the Quartz component.
 
-[summary="Table of routeStartDate, routeStartRepeatCount and routeStartRepeatInterval, and the same for stop, suspend and resume; Java, XML and YAML",summary-hash=9e605649]
+[summary="Table of routeStartDate, routeStartRepeatCount and routeStartRepeatInterval, and the same for stop, suspend and resume; Java, XML and YAML",summary-hash=d682387c]
 == SimpleScheduledRoutePolicy options
 
 Each action has three options. Replace `Start` with `Stop`, `Suspend` or `Resume` for the other actions:
@@ -204,19 +205,20 @@ XML::
 +
 [source,xml]
 ----
-<bean name="startPolicy" type="org.apache.camel.routepolicy.quartz.SimpleScheduledRoutePolicy">
-    <properties>
-        <!-- the date and time when the bean is created -->
-        <property key="routeStartDate" value="#class:java.util.Date"/>
-        <property key="routeStartRepeatCount" value="1"/>
-        <property key="routeStartRepeatInterval" value="3000"/>
-    </properties>
-</bean>
-
-<route id="myroute" routePolicyRef="startPolicy" autoStartup="false">
-    <from uri="file:inbox"/>
-    <to uri="log:inbox"/>
-</route>
+<camel>
+  <bean name="startPolicy" type="org.apache.camel.routepolicy.quartz.SimpleScheduledRoutePolicy">
+      <properties>
+          <!-- the date and time when the bean is created -->
+          <property key="routeStartDate" value="#class:java.util.Date"/>
+          <property key="routeStartRepeatCount" value="1"/>
+          <property key="routeStartRepeatInterval" value="3000"/>
+      </properties>
+  </bean>
+  <route id="myroute" routePolicyRef="startPolicy" autoStartup="false">
+      <from uri="file:inbox"/>
+      <to uri="log:inbox"/>
+  </route>
+</camel>
 ----
 
 YAML::

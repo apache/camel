@@ -352,7 +352,7 @@ The subscription is shared. So all consumers with this name share the messages, 
 
 WARNING: When you change the `selector` of a durable subscription, or remove it, the broker deletes the subscription with all messages that wait in it. So use a new name for another selector.
 
-[summary="clientId and durableSubscriptionName for a broker with JMS 1.1; the client id cannot be set on a pooled connection; SingleConnectionFactory for several subscriptions",summary-hash=fcf518c1]
+[summary="clientId and durableSubscriptionName for a broker with JMS 1.1; the client id cannot be set on a pooled connection; SingleConnectionFactory for several subscriptions",summary-hash=7a388291]
 === [[_one_client_id_for_several_durable_subscriptions]]With a Client ID
 
 A durable subscription that is not shared needs a `clientId` too. This is the only kind in JMS 1.1, such as for ActiveMQ Classic 5:
@@ -443,14 +443,16 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="jms:topic:orders?connectionFactory=#durableCF&amp;durableSubscriptionName=orders"/>
-  <to uri="direct:orders"/>
-</route>
-<route>
-  <from uri="jms:topic:invoices?connectionFactory=#durableCF&amp;durableSubscriptionName=invoices"/>
-  <to uri="direct:invoices"/>
-</route>
+<routes>
+  <route>
+    <from uri="jms:topic:orders?connectionFactory=#durableCF&amp;durableSubscriptionName=orders"/>
+    <to uri="direct:orders"/>
+  </route>
+  <route>
+    <from uri="jms:topic:invoices?connectionFactory=#durableCF&amp;durableSubscriptionName=invoices"/>
+    <to uri="direct:invoices"/>
+  </route>
+</routes>
 ----
 
 YAML::

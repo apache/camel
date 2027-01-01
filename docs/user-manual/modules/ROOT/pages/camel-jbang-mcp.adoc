@@ -1321,8 +1321,8 @@ accept `nameOrPid`). A call that names the integration with another argument the
 
 | `camel_runtime_endpoints`
 | List all endpoints registered in the Camel context with their URIs and usage statistics.
-  `filter` keeps those with a text anywhere in the URI or the route ID (any case). With a `*`, it must match from the
-  start, such as `kafka*`, or to the end, such as `*orders`. The URI can be written as in the route (`kafka:orders`), and
+  `filter` keeps those with a text anywhere in the URI or the route ID (any case). With a `+*+`, it must match from the
+  start, such as `+kafka*+`, or to the end, such as `+*orders+`. The URI can be written as in the route (`kafka:orders`), and
   the route ID is only known when the statistics of the runtime endpoints are on. `limit` keeps the first ones. The
   answer says how many there are when the limit cuts it, and when nothing matches.
 

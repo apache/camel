@@ -116,7 +116,7 @@ such as `Exchange*` or `*` does not turn it on.
 === AI Events
 - `Ai` (events fired by Camel AI components, such as tool calls and agentic loops; see `org.apache.camel.ai.AiEvent`)
 
-[summary="A * suffix matches all event types with a prefix: event:Route*, event:Exchange*, event:*, mixed with specific types; Java, XML, YAML",summary-hash=58b02d96]
+[summary="A * suffix matches all event types with a prefix: event:Route*, event:Exchange*, event:*, mixed with specific types; Java, XML, YAML",summary-hash=ffabfa47]
 == Wildcard Subscriptions
 
 Instead of listing each event type individually, you can use wildcard patterns with a `*` suffix
@@ -149,25 +149,24 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="event:Route*"/>
-  <log message="Route event: ${header.CamelEventType}"/>
-</route>
-
-<route>
-  <from uri="event:Exchange*"/>
-  <log message="Exchange event: ${header.CamelEventType}"/>
-</route>
-
-<route>
-  <from uri="event:*"/>
-  <log message="Event: ${header.CamelEventType}"/>
-</route>
-
-<route>
-  <from uri="event:Route*,ExchangeFailed"/>
-  <log message="Event: ${header.CamelEventType}"/>
-</route>
+<routes>
+  <route>
+    <from uri="event:Route*"/>
+    <log message="Route event: ${header.CamelEventType}"/>
+  </route>
+  <route>
+    <from uri="event:Exchange*"/>
+    <log message="Exchange event: ${header.CamelEventType}"/>
+  </route>
+  <route>
+    <from uri="event:*"/>
+    <log message="Event: ${header.CamelEventType}"/>
+  </route>
+  <route>
+    <from uri="event:Route*,ExchangeFailed"/>
+    <log message="Event: ${header.CamelEventType}"/>
+  </route>
+</routes>
 ----
 
 YAML::
@@ -586,7 +585,7 @@ YAML::
 ----
 ====
 
-[summary="Events run on the event notifier thread by default; async=true hands them to a thread pool, asyncPoolSize (default 10); Java, XML, YAML",summary-hash=63997a57]
+[summary="Events run on the event notifier thread by default; async=true hands them to a thread pool, asyncPoolSize (default 10); Java, XML, YAML",summary-hash=eb7d38c5]
 == Async Processing
 
 By default, events are processed synchronously on the event notifier thread.
@@ -616,15 +615,16 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="event:ExchangeCompleted?async=true"/>
-  <log message="Exchange completed: ${header.CamelEventExchangeId}"/>
-</route>
-
-<route>
-  <from uri="event:Exchange*?async=true&amp;asyncPoolSize=5"/>
-  <log message="Exchange event: ${header.CamelEventType}"/>
-</route>
+<routes>
+  <route>
+    <from uri="event:ExchangeCompleted?async=true"/>
+    <log message="Exchange completed: ${header.CamelEventExchangeId}"/>
+  </route>
+  <route>
+    <from uri="event:Exchange*?async=true&amp;asyncPoolSize=5"/>
+    <log message="Exchange event: ${header.CamelEventType}"/>
+  </route>
+</routes>
 ----
 
 YAML::
@@ -652,7 +652,7 @@ YAML::
 ----
 ====
 
-[summary="Bounded queue asyncQueueSize (default 1000); backpressurePolicy Block, Drop or Fail with IllegalStateException; bridgeErrorHandler",summary-hash=28dd2d92]
+[summary="Bounded queue asyncQueueSize (default 1000); backpressurePolicy Block, Drop or Fail with IllegalStateException; bridgeErrorHandler",summary-hash=c8dfe42a]
 === Backpressure
 
 When async processing is enabled, events are placed into a bounded blocking queue
@@ -686,15 +686,16 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="event:ExchangeCompleted?async=true&amp;asyncQueueSize=100&amp;backpressurePolicy=Drop"/>
-  <log message="Exchange completed: ${header.CamelEventExchangeId}"/>
-</route>
-
-<route>
-  <from uri="event:Exchange*?async=true&amp;asyncQueueSize=500&amp;backpressurePolicy=Fail"/>
-  <log message="Exchange event: ${header.CamelEventType}"/>
-</route>
+<routes>
+  <route>
+    <from uri="event:ExchangeCompleted?async=true&amp;asyncQueueSize=100&amp;backpressurePolicy=Drop"/>
+    <log message="Exchange completed: ${header.CamelEventExchangeId}"/>
+  </route>
+  <route>
+    <from uri="event:Exchange*?async=true&amp;asyncQueueSize=500&amp;backpressurePolicy=Fail"/>
+    <log message="Exchange event: ${header.CamelEventType}"/>
+  </route>
+</routes>
 ----
 
 YAML::
@@ -725,7 +726,7 @@ YAML::
 ----
 ====
 
-[summary="batchSize and batchTimeout (default 1000ms) dispatch a List of CamelEvent per exchange; the CamelEventBatchSize header; Java, XML, YAML",summary-hash=0c79ff4a]
+[summary="batchSize and batchTimeout (default 1000ms) dispatch a List of CamelEvent per exchange; the CamelEventBatchSize header; Java, XML, YAML",summary-hash=d719a0a8]
 == Event Batching
 
 For high-throughput scenarios, events can be collected into batches and dispatched as a single
@@ -757,15 +758,16 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="event:ExchangeCompleted?batchSize=50&amp;batchTimeout=2000"/>
-  <log message="Received batch of ${header.CamelEventBatchSize} events"/>
-</route>
-
-<route>
-  <from uri="event:Exchange*?async=true&amp;batchSize=100&amp;batchTimeout=5000"/>
-  <log message="Batch of ${header.CamelEventBatchSize} exchange events"/>
-</route>
+<routes>
+  <route>
+    <from uri="event:ExchangeCompleted?batchSize=50&amp;batchTimeout=2000"/>
+    <log message="Received batch of ${header.CamelEventBatchSize} events"/>
+  </route>
+  <route>
+    <from uri="event:Exchange*?async=true&amp;batchSize=100&amp;batchTimeout=5000"/>
+    <log message="Batch of ${header.CamelEventBatchSize} exchange events"/>
+  </route>
+</routes>
 ----
 
 YAML::
@@ -840,7 +842,7 @@ Then run it:
 camel run event-monitor.yaml
 ----
 
-[summary="Events are local to one CamelContext; forward them with a route to Kafka, JMS, AMQP or NATS to share across instances",summary-hash=068ea8a4]
+[summary="Events are local to one CamelContext; forward them with a route to Kafka, JMS, AMQP or NATS to share across instances",summary-hash=774578eb]
 == Distributed Events
 
 The Event component captures events within a single CamelContext (JVM). To propagate events across
@@ -866,18 +868,19 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="event:RouteStarted,RouteStopped,ExchangeFailed"/>
-  <setBody>
-    <simple>${header.CamelEventType}: ${header.CamelEventRouteId} at ${header.CamelEventTimestamp}</simple>
-  </setBody>
-  <to uri="kafka:camel-events"/>
-</route>
-
-<route>
-  <from uri="kafka:camel-events"/>
-  <to uri="log:distributed-events"/>
-</route>
+<routes>
+  <route>
+    <from uri="event:RouteStarted,RouteStopped,ExchangeFailed"/>
+    <setBody>
+      <simple>${header.CamelEventType}: ${header.CamelEventRouteId} at ${header.CamelEventTimestamp}</simple>
+    </setBody>
+    <to uri="kafka:camel-events"/>
+  </route>
+  <route>
+    <from uri="kafka:camel-events"/>
+    <to uri="log:distributed-events"/>
+  </route>
+</routes>
 ----
 
 YAML::

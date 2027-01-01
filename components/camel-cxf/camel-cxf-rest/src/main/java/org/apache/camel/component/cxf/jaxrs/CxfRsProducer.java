@@ -18,6 +18,7 @@ package org.apache.camel.component.cxf.jaxrs;
 
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
@@ -41,6 +42,8 @@ import jakarta.ws.rs.core.Response;
 
 import org.apache.camel.AsyncCallback;
 import org.apache.camel.CamelExchangeException;
+import org.apache.camel.CamelExecutionException;
+import org.apache.camel.Endpoint;
 import org.apache.camel.Exchange;
 import org.apache.camel.Message;
 import org.apache.camel.component.cxf.common.CxfOperationException;
@@ -232,7 +235,11 @@ public class CxfRsProducer extends DefaultAsyncProducer {
         CookieHandler cookieHandler = ((CxfRsEndpoint) getEndpoint()).getCookieHandler();
         loadCookies(exchange, target, cookieHandler);
 
-        method.invoke(target, parameters);
+        try {
+            method.invoke(target, parameters);
+        } catch (InvocationTargetException e) {
+            throw createProxyException(exchange, target, e.getTargetException());
+        }
     }
 
     @SuppressWarnings("unchecked")
@@ -483,7 +490,12 @@ public class CxfRsProducer extends DefaultAsyncProducer {
 
         // Will send out the message to
         // Need to deal with the sub resource class
-        Object response = method.invoke(target, parameters);
+        Object response;
+        try {
+            response = method.invoke(target, parameters);
+        } catch (InvocationTargetException e) {
+            throw createProxyException(exchange, target, e.getTargetException());
+        }
         int statesCode = target.getResponse().getStatus();
         // handle cookies
         saveCookies(exchange, target, cookieHandler);
@@ -501,6 +513,27 @@ public class CxfRsProducer extends DefaultAsyncProducer {
                 resp.close();
             }
         }
+    }
+
+    /**
+     * The exception for what the method of the proxy threw, mapped in the same way as the callback of the asynchronous
+     * invocation does: an HTTP error is a {@link CxfOperationException}, any other exception is used as it is.
+     */
+    private Exception createProxyException(Exchange exchange, Client client, Throwable cause) {
+        // there is no response when the proxy failed before it got one
+        if (client.getResponse() != null) {
+            saveCookies(exchange, client, ((CxfRsEndpoint) getEndpoint()).getCookieHandler());
+        }
+        Response response = null;
+        if (cause instanceof WebApplicationException wae) {
+            response = wae.getResponse();
+        } else if (cause instanceof ResponseProcessingException rpe) {
+            response = rpe.getResponse();
+        }
+        if (throwException && response != null && response.getStatus() > 207) {
+            return populateCxfRsProducerException(exchange, response, response.getStatus());
+        }
+        return cause instanceof Exception e ? e : CamelExecutionException.wrapCamelExecutionException(exchange, cause);
     }
 
     protected ClientFactoryBeanCache getClientFactoryBeanCache() {
@@ -607,7 +640,7 @@ public class CxfRsProducer extends DefaultAsyncProducer {
             if (buffer.length() > 2) {
                 buffer.append(",");
             }
-            buffer.append(obj.toString());
+            buffer.append(obj);
         }
         buffer.append("]");
         return buffer.toString();
@@ -615,7 +648,9 @@ public class CxfRsProducer extends DefaultAsyncProducer {
 
     protected CxfOperationException populateCxfRsProducerException(Exchange exchange, Response response, int responseCode) {
         CxfOperationException exception;
-        String uri = exchange.getFromEndpoint().getEndpointUri();
+        // an exchange that was not created by a consumer may have no from endpoint
+        Endpoint endpoint = exchange.getFromEndpoint() != null ? exchange.getFromEndpoint() : getEndpoint();
+        String uri = endpoint.getEndpointUri();
         String statusText = statusTextFromResponseCode(responseCode);
         Map<String, String> headers = parseResponseHeaders(response, exchange);
         //Get the response detail string

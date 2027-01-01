@@ -28,9 +28,12 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.TreeMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicBoolean;
+
+import javax.net.ssl.SSLContext;
 
 import org.aesh.command.CommandDefinition;
 import org.aesh.command.option.Arguments;
@@ -474,7 +477,11 @@ public class InfraRun extends InfraBaseCommand {
             } catch (Exception e) {
                 // ignore
             }
-            if (value != null) {
+            if (value instanceof Optional<?> optional) {
+                value = optional.orElse(null);
+            }
+            // the SSLContext is for the tests in Java, and cannot be written as JSON
+            if (value != null && !(value instanceof SSLContext)) {
                 properties.put(name, value);
             }
         });

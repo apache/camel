@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="256" viewBox="0 0 900 256" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>How Camel makes the request. The method GET comes from the URI, the address https://shop.example.com/api from application.properties. In the path orders/id and in the query, Camel fills in the headers id and status of the message. So it sends GET https://shop.example.com/api/orders/7?status=open</title>
+  <defs>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3e8635"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c9190b"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0066cc"/></marker>
+  </defs>
+  <rect x="0" y="0" width="900" height="256" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="900" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="900" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="900" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="14" font-weight="600" fill="#151515">From the endpoint and the message to the request</text>
+  <text x="16" y="75" font-size="13" font-weight="600" fill="#6a6e73">You write</text>
+  <text x="16" y="149" font-size="13" font-weight="600" fill="#6a6e73">The message has</text>
+  <text x="16" y="220" font-size="13" font-weight="600" fill="#6a6e73">Camel sends</text>
+  <rect x="124" y="48" width="84" height="52" rx="6" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5"/>
+  <text x="166.0" y="70.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">get</text>
+  <text x="166.0" y="87.5" font-size="13" fill="#151515" text-anchor="middle">in the URI</text>
+  <line x1="166.0" y1="102" x2="166.0" y2="196" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <rect x="124" y="198" width="84" height="42" rx="6" fill="#ffffff" stroke="#8a8d90" stroke-width="1.5"/>
+  <text x="166.0" y="224.0" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">GET</text>
+  <rect x="218" y="48" width="270" height="52" rx="6" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5"/>
+  <text x="353.0" y="70.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">camel.component.rest.host</text>
+  <text x="353.0" y="87.5" font-size="13" fill="#151515" text-anchor="middle">in application.properties</text>
+  <line x1="353.0" y1="102" x2="353.0" y2="196" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <rect x="218" y="198" width="270" height="42" rx="6" fill="#ffffff" stroke="#8a8d90" stroke-width="1.5"/>
+  <text x="353.0" y="224.0" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">https://shop.example.com/api</text>
+  <rect x="498" y="48" width="180" height="52" rx="6" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5"/>
+  <text x="588.0" y="70.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">orders/{id}</text>
+  <text x="588.0" y="87.5" font-size="13" fill="#151515" text-anchor="middle">in the URI</text>
+  <rect x="498" y="128" width="180" height="40" rx="6" fill="#eef7ea" stroke="#3e8635" stroke-width="1.5"/>
+  <text x="588.0" y="153.0" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">header id = 7</text>
+  <line x1="588.0" y1="170" x2="588.0" y2="196" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <line x1="588.0" y1="102" x2="588.0" y2="126" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <rect x="498" y="198" width="180" height="42" rx="6" fill="#ffffff" stroke="#8a8d90" stroke-width="1.5"/>
+  <text x="588.0" y="224.0" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">/orders/7</text>
+  <rect x="688" y="48" width="198" height="52" rx="6" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5"/>
+  <text x="787.0" y="70.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">status={status}</text>
+  <text x="787.0" y="87.5" font-size="13" fill="#151515" text-anchor="middle">in the URI</text>
+  <rect x="688" y="128" width="198" height="40" rx="6" fill="#eef7ea" stroke="#3e8635" stroke-width="1.5"/>
+  <text x="787.0" y="153.0" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">header status = open</text>
+  <line x1="787.0" y1="170" x2="787.0" y2="196" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <line x1="787.0" y1="102" x2="787.0" y2="126" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <rect x="688" y="198" width="198" height="42" rx="6" fill="#ffffff" stroke="#8a8d90" stroke-width="1.5"/>
+  <text x="787.0" y="224.0" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">?status=open</text>
+</svg>

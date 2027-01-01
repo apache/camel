@@ -85,11 +85,9 @@ public class KafkaProducer extends DefaultAsyncProducer implements RouteIdAware 
     private ExecutorService workerPool;
     private boolean shutdownWorkerPool;
     private volatile boolean closeKafkaProducer;
-    // set when a fatal transactional error closed the shared producer, so the next transaction rebuilds it (CAMEL-24782)
-    private volatile boolean producerClosedForRecreation;
-    // A Kafka transactional producer supports only one active transaction. Do not allow
-    // independent Camel exchanges to interleave exactly-once read-process-write transactions.
-    private final AtomicReference<String> activeExactlyOnceExchange = new AtomicReference<>();
+    // the Kafka producer and transaction state of the transactional id, shared by the producers of the endpoint with
+    // the same transactional id (CAMEL-29115)
+    private volatile KafkaTransactionalProducer transactionalProducer;
     private final String endpointTopic;
     private final Integer configPartitionKey;
     private final String configKey;
@@ -123,12 +121,13 @@ public class KafkaProducer extends DefaultAsyncProducer implements RouteIdAware 
     }
 
     public boolean isReady() {
-        return KafkaNetworkHealthHelper.producerHasReadyNodes(kafkaProducer);
+        return KafkaNetworkHealthHelper.producerHasReadyNodes(getKafkaProducer());
     }
 
     @SuppressWarnings("rawtypes")
     public Producer getKafkaProducer() {
-        return kafkaProducer;
+        KafkaTransactionalProducer tp = transactionalProducer;
+        return tp != null ? tp.getProducer() : kafkaProducer;
     }
 
     /**
@@ -137,6 +136,10 @@ public class KafkaProducer extends DefaultAsyncProducer implements RouteIdAware 
     @SuppressWarnings("rawtypes")
     public void setKafkaProducer(Producer kafkaProducer) {
         this.kafkaProducer = kafkaProducer;
+        KafkaTransactionalProducer tp = transactionalProducer;
+        if (tp != null && !tp.isShared()) {
+            tp.setProducer(kafkaProducer);
+        }
     }
 
     public ExecutorService getWorkerPool() {
@@ -192,14 +195,30 @@ public class KafkaProducer extends DefaultAsyncProducer implements RouteIdAware 
             transactionId = getEndpoint().getId() + "-" + getRouteId();
             props.put(ProducerConfig.TRANSACTIONAL_ID_CONFIG, transactionId);
         }
-        if (kafkaProducer == null) {
+        if (transactionId != null && kafkaProducer == null) {
+            // the producers of this endpoint with the same transactional id share one Kafka producer, as another Kafka
+            // producer with the same id would fence it (CAMEL-29115)
             endpoint.checkSchemaRegistrySerde(props, ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG);
-            createProducer(props);
-        }
-
-        // init kafka transaction
-        if (transactionId != null) {
-            kafkaProducer.initTransactions();
+            transactionalProducer = endpoint.acquireTransactionalProducer(transactionId, () -> {
+                Producer answer = newKafkaProducer(props);
+                try {
+                    answer.initTransactions();
+                } catch (RuntimeException e) {
+                    answer.close();
+                    throw e;
+                }
+                return new KafkaTransactionalProducer(transactionId, answer, true);
+            });
+        } else {
+            if (kafkaProducer == null) {
+                endpoint.checkSchemaRegistrySerde(props, ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG);
+                createProducer(props);
+            }
+            if (transactionId != null) {
+                // a Kafka producer that was set on this producer is not shared
+                kafkaProducer.initTransactions();
+                transactionalProducer = new KafkaTransactionalProducer(transactionId, kafkaProducer, false);
+            }
         }
 
         // if we are in asynchronous mode we need a worker pool
@@ -221,7 +240,7 @@ public class KafkaProducer extends DefaultAsyncProducer implements RouteIdAware 
             if (clientId == null) {
                 try {
                     clientId = (String) ReflectionHelper
-                            .getField(kafkaProducer.getClass().getDeclaredField("clientId"), kafkaProducer);
+                            .getField(getKafkaProducer().getClass().getDeclaredField("clientId"), getKafkaProducer());
                 } catch (Exception e) {
                     // ignore
                     clientId = "";
@@ -249,7 +268,14 @@ public class KafkaProducer extends DefaultAsyncProducer implements RouteIdAware 
             producerHealthCheck = null;
         }
 
-        if (kafkaProducer != null && closeKafkaProducer) {
+        KafkaTransactionalProducer tp = transactionalProducer;
+        transactionalProducer = null;
+        if (tp != null && tp.isShared()) {
+            if (endpoint.releaseTransactionalProducer(tp)) {
+                LOG.debug("Closing KafkaProducer: {}", tp.getProducer());
+                tp.getProducer().close();
+            }
+        } else if (kafkaProducer != null && closeKafkaProducer) {
             LOG.debug("Closing KafkaProducer: {}", kafkaProducer);
             kafkaProducer.close();
             kafkaProducer = null;
@@ -264,6 +290,11 @@ public class KafkaProducer extends DefaultAsyncProducer implements RouteIdAware 
     }
 
     private void createProducer(Properties props) {
+        kafkaProducer = newKafkaProducer(props);
+        closeKafkaProducer = true;
+    }
+
+    private Producer newKafkaProducer(Properties props) {
         configuration.configureSslEngineFactory(props, endpoint.getCamelContext());
         ClassLoader threadClassLoader = Thread.currentThread().getContextClassLoader();
         try {
@@ -272,12 +303,12 @@ public class KafkaProducer extends DefaultAsyncProducer implements RouteIdAware 
             Thread.currentThread()
                     .setContextClassLoader(org.apache.kafka.clients.producer.KafkaProducer.class.getClassLoader());
             LOG.trace("Creating KafkaProducer");
-            kafkaProducer = endpoint.getKafkaClientFactory().getProducer(props);
-            closeKafkaProducer = true;
+            Producer answer = endpoint.getKafkaClientFactory().getProducer(props);
+            LOG.debug("Created KafkaProducer: {}", answer);
+            return answer;
         } finally {
             Thread.currentThread().setContextClassLoader(threadClassLoader);
         }
-        LOG.debug("Created KafkaProducer: {}", kafkaProducer);
     }
 
     protected Iterator<KeyValueHolder<Object, ProducerRecord<Object, Object>>> createRecordIterable(
@@ -482,7 +513,7 @@ public class KafkaProducer extends DefaultAsyncProducer implements RouteIdAware 
     private void processSingleMessageSync(Exchange exchange, Message message) throws InterruptedException, ExecutionException {
         final ProducerRecord<Object, Object> producerRecord = createRecord(exchange, message);
 
-        final Future<RecordMetadata> future = kafkaProducer.send(producerRecord);
+        final Future<RecordMetadata> future = getKafkaProducer().send(producerRecord);
 
         postProcessMetadata(exchange, future);
     }
@@ -507,7 +538,7 @@ public class KafkaProducer extends DefaultAsyncProducer implements RouteIdAware 
                 LOG.debug("Sending message to topic: {}, partition: {}, key: {}", rec.topic(), rec.partition(), rec.key());
             }
 
-            futures.add(new KeyValueHolder<>(exchangeRecord.getKey(), kafkaProducer.send(rec)));
+            futures.add(new KeyValueHolder<>(exchangeRecord.getKey(), getKafkaProducer().send(rec)));
         }
 
         postProcessMetadata(futures, recordMetadata);
@@ -610,9 +641,9 @@ public class KafkaProducer extends DefaultAsyncProducer implements RouteIdAware 
                 // make sure to cb is last in the order here
                 DelegatingCallback delegatingCallback = new DelegatingCallback(metadataCallBack, cb);
 
-                kafkaProducer.send(record, delegatingCallback);
+                getKafkaProducer().send(record, delegatingCallback);
             } else {
-                kafkaProducer.send(record, cb);
+                getKafkaProducer().send(record, cb);
             }
         } catch (RuntimeException dispatchFailure) {
             // send() threw synchronously rather than reporting through the callback: a SerializationException (or other
@@ -651,6 +682,7 @@ public class KafkaProducer extends DefaultAsyncProducer implements RouteIdAware 
                     exactlyOnceMetadata.rejectClaim(reason);
                     throw new KafkaExactlyOnceMetadata.ClaimRejectedException(reason);
                 }
+                AtomicReference<String> activeExactlyOnceExchange = transactionalProducer.getActiveExactlyOnceExchange();
                 if (!activeExactlyOnceExchange.compareAndSet(null, exchange.getExchangeId())) {
                     throw new KafkaExactlyOnceMetadata.ClaimRejectedException(
                             "A Kafka exactlyOnce transaction is already active for exchange "
@@ -660,6 +692,7 @@ public class KafkaProducer extends DefaultAsyncProducer implements RouteIdAware 
                 }
             }
 
+            Producer producer = null;
             boolean transactionStarted = false;
             boolean unitOfWorkMarked = false;
             boolean synchronizationRegistered = false;
@@ -675,16 +708,17 @@ public class KafkaProducer extends DefaultAsyncProducer implements RouteIdAware 
                 // starting a new transaction so the route recovers instead of staying wedged on a dead producer
                 // (CAMEL-24782).
                 recreateProducerIfClosed();
+                producer = getKafkaProducer();
                 LOG.debug("Starting kafka transaction {} with exchange {}", transactionId, exchange.getExchangeId());
                 // Begin the broker transaction first, then mark the unit of work and register the
                 // synchronization. This way a failure in beginTransaction() does not leave the unit of work
                 // flagged as transacted without a synchronization to commit or roll it back (CAMEL-24780).
-                kafkaProducer.beginTransaction();
+                producer.beginTransaction();
                 transactionStarted = true;
                 uow.beginTransactedBy(transactionId);
                 unitOfWorkMarked = true;
                 uow.addSynchronization(new KafkaTransactionSynchronization(
-                        transactionId, kafkaProducer, this, exactlyOnceMetadata, exchange.getExchangeId(),
+                        transactionId, producer, this, exactlyOnceMetadata, exchange.getExchangeId(),
                         deadLetterTransaction));
                 synchronizationRegistered = true;
                 if (exactlyOnceMetadata != null) {
@@ -711,21 +745,21 @@ public class KafkaProducer extends DefaultAsyncProducer implements RouteIdAware 
                     }
                     if (transactionStarted) {
                         try {
-                            kafkaProducer.abortTransaction();
+                            producer.abortTransaction();
                         } catch (Exception abortFailure) {
                             startFailure.addSuppressed(abortFailure);
                             try {
-                                kafkaProducer.close();
+                                producer.close();
                             } catch (Exception closeFailure) {
                                 startFailure.addSuppressed(closeFailure);
                             } finally {
                                 markProducerClosedForRecreation();
                             }
                         }
-                    } else if (KafkaTransactionSynchronization.isFatal(startFailure)) {
+                    } else if (producer != null && KafkaTransactionSynchronization.isFatal(startFailure)) {
                         // beginTransaction() can itself fence or otherwise fatally invalidate the producer.
                         try {
-                            kafkaProducer.close();
+                            producer.close();
                         } catch (Exception closeFailure) {
                             startFailure.addSuppressed(closeFailure);
                         } finally {
@@ -900,19 +934,26 @@ public class KafkaProducer extends DefaultAsyncProducer implements RouteIdAware 
      * next transactional send rather than from the Kafka callback thread) and guarded so concurrent callers rebuild it
      * once. Re-initialises transactions so the new producer is ready to use (CAMEL-24782).
      */
-    synchronized void recreateProducerIfClosed() {
-        if (producerClosedForRecreation) {
+    void recreateProducerIfClosed() {
+        KafkaTransactionalProducer tp = transactionalProducer;
+        if (tp == null) {
+            return;
+        }
+        // the producers of the endpoint with the same transactional id share it, and only one of them rebuilds it
+        Producer recreated = tp.recreateIfClosed(() -> {
             LOG.warn("Recreating kafka producer for transaction {} after a fatal error closed the previous one",
                     transactionId);
             Properties props = getProps();
             // the transactional id may have been generated from the endpoint/route id in doStart and is not in the
             // configuration, so set it explicitly so the rebuilt producer matches the one that was closed
-            if (transactionId != null) {
-                props.put(ProducerConfig.TRANSACTIONAL_ID_CONFIG, transactionId);
-            }
-            createProducer(props);
-            kafkaProducer.initTransactions();
-            producerClosedForRecreation = false;
+            props.put(ProducerConfig.TRANSACTIONAL_ID_CONFIG, transactionId);
+            Producer producer = newKafkaProducer(props);
+            producer.initTransactions();
+            return producer;
+        });
+        if (recreated != null && !tp.isShared()) {
+            kafkaProducer = recreated;
+            closeKafkaProducer = true;
         }
     }
 
@@ -921,10 +962,19 @@ public class KafkaProducer extends DefaultAsyncProducer implements RouteIdAware 
      * the next transactional send. Called by {@link KafkaTransactionSynchronization} (CAMEL-24782).
      */
     void markProducerClosedForRecreation() {
-        producerClosedForRecreation = true;
+        KafkaTransactionalProducer tp = transactionalProducer;
+        if (tp != null) {
+            tp.setClosedForRecreation(true);
+        }
     }
 
     void releaseExactlyOnceTransaction(String exchangeId) {
+        KafkaTransactionalProducer tp = transactionalProducer;
+        if (tp == null) {
+            LOG.warn("Could not release exactly-once producer slot for exchange {}; the producer is stopped", exchangeId);
+            return;
+        }
+        AtomicReference<String> activeExactlyOnceExchange = tp.getActiveExactlyOnceExchange();
         String activeExchange = activeExactlyOnceExchange.get();
         if (!Objects.equals(activeExchange, exchangeId)
                 || !activeExactlyOnceExchange.compareAndSet(activeExchange, null)) {
