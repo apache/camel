@@ -97,6 +97,7 @@ import org.apache.camel.support.PluginHelper;
 import org.apache.camel.support.RestComponentHelper;
 import org.apache.camel.util.FileUtil;
 import org.apache.camel.util.IOHelper;
+import org.apache.camel.util.StringHelper;
 import org.apache.commons.lang3.ClassUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -492,6 +493,8 @@ public class RestOpenApiReader {
             String method = verb.asVerb().toLowerCase(Locale.US);
             // operation path is a key
             String opPath = OpenApiHelper.buildUrl(basePath, getValue(camelContext, verb.getPath()));
+            // a query template (/foo?a={a}) is not part of the path as it is declared as query parameters
+            opPath = StringHelper.before(opPath, "?", opPath);
 
             if (openApi.getPaths() == null) {
                 openApi.paths(new Paths());

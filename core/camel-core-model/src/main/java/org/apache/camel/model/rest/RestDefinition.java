@@ -71,6 +71,8 @@ public class RestDefinition extends OptionalIdentifiedDefinition<RestDefinition>
 
     public static final String MISSING_VERB = "Must add verb first, such as get/post/delete";
 
+    private static final Pattern TEMPLATE_PATTERN = Pattern.compile("\\{(.*?)\\}");
+
     @XmlAttribute
     @DslArg
     @Metadata(description = "Path of the rest service, such as /foo.")
@@ -1253,13 +1255,13 @@ public class RestDefinition extends OptionalIdentifiedDefinition<RestDefinition>
             if (allPath != null && allPath.contains("?")) {
                 // special when having query parameters
                 String path1 = StringHelper.before(allPath, "?");
-                uriTemplating(camelContext, verb, path1, false);
+                Set<String> pathParams = uriTemplating(camelContext, verb, path1);
                 String path2 = StringHelper.after(allPath, "?");
                 // there may be some query parameters that are templates which we then must remove
-                toRemove = uriTemplating(camelContext, verb, path2, true);
+                toRemove = queryTemplating(camelContext, verb, path2, pathParams);
             } else {
                 // no query parameters
-                uriTemplating(camelContext, verb, allPath, false);
+                uriTemplating(camelContext, verb, allPath);
             }
 
             // create the from endpoint uri which is using the rest component
@@ -1337,10 +1339,7 @@ public class RestDefinition extends OptionalIdentifiedDefinition<RestDefinition>
         }
     }
 
-    private Set<String> uriTemplating(
-            CamelContext camelContext, VerbDefinition verb,
-            String path, boolean query) {
-
+    private Set<String> uriTemplating(CamelContext camelContext, VerbDefinition verb, String path) {
         if (path == null) {
             return null;
         }
@@ -1348,41 +1347,76 @@ public class RestDefinition extends OptionalIdentifiedDefinition<RestDefinition>
         Set<String> params = new HashSet<>();
         String[] arr = path.split("\\/");
         for (String a : arr) {
-            // need to resolve property placeholders first
-            try {
-                a = camelContext.resolvePropertyPlaceholders(a);
-            } catch (Exception e) {
-                throw RuntimeCamelException.wrapRuntimeCamelException(e);
-            }
-
-            Matcher m = Pattern.compile("\\{(.*?)\\}").matcher(a);
+            Matcher m = TEMPLATE_PATTERN.matcher(resolvePlaceholders(camelContext, a));
             while (m.find()) {
                 String key = m.group(1);
                 params.add("{" + key + "}");
-                //  merge if exists
-                boolean found = false;
-                for (ParamDefinition param : verb.getParams()) {
-                    // name is mandatory
-                    String name = param.getName();
-                    StringHelper.notEmpty(name, "parameter name");
-                    // need to resolve property placeholders first
-                    try {
-                        name = camelContext.resolvePropertyPlaceholders(name);
-                    } catch (Exception e) {
-                        throw RuntimeCamelException.wrapRuntimeCamelException(e);
-                    }
-                    if (name.equalsIgnoreCase(key)) {
-                        param.type(query ? RestParamType.query : RestParamType.path);
-                        found = true;
-                        break;
-                    }
-                }
-                if (!found) {
-                    param(verb).name(key).type(query ? RestParamType.query : RestParamType.path).endParam();
+                addOrMergeParam(camelContext, verb, key, RestParamType.path);
+            }
+        }
+        return params;
+    }
+
+    /**
+     * Each query parameter with a template as value, such as auth={myAuth}, is a parameter with the name that the
+     * client sends (auth), and not the name of the template (myAuth).
+     *
+     * @return the templates
+     */
+    private Set<String> queryTemplating(
+            CamelContext camelContext, VerbDefinition verb,
+            String query, Set<String> pathParams) {
+
+        if (query == null) {
+            return null;
+        }
+
+        Set<String> params = new HashSet<>();
+        for (String a : query.split("&")) {
+            a = resolvePlaceholders(camelContext, a);
+            Matcher m = TEMPLATE_PATTERN.matcher(StringHelper.after(a, "=", a));
+            String key = null;
+            while (m.find()) {
+                key = m.group(1);
+                params.add("{" + key + "}");
+            }
+            if (key != null) {
+                String name = StringHelper.before(a, "=", key);
+                // the path can have a parameter with the same name, which must stay a path parameter
+                boolean samePathParam = pathParams != null && pathParams.contains("{" + name + "}");
+                if (!samePathParam) {
+                    addOrMergeParam(camelContext, verb, name, RestParamType.query);
+                } else if (verb.getParams().stream()
+                        .noneMatch(p -> p.getType() == RestParamType.query && name.equalsIgnoreCase(p.getName()))) {
+                    param(verb).name(name).type(RestParamType.query).endParam();
                 }
             }
         }
         return params;
+    }
+
+    private void addOrMergeParam(CamelContext camelContext, VerbDefinition verb, String key, RestParamType type) {
+        //  merge if exists
+        for (ParamDefinition param : verb.getParams()) {
+            // name is mandatory
+            String name = param.getName();
+            StringHelper.notEmpty(name, "parameter name");
+            // need to resolve property placeholders first
+            name = resolvePlaceholders(camelContext, name);
+            if (name.equalsIgnoreCase(key)) {
+                param.type(type);
+                return;
+            }
+        }
+        param(verb).name(key).type(type).endParam();
+    }
+
+    private static String resolvePlaceholders(CamelContext camelContext, String text) {
+        try {
+            return camelContext.resolvePropertyPlaceholders(text);
+        } catch (Exception e) {
+            throw RuntimeCamelException.wrapRuntimeCamelException(e);
+        }
     }
 
     private String buildUri(CamelContext camelContext, VerbDefinition verb) {

@@ -5627,6 +5627,15 @@ The `batch` operation now resolves a `jsonSchema` such as `resource:classpath:sc
 endpoint starts, as the `chat-completion` and `responses` operations do. Before, it took the value as the schema itself
 and failed every exchange with `Invalid JSON schema content provided in header/option`.
 
+=== camel-openapi-java - a query template of a Rest DSL path is no longer part of the OpenAPI path
+
+[.upgrade-impact-behavior]#Behavior change#
+
+For a Rest DSL path with a query template, such as `get("/users?auth={myAuth}")`, the generated OpenAPI document had the
+path `/users?auth={myAuth}`, which is not valid, and a query parameter `myAuth`. It now has the path `/users` and the
+query parameter `auth`, which is the name that the client sends. A parameter that the Rest DSL declares for it must be
+named `auth` as well. The routes work as before. Clients generated from the document may have to be generated again.
+
 === camel-openapi-rest-dsl-generator - generated XML with a rest configuration has camel as root element
 
 [.upgrade-impact-behavior]#Behavior change#
