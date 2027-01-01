@@ -1,179 +1,82 @@
-= MINA SFTP Migration from JSch
+= MINA SFTP - Change from SFTP
 :tabs-sync-option:
 
 xref:ROOT:mina-sftp-component.adoc[Back to MINA SFTP Component]
 
-Users migrating from the JSch-based `sftp` component can switch by changing only the URI scheme from `sftp://` to `mina-sftp://`:
+What to look at when you change a route from `sftp:` to `mina-sftp:`. Often, it is only the name.
 
-[source,java]
-----
-// Before (JSch)
-from("sftp://user@host/path?password=secret").to("file:local");
+[summary="Checklist: scheme, component options to each endpoint, proxy, Kerberos, known_hosts with ports, keep-alive 0, removed options, loggers",summary-hash=6a54a291]
+== [[_migration_checklist]]Step by Step
 
-// After (MINA SSHD)
-from("mina-sftp://user@host/path?password=secret").to("file:local");
-----
+. Use `camel-mina-sftp` in place of `camel-ftp`, if you have no other FTP endpoints.
+. Write `mina-sftp:` in place of `sftp:` in your routes.
+. Move options such as `camel.component.sftp.strict-host-key-checking` from `application.properties` to *each* endpoint. This component only has them there. Otherwise, the key of the server is no longer checked.
+. Look at <<_behavioral_differences,What Is Different>>.
+. Remove the options that do nothing any more: `jschLoggingLevel`, `serverMessageLoggingLevel` and `existDirCheckUsingLs`.
+. Test the login, and the check of the server key.
 
-All standard configuration options remain the same for supported features.
+[[_features_not_supported]]Stay with `sftp:` when you need one of these:
 
-[summary="No HTTP, SOCKS4 or SOCKS5 proxy and no GSSAPI/Kerberos in mina-sftp; stay on the JSch sftp component for those",summary-hash=2f25704a]
-== Features Not Supported
+* a proxy (`proxy`)
+* a login with Kerberos (GSSAPI)
 
-The following JSch features are *not* supported by mina-sftp:
+[summary="Table: known_hosts lines with a port, serverAliveCountMax=0, compression without extra library, modern algorithms, logging, custom host key checks",summary-hash=0de4c07d]
+== [[_behavioral_differences]]What Is Different
 
-* **Proxy support**: HTTP proxy, SOCKS4, SOCKS5 proxy connections
-* **GSSAPI/Kerberos authentication**
-
-If you require these features, continue using the JSch-based `sftp` component. Configuring an unsupported feature throws a clear error message.
-
-[summary="mina-sftp vs JSch sftp table: license, built-in compression, ciphers, key exchange, host keys, known hosts ports, serverAliveCountMax=0, logging",summary-hash=d7c21dfd]
-== Behavioral Differences
-
-[cols="2,3,3"]
+[cols="2,3,3",options="header"]
 |===
-| Feature | mina-sftp (Apache MINA SSHD) | sftp (JSch)
+| | `mina-sftp` | `sftp`
 
-| **License**
-| Apache License 2.0
-| BSD-style license
+| [[_known_hosts_port_matching]]A line in `known_hosts` without a port
+| Only for port 22. For another port, write `[host]:2222`, as OpenSSH does
+| For all ports
 
-| **Compression**
-| Built-in, no extra JARs
-| Requires jsch-zlib JAR
+| `serverAliveCountMax=0`
+| Sends the messages, and never gives up
+| Sends no messages
 
-| **Ciphers**
-| Modern (ChaCha20-Poly1305, AES-GCM); validates before connection
-| Limited; errors at connection time
+| `compression`
+| Works without another library. The number only turns it on
+| The number is the level, from 1 to 9
 
-| **Key Exchange**
-| Modern (Curve25519, ECDH); validates before connection
-| Limited; uses JSch.setConfig()
+| Algorithms
+| The names are checked before the connection. The message has all names that work
+| An unknown name fails while connecting
 
-| **Server Host Keys**
-| Modern (Ed25519, RSA-SHA2, ECDSA); validates before connection
-| Limited; uses session.setConfig()
+| Your own check of the server key
+| `serverKeyVerifier`
+| Not there
 
-| **Known Hosts Port Matching**
-| Strict OpenSSH: `hostname` = port 22 only; `[hostname]:port` for non-standard
-| Lenient: `hostname` matches any port
-
-| **serverAliveCountMax=0**
-| Fire-and-forget: heartbeats sent, never terminates
-| Keep-alive disabled
-
-| **Host Key Verification**
-| MINA SSHD ServerKeyVerifier with certificate support
-| JSch HostKeyRepository
-
-| **Proxy Support**
-| Not supported
-| HTTP, SOCKS4, SOCKS5
-
-| **GSSAPI/Kerberos**
-| Not supported
-| Supported
-
-| **Logging**
-| SLF4J natively; configure via log4j/logback
-| Requires `loggingLevel` parameter to bridge
+| [[_deprecated_jsch_parameters]]`jschLoggingLevel`, `serverMessageLoggingLevel`, `existDirCheckUsingLs`
+| Do nothing, and log a `WARN`
+| For the JSch library
 |===
 
-[summary="Strict OpenSSH matching: a plain hostname entry matches port 22 only; use [hostname]:2222 entries for other ports",summary-hash=01a3801c]
-=== Known Hosts Port Matching
+[summary="logging.level.org.apache.sshd in application.properties; sub loggers for the connection, the login, the files and the server key",summary-hash=c8ae25ea]
+== [[_logging_configuration]]The Log of the Library
 
-The mina-sftp component follows **strict OpenSSH semantics**: `hostname` matches port 22 only, while `[hostname]:port` matches non-standard ports.
-
-If your known_hosts contains `myserver.example.com ssh-rsa AAAA...`:
-* **sftp**: matches on **any port**
-* **mina-sftp**: matches on **port 22 only**
-
-For non-standard ports, use: `[myserver.example.com]:2222 ssh-rsa AAAA...`
-
-[summary="Steps: sftp:// to mina-sftp://, stay on sftp for proxy or GSSAPI, [hostname]:port entries, serverAliveCountMax, zlib JAR, deprecated params",summary-hash=50f32570]
-== Migration Checklist
-
-. **URI Scheme**: Change `sftp://` to `mina-sftp://`
-. **Proxy Usage**: If using proxy, stay with `sftp`
-. **Kerberos/GSSAPI**: If using GSSAPI, stay with `sftp`
-. **Known Hosts on Non-Standard Ports**: Update entries to `[hostname]:port` format
-. **serverAliveCountMax**: If using `=0`, note behavioral difference
-. **Compression**: Remove manual zlib JAR additions
-. **Deprecated Parameters**: Remove `loggingLevel`, `serverMessageLoggingLevel`, `existDirCheckUsingLs` (see <<Deprecated JSch Parameters>>)
-. **Logging**: Configure via log4j/logback instead of URI parameters (see <<Logging Configuration>>)
-. **Test Authentication**: Verify public key and password work correctly
-. **Test Host Key Verification**: Verify known_hosts entries match
-
-[summary="existDirCheckUsingLs, jschLoggingLevel and serverMessageLoggingLevel are ignored with a warning; remove them from the URI",summary-hash=c50a964d]
-== Deprecated JSch Parameters
-
-These JSch parameters are accepted for backward compatibility but ignored with a deprecation warning:
-
-[cols="2,3,2"]
-|===
-| Parameter | Description | Recommendation
-
-| `existDirCheckUsingLs`
-| JSch workaround for Windows. MINA SSHD uses `stat()`.
-| Remove from URI
-
-| `jschLoggingLevel`
-| Controlled JSch logging verbosity.
-| Configure via log4j/logback
-
-| `serverMessageLoggingLevel`
-| Controlled SSH server message logging.
-| Configure via log4j/logback
-|===
-
-[source,java]
-----
-// Before (sftp with JSch-specific parameters)
-from("sftp://user@host/path?existDirCheckUsingLs=false&jschLoggingLevel=WARN");
-
-// After (mina-sftp) - remove JSch-specific parameters
-from("mina-sftp://user@host/path")
-----
-
-[summary="MINA SSHD logs via SLF4J: log4j and logback examples and loggers org.apache.sshd, client, client.auth, sftp, client.keyverifier",summary-hash=8021abf5]
-== Logging Configuration
-
-Apache MINA SSHD uses SLF4J natively — no logging parameters needed in the URI. Configure your logging framework directly:
+Set the level in `application.properties`, with the Camel CLI or on Spring Boot:
 
 [source,properties]
 ----
-# log4j.properties - common configurations
-log4j.logger.org.apache.sshd=WARN           # production
-log4j.logger.org.apache.sshd.client=DEBUG    # debug connections
-log4j.logger.org.apache.sshd.client.auth=DEBUG  # debug authentication
-log4j.logger.org.apache.sshd.sftp=DEBUG      # debug file transfers
+logging.level.org.apache.sshd = DEBUG
 ----
 
-[source,xml]
-----
-<!-- logback.xml -->
-<configuration>
-    <logger name="org.apache.sshd" level="WARN"/>
-    <logger name="org.apache.sshd.client.auth" level="DEBUG"/>
-    <logger name="org.apache.sshd.sftp" level="DEBUG"/>
-</configuration>
-----
+This is a lot of text. Use a part of it when you know what you look for:
 
-[cols="2,3"]
+[cols="2,3",options="header"]
 |===
-| Scenario | Logger
+| Logger | What it logs
 
-| Reduce production noise
-| `org.apache.sshd=WARN`
+| `org.apache.sshd.client`
+| The connection
 
-| Debug connections
-| `org.apache.sshd.client=DEBUG`
+| `org.apache.sshd.client.auth`
+| The login
 
-| Debug authentication
-| `org.apache.sshd.client.auth=DEBUG`
+| `org.apache.sshd.client.keyverifier`
+| The check of the server key
 
-| Debug file transfers
-| `org.apache.sshd.sftp=DEBUG`
-
-| Debug host key verification
-| `org.apache.sshd.client.keyverifier=DEBUG`
+| `org.apache.sshd.sftp`
+| The files
 |===

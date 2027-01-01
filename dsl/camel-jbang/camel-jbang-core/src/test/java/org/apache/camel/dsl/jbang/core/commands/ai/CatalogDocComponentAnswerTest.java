@@ -157,8 +157,8 @@ class CatalogDocComponentAnswerTest {
 
     @Test
     void aLongPageListsTheFirstSectionsInFullAndTheOthersByTitle() throws Exception {
-        // mina-sftp has more sections than are listed in full: the first in full, the others by title
-        JsonObject answer = catalogDoc(Map.of("name", "mina-sftp", "includeOptions", "false"));
+        // openai has more sections than are listed in full: the first in full, the others by title
+        JsonObject answer = catalogDoc(Map.of("name", "openai", "includeOptions", "false"));
         assertThat(sections(answer)).hasSize(DocSectionList.MAX_DETAILED);
         assertThat(strings(answer, "moreSections")).isNotEmpty().doesNotHaveDuplicates()
                 .doesNotContainAnyElementsOf(sectionTitles(answer).subList(0, DocSectionList.MAX_DETAILED));
