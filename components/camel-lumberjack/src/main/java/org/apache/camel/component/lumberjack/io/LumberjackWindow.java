@@ -51,4 +51,18 @@ public class LumberjackWindow implements Iterable<LumberjackMessage> {
     public int getSize() {
         return size;
     }
+
+    /**
+     * The number of messages received, which is lower than {@link #getSize()} when the window is not complete.
+     */
+    public int getMessageCount() {
+        return messages.size();
+    }
+
+    /**
+     * The sequence number of the last message received, or 0 when the window has no message.
+     */
+    public int getLastSequenceNumber() {
+        return messages.isEmpty() ? 0 : messages.get(messages.size() - 1).getSequenceNumber();
+    }
 }
