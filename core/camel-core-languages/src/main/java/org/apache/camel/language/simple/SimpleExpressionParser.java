@@ -45,7 +45,7 @@ import org.apache.camel.util.StringHelper;
 /**
  * A parser to parse simple language as a Camel {@link Expression}
  */
-public class SimpleExpressionParser extends BaseSimpleParser {
+public class SimpleExpressionParser extends BaseSimpleParser implements SimpleParserFactory.ExpressionParser {
 
     // use caches to avoid re-parsing the same expressions over and over again
     private final Map<String, Expression> cacheExpression;
@@ -73,6 +73,7 @@ public class SimpleExpressionParser extends BaseSimpleParser {
         this.skipFileFunctions = skipFileFunctions;
     }
 
+    @Override
     public Expression parseExpression() {
         try {
             Expression init = null;

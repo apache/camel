@@ -23,11 +23,10 @@ import org.apache.camel.Exchange;
 import org.apache.camel.Expression;
 import org.apache.camel.Predicate;
 import org.apache.camel.language.simple.FileExpressionBuilder;
-import org.apache.camel.language.simple.SimpleExpressionParser;
 import org.apache.camel.language.simple.SimpleFunctionDispatcher;
 import org.apache.camel.language.simple.SimpleFunctionHelper;
+import org.apache.camel.language.simple.SimpleParserFactory;
 import org.apache.camel.language.simple.SimplePredicateExpression;
-import org.apache.camel.language.simple.SimplePredicateParser;
 import org.apache.camel.language.simple.SimpleSyntaxHints;
 import org.apache.camel.language.simple.functions.DirectFunctionFactory;
 import org.apache.camel.language.simple.types.SimpleIllegalSyntaxException;
@@ -120,7 +119,7 @@ public class SimpleFunctionExpression extends LiteralExpression {
         String text = SimpleSyntaxHints.wrapFunctions(function);
         final Predicate predicate;
         try {
-            predicate = new SimplePredicateParser(camelContext, text, true, skipFileFunctions, null).parsePredicate();
+            predicate = SimpleParserFactory.parsePredicate(camelContext, text, true, skipFileFunctions, null);
         } catch (SimpleIllegalSyntaxException e) {
             // not a predicate after all: say what is wrong with it at the function, with the text it was read as
             throw new SimpleParserException(e.getShortMessage() + " in " + text, token.getIndex());
@@ -150,7 +149,7 @@ public class SimpleFunctionExpression extends LiteralExpression {
         }
         try {
             // the function text has its escapes resolved already, so they are not resolved a second time
-            return new SimpleExpressionParser(camelContext, text, false, skipFileFunctions, null).parseExpression();
+            return SimpleParserFactory.parseExpression(camelContext, text, false, skipFileFunctions, null);
         } catch (SimpleIllegalSyntaxException e) {
             // say what is wrong with it at the function: the text it was rewritten to was never written
             throw new SimpleParserException(e.getShortMessage(), token.getIndex());

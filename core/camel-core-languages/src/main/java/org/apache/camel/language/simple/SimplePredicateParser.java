@@ -67,9 +67,9 @@ import org.apache.camel.support.builder.PredicateBuilder;
 /**
  * A parser to parse simple language as a Camel {@link Predicate}
  */
-public class SimplePredicateParser extends BaseSimpleParser {
+public class SimplePredicateParser extends BaseSimpleParser implements SimpleParserFactory.PredicateParser {
 
-    private static final String BRACKETS_HINT
+    public static final String BRACKETS_HINT
             = "[ ] holds the list of in or !in, such as ${header.country} in ['DK', 'SE']: group a predicate with ( )";
 
     /** A number in a list: digits, with a decimal part. */
@@ -100,6 +100,7 @@ public class SimplePredicateParser extends BaseSimpleParser {
         this.skipFileFunctions = skipFileFunctions;
     }
 
+    @Override
     public Predicate parsePredicate() {
         try {
             Expression init = null;
