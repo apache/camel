@@ -18,6 +18,7 @@ package org.apache.camel.dsl.java.joor;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 import org.apache.camel.CamelContext;
@@ -38,6 +39,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 /**
  * CAMEL-29089: a class with {@link org.apache.camel.BindToRegistry} that Camel cannot create is named in a WARN, with
@@ -50,10 +52,13 @@ class JavaBeanNotCreatedTest {
 
     @BeforeEach
     void startCapture() {
+        // other test classes run at the same time and log too: this test only loads classes on its own thread
+        long testThread = Thread.currentThread().threadId();
         appender = new AbstractAppender("bean-not-created", null, null, true, Property.EMPTY_ARRAY) {
             @Override
             public void append(LogEvent event) {
-                if (BindToRegistryCompilePostProcessor.class.getName().equals(event.getLoggerName())
+                if (event.getThreadId() == testThread
+                        && BindToRegistryCompilePostProcessor.class.getName().equals(event.getLoggerName())
                         && event.getLevel() == Level.WARN) {
                     warnings.add(event.getMessage().getFormattedMessage());
                 }
@@ -61,6 +66,8 @@ class JavaBeanNotCreatedTest {
         };
         appender.start();
         LoggerContext logging = (LoggerContext) LogManager.getContext(false);
+        // another test class can still be starting log4j, which then drops the appender
+        await().atMost(30, TimeUnit.SECONDS).until(logging::isStarted);
         logging.getConfiguration().getRootLogger().addAppender(appender, Level.ALL, null);
         logging.updateLoggers();
     }
