@@ -15,21 +15,19 @@ xref:camel-jbang-tui-errors.adoc#_troubleshooting_errors[Troubleshooting Errors]
 When a broker connection drops, the Recovery Tasks tab shows the reconnection task with its
 Waiting/Attempting status, retry count, and error details.
 
-[summary="SQL Query on a DataSource: F5 run, Ctrl+E history, F4 edit a row saved with UPDATE, 100 rows; SQL Trace of statements with route and source line",summary-hash=18083cea]
+[summary="SQL Query on a DataSource: F5 run, Ctrl+E history, F4 edit a row saved with UPDATE, 100 rows; SQL Trace of statements with route and source line",summary-hash=5a9c528e]
 == SQL Query and SQL Trace
 
 When your integration includes a DataSource, two SQL tabs appear under More > Data:
 
-* *SQL Query* -- a SQL console to run queries against a DataSource of your integration. `F5` runs the query (`Enter`
-  is a new line, and `file:query.sql` loads it from a file), `Ctrl+E` opens the history of the queries, and
-  `Ctrl+Left/Right` switches between the DataSources. The results are a table with the types of the columns; `Tab`
-  moves to it, and for a simple query of one table `F4` edits a row (the primary key columns, marked `*`, stay as they
-  are) and `F5` saves it with an UPDATE. The results are limited to 100 rows.
+* *SQL Query* -- a SQL console to run queries against a DataSource of your integration. `F5` runs the query (`Enter` is
+  a new line, and `file:query.sql` loads it from a file), `Ctrl+E` opens the history of the queries, and
+  `Ctrl+Left/Right` switches between the DataSources. The results are a table with the types of the columns, and 🔑 marks
+  the primary key. `Tab` moves to the table, and for a simple query of one table `F4` edits a row (the primary key
+  columns, marked `*`, stay as they are) and `F5` saves it with an UPDATE. The results are limited to 100 rows.
 * *SQL Trace* -- the SQL statements your routes run, as they run: the query text, the execution time, and the route
   and source line that ran them. `F4` edits the selected statement in SQL Query, `w` wraps the text, and `Shift+F8`
   asks the AI about a statement that failed or is slow.
-
-image::jbang/camel-tui-observe-sql-query.png["A query in the SQL Query tab against the DataSource of the integration, with the key column marked"]
 
 [summary="Memory Leak tab uses two JFR recordings to classify classes as growing or stable; R start, X stop, v dominators, h heap dump for Eclipse MAT",summary-hash=d8ede03c]
 == Memory Leak Detection

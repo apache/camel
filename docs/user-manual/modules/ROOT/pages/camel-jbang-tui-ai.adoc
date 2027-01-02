@@ -120,7 +120,7 @@ cycles backward.
 | Send a message through `camel cmd send`. A body that is exactly one `@file` token is sent as `file:<path>`; inline `@file` text is sent literally.
 |===
 
-[summary="/overview writes camel-summary.md, /overview apply; AI Overview auto; answer byline, 25 tool call limit; simple and code checks; Ctrl+U usage view",summary-hash=ef3ddbd1]
+[summary="/overview writes camel-summary.md, /overview apply; AI Overview auto; answer byline, 25 tool call limit; simple and code checks; Ctrl+U usage view",summary-hash=35258314]
 == AI project overview
 
 A route diagram of many routes becomes spaghetti quickly, above all when the routes have no
@@ -229,8 +229,6 @@ the integration. At the default level `basic`, agent runs and tool calls are not
 model call, and camel-langchain4j-agent records a whole run as one call. The summary line then tells how to see them,
 and it also says when the integration does not record because its dev console is off. The _CACHED_ column shows the
 input tokens served from the provider's prompt cache, when the provider reports them.
-
-image::jbang/camel-tui-ai-usage-agent-runs.png["The AI Usage view of an integration whose agent calls a route tool, at GenAI level detailed"]
 
 [summary="Tools run without asking, except file writes, sends to endpoints the integration lacks, files outside the project, recordings, non-SELECT SQL, Groovy",summary-hash=44c18610]
 == What asks first

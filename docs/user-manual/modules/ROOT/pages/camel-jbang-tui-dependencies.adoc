@@ -33,7 +33,7 @@ day into `~/.camel/osv` and matched locally, so no coordinates leave the machine
 `offline OSV database, updated <date>`. A URL downloads the export from a mirror, such as the repository manager of
 the company, and a path reads a ZIP file on disk.
 
-[summary="Maven Dependencies tab: VIA, CAMEL, STATUS (conflict, mixed, override, managed, camel); u looks up NEWER, LATEST and CVES; camel dependency outdated",summary-hash=d8037ced]
+[summary="Maven Dependencies tab: VIA, CAMEL, STATUS (conflict, mixed, override, managed, camel); u looks up NEWER, LATEST and CVES; camel dependency outdated",summary-hash=7b78bf9f]
 == Maven Dependencies
 
 The Maven Dependencies tab (under More > Project) lists the dependencies the integration declares, and with `t` the
@@ -49,18 +49,19 @@ Each dependency is checked against the Camel dependencies:
   another Camel version, `override` when the project declares another version than the one Camel brings, `managed`
   when it is the version Camel brings, and `camel` for a Camel JAR.
 
+For example, `camel-zipfile` 4.18.0 among the JARs of Camel 4.24 is `mixed`, and `snakeyaml` 1.33 that is loaded next to
+the 2.7 of Camel is a `conflict`.
+
 Press `u` to look up the newer releases in the Maven repositories of your Maven settings: _NEWER_ is the latest release
 of the same major.minor line, and _LATEST_ the latest release, marked `(major)` when it is another major version. `u`
 also runs the CVE Audit, whose findings fill the _CVES_ column; `v` opens the CVE Audit on the selected dependency.
 Nothing is looked up before you press `u`. `f` cycles the scope, and `outdated` keeps the dependencies worth a look.
 `Shift+F8` asks the AI which dependencies to upgrade, and whether that is safe with this Camel version.
 
-image::jbang/camel-tui-observe-maven-dependencies.png["The Maven Dependencies tab: camel-zipfile 4.18.0 among the Camel 4.24 JARs is mixed, snakeyaml 1.33 is loaded next to Camel's 2.7 and has a CVE, and commons-text 1.9 has a newer release and a CVE"]
-
 The same check is a command, `camel dependency outdated` (see
 xref:camel-jbang-dependencies.adoc#_checking_for_outdated_dependencies[Checking for outdated dependencies]).
 
-[summary="Upgrade tab: what a newer Camel version brings for the integration or an opened project (key 3), as camel update check; t target, c CVEs per release, a all notes, / filter, Shift+F8 plan with AI",summary-hash=ade1b8ab]
+[summary="Upgrade tab: what a newer Camel version brings for the integration or an opened project (key 3), as camel update check; t target, c CVEs per release, a all notes, / filter, Shift+F8 plan with AI",summary-hash=4843d479]
 == Upgrade
 
 The Upgrade tab (under More > Project) tells what an upgrade of the selected integration to a newer Camel version
@@ -93,9 +94,7 @@ target first, and the libraries that go to another major version. This is only l
 libraries of each release from the Maven repositories, which can take a minute the first time, and looks up their CVEs at
 https://osv.dev[OSV.dev], or in the offline database. `c` or `Esc` goes back to the report. See
 xref:camel-jbang-upgrade.adoc#_libraries_and_known_vulnerabilities_cves[Libraries and known vulnerabilities] for what is
-compared.
-
-image::jbang/camel-tui-observe-upgrade-cves.png["The CVEs of an opened Spring Boot project on Camel 4.18.2 and the target 4.24.0: a table with the Spring Boot version and the number of CVEs of each release, from 51 in 4.18.2 to 4 in 4.24.0, and the list of the CVEs with the 4 left ones first"]
+compared. For example, a Spring Boot project with 51 CVEs on Camel 4.18.2 has 4 on 4.24.0.
 
 `Shift+F8` asks the AI to plan the upgrade: which of the notes apply to the routes and the configuration, and the
 changes to make. It changes no file unless you agree.
@@ -103,9 +102,8 @@ changes to make. It changes no file unless you agree.
 The project does not have to run. Open it with `F2` > _Open Project..._ or `camel tui <directory>`, and press `3`. The
 version in use is then read from its `pom.xml` (also from a parent or an imported BOM, which can need a lookup in the
 Maven repositories) or from `application.properties`, and what it uses from its dependencies and route files. When you
-change the version in the project, the tab checks it again.
-
-image::jbang/camel-tui-observe-upgrade-project.png["The Upgrade tab of an opened Spring Boot project that is not running, on Camel 4.18.2 and the target 4.24.0, filtered to the breaking changes, such as Spring Boot 4 and those of camel-ftp and camel-kafka"]
+change the version in the project, the tab checks it again. For a Spring Boot project the notes of Camel Spring Boot are
+listed too, such as the move to Spring Boot 4.
 
 The same check is a command, `camel update check` (see
 xref:camel-jbang-upgrade.adoc#_checking_an_update[Checking an update]), and `camel update run` does the upgrade.

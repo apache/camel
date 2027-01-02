@@ -46,7 +46,7 @@ tools build and run integrations (catalog documentation, validation, reading and
 `camel_*` tools are the same ones the `camel mcp` server offers, so an agent gets the same Camel through either door;
 only the `tui_*` tools need the TUI.
 
-[summary="F8 panel calls Anthropic, OpenAI, Gemini or a local model itself, no MCP; provider from API key env vars, Ctrl+P to switch",summary-hash=2eadf190]
+[summary="F8 panel calls Anthropic, OpenAI, Gemini or a local model itself, no MCP; provider from API key env vars, Ctrl+P to switch",summary-hash=ac7eee6b]
 == 1. The built-in AI panel
 
 Press `F8` and ask. The TUI is the agent: it sends your question to the model, runs the tools the model asks for
@@ -58,12 +58,12 @@ tool set to keep prompts short.
 
 Pick this when you want answers inside the TUI with no other tool installed, or when you want to run a local model.
 
-image::jbang/camel-tui-fix-with-ai.gif["A local model fixes a failing route from the AI panel: Shift+F8, the diff, and dev mode reloading the route"]
-
 * xref:camel-jbang-tui-ai.adoc[Camel TUI AI Panel] -- providers, slash commands, AI project overview, AI log
 * xref:camel-jbang-tui-local-models.adoc[Camel TUI Local Models] -- Ollama, OpenAI-compatible servers, what a question costs
+* xref:camel-jbang-tui-source-editor.adoc#_fix_with_ai[Fix with AI] -- a recording of a local model that fixes a failing
+  route: `Shift+F8`, the diff, and dev mode that reloads the route
 
-[summary="Ctrl+P and an acp: provider (acp:claude, acp:codex, acp:opencode, acp:bob) starts an agent over ACP; TUI MCP server on a random port",summary-hash=3df827cd]
+[summary="Ctrl+P and an acp: provider (acp:claude, acp:codex, acp:opencode, acp:bob) starts an agent over ACP; TUI MCP server on a random port",summary-hash=4fdf0bfe]
 == 2. A coding agent in the panel (ACP)
 
 The same panel can hand the conversation to a coding agent instead of a model. Press `Ctrl+P` in the panel and pick
@@ -77,11 +77,10 @@ To reach Camel the agent needs the TUI's tools, so the TUI starts its MCP server
 Pick this when you already use a coding agent and want it inside the TUI, with your subscription and its own tools
 (it can also edit files and run commands, each asked for in a popup).
 
-image::jbang/camel-tui-ai-acp-claude-code.gif[Claude Code picked with Ctrl+P in the AI panel answers a question about the running integration]
+* xref:camel-jbang-tui-ai-agents.adoc#_using_a_coding_agent_acp[Using a coding agent (ACP)] -- with a recording of
+  Claude Code that answers a question about the running integration
 
-* xref:camel-jbang-tui-ai-agents.adoc#_using_a_coding_agent_acp[Using a coding agent (ACP)]
-
-[summary="camel tui --mcp and your agent pointed at localhost:8123/mcp to switch tabs, send messages, start routes, draw and edit sources",summary-hash=54452bd4]
+[summary="camel tui --mcp and your agent pointed at localhost:8123/mcp to switch tabs, send messages, start routes, draw and edit sources",summary-hash=2ce9e2d1]
 == 3. Your agent drives the TUI (MCP)
 
 Here you work in your agent (Claude Code in another terminal, an IDE assistant, any MCP client) and the TUI is the
@@ -91,9 +90,9 @@ draw on the screen to show you something, and edit the route sources.
 
 Pick this when the agent is where you do your work and you want it to see and steer the running integrations.
 
-image::jbang/camel-tui-ai-agent-teaching.gif[An agent connected over MCP explains the integration on the TUI screen]
-
 * xref:camel-jbang-tui-ai-agents.adoc#_enabling_mcp[Enabling MCP] and xref:camel-jbang-tui-ai-agents.adoc#_connecting_an_ai_agent[Connecting an AI Agent]
+* xref:camel-jbang-tui-ai-agents.adoc#_why_this_matters[Why This Matters] -- with a recording of an agent that explains
+  the integration on the TUI screen
 
 [summary="ACP vs --mcp: who starts the server, random port or 8123 and --mcp-port; 127.0.0.1 only, no auth; MCP Info and MCP Log in F2",summary-hash=30ea2fb6]
 === One MCP server, two ways to start it
