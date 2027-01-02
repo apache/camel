@@ -36,7 +36,17 @@ interface HiveMQClientAdapter {
     CompletableFuture<?> connect(boolean cleanStart);
 
     /**
-     * Cancels automatic reconnect and disconnects if currently connected. Safe to call from any client state.
+     * Receives the messages that the broker sends for the topic filter, also before {@link #subscribe(String, MqttQos)}
+     * is called. Must be called before {@link #connect(boolean)}: the broker sends the messages of a session that it
+     * has kept right after the CONNACK. The client calls the callback as in
+     * {@link #subscribe(String, MqttQos, Consumer, Executor)}, and acknowledges a message just before that, so the
+     * broker sends the messages that the callback did not get before {@link #stop()} again.
+     */
+    void receive(String topicFilter, Consumer<HiveMQMessage> callback, Executor executor);
+
+    /**
+     * Cancels automatic reconnect, disconnects if currently connected, and ends {@link #receive}. Safe to call from any
+     * client state.
      */
     void stop();
 
@@ -53,6 +63,11 @@ interface HiveMQClientAdapter {
      * order the messages arrive, or on its own threads if the executor is null.
      */
     CompletableFuture<?> subscribe(String topicFilter, MqttQos qos, Consumer<HiveMQMessage> callback, Executor executor);
+
+    /**
+     * Subscribes to the topic filter. The callback of {@link #receive} gets the messages.
+     */
+    CompletableFuture<?> subscribe(String topicFilter, MqttQos qos);
 
     CompletableFuture<?> unsubscribe(String topicFilter);
 

@@ -26,13 +26,18 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
 import com.hivemq.client.mqtt.MqttClient;
+import com.hivemq.client.mqtt.MqttGlobalPublishFilter;
 import com.hivemq.client.mqtt.datatypes.MqttQos;
+import com.hivemq.client.mqtt.datatypes.MqttTopicFilter;
 import com.hivemq.client.mqtt.mqtt5.Mqtt5AsyncClient;
 import com.hivemq.client.mqtt.mqtt5.Mqtt5ClientBuilder;
 import com.hivemq.client.mqtt.mqtt5.message.auth.Mqtt5SimpleAuth;
 import com.hivemq.client.mqtt.mqtt5.message.auth.Mqtt5SimpleAuthBuilder;
 import com.hivemq.client.mqtt.mqtt5.message.connect.Mqtt5Connect;
 import com.hivemq.client.mqtt.mqtt5.message.publish.Mqtt5Publish;
+import io.reactivex.Flowable;
+import io.reactivex.disposables.Disposable;
+import io.reactivex.schedulers.Schedulers;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -42,6 +47,8 @@ final class Mqtt5ClientAdapter implements HiveMQClientAdapter {
 
     private final Mqtt5AsyncClient client;
     private final AtomicBoolean cancelReconnect = new AtomicBoolean();
+    private final AtomicBoolean otherTopicLogged = new AtomicBoolean();
+    private volatile Disposable receiver;
     private final long sessionExpiryInterval;
 
     Mqtt5ClientAdapter(HiveMQConfiguration configuration) {
@@ -89,6 +96,34 @@ final class Mqtt5ClientAdapter implements HiveMQClientAdapter {
     }
 
     @Override
+    public void receive(String topicFilter, Consumer<HiveMQMessage> callback, Executor executor) {
+        MqttTopicFilter filter = MqttTopicFilter.of(topicFilter);
+        Flowable<Mqtt5Publish> publishes = client.toRx().publishes(MqttGlobalPublishFilter.ALL, true);
+        if (executor != null) {
+            publishes = publishes.observeOn(Schedulers.from(executor), true);
+        }
+        receiver = publishes.subscribe(
+                publish -> onPublish(filter, publish, callback),
+                e -> LOG.debug("The HiveMQ MQTT client no longer receives messages", e));
+    }
+
+    private void onPublish(MqttTopicFilter filter, Mqtt5Publish publish, Consumer<HiveMQMessage> callback) {
+        if (cancelReconnect.get()) {
+            // stopping: not acknowledged, so the broker sends the message again when the client connects again
+            return;
+        }
+        publish.acknowledge();
+        if (filter.matches(publish.getTopic())) {
+            callback.accept(toMessage(publish));
+        } else if (otherTopicLogged.compareAndSet(false, true)) {
+            LOG.warn("Ignoring messages from topic {}, which does not match {}: the broker has kept a session of this"
+                     + " client identifier with a subscription to another topic. Connect once with cleanStart=true to"
+                     + " remove it.",
+                    publish.getTopic(), filter);
+        }
+    }
+
+    @Override
     public void stop() {
         cancelReconnect.set(true);
         try {
@@ -98,6 +133,11 @@ final class Mqtt5ClientAdapter implements HiveMQClientAdapter {
         } catch (Exception e) {
             // Not connected, already disconnecting, or reconnecting: the disconnected listener cancels reconnect.
             LOG.debug("Failed to disconnect HiveMQ MQTT 5 client during shutdown", e);
+        }
+        // after the disconnect: the client acknowledges the messages that wait for a receiver when the receiver is gone
+        Disposable current = receiver;
+        if (current != null) {
+            current.dispose();
         }
     }
 
@@ -127,6 +167,11 @@ final class Mqtt5ClientAdapter implements HiveMQClientAdapter {
                 .callback(publish -> callback.accept(toMessage(publish)))
                 .executor(executor)
                 .send();
+    }
+
+    @Override
+    public CompletableFuture<?> subscribe(String topicFilter, MqttQos qos) {
+        return client.subscribeWith().topicFilter(topicFilter).qos(qos).send();
     }
 
     @Override

@@ -60,7 +60,10 @@ public interface HivemqComponentBuilderFactory {
          * MQTT 3.1.1 the broker keeps the session (subscriptions and queued QoS
          * 1/2 messages) indefinitely, while with MQTT 5 the broker keeps the
          * session only for the sessionExpiryInterval, which is 0 by default, so
-         * the session ends on disconnect.
+         * the session ends on disconnect. A consumer with a clientId and a
+         * session that the broker keeps does not unsubscribe when it stops, and
+         * gets the QoS 1/2 messages that arrived in the meantime when it starts
+         * again.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 

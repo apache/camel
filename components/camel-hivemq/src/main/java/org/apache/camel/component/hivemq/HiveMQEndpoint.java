@@ -99,6 +99,15 @@ public class HiveMQEndpoint extends DefaultEndpoint implements EndpointServiceLo
         }
     }
 
+    /**
+     * Whether the broker keeps the session of a consumer that stops, and stores the QoS 1/2 messages that arrive until
+     * it connects again. Without a client identifier of its own, the consumer never gets that session back.
+     */
+    boolean isSessionKept() {
+        return !configuration.isCleanStart() && configuration.getClientId() != null
+                && (configuration.getMqttVersion() == MqttVersion.MQTT_3_1_1 || configuration.getSessionExpiryInterval() > 0);
+    }
+
     HiveMQClientAdapter createClient() {
         return switch (configuration.getMqttVersion()) {
             case MQTT_3_1_1 -> new Mqtt3ClientAdapter(configuration);

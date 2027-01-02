@@ -71,7 +71,9 @@ public class HiveMQConfiguration implements Cloneable {
                             + " MQTT 3.1.1 and clean start in MQTT 5). The two protocol versions behave differently when"
                             + " this is false: with MQTT 3.1.1 the broker keeps the session (subscriptions and queued QoS"
                             + " 1/2 messages) indefinitely, while with MQTT 5 the broker keeps the session only for the"
-                            + " sessionExpiryInterval, which is 0 by default, so the session ends on disconnect.")
+                            + " sessionExpiryInterval, which is 0 by default, so the session ends on disconnect. A consumer"
+                            + " with a clientId and a session that the broker keeps does not unsubscribe when it stops, and"
+                            + " gets the QoS 1/2 messages that arrived in the meantime when it starts again.")
     private boolean cleanStart = true;
 
     @UriParam(label = "consumer", defaultValue = "1",
@@ -193,7 +195,9 @@ public class HiveMQConfiguration implements Cloneable {
      * Whether to initiate a clean session upon connecting to the broker (called clean session in MQTT 3.1.1 and clean
      * start in MQTT 5). The two protocol versions behave differently when this is false: with MQTT 3.1.1 the broker
      * keeps the session (subscriptions and queued QoS 1/2 messages) indefinitely, while with MQTT 5 the broker keeps
-     * the session only for the sessionExpiryInterval, which is 0 by default, so the session ends on disconnect.
+     * the session only for the sessionExpiryInterval, which is 0 by default, so the session ends on disconnect. A
+     * consumer with a clientId and a session that the broker keeps does not unsubscribe when it stops, and gets the QoS
+     * 1/2 messages that arrived in the meantime when it starts again.
      */
     public void setCleanStart(boolean cleanStart) {
         this.cleanStart = cleanStart;
