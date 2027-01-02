@@ -497,7 +497,7 @@ class TemplateHelperTest {
 
         assertNoLicenseHeader(content);
         assertTrue(content.contains("<?xml version="));
-        assertTrue(content.contains("<route>"));
+        assertTrue(content.contains("<route id=\"[=Name]\">"));
         assertTrue(content.contains("timer:xml"));
         // Camel ${...} expressions should be untouched
         assertTrue(content.contains("${routeId}"));

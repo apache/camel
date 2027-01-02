@@ -82,6 +82,22 @@ class InitTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
+    void theRouteHasTheNameOfTheFileAsItsId() throws Exception {
+        // without an id the route was route1, and another number after a reload in dev mode
+        assertTrue(initContent("hello.yaml").contains("- route:\n    id: \"hello\"\n    from:"));
+        assertTrue(initContent("my.camel.yaml").contains("id: \"my\""));
+        assertTrue(initContent("hello.xml").contains("<route id=\"hello\">"));
+        assertTrue(initContent("Hello.java").contains(".routeId(\"Hello\")"));
+    }
+
+    private String initContent(String file) throws Exception {
+        Init initCommand = new CamelJBangMain().command(new Init());
+        CommandLineTestHelper.parse(initCommand, file, "--dir=" + workingDir);
+        assertEquals(0, initCommand.doCall());
+        return Files.readString(workingDir.resolve(file));
+    }
+
+    @Test
     void initRestDslPointsAtTheOpenApiSpecNextToIt() throws Exception {
         // the specification was written as [=Spec], the placeholder of the template (CAMEL-28915)
         StringPrinter printer = new StringPrinter();
