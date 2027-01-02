@@ -200,7 +200,7 @@ Each entry of `recentFaults` has:
 
 `ChaosManager.reset()` (`chaos-clear --reset`) also clears the recent faults.
 
-[summary="The tried per route part of the report: fault kinds (errors, slow, lost, corrupt, duplicate, consumer, lifecycle, dlq), outcomes, notTried",summary-hash=d145e742]
+[summary="The tried per route part of the report: fault kinds (errors, slow, lost, corrupt, duplicate, consumer, lifecycle, service, dlq), outcomes, notTried",summary-hash=e53f004f]
 === What has been tried
 
 When is a route tested enough? The report shows per route which kinds of faults were tried, and what happened. It also
@@ -226,7 +226,8 @@ $ camel get chaos --report
 |`lost` |A send is dropped
 |`corrupt`, `duplicate` |The faults with these names
 |`consumer` |A fault of the polls, or at the entry of the route
-|`lifecycle` |`stall` and `lifecycle`
+|`lifecycle` |`stall` and `lifecycle` on a route
+|`service` |`stall` and `lifecycle` on a service of `camel infra`
 |`dead letter channel` |A fault with `at=dlq`
 |===
 
@@ -234,6 +235,7 @@ $ camel get chaos --report
 * A rule that expects no message lost between two routes (`+expect=orders->shipping:lost<=0+`) also counts as `lost` for
 the first route.
 * A dead letter channel that routes share is tried when it was tried in one of them.
+* A fault on a service counts for each route that uses the service.
 * The outcome says how the faulted exchanges were done, and if the expectations were met.
 * What is not tried comes from the suggestions. It is updated at most every 10 seconds. When nothing is left, you have
 tried all that chaos suggests for the route.

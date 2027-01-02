@@ -471,6 +471,12 @@ final class ChaosRule {
         }
     }
 
+    /** A lifecycle rule (or stall) took a service down: one fault, which tries each route that uses the service. */
+    void firedService(List<String> routeIds, long now) {
+        firedLifecycle(null, now);
+        routeIds.forEach(this::countInRoute);
+    }
+
     private void countFault(long now) {
         lastFiredAt = now;
         long second = now / 1000;

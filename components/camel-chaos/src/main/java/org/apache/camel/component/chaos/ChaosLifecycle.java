@@ -457,6 +457,7 @@ final class ChaosLifecycle {
         ChaosServices.Container container = control.find(service);
         String skip = null;
         Exception failure = null;
+        List<String> users = container != null ? ChaosAdvisor.routesUsing(camelContext, service, control) : List.of();
         if (container == null) {
             skip = control.whyNot(service);
             if (skip == null) {
@@ -500,7 +501,7 @@ final class ChaosLifecycle {
             fault.state = FaultState.DOWN;
             fault.downAt = now;
             fault.round++;
-            rule.firedLifecycle(null, now);
+            rule.firedService(users, now);
             fault.container = container;
             fault.comebackAs = rule.action;
             hold(fault);

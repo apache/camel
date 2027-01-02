@@ -19,15 +19,18 @@ package org.apache.camel.component.chaos;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 /**
  * CAMEL-26806: chaos suggests a service of camel infra that the routes use, to go down and to hang, for those routes: a
@@ -125,5 +128,43 @@ class ChaosServiceSuggestTest extends ChaosTestSupport {
                 .findFirst().orElseThrow();
         assertThat(down.getString("kind")).isEqualTo("service");
         assertThat(down.getString("rule")).startsWith("service=kafka lifecycle action=stop");
+    }
+
+    // CAMEL-29182
+    @Test
+    void aServiceFaultCountsAsTriedForTheRoutesThatUseIt() {
+        assertThat((JsonArray) tried("orders").get("notTried")).contains("service");
+        assertThat(markedAsTried("kafka")).isFalse();
+
+        String id = chaos().addRule("service=kafka stall duration=100ms");
+        await().atMost(20, TimeUnit.SECONDS)
+                .until(() -> "back".equals(((JsonObject) ruleReport(id).get("lifecycle")).getString("state")));
+
+        for (String route : List.of("orders", "shipping")) {
+            JsonObject tried = tried(route);
+            JsonObject kind = (JsonObject) ((JsonArray) tried.get("kinds")).get(0);
+            assertThat(kind.getString("kind")).isEqualTo("service");
+            assertThat((JsonArray) kind.get("rules")).containsExactly(id);
+            assertThat(kind.getLong("fired")).isEqualTo(1);
+            assertThat((JsonArray) tried.get("notTried")).doesNotContain("service");
+        }
+        assertThat(markedAsTried("kafka")).isTrue();
+        // the route on the other service, which did not go down
+        assertThat((JsonArray) tried("events").get("notTried")).contains("service");
+        assertThat(markedAsTried("nats")).isFalse();
+        // it was one fault, whatever the number of routes
+        assertThat(fired(id, "lifecycle")).isEqualTo(1);
+    }
+
+    private JsonObject tried(String routeId) {
+        return ((JsonArray) chaos().report().toJson().get("tried")).stream().map(JsonObject.class::cast)
+                .filter(r -> routeId.equals(r.getString("route"))).findFirst().orElseThrow();
+    }
+
+    private boolean markedAsTried(String service) {
+        List<JsonObject> suggestions = ((JsonArray) chaos().suggest().get("suggestions")).stream()
+                .map(JsonObject.class::cast).filter(s -> s.getString("rule").startsWith("service=" + service + " ")).toList();
+        assertThat(suggestions).hasSize(2);
+        return suggestions.stream().allMatch(s -> s.getBooleanOrDefault("tried", false));
     }
 }
