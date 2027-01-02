@@ -98,6 +98,7 @@
 ** xref:exposing-routes-to-ai-agents.adoc[Exposing Routes to AI Agents]
 ** xref:governed-ai-agents.adoc[Governed AI Agents]
 ** xref:camel-jbang-mcp.adoc[Camel CLI MCP Server]
+*** xref:camel-jbang-mcp-tools.adoc[Tools in Detail]
 ** xref:camel-jbang-ai.adoc[Camel CLI AI Tools]
 *** xref:camel-jbang-ai-providers.adoc[AI Providers and Local Models]
 ** xref:camel-jbang-tui-ai-ways.adoc[Camel TUI Ways to Use AI]
