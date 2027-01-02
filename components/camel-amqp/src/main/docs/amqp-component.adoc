@@ -9,39 +9,16 @@
 :component-header: Both producer and consumer are supported
 :category: messaging
 //Manually maintained attributes
-:infra: artemis amqp
+:infra: artemis
 
-The AMQP component supports the
-http://www.amqp.org/[AMQP 1.0 protocol]
-using the JMS Client API of the http://qpid.apache.org/[Qpid]
-project.
-
-TIP: Is this the right one? See xref:manual::choosing.adoc#_message_brokers[Which one should I use] for message brokers.
+Send and receive messages with AMQP 1.0, a protocol that many brokers speak. Camel uses the client of https://qpid.apache.org/components/jms/index.html[Apache Qpid JMS].
 
 include::partial$component-facts.adoc[]
 
-[summary="amqp:[queue:|topic:]destinationName URI with an AMQP 1.0 address; no exchange or routing key (use spring-rabbitmq); options and headers",summary-hash=099fa775]
-== URI format
+[summary="Timer sends 1 mug to amqp:queue:orders, second route logs it; camel.component.amqp.broker-url, username, password; camel infra run artemis",summary-hash=cad9d44e]
+== [[_usage]]Example
 
-[source,text]
-----
-amqp:[queue:|topic:]destinationName[?options]
-----
-
-include::partial$component-options-links.adoc[]
-
-The destination name is the AMQP 1.0 address of a queue or a topic. The component has no exchange or routing key:
-those are AMQP 0-9-1 concepts of RabbitMQ. To send to a RabbitMQ exchange with a routing key, use the
-xref:spring-rabbitmq-component.adoc[Spring RabbitMQ] component, such as `spring-rabbitmq:orders?routingKey=eu`.
-
-[summary="Usage is as for the JMS component; consuming from a queue and sending to a topic in Java and YAML",summary-hash=aff05d47]
-== Usage
-
-As AMQP component is inherited from JMS component, the usage of the
-former is almost identical to the latter. See the xref:jms-component.adoc[JMS] component for request/reply, durable and
-shared subscriptions, transactions and connection pooling.
-
-*Using AMQP component*
+The first route sends an order to the queue `orders`, and the second one receives it:
 
 [tabs]
 ====
@@ -49,13 +26,31 @@ Java::
 +
 [source,java]
 ----
-// Consuming from AMQP queue
-from("amqp:queue:incoming").
-  to(...);
+from("timer:order?repeatCount=1")
+    .setBody(constant("1 mug"))
+    .to("amqp:queue:orders");
 
-// Sending messages to the AMQP topic
-from(...).
-  to("amqp:topic:notify");
+from("amqp:queue:orders")
+    .log("New order: ${body}");
+----
+
+XML::
++
+[source,xml]
+----
+<routes>
+  <route>
+    <from uri="timer:order?repeatCount=1"/>
+    <setBody>
+      <constant>1 mug</constant>
+    </setBody>
+    <to uri="amqp:queue:orders"/>
+  </route>
+  <route>
+    <from uri="amqp:queue:orders"/>
+    <log message="New order: ${body}"/>
+  </route>
+</routes>
 ----
 
 YAML::
@@ -64,135 +59,98 @@ YAML::
 ----
 - route:
     from:
-      uri: amqp:queue:incoming
-      steps:
-        - log:
-            message: "Received ${body}"
-- route:
-    from:
-      uri: timer:notify
+      uri: timer:order
       parameters:
-        period: 5000
+        repeatCount: 1
       steps:
         - setBody:
             expression:
               constant:
-                expression: Hello from Camel
+                expression: 1 mug
         - to:
-            uri: amqp:topic:notify
+            uri: amqp:queue:orders
+
+- route:
+    from:
+      uri: amqp:queue:orders
+      steps:
+        - log:
+            message: "New order: ${body}"
 ----
 ====
 
-[summary="amqpComponent factory methods, broker-url, useSsl with keystore/truststore, username, host, port, cacheConnection, Qpid options like amqp.traceFrames",summary-hash=4f2d900d]
-== Configuring AMQP component
-
-*Creating AMQP 1.0 component*
-
-AMQPComponents may be created using the provided factory methods, for example:
-
-._Java-only: Java programmatic component factory_
-[source,java]
+[source,properties]
 ----
-AMQPComponent amqp = AMQPComponent.amqpComponent("amqp://localhost:5672");
-
-AMQPComponent authorizedAmqp = AMQPComponent.amqpComponent("amqp://localhost:5672", "user", "password");
+camel.component.amqp.broker-url = amqp://localhost:61616
+camel.component.amqp.username = artemis
+camel.component.amqp.password = artemis
 ----
 
-Without Java code, for example with YAML routes, set the URL of the broker on the component in `application.properties`:
+[source,bash]
+----
+camel infra run artemis
+----
+
+NOTE: With Camel 4.24 and older, the Camel CLI and Camel Main do not use these properties for the connection. See <<_in_java_code>> for the other way.
+
+[summary="ActiveMQ Artemis, ActiveMQ Classic, RabbitMQ 4 with jms.queuePrefix=/queues/, Azure Service Bus: broker-url of each and the component made for it",summary-hash=63b81ef5]
+== Settings for Your Broker
+
+[cols="2,4,3",options="header"]
+|===
+| Broker | Value of broker-url | Also possible
+
+| ActiveMQ Artemis
+| `amqp://localhost:5672`, or port 61616
+| xref:jms-component.adoc[JMS] with the client of Artemis
+
+| ActiveMQ Classic
+| `amqp://localhost:5672`
+| xref:activemq6-component.adoc[ActiveMQ 6.x]. It can do more with this broker
+
+| RabbitMQ 4
+| `amqp://localhost:5672?jms.queuePrefix=/queues/`. The queue must exist, and there are no transactions
+| xref:spring-rabbitmq-component.adoc[Spring RabbitMQ], also for exchanges and routing keys
+
+| Azure Service Bus
+| `amqps://shop.servicebus.windows.net?amqp.idleTimeout=120000`. The name of the access policy is `username`, and its key `password`
+| xref:azure-servicebus-component.adoc[Azure Service Bus]
+|===
+
+[summary="queue: is the default, each message goes to one consumer; topic: each connected consumer gets the message; durable subscriptions",summary-hash=a9ff0f45]
+== Queue or Topic
+
+[cols="2,3",options="header"]
+|===
+| Address | Who gets a message
+
+| `amqp:queue:orders`, or `amqp:orders`
+| One consumer. The message waits in the queue until there is one
+
+| `amqp:topic:orders`
+| Each consumer that is connected at this moment. For one that must not miss a message, see xref:others:jms-consumer.adoc#_durable_subscriptions[Durable Subscriptions]
+|===
+
+[summary="broker-url, username, password, or host and port; amqps with transport.trustStoreLocation; failed to authenticate using SASL: ANONYMOUS",summary-hash=ba7f1439]
+== [[_configuring_amqp_component]]Connect and Log In
+
+Set the broker and the login once, in `application.properties`. This is a connection with TLS:
 
 [source,properties]
 ----
-camel.component.amqp.broker-url = amqp://localhost:5672
+camel.component.amqp.broker-url = amqps://broker.example.com:5671?\
+  transport.trustStoreLocation=/etc/shop/ca.p12&\
+  transport.trustStorePassword={{env:TRUST_STORE_PASSWORD}}
+camel.component.amqp.username = orders
+camel.component.amqp.password = {{env:AMQP_PASSWORD}}
 ----
 
-Alternatively, the AMQP Component can be initialized by providing one or more of the available options for
-configuring SSL, authentication, and AMQP Broker host and port.
+* `amqps` turns TLS on. Without it, the password goes over the network in clear text
+* You only need the trust store when the certificate of the broker comes from a private authority
+* In place of `broker-url`, you can set `host` and `port`, with `useSsl`, `trustStoreLocation` and `trustStorePassword` for TLS
+* With a wrong login, the consumer tries again every 5 seconds, and the log says `Client failed to authenticate using SASL`, or `Unable to validate user`
 
-*SSL configuration*
-
-The component can be configured to connect to an AMQP broker using SSL by setting the
-`useSsl` option and providing keystore and truststore details, for example:
-
-._Java-only: Java programmatic SSL configuration_
-[source,java]
-----
-AMQPComponent component = new AMQPComponent();
-component.setUseSsl(true);
-component.setTrustStoreLocation(
-        getClass().getClassLoader().getResource("server-ca-truststore.p12").getFile());
-component.setTrustStorePassword("securepass");
-component.setTrustStoreType("PKCS12");
-component.setKeyStoreLocation(
-        getClass().getClassLoader().getResource("server-keystore.p12").getFile());
-component.setKeyStorePassword("securepass");
-component.setKeyStoreType("PKCS12");
-----
-
-*Authentication configuration*
-
-A username and password may be provided for AMQP broker authentication:
-
-._Java-only: Java programmatic component configuration_
-[source,java]
-----
-AMQPComponent component = new AMQPComponent();
-component.setUsername("camel");
-component.setPassword("rider");
-----
-
-*AMQP Broker host and port configuration*
-
-._Java-only: Java programmatic component configuration_
-[source,java]
-----
-AMQPComponent amqpComponent = new AMQPComponent();
-amqpComponent.setHost("remoteHost");
-amqpComponent.setPort(5555);
-----
-
-If `host` or `port` options have not been provided and the component is initialized using one or more of the other available
-options the host on the AMQP JMSConnectionFactory URI is set to 'localhost' if not provided, and the port is set to '5672'
-if not provided.
-
-*Connections of the producers*
-
-When the component creates the connection factory, from `brokerUrl`, from the `host`, `port`, `username`, `password`
-and `useSsl` options, or with the `amqpComponent` factory methods, its producers send over one shared connection to
-the broker. The component closes it when it stops. This also applies to request/reply and to the polling consumer (for
-example `pollEnrich`). The consumers keep their own connections, and a message sent in a transacted route takes part
-in the transaction as before.
-
-To open and close a connection for every message sent instead, turn the `cacheConnection` option off:
-
-[source,properties]
-----
-camel.component.amqp.cache-connection = false
-----
-
-A `connectionFactory` that you set yourself, on the component or on an endpoint, is used as it is, and so is the
-connection factory of an endpoint with its own `username` and `password`. Without a connection pool around such a
-factory, the producer opens a new connection for every message it sends: put a pool around it, for example the
-`JmsPoolConnectionFactory` of https://github.com/messaginghub/pooled-jms[pooled-jms], as shown for the
-xref:jms-component.adoc[JMS] component.
-
-
-*Enabling AMQP specific options*
-
-The options of the Qpid JMS client, such as `amqp.traceFrames`, are not options of the Camel endpoint: append them to
-the connection URI of the broker, which is the `brokerUrl` option or the URI given to `AMQPComponent.amqpComponent`:
-
-._Java-only: Java programmatic component factory_
-[source,java]
-----
-AMQPComponent amqp = AMQPComponent.amqpComponent("amqp://localhost:5672?amqp.traceFrames=true");
-----
-
-[source,properties]
-----
-camel.component.amqp.broker-url = amqp://localhost:5672?amqp.traceFrames=true
-----
-
-For reference, take a look at the https://qpid.apache.org/releases/qpid-jms-2.11.0/docs/index.html[QPID JMS client configuration]
+After the `?`, you can set all options of the client, such as `amqp.traceFrames=true`, which writes everything that is sent into the log. See the https://qpid.apache.org/releases/qpid-jms-2.11.0/docs/index.html[list of options].
 
 [summary="failover: brokerUrl with failover. and failover.nested. options, TLS via amqps URIs, maxReconnectAttempts, amqpOpenServerListAction",summary-hash=599ef8b2]
 === Connecting to several brokers (failover)
@@ -234,6 +192,108 @@ A failover URI connects to one broker at a time. To use several active brokers a
 component for each broker, and spread the messages over them with the xref:eips:loadBalance-eip.adoc[Load Balancer]
 EIP.
 
+[summary="transacted=true puts the message back and takes back what the route sent; attempts by broker: Artemis 10, ActiveMQ Classic endless without jms.redeliveryPolicy.maxRedeliveries, RabbitMQ no transactions",summary-hash=2b37a1cc]
+== When Your Route Fails
+
+By default, the message is *lost*: Camel removes it from the queue before the route begins. With `transacted=true`, it goes back to the queue, and comes again:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("amqp:queue:orders?transacted=true")
+    .to("bean:warehouse?method=reserve")
+    .to("amqp:queue:reserved");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="amqp:queue:orders?transacted=true"/>
+  <to uri="bean:warehouse?method=reserve"/>
+  <to uri="amqp:queue:reserved"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: amqp:queue:orders
+      parameters:
+        transacted: true
+      steps:
+        - to:
+            uri: bean:warehouse
+            parameters:
+              method: reserve
+        - to:
+            uri: amqp:queue:reserved
+----
+====
+
+When the bean fails, nothing arrives in the queue `reserved`, as it is part of the same transaction. How often a message comes again depends on the broker:
+
+[cols="2,5",options="header"]
+|===
+| Broker | After a failure
+
+| ActiveMQ Artemis
+| 10 attempts, then the message goes to the dead letter queue `DLQ`
+
+| ActiveMQ Classic
+| The message comes again *without an end*. See below for the setting that stops it
+
+| RabbitMQ
+| It has no transactions with AMQP 1.0, so the consumer gets no messages with `transacted=true`
+|===
+
+For ActiveMQ Classic, tell the client how many more attempts you want, and keep the consumer open, as it does the counting. After that, the message goes to the queue `ActiveMQ.DLQ`:
+
+[source,properties]
+----
+camel.component.amqp.broker-url = amqp://localhost:5672?\
+  jms.redeliveryPolicy.maxRedeliveries=3&\
+  jms.redeliveryPolicy.outcome=REJECTED
+camel.component.amqp.cache-level-name = CACHE_CONSUMER
+----
+
+[summary="Links to the JMS sub-pages: request and reply, consumers, sending, message mapping, connections",summary-hash=c0559b09]
+== More Topics
+
+The component is built on the JMS component, and has all its options and features. These pages are for both:
+
+[cols="2,3",options="header"]
+|===
+| Page | What you find there
+
+| xref:jms-component.adoc[JMS]
+| Send a request and wait for the reply, types of messages
+
+| xref:others:jms-consumer.adoc[Consumers and Transactions]
+| Several messages at a time, order, durable subscriptions, a dead letter queue of your own
+
+| xref:others:jms-sending.adoc[Sending]
+| A queue from the message, priority, expiry
+
+| xref:others:jms-request-reply.adoc[Request-Reply]
+| Time-outs, and queues for the replies
+
+| xref:others:jms-message-mapping.adoc[Message Mapping]
+| How body and headers are sent
+|===
+
+[discrete]
+== The exact rules
+
+The rest of the page is for looking up.
+
 [summary="Body type to JMS message to AMQP section (amqp-value, data); jmsMessageType=Bytes; headers as application properties, _DOT_ and _HYPHEN_",summary-hash=0ca3b7c3]
 == Exchanging messages with AMQP 1.0 clients that are not JMS
 
@@ -264,7 +324,7 @@ The message headers become JMS properties, which Qpid JMS sends as AMQP applicat
 `jmsKeyFormatStrategy` writes `.` and `-` in a header name as `+_DOT_+` and `+_HYPHEN_+`, so a client that is not JMS
 sees those names.
 
-[summary="topic:// prefix added by the created connection factory; useTopicPrefix=false; set topicPrefix on your own JmsConnectionFactory (XML bean)",summary-hash=a570b7b0]
+[summary="topic:// prefix added by the created connection factory; useTopicPrefix=false; set topicPrefix on your own JmsConnectionFactory (XML bean)",summary-hash=58e298fe]
 == Using topics
 
 To use topics with `camel-amqp`, the connection factory must add the `topic://` prefix to the address of each topic.
@@ -290,6 +350,52 @@ A `connectionFactory` that you set yourself is not changed by `useTopicPrefix`: 
   </properties>
 </bean>
 ----
+
+[summary="Producers share one connection, cacheConnection=false for one per message; own connectionFactory needs a pool",summary-hash=f6dd787a]
+== Connections of the Producers
+
+When the component creates the connection factory, from `brokerUrl`, from the `host`, `port`, `username`, `password`
+and `useSsl` options, or with the `amqpComponent` factory methods, its producers send over one shared connection to
+the broker. The component closes it when it stops. This also applies to request/reply and to the polling consumer (for
+example `pollEnrich`). The consumers keep their own connections, and a message sent in a transacted route takes part
+in the transaction as before.
+
+To open and close a connection for every message sent instead, turn the `cacheConnection` option off:
+
+[source,properties]
+----
+camel.component.amqp.cache-connection = false
+----
+
+A `connectionFactory` that you set yourself, on the component or on an endpoint, is used as it is, and so is the
+connection factory of an endpoint with its own `username` and `password`. Without a connection pool around such a
+factory, the producer opens a new connection for every message it sends: put a pool around it, for example the
+`JmsPoolConnectionFactory` of https://github.com/messaginghub/pooled-jms[pooled-jms], as shown for the
+xref:jms-component.adoc[JMS] component.
+
+[summary="AMQPComponent.amqpComponent factory method with URL, user and password, added to the CamelContext",summary-hash=6bd7da36]
+== In Java Code
+
+You can also make the component yourself, and give it to Camel:
+
+._Java-only: the component is made in code_
+[source,java]
+----
+AMQPComponent amqp = AMQPComponent.amqpComponent(
+        "amqp://localhost:5672", "orders", "secret");
+context.addComponent("amqp", amqp);
+----
+
+The addresses of AMQP 1.0 have no exchange and no routing key. These belong to AMQP 0-9-1, the older protocol of RabbitMQ. For them, use the xref:spring-rabbitmq-component.adoc[Spring RabbitMQ] component, such as `spring-rabbitmq:orders?routingKey=eu`.
+
+[summary="amqp:queue: or topic:name with options; the tables of component and endpoint options and headers",summary-hash=396d3c37]
+== URI format
+
+----
+amqp:[queue:|topic:]name[?options]
+----
+
+include::partial$component-options-links.adoc[]
 
 // component options: START
 include::partial$component-configure-options.adoc[]
