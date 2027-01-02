@@ -18,7 +18,7 @@ xref:camel-jbang-tui-ai-ways.adoc[Camel TUI Ways to Use AI] for the options side
 * <<_ai_log,*AI log*>> -- what was asked, which tools ran and what they returned
 * xref:camel-jbang-tui-local-models.adoc[*Local models*] -- Ollama or an OpenAI-compatible server on your own machine
 
-[summary="F8 opens the panel, provider detected as for camel ask; Ctrl+P switches; Shift+Enter or Ctrl+N; camel.tui.ai.provider, model, url; Panel Theme",summary-hash=462dbda8]
+[summary="F8 opens the panel, provider detected as for camel ask; Ctrl+P switches; Shift+Enter or Ctrl+N; camel.tui.ai.provider, model, url; Panel Theme",summary-hash=febfdace]
 == Choosing an AI provider
 
 Press `F8` to open the built-in AI prompt panel. The panel detects the provider from the environment
@@ -47,7 +47,7 @@ To run the model on your own machine, with Ollama or an OpenAI-compatible server
 xref:camel-jbang-tui-local-models.adoc[Camel TUI Local Models]: which models work well, the tool set they get,
 what a question costs and the Ollama tab.
 
-[summary="Table of /help, /provider, /model, /write confirm, auto or live, /tools, /context, /compact, /retry, /usage, /copy, /clear, /run, /overview, /send",summary-hash=bbe40eba]
+[summary="Table of /help, /provider, /model, /write confirm, auto or live, /tools, /context, /compact, /retry, /usage, /copy, /clear, /run, /overview, /send",summary-hash=4a9f8593]
 == AI panel slash commands
 
 When the AI panel is open, input that starts with `/` runs a local panel command instead of sending a question to the configured AI provider. `/provider` and `/model` are unavailable while a response or command is already in progress; the panel shows a message asking you to wait.
@@ -120,132 +120,211 @@ cycles backward.
 | Send a message through `camel cmd send`. A body that is exactly one `@file` token is sent as `file:<path>`; inline `@file` text is sent literally.
 |===
 
-[summary="/overview writes camel-summary.md, /overview apply; AI Overview auto; answer byline, 25 tool call limit; simple and code checks; Ctrl+U usage view",summary-hash=35258314]
+[summary="/overview explains the project of the selected integration from facts of its route sources: overview, business capabilities, route descriptions",summary-hash=12de5c2a]
 == AI project overview
 
-A route diagram of many routes becomes spaghetti quickly, above all when the routes have no
-`description`. `/overview` asks the model to explain the project of the selected integration (or the
-folder the TUI runs in): an overview of what it does, the business capabilities its routes implement,
-and a description of each route that has none. The folder the TUI runs in is explained only when it is a
-project: not your home folder, nor a folder that holds several projects, such as a workspace with a
-checkout of each repository. There the panel says so, and selecting an integration explains its project. The facts come from the route sources, the same ones
-`camel overview` prints (see xref:camel-jbang-ai.adoc#_project_overview[Project overview]): routes,
-entry points, how routes connect, external systems and findings. The model gets them with excerpts of
-the routes (values of passwords, tokens and other sensitive options masked) in one request without
-tools, so a local model does it as well as a hosted one. It runs in the background and the answer
-appears in the panel.
+A diagram of many routes is hard to read, above all when the routes have no `description`. `/overview` asks the model to
+explain the project of the selected integration:
 
-The answer is saved in `camel-summary.md` in the project directory, a Markdown file you can read,
-review and commit. The TUI treats it as the project's generated README: `/overview show`, or `s` in the
-Diagram tab, opens it rendered in the document viewer (`t` lists its sections), at the routes from the
-topology and at the Architecture section from the architecture view. The title says when the routes changed since
-the AI wrote its part. A project without a summary gets the facts derived from its sources, with a note
-on how to add the AI part. In the Overview tab a project with a summary shows the 📖 mark, as one with a
-README does. Its AI-assisted sections are marked `✦ AI-assisted` and kept apart from the
-sections derived from the sources, and the file records the model, the date and a fingerprint of the
-routes, so the TUI knows when the routes changed afterwards: `/overview` then explains them again.
+* an overview of what it does
+* the business capabilities its routes implement
+* a description of each route that has none
+
+It runs in the background, and the answer appears in the panel.
+
+When no integration is selected, `/overview` explains the folder the TUI runs in, but only when it is a project. It does
+not explain your home folder, nor a folder that holds several projects, such as a workspace with a checkout of each
+repository. There the panel says so, and selecting an integration explains its project.
+
+The facts come from the route sources, the same ones `camel overview` prints (see
+xref:camel-jbang-ai.adoc#_project_overview[Project overview]): routes, entry points, how routes connect, external systems
+and findings. The model gets them with excerpts of the routes, in one request without tools, so a local model does it as
+well as a hosted one. The values of passwords, tokens and other sensitive options are masked.
+
+[summary="camel-summary.md in the project: /overview show or s opens it; AI-assisted sections are marked; says when the routes changed since",summary-hash=7b00a19d]
+=== The summary file
+
+The answer is saved in `camel-summary.md` in the project directory, a Markdown file you can read, review and commit. Its
+AI-assisted sections are marked `✦ AI-assisted`, and kept apart from the sections derived from the sources.
+
+The TUI treats it as the project's generated README. In the Overview tab, a project with a summary shows the 📖 mark, as
+one with a README does. `/overview show`, or `s` in the Diagram tab, opens it in the document viewer: at the routes from
+the topology, and at the Architecture section from the architecture view. `t` lists its sections.
+
+The file records the model, the date and a fingerprint of the routes. So the TUI knows when the routes changed afterwards:
+the title says so, and `/overview` explains them again. A project without a summary gets the facts derived from its
+sources, with a note on how to add the AI part.
+
+[summary="Suggested labels and notes of routes are shown in italic with a mark; /overview apply writes them into the route sources after a diff",summary-hash=24fce632]
+=== Suggested route descriptions
 
 A route description comes in two parts: a short label, and a note of a sentence or two, the
 `description` and `note` of a route in the DSL. The model writes both for a route that lacks them.
 
-What an AI wrote is never shown as if it came from the source or the runtime. When a route has no
-description of its own, the _Routes_ tab (with descriptions on, `n`) and the topology in the _Diagram_
-tab show the suggested label in italic, in the `ai-assisted` theme color, marked with `✦`. The _Info_
-panel beside the topology shows the whole label and note of the selected route, word-wrapped, the
-AI-assisted parts marked the same way. Once you agree with them, `/overview apply` puts the suggestions
-into the route sources (`description` and `note` in YAML and XML, `.routeDescription(...)` and
-`.routeNote(...)` in Java); each changed file goes through the confirm dialog with its diff, whatever the
-`/write` mode. From then on they are part of the routes and no longer marked.
+What an AI wrote is never shown as if it came from the source or the runtime. The suggestions are marked with `✦`, in the
+`ai-assisted` theme color:
 
-With _AI Overview_ set to _auto_ in `F2` -> _Settings_, the panel explains the project by itself when
-it opens and the summary is missing or out of date, once per project state. It starts once the panel has
-been idle for a few seconds, so a question asked right away is answered first. A local model answers one
-request at a time: a question asked while the summary is being written waits for it, and the panel says
-so; `Esc` then stops the summary so the question goes first (`/overview` writes it later). External AI agents get the
-same through the `camel_project_overview` and `camel_save_project_summary` tools; from the TUI's MCP
-server the summary they save goes through the confirm dialog too.
+* The _Routes_ tab (with descriptions on, `n`) and the topology in the _Diagram_ tab show the suggested label in italic.
+* The _Info_ panel beside the topology shows the whole label and note of the selected route, word-wrapped.
+
+Once you agree with them, `/overview apply` puts the suggestions into the route sources: `description` and `note` in YAML
+and XML, `.routeDescription(...)` and `.routeNote(...)` in Java. Each changed file goes through the confirm dialog with its
+diff, whatever the `/write` mode. From then on, they are part of the routes and no longer marked.
+
+[summary="AI Overview set to auto in F2 Settings explains the project when the summary is missing or out of date; Esc stops it; external agents",summary-hash=db31d468]
+=== Explaining the project by itself
+
+With _AI Overview_ set to _auto_ in `F2` -> _Settings_, the panel explains the project by itself when it opens and the
+summary is missing or out of date, once per project state.
+
+It starts once the panel has been idle for a few seconds, so a question asked right away is answered first. A local model
+answers one request at a time: a question asked while the summary is being written waits for it, and the panel says so.
+`Esc` then stops the summary so the question goes first, and `/overview` writes it later.
+
+External AI agents get the same through the `camel_project_overview` and `camel_save_project_summary` tools. From the
+TUI's MCP server, the summary they save goes through the confirm dialog too.
+
+[summary="Up and Down recall prompts; the byline of an answer has time, tool calls, requests, tokens and context; the limit is 25 tool calls",summary-hash=69cfd21b]
+== Questions and answers
 
 Submitted prompts (including slash commands) participate in AI prompt history when
 `camel.tui.ai.promptHistory` is not `0`. Use `↑`/`↓` on the prompt line to recall them.
 
-Every answer ends with a byline saying what the question cost: the time it took, how many tools the
-model called and the time spent in them, the number of requests, the tokens and, with Ollama, how full
-the context window got (for example `61.1s · 25 tool calls, limit reached (2.5s in tools) · 26 requests
-· 231.3k tokens · ctx 18%`). The panel allows 25 tool calls per question. When the model reaches that
-the byline says `limit reached`, the panel asks the model to answer from what it has found so far, and
-the xref:camel-jbang-tui-local-models.adoc#_ollama_tab[Ollama tab] shows the question's request count in red with `limit` as its reason (the count is
-yellow from 10 requests, and the total time yellow from 30 seconds and orange from a minute). A question
-that runs into the limit is usually a tool that makes the model guess, not a weak model: the AI log
-shows which one.
+Every answer ends with a byline saying what the question cost, for example `61.1s · 25 tool calls, limit reached (2.5s in
+tools) · 26 requests · 231.3k tokens · ctx 18%`:
 
-What the model says is checked like what it writes. A file goes through the validator before
-`camel_write_file` writes it; the answer shown in the chat is what you copy, so its simple expressions
-are checked against the catalog too: the `${...}` placeholders in the text and in Java or XML code
-blocks, and the `simple:` values and log messages of YAML blocks. A small model tends to get the
-operator wrong: a fallback without its quotes (`${header.user ?: Guest}`), or an elvis operator without
-its spaces (`${header.user ?:'Guest'}` reads a header named `user ?:'Guest'`).
-When the check finds such an expression the panel sends the answer back to the model once, with what is
-wrong and the rule, and shows the corrected answer with `1 correction` in the byline. When the model
-does not fix it the answer is shown as it is with a _Simple check_ line under it naming the expression
-and the error, and the AI log has the exchange. Placeholders that are not simple (a Maven
-`$\{camel-version}`, a shell variable) are left alone.
+* the time it took
+* how many tools the model called, and the time spent in them
+* the number of requests and the tokens
+* with Ollama, how full the context window got
 
-The code blocks of an answer are checked for what does not exist: a key or an option the YAML DSL does
-not have (`multiplier` in a `redeliveryPolicy`, where the option is `backOffMultiplier`), an option the
-component of an endpoint does not have (`deleteAfterRead` on `file`), and a `camel.*` key that is not a
-Camel option (`camel.server.context-path`), in any block. A snippet is checked as a part of what it
-belongs to: a `from:` without its route, a list of steps and a single EIP as the steps of a route, and a
-`redeliveryPolicy:` under an `onException`. Each mistake is marked with a line under its code block,
-with its line in the block and the hint of the validator when it has one:
+The panel allows 25 tool calls per question. When the model reaches that, the byline says `limit reached`, and the panel
+asks the model to answer from what it has found so far. A question that runs into the limit is usually a tool that makes
+the model guess, not a weak model: the AI log shows which one.
+
+The xref:camel-jbang-tui-local-models.adoc#_ollama_tab[Ollama tab] shows the request count of each question: in yellow from
+10 requests, and in red with `limit` as its reason at the limit. The total time is yellow from 30 seconds, and orange
+from a minute.
+
+[summary="Simple expressions of an answer are checked against the catalog and sent back once; unknown keys and options in code blocks are marked",summary-hash=6f0b75fd]
+=== How answers are checked
+
+What the model says is checked like what it writes. A file goes through the validator before `camel_write_file` writes it.
+The answer shown in the chat is what you copy, so it is checked too, in two ways:
+
+[cols="1,3,3",options="header"]
+|===
+| | Simple expressions | Code blocks
+
+| What is checked
+| The `${...}` placeholders in the text and in Java or XML code blocks, and the `simple:` values and log messages of YAML
+blocks
+| Keys, options and properties that do not exist, in any block
+
+| When it is wrong
+| The panel sends the answer back to the model once, with what is wrong and the rule. It shows the corrected answer with
+`1 correction` in the byline.
+| The mistake is marked with a line under its code block. The answer is not sent back, which would cost a local model the
+whole answer again.
+
+| When it stays wrong
+| The answer is shown as it is, with a _Simple check_ line under it that names the expression and the error. The AI log has
+the exchange.
+| Your next question tells the model about the marks, and about any simple expression it did not fix, so its next answer
+does not repeat them.
+
+| What is left alone
+| Placeholders that are not simple: a Maven `$\{camel-version}`, a shell variable
+| What a snippet leaves out on purpose: a required option, the steps of a route, a placeholder value, the options of an EIP
+shown without the EIP
+|===
+
+A small model tends to get the operator of a simple expression wrong: a fallback without its quotes
+(`${header.user ?: Guest}`), or an elvis operator without its spaces (`${header.user ?:'Guest'}` reads a header named
+`user ?:'Guest'`).
+
+In a code block, these do not exist, for example:
+
+* a key or an option of the YAML DSL: `multiplier` in a `redeliveryPolicy`, where the option is `backOffMultiplier`
+* an option of the component of an endpoint: `deleteAfterRead` on `file`
+* a `camel.*` key that is not a Camel option: `camel.server.context-path`
+
+The line of a mark has the line in the block, and the hint of the validator when it has one:
 
 [source,text]
 ----
 ✗ line 5: `deleteAfterRead` is not an option of the `file` component (did you mean `delete`?)
 ----
 
-The answer is not sent back for a correction, which would cost a local model the whole answer again.
-Your next question tells the model about the marks and any simple expression it did not fix, so
-its next answer does not repeat them. What a snippet leaves out on purpose is not marked: a required
-option, the steps of a route, a placeholder value, the options of an EIP shown without the EIP. _Copy_
-still copies only the code of a block.
+A snippet is checked as a part of what it belongs to: a `from:` without its route, a list of steps and a single EIP as the
+steps of a route, and a `redeliveryPolicy:` under an `onException`. _Copy_ still copies only the code of a block.
 
-Press `Ctrl+U` while the AI panel is open to toggle the AI Usage view. It shows token consumption from
-the embedded AI prompt (_TUI ask_) and from LLM calls made by the monitored integration (_integration_),
-the latter taken from the `genai` dev console of camel-ai-observability. That needs no tracer and no `--observe`:
-`camel run` adds camel-ai-observability when a `camel.aiObservability` option is set (such as the level), and the
-console records while the dev console is on, as with `camel run`. The view refreshes every few seconds while it is
-open. The
-_Tokens per question_ chart has one bar per question you asked, so a question that needed several tool
-calls shows as a single bar. The summary line splits the session time into _AI time_ (waiting for the
-model) and _Tool time_ (running the TUI tools the model called, with the number of calls), the summary line gives the
-average time per question (and per request in brackets), the model table has an _AVG/REQ_ column with
-the average per request for that model, and the _Time per question_ chart next to the token chart shows the
-two side by side for each question, so you can see whether a slow answer was the model or the tools.
+[summary="Ctrl+U shows tokens and time per question of the panel (TUI ask) and of the integration's own LLM calls from the genai dev console",summary-hash=fedac136]
+== AI usage
 
-The integration rows count model calls only. At the GenAI observability level `detailed` or `full`
-(`camel.aiObservability.level`), the console records each agent run with its model calls and tool calls. The view
-counts its model calls, and a third summary line gives the agent runs, their model and tool calls, and the level of
-the integration. At the default level `basic`, agent runs and tool calls are not recorded: camel-openai records each
-model call, and camel-langchain4j-agent records a whole run as one call. The summary line then tells how to see them,
-and it also says when the integration does not record because its dev console is off. The _CACHED_ column shows the
-input tokens served from the provider's prompt cache, when the provider reports them.
+Press `Ctrl+U` while the AI panel is open to toggle the AI Usage view. It refreshes every few seconds while it is open, and
+shows token consumption from two sources:
 
-[summary="Tools run without asking, except file writes, sends to endpoints the integration lacks, files outside the project, recordings, non-SELECT SQL, Groovy",summary-hash=44c18610]
+* _TUI ask_: the AI panel
+* _integration_: the LLM calls made by the selected integration
+
+[cols="1,3",options="header"]
+|===
+| Part | What it shows
+
+| _Tokens per question_ chart
+| One bar per question you asked, so a question that needed several tool calls shows as a single bar
+
+| _Time per question_ chart
+| For each question, the time of the model and of the tools side by side, so you can see which one made an answer slow
+
+| Summary line
+| The session time split into _AI time_ (waiting for the model) and _Tool time_ (running the TUI tools the model called,
+with the number of calls), and the average time per question, with the time per request in brackets
+
+| Model table
+| The _AVG/REQ_ column has the average per request for that model. The _CACHED_ column has the input tokens served from the
+provider's prompt cache, when the provider reports them.
+|===
+
+[summary="camel.aiObservability options turn on the integration rows; level basic counts model calls, detailed and full also agent runs and tool calls",summary-hash=d03a8c9e]
+=== The LLM calls of the integration
+
+They come from the `genai` dev console of camel-ai-observability, which needs no tracer and no `--observe`. `camel run` adds
+camel-ai-observability when a `camel.aiObservability` option is set, such as the level. The console records while the dev
+console is on, as with `camel run`. The view says so when the integration does not record because its dev console is off.
+
+The rows of the integration count model calls only. What else you see depends on the GenAI observability level
+(`camel.aiObservability.level`):
+
+[cols="1,3",options="header"]
+|===
+| Level | What is recorded
+
+| `basic` (default)
+| No agent runs and tool calls. camel-openai records each model call, and camel-langchain4j-agent records a whole run as
+one call. A third summary line tells how to see them.
+
+| `detailed`, `full`
+| Each agent run with its model calls and tool calls. The third summary line gives the agent runs, their model and tool
+calls, and the level of the integration.
+|===
+
+[summary="Tools run without asking, except file writes, sends to endpoints the integration lacks, files outside the project, recordings, non-SELECT SQL, Groovy",summary-hash=dccce4ec]
 == What asks first
 
-Camel TUI is a developer tool: the model works on your own machine, with your own integrations, and runs the
-TUI's tools without asking, so it can show and tell at once (see
-xref:security-model.adoc#_developer_tools[Developer tools] in the security model). It reads any tab, selects
-integrations and routes, starts and stops routes and infrastructure, sends test messages to the integration's
-endpoints and evaluates expressions. The few calls that reach beyond the integration, may destroy data or run
-code ask you first, in a dialog that shows the call:
+Camel TUI is a developer tool: the model works on your own machine, with your own integrations. It runs the TUI's tools
+without asking, so it can show and tell at once (see xref:security-model.adoc#_developer_tools[Developer tools] in the
+security model). It reads any tab, selects integrations and routes, starts and stops routes and infrastructure, sends test
+messages to the integration's endpoints and evaluates expressions.
+
+A few calls reach beyond the integration, may destroy data or run code. They ask you first, in a dialog that shows the
+call:
 
 * writing a file: the diff dialog, or the live replay in the Source editor (see `/write` above);
 * sending a message to an endpoint the integration does not have, such as a file, a command, an HTTP service or
-  another topic; a message to a route, to an endpoint the integration uses, or to an internal endpoint goes ahead.
-  Internal is what the Camel catalog marks so: a component that stays inside the integration (`direct:`, `seda:`,
-  `log:`, `mock:`, `stub:` and the like), with no option or feature that reaches a file or the network, even one
-  seldom used;
+  another topic. A message to a route, to an endpoint the integration uses, or to an internal endpoint (see below) goes
+  ahead;
 * sending a file from outside the project folder as the message body (a body that is `file:` and a path), wherever
   the message goes; a file in the project, such as `file:data/order.json`, goes ahead;
 * recording the messages of a route to files, with a warning when the values of sensitive headers are not hidden (see
@@ -253,24 +332,40 @@ code ask you first, in a dialog that shows the call:
 * SQL other than a single `SELECT`, `SHOW` or `DESCRIBE`, and updating a row;
 * evaluating an expression in a language that runs code, such as Groovy, Java, JavaScript or Python.
 
+An endpoint is internal when the Camel catalog marks its component so: it stays inside the integration (`direct:`, `seda:`,
+`log:`, `mock:`, `stub:` and the like), and has no option or feature that reaches a file or the network, even one seldom
+used.
+
 `Enter` runs the call and `Esc` rejects it; the model is told that you rejected it. An HTTP request
 (`tui_http_request`) reaches only the integration's own server on `localhost`. While a tape records, or
 `--record` plays one, nothing asks. The same applies to a coding agent driving the panel and to an MCP client
 (see xref:camel-jbang-tui-ai-agents.adoc[AI agents]).
 
-[summary="F2 AI Log or tui_get_ai_log: each question, tool call, result and Response line with ai and tool time, Ollama prefill and gen, cached tokens",summary-hash=5652c9e0]
+[summary="F2 AI Log or tui_get_ai_log: each question, tool call, result and Response line with ai and tool time, Ollama prefill and gen, cached tokens",summary-hash=34d98b00]
 == AI log
 
-Every request the panel makes is recorded in the AI log (`F2` -> _AI & MCP_ -> _AI Log_, or the
-`tui_get_ai_log` tool): the question, each tool the model called with its arguments, the result with
-how long the tool took, and a `Response` line with the elapsed time and the token counts. When the
-model called tools, the elapsed time is broken down into the time spent waiting for the model and the
-time spent in tool calls (for example `5.2s, ai 4.1s, tools 1.1s/3`). The `Response` line
-also shows whether the provider reused its cached prompt. For Ollama it prints the prompt-processing
-(`prefill`) and generation (`gen`) time reported by the server -- a prefill of a fraction of a second
-on a 10k-token prompt means the cache was hit, while a prefill of several seconds means the whole
-prompt was processed again. For OpenAI, Anthropic and Gemini it prints the number of `cached` input
-tokens the provider reported. With Anthropic the panel turns prompt caching on: within five minutes
-of the previous request, the tools and the system prompt come from the cache, and so does the history
-on each further step of a question. Use it to check that follow-up questions are cheap before blaming
-the model for being slow.
+Every request the panel makes is recorded in the AI log (`F2` -> _AI & MCP_ -> _AI Log_, or the `tui_get_ai_log` tool):
+
+* the question
+* each tool the model called, with its arguments, and the result with how long the tool took
+* a `Response` line with the elapsed time and the token counts. When the model called tools, the time is split into the
+  time spent waiting for the model and the time spent in tool calls, for example `5.2s, ai 4.1s, tools 1.1s/3`.
+
+The `Response` line also shows whether the provider reused its cached prompt. Look at it when answers are slow: when the
+cache is used, follow-up questions take little time.
+
+[cols="1,3",options="header"]
+|===
+| Provider | What the line shows
+
+| Ollama
+| The time for processing the prompt (`prefill`) and for generating the answer (`gen`), as the server reports them. With a
+prompt of 10k tokens, a fraction of a second means that the cache was used. Several seconds mean that the whole prompt was
+processed again.
+
+| OpenAI, Anthropic, Gemini
+| The number of `cached` input tokens that the provider reported
+|===
+
+With Anthropic, the panel turns prompt caching on. Within five minutes of the previous request, the tools and the system
+prompt come from the cache. So does the history, on each further step of a question.
