@@ -11,67 +11,16 @@
 //Manually maintained attributes
 :infra: hive-mq
 
-The HiveMQ component provides connectivity to MQTT message brokers using the
-https://www.hivemq.com/[HiveMQ MQTT Client] library. It supports both **MQTT 5**
-(the default) and **MQTT 3.1.1**, selected with the `mqttVersion` option.
+Send and receive messages with MQTT 5 or 3.1.1, the protocol of sensors, machines and other small devices. It works with every MQTT broker, such as Mosquitto, HiveMQ or EMQX.
+
+It uses the https://github.com/hivemq/hivemq-mqtt-client[HiveMQ MQTT Client]. See xref:paho-mqtt5-component.adoc#_which_mqtt_component[Which MQTT Component] to compare it with the others.
 
 include::partial$component-facts.adoc[]
 
-[summary="The hivemq:topic URI with the MQTT topic name; the tables of component options, endpoint options and headers",summary-hash=f039a720]
-== URI format
+[summary="hivemq:sensors/+/temperature with convertBodyTo String and a simple filter above 30; CamelHiveMQTopic header; sends to the topic alarms",summary-hash=928ea53d]
+== Example
 
-----
-hivemq:topic[?options]
-----
-
-include::partial$component-options-links.adoc[]
-
-Where `topic` is the name of the MQTT topic.
-
-[summary="Payload handling: binary byte[] payloads by default and type conversion to and from String",summary-hash=e3b0c442]
-== Usage
-
-[summary="Payloads are byte[]; type conversion to String; producer accepts text, bytes, streams, files; Map or POJO fails with InvalidPayloadException",summary-hash=17395192]
-=== Default payload type
-
-By default, the Camel HiveMQ component operates on binary payloads
-extracted from or sent to the MQTT message:
-
-._Java-only: receiving and sending binary payloads using the HiveMQ component_
-[source,java]
-----
-// Receive payload
-byte[] payload = (byte[]) consumerTemplate.receiveBody("hivemq:topic");
-
-// Send payload
-byte[] payload = "message".getBytes();
-producerTemplate.sendBody("hivemq:topic", payload);
-----
-
-Camel's built-in xref:manual::type-converter.adoc[type conversion API]
-can perform automatic data type transformations. For example, a binary MQTT
-payload can be automatically converted to a `String`:
-
-._Java-only: automatic type conversion of payloads_
-[source,java]
-----
-// Receive payload
-String payload = consumerTemplate.receiveBody("hivemq:topic", String.class);
-
-// Send payload
-String payload = "message";
-producerTemplate.sendBody("hivemq:topic", payload);
-----
-
-The producer sends what converts to a byte array: text, bytes, a stream or a file. A message without
-a body is sent as an empty payload. A body that does not convert to a byte array, such as a `Map`, a POJO
-or a number, fails the exchange with an `InvalidPayloadException`: marshal it first, for example to JSON.
-
-[summary="Consume from and send to hivemq:some/topic on a local broker; Java, XML, YAML",summary-hash=76721d9b]
-== Examples
-
-For example, the following snippet reads messages from an MQTT broker
-running on the same host as the Camel router:
+Watch the temperature of all rooms, and send an alarm when one is too hot:
 
 [tabs]
 ====
@@ -79,8 +28,12 @@ Java::
 +
 [source,java]
 ----
-from("hivemq:some/topic")
-    .to("mock:test");
+from("hivemq:sensors/+/temperature")
+    .convertBodyTo(String.class)
+    .filter(simple("${body} > 30"))
+        .log("${header.CamelHiveMQTopic} has ${body} degrees")
+        .to("hivemq:alarms")
+    .end();
 ----
 
 XML::
@@ -88,8 +41,13 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="hivemq:some/topic"/>
-  <to uri="mock:test"/>
+  <from uri="hivemq:sensors/+/temperature"/>
+  <convertBodyTo type="String"/>
+  <filter>
+    <simple>${body} > 30</simple>
+    <log message="${header.CamelHiveMQTopic} has ${body} degrees"/>
+    <to uri="hivemq:alarms"/>
+  </filter>
 </route>
 ----
 
@@ -99,14 +57,100 @@ YAML::
 ----
 - route:
     from:
-      uri: hivemq:some/topic
+      uri: hivemq:sensors/+/temperature
+      steps:
+        - convertBodyTo:
+            type: String
+        - filter:
+            expression:
+              simple:
+                expression: "${body} > 30"
+            steps:
+              - log:
+                  message: "${header.CamelHiveMQTopic} has ${body} degrees"
+              - to:
+                  uri: hivemq:alarms
+----
+====
+
+Start a broker on your machine, and send a value with a tool of Mosquitto:
+
+[source,bash]
+----
+camel infra run mosquitto
+mosquitto_pub -t sensors/kitchen/temperature -m 31
+----
+
+It writes `sensors/kitchen/temperature has 31 degrees`.
+
+* The message body is a `byte[]`, so the route makes a text of it first
+* The header `CamelHiveMQTopic` says which topic the message came from
+* Without more settings, Camel uses the broker at `localhost`, port 1883. For another one, see <<_connect_and_log_in>>
+
+[summary="Topic filters: + for one level, # for all levels below, $share/group/topic for a shared subscription",summary-hash=a4da937d]
+== Listen to Many Topics
+
+[cols="3,4",options="header"]
+|===
+| Topic | You get
+
+| `sensors/kitchen/temperature`
+| This one topic
+
+| `sensors/{plus}/temperature`
+| The temperature of every room: `{plus}` is one level
+
+| `sensors/#`
+| Everything below `sensors`: `#` is all levels, and only at the end
+
+| `$share/shop/orders`
+| The topic `orders`, shared between all copies of the application, see below
+|===
+
+[summary="$share/shop/orders: each message goes to one consumer of the group; every copy has its own clientId; broker support for MQTT 3.1.1",summary-hash=f5ea3ccf]
+== Several Copies of Your Application
+
+With the topic `orders`, each copy of your application gets every message. With `$share/shop/orders`, each message goes to only one of them. `shop` is a name that you choose for the group:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("hivemq:$share/shop/orders")
+    .to("file:orders");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="hivemq:$share/shop/orders"/>
+  <to uri="file:orders"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: hivemq:$share/shop/orders
       steps:
         - to:
-            uri: mock:test
+            uri: file:orders
 ----
 ====
 
-The following example sends a message to the MQTT broker:
+This is a part of MQTT 5. The order of the messages is lost, and each copy needs a `clientId` of its own, or none.
+
+[summary="toD with the topic from a header sends with one connection; CamelHiveMQOverrideTopic header",summary-hash=c53c24a4]
+== Send to a Topic from the Message
+
+Each lamp has a topic of its own:
 
 [tabs]
 ====
@@ -114,8 +158,8 @@ Java::
 +
 [source,java]
 ----
-from("direct:test")
-    .to("hivemq:some/topic");
+from("platform-http:/lamps/{room}?httpMethodRestrict=POST")
+    .toD("hivemq:lamps/${header.room}/set");
 ----
 
 XML::
@@ -123,8 +167,8 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="direct:test"/>
-  <to uri="hivemq:some/topic"/>
+  <from uri="platform-http:/lamps/{room}?httpMethodRestrict=POST"/>
+  <toD uri="hivemq:lamps/${header.room}/set"/>
 </route>
 ----
 
@@ -134,92 +178,197 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:test
-      steps:
-        - to:
-            uri: hivemq:some/topic
-----
-====
-
-[summary="The host and port options to reach a remote MQTT broker; Java, XML, YAML",summary-hash=2212f043]
-=== Connecting to a remote broker
-
-The `host` and `port` options can be used to connect to a remote MQTT broker:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("hivemq:some/topic?host=mqtt.example.com&port=1883")
-    .to("mock:test");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="hivemq:some/topic?host=mqtt.example.com&amp;port=1883"/>
-  <to uri="mock:test"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: hivemq:some/topic
+      uri: platform-http:/lamps/{room}
       parameters:
-        host: mqtt.example.com
-        port: 1883
+        httpMethodRestrict: POST
       steps:
-        - to:
-            uri: mock:test
+        - toD:
+            uri: hivemq:lamps/${header.room}/set
 ----
 ====
 
-[summary="MQTT simple authentication with the username and password options; password is marked secret",summary-hash=e0808412]
-=== Authentication
+[source,bash]
+----
+curl -H 'Content-Type: text/plain' -d on http://localhost:8080/lamps/kitchen
+----
 
-The HiveMQ component supports username and password authentication.
-The `username` and `password` options can be used to configure MQTT
-simple authentication:
+All topics use the same connection to the broker. The header `CamelHiveMQOverrideTopic` does the same, when the route has `to` and not `toD`.
 
+[summary="retained=true: the broker keeps the last message of the topic for new subscribers; CamelHiveMQRetained header; empty body removes it",summary-hash=fa29b55c]
+== Keep the Last Value
+
+Normally, the broker forgets a message as soon as it has sent it on. With `retained`, it keeps the last message of a topic, and a new listener gets it at once:
+
+[tabs]
+====
+Java::
++
 [source,java]
 ----
-from("hivemq:some/topic"
-    + "?host=mqtt.example.com"
-    + "&port=1883"
-    + "&username=myuser"
-    + "&password=mypassword")
-    .to("mock:test");
+from("timer:status?period=60000")
+    .setBody(simple("open since ${date:now:HH:mm}"))
+    .to("hivemq:shop/status?retained=true");
 ----
 
-The `password` option is treated as a secret and is marked as such in
-the generated component metadata.
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="timer:status?period=60000"/>
+  <setBody>
+    <simple>open since ${date:now:HH:mm}</simple>
+  </setBody>
+  <to uri="hivemq:shop/status?retained=true"/>
+</route>
+----
 
-[summary="ssl=true uses the HiveMQ client default SSL config and the JVM trust store; sslContextParameters not supported yet",summary-hash=7aa7bc3e]
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: timer:status
+      parameters:
+        period: 60000
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "open since ${date:now:HH:mm}"
+        - to:
+            uri: hivemq:shop/status
+            parameters:
+              retained: true
+----
+====
+
+The header `CamelHiveMQRetained` does the same for one message. A retained message without a body removes the old one.
+
+[summary="QoS 0, 1, 2; kept session with clientId and cleanStart=false and sessionExpiryInterval; messages are acknowledged on arrival",summary-hash=2fdd0272]
+== Lose No Message
+
+Two things decide whether a message can get lost: the quality of service (`qos`), and whether the broker remembers your application while it is not connected.
+
+[cols="2,4",options="header"]
+|===
+| Option qos | On the way between your application and the broker
+
+| `AT_MOST_ONCE`
+| A message can get lost. Fast, for values that come again soon
+
+| `AT_LEAST_ONCE` (default)
+| A message arrives, but it can come twice
+
+| `EXACTLY_ONCE`
+| A message arrives once. Slower
+|===
+
+The broker and the sender choose the `qos` of a message too, and the lowest one counts.
+
+This route also gets the messages that came while it was stopped:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("hivemq:orders?clientId=shop-orders&cleanStart=false"
+    + "&sessionExpiryInterval=86400")
+    .to("file:orders");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="hivemq:orders?clientId=shop-orders&amp;cleanStart=false&amp;
+             sessionExpiryInterval=86400"/>
+  <to uri="file:orders"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: hivemq:orders
+      parameters:
+        clientId: shop-orders
+        cleanStart: false
+        sessionExpiryInterval: 86400
+      steps:
+        - to:
+            uri: file:orders
+----
+====
+
+* `clientId` is the name by which the broker remembers the application. It must be different for each route and each copy
+* `cleanStart=false` and `sessionExpiryInterval` say that the broker keeps the messages for one day (86,400 seconds). Without `sessionExpiryInterval`, it keeps nothing
+* The broker starts to remember the application when it connects for the first time. Messages with `qos` 0 are not kept
+* When the route fails, the message does *not* come again, because the client has already told the broker that it arrived. Use an xref:manual::error-handler.adoc[error handler] for this, or xref:paho-mqtt5-component.adoc[Paho MQTT 5] with `manualAcksEnabled`
+
+NOTE: At the moment, the consumer does not get the messages that came while it was stopped. This is a bug, see https://issues.apache.org/jira/browse/CAMEL-29173[CAMEL-29173].
+
+To make the broker forget the application, connect once with the same `clientId` and without `cleanStart=false`.
+
+[summary="camel.component.hivemq.host, port, username and password in application.properties; NOT_AUTHORIZED in the cause of Failed to connect",summary-hash=799db98a]
+== [[_connecting_to_a_remote_broker]][[_authentication]]Connect and Log In
+
+Set the broker and the login once, in `application.properties`. All endpoints use them:
+
+[source,properties]
+----
+camel.component.hivemq.host = mqtt.example.com
+camel.component.hivemq.port = 1883
+camel.component.hivemq.username = orders
+camel.component.hivemq.password = {{env:MQTT_PASSWORD}}
+----
+
+With a wrong login, the route does not start: `Failed to connect to the HiveMQ broker`. The reason is in the last `Caused by`, such as `NOT_AUTHORIZED`.
+
+[summary="camel.component.hivemq.ssl=true uses the JVM trust store; private authority with -Djavax.net.ssl.trustStore; sslContextParameters not supported",summary-hash=fe820b4b]
 === TLS
 
-TLS can be enabled using the `ssl` option. When enabled, the HiveMQ client
-uses its default SSL configuration (the JVM default trust store). Camel
-`sslContextParameters` is not supported yet.
+Without TLS, the password goes over the network in clear text. This turns TLS on:
 
+[source,properties]
+----
+camel.component.hivemq.port = 8883
+camel.component.hivemq.ssl = true
+----
+
+The client uses the certificates that Java knows. When the certificate of the broker comes from a private authority, start Java with a trust store that has it: `-Djavax.net.ssl.trustStore=/etc/shop/ca.p12 -Djavax.net.ssl.trustStorePassword=...`. The Camel option `sslContextParameters` is not supported yet.
+
+[discrete]
+== The exact rules
+
+The rest of the page is for looking up.
+
+[summary="Body is byte[]; producer sends text, bytes, streams and files; Map or POJO needs marshal; no body is an empty message",summary-hash=d9b78883]
+== [[_usage]][[_default_payload_type]][[_examples]]The Body of a Message
+
+MQTT knows only bytes. The consumer gives you a `byte[]`, and the producer sends text, bytes, a stream or a file as it is. For other objects, such as a `Map`, make JSON first, with `marshal().json()`.
+
+In Java code, Camel converts for you:
+
+._Java-only: ask for a message, and send one_
 [source,java]
 ----
-from("hivemq:some/topic"
-    + "?host=mqtt.example.com"
-    + "&port=8883"
-    + "&ssl=true")
-    .to("mock:test");
+String text = consumerTemplate.receiveBody("hivemq:orders", String.class);
+
+producerTemplate.sendBody("hivemq:orders", "two apples");
 ----
 
+A message without a body is sent as an empty one. A body that does not convert to a `byte[]`, such as a `Map`, a POJO or a number, fails with an `InvalidPayloadException`.
+
 [summary="MQTT 5 by default, mqttVersion=MQTT_3_1_1; persistent sessions with cleanStart=false, clientId and sessionExpiryInterval (MQTT 5 only)",summary-hash=151d22ee]
-=== MQTT protocol version
+== MQTT protocol version
 
 By default, the HiveMQ component connects using MQTT 5. Set `mqttVersion=MQTT_3_1_1`
 to connect to a broker using MQTT 3.1.1 instead:
@@ -256,7 +405,7 @@ The `sessionExpiryInterval` option only applies to MQTT 5: MQTT 3.1.1 has no ses
 interval, so it is ignored there (with a WARN log when it is set).
 
 [summary="clientId per connection must be unique; empty id lets the broker assign one, rejected on MQTT 3.1.1 with cleanStart=false",summary-hash=249123fb]
-=== Client identifier
+== Client identifier
 
 A custom MQTT client identifier can be configured using the `clientId` option:
 
@@ -279,20 +428,20 @@ the same endpoint URI used as both `from` and `to`) typically causes the
 broker to disconnect one of the clients.
 
 [summary="Messages are acknowledged automatically on receipt, not tied to route success or failure; no manual acknowledgement",summary-hash=76d046ba]
-=== Acknowledgement
+== Acknowledgement
 
 Incoming MQTT messages are acknowledged automatically by the HiveMQ client
 when they are received. Acknowledgement is **not** tied to Camel route
 success or failure. Manual acknowledgement is not supported.
 
 [summary="The consumer routes one message at a time in arrival order; concurrentConsumers above 1 routes in parallel and loses order",summary-hash=3e68708a]
-=== Message order
+== Message order
 
 The consumer routes the messages one at a time, in the order they arrive. Set `concurrentConsumers` to a value above 1
 to route up to that many messages in parallel, which gives up that order.
 
-[summary="Not implemented: will messages, MQTT 5 publish properties, subscription options, manual ack, WebSocket, connection listeners, sslContextParameters",summary-hash=e6075268]
-=== Current limitations
+[summary="Not implemented: will messages, MQTT 5 publish properties, subscription options, manual ack, WebSocket, connection listeners, sslContextParameters",summary-hash=16333eba]
+== Current limitations
 
 The following MQTT 5 / client features are **not** implemented and may be
 added in follow-up work:
@@ -304,6 +453,15 @@ added in follow-up work:
 * WebSocket transport
 * Connection listeners and connection-tuning options
 * Camel `sslContextParameters` (custom keystores / truststores)
+
+[summary="hivemq:topic with options; the tables of component and endpoint options and headers",summary-hash=3bdaa6a4]
+== URI format
+
+----
+hivemq:topic[?options]
+----
+
+include::partial$component-options-links.adoc[]
 
 // component options: START
 include::partial$component-configure-options.adoc[]

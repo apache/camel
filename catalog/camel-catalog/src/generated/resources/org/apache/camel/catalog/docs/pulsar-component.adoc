@@ -11,16 +11,378 @@
 //Manually maintained attributes
 :infra: pulsar
 
+Send and receive messages with https://pulsar.apache.org/[Apache Pulsar], a message broker that keeps the messages and runs on many machines.
+
 include::partial$component-facts.adoc[]
 
-[summary="The pulsar:persistent or non-persistent://tenant/namespace/topic URI; the tables of options and headers",summary-hash=55620f5b]
-== URI format
+[summary="Timer sends to pulsar:persistent://public/default/orders; consumer with subscriptionName=stock; camel infra run pulsar",summary-hash=c826a173]
+== [[_usage]]Example
 
-----------------------
-pulsar:[persistent|non-persistent]://tenant/namespace/topic
-----------------------
+One route sends orders, the other one works on them:
 
-include::partial$component-options-links.adoc[]
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("timer:shop?period=1000")
+    .setBody(simple("Order ${exchangeId}"))
+    .to("pulsar:persistent://public/default/orders");
+
+from("pulsar:persistent://public/default/orders?subscriptionName=stock")
+    .log("${body}");
+----
+
+XML::
++
+[source,xml]
+----
+<routes>
+  <route>
+    <from uri="timer:shop?period=1000"/>
+    <setBody>
+      <simple>Order ${exchangeId}</simple>
+    </setBody>
+    <to uri="pulsar:persistent://public/default/orders"/>
+  </route>
+  <route>
+    <from uri="pulsar:persistent://public/default/orders?subscriptionName=stock"/>
+    <log message="${body}"/>
+  </route>
+</routes>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: timer:shop
+      parameters:
+        period: 1000
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "Order ${exchangeId}"
+        - to:
+            uri: pulsar:persistent://public/default/orders
+
+- route:
+    from:
+      uri: pulsar:persistent://public/default/orders
+      parameters:
+        subscriptionName: stock
+      steps:
+        - log:
+            message: "${body}"
+----
+====
+
+[source,properties]
+----
+camel.component.pulsar.serviceUrl = pulsar://localhost:6650
+----
+
+[source,bash]
+----
+camel infra run pulsar
+----
+
+* The address of a topic has four parts: `persistent` (kept on disk) or `non-persistent`, the tenant, the namespace and the name. `public/default` is there from the start
+* Pulsar remembers by `subscriptionName` how far you are. A stopped application gets the messages that it missed
+* Each subscription gets all messages. So another application, with another name, gets every order too
+
+[summary="Table of subscriptionType: EXCLUSIVE (default), FAILOVER, SHARED, KEY_SHARED by number of consumers and order of messages; ConsumerBusyException",summary-hash=7c089fc2]
+== Several Copies of Your Application
+
+`subscriptionType` says who gets the messages when several consumers use the same subscription:
+
+[cols="2,3,3",options="header"]
+|===
+| subscriptionType | Who gets the messages | Order
+
+| `EXCLUSIVE` (default)
+| One consumer. A second one does not start: `ConsumerBusyException`
+| Kept
+
+| `FAILOVER`
+| One consumer. Another one takes over when it is gone
+| Kept
+
+| `SHARED`
+| All consumers share them
+| Lost
+
+| `KEY_SHARED`
+| All consumers share them, and messages with the same key go to the same one
+| Kept for each key
+|===
+
+So with more than one copy of your application, use one of the last three. Here, all orders of a customer stay in order:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:order")
+    .setHeader("CamelPulsarProducerMessageKey", simple("${header.customer}"))
+    .to("pulsar:persistent://public/default/orders"
+        + "?batcherBuilder=KEY_BASED");
+
+from("pulsar:persistent://public/default/orders?subscriptionName=stock"
+    + "&subscriptionType=KEY_SHARED")
+    .log("${header.key}: ${body}");
+----
+
+XML::
++
+[source,xml]
+----
+<routes>
+  <route>
+    <from uri="direct:order"/>
+    <setHeader name="CamelPulsarProducerMessageKey">
+      <simple>${header.customer}</simple>
+    </setHeader>
+    <to uri="pulsar:persistent://public/default/orders?batcherBuilder=KEY_BASED"/>
+  </route>
+  <route>
+    <from uri="pulsar:persistent://public/default/orders?subscriptionName=stock&amp;
+               subscriptionType=KEY_SHARED"/>
+    <log message="${header.key}: ${body}"/>
+  </route>
+</routes>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:order
+      steps:
+        - setHeader:
+            name: CamelPulsarProducerMessageKey
+            expression:
+              simple:
+                expression: "${header.customer}"
+        - to:
+            uri: pulsar:persistent://public/default/orders
+            parameters:
+              batcherBuilder: KEY_BASED
+
+- route:
+    from:
+      uri: pulsar:persistent://public/default/orders
+      parameters:
+        subscriptionName: stock
+        subscriptionType: KEY_SHARED
+      steps:
+        - log:
+            message: "${header.key}: ${body}"
+----
+====
+
+NOTE: The producer puts messages that come at the same time into one batch, and a batch goes to one consumer, whatever the keys are. With `batcherBuilder=KEY_BASED`, each key gets batches of its own. Always set it on the producer for `KEY_SHARED`.
+
+[summary="negativeAckRedeliveryDelayMicros, maxRedeliverCount, deadLetterTopic; enableBatchIndexAcknowledgment so that good messages of a batch do not come again",summary-hash=cb622181]
+== When a Message Fails
+
+When the route fails, the message comes again after one minute, without an end. This consumer tries it three more times, every five seconds, and then puts it into another topic:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("pulsar:persistent://public/default/orders?subscriptionName=stock"
+    + "&subscriptionType=SHARED"
+    + "&negativeAckRedeliveryDelayMicros=5000000&maxRedeliverCount=3"
+    + "&deadLetterTopic=persistent://public/default/orders-failed"
+    + "&enableBatchIndexAcknowledgment=true")
+    .to("bean:orderService");
+
+from("pulsar:persistent://public/default/orders-failed"
+    + "?subscriptionName=support")
+    .log("Look at this order: ${body}");
+----
+
+XML::
++
+[source,xml]
+----
+<routes>
+  <route>
+    <from uri="pulsar:persistent://public/default/orders?subscriptionName=stock&amp;
+               subscriptionType=SHARED&amp;
+               negativeAckRedeliveryDelayMicros=5000000&amp;
+               maxRedeliverCount=3&amp;
+               deadLetterTopic=persistent://public/default/orders-failed&amp;
+               enableBatchIndexAcknowledgment=true"/>
+    <to uri="bean:orderService"/>
+  </route>
+  <route>
+    <from uri="pulsar:persistent://public/default/orders-failed?subscriptionName=support"/>
+    <log message="Look at this order: ${body}"/>
+  </route>
+</routes>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: pulsar:persistent://public/default/orders
+      parameters:
+        subscriptionName: stock
+        subscriptionType: SHARED
+        negativeAckRedeliveryDelayMicros: 5000000
+        maxRedeliverCount: 3
+        deadLetterTopic: persistent://public/default/orders-failed
+        enableBatchIndexAcknowledgment: true
+      steps:
+        - to:
+            uri: bean:orderService
+
+- route:
+    from:
+      uri: pulsar:persistent://public/default/orders-failed
+      parameters:
+        subscriptionName: support
+      steps:
+        - log:
+            message: "Look at this order: ${body}"
+----
+====
+
+* `maxRedeliverCount` works with `SHARED` and `KEY_SHARED` only
+* The header `CamelPulsarRedeliveryCount` says how often the message has come before
+* `enableBatchIndexAcknowledgment` is important: without it, all messages of a batch come again when one of them fails, also the good ones, and the good ones can end up in the topic for failed messages too
+* When the route needs more than 10 seconds for a message, Pulsar thinks that it is lost, and sends it again. Set `ackTimeoutMillis` to a longer time then, or to `0`
+
+[summary="CamelPulsarProducerMessageDeliverAfter in milliseconds or DeliverAt; consumer must be SHARED",summary-hash=db40be81]
+== Send a Message Later
+
+Pulsar can keep a message back. This reminder comes after one hour:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:remind")
+    .setHeader("CamelPulsarProducerMessageDeliverAfter", constant("3600000"))
+    .to("pulsar:persistent://public/default/reminders");
+
+from("pulsar:persistent://public/default/reminders?subscriptionName=mail"
+    + "&subscriptionType=SHARED")
+    .log("Time for: ${body}");
+----
+
+XML::
++
+[source,xml]
+----
+<routes>
+  <route>
+    <from uri="direct:remind"/>
+    <setHeader name="CamelPulsarProducerMessageDeliverAfter">
+      <constant>3600000</constant>
+    </setHeader>
+    <to uri="pulsar:persistent://public/default/reminders"/>
+  </route>
+  <route>
+    <from uri="pulsar:persistent://public/default/reminders?subscriptionName=mail&amp;
+               subscriptionType=SHARED"/>
+    <log message="Time for: ${body}"/>
+  </route>
+</routes>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:remind
+      steps:
+        - setHeader:
+            name: CamelPulsarProducerMessageDeliverAfter
+            expression:
+              constant:
+                expression: "3600000"
+        - to:
+            uri: pulsar:persistent://public/default/reminders
+
+- route:
+    from:
+      uri: pulsar:persistent://public/default/reminders
+      parameters:
+        subscriptionName: mail
+        subscriptionType: SHARED
+      steps:
+        - log:
+            message: "Time for: ${body}"
+----
+====
+
+The value is in milliseconds. With `CamelPulsarProducerMessageDeliverAt`, you give the time itself. Consumers that are not `SHARED` or `KEY_SHARED` get the message at once.
+
+[summary="subscriptionInitialPosition=EARLIEST for a new subscription; topicsPattern=true with a regular expression",summary-hash=73863848]
+== Read Old Messages, and Many Topics
+
+A new subscription begins with the next message. With `subscriptionInitialPosition=EARLIEST`, it begins with the oldest one that Pulsar still has. With `topicsPattern`, the name is a regular expression:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("pulsar:persistent://public/default/orders-.*?topicsPattern=true"
+    + "&subscriptionName=audit&subscriptionInitialPosition=EARLIEST")
+    .log("${header.topic_name}: ${body}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="pulsar:persistent://public/default/orders-.*?topicsPattern=true&amp;
+             subscriptionName=audit&amp;
+             subscriptionInitialPosition=EARLIEST"/>
+  <log message="${header.topic_name}: ${body}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: pulsar:persistent://public/default/orders-.*
+      parameters:
+        topicsPattern: true
+        subscriptionName: audit
+        subscriptionInitialPosition: EARLIEST
+      steps:
+        - log:
+            message: "${header.topic_name}: ${body}"
+----
+====
 
 [summary="serviceUrl, authenticationClass AuthenticationToken with authenticationParams token:, pulsar+ssl and tlsTrustCertsFilePath; Failed to authenticate",summary-hash=abea8d64]
 == Connect and log in
@@ -42,45 +404,13 @@ For TLS, use `pulsar+ssl://pulsar.example.com:6651`. When the certificate comes 
 
 With a wrong token, or without one, the route does not start: `PulsarClientException$AuthenticationException: Failed to authenticate`.
 
-[summary="camel.component.pulsar.service-url; YAML routes that send to a topic every five seconds and consume it with subscriptionName",summary-hash=44730104]
-== Usage
+[discrete]
+== The exact rules
 
-Set the service URL of the Pulsar cluster on the component, for example in `application.properties`:
-
-[source,properties]
-----
-camel.component.pulsar.service-url = pulsar://localhost:6650
-----
-
-The following routes send a message to the `orders` topic every five seconds, and consume the topic with the
-`order-processor` subscription:
-
-[source,yaml]
-----
-- route:
-    from:
-      uri: timer:orders
-      parameters:
-        period: 5000
-      steps:
-        - setBody:
-            expression:
-              simple:
-                expression: "Order ${exchangeId}"
-        - to:
-            uri: pulsar:persistent://public/default/orders
-- route:
-    from:
-      uri: pulsar:persistent://public/default/orders
-      parameters:
-        subscriptionName: order-processor
-      steps:
-        - log:
-            message: "Received ${body}"
-----
+The rest of the page is for looking up.
 
 [summary="Producer sends a byte array, marshal a Map or POJO first; consumer gives bytes; deprecated allowJavaSerializedObject before 4.24",summary-hash=d9cc2245]
-=== Message body
+== The Body of a Message
 
 The producer sends the body as a byte array: text, bytes, a stream or a file are sent as their content. A body that
 does not convert to a byte array, such as a `Map`, a `List`, a number or a POJO, fails, and so does no body: marshal it
@@ -90,8 +420,8 @@ unmarshal it in the route.
 Before Camel 4.24 such a body was sent with Java serialization, which only a Java client that deserializes it can
 read. The deprecated `allowJavaSerializedObject` option turns this back on for compatibility, and will be removed.
 
-[summary="Ack on completion, negative ack on failure; negativeAckRedeliveryDelayMicros, ackTimeoutMillis, RedeliveryBackoff, maxRedeliverCount, deadLetterTopic",summary-hash=a23a14c0]
-=== Acknowledgement and redelivery
+[summary="Ack on completion, negative ack on failure; negativeAckRedeliveryDelayMicros, ackTimeoutMillis, RedeliveryBackoff, maxRedeliverCount, deadLetterTopic",summary-hash=68142b6b]
+== Acknowledgement and redelivery
 
 The consumer acknowledges a message when the route completes.
 When the route fails, the consumer negatively acknowledges the message, and the message is redelivered after
@@ -109,23 +439,8 @@ Set `maxRedeliverCount` to send a message to a dead letter topic after that many
 redelivering it again. The `deadLetterTopic` option names that topic. If it is not set, the Pulsar client uses
 `<topic>-<subscription>-DLQ`. Without `maxRedeliverCount`, Camel creates no dead letter policy.
 
-[source,yaml]
-----
-- route:
-    from:
-      uri: pulsar:persistent://public/default/orders
-      parameters:
-        subscriptionName: order-processor
-        negativeAckRedeliveryDelayMicros: 5000000
-        maxRedeliverCount: 3
-        deadLetterTopic: persistent://public/default/orders-dlq
-      steps:
-        - to:
-            uri: bean:orderService
-----
-
 [summary="allowManualAcknowledgement=true: PulsarMessageReceipt in the message_receipt header, acknowledge, acknowledgeCumulative, negativeAcknowledge",summary-hash=7cbab973]
-==== Manual acknowledgement
+=== Manual acknowledgement
 
 With `allowManualAcknowledgement=true`, the consumer neither acknowledges nor negatively acknowledges the message
 after the route. It sets a `PulsarMessageReceipt` in the `message_receipt` header instead.
@@ -143,14 +458,23 @@ from("pulsar:persistent://public/default/orders?subscriptionName=order-processor
     });
 ----
 
-[summary="With producerName and broker deduplication, sequence ids continue after restart; initialSequenceId restarts from a value, leave unset",summary-hash=a9e94fc6]
-=== Producer sequence ids and deduplication
+[summary="With producerName and broker deduplication, sequence ids continue after restart; initialSequenceId restarts from a value, leave unset",summary-hash=42868102]
+== Producer sequence ids and deduplication
 
 With a `producerName` and deduplication enabled on the broker, the producer continues the sequence ids after the
 last sequence id the broker stored for that producer name, also after a restart, so the broker does not drop the
 messages of the new run as duplicates. Set `initialSequenceId` only to start from a given sequence id: every start
 then begins after that value again, so with a `producerName` and deduplication the broker drops the messages until
 their sequence ids pass the last one it stored. Leave the option unset to let the client continue.
+
+[summary="pulsar:persistent or non-persistent://tenant/namespace/topic with options; the tables of component and endpoint options and headers",summary-hash=7b12a2b8]
+== URI format
+
+----
+pulsar:[persistent|non-persistent]://tenant/namespace/topic[?options]
+----
+
+include::partial$component-options-links.adoc[]
 
 // component options: START
 include::partial$component-configure-options.adoc[]

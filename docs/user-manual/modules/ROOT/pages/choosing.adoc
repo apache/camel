@@ -27,7 +27,7 @@ To serve HTTP:
 | xref:components::netty-http-component.adoc[netty-http], xref:components::undertow-component.adoc[undertow], xref:components::jetty-component.adoc[jetty] | You need a server of its own, next to the one of the runtime, or a feature of exactly this server.
 |===
 
-[summary="jms by default, sjms2 without Spring, amqp for AMQP 1.0, activemq and activemq6 for ActiveMQ Classic, spring-rabbitmq for RabbitMQ",summary-hash=81c93f6b]
+[summary="jms by default, sjms2 without Spring, amqp for AMQP 1.0, activemq and activemq6 for ActiveMQ Classic, spring-rabbitmq for RabbitMQ, paho-mqtt5 for MQTT, nats, pulsar, rocketmq, iggy",summary-hash=d6d66b52]
 == Message brokers
 
 [cols="1,3",options="header"]
@@ -39,6 +39,8 @@ To serve HTTP:
 | xref:components::amqp-component.adoc[amqp] | The broker speaks AMQP 1.0, such as Azure Service Bus or Artemis.
 | xref:components::spring-rabbitmq-component.adoc[spring-rabbitmq] | RabbitMQ.
 | xref:components::kafka-component.adoc[kafka] | Apache Kafka.
+| xref:components::paho-mqtt5-component.adoc[paho-mqtt5] | A broker for sensors and other small devices, with the protocol MQTT. xref:components::hivemq-component.adoc[hivemq] also speaks the older MQTT 3.1.1.
+| xref:components::nats-component.adoc[nats], xref:components::pulsar-component.adoc[pulsar], xref:components::rocketmq-component.adoc[rocketmq], xref:components::iggy-component.adoc[iggy] | The broker with the same name.
 |===
 
 [summary="sftp by default, mina-sftp for modern ciphers and keys, ftps for FTP over TLS, smb for Windows shares",summary-hash=40cb6a5f]

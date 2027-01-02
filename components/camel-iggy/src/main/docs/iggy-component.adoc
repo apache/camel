@@ -11,48 +11,168 @@
 //Manually maintained attributes
 :infra: iggy
 
-The Iggy component is used for communicating with
-https://iggy.incubator.apache.org/[Iggy] message broker.
+Send and receive messages with https://iggy.apache.org/[Apache Iggy], a broker that keeps the messages in streams.
 
 include::partial$component-facts.adoc[]
 
-[summary="The Iggy client needs Netty 4.2.x; import the netty-bom 4.2.x in dependencyManagement when the application uses Netty 4.1.x",summary-hash=a14e30b8]
-== Netty Version Requirement
+[summary="Timer sends to iggy:orders with streamName=shop; consumer with consumerGroupName=stock; login in application.properties; camel infra run iggy",summary-hash=d907d7d1]
+== [[_examples]][[_consuming_messages_from_iggy]][[_producing_messages_to_iggy]]Example
 
-The Iggy client library requires Netty 4.2.x or later. If your application uses an older version of Netty (e.g., 4.1.x),
-you will need to import the Netty 4.2.x BOM in your `dependencyManagement` section to ensure compatibility with the Iggy client:
+One route sends orders, the other one works on them:
 
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("timer:shop?period=1000")
+    .setBody(simple("Order ${exchangeId}"))
+    .to("iggy:orders?streamName=shop");
+
+from("iggy:orders?streamName=shop&consumerGroupName=stock")
+    .log("${header.CamelIggyMessageOffset}: ${body}");
+----
+
+XML::
++
 [source,xml]
-------------------------------------------------------------
-<dependencyManagement>
-    <dependencies>
-        <dependency>
-            <groupId>io.netty</groupId>
-            <artifactId>netty-bom</artifactId>
-            <version>4.2.7.Final</version>
-            <type>pom</type>
-            <scope>import</scope>
-        </dependency>
-    </dependencies>
-</dependencyManagement>
-------------------------------------------------------------
+----
+<routes>
+  <route>
+    <from uri="timer:shop?period=1000"/>
+    <setBody>
+      <simple>Order ${exchangeId}</simple>
+    </setBody>
+    <to uri="iggy:orders?streamName=shop"/>
+  </route>
+  <route>
+    <from uri="iggy:orders?streamName=shop&amp;consumerGroupName=stock"/>
+    <log message="${header.CamelIggyMessageOffset}: ${body}"/>
+  </route>
+</routes>
+----
 
-[summary="The iggy URI names the topic; the tables of component options, endpoint options and headers",summary-hash=a3315869]
-== URI format
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: timer:shop
+      parameters:
+        period: 1000
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "Order ${exchangeId}"
+        - to:
+            uri: iggy:orders
+            parameters:
+              streamName: shop
 
----------------------------
-iggy:topic[?options]
----------------------------
+- route:
+    from:
+      uri: iggy:orders
+      parameters:
+        streamName: shop
+        consumerGroupName: stock
+      steps:
+        - log:
+            message: "${header.CamelIggyMessageOffset}: ${body}"
+----
+====
 
-include::partial$component-options-links.adoc[]
+[source,properties]
+----
+camel.component.iggy.username = iggy
+camel.component.iggy.password = Secret123!
+----
 
-// component-configure options: START
+[source,bash]
+----
+camel infra run iggy
+----
 
-// component-configure options: END
+* A topic belongs to a stream. Camel creates both when they are not there
+* Iggy remembers by `consumerGroupName` how far you are. A stopped application gets the messages that it missed, and a new group begins with the oldest message
+* Each message goes to one consumer of a group. Another group gets all messages too
+* The message body is a `byte[]`. The producer does not send the headers of the message
 
-// endpoint options: START
+[summary="autoCommit=true stores the offset before the route runs, so a failed message does not come again; deadLetterChannel with maximumRedeliveries=3 to the topic orders-failed",summary-hash=55b06eb5]
+== When a Message Fails
 
-// endpoint options: END
+Iggy counts a message as done when Camel has fetched it, before the route works on it. So a message whose route fails does *not* come again, and when the application breaks, up to `pollBatchSize` (10) messages are lost. Keep failed messages yourself, with an xref:manual::error-handler.adoc[error handler]:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("iggy:orders?streamName=shop&consumerGroupName=stock")
+    .errorHandler(deadLetterChannel("iggy:orders-failed?streamName=shop")
+        .maximumRedeliveries(3).useOriginalMessage())
+    .to("bean:orderService");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <errorHandler>
+    <deadLetterChannel deadLetterUri="iggy:orders-failed?streamName=shop"
+                       useOriginalMessage="true">
+      <redeliveryPolicy maximumRedeliveries="3"/>
+    </deadLetterChannel>
+  </errorHandler>
+  <from uri="iggy:orders?streamName=shop&amp;consumerGroupName=stock"/>
+  <to uri="bean:orderService"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    errorHandler:
+      deadLetterChannel:
+        deadLetterUri: iggy:orders-failed?streamName=shop
+        useOriginalMessage: "true"
+        redeliveryPolicy:
+          maximumRedeliveries: 3
+    from:
+      uri: iggy:orders
+      parameters:
+        streamName: shop
+        consumerGroupName: stock
+      steps:
+        - to:
+            uri: bean:orderService
+----
+====
+
+After three more tries, the message goes to the topic `orders-failed`, where you can look at it later.
+
+[summary="pollingStrategy next, first, last; autoCommit=false with startingOffset reads from an offset and keeps the position in memory only",summary-hash=e3b0e6c6]
+== Where the Consumer Begins
+
+[cols="3,4",options="header"]
+|===
+| Options | The consumer reads
+
+| none
+| From where the group stopped the last time
+
+| `autoCommit=false` and `startingOffset=100`
+| From message 100 on, after each start again. Iggy does not remember how far you are
+
+| `pollingStrategy=first` or `last`
+| The first or last messages of the topic, with each poll *again*. So do not use it for a route that runs for longer
+|===
 
 [summary="host, port, username and password in application.properties, always needed; tlsEnabled; IggyMissingCredentialsException, INVALID_CREDENTIALS",summary-hash=9449d8a3]
 == Connect and log in
@@ -83,8 +203,13 @@ A route with a wrong login does not start:
 | The user name or password is wrong.
 |===
 
+[discrete]
+== The exact rules
+
+The rest of the page is for looking up.
+
 [summary="Producer sends byte[], InputStream, ByteBuffer, file as bytes, others as UTF-8 text; List as one message each; consumer sets a byte[] body",summary-hash=fc5d40da]
-== Message body
+== The Body of a Message
 
 The producer sends a `byte[]`, an `InputStream`, a `ByteBuffer` or a file body as its bytes, unchanged. Any other
 body is converted to text and sent as UTF-8, so marshal a `Map` or a POJO first, or it is sent as its `toString()`.
@@ -94,109 +219,42 @@ An empty `List` sends nothing. No body, or a `List` with a `null` element, fails
 The consumer sets the payload of the Iggy message as a `byte[]` body. Convert it to a `String`
 (for example with `convertBodyTo(String.class)`) or unmarshal it.
 
-[summary="Consuming from and producing to an Iggy topic in Java, XML and YAML",summary-hash=e3b0c442]
-== Examples
+[summary="CamelIggyTopicOverride and CamelIggyStreamOverride headers; partitioning balanced, partitionId, messagesKey",summary-hash=7fc2df3c]
+== Topic and Partition of a Message
 
-[summary="Consumer with streamName, consumerGroupName, host and port, logging CamelIggyMessageId and CamelIggyMessageOffset; Java, XML and YAML",summary-hash=4ab8d122]
-=== Consuming messages from Iggy
+The headers `CamelIggyTopicOverride` and `CamelIggyStreamOverride` of a message send it to another topic or stream.
 
-Here is a minimal route to read messages from an Iggy topic:
+A topic can have several partitions, and only messages of the same partition stay in order. The option `partitioning` chooses it: `balanced` spreads the messages, and `messagesKey:eu` sends all messages of the endpoint to the partition of this key.
 
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("iggy:my_topic?streamName=my_stream&consumerGroupName=my_consumer_group&host=localhost&port=8090")
-    .log("Message received from Iggy : ${body}")
-    .log("    with id ${headers[CamelIggyMessageId]}")
-    .log("    and offset ${headers[CamelIggyMessageOffset]}");
-----
+[summary="The Iggy client needs Netty 4.2.x; import the netty-bom 4.2.x in dependencyManagement when the application uses Netty 4.1.x",summary-hash=a14e30b8]
+== Netty Version Requirement
 
-XML::
-+
+The Iggy client library requires Netty 4.2.x or later. If your application uses an older version of Netty (e.g., 4.1.x),
+you will need to import the Netty 4.2.x BOM in your `dependencyManagement` section to ensure compatibility with the Iggy client:
+
 [source,xml]
+------------------------------------------------------------
+<dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>io.netty</groupId>
+            <artifactId>netty-bom</artifactId>
+            <version>4.2.7.Final</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+    </dependencies>
+</dependencyManagement>
+------------------------------------------------------------
+
+[summary="iggy:topic with options; the tables of component and endpoint options and headers",summary-hash=41a14169]
+== URI format
+
 ----
-<route>
-  <from uri="iggy:my_topic?streamName=my_stream&amp;consumerGroupName=my_consumer_group&amp;host=localhost&amp;port=8090"/>
-  <log message="Message received from Iggy : ${body}"/>
-  <log message="    with id ${headers[CamelIggyMessageId]}"/>
-  <log message="    and offset ${headers[CamelIggyMessageOffset]}"/>
-</route>
+iggy:topic[?options]
 ----
 
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: iggy:my_topic
-      parameters:
-        streamName: my_stream
-        consumerGroupName: my_consumer_group
-        host: localhost
-        port: 8090
-      steps:
-        - log:
-            message: "Message received from Iggy : ${body}"
-        - log:
-            message: "    with id ${headers[CamelIggyMessageId]}"
-        - log:
-            message: "    and offset ${headers[CamelIggyMessageOffset]}"
-----
-====
-
-[summary="Producer sending a constant text body to a topic with streamName, host and port; Java, XML and YAML",summary-hash=c11d5a83]
-=== Producing messages to Iggy
-
-Here is a minimal route to produce messages to an Iggy topic:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .setBody(constant("Message from Camel"))
-    .to("iggy:my_topic?streamName=my_stream&host=localhost&port=8090");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <setBody>
-    <constant>Message from Camel</constant>
-  </setBody>
-  <to uri="iggy:my_topic?streamName=my_stream&amp;host=localhost&amp;port=8090"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: "Message from Camel"
-        - to:
-            uri: iggy:my_topic
-            parameters:
-              streamName: my_stream
-              host: localhost
-              port: 8090
-----
-====
+include::partial$component-options-links.adoc[]
 
 // component options: START
 include::partial$component-configure-options.adoc[]
