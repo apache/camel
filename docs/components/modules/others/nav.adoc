@@ -34,6 +34,8 @@
 ** xref:mail-microsoft-oauth.adoc[Mail Microsoft Oauth]
 ** xref:main.adoc[Main]
 ** xref:mcp-server.adoc[MCP Server]
+** xref:mcp-server-protocol.adoc[MCP Server - Protocol, Sessions and Several Instances]
+** xref:mcp-server-security.adoc[MCP Server - Security]
 ** xref:mdc.adoc[MDC Logging]
 ** xref:observation.adoc[Micrometer Observability]
 ** xref:micrometer-observability.adoc[Micrometer Observability 2]
