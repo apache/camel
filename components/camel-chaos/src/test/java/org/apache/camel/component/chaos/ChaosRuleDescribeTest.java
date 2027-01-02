@@ -100,7 +100,7 @@ class ChaosRuleDescribeTest {
 
     @Test
     void theExamplesOfTheDocs() {
-        // chaos.adoc, "A rule in plain words": a Kafka consumer does not poll on a schedule, so only the sends
+        // chaos-rules.adoc, "A rule in plain words": a Kafka consumer does not poll on a schedule, so only the sends
         assertThat(rule("endpoint=kafka:orders* delay duration=100ms..2s rate=0.2").describe(Set.of(Hook.SEND)))
                 .isEqualTo("delay 20% of the sends to kafka:orders* by 100 milliseconds to 2 seconds");
         assertThat(rule("endpoint=file:inbox* drop at=poll rate=every:10 until=100").describe())

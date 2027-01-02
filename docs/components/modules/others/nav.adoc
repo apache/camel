@@ -7,6 +7,8 @@
 ** xref:azure-schema-registry.adoc[Azure Schema Registry]
 ** xref:camel-yaml-dsl-validator-maven-plugin.adoc[Camel YAML DSL Validator Maven Plugin]
 ** xref:chaos.adoc[Chaos]
+** xref:chaos-report.adoc[Chaos - Report and Explorations]
+** xref:chaos-rules.adoc[Chaos - Rules]
 ** xref:cli-connector.adoc[CLI Connector]
 ** xref:cli-debug.adoc[CLI Debug]
 ** xref:cloudevents.adoc[Cloudevents]
