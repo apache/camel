@@ -9,42 +9,29 @@
 :component-header: Only producer is supported
 :category: ai
 
-//Manually maintained attributes
-:group: AI
-
-
-
-The *Hugging Face* (HF) component provides an opinionated integration with Hugging Face models for various
-AI tasks, such as text classification, generation, and audio processing. It uses https://djl.ai/[Deep Java Library]'s
-Python engine to run Hugging Face's Transformers library in a Python subprocess,
-allowing easy access to HF pipelines. The Python environment needs to be setup before using the component.
-
-This component is made to allow users to hit the ground running with HF models. If high-throughput/low-latency or
-the Python subprocess is an issue, users are encouraged to use the *camel-djl* for a more Java native approach.
+Run a model from https://huggingface.co/models[Hugging Face] on your own machine: sort texts, chat, turn speech into text, make pictures, and more. Camel starts a Python process that runs the model. Most models need no account.
 
 include::partial$component-facts.adoc[]
 
-[summary="huggingface:task?modelId=model URI; chat task example with Qwen2.5-3B-Instruct in Java, XML and YAML",summary-hash=7ccc44f0]
-== URI format
+[summary="huggingface:zero-shot-classification with the list of text and labels from groovy in variable question, answer in variable department, toD folder",summary-hash=f4a9dc5e]
+== Example
 
-----
-huggingface:task?modelId=model
-----
+Each mail goes into the folder of the department that should answer it. You only write down the departments, and need no training:
 
-include::partial$component-options-links.adoc[]
-
-Where _model_ is the model name hosted on Hugging Face and _task_ is one of the supported HF task listed below.
-For example, to use the https://huggingface.co/Qwen/Qwen2.5-3B-Instruct[Qwen2.5-3B-Instruct] model with the _chat_ task:
-
-.Object detection
 [tabs]
 ====
 Java::
 +
 [source,java]
 ----
-from("direct:start-chat")
-    .to("huggingface:chat?modelId=Qwen/Qwen2.5-3B-Instruct");
+from("file:inbox")
+    .convertBodyTo(String.class)
+    .setVariable("question")
+        .groovy("[body, 'billing', 'technical problem', 'sales']")
+    .toV("huggingface:zero-shot-classification"
+        + "?modelId=typeform/distilbert-base-uncased-mnli",
+        "question", "department")
+    .toD("file:departments/${variable.department}");
 ----
 
 XML::
@@ -52,8 +39,14 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="direct:start-chat"/>
-  <to uri="huggingface:chat?modelId=Qwen/Qwen2.5-3B-Instruct"/>
+  <from uri="file:inbox"/>
+  <convertBodyTo type="String"/>
+  <setVariable name="question">
+    <groovy>[body, 'billing', 'technical problem', 'sales']</groovy>
+  </setVariable>
+  <to uri="huggingface:zero-shot-classification?modelId=typeform/distilbert-base-uncased-mnli"
+      variableSend="question" variableReceive="department"/>
+  <toD uri="file:departments/${variable.department}"/>
 </route>
 ----
 
@@ -63,17 +56,324 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:start-chat
+      uri: file:inbox
       steps:
+        - convertBodyTo:
+            type: String
+        - setVariable:
+            name: question
+            expression:
+              groovy:
+                expression: "[body, 'billing', 'technical problem', 'sales']"
         - to:
-            uri: huggingface:chat
+            uri: huggingface:zero-shot-classification
             parameters:
-              modelId: Qwen/Qwen2.5-3B-Instruct
+              modelId: typeform/distilbert-base-uncased-mnli
+            variableSend: question
+            variableReceive: department
+        - toD:
+            uri: file:departments/${variable.department}
 ----
 ====
 
-[summary="Tasks with input/output types, options and models: chat, text-generation, embeddings, text-to-image, custom; RuntimeCamelException on error",summary-hash=2d67bba2]
-=== Supported Tasks
+* The word after `huggingface:` is the task, and `modelId` is the name of the model on Hugging Face
+* This task wants a list with the text and the labels, so the route makes it in the variable `question`. The body is still the mail
+* Python and the model start with the first message. The very first time, the packages and the model are downloaded too, which takes some minutes
+* Small models make mistakes. A larger one, such as `facebook/bart-large-mnli`, is better and slower
+
+[summary="python3 -m venv, PYTHON_EXECUTABLE, torch for CPU; pip install of the packages of the task by DJL at start; HF_HOME",summary-hash=8c594f60]
+== Set Up Python
+
+You need Python 3 with `pip`. Make an environment for it, and tell Camel where it is:
+
+[source,bash]
+----
+python3 -m venv ~/hf
+export PYTHON_EXECUTABLE=~/hf/bin/python
+----
+
+With the first message, `pip` installs the packages for the task by itself. Without `PYTHON_EXECUTABLE`, it uses the `python3` of your system. On many systems, this one does not allow `pip` to install something, and the message fails.
+
+On Linux, `torch` comes with several GB for graphics cards. When you have none, install the small one first:
+
+[source,bash]
+----
+~/hf/bin/pip install torch --index-url https://download.pytorch.org/whl/cpu
+----
+
+The models are kept in `~/.cache/huggingface`. The environment variable `HF_HOME` sets another folder.
+
+Without Python, use the xref:djl-component.adoc[Deep Java Library] component. It has fewer models.
+
+[summary="Python process starts with the first message, not at route start; timer with repeatCount=1 sends a message to load the model early; one process per endpoint, pooling",summary-hash=89091e3c]
+== Load the Model at the Start
+
+The first message waits until the model is ready. So that no user has to wait, send one yourself when the application starts:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("timer:warmup?repeatCount=1")
+    .setBody(constant("Hello"))
+    .to("direct:review");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="timer:warmup?repeatCount=1"/>
+  <setBody>
+    <constant>Hello</constant>
+  </setBody>
+  <to uri="direct:review"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: timer:warmup
+      parameters:
+        repeatCount: 1
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: Hello
+        - to:
+            uri: direct:review
+----
+====
+
+This also shows at once when Python or the model is missing. The route `direct:review` is further down on this page.
+
+An endpoint has one Python process, and it answers one message at a time. Keep the option `pooling` on: without it, each message starts Python and loads the model again.
+
+[summary="huggingface:chat keeps the conversation by the CamelChatMemoryId header; systemPrompt, maxTokens; CamelChatClearHistory",summary-hash=4de4ee36]
+== Chat
+
+The chat remembers what was said before. Each user has a conversation of their own:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("platform-http:/chat")
+    .convertBodyTo(String.class)
+    .setHeader("CamelChatMemoryId", simple("${header.user}"))
+    .to("huggingface:chat?modelId=Qwen/Qwen2.5-0.5B-Instruct"
+        + "&systemPrompt=Answer in one short sentence.&maxTokens=100");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="platform-http:/chat"/>
+  <convertBodyTo type="String"/>
+  <setHeader name="CamelChatMemoryId">
+    <simple>${header.user}</simple>
+  </setHeader>
+  <to uri="huggingface:chat?modelId=Qwen/Qwen2.5-0.5B-Instruct&amp;
+           systemPrompt=Answer in one short sentence.&amp;maxTokens=100"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: platform-http:/chat
+      steps:
+        - convertBodyTo:
+            type: String
+        - setHeader:
+            name: CamelChatMemoryId
+            expression:
+              simple:
+                expression: "${header.user}"
+        - to:
+            uri: huggingface:chat
+            parameters:
+              modelId: Qwen/Qwen2.5-0.5B-Instruct
+              systemPrompt: Answer in one short sentence.
+              maxTokens: 100
+----
+====
+
+[source,bash]
+----
+curl -H 'user: anna' -H 'Content-Type: text/plain' \
+  -d 'My name is Anna.' http://localhost:8080/chat
+curl -H 'user: anna' -H 'Content-Type: text/plain' \
+  -d 'What is my name?' http://localhost:8080/chat
+----
+
+* Without the header `CamelChatMemoryId`, all messages are one conversation
+* The header `CamelChatClearHistory` with the value `true` begins a new one
+* The conversations are in memory, so they are gone after a restart. See <<_history_of_a_chat,History of a Chat>> for the limits
+* This model is small, and runs without a graphics card. A larger one gives better answers
+
+For a server with a model that several applications use, see the xref:openai-component.adoc[OpenAI] component, which also works with Ollama and vLLM.
+
+[summary="huggingface:text-classification with topK gives ai.djl.modality.Classifications; best.className and best.probability",summary-hash=ac861e94]
+== Is the Text Positive or Negative?
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:review")
+    .to("huggingface:text-classification"
+        + "?modelId=cardiffnlp/twitter-roberta-base-sentiment-latest"
+        + "&topK=2")
+    .log("${body.best.className}: ${body.best.probability}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:review"/>
+  <to uri="huggingface:text-classification?modelId=cardiffnlp/twitter-roberta-base-sentiment-latest&amp;
+           topK=2"/>
+  <log message="${body.best.className}: ${body.best.probability}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:review
+      steps:
+        - to:
+            uri: huggingface:text-classification
+            parameters:
+              modelId: cardiffnlp/twitter-roberta-base-sentiment-latest
+              topK: 2
+        - log:
+            message: "${body.best.className}: ${body.best.probability}"
+----
+====
+
+For `I love this movie!`, this writes `positive: 0.98...`. The body is a `Classifications` object of DJL, and `topK` is how many labels it has.
+
+[summary="huggingface:automatic-speech-recognition needs a DJL Audio, made with AudioFactory in groovy; wav file of 16 kHz",summary-hash=5efb4eb1]
+== Speech to Text
+
+The task for speech wants an `Audio` object of DJL. One line of xref:languages:groovy-language.adoc[Groovy] makes it from a WAV file:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:calls?include=.*\\.wav")
+    .setBody().groovy("""
+        ai.djl.modality.audio.AudioFactory.newInstance()
+            .fromFile(body.file.toPath())""")
+    .to("huggingface:automatic-speech-recognition"
+        + "?modelId=openai/whisper-tiny")
+    .log("${header.CamelFileName}: ${body}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:calls?include=.*\.wav"/>
+  <setBody>
+    <groovy>
+      ai.djl.modality.audio.AudioFactory.newInstance()
+          .fromFile(body.file.toPath())
+    </groovy>
+  </setBody>
+  <to uri="huggingface:automatic-speech-recognition?modelId=openai/whisper-tiny"/>
+  <log message="${header.CamelFileName}: ${body}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:calls
+      parameters:
+        include: .*\.wav
+      steps:
+        - setBody:
+            expression:
+              groovy:
+                expression: |-
+                  ai.djl.modality.audio.AudioFactory.newInstance()
+                      .fromFile(body.file.toPath())
+        - to:
+            uri: huggingface:automatic-speech-recognition
+            parameters:
+              modelId: openai/whisper-tiny
+        - log:
+            message: "${header.CamelFileName}: ${body}"
+----
+====
+
+The file must have the number of samples per second that the model was trained with, which is 16,000 for most of them. This program makes such a file: `ffmpeg -i call.mp3 -ar 16000 -ac 1 call.wav`.
+
+[summary="Time-outs modelLoadingTimeout 240 s and predictTimeout 120 s; table of messages: No such file python3, pip install failed, gated repo",summary-hash=9bf6f43e]
+== When Something Goes Wrong
+
+[cols="3,4",options="header"]
+|===
+| What you see | What to do
+
+| `pip install requirements failed`
+| Set `PYTHON_EXECUTABLE` to an environment of your own, as above
+
+| The first message fails after four minutes
+| The download and the loading of the model may take at most 240 seconds. Raise `modelLoadingTimeout`, in seconds
+
+| A message fails after two minutes
+| Raise `predictTimeout`, in seconds. Or take a smaller model
+
+| `... is a gated repo` or `401`
+| Accept the terms on the page of the model, and set `authToken`
+
+| `Cannot use weights_only=True`
+| The file of the model has an old format. Take a model that has a `safetensors` file
+
+| `Python inference failed: ...`
+| This is the message from Python. The exception is a `RuntimeCamelException`, so you can use `onException`
+|===
+
+[discrete]
+== The exact rules
+
+The rest of the page is for looking up.
+
+[summary="Tasks with input/output types, options and models: chat, text-generation, embeddings, text-to-image, custom; RuntimeCamelException on error",summary-hash=1eb96aeb]
+== [[_supported_tasks]]All Tasks
 
 The component supports the following tasks:
 
@@ -89,11 +389,11 @@ The component supports the following tasks:
 
 | summarization | String (text to summarize) | String (summary text) | revision, device, minLength, maxTokens, temperature | Summarization-tuned models (e.g., facebook/bart-large-cnn for abstractive summarization, t5-small for translation-like summarization)
 
-| zero-shot-classification | String[] or List<String> [text, label1, label2, ...] | String (best label), or _ai.djl.modality.Classifications_ with autoSelect=false | revision, device, multiLabel, autoSelect | NLI-based zero-shot models (e.g., facebook/bart-large-mnli for general zero-shot, joeddav/deberta-v3-large-zeroshot-v1 for multi-label)
+| zero-shot-classification | String[] or List<String> [text, label1, label2, ...] | String (best label), or _ai.djl.modality.Classifications_ with autoSelect=false | revision, device, multiLabel, autoSelect | NLI-based zero-shot models (e.g., facebook/bart-large-mnli for general zero-shot, MoritzLaurer/deberta-v3-large-zeroshot-v2.0 for multi-label)
 
 | sentence-embeddings | String[], List<String> or String (sentences to embed) | float[][] (2D embedding tensor: batch × dimension) | revision, device | Embedding-tuned models (e.g., sentence-transformers/all-MiniLM-L6-v2)
 
-| text-to-image | String (prompt) | byte[] (PNG image bytes) | revision, device | Diffusion-based generation models (e.g., CompVis/stable-diffusion-v1-4 for general images, runwayml/stable-diffusion-v1-5 for improved quality)
+| text-to-image | String (prompt) | byte[] (PNG image bytes) | revision, device | Diffusion-based generation models (e.g., CompVis/stable-diffusion-v1-4 for general images, stable-diffusion-v1-5/stable-diffusion-v1-5 for improved quality)
 
 | automatic-speech-recognition | _ai.djl.modality.audio.Audio_ (the waveform) | String (transcribed text) | revision, device | ASR-tuned models (e.g., facebook/wav2vec2-base-960h)
 
@@ -101,7 +401,7 @@ The component supports the following tasks:
 
 | chat | String (user message) | String (LLM response) | revision, device, maxTokens, temperature, systemPrompt, userRole, memoryIdHeader, maxChatHistories, maxHistoryMessages | Instruct-tuned/chat models (e.g., mistralai/Mistral-7B-Instruct-v0.2 for conversational, microsoft/Phi-3-mini-4k-instruct for efficient chat)
 
-| custom | TBD | TBD | predictorBean (required), revision, device | Any HF model compatible with the custom predictor bean (e.g., Helsinki-NLP/opus-mt-en-fr for translation, distilgpt2 for custom generation)
+| custom | What `prepareInput` of your class reads | What `processOutput` of your class sets | predictorBean (required), revision, device | Any HF model compatible with the custom predictor bean (e.g., google-t5/t5-small for translation, distilgpt2 for custom generation)
 |===
 
 A task fails with a `RuntimeCamelException` when its Python handler reports an error, which the handler does by
@@ -112,14 +412,23 @@ error payload only when its `processOutput` calls `failOnPythonError`, as shown 
 The text-to-speech task gives the waveform as a DJL `Audio`, not as encoded audio bytes, so it removes the
 `Content-Type` header from the message.
 
-// component-configure options: START
-// component-configure options: END
+[summary="In-memory histories per CamelChatMemoryId; maxChatHistories 1000, maxHistoryMessages 50; order of the messages of one conversation",summary-hash=0ec7f525]
+== History of a Chat
 
-// endpoint options: START
-// endpoint options: END
+The chat task keeps the history of each conversation in memory, keyed by the `CamelChatMemoryId` header (the header
+named by the `memoryIdHeader` option), or `default` when the header is not set. It keeps at most `maxChatHistories`
+histories (1000 by default); when there are more, the history that was updated least recently is evicted first. The
+`maxHistoryMessages` option limits the messages of each history (50 by default, `0` for no limit, and at least 2
+otherwise): the oldest messages are dropped first, the system prompt is kept, and the kept messages start with a user
+message, so an odd value keeps one message less. For long-running conversations, keep `maxHistoryMessages` within what
+the context of the model can take: a history that outgrows it makes every message of that conversation fail until the
+history is cleared. Set the `CamelChatClearHistory` header to `true` to clear the history of the conversation before
+the message is sent. The messages of one conversation are processed one at a time, so each message sees the history
+of the message before it, also when a concurrent consumer receives them; messages of different conversations are not
+held up by each other.
 
 [summary="authToken for gated or private models, passed as HF_TOKEN env variable; temp Python handler dir; DJL DEBUG logging leaks the token",summary-hash=0290911e]
-== Authentication
+== [[_authentication]]Models That Need an Account
 
 To download gated or private models, set the `authToken` option to a Hugging Face user access token.
 
@@ -131,12 +440,12 @@ contain a comma.
 NOTE: DJL logs the options of the Python engine at DEBUG level, including the environment variables, so the token is
 written to the log when the `ai.djl.python.engine` logger is at DEBUG. Keep that logger above DEBUG in production.
 
-[summary="oauthProfile acquires a token via OAuth 2.0 Client Credentials at producer startup; needs camel-oauth; camel.oauth properties",summary-hash=8f34403b]
-== OAuth Authentication
+[summary="oauthProfile acquires a token via OAuth 2.0 Client Credentials at producer startup; needs camel-oauth; camel.oauth properties",summary-hash=339d3c9e]
+=== [[_oauth_authentication]]A Token from OAuth
 
 When accessing private or gated models behind an OAuth-protected endpoint, set the `oauthProfile` parameter to acquire an access token via the OAuth 2.0 Client Credentials grant. The token is used as the `authToken` at producer startup, before the DJL model loader runs. This requires `camel-oauth` on the classpath.
 
-NOTE: The token is only needed during model download at startup. Once the model is loaded, inference runs locally and no further calls to Hugging Face are made, so a token that expires after the route starts does not affect inference.
+NOTE: Camel gets the token when the route starts, and uses it with the first message, when the model is downloaded. So <<_load_the_model_at_the_start,load the model at the start>>, before the token expires. After that, the token is not needed any more, as the model runs on your machine.
 
 [source,properties]
 ----
@@ -181,136 +490,112 @@ YAML::
 ----
 ====
 
-[summary="Sentiment classification, chat with history (CamelChatMemoryId, maxHistoryMessages, CamelChatClearHistory), custom predictorBean; timeouts",summary-hash=948b52e1]
-== Examples
+[summary="Java-only: class that extends AbstractTaskPredictor with getPythonScript, prepareInput and processOutput; huggingface:custom with predictorBean; one bean per endpoint",summary-hash=3ba4a939]
+== [[_examples]]A Task of Your Own
 
-.Classify sentiment of text:
-[tabs]
-====
-Java::
-+
+Write a small Python program, and a class that starts it. This one translates from English to French:
+
+._Java-only: the task is a Java class with a Python program_
 [source,java]
 ----
-from("direct:start")
-    .to("huggingface:text-classification?modelId=modelId=cardiffnlp/twitter-roberta-base-sentiment-latest&topK=2")
-    .to("log:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <to uri="huggingface:text-classification?modelId=modelId=cardiffnlp/twitter-roberta-base-sentiment-latest&amp;topK=2"/>
-  <to uri="log:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: huggingface:text-classification
-            parameters:
-              modelId: "cardiffnlp/twitter-roberta-base-sentiment-latest"
-              topK: 2
-        - to:
-            uri: log:result
-----
-====
-[source,cmd]
-----
-Input : "I love this movie!"
-Output : DJL Classifications [{"className" : "positive","probability" : 0.9847}, {"className" : "neutral", "probability" : 0.01182}]
-----
-
-.Chat Example
-Simple chat route with automatic history:
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start-chat")
-    .to("huggingface:chat?modelId=mistralai/Mistral-7B-Instruct-v0.2&systemPrompt=You are a helpful assistant&maxTokens=100&temperature=0.7")
-    .to("log:response");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start-chat"/>
-  <to uri="huggingface:chat?modelId=mistralai/Mistral-7B-Instruct-v0.2&amp;systemPrompt=You are a helpful assistant&amp;maxTokens=100&amp;temperature=0.7"/>
-  <to uri="log:response"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start-chat
-      steps:
-        - to:
-            uri: huggingface:chat
-            parameters:
-              modelId: mistralai/Mistral-7B-Instruct-v0.2
-              systemPrompt: You are a helpful assistant
-              maxTokens: 100
-              temperature: 0.7
-        - to:
-            uri: log:response
-----
-====
-Send multiple messages to "direct:start-chat" — history is maintained automatically.
-
-The chat task keeps the history of each conversation in memory, keyed by the `CamelChatMemoryId` header (the header
-named by the `memoryIdHeader` option), or `default` when the header is not set. It keeps at most `maxChatHistories`
-histories (1000 by default); when there are more, the history that was updated least recently is evicted first. The
-`maxHistoryMessages` option limits the messages of each history (50 by default, `0` for no limit, and at least 2
-otherwise): the oldest messages are dropped first, the system prompt is kept, and the kept messages start with a user
-message, so an odd value keeps one message less. For long-running conversations, keep `maxHistoryMessages` within what
-the context of the model can take: a history that outgrows it makes every message of that conversation fail until the
-history is cleared. Set the `CamelChatClearHistory` header to `true` to clear the history of the conversation before
-the message is sent. The messages of one conversation are processed one at a time, so each message sees the history
-of the message before it, also when a concurrent consumer receives them; messages of different conversations are not
-held up by each other.
-
-.Custom Task
-For a custom task (e.g., _translation_):
-Define a custom predictor bean in your application or test:
-
-._Java-only: defining a custom predictor bean_
-[source,java]
-----
-public class TranslationPredictor extends AbstractTaskPredictor {
-    // Implement
+public class Translator extends AbstractTaskPredictor {
 
     @Override
-    protected void processOutput(Exchange exchange, Output output) throws Exception {
-        String result = output.getAsString("data");
-        // fails on the error payload of the Python handler, or when there is no output
-        failOnPythonError(result);
-        exchange.getMessage().setBody(result);
+    protected String getRequirements() {
+        return "transformers\ntorch\n";
+    }
+
+    @Override
+    protected String getPythonScript() {
+        return """
+            from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+            from djl_python import Input, Output
+            import json
+
+            tokenizer = AutoTokenizer.from_pretrained(%s)
+            model = AutoModelForSeq2SeqLM.from_pretrained(%s)
+
+            def handle(inputs: Input):
+                outputs = Output()
+                if inputs.content.size() == 0:
+                    return outputs  # the first call only loads the model
+                try:
+                    text = "translate English to French: " + inputs.get_as_string("data")
+                    encoded = tokenizer(text, return_tensors="pt")
+                    result = model.generate(**encoded, max_new_tokens=200)
+                    answer = tokenizer.decode(result[0], skip_special_tokens=True)
+                except Exception as e:
+                    answer = json.dumps({"error": str(e)})
+                outputs.add(answer, "data")
+                return outputs
+            """.formatted(pythonString(config.getModelId()),
+                pythonString(config.getModelId()));
+    }
+
+    @Override
+    protected Input prepareInput(Exchange exchange) throws Exception {
+        Input input = new Input();
+        input.add("data", exchange.getMessage().getMandatoryBody(byte[].class));
+        return input;
+    }
+
+    @Override
+    protected void processOutput(Exchange exchange, Output output) {
+        String answer = output.getAsString("data");
+        failOnPythonError(answer);
+        exchange.getMessage().setBody(answer);
     }
 }
-
-@Bean
-public TranslationPredictor myCustomPredictor() {
-    return new TranslationPredictor();
-}
 ----
+
+[source,properties]
+----
+camel.beans.translator = #class:com.example.Translator
+----
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:translate")
+    .to("huggingface:custom?modelId=google-t5/t5-small"
+        + "&predictorBean=translator")
+    .log("${body}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:translate"/>
+  <to uri="huggingface:custom?modelId=google-t5/t5-small&amp;
+           predictorBean=translator"/>
+  <log message="${body}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:translate
+      steps:
+        - to:
+            uri: huggingface:custom
+            parameters:
+              modelId: google-t5/t5-small
+              predictorBean: translator
+        - log:
+            message: "${body}"
+----
+====
+
+The Python function must be named `handle`. `failOnPythonError` makes the message fail when Python reports an error.
 
 NOTE: A predictor bean belongs to one endpoint. Two endpoints that name the same singleton bean share one instance:
 each producer sets its endpoint on it and loads its model into it, so the last endpoint to start wins, and stopping
@@ -318,55 +603,16 @@ either endpoint closes the model of the other. To use one bean definition for se
 prototype scope (such as `@Scope("prototype")` in Spring, or `bindAsPrototype` on the Camel registry), so each
 registry lookup gives a new instance.
 
-Route:
-[tabs]
-====
-Java::
-+
-[source,java]
+[summary="huggingface:task?modelId=model URI; chat task example with Qwen2.5-3B-Instruct in Java, XML and YAML",summary-hash=d2f4c904]
+== URI format
+
 ----
-from("direct:start-custom")
-    .to("huggingface:custom?modelId=Helsinki-NLP/opus-mt-en-fr&predictorBean=myCustomPredictor")
-    .to("log:translated");
+huggingface:task?modelId=model
 ----
 
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start-custom"/>
-  <to uri="huggingface:custom?modelId=Helsinki-NLP/opus-mt-en-fr&amp;predictorBean=myCustomPredictor"/>
-  <to uri="log:translated"/>
-</route>
-----
+include::partial$component-options-links.adoc[]
 
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start-custom
-      steps:
-        - to:
-            uri: huggingface:custom
-            parameters:
-              modelId: Helsinki-NLP/opus-mt-en-fr
-              predictorBean: myCustomPredictor
-        - to:
-            uri: log:translated
-----
-====
-This allows extending the component for most HF tasks.
-
-When using a large model for the first time, downloading can take some time so make sure to set the
-_modelLoadingTimeout_ option (in seconds, default is 240).
-
-When performing a computationally expensive task, make sure to set the _predictTimeout_ option
-(in seconds, default is 120).
-
-For more examples, see the tests in the source code. For questions or contributions, checkout the Apache Camel community.
+Where _model_ is the model name hosted on Hugging Face and _task_ is one of <<_supported_tasks,the tasks>>.
 
 // component options: START
 include::partial$component-configure-options.adoc[]
