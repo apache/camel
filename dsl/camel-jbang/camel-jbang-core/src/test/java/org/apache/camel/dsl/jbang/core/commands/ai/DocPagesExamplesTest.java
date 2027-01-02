@@ -264,11 +264,13 @@ class DocPagesExamplesTest {
             }
             answer.add("");
             ClassLoader loader = DocPagesExamplesTest.class.getClassLoader();
-            // the function of a language that is not on the classpath of this module cannot be judged
+            // the function of a language or a component that is not on the classpath of this module cannot be judged
             var expression = catalog.validateLanguageExpression(loader, "simple", text);
             var predicate = catalog.validateLanguagePredicate(loader, "simple", text);
-            boolean missingLanguage = String.valueOf(expression.getError()).contains("No language could be found");
-            if (!expression.isSuccess() && !predicate.isSuccess() && !missingLanguage) {
+            String error = String.valueOf(expression.getError());
+            boolean missing = error.contains("No language could be found")
+                    || error.matches("(?s).*No simple-function-factory/\\S+ service could be found in the classpath.*");
+            if (!expression.isSuccess() && !predicate.isSuccess() && !missing) {
                 answer.add(m.start(1) + ":" + text + " " + expression.getShortError());
             }
         }

@@ -6,22 +6,56 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-The A2A Sub Task EIP groups route steps and emits https://a2a-protocol.org/latest/specification/[A2A protocol] progress events
-before, after, or when the grouped work fails.
+Tell the caller of an xref:ROOT:a2a-component.adoc[A2A] agent how far the work is. Put some steps into a sub task, and Camel sends a text before them, after them, and when they fail.
 
-This is useful for xref:ROOT:a2a-component.adoc[A2A] consumer routes where you want to report scoped progress updates
-to the calling agent as the route processes different stages of work.
-
-The `emitBefore`, `emitAfter`, and `emitOnError` fields are optional and are evaluated as
-xref:languages:simple-language.adoc[Simple] expressions against the current Exchange.
-
-[summary="Two a2aSubTask blocks on an a2a consumer route with id, emitBefore, emitAfter and emitOnError Simple messages; YAML and Java",summary-hash=cab0b90b]
+[summary="a2aSubTask around two stages with emitBefore, emitAfter and emitOnError in Java, XML and YAML",summary-hash=ff95f04d]
 == Example
-
-In this example, the route groups two stages of work and emits progress events for each:
 
 [tabs]
 ====
+Java::
++
+[source,java]
+----
+from("a2a:classpath:card.json")
+    .a2aSubTask()
+        .id("find")
+        .emitBefore("Looking up the order")
+        .emitAfter("Found order ${body}")
+        .emitOnError("Not found: ${exception.message}")
+        .to("direct:findOrder")
+    .end()
+    .a2aSubTask()
+        .id("ask")
+        .emitBefore("Asking the warehouse")
+        .emitAfter("The warehouse has answered")
+        .to("direct:askWarehouse")
+    .end()
+    .setBody(simple("The order is ${body}"));
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="a2a:classpath:card.json"/>
+  <a2aSubTask id="find"
+              emitBefore="Looking up the order"
+              emitAfter="Found order ${body}"
+              emitOnError="Not found: ${exception.message}">
+    <to uri="direct:findOrder"/>
+  </a2aSubTask>
+  <a2aSubTask id="ask"
+              emitBefore="Asking the warehouse"
+              emitAfter="The warehouse has answered">
+    <to uri="direct:askWarehouse"/>
+  </a2aSubTask>
+  <setBody>
+    <simple>The order is ${body}</simple>
+  </setBody>
+</route>
+----
 
 YAML::
 +
@@ -29,70 +63,41 @@ YAML::
 ----
 - route:
     from:
-      uri: a2a:classpath:agent-card.json
+      uri: a2a:classpath:card.json
       steps:
         - a2aSubTask:
-            id: search-docs-progress
-            emitBefore: "Searching docs..."
-            emitAfter: "Docs found: ${body.size()}"
-            emitOnError: "Error searching docs: ${exception.message}"
+            id: "find"
+            emitBefore: "Looking up the order"
+            emitAfter: "Found order ${body}"
+            emitOnError: "Not found: ${exception.message}"
             steps:
               - to:
-                  uri: "elasticsearch:docs"
-                  parameters:
-                    operation: Search
+                  uri: direct:findOrder
         - a2aSubTask:
-            id: draft-answer-progress
-            emitBefore: "Drafting answer..."
-            emitAfter: "Answer drafted: ${body}"
-            emitOnError: "Error drafting answer: ${exception.message}"
+            id: "ask"
+            emitBefore: "Asking the warehouse"
+            emitAfter: "The warehouse has answered"
             steps:
-              - bean:
-                  ref: answerDraftingService
-                  method: draft
+              - to:
+                  uri: direct:askWarehouse
         - setBody:
             expression:
               simple:
-                expression: "Final answer: ${body}"
-----
-
-Java::
-+
-[source,java]
-----
-from("a2a:classpath:agent-card.json")
-    .a2aSubTask()
-        .id("search-docs-progress")
-        .emitBefore("Searching docs...")
-        .emitAfter("Docs found: ${body.size()}")
-        .emitOnError("Error searching docs: ${exception.message}")
-        .to("elasticsearch:docs?operation=Search")
-    .end()
-    .a2aSubTask()
-        .id("draft-answer-progress")
-        .emitBefore("Drafting answer...")
-        .emitAfter("Answer drafted: ${body}")
-        .emitOnError("Error drafting answer: ${exception.message}")
-        .bean(answerDraftingService, "draft")
-    .end()
-    .setBody(simple("Final answer: ${body}"));
+                expression: "The order is ${body}"
 ----
 ====
 
-[summary="Nested steps run as normal; emitOnError sees the exception, which still propagates; event storage failures best-effort; failIfNoTaskContext; stable id",summary-hash=5c200b92]
-== Behavior
+A caller that wants progress gets all these texts while the route runs, and at the end the answer. Others only get the answer. See xref:others:a2a-consumer.adoc#_sse_streaming_with_a2aemit[Be an Agent].
 
-* The nested `steps` behave like normal Camel route steps.
-* If the nested steps fail, `emitOnError` can access the original exception via `${exception.message}`,
-  and the original exception continues to propagate through the route.
-* Failures while evaluating the `emitBefore`, `emitAfter`, or `emitOnError` expressions are route failures.
-* Failures while storing or notifying the resulting A2A progress event are best-effort: they are logged
-  at debug level and do not stop nested work, fail an otherwise successful exchange, or replace
-  the original nested-step exception.
-* By default, emitting progress outside an active A2A task context is a no-op.
-  Set `failIfNoTaskContext=true` when a route should fail if the current Exchange
-  does not carry an active A2A task.
-* Use stable `id` values on long-lived sub-tasks so route tracing and route-structure views keep stable node names.
+[summary="Texts are Simple expressions; the error goes on after emitOnError; a failed notification does not stop the route; failIfNoTaskContext; id for tracing",summary-hash=2d53aadb]
+== [[_behavior]][[_see_also]]Good to Know
+
+* The texts are xref:languages:simple-language.adoc[Simple] expressions. When such an expression has a mistake, the route fails
+* All three texts are optional
+* After `emitOnError`, the error goes on as if there was no sub task. So your error handling works as usual
+* When a text cannot be sent, the route goes on. The reason is in the log with the level `DEBUG`
+* When the route was not called as an agent, no text is sent. To fail then, set `failIfNoTaskContext=true`
+* Give each sub task an `id`, to find it again in traces
 
 [summary="The table of options of the a2aSubTask EIP",summary-hash=a2c40cd3]
 == [[_eip_options]]Options
@@ -100,9 +105,3 @@ from("a2a:classpath:agent-card.json")
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
-
-[summary="Links to the A2A component page and the A2A Consumer Guide",summary-hash=e2c7eda7]
-== See Also
-
-* xref:ROOT:a2a-component.adoc[A2A Component]
-* xref:others:a2a-consumer.adoc[A2A Consumer Guide]
