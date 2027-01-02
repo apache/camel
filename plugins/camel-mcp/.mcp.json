@@ -1,10 +1,9 @@
 {
   "mcpServers": {
     "camel": {
-      "command": "jbang",
+      "command": "camel",
       "args": [
-        "-Dquarkus.log.level=WARN",
-        "org.apache.camel:camel-jbang-mcp:LATEST:runner"
+        "mcp"
       ]
     }
   }
