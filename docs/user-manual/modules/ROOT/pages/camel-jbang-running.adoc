@@ -697,7 +697,7 @@ NOTE: A custom Camel distribution can provide a baseline for this via the
 `camel.extra.repos` is not set, so setting `camel.extra.repos` replaces that baseline rather than
 adding to it. Apache Camel itself sets neither property.
 
-[summary="~/.m2/settings.xml for mirrors and credentials; --maven-settings, --maven-settings-security or false; encrypted passwords with mvn -emp and -ep",summary-hash=c9ff82d0]
+[summary="~/.m2/settings.xml for mirrors and credentials; --maven-settings, --maven-settings-security or false; encrypted passwords with mvn -emp and -ep",summary-hash=785cc398]
 == Maven configuration
 
 By default, Camel CLI loads `~/.m2/settings.xml` for Maven mirrors, credentials, and repositories.
@@ -706,7 +706,8 @@ You can override the settings file location:
 
 [source,bash]
 ----
-camel run foo.java --maven-settings=/path/to/settings.xml --maven-settings-security=/path/to/settings-security.xml
+camel run foo.java --maven-settings=/path/to/settings.xml \
+    --maven-settings-security=/path/to/settings-security.xml
 ----
 
 Or disable Maven settings entirely:

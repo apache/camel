@@ -37,7 +37,7 @@ xref:camel-jbang-tui-ai-ways.adoc[Camel TUI Ways to Use AI].
 and prompts to any MCP client; see xref:exposing-routes-to-ai-agents.adoc[Exposing Routes to AI Agents].
 |===
 
-[summary="Install the Camel CLI with the install.sh script, run camel mcp (STDIO transport), then connect the AI assistant",summary-hash=758c6af5]
+[summary="Install the Camel CLI with the install.sh script, run camel mcp (STDIO transport), then connect the AI assistant",summary-hash=949774bf]
 == Getting Started
 
 The quickest way to get started:
@@ -45,7 +45,7 @@ The quickest way to get started:
 1. Install the Camel CLI (one-time, see xref:camel-jbang-installation.adoc[Installation]), which needs only Java:
 `+curl -fsSL https://camel.apache.org/install.sh | sh+`
 2. Run `camel mcp`
-3. Connect your AI assistant (see <<Setup>> below)
+3. Connect your AI assistant (see <<Setup,Setup>> below)
 
 That's it — the MCP server starts with STDIO transport and your AI assistant can immediately
 query the Camel Catalog, validate routes, and more.
@@ -55,7 +55,7 @@ query the Camel Catalog, validate routes, and more.
 
 There are three ways to run the MCP server.
 
-[summary="camel mcp with STDIO by default, --http and --port; the camel-jbang-mcp runner JAR (about 70 MB) downloaded into ~/.m2 on first run",summary-hash=a9c01b07]
+[summary="camel mcp with STDIO by default, --http and --port; the camel-jbang-mcp runner JAR (about 70 MB) downloaded into ~/.m2 on first run",summary-hash=31adfe79]
 === Using the Camel CLI (recommended)
 
 The `camel mcp` command launches the MCP server as a first-class CLI command. It needs only the Camel CLI and Java:
@@ -80,9 +80,9 @@ use the downloaded JAR and need no network access. `camel mcp` runs the server w
 
 NOTE: Before Camel 4.25, `camel mcp` ran the server with JBang, which had to be installed as well.
 
-See <<Options>> for all available flags.
+See <<Options,the options>> for all available flags.
 
-[summary="jbang org.apache.camel:camel-jbang-mcp:LATEST:runner, with quarkus.http.host-enabled and quarkus.http.port for HTTP transport",summary-hash=5eff7103]
+[summary="jbang org.apache.camel:camel-jbang-mcp:LATEST:runner, with quarkus.http.host-enabled and quarkus.http.port for HTTP transport",summary-hash=cb2a5bd2]
 === Using JBang directly
 
 If you have https://www.jbang.dev/[JBang] installed, it can run the server without the Camel CLI:
@@ -93,10 +93,11 @@ If you have https://www.jbang.dev/[JBang] installed, it can run the server witho
 jbang org.apache.camel:camel-jbang-mcp:LATEST:runner
 
 # HTTP transport
-jbang -Dquarkus.http.host-enabled=true -Dquarkus.http.port=8080 org.apache.camel:camel-jbang-mcp:LATEST:runner
+jbang -Dquarkus.http.host-enabled=true \
+    -Dquarkus.http.port=8080 org.apache.camel:camel-jbang-mcp:LATEST:runner
 ----
 
-[summary="Download camel-jbang-mcp-VERSION-runner.jar from Maven Central and run it with java -jar, STDIO or HTTP with quarkus.http.host-enabled",summary-hash=7df09b9e]
+[summary="Download camel-jbang-mcp-VERSION-runner.jar from Maven Central and run it with java -jar, STDIO or HTTP with quarkus.http.host-enabled",summary-hash=05a34f8b]
 === Using java -jar
 
 Download the MCP server uber-JAR from Maven Central and run it directly, without the Camel CLI:
@@ -110,7 +111,8 @@ curl -O https://repo1.maven.org/maven2/org/apache/camel/camel-jbang-mcp/VERSION/
 java -jar camel-jbang-mcp-VERSION-runner.jar
 
 # Run with HTTP transport
-java -Dquarkus.http.host-enabled=true -Dquarkus.http.port=8080 -jar camel-jbang-mcp-VERSION-runner.jar
+java -Dquarkus.http.host-enabled=true \
+    -Dquarkus.http.port=8080 -jar camel-jbang-mcp-VERSION-runner.jar
 ----
 
 [summary="STDIO by default with logging to stderr; HTTP with SSE at /mcp/sse or Streamable HTTP at /mcp; JSON-RPC only, no REST endpoints",summary-hash=17500fa1]

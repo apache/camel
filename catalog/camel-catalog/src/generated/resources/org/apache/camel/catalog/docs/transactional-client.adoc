@@ -59,17 +59,30 @@ fails with the exception.
 `transacted` is for the whole route, wherever it is written. For many routes, put it in a xref:manual::route-configuration.adoc[route configuration].
 
 [[_about_jta_transactions]]
-[summary="With one DataSource Camel makes the transaction manager itself; Camel CLI, Camel Main, Spring Boot and Quarkus set up; JTA with Narayana for two systems",summary-hash=7e8de233]
+[summary="With one DataSource Camel makes the transaction manager itself; Camel CLI, Camel Main, Spring Boot and Quarkus set up; JTA with Narayana for two systems",summary-hash=0366e115]
 == [[_understanding_transactions]][[_local_vs_global_transactions]][[_local_transactions]][[_global_transactions]][[_about_spring_transactions]]Set Up the Transaction Manager
 
 Camel does not manage the transactions itself. It uses the _transaction manager_ of Spring, or one for the standard JTA. With one database, there is little to do:
 
-[tabs]
-====
-Camel CLI::
-+
-Camel makes a transaction manager for the one `DataSource`:
-+
+[cols="1,3",options="header"]
+|===
+| Runtime | What to do
+
+| Camel CLI
+| Set up one `DataSource`, as below. Camel makes a transaction manager for it.
+
+| Camel Main
+| The same, and add `camel-spring` to `camel-sql`.
+
+| Spring Boot
+| Add `spring-boot-starter-jdbc` to `camel-sql-starter`. Spring Boot makes the `DataSource` and the transaction manager from `spring.datasource.*`.
+
+| Quarkus
+| Add `camel-quarkus-jta` to `camel-quarkus-sql`. It uses the transaction manager of Quarkus, which is Narayana.
+|===
+
+With the Camel CLI, this is the `DataSource` of the example:
+
 .application.properties
 [source,properties]
 ----
@@ -78,21 +91,8 @@ camel.jbang.dependencies = camel:sql,com.h2database:h2:2.4.240
 camel.beans.bank = #class:org.h2.jdbcx.JdbcDataSource
 camel.beans.bank.url = jdbc:h2:mem:bank;DB_CLOSE_DELAY=-1
 ----
-+
+
 Keep `camel:sql` in the dependencies, also when Camel would find it itself. Without it, the route can run without a transaction (https://issues.apache.org/jira/browse/CAMEL-29084[CAMEL-29084]).
-
-Camel Main::
-+
-Camel makes a transaction manager for the one `DataSource`. Add `camel-spring` to `camel-sql`.
-
-Spring Boot::
-+
-Spring Boot makes the `DataSource` and the transaction manager from `spring.datasource.*`. Add `spring-boot-starter-jdbc` to `camel-sql-starter`.
-
-Quarkus::
-+
-Add `camel-quarkus-jta` to `camel-quarkus-sql`. It uses the transaction manager of Quarkus, which is Narayana.
-====
 
 Look in the log at the start. A line such as _Using a local JdbcTransactionManager for transacted routes_ says that it works. The warning _the route runs without a transaction_ says that it
 does not.

@@ -38,7 +38,7 @@ camel.jbang.trait.container.request-memory=256Mi
 camel.jbang.trait.service.type=LoadBalancer
 ----
 
-[summary="container.port, port-name, service-port, name, image, image-pull-policy, image-pull-secrets, request-cpu, request-memory, limit-cpu, limit-memory",summary-hash=47ceb793]
+[summary="container.port, port-name, service-port, name, image, image-pull-policy, image-pull-secrets, request-cpu, request-memory, limit-cpu, limit-memory",summary-hash=6677206c]
 === Container trait
 
 Customize the container specification (image, ports, resources):
@@ -101,17 +101,20 @@ Example:
 
 [source,bash]
 ----
-camel kubernetes export Sample.java --trait container.name=my-container --trait container.port=8088 --trait container.request-cpu=0.005 --trait container.request-memory=100Mi
+camel kubernetes export Sample.java --trait container.name=my-container \
+    --trait container.port=8088 --trait container.request-cpu=0.005 \
+    --trait container.request-memory=100Mi
 ----
 
-[summary="cronjob.enabled and schedule generate a CronJob instead of a Deployment; timezone, deadline seconds, backoff-limit, duration-max-idle-seconds",summary-hash=12d8946a]
+[summary="cronjob.enabled and schedule generate a CronJob instead of a Deployment; timezone, deadline seconds, backoff-limit, duration-max-idle-seconds",summary-hash=cddad078]
 === CronJob trait (run as a scheduled job)
 
 Generate a https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/[CronJob] instead of a Deployment (requires `enabled=true` and `schedule`):
 
 [source,bash]
 ----
-camel kubernetes export Sample.java --trait cronjob.enabled=true --trait cronjob.schedule="* * * * 2"
+camel kubernetes export Sample.java --trait cronjob.enabled=true \
+    --trait cronjob.schedule="* * * * 2"
 ----
 
 [cols="2m,1m,5a"]
@@ -171,7 +174,7 @@ A Service resource is auto-generated when routes expose HTTP endpoints (e.g., `p
 
 |===
 
-[summary="ingress.enabled, annotations, host, path, path-type, ingress-class (nginx), tls-hosts and tls-secret-name; needs a Service",summary-hash=ca91d700]
+[summary="ingress.enabled, annotations, host, path, path-type, ingress-class (nginx), tls-hosts and tls-secret-name; needs a Service",summary-hash=b05a5eb8]
 === Ingress trait
 
 Add an Ingress resource to expose the application externally. It needs `ingress.enabled=true`, and a Service (the routes expose HTTP):
@@ -218,10 +221,11 @@ Example:
 
 [source,bash]
 ----
-camel kubernetes export Sample.java --trait ingress.enabled=true --trait ingress.host=example.com --trait ingress.path=/sample
+camel kubernetes export Sample.java --trait ingress.enabled=true \
+    --trait ingress.host=example.com --trait ingress.path=/sample
 ----
 
-[summary="OpenShift Route: route.enabled, host, annotations, tls-termination edge, passthrough or reencrypt, TLS certificates and keys, insecure edge policy",summary-hash=5620dbed]
+[summary="OpenShift Route: route.enabled, host, annotations, tls-termination edge, passthrough or reencrypt, TLS certificates and keys, insecure edge policy",summary-hash=05a99132]
 === Route trait (OpenShift)
 
 Add an OpenShift Route resource to expose the application externally:
@@ -273,7 +277,9 @@ Example:
 
 [source,bash]
 ----
-camel kubernetes export Sample.java --cluster-type=openshift --trait route.enabled=true --trait route.host=example.com --trait route.tls-termination=edge
+camel kubernetes export Sample.java --cluster-type=openshift \
+    --trait route.enabled=true --trait route.host=example.com \
+    --trait route.tls-termination=edge
 ----
 
 [summary="jolokia.enabled, container port 8778, expose via Service, service port; not exposed outside the cluster, use kubectl port-forward",summary-hash=45a0a928]
@@ -329,7 +335,7 @@ kubectl port-forward deployment/sample 8778:8778
 
 Then Jolokia answers on `http://localhost:8778/jolokia`.
 
-[summary="Names the management port 9876 and creates a PodMonitor for /observe/metrics; pod-monitor-labels, container port, path; Deployment only",summary-hash=a6dbf2b9]
+[summary="Names the management port 9876 and creates a PodMonitor for /observe/metrics; pod-monitor-labels, container port, path; Deployment only",summary-hash=57844f6a]
 === Prometheus trait
 
 Let Prometheus scrape the metrics of the application. The application includes `camel-observability-services`, which
@@ -377,11 +383,12 @@ Example:
 
 [source,bash]
 ----
-camel kubernetes run * --trait prometheus.enabled=true --trait prometheus.pod-monitor-labels=release=prometheus
+camel kubernetes run * --trait prometheus.enabled=true \
+    --trait prometheus.pod-monitor-labels=release=prometheus
 ----
 
 
-[summary="mount.configs, resources and volumes from ConfigMaps, Secrets and PVCs; --config, --resource, --volume shortcuts; /etc/camel/conf.d mount paths",summary-hash=ea87d4fa]
+[summary="mount.configs, resources and volumes from ConfigMaps, Secrets and PVCs; --config, --resource, --volume shortcuts; /etc/camel/conf.d mount paths",summary-hash=9ce70cc0]
 === Mount trait
 
 Configure volume mounts from ConfigMaps, Secrets, and PVCs. Shortcuts: `--volume`, `--config`, `--resource`.
@@ -414,7 +421,8 @@ Example:
 
 [source,bash]
 ----
-camel kubernetes export Sample.java --config secret:my-credentials --resource configmap:my-data --volume my-pvc:/container/path
+camel kubernetes export Sample.java --config secret:my-credentials \
+    --resource configmap:my-data --volume my-pvc:/container/path
 ----
 
 Mount paths follow Camel conventions: configs go to `/etc/camel/conf.d/`, resources to `/etc/camel/resources.d/`, and the application is auto-configured to read these paths.

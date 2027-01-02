@@ -63,7 +63,7 @@ YAML::
 `+toD("aws2-s3:${header.bucket}")+`, all the buckets share one endpoint and one S3 client.
 * *The operation* can also be in the header `CamelAwsS3Operation`.
 
-[summary="getObject with a CamelAwsS3Key built from the message; NoSuchKeyException, headObject, headBucket CamelAwsS3BucketExists; listObjects then split",summary-hash=0db3e077]
+[summary="getObject with a CamelAwsS3Key built from the message; NoSuchKeyException, headObject, headBucket CamelAwsS3BucketExists; listObjects then split",summary-hash=57babb98]
 === Getting an object whose key is known at runtime
 
 The consumer gets the objects that it lists in the bucket, or the one object of its `fileName` option, whose key is
@@ -124,7 +124,7 @@ the exception with `doTry`/`doCatch` or `onException`. `headBucket` does not fai
 sets the `CamelAwsS3BucketExists` header to `false`.
 
 To get several objects, list them with `listObjects`, split the list, and get each object. The body of `listObjects` is
-a list of `S3Object`, one page of up to 1,000 objects (see <<listPaging>>):
+a list of `S3Object`, one page of up to 1,000 objects (see <<listPaging,Paging>>):
 
 [tabs]
 ====
@@ -199,7 +199,7 @@ YAML::
 ----
 ====
 
-[summary="Table of all producer operations: buckets, objects, getObjectRange, copyObject, presigned links, tagging, ACL, versioning, policy, upload",summary-hash=43d61eb9]
+[summary="Table of all producer operations: buckets, objects, getObjectRange, copyObject, presigned links, tagging, ACL, versioning, policy, upload",summary-hash=df169160]
 == Operations Reference
 
 [width="100%",cols="3,5,3",options="header"]
@@ -208,7 +208,7 @@ YAML::
 
 | `listBuckets`
 | List all buckets for this account in this region.
-| Paged, see <<listPaging>>
+| Paged, see <<listPaging,Paging>>
 
 | `createBucket`
 | Create a new bucket.
@@ -224,7 +224,7 @@ YAML::
 
 | `listObjects`
 | List objects in a bucket.
-| Paged, see <<listPaging>>
+| Paged, see <<listPaging,Paging>>
 
 | `getObject`
 | Get a single object. Returns its content as a stream.
@@ -232,7 +232,7 @@ YAML::
 
 | `getObjectRange`
 | Get a byte range from an object.
-| See <<getObjectRange>>
+| See <<getObjectRange,getObjectRange>>
 
 | `deleteObject`
 | Delete an object.
@@ -240,11 +240,11 @@ YAML::
 
 | `deleteObjects`
 | Delete multiple objects in a single request.
-| See <<deleteObjects>>
+| See <<deleteObjects,deleteObjects>>
 
 | `copyObject`
 | Copy an object from one bucket to another.
-| See <<copyObject>>
+| See <<copyObject,copyObject>>
 
 | `headObject`
 | Retrieve metadata from an object without returning the object itself.
@@ -253,15 +253,15 @@ YAML::
 | _(no operation)_
 | Upload the body to S3. This is what the producer does when neither the `operation` option nor the
 `CamelAwsS3Operation` header is set; there is no operation name for it.
-| See <<uploadObject>>
+| See <<uploadObject,Upload>>
 
 | _(no operation, with `multiPartUpload=true`)_
 | Upload the body in parts. `multiPartUpload` is an endpoint option, not an operation.
-| See <<multipartUpload>>
+| See <<multipartUpload,Large Files>>
 
 | `createDownloadLink`
 | Generate a presigned download URL.
-| See <<createDownloadLink>>
+| See <<createDownloadLink,createDownloadLink>>
 
 | `createUploadLink`
 | Generate a presigned upload URL.
@@ -269,7 +269,7 @@ YAML::
 
 | `restoreObject`
 | Restore an archived object from Glacier storage.
-| See <<restoreObject>>
+| See <<restoreObject,restoreObject>>
 
 | `getObjectTagging`
 | Get the tags of an object.
@@ -317,7 +317,7 @@ YAML::
 
 | `putBucketPolicy`
 | Set a bucket policy.
-| See <<putBucketPolicy>>
+| See <<putBucketPolicy,putBucketPolicy>>
 
 | `deleteBucketPolicy`
 | Delete the bucket policy.

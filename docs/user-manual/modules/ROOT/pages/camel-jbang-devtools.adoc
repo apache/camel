@@ -106,7 +106,7 @@ choose what is shown of the reply, such as `--show-headers=false` or `--pretty`,
 xref:camel-jbang-debugging.adoc#_what_is_shown_of_a_message[What is shown of a message]. With `--json` the command
 prints the outcome as JSON: the status, the exchange id and, with `--reply`, the reply message.
 
-[summary="--repeat with --interval or a random range; numbered CamelFileName; body file: of a folder, one message per file with .properties headers",summary-hash=dd25fb02]
+[summary="--repeat with --interval or a random range; numbered CamelFileName; body file: of a folder, one message per file with .properties headers",summary-hash=b576f58e]
 === Sending many messages
 
 `--repeat` sends the message that many times, with `--interval` between two (in millis, or a duration such as
@@ -116,7 +116,8 @@ do not come at a steady pace:
 
 [source,bash]
 ----
-$ camel cmd send shop --endpoint=kafka:refunds --body=file:refund.json --repeat=50 --interval=200ms
+$ camel cmd send shop --endpoint=kafka:refunds --body=file:refund.json \
+    --repeat=50 --interval=200ms
 2026-11-09 12:01:14.101  58473 ---                          kafka://refunds : Sent 50 messages (48 ok, 2 failed) (10s)
   2 x IllegalStateException: Refund amount is missing
 ----
@@ -135,7 +136,8 @@ xref:camel-jbang-replay.adoc#_replaying_recorded_messages_and_comparing_the_answ
 ----
 $ ls test/chaos/refunds-fails
 001.json  001.properties  002.json  003.json
-$ camel cmd send shop --endpoint=kafka:refunds --body=file:test/chaos/refunds-fails/ --interval=100ms
+$ camel cmd send shop --endpoint=kafka:refunds --body=file:test/chaos/refunds-fails/ \
+    --interval=100ms
 ----
 
 The integration reads the files, as it reads the file of a single body, and sends the messages on a thread of its own,
@@ -143,7 +145,7 @@ so `camel get` and the other commands keep working meanwhile. At most 10000 mess
 60 seconds between two. A broker consumer stubbed with `camel run --stub=remote` is fed this way, which is how chaos
 rules can be tried on it (see xref:next@components:others:chaos.adoc[camel-chaos]).
 
-[summary="Omitting the integration name: a temporary Camel instance sends to --uri, such as paho-mqtt5 or a Kamelet sink; choosing among running integrations",summary-hash=836e6d03]
+[summary="Omitting the integration name: a temporary Camel instance sends to --uri, such as paho-mqtt5 or a Kamelet sink; choosing among running integrations",summary-hash=bf0ca2bb]
 === Sending without a running integration
 
 To send to a system outside the integrations, such as a broker, omit the integration name: the CLI starts a
@@ -151,14 +153,16 @@ temporary Camel instance and sends directly. All configuration must be provided 
 
 [source,bash]
 ----
-$ camel cmd send --body=file:payload.json --uri='paho-mqtt5:temperature?brokerUrl=tcp://mybroker:1883'
+$ camel cmd send --body=file:payload.json \
+    --uri='paho-mqtt5:temperature?brokerUrl=tcp://mybroker:1883'
 ----
 
 For complex components (Kafka, AWS, etc.), a Kamelet is often simpler:
 
 [source,bash]
 ----
-$ camel cmd send --body=file:payload.json --uri='kamelet:mqtt5-sink?brokerUrl=tcp://mybroker:1883&topic=temperature'
+$ camel cmd send --body=file:payload.json \
+    --uri='kamelet:mqtt5-sink?brokerUrl=tcp://mybroker:1883&topic=temperature'
 ----
 
 Without a name, a message for an integration goes to the integration that runs: with no `--endpoint` (the first

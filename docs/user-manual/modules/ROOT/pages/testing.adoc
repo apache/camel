@@ -5,7 +5,7 @@ You test a route like other Java code, with JUnit. Camel starts in the test, and
 
 image::testing-approaches.svg["Four ways to test a Camel application, from fast and isolated to realistic and slower: route unit tests with camel-test-junit6, application tests with camel-test-main-junit6 or camel-test-spring-junit6, integration tests with the test-infra services, and end-to-end tests with camel test and Citrus. Resilience testing with camel-chaos, camel-sanitizer and camel-test-dst applies at any level"]
 
-[summary="A complete JUnit 6 test with CamelTestSupport, a mock endpoint and the Maven dependency",summary-hash=193f9112]
+[summary="A complete JUnit 6 test with CamelTestSupport, a mock endpoint and the Maven dependency",summary-hash=54e0c229]
 == Your First Test
 
 This route sends urgent orders to one queue, and all others to another:
@@ -13,6 +13,8 @@ This route sends urgent orders to one queue, and all others to another:
 ._Java-only: the route to test_
 [source,java]
 ----
+import org.apache.camel.builder.RouteBuilder;
+
 public class OrderRoute extends RouteBuilder {
 
     @Override
@@ -32,6 +34,12 @@ The test replaces JMS with mocks, so it needs no broker:
 ._Java-only: a complete test_
 [source,java]
 ----
+import org.apache.camel.RoutesBuilder;
+import org.apache.camel.component.mock.MockEndpoint;
+import org.apache.camel.test.junit6.CamelContextConfiguration;
+import org.apache.camel.test.junit6.CamelTestSupport;
+import org.junit.jupiter.api.Test;
+
 public class OrderRouteTest extends CamelTestSupport {
 
     @Override

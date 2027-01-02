@@ -58,7 +58,7 @@ and edit the files before you commit them.
 
 A chaos experiment sends such a folder with `--body=file:<folder>` (see xref:next@components:others:chaos.adoc[Chaos]).
 
-[summary="camel trace --save --with-reply records answers; camel cmd replay sends the messages again and compares: --ignore JSON paths, stubs or --allow-remote, exit codes",summary-hash=4b4ae667]
+[summary="camel trace --save --with-reply records answers; camel cmd replay sends the messages again and compares: --ignore JSON paths, stubs or --allow-remote, exit codes",summary-hash=4b57be5a]
 == Replaying recorded messages and comparing the answers
 
 Record what a route answers today, change the route, and check that it still answers the same, and still sends the same
@@ -83,7 +83,8 @@ messages:
 [source,bash]
 ----
 camel run shop.camel.yaml --stub=sql
-camel cmd replay shop --endpoint=orders --from=recordings/orders --ignore=/createdAt,/lines/*/id
+camel cmd replay shop --endpoint=orders --from=recordings/orders \
+    --ignore=/createdAt,/lines/*/id
 001  same
 002  same
 003  different
@@ -339,7 +340,7 @@ gets no answer.
 * It needs the default runtime, `--runtime=jbang`, and Camel 4.25 or newer.
 * `camel cmd replay` works as before: a replayed message gets the answers that were recorded with it.
 
-[summary="camel cmd replay compares the calls of a route to external systems: body, headers the route set, calls that are new or gone; --ignore=header:name or calls",summary-hash=16d8d07e]
+[summary="camel cmd replay compares the calls of a route to external systems: body, headers the route set, calls that are new or gone; --ignore=header:name or calls",summary-hash=d864e2b2]
 == Comparing what a route sends
 
 Many routes give no answer that tells much: they end by sending to a queue, or with an insert into a database. The
@@ -347,7 +348,8 @@ command therefore also compares what the route sends to external systems with th
 
 [source,bash]
 ----
-camel cmd replay shop --endpoint=orders --from=recordings/orders --ignore=/sentAt,header:orderTime
+camel cmd replay shop --endpoint=orders --from=recordings/orders \
+    --ignore=/sentAt,header:orderTime
 001  same
 002  different
      sent to kafka://shipping: body /country

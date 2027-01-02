@@ -24,7 +24,7 @@ camel generate rest --input=petstore.yaml --dto --runtime=quarkus --package=com.
 | `--dto` | Also writes Java classes for the data, in the package of `--package` (`model` by default), for the runtime of `--runtime` (`quarkus` by default)
 |===
 
-[summary="camel generate wsdl lists ports and operations; --json CXF options; --route=consumer or producer PAYLOAD YAML routes; --samples with SOAP curl",summary-hash=58496515]
+[summary="camel generate wsdl lists ports and operations; --json CXF options; --route=consumer or producer PAYLOAD YAML routes; --samples with SOAP curl",summary-hash=f6dd4d88]
 == SOAP routes from a WSDL
 
 List the services, ports and operations of a WSDL 1.1 document (a file or a http(s) URL) with SOAP 1.1 or SOAP 1.2
@@ -63,7 +63,8 @@ Kamelet. The user info of an address (`user:password@`) is masked.
 [source,bash]
 ----
 camel generate wsdl orders.wsdl --route=consumer --output=orders-service.camel.yaml
-camel generate wsdl orders.wsdl --route=producer --operation=getOrder --output=orders-client.camel.yaml
+camel generate wsdl orders.wsdl --route=producer --operation=getOrder \
+    --output=orders-client.camel.yaml
 ----
 
 * `consumer` is a SOAP service: a `cxf:` consumer with schema validation, and a `choice` with a `when` per operation

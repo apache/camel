@@ -188,7 +188,7 @@ camel debug pom.xml
 Camel CLI detects `camel-spring-boot-bom`, builds a fat JAR, and launches it in the background
 with debugging enabled — the same experience as debugging plain Camel files.
 
-[summary="Shared display options of debug, trace, cmd send and cmd receive: --show-body, --show-headers, --show-exchange-properties, --pretty, --mask, --prefix",summary-hash=95fce109]
+[summary="Shared display options of debug, trace, cmd send and cmd receive: --show-body, --show-headers, --show-exchange-properties, --pretty, --mask, --prefix",summary-hash=53c497f3]
 == What is shown of a message
 
 `camel debug`, `camel trace`, `camel cmd send` and `camel cmd receive` show messages in the same way, and share the
@@ -217,7 +217,8 @@ For example, to see the exchange properties but not the headers in a trace:
 
 [source,bash]
 ----
-camel trace md-shop --action=dump --show-headers=false --show-exchange-variables=false --show-exchange-properties
+camel trace md-shop --action=dump \
+    --show-headers=false --show-exchange-variables=false --show-exchange-properties
 ----
 
 [source,text]

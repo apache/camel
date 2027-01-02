@@ -26,7 +26,7 @@ It is the https://www.enterpriseintegrationpatterns.com/patterns/messaging/Aggre
 
 | When is a group complete?
 | One or more completions
-| After 10 messages, or after 5 seconds without a new one. See <<_completion>>.
+| After 10 messages, or after 5 seconds without a new one. See <<_completion,When Is a Group Complete?>>
 |===
 
 TIP: To take one message apart and join its parts again, use the xref:split-eip.adoc[Split] EIP alone. It knows when all the parts are done. See <<_split_then_aggregate,Aggregate After a Split>>.

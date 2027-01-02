@@ -139,8 +139,10 @@ The commands you use most:
 
 Every command has `--help`, and the xref:jbang-commands/camel-jbang-commands.adoc[Command Reference] lists them all.
 
-[summary="camel catalog recipe lists or searches catalog recipes, --id for one, Markdown or --json; Browse Recipes in the TUI F2 menu",summary-hash=4fc0c18a]
+[summary="camel catalog recipe lists or searches catalog recipes, --id for one, Markdown or --json; Browse Recipes in the TUI F2 menu",summary-hash=16691b39]
 === Curated pattern recipes
+
+*Since Camel 4.25*
 
 The Camel Catalog includes curated integration-pattern recipes with recommended options, operational pitfalls,
 component requirements and validated YAML route examples. Search or list them from the terminal:
