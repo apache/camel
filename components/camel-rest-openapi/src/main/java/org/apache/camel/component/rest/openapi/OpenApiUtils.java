@@ -32,6 +32,7 @@ import io.swagger.v3.oas.models.media.Content;
 import io.swagger.v3.oas.models.media.MediaType;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.parameters.Parameter;
+import io.swagger.v3.oas.models.responses.ApiResponse;
 import org.apache.camel.CamelContext;
 import org.apache.camel.StartupStep;
 import org.apache.camel.spi.PackageScanClassResolver;
@@ -105,6 +106,62 @@ public class OpenApiUtils {
             }
         }
         return null;
+    }
+
+    /**
+     * The content types of the responses per response code. The value is {@code null} for a response that can have any
+     * content type: one without content, or with a media range (such as application/*).
+     */
+    public Map<String, String> getResponseCodes(Operation operation) {
+        Map<String, String> answer = new HashMap<>();
+        getResponsesPerCode(operation).forEach((code, response) -> {
+            Content content = response.getContent();
+            String contentTypes = null;
+            if (content != null && !content.isEmpty() && content.keySet().stream().noneMatch(c -> c.contains("*"))) {
+                contentTypes = content.keySet().stream().sorted().collect(Collectors.joining(","));
+            }
+            answer.put(code, contentTypes);
+        });
+        return answer;
+    }
+
+    /**
+     * The required headers of the responses per response code
+     */
+    public Map<String, Set<String>> getResponseCodeHeaders(Operation operation) {
+        Map<String, Set<String>> answer = new HashMap<>();
+        getResponsesPerCode(operation).forEach((code, response) -> {
+            if (response.getHeaders() != null) {
+                response.getHeaders().forEach((name, header) -> {
+                    // content-type header should be skipped
+                    if (Boolean.TRUE.equals(header.getRequired()) && !"content-type".equalsIgnoreCase(name)) {
+                        answer.computeIfAbsent(code, k -> new HashSet<>()).add(name);
+                    }
+                });
+            }
+        });
+        return answer;
+    }
+
+    /**
+     * The responses per response code, where a range (such as 4XX) is replaced by its codes that have no response of
+     * their own.
+     */
+    private static Map<String, ApiResponse> getResponsesPerCode(Operation operation) {
+        Map<String, ApiResponse> answer = new HashMap<>();
+        if (operation.getResponses() != null) {
+            answer.putAll(operation.getResponses());
+            operation.getResponses().forEach((code, response) -> {
+                if (code.length() == 3 && code.toUpperCase(Locale.ENGLISH).endsWith("XX")) {
+                    answer.remove(code);
+                    int first = Character.digit(code.charAt(0), 10) * 100;
+                    for (int i = first; i < first + 100; i++) {
+                        answer.putIfAbsent(Integer.toString(i), response);
+                    }
+                }
+            });
+        }
+        return answer;
     }
 
     public Set<String> getRequiredQueryParameters(Operation operation) {

@@ -88,9 +88,10 @@ public final class RestOpenApiComponent extends DefaultComponent implements SSLC
                             + "system properties), not sslContextParameters.",
               label = "common")
     private String specificationUri;
-    @Metadata(description = "The base path of the API, for example `/v3`: the producer puts it before the path of the operation, "
-                            + "and the consumer serves the operations under it. When not set: the context path of the REST "
-                            + "configuration, then the path of the servers URL in the specification, then `/`.",
+    @Metadata(description = "The base path of the API, for example `/v3`: the producer puts it before the path of the "
+                            + "operation, and the consumer serves the operations under it. When not set: the context path "
+                            + "of the REST configuration, then the path of the first servers URL in the specification, "
+                            + "then `/`. The producer uses the path of the servers URL that it takes the host from.",
               label = "common")
     private String basePath = "";
     @Metadata(description = "Name of the component that sends the HTTP requests of the producer, which must implement "
@@ -109,10 +110,11 @@ public final class RestOpenApiComponent extends DefaultComponent implements SSLC
               label = "consumer,advanced")
     private String consumerComponentName;
     @Metadata(description = "The scheme, host and optional port of the server the producer calls, in the form "
-                            + "`http[s]://hostname[:port]`. When not set: an absolute URL of the servers of the operation or of the"
-                            + " specification (with the default values of the server variables), then the scheme, host and port of "
-                            + "the REST configuration, then the scheme, host and port of an http or https specificationUri. The "
-                            + "producer fails to start when none of them gives a host.",
+                            + "`http[s]://hostname[:port]`. When not set: the first absolute URL of the servers of the "
+                            + "operation, or else of the specification (with the default values of the server variables), "
+                            + "then the scheme, host and port of the REST configuration, then the scheme, host and port "
+                            + "of an http or https specificationUri. The producer fails to start when none of them gives "
+                            + "a host.",
               label = "producer")
     private String host;
     @Metadata(description = "The media types the producer accepts in the response, which it sets as the Accept header when the "
@@ -121,9 +123,10 @@ public final class RestOpenApiComponent extends DefaultComponent implements SSLC
                             + "consumer does not use it.",
               label = "producer,advanced")
     private String consumes;
-    @Metadata(description = "The media type of the request body the producer sends, which it sets as the Content-Type header when"
-                            + " the message has none, such as `application/json`. When not set: the content types of the "
-                            + "requestBody of the operation in the specification. The consumer does not use it.",
+    @Metadata(description = "The media type of the request body the producer sends, which it sets as the Content-Type "
+                            + "header when the message has none, such as `application/json`. When not set: "
+                            + "`application/json` if the requestBody of the operation in the specification has that "
+                            + "content type, or else its first content type. The consumer does not use it.",
               label = "producer,advanced")
     private String produces;
     @Metadata(label = "consumer,advanced",
@@ -141,9 +144,10 @@ public final class RestOpenApiComponent extends DefaultComponent implements SSLC
                             + "clientRequestValidation option of the REST configuration turns it on too.")
     private boolean clientRequestValidation;
     @Metadata(label = "consumer",
-              description = "Whether the consumer checks the response of the route: a body with a JSON Content-Type that does not"
-                            + " parse is answered with HTTP 500. The response Content-Type and headers are not checked against the "
-                            + "specification. The clientResponseValidation option of the REST configuration turns it on too.")
+              description = "Whether the consumer checks the response of the route: a Content-Type that the "
+                            + "specification does not list for the response code, a missing required header, or a body "
+                            + "with a JSON Content-Type that does not parse is answered with HTTP 500. The "
+                            + "clientResponseValidation option of the REST configuration turns it on too.")
     private boolean clientResponseValidation;
     @Metadata(label = "producer",
               description = "Whether the producer checks the message against the operation in the specification before it sends "
@@ -400,7 +404,8 @@ public final class RestOpenApiComponent extends DefaultComponent implements SSLC
     /**
      * The base path of the API, for example {@code /v3}: the producer puts it before the path of the operation, and the
      * consumer serves the operations under it. When not set: the context path of the REST configuration, then the path
-     * of the servers URL in the specification, then {@code /}.
+     * of the first servers URL in the specification, then {@code /}. The producer uses the path of the servers URL that
+     * it takes the host from.
      */
     public void setBasePath(final String basePath) {
         this.basePath = basePath;
@@ -438,10 +443,10 @@ public final class RestOpenApiComponent extends DefaultComponent implements SSLC
 
     /**
      * The scheme, host and optional port of the server the producer calls, in the form {@code
-     * http[s]://hostname[:port]}. When not set: an absolute URL of the servers of the operation or of the specification
-     * (with the default values of the server variables), then the scheme, host and port of the REST configuration, then
-     * the scheme, host and port of an http or https specificationUri. The producer fails to start when none of them
-     * gives a host.
+     * http[s]://hostname[:port]}. When not set: the first absolute URL of the servers of the operation, or else of the
+     * specification (with the default values of the server variables), then the scheme, host and port of the REST
+     * configuration, then the scheme, host and port of an http or https specificationUri. The producer fails to start
+     * when none of them gives a host.
      */
     public void setHost(final String host) {
         this.host = isHostParam(host);
@@ -449,8 +454,9 @@ public final class RestOpenApiComponent extends DefaultComponent implements SSLC
 
     /**
      * The media type of the request body the producer sends, which it sets as the Content-Type header when the message
-     * has none, such as {@code application/json}. When not set: the content types of the requestBody of the operation
-     * in the specification. The consumer does not use it.
+     * has none, such as {@code application/json}. When not set: {@code application/json} if the requestBody of the
+     * operation in the specification has that content type, or else its first content type. The consumer does not use
+     * it.
      */
     public void setProduces(final String produces) {
         this.produces = isMediaRange(produces, "produces");
@@ -522,9 +528,9 @@ public final class RestOpenApiComponent extends DefaultComponent implements SSLC
     }
 
     /**
-     * Whether the consumer checks the response of the route: a body with a JSON Content-Type that does not parse is
-     * answered with HTTP 500. The response Content-Type and headers are not checked against the specification. The
-     * clientResponseValidation option of the REST configuration turns it on too.
+     * Whether the consumer checks the response of the route: a Content-Type that the specification does not list for
+     * the response code, a missing required header, or a body with a JSON Content-Type that does not parse is answered
+     * with HTTP 500. The clientResponseValidation option of the REST configuration turns it on too.
      */
     public void setClientResponseValidation(boolean clientResponseValidation) {
         this.clientResponseValidation = clientResponseValidation;

@@ -18,7 +18,6 @@ package org.apache.camel.component.rest.openapi;
 
 import java.io.InputStream;
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -44,7 +43,6 @@ import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import io.swagger.v3.oas.models.security.SecurityScheme.In;
-import io.swagger.v3.oas.models.servers.Server;
 import io.swagger.v3.parser.OpenAPIV3Parser;
 import io.swagger.v3.parser.core.models.ParseOptions;
 import io.swagger.v3.parser.core.models.SwaggerParseResult;
@@ -130,10 +128,11 @@ public final class RestOpenApiEndpoint extends DefaultEndpoint implements RouteT
      */
     Map<String, Object> parameters = Collections.emptyMap();
 
-    @UriParam(description = "The base path of the API, for example `/v3`: the producer puts it before the path of the operation, "
-                            + "and the consumer serves the operations under it. When not set: the component option, then the "
-                            + "context path of the REST configuration, then the path of the servers URL in the specification, then "
-                            + "`/`.",
+    @UriParam(description = "The base path of the API, for example `/v3`: the producer puts it before the path of the "
+                            + "operation, and the consumer serves the operations under it. When not set: the component "
+                            + "option, then the context path of the REST configuration, then the path of the first "
+                            + "servers URL in the specification, then `/`. The producer uses the path of the servers URL "
+                            + "that it takes the host from.",
               label = "common")
     private String basePath;
     @UriParam(description = "Name of the component that sends the HTTP requests of the producer, which must implement "
@@ -152,10 +151,11 @@ public final class RestOpenApiEndpoint extends DefaultEndpoint implements RouteT
               label = "consumer,advanced")
     private String consumerComponentName;
     @UriParam(description = "The scheme, host and optional port of the server the producer calls, in the form "
-                            + "`http[s]://hostname[:port]`. When not set: the component option, then an absolute URL of the servers"
-                            + " of the operation or of the specification (with the default values of the server variables), then "
-                            + "the scheme, host and port of the REST configuration, then the scheme, host and port of an http or "
-                            + "https specificationUri. The producer fails to start when none of them gives a host.",
+                            + "`http[s]://hostname[:port]`. When not set: the component option, then the first absolute "
+                            + "URL of the servers of the operation, or else of the specification (with the default values "
+                            + "of the server variables), then the scheme, host and port of the REST configuration, then "
+                            + "the scheme, host and port of an http or https specificationUri. The producer fails to "
+                            + "start when none of them gives a host.",
               label = "producer")
     private String host;
     @UriPath(description = "The operationId of the operation in the specification that the producer calls. Required for the "
@@ -170,10 +170,10 @@ public final class RestOpenApiEndpoint extends DefaultEndpoint implements RouteT
                             + "in the specification. The consumer does not use it.",
               label = "producer")
     private String consumes;
-    @UriParam(description = "The media type of the request body the producer sends, which it sets as the Content-Type header when"
-                            + " the message has none, such as `application/json`. When not set: the component option, then the "
-                            + "content types of the requestBody of the operation in the specification. The consumer does not use "
-                            + "it.",
+    @UriParam(description = "The media type of the request body the producer sends, which it sets as the Content-Type "
+                            + "header when the message has none, such as `application/json`. When not set: the component "
+                            + "option, then `application/json` if the requestBody of the operation in the specification "
+                            + "has that content type, or else its first content type. The consumer does not use it.",
               label = "producer")
     private String produces;
     @UriPath(description = "The OpenAPI 3.x specification document, JSON or YAML, by default `openapi.json` on the classpath. "
@@ -200,9 +200,10 @@ public final class RestOpenApiEndpoint extends DefaultEndpoint implements RouteT
                             + "clientRequestValidation option of the REST configuration turns it on too.")
     private boolean clientRequestValidation;
     @UriParam(label = "consumer",
-              description = "Whether the consumer checks the response of the route: a body with a JSON Content-Type that does not"
-                            + " parse is answered with HTTP 500. The response Content-Type and headers are not checked against the "
-                            + "specification. The clientResponseValidation option of the REST configuration turns it on too.")
+              description = "Whether the consumer checks the response of the route: a Content-Type that the "
+                            + "specification does not list for the response code, a missing required header, or a body "
+                            + "with a JSON Content-Type that does not parse is answered with HTTP 500. The "
+                            + "clientResponseValidation option of the REST configuration turns it on too.")
     private boolean clientResponseValidation;
     @UriParam(label = "producer",
               description = "Whether the producer checks the message against the operation in the specification before it sends "
@@ -587,7 +588,8 @@ public final class RestOpenApiEndpoint extends DefaultEndpoint implements RouteT
     /**
      * The base path of the API, for example {@code /v3}: the producer puts it before the path of the operation, and the
      * consumer serves the operations under it. When not set: the component option, then the context path of the REST
-     * configuration, then the path of the servers URL in the specification, then {@code /}.
+     * configuration, then the path of the first servers URL in the specification, then {@code /}. The producer uses the
+     * path of the servers URL that it takes the host from.
      */
     public void setBasePath(final String basePath) {
         this.basePath = basePath;
@@ -627,10 +629,10 @@ public final class RestOpenApiEndpoint extends DefaultEndpoint implements RouteT
 
     /**
      * The scheme, host and optional port of the server the producer calls, in the form {@code
-     * http[s]://hostname[:port]}. When not set: the component option, then an absolute URL of the servers of the
-     * operation or of the specification (with the default values of the server variables), then the scheme, host and
-     * port of the REST configuration, then the scheme, host and port of an http or https specificationUri. The producer
-     * fails to start when none of them gives a host.
+     * http[s]://hostname[:port]}. When not set: the component option, then the first absolute URL of the servers of the
+     * operation, or else of the specification (with the default values of the server variables), then the scheme, host
+     * and port of the REST configuration, then the scheme, host and port of an http or https specificationUri. The
+     * producer fails to start when none of them gives a host.
      */
     public void setHost(final String host) {
         this.host = isHostParam(host);
@@ -648,8 +650,9 @@ public final class RestOpenApiEndpoint extends DefaultEndpoint implements RouteT
 
     /**
      * The media type of the request body the producer sends, which it sets as the Content-Type header when the message
-     * has none, such as {@code application/json}. When not set: the component option, then the content types of the
-     * requestBody of the operation in the specification. The consumer does not use it.
+     * has none, such as {@code application/json}. When not set: the component option, then {@code application/json} if
+     * the requestBody of the operation in the specification has that content type, or else its first content type. The
+     * consumer does not use it.
      */
     public void setProduces(final String produces) {
         this.produces = produces;
@@ -702,9 +705,9 @@ public final class RestOpenApiEndpoint extends DefaultEndpoint implements RouteT
     }
 
     /**
-     * Whether the consumer checks the response of the route: a body with a JSON Content-Type that does not parse is
-     * answered with HTTP 500. The response Content-Type and headers are not checked against the specification. The
-     * clientResponseValidation option of the REST configuration turns it on too.
+     * Whether the consumer checks the response of the route: a Content-Type that the specification does not list for
+     * the response code, a missing required header, or a body with a JSON Content-Type that does not parse is answered
+     * with HTTP 500. The clientResponseValidation option of the REST configuration turns it on too.
      */
     public void setClientResponseValidation(boolean clientResponseValidation) {
         this.clientResponseValidation = clientResponseValidation;
@@ -825,7 +828,7 @@ public final class RestOpenApiEndpoint extends DefaultEndpoint implements RouteT
 
         Map<String, Object> params = determineEndpointParameters(openapi, operation);
         boolean hasHost = params.containsKey("host");
-        String basePath = determineBasePath(openapi);
+        String basePath = determineBasePath(openapi, operation);
         String componentEndpointUri = "rest:" + method + ":" + basePath + ":" + uriTemplate;
 
         // include all distinguishing options in the URI so each unique combination
@@ -878,6 +881,13 @@ public final class RestOpenApiEndpoint extends DefaultEndpoint implements RouteT
     }
 
     String determineBasePath(final OpenAPI openapi) {
+        return determineBasePath(openapi, null);
+    }
+
+    /**
+     * @param operation the operation that the producer calls, or {@code null} for the consumer
+     */
+    String determineBasePath(final OpenAPI openapi, final Operation operation) {
         if (isNotEmpty(basePath)) {
             return basePath;
         }
@@ -893,6 +903,14 @@ public final class RestOpenApiEndpoint extends DefaultEndpoint implements RouteT
         final String restConfigurationBasePath = restConfiguration.getContextPath();
         if (isNotEmpty(restConfigurationBasePath)) {
             return restConfigurationBasePath;
+        }
+
+        // the producer takes the host and the base path from the same server
+        if (operation != null) {
+            final URI server = determineServer(openapi, operation);
+            if (server != null) {
+                return RestOpenApiHelper.getBasePath(server);
+            }
         }
 
         // Only fall back to DEFAULT_BASE_PATH when there are no servers entries at all.
@@ -950,7 +968,10 @@ public final class RestOpenApiEndpoint extends DefaultEndpoint implements RouteT
         List<String> specificationLevelProducers = new ArrayList<>();
         Set<String> operationLevelProducers = new HashSet<>();
         if (operation.getRequestBody() != null && operation.getRequestBody().getContent() != null) {
-            operationLevelProducers.addAll(operation.getRequestBody().getContent().keySet());
+            String contentType = selectRequestContentType(operation.getRequestBody().getContent().keySet());
+            if (contentType != null) {
+                operationLevelProducers.add(contentType);
+            }
         }
 
         final String determinedProducers = determineOption(specificationLevelProducers, operationLevelProducers,
@@ -1019,41 +1040,10 @@ public final class RestOpenApiEndpoint extends DefaultEndpoint implements RouteT
             return componentHost;
         }
 
-        URI absoluteURI = null;
-        URI relativeURI = null;
-        Set<URI> operationURIs = getURIs(operation.getServers());
-        // Check if at least one of them is absolute:
-        Optional<URI> opURI = operationURIs.stream().filter(URI::isAbsolute).findFirst();
-        if (opURI.isEmpty()) {
-            // look for absolute at api level + possible relative URI for the operation
-            Set<URI> apiURIs = getURIs(openApi.getServers());
-            for (URI uri : apiURIs) {
-                if (uri.isAbsolute()) {
-                    absoluteURI = uri;
-                } else {
-                    relativeURI = uri;
-                }
-            }
-            for (URI uri : operationURIs) {
-                if (absoluteURI != null) {
-                    absoluteURI = absoluteURI.resolve(uri);
-                } else if (relativeURI != null && !relativeURI.equals(uri)) {
-                    // concatenate the relativeURIs
-                    relativeURI = relativeURI.resolve(uri);
-                } else {
-                    relativeURI = uri;
-                }
-            }
-        } else {
-            absoluteURI = opURI.get();
-        }
-        if (absoluteURI != null) {
-            String scheme = absoluteURI.getScheme();
-            String host = absoluteURI.getHost();
-            int port = absoluteURI.getPort();
-            if (isNotEmpty(scheme) && isNotEmpty(host)) {
-                return scheme + "://" + host + (port > 0 ? ":" + port : "");
-            }
+        final URI server = determineServer(openApi, operation);
+        if (server != null && isNotEmpty(server.getScheme()) && isNotEmpty(server.getHost())) {
+            int port = server.getPort();
+            return server.getScheme() + "://" + server.getHost() + (port > 0 ? ":" + port : "");
         }
 
         final CamelContext camelContext = getCamelContext();
@@ -1087,18 +1077,34 @@ public final class RestOpenApiEndpoint extends DefaultEndpoint implements RouteT
                                         + "` component and there is no global RestConfiguration with those properties");
     }
 
-    private Set<URI> getURIs(List<Server> servers) {
-        Set<URI> uris = new HashSet<>();
-        if (servers != null) {
-            for (Server server : servers) {
-                try {
-                    uris.add(new URI(RestOpenApiHelper.parseVariables(server.getUrl(), server)));
-                } catch (URISyntaxException e) {
-                    // ignore
-                }
+    /**
+     * The URL of the server that the operation is called on, which gives both the host and the base path. The servers
+     * of the operation replace the ones of the specification, and a relative URL is on the host of the specification.
+     */
+    private static URI determineServer(OpenAPI openApi, Operation operation) {
+        final URI server = RestOpenApiHelper.getProducerServerUri(openApi.getServers());
+        final URI operationServer = RestOpenApiHelper.getProducerServerUri(operation.getServers());
+        if (operationServer == null) {
+            return server;
+        }
+        return server != null ? server.resolve(operationServer) : operationServer;
+    }
+
+    /**
+     * Selects the content type of the request body, as only one can be sent: application/json if the operation accepts
+     * it, or else the first one that is not a media range (such as application/*).
+     */
+    private static String selectRequestContentType(Set<String> contentTypes) {
+        String answer = null;
+        for (String contentType : contentTypes) {
+            if ("application/json".equalsIgnoreCase(before(contentType, ";", contentType).trim())) {
+                return contentType;
+            }
+            if (answer == null || answer.contains("*") && !contentType.contains("*")) {
+                answer = contentType;
             }
         }
-        return uris;
+        return answer;
     }
 
     String literalPathParameterValue(final Parameter parameter) {

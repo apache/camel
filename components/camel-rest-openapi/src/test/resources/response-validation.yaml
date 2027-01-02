@@ -1,0 +1,94 @@
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License.  You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+openapi: 3.0.0
+info:
+  title: Response validation test API
+  version: 1.0.0
+paths:
+  /orders:
+    get:
+      operationId: getOrder
+      responses:
+        '200':
+          description: The order
+          headers:
+            X-Total:
+              $ref: '#/components/headers/Total'
+            X-Optional:
+              schema:
+                type: integer
+            Content-Type:
+              required: true
+              schema:
+                type: string
+          content:
+            application/json; charset=utf-8:
+              schema:
+                type: object
+            application/xml:
+              schema:
+                type: object
+        '202':
+          description: Any content type
+          content:
+            '*/*':
+              schema:
+                type: object
+        '203':
+          description: Any application content type
+          content:
+            application/*:
+              schema:
+                type: object
+        '204':
+          description: No content
+        '409':
+          description: A response of its own in the range
+          content:
+            text/csv:
+              schema:
+                type: string
+        4XX:
+          $ref: '#/components/responses/ClientError'
+        default:
+          description: Any other error
+          content:
+            application/problem+json:
+              schema:
+                type: object
+components:
+  schemas:
+    Order:
+      type: object
+  headers:
+    Total:
+      required: true
+      schema:
+        type: integer
+  responses:
+    ClientError:
+      description: The request is refused
+      headers:
+        X-Reason:
+          required: true
+          schema:
+            type: string
+      content:
+        text/plain:
+          schema:
+            type: string
