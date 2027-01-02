@@ -18,8 +18,11 @@ package org.apache.camel.component.iggy;
 
 import java.math.BigInteger;
 import java.time.Duration;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
@@ -31,6 +34,8 @@ import org.apache.camel.support.task.Tasks;
 import org.apache.camel.support.task.budget.Budgets;
 import org.apache.iggy.client.blocking.IggyBaseClient;
 import org.apache.iggy.consumergroup.Consumer;
+import org.apache.iggy.consumergroup.ConsumerGroupAssignment;
+import org.apache.iggy.consumergroup.ConsumerGroupDetails;
 import org.apache.iggy.identifier.ConsumerId;
 import org.apache.iggy.identifier.StreamId;
 import org.apache.iggy.identifier.TopicId;
@@ -53,6 +58,10 @@ public class IggyFetchRecords implements Runnable {
     private volatile boolean running;
     private final AtomicBoolean polling = new AtomicBoolean(false);
     private BigInteger offset;
+    // pollingStrategy=last: the partitions that are polled from the stored offset from now on
+    private final Set<Long> startedPartitions = new HashSet<>();
+    private Long partitionsCount;
+    private boolean allPartitionsStarted;
 
     public IggyFetchRecords(IggyConsumer iggyConsumer, IggyEndpoint endpoint, IggyConfiguration configuration,
                             IggyClientConnectionPool iggyClientConnectionPool,
@@ -148,22 +157,29 @@ public class IggyFetchRecords implements Runnable {
     }
 
     private PolledMessages poll(IggyBaseClient client, StreamId streamId, TopicId topicId, ConsumerId consumerId) {
-        PolledMessages polledMessages;
+        Consumer group = Consumer.group(consumerId);
+        PolledMessages polledMessages = null;
         if (configuration.isAutoCommit()) {
-            polledMessages = client.messages()
-                    .pollMessages(streamId,
-                            topicId,
-                            Optional.ofNullable(configuration.getPartitionId()),
-                            Consumer.group(consumerId),
-                            resolvePollingStrategy(),
-                            configuration.getPollBatchSize(),
-                            configuration.isAutoCommit());
+            if ("last".equals(configuration.getPollingStrategy())) {
+                polledMessages = pollLastMessagesOfNewPartition(client, streamId, topicId, consumerId, group);
+            }
+            if (polledMessages == null) {
+                // the messages after the stored offset, or from the first message (pollingStrategy=first) if there is none
+                polledMessages = client.messages()
+                        .pollMessages(streamId,
+                                topicId,
+                                Optional.ofNullable(configuration.getPartitionId()),
+                                group,
+                                PollingStrategy.next(),
+                                configuration.getPollBatchSize(),
+                                true);
+            }
         } else {
             polledMessages = client.messages()
                     .pollMessages(streamId,
                             topicId,
                             Optional.ofNullable(configuration.getPartitionId()),
-                            Consumer.group(consumerId),
+                            group,
                             PollingStrategy.offset(offset),
                             configuration.getPollBatchSize(),
                             false);
@@ -174,15 +190,52 @@ public class IggyFetchRecords implements Runnable {
         return polledMessages;
     }
 
-    private PollingStrategy resolvePollingStrategy() {
-        switch (configuration.getPollingStrategy()) {
-            case "first":
-                return PollingStrategy.first();
-            case "last":
-                return PollingStrategy.last();
-            default:
-                return PollingStrategy.next();
+    /**
+     * Polls the last messages of a partition of this consumer for which the group has no stored offset yet. This is
+     * done once for a partition: a partition without messages is then polled from its first message.
+     *
+     * @return the messages, or null if each partition of this consumer has its start
+     */
+    private PolledMessages pollLastMessagesOfNewPartition(
+            IggyBaseClient client, StreamId streamId, TopicId topicId, ConsumerId consumerId, Consumer group) {
+        if (allPartitionsStarted) {
+            return null;
         }
+
+        Long partitionId = configuration.getPartitionId();
+        List<Long> partitions = partitionId != null
+                ? List.of(partitionId)
+                : client.consumerGroups().syncConsumerGroup(streamId, topicId, consumerId)
+                        .map(ConsumerGroupAssignment::partitions).orElse(List.of());
+        for (Long partition : partitions) {
+            if (startedPartitions.contains(partition)) {
+                continue;
+            }
+            Optional<Long> id = Optional.of(partition);
+            PolledMessages polledMessages = null;
+            if (client.consumerOffsets().getConsumerOffset(streamId, topicId, id, group).isEmpty()) {
+                polledMessages = client.messages().pollMessages(streamId, topicId, id, group,
+                        PollingStrategy.last(), configuration.getPollBatchSize(), true);
+                if (!partition.equals(polledMessages.partitionId())) {
+                    // the server has just given the partition to another member of the group
+                    continue;
+                }
+            }
+            startedPartitions.add(partition);
+            if (polledMessages != null && !polledMessages.messages().isEmpty()) {
+                return polledMessages;
+            }
+        }
+
+        // the other partitions belong to other members of the group now, but this consumer may get them later
+        if (partitionsCount == null) {
+            partitionsCount = partitionId != null
+                    ? 1L
+                    : client.consumerGroups().getConsumerGroup(streamId, topicId, consumerId)
+                            .map(ConsumerGroupDetails::partitionsCount).orElse(null);
+        }
+        allPartitionsStarted = partitionsCount != null && startedPartitions.size() >= partitionsCount;
+        return null;
     }
 
     private Exchange createExchange(Message message) {

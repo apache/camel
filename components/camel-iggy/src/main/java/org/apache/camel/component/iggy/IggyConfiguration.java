@@ -108,9 +108,10 @@ public class IggyConfiguration implements Cloneable {
                             + " before it interrupts the thread.")
     private int shutdownTimeout = 30000;
     @UriParam(label = "consumer", defaultValue = "next", enums = "next,first,last",
-              description = "Where the consumer polls from when autoCommit is true: next polls the messages after the offset"
-                            + " stored for the consumer group, first the first messages of the partition, and last the last"
-                            + " messages of the partition.")
+              description = "Where the consumer starts when autoCommit is true and the server has no offset stored for the"
+                            + " consumer group: next and first start with the first message of each partition, and last with"
+                            + " the last messages of each partition, at most pollBatchSize. With a stored offset, such as"
+                            + " after a restart, the consumer always continues with the messages after it.")
     private String pollingStrategy = "next";
     @UriParam(defaultValue = "TCP", enums = "TCP,HTTP",
               description = "The transport that the client uses to connect to the Iggy server.")
@@ -369,8 +370,10 @@ public class IggyConfiguration implements Cloneable {
     }
 
     /**
-     * Where the consumer polls from when autoCommit is true: next polls the messages after the offset stored for the
-     * consumer group, first the first messages of the partition, and last the last messages of the partition.
+     * Where the consumer starts when autoCommit is true and the server has no offset stored for the consumer group:
+     * next and first start with the first message of each partition, and last with the last messages of each partition,
+     * at most pollBatchSize. With a stored offset, such as after a restart, the consumer always continues with the
+     * messages after it.
      */
     public void setPollingStrategy(String pollingStrategy) {
         this.pollingStrategy = pollingStrategy;

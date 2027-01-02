@@ -546,10 +546,12 @@ public interface IggyEndpointBuilderFactory {
             return this;
         }
         /**
-         * Where the consumer polls from when autoCommit is true: next polls the
-         * messages after the offset stored for the consumer group, first the
-         * first messages of the partition, and last the last messages of the
-         * partition.
+         * Where the consumer starts when autoCommit is true and the server has
+         * no offset stored for the consumer group: next and first start with
+         * the first message of each partition, and last with the last messages
+         * of each partition, at most pollBatchSize. With a stored offset, such
+         * as after a restart, the consumer always continues with the messages
+         * after it.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
