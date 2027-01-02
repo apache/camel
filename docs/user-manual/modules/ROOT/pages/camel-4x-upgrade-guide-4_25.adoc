@@ -3925,6 +3925,21 @@ of an endpoint option, no endpoint is created for each value of the header, and 
 warning by default, and fails the startup with `camel.main.profile = prod` unless you relax
 `camel.security.insecureDevPolicy`.
 
+=== camel-ftp - a streamed file is moved or deleted when the route does not read all of it
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With `streamDownload=true` and stream caching off for the route, the ftp and ftps consumer now moves or deletes a file
+when the route completes without reading it to the end. Since Camel 4.22, such a file stayed in the folder when it was
+large, as the server replies with an error (such as 426) when Camel closes the download early, and the file could be
+consumed again. When the route failed without reading the whole file, `moveFailed` was skipped for the same reason, and
+now takes effect. With stream caching on, which is the default, Camel reads the whole file before the first step, so
+nothing changes.
+
+A file whose download breaks off while the route reads it is still not moved or deleted, also not by `moveFailed`. Camel
+only knows this when the route reads to the end of the stream, or a read fails. A route that needs the whole file must
+therefore read until the end of the stream, and not stop when `InputStream.available()` returns 0.
+
 === camel-ftp - streamDownload with stepwise fails at start
 
 [.upgrade-impact-behavior]#Behavior change#
@@ -3932,6 +3947,22 @@ warning by default, and fails the startup with `camel.main.profile = prod` unles
 The ftp and ftps consumer cannot use `streamDownload=true` together with `stepwise=true` (the default) when no
 `localWorkDirectory` is set. The consumer now fails at start with a message that says to set `stepwise=false`. Before,
 the route started, and each poll logged a WARN that the file could not be retrieved, so the route never processed a file.
+
+=== camel-ftp, camel-mina-sftp - streamDownload with doneFileName keeps the done file when the download fails
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With `streamDownload=true` and `doneFileName`, the ftp and ftps consumer now reads the reply of the server to the download
+before it deletes the done file. When the download failed, the file and its done file both stay, and the file is polled
+again. With `idempotent=true`, it is polled again only when the route failed, as otherwise the file is already in the
+idempotent repository. Before, the done file was deleted first, so the file was not polled again, and with
+`sendNoop=false` a file that the server had cut short was moved or deleted as if it were complete.
+
+The sftp and mina-sftp consumers now also keep the done file when the stream of the file cannot be closed, such as when
+the connection is lost. As before, the file is then not moved or deleted, but it is now polled again, also when the route
+has already processed it.
+
+With `preMove`, the done file is still deleted, as the file is no longer where it is polled from.
 
 === camel-ftp, camel-mina-sftp, camel-azure-files, camel-smb - activePortRange, reconnect attempts, sftp compression and other option fixes
 

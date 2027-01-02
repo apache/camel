@@ -29,7 +29,8 @@ import java.util.Set;
  * (for example the read lock was not acquired). The last file of the poll then does not delete the done file, so the
  * next poll consumes the files left, and any other file of the directory, as it does whenever the done file is there. A
  * file that was taken and failed is not left: as before, the done file is deleted after the last file of the poll
- * unless that file failed. A file whose exchange was cut off by a route stop did not fail, and is left.
+ * unless that file failed. A file whose exchange was cut off by a route stop did not fail, and is left. So is a file
+ * that could not be released, as its streamed download failed.
  * <p>
  * The files of a poll can complete on another thread while the next poll runs (the route continues asynchronously), so
  * the last file of a poll checks the done files kept by its own poll as well as those kept by the current poll (see
@@ -144,7 +145,8 @@ final class GenericFileKeptDoneFiles {
         }
 
         /**
-         * Keeps the done file, as a file of this poll was cut off by a route stop, and is to be polled again.
+         * Keeps the done file, as a file of this poll is to be polled again: it was cut off by a route stop, or could
+         * not be released as its download failed.
          */
         void keep(String doneFileName) {
             synchronized (GenericFileKeptDoneFiles.this) {

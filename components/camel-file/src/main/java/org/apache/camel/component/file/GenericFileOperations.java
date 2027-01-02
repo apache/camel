@@ -97,6 +97,11 @@ public interface GenericFileOperations<T> {
 
     /**
      * Releases the resources consumed by a retrieved file
+     * <p>
+     * This can be called more than once for the same file: with a done file, the file is released before the done file
+     * is deleted, and again when the file is committed, rolled back or aborted. A later call has nothing left to
+     * release, and must not wait for the server. When the first call fails, the file is not moved or deleted, and its
+     * done file is kept.
      *
      * @param  exchange                            exchange with the content of the file
      * @throws GenericFileOperationFailedException can be thrown

@@ -316,6 +316,9 @@ public class GenericFileOnCompletion<T> implements Synchronization {
             }
         }
 
+        if (!releaseBeforeDoneFile(processStrategy, exchange, file, "Error during commit")) {
+            return;
+        }
         handleDoneFile(exchange);
 
         try {
@@ -359,6 +362,9 @@ public class GenericFileOnCompletion<T> implements Synchronization {
         // on rollback,
         // we should leave the done file so we can retry
         if (endpoint.getMoveFailed() != null) {
+            if (!releaseBeforeDoneFile(processStrategy, exchange, file, "Error during rollback")) {
+                return;
+            }
             handleDoneFile(exchange);
         }
 
@@ -367,6 +373,44 @@ public class GenericFileOnCompletion<T> implements Synchronization {
         } catch (Exception e) {
             handleException("Error during rollback", exchange, e);
         }
+    }
+
+    /**
+     * Releases the retrieved file before its done file is deleted, as the release of a streamed download can tell that
+     * the download failed. The file and its done file then stay, to be polled again (with preMove only the file stays).
+     *
+     * @return <code>false</code> when the release failed: the failure is reported, and the file is given up, so it must
+     *         not be committed or rolled back
+     */
+    private boolean releaseBeforeDoneFile(
+            GenericFileProcessStrategy<T> processStrategy, Exchange exchange, GenericFile<T> file, String message) {
+        if (endpoint.getDoneFileName() == null || endpoint.isNoop()) {
+            return true;
+        }
+        // with preMove the file is no longer where it is polled from, so its done file is not needed any more
+        boolean keep = endpoint.getPreMove() == null;
+        try {
+            operations.releaseRetrievedFileResources(exchange);
+            return true;
+        } catch (Exception e) {
+            if (keep && keptDoneFiles != null) {
+                // the last file of the poll may complete after this one, and must not delete the done file this one needs
+                keptDoneFiles.keep(endpoint.createDoneFileName(absoluteFileName));
+            }
+            handleException(message + (keep ? ". The file and its done file are" : ". The file is") + " left in place: " + file,
+                    exchange, e);
+        }
+        try {
+            // a commit or rollback would release the file again, which can succeed as the stream is then already closed,
+            // and so would move or delete the file
+            processStrategy.abort(operations, endpoint, exchange, file);
+        } catch (Exception e) {
+            handleException("Error during abort", exchange, e);
+        }
+        if (!keep) {
+            handleDoneFile(exchange);
+        }
+        return false;
     }
 
     protected void handleDoneFile(Exchange exchange) {
