@@ -11,35 +11,16 @@
 //Manually maintained attributes
 :group: Kubernetes
 
-The Kubernetes Pods component is one of xref:kubernetes-summary.adoc[Kubernetes Components] which
-provides a producer to execute Kubernetes Pods operations and a consumer to consume events related to Pod Objects.
+Notice when a pod has a problem, and start, find and delete pods.
 
-See xref:kubernetes-summary.adoc#_connecting_to_the_cluster[Connecting to the cluster] for the login, and for the role that a pod needs.
+It is one of the xref:kubernetes-summary.adoc[Kubernetes components]. See xref:kubernetes-summary.adoc#_connecting_to_the_cluster[Connecting to the cluster] for the login, and for the role that a pod needs.
 
 include::partial$component-facts.adoc[]
 
-include::partial$component-options-links.adoc[]
+[summary="Consumer kubernetes-pods:local with namespace; groovy filter on containerStatuses waiting reason CrashLoopBackOff or ImagePullBackOff",summary-hash=b971d6d5]
+== [[_kubernetes_pods_producer_examples]]Example
 
-[summary="Producer operations of the component: list, get, create, update and delete pods",summary-hash=e3b0c442]
-== Usage
-
-[summary="The operation values: listPods, listPodsByLabels, getPod, createPod, updatePod and deletePod",summary-hash=355761fd]
-=== Supported producer operation
-
-- `listPods`
-- `listPodsByLabels`
-- `getPod`
-- `createPod`
-- `updatePod`
-- `deletePod`
-
-[summary="Producer examples for listing pods, and a consumer example watching pod events",summary-hash=e3b0c442]
-== Examples
-
-[summary="listPods in Java, XML and YAML; listPodsByLabels with a Map in the CamelKubernetesPodsLabels header for the label selector",summary-hash=75d65eb3]
-=== Kubernetes Pods Producer Examples
-
-- `listPods`: this operation lists the pods on a kubernetes cluster
+Tell the team when a pod in the namespace `shop` does not come up:
 
 [tabs]
 ====
@@ -47,9 +28,12 @@ Java::
 +
 [source,java]
 ----
-from("direct:list")
-    .to("kubernetes-pods:local?operation=listPods")
-    .to("mock:result");
+from("kubernetes-pods:local?namespace=shop")
+    .filter().groovy("""
+        body.status.containerStatuses.any { it.state.waiting?.reason in
+            ['CrashLoopBackOff', 'ImagePullBackOff'] }""")
+        .log("Pod ${body.metadata.name} does not start")
+    .end();
 ----
 
 XML::
@@ -57,67 +41,14 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="direct:list"/>
-  <to uri="kubernetes-pods:local?operation=listPods"/>
-  <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:list
-      steps:
-        - to:
-            uri: kubernetes-pods:local
-            parameters:
-              operation: listPods
-        - to:
-            uri: mock:result
-----
-====
-
-This operation returns a list of pods from your cluster
-
-- `listPodsByLabels`: this operation lists the pods by labels on a kubernetes cluster
-
-._Java-only: sets a Map header for label selection_
-[source,java]
-----
-from("direct:listByLabels")
-    .process(exchange -> {
-        exchange.getIn().setHeader("CamelKubernetesPodsLabels",
-            Map.of("key1", "value1", "key2", "value2"));
-    })
-    .to("kubernetes-pods:local?operation=listPodsByLabels")
-    .to("mock:result");
-----
-
-This operation returns a list of pods from your cluster using a label selector (with key1 and key2, with value value1 and value2)
-
-[summary="Consumer of pod events in Java, XML and YAML; narrow the watch with namespace, resourceName, labelKey and labelValue",summary-hash=831ff660]
-=== Kubernetes Pods Consumer Example
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("kubernetes-pods:local")
-    .to("log:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="kubernetes-pods:local"/>
-  <to uri="log:result"/>
+  <from uri="kubernetes-pods:local?namespace=shop"/>
+  <filter>
+    <groovy>
+      body.status.containerStatuses.any { it.state.waiting?.reason in
+          ['CrashLoopBackOff', 'ImagePullBackOff'] }
+    </groovy>
+    <log message="Pod ${body.metadata.name} does not start"/>
+  </filter>
 </route>
 ----
 
@@ -128,20 +59,281 @@ YAML::
 - route:
     from:
       uri: kubernetes-pods:local
+      parameters:
+        namespace: shop
       steps:
-        - to:
-            uri: log:result
+        - filter:
+            expression:
+              groovy:
+                expression: |-
+                  body.status.containerStatuses.any { it.state.waiting?.reason in
+                      ['CrashLoopBackOff', 'ImagePullBackOff'] }
+            steps:
+              - log:
+                  message: "Pod ${body.metadata.name} does not start"
 ----
 ====
 
-This consumer returns a message per event received for all Pods from all namespaces in the cluster.
+* The message body is a `Pod` of the Kubernetes client. Its fields have the same names as in `kubectl get pod -o yaml`
+* The cluster tries again and again, so the message can come more than once for a pod. An xref:eips:idempotentConsumer-eip.adoc[Idempotent Consumer] lets only the first one through
+* The filter uses xref:languages:groovy-language.adoc[Groovy], so add the dependency `camel-groovy`
 
-You can narrow the scope of the consumer using the following query parameter combinations:
+[summary="createPod with the PodSpec from a YAML file read by groovy Serialization.unmarshal; CamelKubernetesPodName and CamelKubernetesPodSpec",summary-hash=4f55a42d]
+== Start a Pod from a File
 
-- `labelKey` + `labelValue` - Watch Pods with the specified label in any namespace.
-- `namespace` - Watch all Pods in the specified namespace.
-- `namespace` + `resourceName` - Watch the Pod with the specified name in the given namespace.
-- `namespace` + `labelKey` + `labelValue` - Watch Pods with the specified label in the given namespace.
+The file is the same one that you would give to `kubectl`:
+
+[source,yaml]
+----
+# pod.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hello
+spec:
+  restartPolicy: Never
+  containers:
+    - name: hello
+      image: busybox
+      command: ["echo", "Hello from Camel"]
+----
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:start")
+    .setHeader("CamelKubernetesPodName", constant("hello"))
+    .setHeader("CamelKubernetesPodSpec").groovy("""
+        import io.fabric8.kubernetes.api.model.Pod
+        import io.fabric8.kubernetes.client.utils.Serialization
+        Serialization.unmarshal(new File('pod.yaml').text, Pod).spec""")
+    .to("kubernetes-pods:local?operation=createPod&namespace=shop")
+    .log("Started ${body.metadata.name}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:start"/>
+  <setHeader name="CamelKubernetesPodName">
+    <constant>hello</constant>
+  </setHeader>
+  <setHeader name="CamelKubernetesPodSpec">
+    <groovy>
+      import io.fabric8.kubernetes.api.model.Pod
+      import io.fabric8.kubernetes.client.utils.Serialization
+      Serialization.unmarshal(new File('pod.yaml').text, Pod).spec
+    </groovy>
+  </setHeader>
+  <to uri="kubernetes-pods:local?operation=createPod&amp;namespace=shop"/>
+  <log message="Started ${body.metadata.name}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - setHeader:
+            name: CamelKubernetesPodName
+            expression:
+              constant:
+                expression: hello
+        - setHeader:
+            name: CamelKubernetesPodSpec
+            expression:
+              groovy:
+                expression: |-
+                  import io.fabric8.kubernetes.api.model.Pod
+                  import io.fabric8.kubernetes.client.utils.Serialization
+                  Serialization.unmarshal(new File('pod.yaml').text, Pod).spec
+        - to:
+            uri: kubernetes-pods:local
+            parameters:
+              operation: createPod
+              namespace: shop
+        - log:
+            message: "Started ${body.metadata.name}"
+----
+====
+
+Groovy reads the file, so add the dependency `camel-groovy`. In Java, you can also use the builders of the Kubernetes client, such as `new PodSpecBuilder()`.
+
+For work that should end and be tried again after an error, use a xref:kubernetes-job-component.adoc[Job].
+
+[summary="listPodsByLabels with a Map in the CamelKubernetesPodsLabels header; split the List of Pod; status.phase and status.podIP",summary-hash=3000666c]
+== Find Pods by a Label
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:start")
+    .setHeader("CamelKubernetesPodsLabels")
+        .groovy("[app: 'web']")
+    .to("kubernetes-pods:local?operation=listPodsByLabels&namespace=shop")
+    .split(simple("${body}"))
+        .log("${body.metadata.name} ${body.status.phase} ${body.status.podIP}")
+    .end();
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:start"/>
+  <setHeader name="CamelKubernetesPodsLabels">
+    <groovy>[app: 'web']</groovy>
+  </setHeader>
+  <to uri="kubernetes-pods:local?operation=listPodsByLabels&amp;
+           namespace=shop"/>
+  <split>
+    <simple>${body}</simple>
+    <log message="${body.metadata.name} ${body.status.phase} ${body.status.podIP}"/>
+  </split>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - setHeader:
+            name: CamelKubernetesPodsLabels
+            expression:
+              groovy:
+                expression: "[app: 'web']"
+        - to:
+            uri: kubernetes-pods:local
+            parameters:
+              operation: listPodsByLabels
+              namespace: shop
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - log:
+                  message: "${body.metadata.name} ${body.status.phase} ${body.status.podIP}"
+----
+====
+
+[discrete]
+== The exact rules
+
+The rest of the page is for looking up.
+
+[summary="Table of the operations listPods, listPodsByLabels, getPod, createPod, updatePod, deletePod with required headers, optional headers and the message body of the answer",summary-hash=38ad1fd3]
+== [[_usage]][[_supported_producer_operation]][[_examples]]All Operations
+
+The option `operation` says what the producer (`to`) does:
+
+[cols="3,4,4,3",options="header"]
+|===
+| Operation | Must be there | Can be there | Message body after it
+
+| `listPods`
+| –
+| namespace
+| A `List` of `Pod`
+
+| `listPodsByLabels`
+| `CamelKubernetesPodsLabels`
+| namespace
+| A `List` of `Pod`
+
+| `getPod`
+| `CamelKubernetesPodName` +
+namespace
+| –
+| The `Pod`, or `null` when there is none
+
+| `createPod`
+| `CamelKubernetesPodName` +
+`CamelKubernetesPodSpec` +
+namespace
+| `CamelKubernetesPodsLabels`
+| The new `Pod`
+
+| `updatePod`
+| `CamelKubernetesPodName` +
+`CamelKubernetesPodSpec` +
+namespace
+| `CamelKubernetesPodsLabels`
+| The changed `Pod`
+
+| `deletePod`
+| `CamelKubernetesPodName` +
+namespace
+| –
+| `true`, or `false` when there is none
+|===
+
+* *namespace* is the option `namespace`, or the header `CamelKubernetesNamespaceName`. The header wins when both are there. Without one, the `list` operations give you the objects of all namespaces
+* `update` replaces what is there. Labels and annotations that you do not send are removed, and it fails when there is no object with this name
+* In the xref:kubernetes-summary.adoc#_permissions[role] of the pod, `apiGroups` is `[""]` and `resources` is `["pods"]`
+* The header `CamelKubernetesOperation` chooses the operation when the option `operation` is not set
+
+[summary="Consumer of pods: body is the object, headers CamelKubernetesEventAction (ADDED, MODIFIED, DELETED) and CamelKubernetesEventTimestamp; namespace, resourceName, labelKey, labelValue",summary-hash=645f8d88]
+== [[_kubernetes_pods_consumer_example]]Watch for Changes
+
+The consumer (`from`) asks the cluster to tell it about each change. Each change is one message:
+
+[cols="2,3",options="header"]
+|===
+| Where | What
+
+| Message body
+| The `Pod` after the change
+
+| Header `CamelKubernetesEventAction`
+| `ADDED`, `MODIFIED` or `DELETED`
+
+| Header `CamelKubernetesEventTimestamp`
+| When the message came, in milliseconds
+|===
+
+* At the start, you also get one `ADDED` message for each object that is already there
+* One change in the cluster can give several `MODIFIED` messages, as the cluster writes the status step by step
+* When the connection breaks, Camel watches again by itself. Then `ADDED` can come again for the same object
+* When several copies of your application run, each of them gets all messages. To let only one of them work, see xref:master-component.adoc[Master]
+
+These options say what you watch:
+
+[cols="2,3",options="header"]
+|===
+| Options | What you get
+
+| none
+| All pods in all namespaces
+
+| `namespace`
+| All in this namespace
+
+| `namespace` and `resourceName`
+| Only the one with this name
+
+| `labelKey` and `labelValue`
+| Those with this label, in all namespaces, or in the one of `namespace`
+|===
+
+include::partial$component-options-links.adoc[]
 
 // component options: START
 include::partial$component-configure-options.adoc[]

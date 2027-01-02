@@ -11,35 +11,16 @@
 //Manually maintained attributes
 :group: Kubernetes
 
-The Kubernetes Persistent Volume Claim component is one of xref:kubernetes-summary.adoc[Kubernetes Components] which
-provides a producer to execute Kubernetes Persistent Volume Claims (PVC) operations.
+Ask for disk space in the cluster, and see which requests wait. A persistent volume claim is such a request of an application.
 
-See xref:kubernetes-summary.adoc#_connecting_to_the_cluster[Connecting to the cluster] for the login, and for the role that a pod needs.
+It is one of the xref:kubernetes-summary.adoc[Kubernetes components]. See xref:kubernetes-summary.adoc#_connecting_to_the_cluster[Connecting to the cluster] for the login, and for the role that a pod needs.
 
 include::partial$component-facts.adoc[]
 
-include::partial$component-options-links.adoc[]
+[summary="listPersistentVolumesClaims, split, filter status.phase Pending",summary-hash=4072e86d]
+== [[_kubernetes_persistent_volume_claims_producer_examples]]Example
 
-[summary="The supported producer operations on Persistent Volume Claims, list to delete",summary-hash=e3b0c442]
-== Usage
-
-[summary="Operations: listPersistentVolumesClaims, listPersistentVolumesClaimsByLabels, get, create, update and deletePersistentVolumeClaim",summary-hash=83bdbf29]
-=== Supported producer operation
-
-- `listPersistentVolumesClaims`
-- `listPersistentVolumesClaimsByLabels`
-- `getPersistentVolumeClaim`
-- `createPersistentVolumeClaim`
-- `updatePersistentVolumeClaim`
-- `deletePersistentVolumeClaim`
-
-[summary="Producer examples listing PVCs, all of them or by labels",summary-hash=e3b0c442]
-== Example
-
-[summary="listPersistentVolumesClaims in Java, XML and YAML; ByLabels in Java with the CamelKubernetesPersistentVolumesClaimsLabels Map header",summary-hash=70f3f7ec]
-=== Kubernetes Persistent Volume Claims Producer Examples
-
-- `listPersistentVolumesClaims`: this operation lists the PVCs on a kubernetes cluster
+List the claims that have no disk yet:
 
 [tabs]
 ====
@@ -47,9 +28,15 @@ Java::
 +
 [source,java]
 ----
-from("direct:list")
-    .to("kubernetes-persistent-volumes-claims:local?operation=listPersistentVolumesClaims")
-    .to("mock:result");
+from("direct:start")
+    .to("kubernetes-persistent-volumes-claims:local"
+        + "?operation=listPersistentVolumesClaims")
+    .split(simple("${body}"))
+        .filter(simple("${body.status.phase} == 'Pending'"))
+            .log("${body.metadata.namespace}/${body.metadata.name} waits for"
+                + " ${body.spec.resources.requests[storage]}")
+        .end()
+    .end();
 ----
 
 XML::
@@ -57,9 +44,15 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="direct:list"/>
+  <from uri="direct:start"/>
   <to uri="kubernetes-persistent-volumes-claims:local?operation=listPersistentVolumesClaims"/>
-  <to uri="mock:result"/>
+  <split>
+    <simple>${body}</simple>
+    <filter>
+      <simple>${body.status.phase} == 'Pending'</simple>
+      <log message="${body.metadata.namespace}/${body.metadata.name} waits for ${body.spec.resources.requests[storage]}"/>
+    </filter>
+  </split>
 </route>
 ----
 
@@ -69,34 +62,177 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:list
+      uri: direct:start
       steps:
         - to:
             uri: kubernetes-persistent-volumes-claims:local
             parameters:
               operation: listPersistentVolumesClaims
-        - to:
-            uri: mock:result
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - filter:
+                  expression:
+                    simple:
+                      expression: "${body.status.phase} == 'Pending'"
+                  steps:
+                    - log:
+                        message: "${body.metadata.namespace}/${body.metadata.name} waits for ${body.spec.resources.requests[storage]}"
 ----
 ====
 
-This operation returns a list of PVC from your cluster
+The phase is `Pending`, `Bound` when it has a disk, or `Lost` when the disk is gone.
 
-- `listPersistentVolumesClaimsByLabels`: this operation lists the PVCs by labels on a kubernetes cluster
+[summary="createPersistentVolumeClaim with the spec from a YAML file, CamelKubernetesPersistentVolumeClaimName and CamelKubernetesPersistentVolumeClaimSpec",summary-hash=d28bc3b9]
+== Create One from a File
 
-._Java-only: sets a Map header for label selection_
+[source,yaml]
+----
+# claim.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: orders
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+----
+
+[tabs]
+====
+Java::
++
 [source,java]
 ----
-from("direct:listByLabels")
-    .process(exchange -> {
-        exchange.getIn().setHeader("CamelKubernetesPersistentVolumesClaimsLabels",
-            Map.of("key1", "value1", "key2", "value2"));
-    })
-    .to("kubernetes-persistent-volumes-claims:local?operation=listPersistentVolumesClaimsByLabels")
-    .to("mock:result");
+from("direct:start")
+    .setHeader("CamelKubernetesPersistentVolumeClaimName", constant("orders"))
+    .setHeader("CamelKubernetesPersistentVolumeClaimSpec").groovy("""
+        import io.fabric8.kubernetes.api.model.PersistentVolumeClaim
+        import io.fabric8.kubernetes.client.utils.Serialization
+        Serialization.unmarshal(new File('claim.yaml').text, PersistentVolumeClaim).spec""")
+    .to("kubernetes-persistent-volumes-claims:local"
+        + "?operation=createPersistentVolumeClaim&namespace=shop")
+    .log("Created ${body.metadata.name}");
 ----
 
-This operation returns a list of PVCs from your cluster using a label selector (with key1 and key2, with value value1 and value2)
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:start"/>
+  <setHeader name="CamelKubernetesPersistentVolumeClaimName">
+    <constant>orders</constant>
+  </setHeader>
+  <setHeader name="CamelKubernetesPersistentVolumeClaimSpec">
+    <groovy>
+      import io.fabric8.kubernetes.api.model.PersistentVolumeClaim
+      import io.fabric8.kubernetes.client.utils.Serialization
+      Serialization.unmarshal(new File('claim.yaml').text, PersistentVolumeClaim).spec
+    </groovy>
+  </setHeader>
+  <to uri="kubernetes-persistent-volumes-claims:local?operation=createPersistentVolumeClaim&amp;
+           namespace=shop"/>
+  <log message="Created ${body.metadata.name}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - setHeader:
+            name: CamelKubernetesPersistentVolumeClaimName
+            expression:
+              constant:
+                expression: orders
+        - setHeader:
+            name: CamelKubernetesPersistentVolumeClaimSpec
+            expression:
+              groovy:
+                expression: |-
+                  import io.fabric8.kubernetes.api.model.PersistentVolumeClaim
+                  import io.fabric8.kubernetes.client.utils.Serialization
+                  Serialization.unmarshal(new File('claim.yaml').text, PersistentVolumeClaim).spec
+        - to:
+            uri: kubernetes-persistent-volumes-claims:local
+            parameters:
+              operation: createPersistentVolumeClaim
+              namespace: shop
+        - log:
+            message: "Created ${body.metadata.name}"
+----
+====
+
+Groovy reads the file, so add the dependency `camel-groovy`. In Java, you can also use the builders of the Kubernetes client, such as `new PersistentVolumeClaimSpecBuilder()`.
+
+CAUTION: With `deletePersistentVolumeClaim`, the data on the disk is usually deleted too.
+
+[discrete]
+== The exact rules
+
+The rest of the page is for looking up.
+
+[summary="Table of the operations listPersistentVolumesClaims, listPersistentVolumesClaimsByLabels, getPersistentVolumeClaim, createPersistentVolumeClaim, updatePersistentVolumeClaim, deletePersistentVolumeClaim with required headers, optional headers and the message body of the answer",summary-hash=1556815d]
+== [[_usage]][[_supported_producer_operation]]All Operations
+
+The option `operation` says what the producer (`to`) does:
+
+[cols="3,4,4,3",options="header"]
+|===
+| Operation | Must be there | Can be there | Message body after it
+
+| `listPersistentVolumesClaims`
+| –
+| namespace
+| A `List` of `PersistentVolumeClaim`
+
+| `listPersistentVolumesClaimsByLabels`
+| `CamelKubernetesPersistentVolumesClaimsLabels`
+| namespace
+| A `List` of `PersistentVolumeClaim`
+
+| `getPersistentVolumeClaim`
+| `CamelKubernetesPersistentVolumeClaimName` +
+namespace
+| –
+| The `PersistentVolumeClaim`, or `null` when there is none
+
+| `createPersistentVolumeClaim`
+| `CamelKubernetesPersistentVolumeClaimName` +
+`CamelKubernetesPersistentVolumeClaimSpec` +
+namespace
+| `CamelKubernetesPersistentVolumesClaimsLabels`
+| The new `PersistentVolumeClaim`
+
+| `updatePersistentVolumeClaim`
+| `CamelKubernetesPersistentVolumeClaimName` +
+`CamelKubernetesPersistentVolumeClaimSpec` +
+namespace
+| `CamelKubernetesPersistentVolumesClaimsLabels`
+| The changed `PersistentVolumeClaim`
+
+| `deletePersistentVolumeClaim`
+| `CamelKubernetesPersistentVolumeClaimName` +
+namespace
+| –
+| `true`, or `false` when there is none
+|===
+
+* *namespace* is the option `namespace`, or the header `CamelKubernetesNamespaceName`. The header wins when both are there. Without one, the `list` operations give you the objects of all namespaces
+* `update` replaces what is there. Labels and annotations that you do not send are removed, and it fails when there is no object with this name
+* In the xref:kubernetes-summary.adoc#_permissions[role] of the pod, `apiGroups` is `[""]` and `resources` is `["persistentvolumeclaims"]`
+* The header `CamelKubernetesOperation` chooses the operation when the option `operation` is not set
+
+include::partial$component-options-links.adoc[]
 
 // component options: START
 include::partial$component-configure-options.adoc[]

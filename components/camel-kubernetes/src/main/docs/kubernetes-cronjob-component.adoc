@@ -11,30 +11,149 @@
 //Manually maintained attributes
 :group: Kubernetes
 
-The Kubernetes CronJob component is one of xref:kubernetes-summary.adoc[Kubernetes Components] which
-provides a producer to execute kubernetes CronJob operations.
+Create, pause and list cron jobs, which are programs that Kubernetes starts at fixed times.
 
-See xref:kubernetes-summary.adoc#_connecting_to_the_cluster[Connecting to the cluster] for the login, and for the role that a pod needs.
+It is one of the xref:kubernetes-summary.adoc[Kubernetes components]. See xref:kubernetes-summary.adoc#_connecting_to_the_cluster[Connecting to the cluster] for the login, and for the role that a pod needs.
 
 include::partial$component-facts.adoc[]
 
-include::partial$component-options-links.adoc[]
-
-[summary="listCronJob, listCronJobByLabels, getCronJob, createCronJob, updateCronJob and deleteCronJob",summary-hash=6f21384f]
-== Supported producer operation
-
-- `listCronJob`
-- `listCronJobByLabels`
-- `getCronJob`
-- `createCronJob`
-- `updateCronJob`
-- `deleteCronJob`
-
-[summary="YAML timer route running listCronJob every minute, logging the number of cron jobs",summary-hash=8dcda626]
+[summary="getCronJob, groovy sets spec.suspend, updateCronJob with CamelKubernetesCronJobSpec and labels",summary-hash=2217b853]
 == Example
 
-The following route lists the cron jobs of the cluster every minute:
+Pause the cron job `backup`, for example during maintenance:
 
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:start")
+    .setHeader("CamelKubernetesCronJobName", constant("backup"))
+    .to("kubernetes-cronjob:local?operation=getCronJob&namespace=shop")
+    .script().groovy("body.spec.suspend = true")
+    .setHeader("CamelKubernetesCronJobSpec", simple("${body.spec}"))
+    .setHeader("CamelKubernetesCronJobLabels",
+        simple("${body.metadata.labels}"))
+    .setHeader("CamelKubernetesCronJobAnnotations",
+        simple("${body.metadata.annotations}"))
+    .to("kubernetes-cronjob:local?operation=updateCronJob&namespace=shop")
+    .log("Paused: ${body.spec.suspend}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:start"/>
+  <setHeader name="CamelKubernetesCronJobName">
+    <constant>backup</constant>
+  </setHeader>
+  <to uri="kubernetes-cronjob:local?operation=getCronJob&amp;
+           namespace=shop"/>
+  <script>
+    <groovy>body.spec.suspend = true</groovy>
+  </script>
+  <setHeader name="CamelKubernetesCronJobSpec">
+    <simple>${body.spec}</simple>
+  </setHeader>
+  <setHeader name="CamelKubernetesCronJobLabels">
+    <simple>${body.metadata.labels}</simple>
+  </setHeader>
+  <setHeader name="CamelKubernetesCronJobAnnotations">
+    <simple>${body.metadata.annotations}</simple>
+  </setHeader>
+  <to uri="kubernetes-cronjob:local?operation=updateCronJob&amp;
+           namespace=shop"/>
+  <log message="Paused: ${body.spec.suspend}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - setHeader:
+            name: CamelKubernetesCronJobName
+            expression:
+              constant:
+                expression: backup
+        - to:
+            uri: kubernetes-cronjob:local
+            parameters:
+              operation: getCronJob
+              namespace: shop
+        - script:
+            expression:
+              groovy:
+                expression: body.spec.suspend = true
+        - setHeader:
+            name: CamelKubernetesCronJobSpec
+            expression:
+              simple:
+                expression: "${body.spec}"
+        - setHeader:
+            name: CamelKubernetesCronJobLabels
+            expression:
+              simple:
+                expression: "${body.metadata.labels}"
+        - setHeader:
+            name: CamelKubernetesCronJobAnnotations
+            expression:
+              simple:
+                expression: "${body.metadata.annotations}"
+        - to:
+            uri: kubernetes-cronjob:local
+            parameters:
+              operation: updateCronJob
+              namespace: shop
+        - log:
+            message: "Paused: ${body.spec.suspend}"
+----
+====
+
+* With `false`, it starts again at its next time
+* The route sends the labels and annotations too, because `updateCronJob` removes those that it does not get
+* To start a *route* at fixed times, you need no cron job. See xref:quartz-component.adoc[Quartz] and xref:timer-component.adoc[Timer]
+
+[summary="listCronJob and split; metadata.name, spec.schedule and status.lastScheduleTime",summary-hash=3c5709bb]
+== When Did They Run Last?
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("timer:cronjobs?period=60000")
+    .to("kubernetes-cronjob:local?operation=listCronJob")
+    .split(simple("${body}"))
+        .log("${body.metadata.name} (${body.spec.schedule}) ran at"
+            + " ${body.status.lastScheduleTime}")
+    .end();
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="timer:cronjobs?period=60000"/>
+  <to uri="kubernetes-cronjob:local?operation=listCronJob"/>
+  <split>
+    <simple>${body}</simple>
+    <log message="${body.metadata.name} (${body.spec.schedule}) ran at ${body.status.lastScheduleTime}"/>
+  </split>
+</route>
+----
+
+YAML::
++
 [source,yaml]
 ----
 - route:
@@ -47,9 +166,149 @@ The following route lists the cron jobs of the cluster every minute:
             uri: kubernetes-cronjob:local
             parameters:
               operation: listCronJob
-        - log:
-            message: "The cluster has ${body.size()} cron jobs"
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - log:
+                  message: "${body.metadata.name} (${body.spec.schedule}) ran at ${body.status.lastScheduleTime}"
 ----
+====
+
+[summary="createCronJob with the CronJobSpec from a YAML file, CamelKubernetesCronJobName and CamelKubernetesCronJobSpec",summary-hash=8764f13f]
+== Create One from a File
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:start")
+    .setHeader("CamelKubernetesCronJobName", constant("backup"))
+    .setHeader("CamelKubernetesCronJobSpec").groovy("""
+        import io.fabric8.kubernetes.api.model.batch.v1.CronJob
+        import io.fabric8.kubernetes.client.utils.Serialization
+        Serialization.unmarshal(new File('cronjob.yaml').text, CronJob).spec""")
+    .to("kubernetes-cronjob:local?operation=createCronJob&namespace=shop")
+    .log("Created ${body.metadata.name}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:start"/>
+  <setHeader name="CamelKubernetesCronJobName">
+    <constant>backup</constant>
+  </setHeader>
+  <setHeader name="CamelKubernetesCronJobSpec">
+    <groovy>
+      import io.fabric8.kubernetes.api.model.batch.v1.CronJob
+      import io.fabric8.kubernetes.client.utils.Serialization
+      Serialization.unmarshal(new File('cronjob.yaml').text, CronJob).spec
+    </groovy>
+  </setHeader>
+  <to uri="kubernetes-cronjob:local?operation=createCronJob&amp;
+           namespace=shop"/>
+  <log message="Created ${body.metadata.name}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - setHeader:
+            name: CamelKubernetesCronJobName
+            expression:
+              constant:
+                expression: backup
+        - setHeader:
+            name: CamelKubernetesCronJobSpec
+            expression:
+              groovy:
+                expression: |-
+                  import io.fabric8.kubernetes.api.model.batch.v1.CronJob
+                  import io.fabric8.kubernetes.client.utils.Serialization
+                  Serialization.unmarshal(new File('cronjob.yaml').text, CronJob).spec
+        - to:
+            uri: kubernetes-cronjob:local
+            parameters:
+              operation: createCronJob
+              namespace: shop
+        - log:
+            message: "Created ${body.metadata.name}"
+----
+====
+
+Groovy reads the file, so add the dependency `camel-groovy`. In Java, you can also use the builders of the Kubernetes client, such as `new CronJobSpecBuilder()`.
+
+[discrete]
+== The exact rules
+
+The rest of the page is for looking up.
+
+[summary="Table of the operations listCronJob, listCronJobByLabels, getCronJob, createCronJob, updateCronJob, deleteCronJob with required headers, optional headers and the message body of the answer",summary-hash=3f871bd9]
+== [[_usage]][[_supported_producer_operation]]All Operations
+
+The option `operation` says what the producer (`to`) does:
+
+[cols="3,4,4,3",options="header"]
+|===
+| Operation | Must be there | Can be there | Message body after it
+
+| `listCronJob`
+| –
+| namespace
+| A `List` of `CronJob`
+
+| `listCronJobByLabels`
+| `CamelKubernetesCronJobLabels`
+| namespace
+| A `List` of `CronJob`
+
+| `getCronJob`
+| `CamelKubernetesCronJobName` +
+namespace
+| –
+| The `CronJob`, or `null` when there is none
+
+| `createCronJob`
+| `CamelKubernetesCronJobName` +
+`CamelKubernetesCronJobSpec` +
+namespace
+| `CamelKubernetesCronJobAnnotations` +
+`CamelKubernetesCronJobLabels`
+| The new `CronJob`
+
+| `updateCronJob`
+| `CamelKubernetesCronJobName` +
+`CamelKubernetesCronJobSpec` +
+namespace
+| `CamelKubernetesCronJobAnnotations` +
+`CamelKubernetesCronJobLabels`
+| The changed `CronJob`
+
+| `deleteCronJob`
+| `CamelKubernetesCronJobName` +
+namespace
+| –
+| The body is not changed
+|===
+
+* *namespace* is the option `namespace`, or the header `CamelKubernetesNamespaceName`. The header wins when both are there. Without one, the `list` operations give you the objects of all namespaces
+* `update` replaces what is there. Labels and annotations that you do not send are removed, and it fails when there is no object with this name
+* In the xref:kubernetes-summary.adoc#_permissions[role] of the pod, `apiGroups` is `["batch"]` and `resources` is `["cronjobs"]`
+* The header `CamelKubernetesOperation` chooses the operation when the option `operation` is not set
+
+include::partial$component-options-links.adoc[]
 
 // component options: START
 include::partial$component-configure-options.adoc[]

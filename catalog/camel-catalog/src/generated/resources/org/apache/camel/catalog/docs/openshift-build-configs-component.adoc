@@ -11,36 +11,16 @@
 //Manually maintained attributes
 :group: Kubernetes
 
-The OpenShift Build Config component is one of xref:kubernetes-summary.adoc[Kubernetes Components] which
-provides a producer to execute Openshift Build Configs operations.
+See the build configs of OpenShift. A build config says how to make a container image from source code.
 
-See xref:kubernetes-summary.adoc#_connecting_to_the_cluster[Connecting to the cluster] for the login, and for the role that a pod needs.
+It is one of the xref:kubernetes-summary.adoc[Kubernetes components]. See xref:kubernetes-summary.adoc#_connecting_to_the_cluster[Connecting to the cluster] for the login, and for the role that a pod needs.
 
 include::partial$component-facts.adoc[]
 
-include::partial$component-options-links.adoc[]
+[summary="listBuildConfigs, split; spec.source.git.uri and status.lastVersion",summary-hash=cc30a3da]
+== [[_openshift_build_configs_producer_examples]]Example
 
-[summary="Producer operations and how they pick the namespace and label selector headers",summary-hash=e3b0c442]
-== Usage
-
-[summary="listBuildConfigs, listBuildConfigsByLabels, getBuildConfig; CamelKubernetesNamespaceName or namespace option; CamelKubernetesBuildConfigsLabels",summary-hash=323130bc]
-=== Supported producer operation
-
-- `listBuildConfigs`
-- `listBuildConfigsByLabels`
-- `getBuildConfig`
-
-The operations use the namespace of the `CamelKubernetesNamespaceName` header, or else of the `namespace` option.
-Without a namespace, `listBuildConfigs` and `listBuildConfigsByLabels` list the build configs of all namespaces;
-`getBuildConfig` requires one. `listBuildConfigsByLabels` requires the `CamelKubernetesBuildConfigsLabels` header.
-
-[summary="Producer examples listing build configs, all or by labels",summary-hash=e3b0c442]
-== Examples
-
-[summary="listBuildConfigs route in Java, XML and YAML; listBuildConfigsByLabels in Java with a Map in CamelKubernetesBuildConfigsLabels",summary-hash=2d3b2bc3]
-=== Openshift Build Configs Producer Examples
-
-- `listBuilds`: this operation lists the build configs on an Openshift cluster
+Where does the source code of each image come from, and how often was it built?
 
 [tabs]
 ====
@@ -48,9 +28,13 @@ Java::
 +
 [source,java]
 ----
-from("direct:list")
-    .to("openshift-build-configs:local?operation=listBuildConfigs")
-    .to("mock:result");
+from("direct:start")
+    .to("openshift-build-configs:local?operation=listBuildConfigs"
+        + "&namespace=shop")
+    .split(simple("${body}"))
+        .log("${body.metadata.name}: ${body.spec.source.git.uri},"
+            + " ${body.status.lastVersion} builds")
+    .end();
 ----
 
 XML::
@@ -58,9 +42,13 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="direct:list"/>
-  <to uri="openshift-build-configs:local?operation=listBuildConfigs"/>
-  <to uri="mock:result"/>
+  <from uri="direct:start"/>
+  <to uri="openshift-build-configs:local?operation=listBuildConfigs&amp;
+           namespace=shop"/>
+  <split>
+    <simple>${body}</simple>
+    <log message="${body.metadata.name}: ${body.spec.source.git.uri}, ${body.status.lastVersion} builds"/>
+  </split>
 </route>
 ----
 
@@ -70,34 +58,61 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:list
+      uri: direct:start
       steps:
         - to:
             uri: openshift-build-configs:local
             parameters:
               operation: listBuildConfigs
-        - to:
-            uri: mock:result
+              namespace: shop
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - log:
+                  message: "${body.metadata.name}: ${body.spec.source.git.uri}, ${body.status.lastVersion} builds"
 ----
 ====
 
-This operation returns a list of builds from your Openshift cluster
+This component only reads. For the builds themselves, see xref:openshift-builds-component.adoc[OpenShift Builds].
 
-- `listBuildConfigsByLabels`: this operation lists the build configs by labels on an Openshift cluster
+[discrete]
+== The exact rules
 
-._Java-only: sets a Map header for label selection_
-[source,java]
-----
-from("direct:listByLabels")
-    .process(exchange -> {
-        exchange.getIn().setHeader("CamelKubernetesBuildConfigsLabels",
-            Map.of("key1", "value1", "key2", "value2"));
-    })
-    .to("openshift-build-configs:local?operation=listBuildConfigsByLabels")
-    .to("mock:result");
-----
+The rest of the page is for looking up.
 
-This operation returns a list of build configs from your cluster using a label selector (with key1 and key2, with value value1 and value2)
+[summary="Table of the operations listBuildConfigs, listBuildConfigsByLabels, getBuildConfig with required headers, optional headers and the message body of the answer",summary-hash=d795092e]
+== [[_usage]][[_supported_producer_operation]][[_examples]]All Operations
+
+The option `operation` says what the producer (`to`) does:
+
+[cols="3,4,4,3",options="header"]
+|===
+| Operation | Must be there | Can be there | Message body after it
+
+| `listBuildConfigs`
+| –
+| namespace
+| A `List` of `BuildConfig`
+
+| `listBuildConfigsByLabels`
+| `CamelKubernetesBuildConfigsLabels`
+| namespace
+| A `List` of `BuildConfig`
+
+| `getBuildConfig`
+| `CamelKubernetesBuildConfigName` +
+namespace
+| –
+| The `BuildConfig`, or `null` when there is none
+|===
+
+* *namespace* is the option `namespace`, or the header `CamelKubernetesNamespaceName`. The header wins when both are there. Without one, the `list` operations give you the objects of all namespaces
+* In the xref:kubernetes-summary.adoc#_permissions[role] of the pod, `apiGroups` is `["build.openshift.io"]` and `resources` is `["buildconfigs"]`
+* The header `CamelKubernetesOperation` chooses the operation when the option `operation` is not set
+
+include::partial$component-options-links.adoc[]
 
 // component options: START
 include::partial$component-configure-options.adoc[]

@@ -11,95 +11,16 @@
 //Manually maintained attributes
 :group: Kubernetes
 
-The Kubernetes Nodes component is one of xref:kubernetes-summary.adoc[Kubernetes Components] which
-provides a producer to execute Kubernetes Node operations and a consumer to consume events related to Node objects.
+Notice when a machine of the cluster has a problem, and see what the machines have.
 
-See xref:kubernetes-summary.adoc#_connecting_to_the_cluster[Connecting to the cluster] for the login, and for the role that a pod needs.
+It is one of the xref:kubernetes-summary.adoc[Kubernetes components]. See xref:kubernetes-summary.adoc#_connecting_to_the_cluster[Connecting to the cluster] for the login, and for the role that a pod needs.
 
 include::partial$component-facts.adoc[]
 
-include::partial$component-options-links.adoc[]
+[summary="Consumer kubernetes-nodes with a groovy filter on the Ready condition of the node",summary-hash=0643e6dc]
+== [[_kubernetes_nodes_producer_examples]]Example
 
-[summary="The supported producer operations, listNodes to deleteNode",summary-hash=e3b0c442]
-== Usage
-
-[summary="Operations: listNodes, listNodesByLabels, getNode, createNode, updateNode, deleteNode",summary-hash=ab3e5828]
-=== Supported producer operation
-
-- `listNodes`
-- `listNodesByLabels`
-- `getNode`
-- `createNode`
-- `updateNode`
-- `deleteNode`
-
-[summary="Producer examples (listNodes, listNodesByLabels) and a consumer example watching Node events",summary-hash=e3b0c442]
-== Examples
-
-[summary="listNodes in Java, XML and YAML; listNodesByLabels in Java with the CamelKubernetesNodesLabels Map header as label selector",summary-hash=99b36ebc]
-=== Kubernetes Nodes Producer Examples
-
-- `listNodes`: this operation lists the nodes on a kubernetes cluster
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:list")
-    .to("kubernetes-nodes:local?operation=listNodes")
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:list"/>
-  <to uri="kubernetes-nodes:local?operation=listNodes"/>
-  <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:list
-      steps:
-        - to:
-            uri: kubernetes-nodes:local
-            parameters:
-              operation: listNodes
-        - to:
-            uri: mock:result
-----
-====
-
-This operation returns a List of Nodes from your cluster
-
-- `listNodesByLabels`: this operation lists the nodes by labels on a kubernetes cluster
-
-._Java-only: sets a Map header for label selection_
-[source,java]
-----
-from("direct:listByLabels")
-    .process(exchange -> {
-        exchange.getIn().setHeader("CamelKubernetesNodesLabels",
-            Map.of("key1", "value1", "key2", "value2"));
-    })
-    .to("kubernetes-nodes:local?operation=listNodesByLabels")
-    .to("mock:result");
-----
-
-This operation returns a list of nodes from your cluster, using a label selector (with key1 and key2, with value value1 and value2)
-
-[summary="Consumer in Java, XML and YAML, one message per Node event; narrow with labelKey and labelValue, or resourceName",summary-hash=35e2e916]
-=== Kubernetes Nodes Consumer Example
+Tell the team when a node is not ready:
 
 [tabs]
 ====
@@ -108,7 +29,10 @@ Java::
 [source,java]
 ----
 from("kubernetes-nodes:local")
-    .to("log:result");
+    .filter().groovy("""
+        body.status.conditions.any { it.type == 'Ready' && it.status != 'True' }""")
+        .log("Node ${body.metadata.name} is not ready")
+    .end();
 ----
 
 XML::
@@ -117,7 +41,10 @@ XML::
 ----
 <route>
   <from uri="kubernetes-nodes:local"/>
-  <to uri="log:result"/>
+  <filter>
+    <groovy>body.status.conditions.any { it.type == 'Ready' &amp;&amp; it.status != 'True' }</groovy>
+    <log message="Node ${body.metadata.name} is not ready"/>
+  </filter>
 </route>
 ----
 
@@ -129,17 +56,166 @@ YAML::
     from:
       uri: kubernetes-nodes:local
       steps:
-        - to:
-            uri: log:result
+        - filter:
+            expression:
+              groovy:
+                expression: "body.status.conditions.any { it.type == 'Ready' && it.status != 'True' }"
+            steps:
+              - log:
+                  message: "Node ${body.metadata.name} is not ready"
 ----
 ====
 
-This consumer returns a message per event received for all Nodes in the cluster.
+* A node tells the cluster how it is all the time, so there are many `MODIFIED` messages, and the filter is needed
+* The filter uses xref:languages:groovy-language.adoc[Groovy], so add the dependency `camel-groovy`
+* A node is not in a namespace, so a pod needs a `ClusterRole` for it
 
-You can narrow the scope of the consumer using the following query parameter combinations:
+[summary="listNodes and split; status.capacity cpu and memory, nodeInfo.kubeletVersion",summary-hash=1ca72741]
+== What the Nodes Have
 
-- `labelKey` + `labelValue` - Watch Nodes with the specified label.
-- `resourceName` - Watch the Nodes with the specified name.
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:start")
+    .to("kubernetes-nodes:local?operation=listNodes")
+    .split(simple("${body}"))
+        .log("${body.metadata.name}: ${body.status.capacity[cpu]} CPUs,"
+            + " ${body.status.capacity[memory]} memory,"
+            + " ${body.status.nodeInfo.kubeletVersion}")
+    .end();
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:start"/>
+  <to uri="kubernetes-nodes:local?operation=listNodes"/>
+  <split>
+    <simple>${body}</simple>
+    <log message="${body.metadata.name}: ${body.status.capacity[cpu]} CPUs, ${body.status.capacity[memory]} memory, ${body.status.nodeInfo.kubeletVersion}"/>
+  </split>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - to:
+            uri: kubernetes-nodes:local
+            parameters:
+              operation: listNodes
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - log:
+                  message: "${body.metadata.name}: ${body.status.capacity[cpu]} CPUs, ${body.status.capacity[memory]} memory, ${body.status.nodeInfo.kubeletVersion}"
+----
+====
+
+[discrete]
+== The exact rules
+
+The rest of the page is for looking up.
+
+[summary="Table of the operations listNodes, listNodesByLabels, getNode, createNode, updateNode, deleteNode with required headers, optional headers and the message body of the answer",summary-hash=5f370378]
+== [[_usage]][[_supported_producer_operation]][[_examples]]All Operations
+
+The option `operation` says what the producer (`to`) does:
+
+[cols="3,4,4,3",options="header"]
+|===
+| Operation | Must be there | Can be there | Message body after it
+
+| `listNodes`
+| –
+| –
+| A `List` of `Node`
+
+| `listNodesByLabels`
+| `CamelKubernetesNodesLabels`
+| –
+| A `List` of `Node`
+
+| `getNode`
+| `CamelKubernetesNodeName`
+| –
+| The `Node`, or `null` when there is none
+
+| `createNode`
+| `CamelKubernetesNodeName` +
+`CamelKubernetesNodeSpec`
+| `CamelKubernetesNodesLabels`
+| The new `Node`
+
+| `updateNode`
+| `CamelKubernetesNodeName` +
+`CamelKubernetesNodeSpec`
+| `CamelKubernetesNodesLabels`
+| The changed `Node`
+
+| `deleteNode`
+| `CamelKubernetesNodeName`
+| –
+| `true`, or `false` when there is none
+|===
+
+* `update` replaces what is there. Labels and annotations that you do not send are removed, and it fails when there is no object with this name
+* In the xref:kubernetes-summary.adoc#_permissions[role] of the pod, `apiGroups` is `[""]` and `resources` is `["nodes"]`
+* The header `CamelKubernetesOperation` chooses the operation when the option `operation` is not set
+
+[summary="Consumer of nodes: body is the object, headers CamelKubernetesEventAction (ADDED, MODIFIED, DELETED) and CamelKubernetesEventTimestamp; namespace, resourceName, labelKey, labelValue",summary-hash=c8a0843b]
+== [[_kubernetes_nodes_consumer_example]]Watch for Changes
+
+The consumer (`from`) asks the cluster to tell it about each change. Each change is one message:
+
+[cols="2,3",options="header"]
+|===
+| Where | What
+
+| Message body
+| The `Node` after the change
+
+| Header `CamelKubernetesEventAction`
+| `ADDED`, `MODIFIED` or `DELETED`
+
+| Header `CamelKubernetesEventTimestamp`
+| When the message came, in milliseconds
+|===
+
+* At the start, you also get one `ADDED` message for each object that is already there
+* One change in the cluster can give several `MODIFIED` messages, as the cluster writes the status step by step
+* When the connection breaks, Camel watches again by itself. Then `ADDED` can come again for the same object
+* When several copies of your application run, each of them gets all messages. To let only one of them work, see xref:master-component.adoc[Master]
+
+These options say what you watch:
+
+[cols="2,3",options="header"]
+|===
+| Options | What you get
+
+| none
+| All nodes
+
+| `resourceName`
+| Only the one with this name
+
+| `labelKey` and `labelValue`
+| Those with this label
+|===
+
+include::partial$component-options-links.adoc[]
 
 // component options: START
 include::partial$component-configure-options.adoc[]
