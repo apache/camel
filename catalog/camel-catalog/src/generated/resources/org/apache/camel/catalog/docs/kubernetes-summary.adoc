@@ -7,8 +7,57 @@
 
 *Since Camel {since}*
 
-The Kubernetes components integrate your application with Kubernetes standalone or on top of Openshift.
+Work with a Kubernetes or OpenShift cluster from a route: start jobs, change settings, scale applications, and notice when something happens. There is one component for each kind of object.
 
+[summary="From the task to the component: jobs, settings, scaling, problems, operators",summary-hash=88b23bff]
+== Which Component Do You Need
+
+[cols="3,2",options="header"]
+|===
+| You want to | Use
+
+| Start a job, and wait until it is done
+| xref:kubernetes-job-component.adoc[Job]
+
+| Create or pause a job with a schedule
+| xref:kubernetes-cronjob-component.adoc[CronJob]
+
+| Start or stop copies of an application, or install a new version
+| xref:kubernetes-deployments-component.adoc[Deployments]
+
+| Change how an application scales by itself
+| xref:kubernetes-hpa-component.adoc[HPA]
+
+| Find pods that do not start
+| xref:kubernetes-pods-component.adoc[Pods]
+
+| Get a message when something goes wrong in the cluster
+| xref:kubernetes-events-component.adoc[Events]
+
+| Read or change settings and passwords
+| xref:kubernetes-config-maps-component.adoc[ConfigMap], xref:kubernetes-secrets-component.adoc[Secrets]
+
+| Set up a namespace for a team
+| xref:kubernetes-namespaces-component.adoc[Namespaces], xref:kubernetes-resources-quota-component.adoc[Resources Quota], xref:kubernetes-service-accounts-component.adoc[Service Account]
+
+| Give an application an address in the cluster
+| xref:kubernetes-services-component.adoc[Services]
+
+| Work with disks
+| xref:kubernetes-persistent-volumes-claims-component.adoc[Persistent Volume Claim], xref:kubernetes-persistent-volumes-component.adoc[Persistent Volume]
+
+| Know if a machine has a problem
+| xref:kubernetes-nodes-component.adoc[Nodes]
+
+| Work with the objects of an operator, such as certificates
+| xref:kubernetes-custom-resources-component.adoc[Custom Resources]
+
+| Work with builds of OpenShift
+| xref:openshift-builds-component.adoc[Builds], xref:openshift-build-configs-component.adoc[Build Config]
+
+| Let only one copy of your application run a route
+| xref:master-component.adoc[Master]
+|===
 
 [summary="Generated list of the Kubernetes components (pods, secrets, config maps and others) with a description of each",summary-hash=eb1d40f9]
 == {doctitle} components
@@ -31,7 +80,6 @@ their `pom.xml` for this component:
     <!-- use the same version as your Camel core version -->
 </dependency>
 ------------------------------------------------------------
-
 
 [summary="local as host uses the kubeconfig file or the service account of the pod; URL with oauthToken and caCertData for another cluster; a KubernetesClient bean",summary-hash=4992e549]
 == Connecting to the cluster
@@ -91,7 +139,7 @@ Camel then finds the cluster and the login by itself, so the same route works in
 
 This works for all components on this page, also for OpenShift.
 
-[summary="Role and RoleBinding for the service account of the pod: get, list, watch on pods; a ClusterRole when no namespace is given; the 403 error",summary-hash=d6b3fa37]
+[summary="Role and RoleBinding for the service account of the pod: get, list, watch on pods; a ClusterRole when no namespace is given; the 403 error",summary-hash=1ce2a1ff]
 === Permissions
 
 In a pod, the service account may do nothing at first. Give it a role with the operations that the route uses. This one
@@ -123,6 +171,36 @@ roleRef:
   kind: Role
   name: pod-reader
 ----
+
+The verbs depend on what the route does:
+
+[cols="2,2",options="header"]
+|===
+| The route | Verbs
+
+| `list` operations
+| `list`
+
+| `get` operations
+| `get`
+
+| `create` operations
+| `create`
+
+| `update` operations
+| `get` and `update`
+
+| `delete` operations
+| `delete`
+
+| `scale` operations
+| `get` and `update` on `deployments/scale`, and `get` on `deployments`
+
+| Consumer (`from`)
+| `watch`
+|===
+
+The page of each component says which `apiGroups` and `resources` it needs.
 
 Without the `namespace` option, a route lists or watches the resources of *all* namespaces. This needs a `ClusterRole`
 and a `ClusterRoleBinding`. So do nodes, namespaces and persistent volumes, which are not in a namespace.
@@ -229,93 +307,18 @@ The options of the endpoint for the login are then not used. With more than one 
 | `java.io.IOException: kubernetes.default.svc` | `local`, but there is no kubeconfig file, and the application is not in a pod.
 |===
 
-[summary="Producer examples with the kubernetes-pods component: create a pod and delete a pod",summary-hash=e3b0c442]
-== Usage
+[summary="Objects are built from YAML files with groovy; update replaces the object, so read it first; the consumer and its events",summary-hash=17ca3e87]
+== [[_usage]][[_producer_examples]][[_create_a_pod]][[_delete_a_pod]]How the Components Work
 
-[summary="Lead-in to the producer examples of camel-kubernetes that follow",summary-hash=b9a77a9a]
-=== Producer examples
+All components work in the same way:
 
-Here we show some examples of producer using camel-kubernetes.
+* *Create:* the name and the contents (`spec`) of the new object are in headers. The route can read them from the YAML file that you use with `kubectl`, see xref:kubernetes-pods-component.adoc[Pods]
+* *Update:* this replaces the object. To change one value, get the object first, change it, and write it back, see xref:kubernetes-deployments-component.adoc[Deployments]
+* *Delete:* the name is in a header
+* *List* and *get:* the message body has the objects of the Kubernetes client. Their fields have the same names as in YAML, such as `${body.metadata.name}`
+* *Notice a change:* the consumer (`from`) gives you one message for each change, see xref:kubernetes-pods-component.adoc[Pods]
 
-[summary="kubernetes-pods operation=createPod, PodSpec in the CamelKubernetesPodSpec header; Java, XML and YAML",summary-hash=d07f3764]
-=== Create a pod
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:createPod")
-    .to("kubernetes-pods:local?operation=createPod");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:createPod"/>
-  <to uri="kubernetes-pods:local?operation=createPod"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:createPod
-      steps:
-        - to:
-            uri: kubernetes-pods:local
-            parameters:
-              operation: createPod
-----
-====
-
-By using the `CamelKubernetesPodSpec` header, you can specify your PodSpec and pass it to this operation.
-
-[summary="kubernetes-pods operation=deletePod, pod name in the CamelKubernetesPodName header; Java, XML and YAML",summary-hash=6ad45c7c]
-=== Delete a pod
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:deletePod")
-    .to("kubernetes-pods:local?operation=deletePod");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:deletePod"/>
-  <to uri="kubernetes-pods:local?operation=deletePod"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:deletePod
-      steps:
-        - to:
-            uri: kubernetes-pods:local
-            parameters:
-              operation: deletePod
-----
-====
-
-By using the `CamelKubernetesPodName` header, you can specify your Pod name and pass it to this operation.
+The message body is a Java object. To get JSON or YAML from it, use `Serialization.asJson(body)` or `asYaml` of the Kubernetes client, for example in xref:languages:groovy-language.adoc[Groovy].
 
 [summary="Property placeholder functions that load values from Kubernetes ConfigMaps or Secrets; link to the Property Placeholder page",summary-hash=a684af31]
 == Using Kubernetes ConfigMaps and Secrets
@@ -324,5 +327,3 @@ The `camel-kubernetes` component also provides xref:manual:ROOT:using-propertypl
 functions that load the property values from Kubernetes _ConfigMaps_ or _Secrets_.
 
 For more information, see xref:manual:ROOT:using-propertyplaceholder.adoc[Property Placeholder].
-
-

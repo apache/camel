@@ -11,35 +11,16 @@
 //Manually maintained attributes
 :group: Kubernetes
 
-The Kubernetes Event component is one of xref:kubernetes-summary.adoc[Kubernetes Components] which
-provides a producer to execute Kubernetes Event operations and a consumer to consume events related to Event objects.
+Hear what happens in the cluster, such as an image that is missing or a pod that does not fit on a node, and write events of your own.
 
-See xref:kubernetes-summary.adoc#_connecting_to_the_cluster[Connecting to the cluster] for the login, and for the role that a pod needs.
+It is one of the xref:kubernetes-summary.adoc[Kubernetes components]. See xref:kubernetes-summary.adoc#_connecting_to_the_cluster[Connecting to the cluster] for the login, and for the role that a pod needs.
 
 include::partial$component-facts.adoc[]
 
-include::partial$component-options-links.adoc[]
+[summary="Consumer kubernetes-events for all namespaces; filter type Warning and action ADDED; regarding.kind, regarding.name, reason and note",summary-hash=13c96f2e]
+== [[_kubernetes_events_producer_examples]]Example
 
-[summary="The producer operations of the kubernetes-events endpoint",summary-hash=e3b0c442]
-== Usage
-
-[summary="The producer operations: listEvents, listEventsByLabels, getEvent, createEvent, updateEvent and deleteEvent",summary-hash=6d8920ca]
-=== Supported producer operation
-
-- `listEvents`
-- `listEventsByLabels`
-- `getEvent`
-- `createEvent`
-- `updateEvent`
-- `deleteEvent`
-
-[summary="Producer examples for each event operation and a consumer example that watches cluster events",summary-hash=e3b0c442]
-== Examples
-
-[summary="listEvents, listEventsByLabels, getEvent, createEvent, updateEvent, deleteEvent; CamelKubernetesNamespaceName, EventName, EventsLabels; EventBuilder",summary-hash=62c1fab9]
-=== Kubernetes Events Producer Examples
-
-- `listEvents`: this operation lists the events
+Write each warning of the cluster to the log:
 
 [tabs]
 ====
@@ -47,250 +28,24 @@ Java::
 +
 [source,java]
 ----
-from("direct:list")
-    .to("kubernetes-events:local?operation=listEvents")
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:list"/>
-  <to uri="kubernetes-events:local?operation=listEvents"/>
-  <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:list
-      steps:
-        - to:
-            uri: kubernetes-events:local
-            parameters:
-              operation: listEvents
-        - to:
-            uri: mock:result
-----
-====
-
-This operation returns a list of events from your cluster. The type of the events is `io.fabric8.kubernetes.api.model.events.v1.Event`.
-
-To indicate from which namespace, the events are expected, it is possible to set the message header `CamelKubernetesNamespaceName`. By default, the events of all namespaces are returned.
-
-- `listEventsByLabels`: this operation lists the events selected by labels
-
-._Java-only: using a Processor to set label headers on the exchange_
-[source,java]
-----
-from("direct:listByLabels")
-    .process(exchange -> {
-        Map<String, String> labels = new HashMap<>();
-        labels.put("key1", "value1");
-        labels.put("key2", "value2");
-        exchange.getIn().setHeader("CamelKubernetesEventsLabels", labels);
-    })
-    .to("kubernetes-events:local?operation=listEventsByLabels")
-    .to("mock:result");
-----
-
-This operation returns a list of events from your cluster that occurred in any namespaces, using a label selector (in the example above only expect events which have the label "key1" set to "value1" and the label "key2" set to "value2"). The type of the events is `io.fabric8.kubernetes.api.model.events.v1.Event`.
-
-This operation expects the message header `CamelKubernetesEventsLabels` to be set to a `Map<String, String>` where the key-value pairs represent the expected label names and values.
-
-- `getEvent`: this operation gives a specific event
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:get")
-    .setHeader("CamelKubernetesNamespaceName", constant("test"))
-    .setHeader("CamelKubernetesEventName", constant("event1"))
-    .to("kubernetes-events:local?operation=getEvent")
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:get"/>
-  <setHeader name="CamelKubernetesNamespaceName">
-    <constant>test</constant>
-  </setHeader>
-  <setHeader name="CamelKubernetesEventName">
-    <constant>event1</constant>
-  </setHeader>
-  <to uri="kubernetes-events:local?operation=getEvent"/>
-  <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:get
-      steps:
-        - setHeader:
-            name: CamelKubernetesNamespaceName
-            expression:
-              constant:
-                expression: test
-        - setHeader:
-            name: CamelKubernetesEventName
-            expression:
-              constant:
-                expression: event1
-        - to:
-            uri: kubernetes-events:local
-            parameters:
-              operation: getEvent
-        - to:
-            uri: mock:result
-----
-====
-
-This operation returns the event matching the criteria from your cluster. The type of the event is `io.fabric8.kubernetes.api.model.events.v1.Event`.
-
-This operation expects two message headers which are `CamelKubernetesNamespaceName` and `CamelKubernetesEventName`, the first one needs to be set to the name of the target namespace and second one needs to be set to the target name of event.
-
-If no matching event could be found, `null` is returned.
-
-- `createEvent`: this operation creates a new event
-
-._Java-only: using a Processor to set event headers for creation (requires building a Map for labels)_
-[source,java]
-----
-from("direct:create")
-    .process(exchange -> {
-        exchange.getIn().setHeader("CamelKubernetesNamespaceName", "default");
-        exchange.getIn().setHeader("CamelKubernetesEventName", "test1");
-        Map<String, String> labels = new HashMap<>();
-        labels.put("this", "rocks");
-        exchange.getIn().setHeader("CamelKubernetesEventsLabels", labels);
-        exchange.getIn().setHeader("CamelKubernetesEventAction", "Some Action");
-        exchange.getIn().setHeader("CamelKubernetesEventType", "Normal");
-        exchange.getIn().setHeader("CamelKubernetesEventReason", "Some Reason");
-        exchange.getIn().setHeader("CamelKubernetesEventReportingController", "Some-Reporting-Controller");
-        exchange.getIn().setHeader("CamelKubernetesEventReportingInstance", "Some-Reporting-Instance");
-    })
-    .to("kubernetes-events:local?operation=createEvent")
-    .to("mock:result");
-----
-
-This operation publishes a new event in your cluster. An event can be created in two ways either from message headers or directly from an `io.fabric8.kubernetes.api.model.events.v1.EventBuilder`.
-
-Whatever the way used to create the event:
-
-* The operation expects two message headers which are `CamelKubernetesNamespaceName` and `CamelKubernetesEventName`, to set respectively the name of namespace and the name of the produced event.
-* The operation supports the message header `CamelKubernetesEventsLabels` to set the labels to the produced event.
-
-The message headers that can be used to create an event are `CamelKubernetesEventTime`, `CamelKubernetesEventAction`, `CamelKubernetesEventType`, `CamelKubernetesEventReason`, `CamelKubernetesEventNote`,`CamelKubernetesEventRegarding`, `CamelKubernetesEventRelated`, `CamelKubernetesEventReportingController` and `CamelKubernetesEventReportingInstance`.
-
-In case the supported message headers are not enough for a specific use case, it is still possible to set the message body with an object of type `io.fabric8.kubernetes.api.model.events.v1.EventBuilder` representing a prefilled builder to use when creating the event. Please note that the labels, name of event and name of namespace are always set from the message headers, even when the builder is provided.
-
-- `updateEvent`: this operation updates an existing event
-
-The behavior is exactly the same as `createEvent`, only the name of the operation is different.
-
-- `deleteEvent`: this operation deletes an existing event.
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:delete")
-    .setHeader("CamelKubernetesNamespaceName", constant("default"))
-    .setHeader("CamelKubernetesEventName", constant("test1"))
-    .to("kubernetes-events:local?operation=deleteEvent")
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:delete"/>
-  <setHeader name="CamelKubernetesNamespaceName">
-    <constant>default</constant>
-  </setHeader>
-  <setHeader name="CamelKubernetesEventName">
-    <constant>test1</constant>
-  </setHeader>
-  <to uri="kubernetes-events:local?operation=deleteEvent"/>
-  <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:delete
-      steps:
-        - setHeader:
-            name: CamelKubernetesNamespaceName
-            expression:
-              constant:
-                expression: default
-        - setHeader:
-            name: CamelKubernetesEventName
-            expression:
-              constant:
-                expression: test1
-        - to:
-            uri: kubernetes-events:local
-            parameters:
-              operation: deleteEvent
-        - to:
-            uri: mock:result
-----
-====
-
-This operation removes an existing event from your cluster. It returns a `boolean` to indicate whether the operation was successful or not.
-
-This operation expects two message headers which are `CamelKubernetesNamespaceName` and `CamelKubernetesEventName`, the first one needs to be set to the name of the target namespace and second one needs to be set to the target name of event.
-
-[summary="Watching events (Java, XML, YAML); CamelKubernetesEventAction, EventTimestamp headers; labelKey, labelValue, namespace, resourceName",summary-hash=fe649823]
-=== Kubernetes Events Consumer Example
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-// The body is an io.fabric8.kubernetes.api.model.events.v1.Event object
 from("kubernetes-events:local")
-    .to("log:result");
+    .filter(simple("${body.type} == 'Warning'"
+        + " && ${header.CamelKubernetesEventAction} != 'DELETED'"))
+        .log("${body.regarding.kind} ${body.regarding.name}: ${body.reason}"
+            + " ${body.note}")
+    .end();
 ----
 
 XML::
 +
 [source,xml]
 ----
-<!-- The body is an io.fabric8.kubernetes.api.model.events.v1.Event object -->
 <route>
   <from uri="kubernetes-events:local"/>
-  <to uri="log:result"/>
+  <filter>
+    <simple>${body.type} == 'Warning' &amp;&amp; ${header.CamelKubernetesEventAction} != 'DELETED'</simple>
+    <log message="${body.regarding.kind} ${body.regarding.name}: ${body.reason} ${body.note}"/>
+  </filter>
 </route>
 ----
 
@@ -298,24 +53,306 @@ YAML::
 +
 [source,yaml]
 ----
-# The body is an io.fabric8.kubernetes.api.model.events.v1.Event object
 - route:
     from:
       uri: kubernetes-events:local
       steps:
-        - to:
-            uri: log:result
+        - filter:
+            expression:
+              simple:
+                expression: "${body.type} == 'Warning' && ${header.CamelKubernetesEventAction} != 'DELETED'"
+            steps:
+              - log:
+                  message: "${body.regarding.kind} ${body.regarding.name}: ${body.reason} ${body.note}"
 ----
 ====
 
-This consumer returns a message per event received in the whole cluster. It also set the action (`io.fabric8.kubernetes.client.Watcher.Action`) in the message header `CamelKubernetesEventAction` and the timestamp (`long`) in the message header `CamelKubernetesEventTimestamp`.
+For a wrong image, this writes:
 
-You can narrow the scope of the consumer using the following query parameter combinations:
+[source,text]
+----
+Pod web-7c5d: Failed Failed to pull image "shop/web:9.9": ...
+Pod web-7c5d: Failed Error: ErrImagePull
+----
 
-- `labelKey` + `labelValue` - Watch Events with the specified label in any namespace.
-- `namespace` - Watch all Events in the specified namespace.
-- `namespace` + `resourceName` - Watch the Event with the specified name in the given namespace.
-- `namespace` + `labelKey` + `labelValue` - Watch Events with the specified label in the given namespace.
+* The message body is an `Event` of the group `events.k8s.io/v1`. `regarding` is the object that it is about
+* When the same thing happens again, you get a `MODIFIED` message with a higher `body.deprecatedCount` or `body.series.count`
+* Kubernetes keeps events for one hour by default. At the start, you also get those of the last hour
+
+[summary="createEvent from headers: EventReason, EventNote, EventType, EventAction, EventReportingController, EventReportingInstance; kubectl get events",summary-hash=80fa9f3e]
+== Write Your Own Event
+
+Then everybody who looks at the cluster sees what your application did:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:start")
+    .setHeader("CamelKubernetesEventName",
+        simple("orders-${date:now:yyyyMMddHHmmss}"))
+    .setHeader("CamelKubernetesEventType", constant("Warning"))
+    .setHeader("CamelKubernetesEventReason", constant("OrdersStopped"))
+    .setHeader("CamelKubernetesEventNote",
+        constant("The shop has sent no orders for 10 minutes"))
+    .setHeader("CamelKubernetesEventRegarding").groovy("""
+        import io.fabric8.kubernetes.api.model.ObjectReference
+        
+        new ObjectReference(apiVersion: 'apps/v1', kind: 'Deployment',
+            name: 'web', namespace: 'shop')""")
+    .setHeader("CamelKubernetesEventAction", constant("Consume"))
+    .setHeader("CamelKubernetesEventReportingController",
+        constant("example.com/orders"))
+    .setHeader("CamelKubernetesEventReportingInstance", simple("${hostname}"))
+    .to("kubernetes-events:local?operation=createEvent&namespace=shop")
+    .log("Created ${body.metadata.name}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:start"/>
+  <setHeader name="CamelKubernetesEventName">
+    <simple>orders-${date:now:yyyyMMddHHmmss}</simple>
+  </setHeader>
+  <setHeader name="CamelKubernetesEventType">
+    <constant>Warning</constant>
+  </setHeader>
+  <setHeader name="CamelKubernetesEventReason">
+    <constant>OrdersStopped</constant>
+  </setHeader>
+  <setHeader name="CamelKubernetesEventNote">
+    <constant>The shop has sent no orders for 10 minutes</constant>
+  </setHeader>
+  <setHeader name="CamelKubernetesEventRegarding">
+    <groovy>
+      import io.fabric8.kubernetes.api.model.ObjectReference
+      
+      new ObjectReference(apiVersion: 'apps/v1', kind: 'Deployment',
+          name: 'web', namespace: 'shop')
+    </groovy>
+  </setHeader>
+  <setHeader name="CamelKubernetesEventAction">
+    <constant>Consume</constant>
+  </setHeader>
+  <setHeader name="CamelKubernetesEventReportingController">
+    <constant>example.com/orders</constant>
+  </setHeader>
+  <setHeader name="CamelKubernetesEventReportingInstance">
+    <simple>${hostname}</simple>
+  </setHeader>
+  <to uri="kubernetes-events:local?operation=createEvent&amp;
+           namespace=shop"/>
+  <log message="Created ${body.metadata.name}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - setHeader:
+            name: CamelKubernetesEventName
+            expression:
+              simple:
+                expression: "orders-${date:now:yyyyMMddHHmmss}"
+        - setHeader:
+            name: CamelKubernetesEventType
+            expression:
+              constant:
+                expression: Warning
+        - setHeader:
+            name: CamelKubernetesEventReason
+            expression:
+              constant:
+                expression: OrdersStopped
+        - setHeader:
+            name: CamelKubernetesEventNote
+            expression:
+              constant:
+                expression: The shop has sent no orders for 10 minutes
+        - setHeader:
+            name: CamelKubernetesEventRegarding
+            expression:
+              groovy:
+                expression: |-
+                  import io.fabric8.kubernetes.api.model.ObjectReference
+                  
+                  new ObjectReference(apiVersion: 'apps/v1', kind: 'Deployment',
+                      name: 'web', namespace: 'shop')
+        - setHeader:
+            name: CamelKubernetesEventAction
+            expression:
+              constant:
+                expression: Consume
+        - setHeader:
+            name: CamelKubernetesEventReportingController
+            expression:
+              constant:
+                expression: example.com/orders
+        - setHeader:
+            name: CamelKubernetesEventReportingInstance
+            expression:
+              simple:
+                expression: "${hostname}"
+        - to:
+            uri: kubernetes-events:local
+            parameters:
+              operation: createEvent
+              namespace: shop
+        - log:
+            message: "Created ${body.metadata.name}"
+----
+====
+
+[source,bash]
+----
+kubectl get events.events.k8s.io --namespace shop
+----
+
+The name can only have small letters, digits, `-` and `.`. Kubernetes refuses an event without the type (`Normal` or `Warning`), the reason, the action, the two `Reporting` headers, or the object that it is about (`CamelKubernetesEventRegarding`).
+
+[discrete]
+== The exact rules
+
+The rest of the page is for looking up.
+
+[summary="Table of the operations listEvents, listEventsByLabels, getEvent, createEvent, updateEvent, deleteEvent with required headers, optional headers and the message body of the answer",summary-hash=7efb4afa]
+== [[_usage]][[_supported_producer_operation]][[_examples]]All Operations
+
+The option `operation` says what the producer (`to`) does:
+
+[cols="3,4,4,3",options="header"]
+|===
+| Operation | Must be there | Can be there | Message body after it
+
+| `listEvents`
+| –
+| namespace
+| A `List` of `Event`
+
+| `listEventsByLabels`
+| `CamelKubernetesEventsLabels`
+| namespace
+| A `List` of `Event`
+
+| `getEvent`
+| `CamelKubernetesEventName` +
+namespace
+| –
+| The `Event`, or `null` when there is none
+
+| `createEvent`
+| `CamelKubernetesEventName` +
+namespace
+| `CamelKubernetesEventsLabels`
+| The new `Event`
+
+| `updateEvent`
+| `CamelKubernetesEventName` +
+namespace
+| `CamelKubernetesEventsLabels`
+| The changed `Event`
+
+| `deleteEvent`
+| `CamelKubernetesEventName` +
+namespace
+| –
+| `true`, or `false` when there is none
+|===
+
+* *namespace* is the option `namespace`, or the header `CamelKubernetesNamespaceName`. The header wins when both are there. Without one, the `list` operations give you the objects of all namespaces
+* `update` replaces what is there. Labels and annotations that you do not send are removed, and it fails when there is no object with this name
+* In the xref:kubernetes-summary.adoc#_permissions[role] of the pod, `apiGroups` is `["events.k8s.io"]` and `resources` is `["events"]`
+* The header `CamelKubernetesOperation` chooses the operation when the option `operation` is not set
+
+[summary="Headers for createEvent and updateEvent; an EventBuilder as body instead; name, namespace and labels always from headers",summary-hash=d3205d62]
+=== Headers of a New Event
+
+[cols="2,3",options="header"]
+|===
+| Header | What it is
+
+| `CamelKubernetesEventReason`
+| Why, in one word, such as `OrdersStopped`
+
+| `CamelKubernetesEventNote`
+| The text for people
+
+| `CamelKubernetesEventType`
+| `Normal` or `Warning`
+
+| `CamelKubernetesEventAction`
+| What was done, such as `Consume`
+
+| `CamelKubernetesEventReportingController`
+| Who tells it, such as `example.com/camel`
+
+| `CamelKubernetesEventReportingInstance`
+| Which copy of it, such as the name of the pod
+
+| `CamelKubernetesEventRegarding` +
+`CamelKubernetesEventRelated`
+| The object that it is about, as `ObjectReference`
+
+| `CamelKubernetesEventTime`
+| When, such as `2027-01-02T10:15:30+01:00`. The default is now
+|===
+
+When these are not enough, send an `io.fabric8.kubernetes.api.model.events.v1.EventBuilder` as the message body. Camel then does not read the headers in this table. The name, the namespace and the labels always come from their headers.
+
+[summary="Consumer of events: body is the object, headers CamelKubernetesEventAction (ADDED, MODIFIED, DELETED) and CamelKubernetesEventTimestamp; namespace, resourceName, labelKey, labelValue",summary-hash=750cdfef]
+== [[_kubernetes_events_consumer_example]]Watch for Changes
+
+The consumer (`from`) asks the cluster to tell it about each change. Each change is one message:
+
+[cols="2,3",options="header"]
+|===
+| Where | What
+
+| Message body
+| The `Event` after the change
+
+| Header `CamelKubernetesEventAction`
+| `ADDED`, `MODIFIED` or `DELETED`
+
+| Header `CamelKubernetesEventTimestamp`
+| When the message came, in milliseconds
+|===
+
+* At the start, you also get one `ADDED` message for each object that is already there
+* One change in the cluster can give several `MODIFIED` messages, as the cluster writes the status step by step
+* When the connection breaks, Camel watches again by itself. Then `ADDED` can come again for the same object
+* When several copies of your application run, each of them gets all messages. To let only one of them work, see xref:master-component.adoc[Master]
+
+These options say what you watch:
+
+[cols="2,3",options="header"]
+|===
+| Options | What you get
+
+| none
+| All events in all namespaces
+
+| `namespace`
+| All in this namespace
+
+| `namespace` and `resourceName`
+| Only the one with this name
+
+| `labelKey` and `labelValue`
+| Those with this label, in all namespaces, or in the one of `namespace`
+|===
+
+include::partial$component-options-links.adoc[]
 
 // component options: START
 include::partial$component-configure-options.adoc[]

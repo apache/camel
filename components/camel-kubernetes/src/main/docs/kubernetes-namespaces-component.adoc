@@ -11,35 +11,16 @@
 //Manually maintained attributes
 :group: Kubernetes
 
-The Kubernetes Namespaces component is one of xref:kubernetes-summary.adoc[Kubernetes Components] which
-provides a producer to execute Kubernetes Namespace operations and a consumer to consume events related to Namespace events.
+Create, find and delete namespaces.
 
-See xref:kubernetes-summary.adoc#_connecting_to_the_cluster[Connecting to the cluster] for the login, and for the role that a pod needs.
+It is one of the xref:kubernetes-summary.adoc[Kubernetes components]. See xref:kubernetes-summary.adoc#_connecting_to_the_cluster[Connecting to the cluster] for the login, and for the role that a pod needs.
 
 include::partial$component-facts.adoc[]
 
-include::partial$component-options-links.adoc[]
+[summary="platform-http POST /teams, createNamespace with CamelKubernetesNamespaceName and CamelKubernetesNamespaceLabels",summary-hash=992d8638]
+== [[_kubernetes_namespaces_producer_examples]]Example
 
-[summary="The producer operations that the component supports, listed in the subsection",summary-hash=e3b0c442]
-== Usage
-
-[summary="Operations: listNamespaces, listNamespacesByLabels, getNamespace, createNamespace, updateNamespace, deleteNamespace",summary-hash=2ded250c]
-=== Supported producer operation
-
-- `listNamespaces`
-- `listNamespacesByLabels`
-- `getNamespace`
-- `createNamespace`
-- `updateNamespace`
-- `deleteNamespace`
-
-[summary="Producer examples (list namespaces, list by labels) and a consumer of namespace events",summary-hash=e3b0c442]
-== Examples
-
-[summary="listNamespaces in Java, XML and YAML; listNamespacesByLabels with a Map in the CamelKubernetesNamespaceLabels header (Java)",summary-hash=a4c409db]
-=== Kubernetes Namespaces Producer Examples
-
-- `listNamespaces`: this operation lists the namespaces on a kubernetes cluster
+A team asks for a namespace with an HTTP request:
 
 [tabs]
 ====
@@ -47,9 +28,13 @@ Java::
 +
 [source,java]
 ----
-from("direct:list")
-    .to("kubernetes-namespaces:local?operation=listNamespaces")
-    .to("mock:result");
+from("platform-http:/teams/{team}?httpMethodRestrict=POST")
+    .setHeader("CamelKubernetesNamespaceName", simple("team-${header.team}"))
+    .setHeader("CamelKubernetesNamespaceLabels")
+        .groovy("[team: headers.team]")
+    .to("kubernetes-namespaces:local?operation=createNamespace")
+    .removeHeaders("CamelKubernetes*")
+    .setBody(simple("Created ${body.metadata.name}\\n"));
 ----
 
 XML::
@@ -57,9 +42,18 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="direct:list"/>
-  <to uri="kubernetes-namespaces:local?operation=listNamespaces"/>
-  <to uri="mock:result"/>
+  <from uri="platform-http:/teams/{team}?httpMethodRestrict=POST"/>
+  <setHeader name="CamelKubernetesNamespaceName">
+    <simple>team-${header.team}</simple>
+  </setHeader>
+  <setHeader name="CamelKubernetesNamespaceLabels">
+    <groovy>[team: headers.team]</groovy>
+  </setHeader>
+  <to uri="kubernetes-namespaces:local?operation=createNamespace"/>
+  <removeHeaders pattern="CamelKubernetes*"/>
+  <setBody>
+    <simple>Created ${body.metadata.name}\n</simple>
+  </setBody>
 </route>
 ----
 
@@ -69,77 +63,140 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:list
+      uri: platform-http:/teams/{team}
+      parameters:
+        httpMethodRestrict: POST
       steps:
+        - setHeader:
+            name: CamelKubernetesNamespaceName
+            expression:
+              simple:
+                expression: "team-${header.team}"
+        - setHeader:
+            name: CamelKubernetesNamespaceLabels
+            expression:
+              groovy:
+                expression: "[team: headers.team]"
         - to:
             uri: kubernetes-namespaces:local
             parameters:
-              operation: listNamespaces
-        - to:
-            uri: mock:result
+              operation: createNamespace
+        - removeHeaders:
+            pattern: "CamelKubernetes*"
+        - setBody:
+            expression:
+              simple:
+                expression: "Created ${body.metadata.name}\\n"
 ----
 ====
 
-This operation returns a list of namespaces from your cluster
-
-- `listNamespacesByLabels`: this operation lists the namespaces by labels on a kubernetes cluster
-
-._Java-only: sets a Map header for label selection_
-[source,java]
+[source,bash]
 ----
-from("direct:listByLabels")
-    .process(exchange -> {
-        exchange.getIn().setHeader("CamelKubernetesNamespaceLabels",
-            Map.of("key1", "value1", "key2", "value2"));
-    })
-    .to("kubernetes-namespaces:local?operation=listNamespacesByLabels")
-    .to("mock:result");
+curl -X POST http://localhost:8080/teams/blue
 ----
 
-This operation returns a list of namespaces from your cluster, using a label selector (with key1 and key2, with value value1 and value2)
+* The namespace is the object here, so its name is in the header `CamelKubernetesNamespaceName`. The option `namespace` is not used
+* A name can have small letters, digits and `-`. Kubernetes refuses other names, and the request fails
+* `removeHeaders` keeps the headers of Camel out of the HTTP response
 
-[summary="Watch namespace events in Java, XML and YAML; narrow with labelKey plus labelValue, or resourceName",summary-hash=2c3e042f]
-=== Kubernetes Namespaces Consumer Example
+[summary="Limits with the quota component; deleteNamespace removes all objects",summary-hash=fc00ab59]
+== Good to Know
 
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("kubernetes-namespaces:local")
-    .to("log:result");
-----
+* To limit what the team can use, go on with xref:kubernetes-resources-quota-component.adoc[Resources Quota]
+* `deleteNamespace` deletes *everything* in the namespace too. It gives its answer at once, and the cluster needs some time for the work
 
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="kubernetes-namespaces:local"/>
-  <to uri="log:result"/>
-</route>
-----
+[discrete]
+== The exact rules
 
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: kubernetes-namespaces:local
-      steps:
-        - to:
-            uri: log:result
-----
-====
+The rest of the page is for looking up.
 
-This consumer returns a message per event received for all Namespaces in the cluster.
+[summary="Table of the operations listNamespaces, listNamespacesByLabels, getNamespace, createNamespace, updateNamespace, deleteNamespace with required headers, optional headers and the message body of the answer",summary-hash=b663e609]
+== [[_usage]][[_supported_producer_operation]][[_examples]]All Operations
 
-You can narrow the scope of the consumer using the following query parameter combinations:
+The option `operation` says what the producer (`to`) does:
 
-- `labelKey` + `labelValue` - Watch Namespaces with the specified label.
-- `resourceName` - Watch the Namespace with the specified name.
+[cols="3,4,4,3",options="header"]
+|===
+| Operation | Must be there | Can be there | Message body after it
+
+| `listNamespaces`
+| –
+| –
+| A `List` of `Namespace`
+
+| `listNamespacesByLabels`
+| `CamelKubernetesNamespaceLabels`
+| –
+| A `List` of `Namespace`
+
+| `getNamespace`
+| `CamelKubernetesNamespaceName`
+| –
+| The `Namespace`, or `null` when there is none
+
+| `createNamespace`
+| `CamelKubernetesNamespaceName`
+| `CamelKubernetesNamespaceLabels` +
+`CamelKubernetesNamespaceAnnotations`
+| The new `Namespace`
+
+| `updateNamespace`
+| `CamelKubernetesNamespaceName`
+| `CamelKubernetesNamespaceLabels` +
+`CamelKubernetesNamespaceAnnotations`
+| The changed `Namespace`
+
+| `deleteNamespace`
+| `CamelKubernetesNamespaceName`
+| –
+| `true`, or `false` when there is none
+|===
+
+* `update` replaces what is there. Labels and annotations that you do not send are removed, and it fails when there is no object with this name
+* In the xref:kubernetes-summary.adoc#_permissions[role] of the pod, `apiGroups` is `[""]` and `resources` is `["namespaces"]`
+* The header `CamelKubernetesOperation` chooses the operation when the option `operation` is not set
+
+[summary="Consumer of namespaces: body is the object, headers CamelKubernetesEventAction (ADDED, MODIFIED, DELETED) and CamelKubernetesEventTimestamp; namespace, resourceName, labelKey, labelValue",summary-hash=d3e644f5]
+== [[_kubernetes_namespaces_consumer_example]]Watch for Changes
+
+The consumer (`from`) asks the cluster to tell it about each change. Each change is one message:
+
+[cols="2,3",options="header"]
+|===
+| Where | What
+
+| Message body
+| The `Namespace` after the change
+
+| Header `CamelKubernetesEventAction`
+| `ADDED`, `MODIFIED` or `DELETED`
+
+| Header `CamelKubernetesEventTimestamp`
+| When the message came, in milliseconds
+|===
+
+* At the start, you also get one `ADDED` message for each object that is already there
+* One change in the cluster can give several `MODIFIED` messages, as the cluster writes the status step by step
+* When the connection breaks, Camel watches again by itself. Then `ADDED` can come again for the same object
+* When several copies of your application run, each of them gets all messages. To let only one of them work, see xref:master-component.adoc[Master]
+
+These options say what you watch:
+
+[cols="2,3",options="header"]
+|===
+| Options | What you get
+
+| none
+| All namespaces
+
+| `resourceName`
+| Only the one with this name
+
+| `labelKey` and `labelValue`
+| Those with this label
+|===
+
+include::partial$component-options-links.adoc[]
 
 // component options: START
 include::partial$component-configure-options.adoc[]

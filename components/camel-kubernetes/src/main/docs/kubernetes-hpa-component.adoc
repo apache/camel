@@ -11,35 +11,16 @@
 //Manually maintained attributes
 :group: Kubernetes
 
-The Kubernetes HPA component is one of xref:kubernetes-summary.adoc[Kubernetes Components] which
-provides a producer to execute kubernetes Horizontal Pod Autoscaler operations and a consumer to consume events related to Horizontal Pod Autoscaler objects.
+Notice when an autoscaler is at its limit, and create autoscalers. A Horizontal Pod Autoscaler (HPA) starts more copies of an application when it has much to do.
 
-See xref:kubernetes-summary.adoc#_connecting_to_the_cluster[Connecting to the cluster] for the login, and for the role that a pod needs.
+It is one of the xref:kubernetes-summary.adoc[Kubernetes components]. See xref:kubernetes-summary.adoc#_connecting_to_the_cluster[Connecting to the cluster] for the login, and for the role that a pod needs.
 
 include::partial$component-facts.adoc[]
 
-include::partial$component-options-links.adoc[]
+[summary="Consumer kubernetes-hpa; filter status.currentReplicas is spec.maxReplicas",summary-hash=1841cf65]
+== [[_kubernetes_hpa_producer_examples]]Example
 
-[summary="The producer operations the HPA component supports",summary-hash=e3b0c442]
-== Usage
-
-[summary="listHPA, listHPAByLabels, getHPA, createHPA, updateHPA and deleteHPA",summary-hash=79157568]
-=== Supported producer operation
-
-- `listHPA`
-- `listHPAByLabels`
-- `getHPA`
-- `createHPA`
-- `updateHPA`
-- `deleteHPA`
-
-[summary="Producer examples listing HPAs, and a consumer of HPA events",summary-hash=e3b0c442]
-== Examples
-
-[summary="listHPA in Java, XML and YAML; listHPAByLabels with a Map in the CamelKubernetesHPALabels header (Java)",summary-hash=a52ca487]
-=== Kubernetes HPA Producer Examples
-
-- `listHPA`: this operation lists the HPAs on a kubernetes cluster
+Tell the team when an application already has all the copies that it may have:
 
 [tabs]
 ====
@@ -47,9 +28,11 @@ Java::
 +
 [source,java]
 ----
-from("direct:list")
-    .to("kubernetes-hpa:local?operation=listHPA")
-    .to("mock:result");
+from("kubernetes-hpa:local?namespace=shop")
+    .filter(simple("${body.status.currentReplicas} == ${body.spec.maxReplicas}"))
+        .log("${body.metadata.name} is at its limit of ${body.spec.maxReplicas}"
+            + " copies")
+    .end();
 ----
 
 XML::
@@ -57,67 +40,11 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="direct:list"/>
-  <to uri="kubernetes-hpa:local?operation=listHPA"/>
-  <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:list
-      steps:
-        - to:
-            uri: kubernetes-hpa:local
-            parameters:
-              operation: listHPA
-        - to:
-            uri: mock:result
-----
-====
-
-This operation returns a list of HPAs from your cluster
-
-- `listDeploymentsByLabels`: this operation lists the HPAs by labels on a kubernetes cluster
-
-._Java-only: sets a Map header for label selection_
-[source,java]
-----
-from("direct:listByLabels")
-    .process(exchange -> {
-        exchange.getIn().setHeader("CamelKubernetesHPALabels",
-            Map.of("key1", "value1", "key2", "value2"));
-    })
-    .to("kubernetes-hpa:local?operation=listHPAByLabels")
-    .to("mock:result");
-----
-
-This operation returns a List of HPAs from your cluster using a label selector (with key1 and key2, with value value1 and value2)
-
-[summary="Consumer of HPA events in Java, XML, YAML; narrow it with labelKey and labelValue, namespace, resourceName",summary-hash=c1c22ee0]
-=== Kubernetes HPA Consumer Example
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("kubernetes-hpa:local")
-    .to("log:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="kubernetes-hpa:local"/>
-  <to uri="log:result"/>
+  <from uri="kubernetes-hpa:local?namespace=shop"/>
+  <filter>
+    <simple>${body.status.currentReplicas} == ${body.spec.maxReplicas}</simple>
+    <log message="${body.metadata.name} is at its limit of ${body.spec.maxReplicas} copies"/>
+  </filter>
 </route>
 ----
 
@@ -128,20 +55,213 @@ YAML::
 - route:
     from:
       uri: kubernetes-hpa:local
+      parameters:
+        namespace: shop
       steps:
-        - to:
-            uri: log:result
+        - filter:
+            expression:
+              simple:
+                expression: "${body.status.currentReplicas} == ${body.spec.maxReplicas}"
+            steps:
+              - log:
+                  message: "${body.metadata.name} is at its limit of ${body.spec.maxReplicas} copies"
 ----
 ====
 
-This consumer returns a message per event received for all HorizontalPodAutoscalers from all namespaces in the cluster.
+The status changes often, so this message can come many times. A xref:eips:throttle-eip.adoc[Throttler] or an xref:eips:idempotentConsumer-eip.adoc[Idempotent Consumer] helps.
 
-You can narrow the scope of the consumer using the following query parameter combinations:
+[summary="createHPA with the HorizontalPodAutoscalerSpec from a YAML file; autoscaling v1; CamelKubernetesHPAName and CamelKubernetesHPASpec",summary-hash=e28eefdb]
+== Create One from a File
 
-- `labelKey` + `labelValue` - Watch HorizontalPodAutoscalers with the specified label in any namespace.
-- `namespace` - Watch all HorizontalPodAutoscalers in the specified namespace.
-- `namespace` + `resourceName` - Watch the HorizontalPodAutoscaler with the specified name in the given namespace.
-- `namespace` + `labelKey` + `labelValue` - Watch HorizontalPodAutoscalers with the specified label in the given namespace.
+[source,yaml]
+----
+# hpa.yaml
+apiVersion: autoscaling/v1
+kind: HorizontalPodAutoscaler
+metadata:
+  name: web
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: web
+  minReplicas: 1
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 80
+----
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:start")
+    .setHeader("CamelKubernetesHPAName", constant("web"))
+    .setHeader("CamelKubernetesHPASpec").groovy("""
+        import io.fabric8.kubernetes.api.model.autoscaling.v1.HorizontalPodAutoscaler
+        import io.fabric8.kubernetes.client.utils.Serialization
+        Serialization.unmarshal(new File('hpa.yaml').text, HorizontalPodAutoscaler).spec""")
+    .to("kubernetes-hpa:local?operation=createHPA&namespace=shop")
+    .log("Created ${body.metadata.name}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:start"/>
+  <setHeader name="CamelKubernetesHPAName">
+    <constant>web</constant>
+  </setHeader>
+  <setHeader name="CamelKubernetesHPASpec">
+    <groovy>
+      import io.fabric8.kubernetes.api.model.autoscaling.v1.HorizontalPodAutoscaler
+      import io.fabric8.kubernetes.client.utils.Serialization
+      Serialization.unmarshal(new File('hpa.yaml').text, HorizontalPodAutoscaler).spec
+    </groovy>
+  </setHeader>
+  <to uri="kubernetes-hpa:local?operation=createHPA&amp;namespace=shop"/>
+  <log message="Created ${body.metadata.name}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - setHeader:
+            name: CamelKubernetesHPAName
+            expression:
+              constant:
+                expression: web
+        - setHeader:
+            name: CamelKubernetesHPASpec
+            expression:
+              groovy:
+                expression: |-
+                  import io.fabric8.kubernetes.api.model.autoscaling.v1.HorizontalPodAutoscaler
+                  import io.fabric8.kubernetes.client.utils.Serialization
+                  Serialization.unmarshal(new File('hpa.yaml').text, HorizontalPodAutoscaler).spec
+        - to:
+            uri: kubernetes-hpa:local
+            parameters:
+              operation: createHPA
+              namespace: shop
+        - log:
+            message: "Created ${body.metadata.name}"
+----
+====
+
+Groovy reads the file, so add the dependency `camel-groovy`. In Java, you can also use the builders of the Kubernetes client, such as `new HorizontalPodAutoscalerSpecBuilder()`.
+
+This component uses `autoscaling/v1`, so the file must have it too.
+
+[discrete]
+== The exact rules
+
+The rest of the page is for looking up.
+
+[summary="Table of the operations listHPA, listHPAByLabels, getHPA, createHPA, updateHPA, deleteHPA with required headers, optional headers and the message body of the answer",summary-hash=6f20c838]
+== [[_usage]][[_supported_producer_operation]][[_examples]]All Operations
+
+The option `operation` says what the producer (`to`) does:
+
+[cols="3,4,4,3",options="header"]
+|===
+| Operation | Must be there | Can be there | Message body after it
+
+| `listHPA`
+| –
+| namespace
+| A `List` of `HorizontalPodAutoscaler`
+
+| `listHPAByLabels`
+| `CamelKubernetesHPALabels`
+| namespace
+| A `List` of `HorizontalPodAutoscaler`
+
+| `getHPA`
+| `CamelKubernetesHPAName` +
+namespace
+| –
+| The `HorizontalPodAutoscaler`, or `null` when there is none
+
+| `createHPA`
+| `CamelKubernetesHPAName` +
+`CamelKubernetesHPASpec` +
+namespace
+| `CamelKubernetesHPALabels`
+| The new `HorizontalPodAutoscaler`
+
+| `updateHPA`
+| `CamelKubernetesHPAName` +
+`CamelKubernetesHPASpec` +
+namespace
+| `CamelKubernetesHPALabels`
+| The changed `HorizontalPodAutoscaler`
+
+| `deleteHPA`
+| `CamelKubernetesHPAName` +
+namespace
+| –
+| `true`, or `false` when there is none
+|===
+
+* *namespace* is the option `namespace`, or the header `CamelKubernetesNamespaceName`. The header wins when both are there. Without one, the `list` operations give you the objects of all namespaces
+* `update` replaces what is there. Labels and annotations that you do not send are removed, and it fails when there is no object with this name
+* In the xref:kubernetes-summary.adoc#_permissions[role] of the pod, `apiGroups` is `["autoscaling"]` and `resources` is `["horizontalpodautoscalers"]`
+* The header `CamelKubernetesOperation` chooses the operation when the option `operation` is not set
+
+[summary="Consumer of autoscalers: body is the object, headers CamelKubernetesEventAction (ADDED, MODIFIED, DELETED) and CamelKubernetesEventTimestamp; namespace, resourceName, labelKey, labelValue",summary-hash=ad9c6801]
+== [[_kubernetes_hpa_consumer_example]]Watch for Changes
+
+The consumer (`from`) asks the cluster to tell it about each change. Each change is one message:
+
+[cols="2,3",options="header"]
+|===
+| Where | What
+
+| Message body
+| The `HorizontalPodAutoscaler` after the change
+
+| Header `CamelKubernetesEventAction`
+| `ADDED`, `MODIFIED` or `DELETED`
+
+| Header `CamelKubernetesEventTimestamp`
+| When the message came, in milliseconds
+|===
+
+* At the start, you also get one `ADDED` message for each object that is already there
+* One change in the cluster can give several `MODIFIED` messages, as the cluster writes the status step by step
+* When the connection breaks, Camel watches again by itself. Then `ADDED` can come again for the same object
+* When several copies of your application run, each of them gets all messages. To let only one of them work, see xref:master-component.adoc[Master]
+
+These options say what you watch:
+
+[cols="2,3",options="header"]
+|===
+| Options | What you get
+
+| none
+| All autoscalers in all namespaces
+
+| `namespace`
+| All in this namespace
+
+| `namespace` and `resourceName`
+| Only the one with this name
+
+| `labelKey` and `labelValue`
+| Those with this label, in all namespaces, or in the one of `namespace`
+|===
+
+include::partial$component-options-links.adoc[]
 
 // component options: START
 include::partial$component-configure-options.adoc[]
