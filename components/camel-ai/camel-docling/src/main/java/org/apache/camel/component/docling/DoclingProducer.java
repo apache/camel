@@ -24,8 +24,10 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.attribute.FileAttribute;
@@ -109,6 +111,14 @@ import tools.jackson.databind.json.JsonMapper;
 public class DoclingProducer extends DefaultProducer {
 
     private static final Logger LOG = LoggerFactory.getLogger(DoclingProducer.class);
+
+    // the name of a temp file that createSecureTempFile generates
+    private static final Pattern GENERATED_FILE_NAME = Pattern.compile("docling-\\d+\\.tmp");
+    private static final Pattern WINDOWS_DEVICE_NAME
+            = Pattern.compile("(con|prn|aux|nul|com\\d|lpt\\d)(\\..*)?", Pattern.CASE_INSENSITIVE);
+    // most file systems allow 255 bytes
+    private static final int MAX_FILE_NAME_BYTES = 200;
+    private static final int MAX_EXTENSION_LENGTH = 20;
 
     /**
      * The OCR language of the docling CLI command when neither the endpoint nor the message names one.
@@ -943,15 +953,16 @@ public class DoclingProducer extends DefaultProducer {
 
     /**
      * Derives a short, human-readable document type (e.g., {@code PDF}, {@code DOCX}) from the document origin,
-     * preferring the source file extension and falling back to the MIME subtype. Returns {@code null} when the type
-     * cannot be determined.
+     * preferring the source file extension and falling back to the MIME subtype, also when the name was generated for a
+     * temp file, as its extension says nothing about the document. Returns {@code null} when the type cannot be
+     * determined.
      */
     private String deriveDocumentType(DocumentOrigin origin) {
         if (origin == null) {
             return null;
         }
         String filename = origin.getFilename();
-        if (filename != null) {
+        if (filename != null && !GENERATED_FILE_NAME.matcher(filename).matches()) {
             int dot = filename.lastIndexOf('.');
             if (dot > 0 && dot < filename.length() - 1) {
                 return filename.substring(dot + 1).toUpperCase(Locale.ROOT);
@@ -1922,7 +1933,7 @@ public class DoclingProducer extends DefaultProducer {
             } else {
                 // Treat as content to be written to a temp file
                 Path secureTempDir = createSecureTempDir();
-                Path tempFile = createSecureTempFile(secureTempDir);
+                Path tempFile = createSecureTempFile(secureTempDir, exchange);
                 Files.write(tempFile, content.getBytes());
                 registerTempDirCleanup(exchange, secureTempDir);
                 exchange.setProperty(TEMP_INPUT_PROPERTY, Boolean.TRUE);
@@ -1934,7 +1945,7 @@ public class DoclingProducer extends DefaultProducer {
                 throw new IllegalArgumentException("File size exceeds maximum allowed size: " + configuration.getMaxFileSize());
             }
             Path secureTempDir = createSecureTempDir();
-            Path tempFile = createSecureTempFile(secureTempDir);
+            Path tempFile = createSecureTempFile(secureTempDir, exchange);
             Files.write(tempFile, content);
             registerTempDirCleanup(exchange, secureTempDir);
             exchange.setProperty(TEMP_INPUT_PROPERTY, Boolean.TRUE);
@@ -1957,7 +1968,7 @@ public class DoclingProducer extends DefaultProducer {
         Path secureTempDir = createSecureTempDir();
         registerTempDirCleanup(exchange, secureTempDir);
         exchange.setProperty(TEMP_INPUT_PROPERTY, Boolean.TRUE);
-        Path tempFile = createSecureTempFile(secureTempDir);
+        Path tempFile = createSecureTempFile(secureTempDir, exchange);
         try (OutputStream out = new MaxFileSizeOutputStream(Files.newOutputStream(tempFile), configuration.getMaxFileSize())) {
             if (body instanceof StreamCache cache) {
                 cache.writeTo(out);
@@ -2023,18 +2034,99 @@ public class DoclingProducer extends DefaultProducer {
     }
 
     /**
-     * Creates a temp file inside the given directory with restrictive POSIX permissions (600) when the platform
-     * supports it.
+     * Creates a temp file for a document that is the message body, inside the given private directory, with restrictive
+     * POSIX permissions (600) when the platform supports it. The file has the name of the CamelFileName header, if any:
+     * Docling takes the format of a text document (such as Markdown) from the extension, and the name is in the
+     * metadata and in the chunks.
      */
-    private Path createSecureTempFile(Path parentDir) throws IOException {
-        Path tempFile;
-        if (POSIX_SUPPORTED) {
-            FileAttribute<Set<PosixFilePermission>> fileAttr = PosixFilePermissions.asFileAttribute(FILE_PERMISSIONS_600);
-            tempFile = Files.createTempFile(parentDir, "docling-", ".tmp", fileAttr);
-        } else {
-            tempFile = Files.createTempFile(parentDir, "docling-", ".tmp");
+    private Path createSecureTempFile(Path parentDir, Exchange exchange) throws IOException {
+        FileAttribute<?>[] attributes = POSIX_SUPPORTED
+                ? new FileAttribute<?>[] { PosixFilePermissions.asFileAttribute(FILE_PERMISSIONS_600) }
+                : new FileAttribute<?>[0];
+
+        String name = safeFileName(exchange.getIn().getHeader(Exchange.FILE_NAME, String.class));
+        if (name == null) {
+            return Files.createTempFile(parentDir, "docling-", ".tmp", attributes);
         }
-        return tempFile;
+        // the CLI names its output file after the input. With this header it writes into a directory that several
+        // exchanges can use, where two documents of the same name must not overwrite the output of each other
+        boolean sharedOutput = !configuration.isUseDoclingServe()
+                && exchange.getIn().getHeader(DoclingHeaders.OUTPUT_FILE_PATH) != null;
+        try {
+            if (!sharedOutput) {
+                return Files.createFile(parentDir.resolve(name), attributes);
+            }
+            String extension = extensionOf(name);
+            return Files.createTempFile(parentDir, "docling-", extension.isEmpty() ? ".tmp" : extension, attributes);
+        } catch (InvalidPathException | IOException e) {
+            LOG.debug("Cannot create a temp file with the name of the document, so the name is generated: {}",
+                    e.getMessage());
+            return Files.createTempFile(parentDir, "docling-", ".tmp", attributes);
+        }
+    }
+
+    /**
+     * The last part of the name, without what is not safe in a file name, as the header can come from the sender of the
+     * message.
+     *
+     * @return the safe name, or {@code null} when nothing usable is left
+     */
+    static String safeFileName(String name) {
+        if (name == null) {
+            return null;
+        }
+        // no directory, neither of Unix nor of Windows
+        name = name.substring(Math.max(name.lastIndexOf('/'), name.lastIndexOf('\\')) + 1);
+
+        StringBuilder sb = new StringBuilder();
+        name.codePoints().forEach(c -> {
+            switch (Character.getType(c)) {
+                case Character.CONTROL, Character.FORMAT, Character.SURROGATE, Character.PRIVATE_USE,
+                        Character.UNASSIGNED, Character.LINE_SEPARATOR, Character.PARAGRAPH_SEPARATOR -> {
+                    // such as a NUL, a line break or a mark that changes the direction of the text
+                }
+                // Windows does not allow these in a file name
+                default -> sb.appendCodePoint("<>:\"|?*".indexOf(c) != -1 ? '_' : c);
+            }
+        });
+        // a name that is only dots is a directory, and Windows drops the dots and spaces at the end
+        int end = sb.length();
+        while (end > 0 && (sb.charAt(end - 1) == '.' || Character.isWhitespace(sb.charAt(end - 1)))) {
+            end--;
+        }
+        String answer = sb.substring(0, end).strip();
+        if (answer.isEmpty() || WINDOWS_DEVICE_NAME.matcher(answer).matches()) {
+            return null;
+        }
+        return shortenFileName(answer);
+    }
+
+    /**
+     * Shortens a name that is too long for a file system, and keeps its extension.
+     */
+    private static String shortenFileName(String name) {
+        if (name.getBytes(StandardCharsets.UTF_8).length <= MAX_FILE_NAME_BYTES) {
+            return name;
+        }
+        String extension = extensionOf(name);
+        StringBuilder sb = new StringBuilder();
+        int size = extension.getBytes(StandardCharsets.UTF_8).length;
+        for (int c : name.substring(0, name.length() - extension.length()).codePoints().toArray()) {
+            size += Character.toString(c).getBytes(StandardCharsets.UTF_8).length;
+            if (size > MAX_FILE_NAME_BYTES) {
+                break;
+            }
+            sb.appendCodePoint(c);
+        }
+        return sb.append(extension).toString();
+    }
+
+    /**
+     * The extension with the dot, or an empty text when there is none (or what is after the dot is too long for one).
+     */
+    private static String extensionOf(String name) {
+        int dot = name.lastIndexOf('.');
+        return dot > 0 && name.length() - dot <= MAX_EXTENSION_LENGTH ? name.substring(dot) : "";
     }
 
     /**
