@@ -191,14 +191,14 @@ A record says what the expert returned, and how the evaluation ran. It does not 
 mean that the message was allowed or blocked. Records of the category `decision`, from older versions, can still be read by
 ID and exported.
 
-[summary="memory, log and your own SemanticAuditSink and SemanticAuditReader beans; which methods to implement; extension names to declare",summary-hash=ec0b2033]
+[summary="memory, log and your own SemanticAuditSink and SemanticAuditReader beans; which methods to implement; extension names to declare",summary-hash=86e3129e]
 == Backends and delivery
 
 * `memory` keeps the newest records, and not on disk. Older ones are removed and counted.
 * `log` writes each record as JSON to the logger `org.apache.camel.semantic.audit`. You cannot query it.
 
-For your own backend, register a bean, and use its name in `sinks` or `reader`. To store records, implement
-`SemanticAuditSink`. To find them, implement `SemanticAuditReader`:
+For your own backend, register a bean, and use its name in `sinks` or `reader`. The names `memory` and `log` are
+reserved. To store records, implement `SemanticAuditSink`. To find them, implement `SemanticAuditReader`:
 
 [cols="1m,3",options="header"]
 |===
@@ -456,7 +456,7 @@ WARNING: The `log` sink writes the input to the log, at the level INFO, with up 
 evaluation. The log, and each system that you send it to, keeps the data by its own rules. Check these rules, and the size
 of the log, first.
 
-[summary="SemanticObserver beans get start and completion of each evaluation, without the audit; register before startup; must not block; tracing",summary-hash=13867518]
+[summary="SemanticObserver beans get start and completion of each evaluation, without the audit; register before startup; must not block; tracing",summary-hash=6d25ea20]
 === Observation hooks
 
 To follow evaluations in your own code, such as for tracing, register a `SemanticObserver` bean before the context starts.
@@ -467,8 +467,9 @@ For tracing, `camel-semantic` has no exporter: your observer starts and ends its
 
 * Return the parent from `captureContext`, which runs before the console changes the thread. `started` gets it.
 * Do not leave a span or another thread context active when a method returns, as the evaluations of a batch can overlap.
+* Do not let trace sampling decide which audit records are stored.
 
-[summary="SemanticEvent and SemanticExchangeEvent for an EventNotifier; copy getData(); setIgnoreAiEvents(true) in notifiers that do not use them",summary-hash=7fe2f10f]
+[summary="SemanticEvent and SemanticExchangeEvent for an EventNotifier; copy getData(); setIgnoreAiEvents(true) in notifiers that do not use them",summary-hash=8e3fe752]
 === Typed events and historical interpretation
 
 An `EventNotifier` gets a `SemanticEvent` at the start and at the end of each evaluation, and for a cancelled request, also
@@ -476,7 +477,7 @@ when the audit is off. It is an `AiEvent`. Keep the listener short, as Camel wai
 
 When the evaluation has an exchange, the event is a `SemanticExchangeEvent`. *With `getExchange()`, your listener can read the
 body and the headers*, whatever the audit settings are. To use data later, copy `getData()`, which never has the exchange or
-the input. Do not keep the event.
+the input. Do not keep the event. When a listener fails, the log message has only the IDs of the event.
 
 A notifier that does not use AI events should call `setIgnoreAiEvents(true)` when it extends
 `EventNotifierSupport` or `SimpleEventNotifierSupport`. Otherwise it should return `true` from `isIgnoreAiEvents()`.
@@ -627,7 +628,7 @@ xref:manual::camel-jbang-tui-semantic.adoc#_monitor_semantic_evaluations[Camel T
 These are the current values only, and they start again after a restart. For history, alerts and dashboards, use a monitoring
 system, such as with <<_optional_micrometer_instrumentation,Micrometer>>.
 
-[summary="SemanticResultMetrics constructor: source, meaning, dimensions, ResultType, predicate, 2..64 labels, bucket bounds; what is counted; durations",summary-hash=a739a1cf]
+[summary="SemanticResultMetrics constructor: source, meaning, dimensions, ResultType, predicate, 2..64 labels, bucket bounds; what is counted; durations",summary-hash=41488641]
 === Count the answers
 
 Register a `SemanticResultMetrics` before the context starts:
@@ -652,6 +653,9 @@ the sum, the minimum, the maximum, and a count for each bucket.
 * `durationCount`, `meanDurationNanos`, `minimumDurationNanos` and `maximumDurationNanos` are for the whole evaluation. They
 include failed evaluations, and not those that did not run.
 * Use another collector when the answers cannot be compared, such as for a new revision.
+
+To find the evaluations behind a number, query the audit with the same times, the question or operation, and
+<<_filter_by_answer,the answer>>.
 
 [summary="Two collectors for the totals of an expert and of one question: dimensions aggregation=expert or definition",summary-hash=af33e4c2]
 === Group by expert or by question
