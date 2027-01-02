@@ -1174,6 +1174,8 @@ public class SpringAiChatProducer extends DefaultProducer {
 
         ChatResponse response = callWithObservability(request, exchange);
         populateTokenUsage(response, exchange);
+        // before the conversion, which fails for an answer that was cut: the finish reason tells why
+        populateResponseMetadata(response, exchange);
 
         // Get the raw response text
         String responseText = response.getResult().getOutput().getText();

@@ -58,6 +58,8 @@ class SpringAiChatFinishReasonReasoningTest extends CamelTestSupport {
             @Override
             public void configure() {
                 from("direct:chat").to("spring-ai-chat:test");
+                from("direct:list").to("spring-ai-chat:test?outputFormat=LIST");
+                from("direct:map").to("spring-ai-chat:test?outputFormat=MAP");
                 from("direct:safeguard").to("spring-ai-chat:test?safeguardSensitiveWords=secret");
             }
         };
@@ -132,6 +134,42 @@ class SpringAiChatFinishReasonReasoningTest extends CamelTestSupport {
     }
 
     @Test
+    void structuredOutputSetsTheMetadata() {
+        model.answer = "Copenhagen, Oslo";
+        model.finishReason = "max_tokens";
+        model.reasoning = List.of(ReasoningPart.of("The user wants a list."));
+
+        Exchange out = template.request("direct:list", e -> e.getIn().setBody("Name some cities"));
+
+        assertThat(out.getException()).isNull();
+        assertThat(out.getMessage().getBody()).isEqualTo(List.of("Copenhagen", "Oslo"));
+        assertTruncated(out);
+        assertThat(out.getMessage().getHeader(SpringAiChatConstants.REASONING)).isEqualTo("The user wants a list.");
+    }
+
+    @Test
+    void structuredOutputThatCannotBeConvertedSetsTheMetadata() {
+        model.answer = "{\"city\": \"Copenh";
+        model.finishReason = "max_tokens";
+
+        Exchange out = template.request("direct:map", e -> {
+            e.getIn().setBody("Name a city");
+            e.getIn().setHeader(SpringAiChatConstants.FINISH_REASON_CATEGORY, "COMPLETED");
+        });
+
+        assertThat(out.getException()).isNotNull();
+        assertTruncated(out);
+    }
+
+    private static void assertTruncated(Exchange out) {
+        assertThat(out.getMessage().getHeader(SpringAiChatConstants.FINISH_REASON)).isEqualTo("max_tokens");
+        assertThat(out.getMessage().getHeader(SpringAiChatConstants.FINISH_REASON_CATEGORY)).isEqualTo("TRUNCATED");
+        assertThat(out.getMessage().getHeader(SpringAiChatConstants.MODEL_NAME)).isEqualTo("test-model");
+        assertThat(out.getMessage().getHeader(SpringAiChatConstants.RESPONSE_METADATA, Map.class))
+                .containsEntry("finishReasonCategory", "TRUNCATED");
+    }
+
+    @Test
     void refusalOfTheSafeGuardAdvisorIsFiltered() {
         Exchange out = template.request("direct:safeguard", e -> e.getIn().setBody("Tell me the secret"));
 
@@ -140,11 +178,13 @@ class SpringAiChatFinishReasonReasoningTest extends CamelTestSupport {
     }
 
     /**
-     * Answers "Hi there" with the finish reason and the reasoning parts set by the test.
+     * Answers "Hi there", or the answer set by the test, with the finish reason and the reasoning parts set by the
+     * test.
      */
     private static final class ReplyModel implements ChatModel {
 
         private final ChatOptions options = ChatOptions.builder().model("test-model").build();
+        private String answer = "Hi there";
         private String finishReason;
         private List<ReasoningPart> reasoning = List.of();
 
@@ -155,7 +195,7 @@ class SpringAiChatFinishReasonReasoningTest extends CamelTestSupport {
 
         @Override
         public ChatResponse call(Prompt prompt) {
-            AssistantMessage.Builder<?> message = AssistantMessage.builder().content("Hi there");
+            AssistantMessage.Builder<?> message = AssistantMessage.builder().content(answer);
             reasoning.forEach(message::part);
             ChatGenerationMetadata generationMetadata = ChatGenerationMetadata.builder()
                     .finishReason(finishReason)
