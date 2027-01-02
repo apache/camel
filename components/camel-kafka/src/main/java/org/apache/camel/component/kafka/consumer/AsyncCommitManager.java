@@ -205,6 +205,7 @@ public class AsyncCommitManager extends AbstractCommitManager {
     private void postCommitCallback(
             Map<TopicPartition, OffsetAndMetadata> committed, Exception exception, Map<TopicPartition, Long> sentIn) {
         if (exception == null) {
+            committed.forEach((partition, offset) -> kafkaConsumer.recordCommittedOffset(partition, offset.offset()));
             if (offsetRepository != null) {
                 for (var entry : committed.entrySet()) {
                     // Store the last read offset (Kafka committed offset - 1) to match
