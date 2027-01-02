@@ -31,6 +31,7 @@ import org.apache.camel.Processor;
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.component.debezium.configuration.EmbeddedDebeziumConfiguration;
 import org.apache.camel.support.DefaultConsumer;
+import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.util.URISupport;
 import org.apache.kafka.connect.source.SourceRecord;
 import org.slf4j.Logger;
@@ -248,6 +249,9 @@ public class DebeziumConsumer extends DefaultConsumer {
                 // already in progress, and those two are worth seeing
                 if (state.engineStopped) {
                     LOG.debug("Debezium engine was already stopped: {}", e.getMessage());
+                } else if (state.eventGivenBack) {
+                    LOG.debug("Debezium engine is already stopping, as the route did not complete an event: {}",
+                            e.getMessage());
                 } else if (state.restarting) {
                     LOG.debug("Debezium engine is restarting, it is closed once its tasks have started: {}", e.getMessage());
                 } else {
@@ -323,15 +327,16 @@ public class DebeziumConsumer extends DefaultConsumer {
                         state.engineReady = false;
                     }
                 })
-                .notifying(this::onEventListener)
+                .notifying((ChangeEvent<SourceRecord, SourceRecord> event) -> onEventListener(state, event))
                 .build();
     }
 
     /**
      * Called by the embedded engine once it has stopped, either because it was closed or because it failed. The engine
-     * does not restart itself. A failure while the consumer starts fails that start; a later failure means this
-     * consumer is dead while the route still reports as started, permanently unless <tt>restartOnFailure</tt> is
-     * enabled, hence the failure is reported to the exception handler and kept for the health check.
+     * does not restart itself. An event that was given back while the route is stopping is not a failure. A failure
+     * while the consumer starts fails that start; a later failure means this consumer is dead while the route still
+     * reports as started, permanently unless <tt>restartOnFailure</tt> is enabled, hence the failure is reported to the
+     * exception handler and kept for the health check.
      */
     private void onEngineCompleted(EngineState state, boolean success, String message, Throwable error) {
         final boolean reportToExceptionHandler;
@@ -347,12 +352,17 @@ public class DebeziumConsumer extends DefaultConsumer {
                 state.restartEngine = false;
             } else {
                 cause = error != null ? error : new RuntimeCamelException(message);
-                state.engineFailure = cause;
-                if (state.waitingForStart) {
+                if (state.eventGivenBack && ObjectHelper.getException(EventNotProcessedException.class, cause) != null) {
+                    // not a failure: the engine got an event back, as the route is stopping
+                    reportToExceptionHandler = false;
+                    state.restartEngine = false;
+                } else if (state.waitingForStart) {
+                    state.engineFailure = cause;
                     // the consumer is starting, so doStart throws the failure instead
                     state.startFailure = cause;
                     reportToExceptionHandler = false;
                 } else {
+                    state.engineFailure = cause;
                     // an engine that is stopped before it polls completes with a failure
                     reportToExceptionHandler = !(state.restarting && state.isStopRequested());
                     state.restartEngine = configuration.isRestartOnFailure() && !state.isStopRequested();
@@ -375,8 +385,19 @@ public class DebeziumConsumer extends DefaultConsumer {
         }
     }
 
-    private void onEventListener(final ChangeEvent<SourceRecord, SourceRecord> event) {
+    /**
+     * Routes a change event. When this method returns, the engine marks the event as processed, and saves its position
+     * with the next commit. When it throws, the engine stops: it saves the position of the events before this one, and
+     * this event and the ones after it come again when the engine or the route is started again.
+     */
+    private void onEventListener(final EngineState state, final ChangeEvent<SourceRecord, SourceRecord> event) {
+        if (state.isStopRequested()) {
+            // the engine gives the rest of its batch to this method also when it is being closed
+            throw giveBack(state, "The change event was not routed, as the route is stopping", null);
+        }
+
         final Exchange exchange = endpoint.createDbzExchange(this, event.value());
+        RuntimeException notProcessed = null;
 
         try {
             // send message to next processor in the route
@@ -384,12 +405,52 @@ public class DebeziumConsumer extends DefaultConsumer {
         } catch (Exception ex) {
             exchange.setException(ex);
         } finally {
-            // log exception if an exception occurred and was not handled
-            if (exchange.getException() != null) {
-                getExceptionHandler().handleException("Error processing exchange", exchange,
-                        exchange.getException());
+            final Exception failure = exchange.getException();
+            if (isStopping(state) && (failure != null || exchange.getExchangeExtension().isInterrupted())) {
+                // the stop interrupts the thread of the engine, such as while the error handler waits before the next
+                // redelivery, so the failure can be any exception: the event comes again after the restart
+                LOG.info("The route is stopping and did not complete a change event, which comes again when the route is"
+                         + " started again. Route: {}, exchangeId: {}, caused by: {}",
+                        getRouteId(), exchange.getExchangeId(), String.valueOf(failure));
+                notProcessed = giveBack(state, "The route was stopped before it completed the change event", failure);
+            } else if (failure != null) {
+                // log exception if an exception occurred and was not handled
+                getExceptionHandler().handleException("Error processing exchange", exchange, failure);
+                if (configuration.isBreakOnFirstError()) {
+                    notProcessed = new EventNotProcessedException(
+                            "The route failed to process a change event, and breakOnFirstError is enabled", failure);
+                }
             }
             releaseExchange(exchange, false);
+        }
+
+        if (notProcessed != null) {
+            throw notProcessed;
+        }
+    }
+
+    /**
+     * Whether this consumer or the CamelContext is stopping. The context stops the other routes as well, and can stop
+     * this consumer after them (such as with shutdownRoute=Defer), so an event can fail before doStop is called.
+     */
+    private boolean isStopping(EngineState state) {
+        return state.isStopRequested() || endpoint.getCamelContext().isStopping();
+    }
+
+    private static RuntimeException giveBack(EngineState state, String message, Throwable cause) {
+        state.eventGivenBack = true;
+        return new EventNotProcessedException(message, cause);
+    }
+
+    /**
+     * Thrown to the engine for an event that it must not mark as processed. The exception of the route is never thrown
+     * as it is: the engine polls the next events after a RetriableException, and marks the event of a
+     * StopEngineException as processed, so both would lose the event.
+     */
+    private static final class EventNotProcessedException extends RuntimeCamelException {
+
+        private EventNotProcessedException(String message, Throwable cause) {
+            super(message, cause);
         }
     }
 
@@ -413,6 +474,8 @@ public class DebeziumConsumer extends DefaultConsumer {
         private volatile boolean restartEngine;
         // from the restart after a failure until the new engine polls
         private volatile boolean restarting;
+        // an event was not processed, as this consumer is stopping
+        private volatile boolean eventGivenBack;
         private boolean waitingForStart = true;
         private Throwable startFailure;
 

@@ -134,6 +134,15 @@ public abstract class EmbeddedDebeziumConfiguration implements Cloneable {
                             + " default is 10 seconds.",
               javaType = "java.time.Duration")
     private long restartDelay = 10000;
+    @UriParam(label = LABEL_NAME, defaultValue = "false",
+              description = "Whether to stop at a change event that the route failed to process, without saving its"
+                            + " position. The Debezium engine then stops with a failure. With restartOnFailure, a new"
+                            + " engine gets the same event again after restartDelay, so an event that always fails is tried"
+                            + " again and again, and the events after it wait. Without it, the route receives no more"
+                            + " events until it is restarted, and then gets the same event again. An exception that the"
+                            + " error handler has handled, such as by a dead letter channel, is not a failure. When false,"
+                            + " the exception handler gets the exception, and the consumer continues with the next event.")
+    private boolean breakOnFirstError;
     // Additional properties
     @UriParam(label = LABEL_NAME, prefix = "additionalProperties.", multiValue = true,
               description = "Properties for the Debezium engine and connector that have no option of their own, such as"
@@ -549,6 +558,22 @@ public abstract class EmbeddedDebeziumConfiguration implements Cloneable {
      */
     public void setRestartDelay(long restartDelay) {
         this.restartDelay = restartDelay;
+    }
+
+    public boolean isBreakOnFirstError() {
+        return breakOnFirstError;
+    }
+
+    /**
+     * Whether to stop at a change event that the route failed to process, without saving its position. The Debezium
+     * engine then stops with a failure. With restartOnFailure, a new engine gets the same event again after
+     * restartDelay, so an event that always fails is tried again and again, and the events after it wait. Without it,
+     * the route receives no more events until it is restarted, and then gets the same event again. An exception that
+     * the error handler has handled, such as by a dead letter channel, is not a failure. When false, the exception
+     * handler gets the exception, and the consumer continues with the next event.
+     */
+    public void setBreakOnFirstError(boolean breakOnFirstError) {
+        this.breakOnFirstError = breakOnFirstError;
     }
 
     /**

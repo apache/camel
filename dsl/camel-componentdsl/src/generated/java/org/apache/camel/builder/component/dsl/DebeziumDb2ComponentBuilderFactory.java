@@ -74,6 +74,32 @@ public interface DebeziumDb2ComponentBuilderFactory {
     
         
         /**
+         * Whether to stop at a change event that the route failed to process,
+         * without saving its position. The Debezium engine then stops with a
+         * failure. With restartOnFailure, a new engine gets the same event
+         * again after restartDelay, so an event that always fails is tried
+         * again and again, and the events after it wait. Without it, the route
+         * receives no more events until it is restarted, and then gets the same
+         * event again. An exception that the error handler has handled, such as
+         * by a dead letter channel, is not a failure. When false, the exception
+         * handler gets the exception, and the consumer continues with the next
+         * event.
+         * 
+         * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
+         * 
+         * Default: false
+         * Group: consumer
+         * 
+         * &#64;param breakOnFirstError the value to set
+         * &#64;return the dsl builder
+         */
+        default DebeziumDb2ComponentBuilder breakOnFirstError(boolean breakOnFirstError) {
+            doSetProperty("breakOnFirstError", breakOnFirstError);
+            return this;
+        }
+    
+        
+        /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
          * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
@@ -2485,6 +2511,7 @@ public interface DebeziumDb2ComponentBuilderFactory {
                 Object value) {
             switch (name) {
             case "additionalProperties": getOrCreateConfiguration((DebeziumDb2Component) component).setAdditionalProperties((java.util.Map) value); return true;
+            case "breakOnFirstError": getOrCreateConfiguration((DebeziumDb2Component) component).setBreakOnFirstError((boolean) value); return true;
             case "bridgeErrorHandler": ((DebeziumDb2Component) component).setBridgeErrorHandler((boolean) value); return true;
             case "configuration": ((DebeziumDb2Component) component).setConfiguration((org.apache.camel.component.debezium.db2.configuration.Db2ConnectorEmbeddedDebeziumConfiguration) value); return true;
             case "internalKeyConverter": getOrCreateConfiguration((DebeziumDb2Component) component).setInternalKeyConverter((java.lang.String) value); return true;
