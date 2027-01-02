@@ -215,7 +215,8 @@ Camel is a large, long-lived project — code often looks "wrong" but exists for
    [`replay-answers.adoc`](design/replay-answers.adoc) (`camel cmd replay` with the recorded answers of external
    systems, and what it is not made for),
    [`upgrade-guides-as-data.adoc`](design/upgrade-guides-as-data.adoc) (upgrade guides as JSON in the
-   catalog, which entries apply to an upgrade).
+   catalog, which entries apply to an upgrade),
+   [`simple-parser.adoc`](design/simple-parser.adoc) (proposed replacement of the parser of the Simple language, in steps).
 5. **Understand the broader context**: if a module replaced another (e.g. `camel-opentelemetry2`), understand what was
    intentionally changed vs. accidentally omitted.
 6. **Check if the fix reverts prior work**: if so, stop and reconsider; if still justified, say so in the PR description.

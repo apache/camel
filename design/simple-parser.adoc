@@ -1,0 +1,318 @@
+---
+title: One grammar and one pass for the Simple language parser
+authors:
+  - "@ammachado"
+reviewers: []
+approvers: []
+creation-date: 2027-01-02
+last-updated: 2027-01-02
+status: proposed
+see-also:
+  - "CAMEL-29157"
+  - "CAMEL-28468"
+  - "CAMEL-28474"
+  - "CAMEL-29130"
+  - "CAMEL-29139"
+replaces: []
+superseded-by: []
+---
+
+== Summary
+
+The parser of the Simple language reads the text by trying a list of 70 tokens at each position, and then builds the
+tree with one pass over all nodes per level of operators. It has no written grammar. The language has grown a lot in the
+last year, and the parser has become hard to change: the order of the tokens, the order of the passes and the checks
+of each operator together decide what an expression means.
+
+This proposal replaces it with a parser that has a written grammar, reads the text once by position, and takes the
+precedence of the operators from one table. The functions, the AST nodes and the evaluation stay as they are. The
+replacement is done in steps: first a parser that behaves exactly as today, errors and known bugs included, then the
+switch, then the removal of the current parser, and only then the fixes of the behaviors that look like bugs.
+
+An experimental parser exists (https://github.com/apache/camel/pull/33276[#33276]). It gives the same answer as the
+current one in 1,717,242 comparisons.
+
+*The decision to make:* whether the project wants to replace the parser. Two parsers side by side are only acceptable on
+the way from one to the other. If the answer is no, the experiment is closed, and CAMEL-29157 is worked on in the
+current parser.
+
+== Motivation
+
+=== The language has grown, and the parser with it
+
+Since January 2026 Simple got the elvis, ternary and chain operators, init blocks with custom functions, a prefix
+`!`, groups in parentheses, lists for `in`, and a precedence of `&&` over `||`. The files of the parser had 28 commits
+in the last year. Several of them fixed how the parts work together and not one part: a colon or question mark in text
+that was read as a ternary operator (CAMEL-23035), variable names of an init block that are a prefix of each other
+(CAMEL-23799), a `}` inside a quoted literal (CAMEL-24771).
+
+=== What makes it hard to change
+
+* *There is no grammar.* What is accepted follows from the order of the tokens in `SimpleTokenizer`, the rules for
+  whitespace of each operator, and the filters that `SimplePredicateParser` passes to the tokenizer. The documentation
+  describes the language with examples.
+* *The precedence is the order of the passes.* `prepareExpressions` calls a method for groups, unary, chain, binary,
+  ternary, other (elvis) and logical operators. Each walks the whole list of nodes and replaces nodes with trees.
+* *Init blocks have a parser of their own*, with other rules for the same operators. In the value of a statement a chain
+  binds tighter than `{plus}{plus}`, and outside a block it is the other way around.
+
+=== Behaviors nobody chose
+
+CAMEL-29157 lists 33 findings: 7 places where the documentation and the code disagree, 2 exceptions of the JDK that
+escape, and 24 behaviors of the parser that look like bugs. Some examples:
+
+[cols="3,4"]
+|===
+|Text |What happens
+
+|`${header.t} ${header.f}`
+|Two predicates with no operator between them are combined with AND.
+
+|`${header.one} == 1 \|\| ${header.one} == 2 ? 'a' : 'b'`
+|Fails, as the ternary operator binds tighter than the logical operators.
+
+|`$init{ $a := 1;$b := 2; }init$`
+|The value of `a` is the text `1;$b := 2`, and `b` is not set. There is no error.
+
+|`$init{ $a := 1; $b := ${body; }init$`
+|The function has no end, so the statement is dropped. There is no error.
+|===
+
+These can be fixed in the current parser, one by one. The case for a new one is that each fix is then a change of a rule
+in the grammar, or of a line in a table, and that it is clear what else it touches.
+
+=== What is not a reason
+
+Speed is not a reason on its own. Parsing got cheaper in the experiment (see <<Parse cost>>), but the result is
+cached, so a route pays for it once per expression.
+
+== Goals
+
+* A written grammar that the code follows, next to the code.
+* One table with the precedence of all operators.
+* The same rules in an init block and outside it, once the project decides so.
+* No change for users from the switch itself: same results, same side effects, same error messages and positions.
+* At the end, one parser in the code base.
+
+== Non-goals
+
+* New syntax.
+* Changes to the functions, the OGNL evaluation, the AST nodes or the type conversions of the operators.
+* A parser generator, such as ANTLR. See <<Alternatives considered>>.
+* Deciding the findings of CAMEL-29157 here. Each is decided in its own ticket.
+* Choosing a parser as a permanent feature. The option that selects it exists for the transition.
+
+== Current design
+
+`SimpleLanguage` keeps a cache and creates a `SimpleExpressionParser` or a `SimplePredicateParser`. Both extend
+`BaseSimpleParser` and do the following:
+
+. Ask `SimpleTokenizer` for the next token until the text ends. For each token the tokenizer copies the rest of the text
+  (`substring`) and compares it with the known tokens in order. When none matches, one character becomes a token.
+. Turn the tokens into a flat list of nodes.
+. Put the nodes that belong to a function, a quoted text or a group into their block.
+. Fold the operators, with one pass over the list per level.
+. Ask each node for its Camel `Expression` or `Predicate`.
+
+`SimpleInitBlockParser` does the same for the init block, and then replaces the names of the variables in the text after
+the block. A predicate or a ternary operator inside `${ }` is taken out as text and given to a new parser when its
+expression is created.
+
+== Proposal
+
+=== The parser
+
+The new parser changes the first four steps and keeps the last one.
+
+* *A lexer that reads by position.* It walks the text once, and looks at the current character to decide what can
+  start there. It does not copy the rest of the text. It knows where it is (in text, in a function, in quotes, in an
+  init block), so each place has its own rules.
+* *A fold by precedence climbing* (a Pratt parser). It reads the nodes once, from left to right, and uses a table to
+  decide whether the next operator takes the operand or leaves it to the operator before:
++
+[cols="1,2,1"]
+|===
+|Level |Operators |Kind
+
+|loosest |`\|\|` `or` |left
+| |`&&` `and` |left
+| |`?:` |left
+| |`? :` |left
+| |comparisons, such as `==` and `contains` |left
+| |`~>` `?~>` |left
+| |`{plus}{plus}` `--` |postfix
+|tightest |`!` `not` |prefix
+|===
++
+Parentheses make one operand of what is in them.
+
+* *The same AST nodes.* The function factories, the expression builders and the nodes do not know which parser was used.
+
+The grammar is written as EBNF in the `package.html` of the experiment, with the rules for whitespace and the order in
+which errors are reported.
+
+=== The steps
+
+Each step is one or more pull requests, and the work can stop after any of the first three without harm to users.
+
+[cols="1,4,4"]
+|===
+|Step |What |Done when
+
+|1. Tests
+|Tests of the documented examples and of the known issues
+(https://github.com/apache/camel/pull/33321[#33321]). Useful with either parser.
+|Merged.
+
+|2. Opt-in
+|The new parser is merged beside the current one, which stays the default. The differential test runs in CI when a file
+of the Simple language changes.
+|The gates in <<How we know it is the same>> are met.
+
+|3. Switch
+|The new parser becomes the default. The current one can be selected with an option for one minor release. An upgrade
+guide entry says so.
+|One minor release without an open regression.
+
+|4. Removal
+|The current parser, the option, the differential test and its corpus are removed.
+|One parser is left.
+
+|5. Fixes
+|The findings of CAMEL-29157 that the project wants to fix, each with its own ticket, test and upgrade guide entry.
+|Each on its own.
+|===
+
+The order matters. While both parsers must agree, any difference is a mistake. If bugs were fixed in the new
+parser at the same time, a difference could be either, and someone would have to judge each one.
+
+A fix that cannot wait for step 5 goes into both parsers.
+
+*A limit on step 2:* if step 3 has not been reached two minor releases after step 2, the new parser is removed.
+
+=== Selecting the parser
+
+In steps 2 and 3, `SimpleParserFactory` selects the parser per `CamelContext` with the global option
+`CamelSimpleParser` (`classic` or `pratt`), or for the JVM with the system property `camel.simple.parser`. The names are
+those of the experiment. They are documented as temporary.
+
+== Evidence
+
+=== How we know it is the same
+
+`SimplePrattDifferentialTest` runs both parsers, each in its own `CamelContext`, and compares the error with its message
+and position, or the value with its type, and the exchange afterwards.
+
+* 341,742 inputs: 10,405 texts collected from the Java, XML, YAML and AsciiDoc files of the repository, and generated
+  ones. The generated ones combine the operators with kinds of operands and whitespace, and cut inputs short at every
+  position, which covers the error messages.
+* Each is parsed as an expression and as a predicate, and evaluated on sample exchanges: 1,717,242 comparisons.
+* *Result: 0 differences.* One input is left out, as it stops the `CamelContext`. About 310 comparisons are of texts
+  that give another value each time, such as `${random(10)}` and `${uuid}`. For these only the kind of result is
+  compared.
+* The test was checked with a parser that deviates on purpose in four ways. It reported these and nothing else.
+
+What this does not show:
+
+* It proves nothing about inputs that are not in the set. Expressions in real projects may have shapes that the
+  repository does not have.
+* The tests of the Simple language pass with the new parser selected, but 11 of the test classes create the current
+  parser (or its tokenizer) directly, so there the new one is not tested.
+* The rest of `camel-core` and the other modules have not been run with the new parser.
+
+*Gates for the end of step 2:*
+
+. The differential test gives 0 differences on a corpus collected again from current `main`.
+. The 11 test classes go through `SimpleParserFactory`, or have a counterpart for the new parser.
+. All of `camel-core`, and the modules that use Simple the most, pass with the new parser as the default.
+. Generated inputs from a fuzzer, and the expressions of `camel-examples`, `camel-kamelets` and the Camel Spring Boot
+  and Camel Quarkus examples, are added to the differential test.
+
+=== Parse cost
+
+Measured with JMH on an Apple M5 Max with Temurin 25 and 3 forks, per parsed text:
+
+[cols="3,2,2"]
+|===
+|Workload |Current parser |New parser
+
+|Expressions of the corpus |32.1 µs, 190 KB |2.96 µs, 4.5 KB
+|Predicates of the corpus |15.5 µs, 84 KB |2.51 µs, 4.3 KB
+|Expressions that fail to parse |11.7 µs |1.79 µs
+|Predicates that fail to parse |6.3 µs |2.04 µs
+|===
+
+The gain comes from the lexer. With only the fold replaced, both measured the same.
+
+These are numbers of a warm JVM. An application with 1,000 expressions would save about 30 ms at startup at this rate.
+In a cold JVM the numbers are different, and they were not measured. Applications that create many different
+expressions at runtime gain more, as the cache does not help them.
+
+=== Size
+
+The files of the current parser have 3,041 lines and those of the new one 2,051, both with license headers and comments.
+The new parser still uses a few constants of the current one, which move in step 4.
+
+== Compatibility
+
+* *Routes:* no change in steps 1 to 4. In step 5 each fix can change a route, and has its entry in the upgrade guide.
+* *Java API:* `SimpleExpressionParser`, `SimplePredicateParser`, `SimpleInitBlockParser`, `BaseSimpleParser`,
+  `SimpleTokenizer` and `SimpleInitBlockTokenizer` are public classes. In this repository no main code outside
+  the package of the Simple language uses them. Code outside it may, so they are deprecated in step 3, before they are
+  removed in step 4.
+* *Documentation and catalog:* no change, apart from the upgrade guide.
+* *Backports:* none of this is backported. After step 4, a fix in the parser for an LTS branch is written for the
+  current parser, as that is what the branch has.
+
+== Risks
+
+* *A difference that no test found.* The option to go back exists for one minor release. A report becomes an input of
+  the differential test first, and is then fixed.
+* *Two parsers that drift apart.* During steps 2 and 3 a change must be made in both. The differential test must run
+  in CI for changes to the language, or nobody notices. It takes about two minutes, without the build.
+* *The transition never ends.* This is what the limit on step 2 is for.
+* *Fewer people know the new code.* The grammar and the table are written down, and at least one more committer should
+  review the parser in depth before step 3.
+* *More test code.* The benchmark adds JMH to the test dependencies of `camel-core`, and the corpus is a file of 673 KB.
+  The corpus goes in step 4. The benchmark can stay out of the repository.
+
+== Alternatives considered
+
+*Keep the current parser and fix the findings in it.*::
+The least work now, and the right choice if the language will not grow much more. The findings can be fixed there. What
+stays is a language without a grammar, and a parser where the effect of a change is hard to see.
+
+*Refactor the current parser in place.*::
+Replacing only the passes with a fold by precedence is a smaller change, and gives the one table of precedence. The
+experiment did this first. It does not help with the tokenizer, where the rules for whitespace, quotes and init blocks
+are, and where most of the cost is.
+
+*A parser generator, such as ANTLR.*::
+A grammar that is checked by a tool. But Simple mixes text with functions, whitespace has a meaning that differs per
+operator, and the messages say what to write instead, which would need code around the grammar. It would also add a
+runtime dependency to the core of Camel.
+
+*Keep both parsers and let users choose.*::
+Every change would have to be made twice, for ever, and a route could mean two things. Rejected.
+
+*Fix the bugs in the new parser from the start.*::
+Saves copying bugs on purpose. But then the two parsers differ by design, and the test that compares them no longer says
+whether a difference is a mistake.
+
+== Open questions
+
+* Does the project want this, given that the gain for users is indirect?
+* Which release gets step 3? It should be a release that is not an LTS, so that the option to go back has been used
+  before an LTS has the new parser.
+* Should the differential test run for each pull request that touches Simple, or once a day?
+* Which findings of CAMEL-29157 are bugs, and which are the language as intended? This decides how much step 5 is worth,
+  and so how much of the case for the new parser holds.
+* Should the grammar be part of the user documentation?
+
+== Related tickets
+
+* CAMEL-29157: the 33 findings.
+* CAMEL-28468, CAMEL-28474: precedence of `&&`, groups, lists, and the operators of Groovy, Perl and Python.
+* CAMEL-22882, CAMEL-22899: init blocks, the chain operator and custom functions.
+* CAMEL-29130, CAMEL-29139: the null-safe operator, and a key in brackets. Both are about the evaluation, which this
+  design does not change.
