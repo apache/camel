@@ -47,11 +47,11 @@ public class RocketMQContainerInfraService implements RocketMQInfraService, Cont
 
     public RocketMQContainerInfraService() {
         Network network = Network.newNetwork();
+        boolean fixedPort = ContainerEnvironmentUtil.isFixedPort(this.getClass());
 
-        nameserverContainer = new RocketMQNameserverContainer(network);
+        nameserverContainer = new RocketMQNameserverContainer(network, fixedPort);
 
-        brokerContainer1
-                = new RocketMQBrokerContainer(network, "broker1", ContainerEnvironmentUtil.isFixedPort(this.getClass()));
+        brokerContainer1 = new RocketMQBrokerContainer(network, "broker1", fixedPort);
         String name = ContainerEnvironmentUtil.containerName(this.getClass());
         if (name != null) {
             brokerContainer1.withCreateContainerCmdModifier(cmd -> cmd.withName(name));
