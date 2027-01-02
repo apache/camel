@@ -546,7 +546,7 @@ public class SubscriptionHelper extends ServiceSupport {
             final SalesforceComponent component, final SalesforceSession session)
             throws SalesforceException {
         // use default Jetty client from SalesforceComponent, it's shared by all consumers
-        final SalesforceHttpClient httpClient = component.getConfig().getHttpClient();
+        final SalesforceHttpClient httpClient = component.getHttpClient();
 
         Map<String, Object> options = new HashMap<>();
         /*

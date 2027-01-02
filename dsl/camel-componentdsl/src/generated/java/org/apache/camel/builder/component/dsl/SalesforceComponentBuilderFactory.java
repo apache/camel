@@ -230,8 +230,8 @@ public interface SalesforceComponentBuilderFactory {
         /**
          * Custom SalesforceHttpClient (a Jetty HTTP client) to use. Set on the
          * component, it replaces the client the component creates; set on an
-         * endpoint, only the Bulk, Bulk 2.0, Analytics, Composite and SObject
-         * Collections operations use it.
+         * endpoint, all operations use it, except subscribe and the Pub/Sub API
+         * operations.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.camel.component.salesforce.SalesforceHttpClient&lt;/code&gt; type.
@@ -1066,7 +1066,8 @@ public interface SalesforceComponentBuilderFactory {
          * maxConnectionsPerDestination or followRedirects. It also takes the
          * timeout, size and proxy settings under the keys of the HTTP_
          * constants of SalesforceComponent (such as httpIdleTimeout or
-         * httpProxyHost), which take precedence over the component options.
+         * httpProxyHost). All of them take precedence over the component
+         * options.
          * 
          * The option is a: &lt;code&gt;java.util.Map&amp;lt;java.lang.String,
          * java.lang.Object&amp;gt;&lt;/code&gt; type.

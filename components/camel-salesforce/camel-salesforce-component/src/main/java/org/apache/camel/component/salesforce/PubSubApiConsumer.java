@@ -66,6 +66,8 @@ public class PubSubApiConsumer extends DefaultConsumer {
         String pojoClassName = endpoint.getConfiguration().getPubSubPojoClass();
         if (pojoClassName != null) {
             this.pojoClass = endpoint.getCamelContext().getClassResolver().resolveMandatoryClass(pojoClassName);
+        } else if (deserializeType == PubSubDeserializeType.POJO) {
+            throw new IllegalArgumentException("pubSubPojoClass option is required if pubSubDeserializeType is POJO.");
         }
     }
 

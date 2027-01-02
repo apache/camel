@@ -23,6 +23,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import jakarta.xml.bind.JAXBContext;
@@ -409,9 +410,14 @@ public class DefaultBulkApiClient extends AbstractClientBase implements BulkApiC
                 result = "application/xml";
                 break;
 
+            case JSON:
+                result = "application/json";
+                break;
+
             case ZIP_CSV:
             case ZIP_XML:
-                result = type.toString().toLowerCase().replace('_', '/');
+            case ZIP_JSON:
+                result = type.toString().toLowerCase(Locale.ROOT).replace('_', '/');
                 break;
 
             default:

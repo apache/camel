@@ -116,8 +116,8 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
                             + " token request to this URL followed by /services/oauth2/token. Use https://test.salesforce.com"
                             + " for a sandbox, or the My Domain URL of the org. A trailing slash is removed. It is also"
                             + " the audience of the JWT assertion when jwtAudience is not set.",
-              label = "common,security", defaultValue = DEFAULT_LOGIN_URL, required = true)
-    private String loginUrl;
+              label = "common,security", defaultValue = DEFAULT_LOGIN_URL)
+    private String loginUrl = DEFAULT_LOGIN_URL;
 
     @Metadata(description = "Consumer key (the OAuth client_id) of the Salesforce connected app to log in with. Every"
                             + " authentication flow sends it, and the JWT flow also uses it as the issuer (iss) of the"
@@ -233,8 +233,8 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
     @Metadata(description = "Bean properties to set on the HTTP client of the component (a SalesforceHttpClient, which is"
                             + " a Jetty HttpClient), for example maxConnectionsPerDestination or followRedirects. It also"
                             + " takes the timeout, size and proxy settings under the keys of the HTTP_ constants of"
-                            + " SalesforceComponent (such as httpIdleTimeout or httpProxyHost), which take precedence over"
-                            + " the component options.",
+                            + " SalesforceComponent (such as httpIdleTimeout or httpProxyHost). All of them take precedence"
+                            + " over the component options.",
               label = "common,advanced")
     private Map<String, Object> httpClientProperties;
 
@@ -409,10 +409,6 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
         if (config == null) {
             config = new SalesforceEndpointConfig();
         }
-        if (config.getHttpClient() == null) {
-            // set the component's httpClient as default
-            config.setHttpClient(httpClient);
-        }
 
         // create a deep copy and map parameters
         final SalesforceEndpointConfig copy = config.copy();
@@ -514,17 +510,15 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
 
                 httpClient = createHttpClient(this, sslContextFactory, getCamelContext(), workerPoolSize, workerPoolMaxSize);
             }
-            if (config != null) {
-                config.setHttpClient(httpClient);
-            }
         }
 
-        if (httpClientProperties == null) {
-            httpClientProperties = new HashMap<>();
+        // use a copy to not change the properties that were set on the component
+        final Map<String, Object> clientProperties = new HashMap<>();
+        if (httpClientProperties != null) {
+            clientProperties.putAll(httpClientProperties);
         }
-
-        defineComponentPropertiesIn(httpClientProperties, this);
-        setupHttpClient(httpClient, getCamelContext(), httpClientProperties);
+        defineComponentPropertiesIn(clientProperties, this);
+        setupHttpClient(httpClient, getCamelContext(), clientProperties);
 
         // support restarts
         if (session == null) {
@@ -582,9 +576,10 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
             if (httpClient != null) {
                 // shutdown http client connections
                 httpClient.stop();
-                // destroy http client if it was created by the component
-                if (config != null && config.getHttpClient() == null) {
+                // destroy http client if it was created by the component, a restart creates a new one with a new session
+                if (config == null || config.getHttpClient() != httpClient) {
                     httpClient.destroy();
+                    session = null;
                 }
                 httpClient = null;
             }
@@ -799,8 +794,8 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
     /**
      * Bean properties to set on the HTTP client of the component (a SalesforceHttpClient, which is a Jetty HttpClient),
      * for example maxConnectionsPerDestination or followRedirects. It also takes the timeout, size and proxy settings
-     * under the keys of the HTTP_ constants of SalesforceComponent (such as httpIdleTimeout or httpProxyHost), which
-     * take precedence over the component options.
+     * under the keys of the HTTP_ constants of SalesforceComponent (such as httpIdleTimeout or httpProxyHost). All of
+     * them take precedence over the component options.
      */
     public void setHttpClientProperties(Map<String, Object> httpClientProperties) {
         this.httpClientProperties = httpClientProperties;
@@ -1182,7 +1177,7 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
     RestClient createRestClientFor(SalesforceEndpointConfig endpointConfig) throws SalesforceException {
         final String version = endpointConfig.getApiVersion();
 
-        return new DefaultRestClient(httpClient, version, session, loginConfig);
+        return new DefaultRestClient(getHttpClientFor(endpointConfig), version, session, loginConfig);
     }
 
     RestClient createRestClient(final Map<String, Object> properties) throws Exception {
@@ -1224,7 +1219,12 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
     }
 
     public RawClient createRawClientFor(SalesforceEndpoint endpoint) throws SalesforceException {
-        return new DefaultRawClient(httpClient, "", session, loginConfig);
+        return new DefaultRawClient(getHttpClientFor(endpoint.getConfiguration()), "", session, loginConfig);
+    }
+
+    private SalesforceHttpClient getHttpClientFor(SalesforceEndpointConfig endpointConfig) {
+        final SalesforceHttpClient endpointHttpClient = endpointConfig.getHttpClient();
+        return endpointHttpClient != null ? endpointHttpClient : httpClient;
     }
 
     static SalesforceHttpClient createHttpClient(
@@ -1255,8 +1255,6 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
 
         // set HTTP client parameters
         final TypeConverter typeConverter = camelContext.getTypeConverter();
-        PropertyBindingSupport.bindProperties(camelContext, httpClient, new HashMap<>(httpClientProperties));
-
         final Long httpConnectionTimeout
                 = typeConverter.convertTo(Long.class, httpClientProperties.get(HTTP_CONNECTION_TIMEOUT));
         final Long httpIdleTimeout = typeConverter.convertTo(Long.class, httpClientProperties.get(HTTP_IDLE_TIMEOUT));
@@ -1300,6 +1298,9 @@ public class SalesforceComponent extends DefaultComponent implements SSLContextP
             httpClient.setTimeout(httpRequestTimeout);
         }
         httpClient.setRequestBufferSize(requestBufferSize);
+
+        // set the bean properties last, as they take precedence over the component options and the defaults above
+        PropertyBindingSupport.bindProperties(camelContext, httpClient, new HashMap<>(httpClientProperties));
 
         // set HTTP proxy settings
         if (httpProxyHost != null && httpProxyPort != null) {

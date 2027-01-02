@@ -190,7 +190,7 @@ Gets an ingest Job.
 Type: `Job`
 
 [[bulk2GetAllJobs]]
-[summary="bulk2GetAllJobs: returns Jobs; paging with done, nextRecordsUrl and the queryLocator parameter",summary-hash=e6a5459d]
+[summary="bulk2GetAllJobs: returns Jobs; paging with done, nextRecordsUrl and the queryLocator parameter",summary-hash=f6f5d80a]
 == Get All Jobs
 
 `bulk2GetAllJobs`
@@ -208,8 +208,9 @@ Gets all ingest jobs.
 Type: `Jobs`
 
 If the `done` property of the `Jobs` instance
-is false, there are additional pages to fetch, and the `nextRecordsUrl` property contains the value
-to be set in the `queryLocator` parameter on subsequent calls.
+is false, there are additional pages to fetch, and the `nextRecordsUrl` property contains the URL of
+the next page. Set the value of its `queryLocator` query parameter, not the whole URL, in the `queryLocator` parameter on
+subsequent calls.
 
 [[bulk2CreateQueryJob]]
 [summary="bulk2CreateQueryJob: creates a Bulk 2.0 query job from a QueryJob body; returns QueryJob",summary-hash=29444ea1]
@@ -307,7 +308,7 @@ Gets a query job.
 Type: `QueryJob`
 
 [[bulk2GetAllQueryJobs]]
-[summary="bulk2GetAllQueryJobs: returns QueryJobs; paging with done, nextRecordsUrl and the queryLocator parameter",summary-hash=c02071e9]
+[summary="bulk2GetAllQueryJobs: returns QueryJobs; paging with done, nextRecordsUrl and the queryLocator parameter",summary-hash=6cc6ac41]
 == Get Information About All Query Jobs
 
 `bulk2GetAllQueryJobs`
@@ -325,8 +326,9 @@ Gets all query jobs.
 Type: `QueryJobs`
 
 If the `done` property of the `QueryJobs` instance
-is false, there are additional pages to fetch, and the `nextRecordsUrl` property contains the value
-to be set in the `queryLocator` parameter on subsequent calls.
+is false, there are additional pages to fetch, and the `nextRecordsUrl` property contains the URL of
+the next page. Set the value of its `queryLocator` query parameter, not the whole URL, in the `queryLocator` parameter on
+subsequent calls.
 
 [[BulkAPI]]
 [summary="Original Bulk API producer operations (createJob, createBatch, getResults, createBatchQuery, getQueryResult); xml, csv, zip/xml, zip/csv job data",summary-hash=5413d1bd]
