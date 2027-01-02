@@ -47,10 +47,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  * resolved and no class is created. Registry references ({@code #bean:}, {@code #type:}) are still resolved. See
  * CAMEL-27160, which extends the CAMEL-24282 / CAMEL-24414 treatment from the uri path to the option binding.
  * <p/>
- * For {@code recipientList}, {@code routingSlip} and {@code dynamicRouter} the documented resolution of property
- * placeholders in the computed uri string is preserved (see {@link DynamicEndpointMessagePlaceholderTest}); only the
- * {@code #class:} and {@code #property:} resolution of their runtime option values is brought in line, which is why
- * those EIPs are exercised here with {@code #class:} values rather than placeholders.
+ * For {@code recipientList}, {@code routingSlip} and {@code dynamicRouter} a property placeholder in the computed uri
+ * string is kept literal as well (see {@link DynamicEndpointMessagePlaceholderTest}); here these EIPs are exercised
+ * with {@code #class:} values to cover the {@code #class:} / {@code #property:} option-binding path specifically.
  * <p/>
  * {@link DynamicEndpointMessageOptionLiteralLogTest} covers a real component with a generated configurer and typed
  * options.

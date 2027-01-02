@@ -26,9 +26,8 @@ import org.apache.camel.support.NormalizedUri;
  * a recipient that comes back is not normalized again on every exchange (CAMEL-26899).
  * <p>
  * It holds a few entries, as one exchange can go to several recipients (such as {@code mock:a,mock:b}), and replaces
- * the oldest entry when it is full. The key is the raw uri that was normalized, after its property placeholders were
- * resolved. A {@link NormalizedUri} is immutable and depends on its raw uri only, so an entry can be shared by
- * concurrent exchanges.
+ * the oldest entry when it is full. The key is the raw uri that was normalized. A {@link NormalizedUri} is immutable
+ * and depends on its raw uri only, so an entry can be shared by concurrent exchanges.
  */
 final class RecipientUriCache {
 
