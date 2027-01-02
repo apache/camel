@@ -118,6 +118,21 @@ class HandlerValuesTest {
     }
 
     @Test
+    void noTaskUsesAPipelineThatTransformers5Removed() {
+        HuggingFaceConfiguration config = new HuggingFaceConfiguration();
+        config.setModelId("org/model");
+        HuggingFaceEndpoint endpoint = endpoint(config);
+
+        String script = new QuestionAnsweringPredictor(endpoint).getPythonScript();
+        assertFalse(script.contains("pipeline("), script);
+        assertTrue(script.contains("AutoModelForQuestionAnswering.from_pretrained("), script);
+
+        script = new SummarizationPredictor(endpoint).getPythonScript();
+        assertFalse(script.contains("pipeline("), script);
+        assertTrue(script.contains("AutoModelForSeq2SeqLM.from_pretrained("), script);
+    }
+
+    @Test
     void textToImageTurnsTheAutoDeviceIntoATorchDevice() {
         HuggingFaceConfiguration config = new HuggingFaceConfiguration();
         config.setModelId("CompVis/stable-diffusion-v1-4");
