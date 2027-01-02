@@ -160,7 +160,7 @@ Kafka counts them as read.
 
 To use more consumers than partitions, with an answer for each record, like a queue, [[_share_groups_queues]]see xref:kafka-share-component.adoc[Kafka Share].
 
-[summary="autoOffsetReset latest, earliest, none and by_duration only count for a group without an offset; seekTo for each start",summary-hash=d9ddb81c]
+[summary="autoOffsetReset latest, earliest, none and by_duration only count for a group without an offset; seekTo for each start",summary-hash=b52d2ae3]
 == [[_where_a_new_consumer_group_starts_reading]]Where a New Group Starts
 
 When a group reads a topic for the first time, `autoOffsetReset` says where it starts:
@@ -184,7 +184,7 @@ When a group reads a topic for the first time, `autoOffsetReset` says where it s
 
 WARNING: This counts only for a group that Kafka does not know, or has forgotten after some time. After that, the group goes on where it was, whatever you set. To read all records again, use a new `groupId`, or the option `seekTo`.
 
-`seekTo=BEGINNING` and `seekTo=END` count at each start of the route, for a group that is known too. When a partition goes to another consumer later, this one goes on where the other one was.
+`seekTo=BEGINNING` and `seekTo=END` count at each start of the route, for a group that is known too. When a partition goes to another consumer later, this one goes on where the other one was. With `breakOnFirstError=true`, a record that fails is still read again when `seekTo` started this run before or after an old committed offset.
 
 [summary="Comma-separated topics and a regular expression with topicIsPattern=true",summary-hash=be85ef50]
 === Several Topics

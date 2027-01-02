@@ -300,7 +300,7 @@ carry a prompt injection. See
 xref:next@components:others:mcp-server.adoc#_security[Security] on the MCP Server page for OAuth, the origins and the
 sessions.
 
-[summary="The a2a consumer serves the agent card and A2A operations, the body is the answer; YAML example; validateAuth, apiKey, bearerToken, oauthProfile",summary-hash=4af25571]
+[summary="The a2a consumer serves the agent card and A2A operations, the body is the answer; YAML example; validateAuth, apiKey, bearerToken, oauthProfile",summary-hash=3549f477]
 == A route as an A2A agent
 
 The xref:components::a2a-component.adoc[A2A] component speaks the
@@ -327,7 +327,7 @@ others), and the body the route sets is the answer. As a producer a route calls 
 
 `validateAuth: false` is for a local test only. An agent on a network declares its security schemes in an agent card
 file and checks the callers with `apiKey`, `bearerToken` or `oauthProfile`; see the
-xref:components:others:a2a-consumer.adoc[A2A Consumer Guide]. Several agents are coordinated with the patterns you already
+xref:components:others:a2a-consumer.adoc[Be an Agent]. Several agents are coordinated with the patterns you already
 know, such as `split`, `aggregate` and retries.
 
 [summary="LangChain4j Agent, OpenAI and Spring AI Chat find ai-tool routes by tags, no MCP server; tool calls run on a copy of the calling exchange",summary-hash=3b883b96]

@@ -153,7 +153,7 @@ YAML::
 ----
 ====
 
-[summary="Map and List indexing, quoted keys, nested functions as index, Map keys with a dot, last and last-1, size, array length, operators",summary-hash=9f1e63fa]
+[summary="Map and List indexing, quoted keys, nested functions as index, Map keys with a dot, last and last-1, size, array length, operators",summary-hash=3c99afae]
 === Advanced OGNL examples
 
 It is also possible to index in `Map` or `List` types, so you can do:
@@ -190,6 +190,15 @@ You can access the `Map` or `List` objects directly using their key name
 ----
 simple("${body[foo]}")
 simple("${body[this.is.foo]}")
+----
+
+The name of a header, variable or exchange property can also be in brackets, and be followed by a key in brackets. This
+is needed when the name has a dot in it, otherwise use the dot form:
+
+[source,java]
+----
+simple("${variable['my.order'][id]}")   // the key id of the variable my.order
+simple("${header[order][id]}")          // the same as ${header.order[id]}
 ----
 
 A `Map` can also be read with a dot when it has no method of that name, so a

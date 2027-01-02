@@ -18,7 +18,7 @@ to route all the records of one poll below it, redeliveries included: a poll ret
 default) records. Otherwise Kafka considers the consumer failed and rebalances the group, and the records whose offset
 was not committed are consumed again.
 
-[summary="breakOnFirstError=true seeks back to the last committed offset and waits; what is committed depends on the CommitManager; endless loop with a poison record",summary-hash=d1ac0234]
+[summary="breakOnFirstError=true seeks back to the last committed offset and waits; what is committed depends on the CommitManager; endless loop with a poison record",summary-hash=4c3129d4]
 == [[_consumer_error_handling_advanced]]Stop at the First Error
 
 With `breakOnFirstError=true`, a record that fails is read again, and again, until it works. So no record is lost, and the order is kept. Use this when the reason is another system that is down for a while.
@@ -49,8 +49,10 @@ Which records are read again depends on who commits:
 So your route must accept that a record comes twice, such as with an xref:eips:idempotentConsumer-eip.adoc[Idempotent Consumer].
 
 * A partition without any commit goes back to the first record of the poll. So `autoOffsetReset=latest` does not skip it. When the failed record is in a batch that began in an earlier poll, it goes back to the first record of this batch.
+* With `seekTo=BEGINNING` or `seekTo=END`, the committed offset can be one that an earlier run left. It is then used only when this run committed it, for example in the error handler, or when it is neither behind the first record that must be read again nor past the records that were processed. Otherwise the partition goes back as one without any commit. So the failed record is read again, and `seekTo=END` does not read again the records it skipped.
+* Camel knows the commits that go through its commit manager, as those of the built-in manual commit factories do. When a custom `KafkaManualCommitFactory` commits on the Kafka consumer itself, Camel only sees that the committed offset changed while the records of the poll were processed. So with `seekTo`, such a commit is not used when it was made before the poll and is behind it, or when it does not change the committed offset. In the last case the failed record is read again, also when the error handler committed it.
 * With `offsetRepository` or a resume strategy, the offset that is stored there is used.
-* If Camel cannot find the position, it connects again and starts from the committed offset, or else from `autoOffsetReset`.
+* If Camel cannot find the position, it connects again and starts from the committed offset, or else from `autoOffsetReset`. `seekTo` is not applied again, so the consumer can then start from a committed offset that an earlier run left, and skip the failed record.
 
 [summary="pollOnError DISCARD, ERROR_HANDLER, RECONNECT, RETRY, STOP for errors of poll such as deserialization; authentication errors; health check",summary-hash=c5e07133]
 == [[_consumer_error_handling]]When Camel Cannot Read

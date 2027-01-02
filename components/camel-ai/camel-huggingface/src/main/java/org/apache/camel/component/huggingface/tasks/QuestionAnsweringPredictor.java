@@ -33,9 +33,9 @@ import tools.jackson.databind.json.JsonMapper;
  * Predictor for the QUESTION_ANSWERING task, extracting answers from a given context.
  *
  * <p>
- * This predictor uses Hugging Face's question-answering pipeline to find and score answers within a provided text
- * context. It is designed for tasks like knowledge extraction, Q&A over documents, or information retrieval from
- * passages.
+ * This predictor uses a Hugging Face question-answering model to find and score answers within a provided text context.
+ * The model is used directly, because transformers 5 has no question-answering pipeline. It is designed for tasks like
+ * knowledge extraction, Q&A over documents, or information retrieval from passages.
  * </p>
  *
  * <p>
@@ -72,10 +72,9 @@ import tools.jackson.databind.json.JsonMapper;
  * <b>Python Model Input/Output Expectations:</b>
  * </p>
  * <ul>
- * <li><b>Input</b>: JSON array of strings [question, context]. Models must support question-answering pipeline (e.g.,
- * distilbert-squad).</li>
- * <li><b>Output</b>: JSON dict with "answer" (string), "score" (float), "start" (int), "end" (int). Compatible models
- * return this format via HF pipeline.</li>
+ * <li><b>Input</b>: JSON object with the fields "question" and "context". The model must be one for extractive question
+ * answering (e.g., distilbert-squad).</li>
+ * <li><b>Output</b>: the answer as a string, which is a part of the context.</li>
  * </ul>
  * <p>
  * To ensure model interchangeability, use QA-tuned models.

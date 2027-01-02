@@ -20,6 +20,7 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.Serial;
 import java.io.Serializable;
+import java.util.concurrent.TimeUnit;
 
 import jakarta.jms.Message;
 import jakarta.jms.Session;
@@ -27,6 +28,7 @@ import jakarta.jms.Session;
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.ProducerTemplate;
+import org.apache.camel.builder.NotifyBuilder;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.test.infra.core.CamelContextExtension;
@@ -83,6 +85,16 @@ public class JmsPoisonMessageRedeliveryTest extends AbstractJMSTest {
         assertEquals(0, getMockEndpoint("mock:converter-step").getReceivedCounter());
     }
 
+    @Test
+    public void testPoisonMessageFailsWithDefaultErrorHandler() {
+        NotifyBuilder failed = new NotifyBuilder(context).fromRoute("poison-default").whenFailed(1).create();
+
+        template.sendBody("activemq:queue:JmsPoisonMessageRedeliveryTest.default", "Hello World");
+
+        assertTrue(failed.matches(20, TimeUnit.SECONDS));
+        assertEquals(0, getMockEndpoint("mock:default-step").getReceivedCounter());
+    }
+
     @Override
     protected String getComponentName() {
         return "activemq";
@@ -104,6 +116,10 @@ public class JmsPoisonMessageRedeliveryTest extends AbstractJMSTest {
                         .to("mock:poison")
                         .end()
                         .to("mock:converter-step");
+
+                from("activemq:queue:JmsPoisonMessageRedeliveryTest.default?eagerLoadingOfProperties=true&messageConverter=#poisonConverter")
+                        .routeId("poison-default")
+                        .to("mock:default-step");
             }
         };
     }

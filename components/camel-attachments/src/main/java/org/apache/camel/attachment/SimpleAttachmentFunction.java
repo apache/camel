@@ -18,6 +18,7 @@ package org.apache.camel.attachment;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.Expression;
+import org.apache.camel.language.simple.SimpleFunctionHelper;
 import org.apache.camel.language.simple.types.SimpleParserException;
 import org.apache.camel.spi.SimpleLanguageFunctionFactory;
 import org.apache.camel.spi.annotations.JdkService;
@@ -142,7 +143,7 @@ public class SimpleAttachmentFunction implements SimpleLanguageFunctionFactory {
                 remainder = remainder.substring(1);
             }
             // remove starting and ending brackets
-            if (remainder.startsWith("[") && remainder.endsWith("]")) {
+            if (SimpleFunctionHelper.isKeyInBrackets(remainder)) {
                 remainder = remainder.substring(1, remainder.length() - 1);
             }
 

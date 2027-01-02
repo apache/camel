@@ -12,79 +12,271 @@
 :group: AI
 :infra: ollama
 
-The LangChain4j Chat Component allows you to integrate with any Large Language Model (LLM) supported by https://github.com/langchain4j/langchain4j[LangChain4j].
-
-TIP: Not sure whether to use this component or xref:openai-component.adoc[OpenAI]? See the xref:ai-llm-integration-guide.adoc[LLM Integration Guide] decision matrix. For provider-agnostic structured JSON output, see <<_structured_output,Structured output>> below. For streaming responses or OpenAI-specific features, see the xref:openai-component.adoc[OpenAI] component.
+Send a text to a language model, and get its answer. Use it to sort, sum up, translate or write texts in a route. This works with OpenAI, Anthropic, Gemini, Mistral, Ollama and others, as the component uses https://github.com/langchain4j/langchain4j[LangChain4j].
 
 include::partial$component-facts.adoc[]
 
-[summary="langchain4j-chat:chatId, where chatId uniquely identifies the endpoint; the tables of component and endpoint options and headers",summary-hash=3c89c2db]
-== URI format
-
-----
-langchain4j-chat:chatId[?options]
-----
-
 include::partial$component-options-links.adoc[]
 
-Where *chatId* can be any string to uniquely identify the endpoint
+[summary="File route: setBody with a simple prompt, langchain4j-chat with provider=ollama in application.properties, log the one word answer",summary-hash=a50ad5c2]
+== [[_usage]]Example
 
+This route asks the model if a review is good or bad:
 
-[summary="Producer usage: model by provider, body as message, chat model beans, structured output, prompt templates, chat history, RAG",summary-hash=e3b0c442]
-== Usage
-
-[summary="provider (ollama, openai, anthropic, azure-openai, mistral, gemini, bedrock...), customProvider, modelName, baseUrl, apiKey, model.* options",summary-hash=2e50686a]
-=== Configuring the model by provider
-
-The chat model can be declared by its provider and the options every provider has, without a bean of the
-provider's model class (since Camel 4.23). In `application.properties`, for every endpoint of the component:
-
-[source,properties]
+[tabs]
+====
+Java::
++
+[source,java]
 ----
-camel.component.langchain4j-chat.provider = ollama
-camel.component.langchain4j-chat.model-name = qwen2.5
-camel.component.langchain4j-chat.base-url = http://localhost:11434
+from("file:reviews?noop=true")
+    .setBody(simple("Is this review positive or negative? Answer with one word.\n\n${body}"))
+    .to("langchain4j-chat:reviews")
+    .log("${header.CamelFileName} is ${body}");
 ----
 
-Or on the endpoint, where `model.` prefixes a provider-specific option of the model's builder:
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:reviews?noop=true"/>
+  <setBody>
+    <simple>Is this review positive or negative? Answer with one word.
 
+${body}</simple>
+  </setBody>
+  <to uri="langchain4j-chat:reviews"/>
+  <log message="${header.CamelFileName} is ${body}"/>
+</route>
+----
+
+YAML::
++
 [source,yaml]
 ----
 - route:
     from:
-      uri: direct:start
+      uri: file:reviews
+      parameters:
+        noop: true
       steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "Is this review positive or negative? Answer with one word.\n\n${body}"
         - to:
-            uri: langchain4j-chat:assistant
-            parameters:
-              provider: openai
-              apiKey: "{{openai.api.key}}"
-              modelName: gpt-6-luna
-              timeout: 30s
-              model.maxTokens: 1024
+            uri: langchain4j-chat:reviews
+        - log:
+            message: "${header.CamelFileName} is ${body}"
+----
+====
+
+The model is set in `application.properties`:
+
+[source,properties]
+----
+camel.component.langchain4j-chat.provider = ollama
+camel.component.langchain4j-chat.model-name = qwen3:0.6b
+camel.component.langchain4j-chat.base-url = http://localhost:11434
 ----
 
-The provider is one of `ollama`, `openai`, `anthropic`, `azure-openai`, `mistral`, `gemini`, `vertex-ai`, `github`,
-`hugging-face`, `bedrock`; a provider not in the list is set as `customProvider`, the fully qualified class name of
-its LangChain4j model class (any class with a `builder()`, such as `dev.langchain4j.model.jlama.JlamaChatModel`).
-The LangChain4j module of the provider (`dev.langchain4j:langchain4j-ollama`, `dev.langchain4j:langchain4j-open-ai`,
-...) must be on the classpath; the Camel CLI downloads it for the listed providers. Ollama, LocalAI, vLLM, LM Studio and
-the other servers that speak the OpenAI API can also be used through `provider: openai` with their `baseUrl`, which
-needs no module of their own. The common options are `modelName`, `baseUrl`, `apiKey`, `temperature`
-and `timeout`, set under the name the provider's builder uses for them (`apiKey` is the access token of Hugging Face,
-`modelName` the deployment name of Azure OpenAI); an option the provider does not have (an `apiKey` for Ollama), or a
-`model.` property its builder does not have, is an error naming what the builder accepts.
+Install https://ollama.com[Ollama], and get the model with `ollama pull qwen3:0.6b`. Put a text such as `The lamp is bright, and it came in two days.` into the folder `reviews`, and start the application. The log shows `lamp.txt is positive`.
 
-Endpoints with the same provider options share one model instance. The provider is ignored when a model bean is
-configured (`chatModel`).
+NOTE: The model writes each answer anew. It can also say `Positive.` or `The review is positive`. When the route makes a decision with the answer, ask for <<_structured_output,JSON>>. `qwen3:0.6b` is good for a first try. Use a larger model for real work.
 
-[summary="Body is the user message and the String answer replaces it; variableSend and variableReceive keep the body; Java, XML and YAML examples",summary-hash=3f123edb]
-=== The body is the message, and the answer replaces it
+The name after `langchain4j-chat:` is free, and only tells your endpoints apart.
 
-The component sends the body of the message to the model as the user message, and the answer of the model, a
-`String`, replaces the body. To keep the data the route works on, such as a review that it logs or sends on, build the
-prompt in a variable and receive the answer in another variable, with `variableSend` and `variableReceive` of the `to`.
-The body stays as it was:
+[cols="3,4",options="header"]
+|===
+| You need | Use
+
+| A question and an answer, and maybe change the provider later
+| This component
+
+| The model calls your routes or MCP servers, or remembers the conversation
+| xref:langchain4j-agent-component.adoc[LangChain4j Agent]
+
+| The answer piece by piece (streaming), or what only OpenAI has
+| xref:openai-component.adoc[OpenAI]
+|===
+
+The xref:ai-llm-integration-guide.adoc[LLM Integration Guide] compares all components.
+
+[summary="provider (ollama, openai, anthropic, azure-openai, mistral, gemini, bedrock...), customProvider, modelName, baseUrl, apiKey, model.* options",summary-hash=5af8198f]
+== Configuring the model by provider
+
+Name the provider and the model, for all endpoints of the component or for one of them:
+
+[source,properties]
+----
+camel.component.langchain4j-chat.provider = openai
+camel.component.langchain4j-chat.model-name = gpt-6-luna
+camel.component.langchain4j-chat.api-key = {{env:OPENAI_API_KEY}}
+----
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:translate")
+    .setBody(simple("Translate to German: ${body}"))
+    .to("langchain4j-chat:german?provider=anthropic"
+        + "&modelName=claude-haiku-5-5"
+        + "&apiKey={{env:ANTHROPIC_API_KEY}}&timeout=2m"
+        + "&model.maxTokens=1024");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:translate"/>
+  <setBody>
+    <simple>Translate to German: ${body}</simple>
+  </setBody>
+  <to uri="langchain4j-chat:german?provider=anthropic&amp;
+           modelName=claude-haiku-5-5&amp;apiKey={{env:ANTHROPIC_API_KEY}}&amp;
+           timeout=2m&amp;model.maxTokens=1024"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:translate
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "Translate to German: ${body}"
+        - to:
+            uri: langchain4j-chat:german
+            parameters:
+              provider: anthropic
+              modelName: claude-haiku-5-5
+              apiKey: "{{env:ANTHROPIC_API_KEY}}"
+              timeout: 2m
+              model.maxTokens: 1024
+----
+====
+
+* The providers are `ollama`, `openai`, `anthropic`, `gemini`, `vertex-ai`, `mistral`, `azure-openai`, `bedrock`, `hugging-face` and `github`. The page of LangChain4j Agent has a xref:langchain4j-agent-component.adoc#_configuring_the_model_by_provider[table of them] with the dependency that each one needs. The Camel CLI adds it for you
+* For other servers with the API of OpenAI, such as vLLM and LM Studio, use `openai` with their `baseUrl`
+* For another provider, set `customProvider` to the name of its LangChain4j class, such as `dev.langchain4j.model.jlama.JlamaChatModel`
+* Options that only one provider has begin with `model.`, such as `model.numPredict=512` for Ollama. In `application.properties`, they begin with `camel.component.langchain4j-chat.model-properties.`
+* An option that the provider does not know stops the application at the start, with an error
+* The model has 60 seconds for its answer. Set a longer `timeout` for long texts or a slow computer
+
+[[_using_a_specific_chat_model]][[_integrating_with_specific_llm]][[_manual_configuration_alternative]][[_using_langchain4j_spring_boot_starters_recommended_for_spring_boot]]
+[summary="A ChatModel bean such as OllamaChatModel in Java, XML and YAML; autowired when there is one; Spring Boot starters",summary-hash=6cb4869d]
+=== Use a Bean
+
+When your own code uses the same model, or you want a setting that the options do not have, create the model as a bean:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+@BindToRegistry("chatModel")
+public ChatModel chatModel() {
+    return OllamaChatModel.builder()
+        .baseUrl("http://localhost:11434")
+        .modelName("qwen3:0.6b")
+        .temperature(0.0)
+        .build();
+}
+----
+
+XML::
++
+[source,xml]
+----
+<camel>
+  <bean name="chatModel" type="dev.langchain4j.model.chat.ChatModel"
+        scriptLanguage="groovy">
+    <script>
+      dev.langchain4j.model.ollama.OllamaChatModel.builder()
+        .baseUrl('http://localhost:11434')
+        .modelName('qwen3:0.6b')
+        .temperature(0.0)
+        .build()
+    </script>
+  </bean>
+</camel>
+----
+
+YAML::
++
+[source,yaml]
+----
+- beans:
+    - name: chatModel
+      type: dev.langchain4j.model.chat.ChatModel
+      scriptLanguage: groovy
+      script: |
+        dev.langchain4j.model.ollama.OllamaChatModel.builder()
+          .baseUrl('http://localhost:11434')
+          .modelName('qwen3:0.6b')
+          .temperature(0.0)
+          .build()
+----
+====
+
+* When there is one `ChatModel` bean, all endpoints use it, and `provider` is ignored. When there are more, name one: `langchain4j-chat:reviews?chatModel=#chatModel`
+* The XML and YAML files need the dependency `camel-groovy`. With the Camel CLI, also add `--dep=camel:langchain4j-chat` and `--dep=dev.langchain4j:langchain4j-ollama`
+* On Spring Boot, a starter of LangChain4j can create the bean. See xref:manual::langchain4j-spring-boot-integration.adoc[LangChain4j with Spring Boot]
+
+[summary="Table of chatOperation: text, ChatMessage, prompt template with Map, List of ChatMessage; answer headers; LENGTH means cut; empty text is sent",summary-hash=6061dc36]
+== [[_uri_format]]What You Send, and What You Get
+
+The body is the question, and afterwards it is the answer, as text. The option `chatOperation` says what the body is:
+
+[cols="3,4",options="header"]
+|===
+| `chatOperation` | Body
+
+| `CHAT_SINGLE_MESSAGE` (default)
+| A text, or a `ChatMessage` of LangChain4j. With a `UserMessage` you can also send a picture
+
+| `CHAT_MULTIPLE_MESSAGES`
+| A `List` of `ChatMessage`, to <<_chat_with_history,tell the model its role>> or to send a conversation
+
+| `CHAT_SINGLE_MESSAGE_WITH_PROMPT`
+| A `Map` with the values for a <<_send_a_prompt_with_variables,prompt template>>
+|===
+
+[cols="3,4",options="header"]
+|===
+| Header that you get | Value
+
+| `CamelLangChain4jChatFinishReason`
+| `STOP` when the answer is complete, and `LENGTH` when it is cut
+
+| `CamelLangChain4jChatInputTokenCount`, `...OutputTokenCount`, `...TotalTokenCount`
+| How many tokens you pay for
+
+| `CamelLangChain4jChatRequestModel`, `...ResponseModel`
+| The model that you asked for, and the one that answered
+|===
+
+* *Check for cut answers.* When the model reaches its limit of tokens, there is no error. The header is `LENGTH`, and the body is only the first part. It can also be empty, as models that think first use up their tokens for this
+* No body fails, but an empty text does not: the model gets it, and answers something
+* A `Map` is sent as its text, such as `{id=7}`. `marshal` it to JSON first, as the models know JSON well
+* The model remembers nothing. Each message is a new conversation
+
+[summary="toV or variableSend and variableReceive on the to, so the body keeps the order while prompt and answer are variables; Java, XML, YAML",summary-hash=d151736f]
+=== [[_the_body_is_the_message_and_the_answer_replaces_it]]Keep the Body
+
+The answer replaces the body. When the route still needs the body, put the question and the answer into variables. Here the body is a `Map`:
 
 [tabs]
 ====
@@ -93,9 +285,9 @@ Java::
 [source,java]
 ----
 from("direct:review")
-    .setVariable("prompt", simple("Answer with one word, positive or negative: is this review positive? ${body[comment]}"))
-    .toV("langchain4j-chat:sentiment", "prompt", "sentiment")
-    .log("Review ${body[id]} is ${variable.sentiment}");
+    .setVariable("prompt", simple("Is this review positive or negative? Answer with one word.\n\n${body[comment]}"))
+    .toV("langchain4j-chat:reviews", "prompt", "feeling")
+    .log("Review ${body[id]} is ${variable.feeling}");
 ----
 
 XML::
@@ -105,10 +297,12 @@ XML::
 <route>
   <from uri="direct:review"/>
   <setVariable name="prompt">
-    <simple>Answer with one word, positive or negative: is this review positive? ${body[comment]}</simple>
+    <simple>Is this review positive or negative? Answer with one word.
+
+${body[comment]}</simple>
   </setVariable>
-  <to uri="langchain4j-chat:sentiment" variableSend="prompt" variableReceive="sentiment"/>
-  <log message="Review ${body[id]} is ${variable.sentiment}"/>
+  <to uri="langchain4j-chat:reviews" variableSend="prompt" variableReceive="feeling"/>
+  <log message="Review ${body[id]} is ${variable.feeling}"/>
 </route>
 ----
 
@@ -124,70 +318,20 @@ YAML::
             name: prompt
             expression:
               simple:
-                expression: "Answer with one word, positive or negative: is this review positive? ${body[comment]}"
+                expression: "Is this review positive or negative? Answer with one word.\n\n${body[comment]}"
         - to:
-            uri: langchain4j-chat:sentiment
+            uri: langchain4j-chat:reviews
             variableSend: prompt
-            variableReceive: sentiment
+            variableReceive: feeling
         - log:
-            message: "Review ${body[id]} is ${variable.sentiment}"
+            message: "Review ${body[id]} is ${variable.feeling}"
 ----
 ====
 
-The review is a `Map` here (such as after `unmarshal` of JSON), and the model is configured as in
-<<_configuring_the_model_by_provider,Configuring the model by provider>>. Without `variableSend`, the body itself is the prompt; without
-`variableReceive`, the answer replaces the body, and `${body[id]}` reads the answer of the model.
+[summary="CHAT_MULTIPLE_MESSAGES with SystemMessage and UserMessage, built in Java or with groovy in XML and YAML; history with AiMessage; memory is in the agent",summary-hash=67ff8130]
+=== [[_chat_with_history]]Tell the Model Its Role
 
-[summary="Plugging a LangChain4j chat model for a specific LLM into the component, with OpenAI as the worked example",summary-hash=03c075b1]
-=== Using a specific Chat Model
-
-The Camel LangChain4j chat component provides an abstraction for interacting with various types of Large Language Models (LLMs) supported by https://github.com/langchain4j/langchain4j[LangChain4j].
-
-[summary="OpenAI ChatModel via langchain4j-open-ai-spring-boot-starter properties, or built manually and bound in the registry; chatModel=#bean; starters",summary-hash=183bcb80]
-==== Integrating with specific LLM
-
-To integrate with a specific LLM, users should follow the steps described below, which explain
-how to integrate with OpenAI.
-
-===== Using LangChain4j Spring Boot Starters (Recommended for Spring Boot)
-
-When using Camel with Spring Boot, you can leverage LangChain4j's Spring Boot starters for automatic configuration.
-
-Add the dependency for LangChain4j OpenAI Spring Boot starter:
-
-.pom.xml
-[source,xml]
-----
-<dependency>
-    <groupId>dev.langchain4j</groupId>
-    <artifactId>langchain4j-open-ai-spring-boot-starter</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your LangChain4j version -->
-</dependency>
-----
-
-Configure the OpenAI Chat Model in `application.properties` or `application.yml`:
-
-.application.properties
-[source,properties]
-----
-langchain4j.open-ai.chat-model.api-key=${OPENAI_API_KEY}
-langchain4j.open-ai.chat-model.model-name=gpt-6-luna
-langchain4j.open-ai.chat-model.timeout=3000s
-----
-
-.application.yml
-[source,yaml]
-----
-langchain4j:
-  open-ai:
-    chat-model:
-      api-key: ${OPENAI_API_KEY}
-      model-name: gpt-6-luna
-      timeout: 3000s
-----
-
-The `ChatModel` bean will be automatically configured and available in the Spring context. Use it in your Camel routes:
+A _system message_ has the rules for the model. Send it in a list, before the question of the user:
 
 [tabs]
 ====
@@ -195,22 +339,11 @@ Java::
 +
 [source,java]
 ----
-from("direct:chat")
-    .to("langchain4j-chat:test?chatModel=#chatLanguageModel");
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: "direct:chat"
-      steps:
-        - to:
-            uri: "langchain4j-chat:test"
-            parameters:
-              chatModel: "#chatLanguageModel"
+from("direct:support")
+    .setBody(e -> List.of(
+        SystemMessage.from("You work for a lamp shop. Answer in one short sentence."),
+        UserMessage.from(e.getMessage().getBody(String.class))))
+    .to("langchain4j-chat:support?chatOperation=CHAT_MULTIPLE_MESSAGES");
 ----
 
 XML::
@@ -218,67 +351,16 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="direct:chat"/>
-  <to uri="langchain4j-chat:test?chatModel=#chatLanguageModel"/>
+  <from uri="direct:support"/>
+  <setBody>
+    <groovy>
+      import dev.langchain4j.data.message.*
+      [SystemMessage.from('You work for a lamp shop. Answer in one short sentence.'),
+       UserMessage.from(body)]
+    </groovy>
+  </setBody>
+  <to uri="langchain4j-chat:support?chatOperation=CHAT_MULTIPLE_MESSAGES"/>
 </route>
-----
-====
-
-[NOTE]
-====
-LangChain4j Spring Boot starters provide auto-configuration for various LLM providers including:
-
-* `langchain4j-open-ai-spring-boot-starter` - OpenAI
-* `langchain4j-azure-open-ai-spring-boot-starter` - Azure OpenAI
-* `langchain4j-google-ai-gemini-spring-boot-starter` - Google Gemini
-* `langchain4j-ollama-spring-boot-starter` - Ollama
-* `langchain4j-anthropic-spring-boot-starter` - Anthropic Claude
-* `langchain4j-mistral-ai-spring-boot-starter` - Mistral AI
-* `langchain4j-hugging-face-spring-boot-starter` - Hugging Face
-
-For a complete list of available starters and their configuration options, refer to the https://docs.langchain4j.dev/tutorials/spring-boot-integration[LangChain4j Spring Boot Integration documentation].
-====
-
-===== Manual Configuration (Alternative)
-
-Alternatively, you can manually initialize the Chat Model and add it to the Camel Registry:
-
-Add the dependency for LangChain4j OpenAI support:
-
-.pom.xml
-[source,xml]
-----
-<dependency>
-    <groupId>dev.langchain4j</groupId>
-    <artifactId>langchain4j-open-ai</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your LangChain4j version -->
-</dependency>
-----
-
-Initialize the OpenAI Chat Model, and add it to the Camel Registry:
-
-._Java-only: programmatic ChatModel initialization and registry binding_
-[source,java]
-----
-ChatModel model = OpenAiChatModel.builder()
-    .apiKey(openApiKey)
-    .modelName("gpt-6-luna")
-    .timeout(ofSeconds(3000))
-    .build();
-context.getRegistry().bind("myChatModel", model);
-----
-
-Use the model in the Camel LangChain4j Chat Producer:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:chat")
-    .to("langchain4j-chat:test?chatModel=#myChatModel");
 ----
 
 YAML::
@@ -287,295 +369,388 @@ YAML::
 ----
 - route:
     from:
-      uri: "direct:chat"
+      uri: direct:support
       steps:
+        - setBody:
+            expression:
+              groovy:
+                expression: |
+                  import dev.langchain4j.data.message.*
+                  [SystemMessage.from('You work for a lamp shop. Answer in one short sentence.'),
+                   UserMessage.from(body)]
         - to:
-            uri: "langchain4j-chat:test"
+            uri: langchain4j-chat:support
             parameters:
-              chatModel: "#myChatModel"
+              chatOperation: CHAT_MULTIPLE_MESSAGES
 ----
 ====
 
-[NOTE]
+* The model follows a system message more strictly than the same text in the question
+* To continue a conversation, add the earlier questions as `UserMessage` and the answers as `AiMessage`, in their order. xref:langchain4j-agent-component.adoc#_memory[LangChain4j Agent] can do this for you
+* The XML and YAML routes need the dependency `camel-groovy`
+
+[summary="CHAT_SINGLE_MESSAGE_WITH_PROMPT: template file prompt.txt with names in double braces in the header CamelLangChain4jChatPromptTemplate, Map body; missing value fails",summary-hash=cfc54f00]
+=== [[_send_a_prompt_with_variables]]Use a Prompt Template
+
+Keep a long prompt in a file of its own, here `prompt.txt`, with names in double braces:
+
+[source,text]
+----
+Create a recipe for a {{dish}} with these ingredients: {{ingredients}}
+----
+
+The header has the template, and the body is a `Map` with the values:
+
+[tabs]
 ====
-To switch to another Large Language Model and its corresponding dependency, replace the `langchain4j-open-ai` dependency with the appropriate dependency for the desired model. Update the initialization parameters accordingly in the code snippet provided above.
-====
+Java::
++
+[source,java]
+----
+from("direct:recipe")
+    .setHeader("CamelLangChain4jChatPromptTemplate",
+        constant("resource:classpath:prompt.txt"))
+    .to("langchain4j-chat:cook?chatOperation=CHAT_SINGLE_MESSAGE_WITH_PROMPT");
+----
 
-[summary="jsonSchema option, inline JSON or resource:classpath, provider-agnostic; not combinable with responseFormat; answer stays a String, not validated",summary-hash=abfe0e5d]
-=== Structured output
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:recipe"/>
+  <setHeader name="CamelLangChain4jChatPromptTemplate">
+    <constant>resource:classpath:prompt.txt</constant>
+  </setHeader>
+  <to uri="langchain4j-chat:cook?chatOperation=CHAT_SINGLE_MESSAGE_WITH_PROMPT"/>
+</route>
+----
 
-The component supports provider-agnostic structured JSON output. Use the `jsonSchema` endpoint option when the schema is part of the route configuration. It accepts inline JSON or a resource reference such as `resource:classpath:person-schema.json`, so it can be configured directly in Java, YAML, and XML routes.
-
-.Configure a JSON Schema in YAML
+YAML::
++
 [source,yaml]
 ----
 - route:
     from:
-      uri: direct:person
+      uri: direct:recipe
       steps:
+        - setHeader:
+            name: CamelLangChain4jChatPromptTemplate
+            expression:
+              constant:
+                expression: "resource:classpath:prompt.txt"
         - to:
-            uri: langchain4j-chat:person
+            uri: langchain4j-chat:cook
             parameters:
-              chatModel: "#chatModel"
-              jsonSchema: "resource:classpath:person-schema.json"
+              chatOperation: CHAT_SINGLE_MESSAGE_WITH_PROMPT
 ----
+====
 
-The referenced `person-schema.json` resource can contain a standard JSON Schema object, for example:
+* The names `+{{current_date}}+`, `+{{current_time}}+` and `+{{current_date_time}}+` always have a value. A missing value for another name fails
+* Do not write the template into the route. Camel would take `+{{dish}}+` for a property of the application, and not start
+* For a short prompt, the Simple language is easier, as in <<_usage,the first example>>
+
+[summary="jsonSchema=classpath:order.json, unmarshal json to a Map, Java, XML and YAML; ResponseFormat bean with responseFormat; Camel does not check the answer",summary-hash=92a630bb]
+== [[_structured_output]]Get JSON Instead of Text
+
+A route can work better with data than with sentences. Describe what you want with a JSON schema, here in the file `order.json`:
 
 [source,json]
 ----
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "properties": {
-    "name": { "type": "string" },
-    "age": { "type": "integer" }
+    "customer": { "type": "string", "description": "Name of the customer" },
+    "total": { "type": "number", "description": "Total price in euro" }
   },
-  "required": ["name", "age"]
+  "required": ["customer", "total"]
 }
 ----
 
-The schema can also be supplied as inline JSON. Camel resolves property placeholders and loads resource references when the producer starts. The `jsonSchema` option cannot be combined with `responseFormat`. Camel converts supported schema keywords to LangChain4j's typed JSON Schema elements; support for structured output and individual schema features depends on the selected model provider. The model response remains a `String`; Camel does not validate the response against the schema.
-
-[summary="Build a LangChain4j ResponseFormat with JsonSchema in Java, bind it and reference it with responseFormat=#bean; applied per request",summary-hash=7d2123b1]
-==== Advanced: configure a LangChain4j ResponseFormat bean in Java
-
-For Java routes, or when a response format needs to be built programmatically, configure a LangChain4j `ResponseFormat` bean and reference it with `responseFormat=#personResponseFormat`:
-
+[tabs]
+====
+Java::
++
 [source,java]
 ----
-ResponseFormat personResponseFormat = ResponseFormat.builder()
+from("file:mails?noop=true")
+    .setBody(simple("Give the name of the customer and the total price of the order in this mail.\n\n${body}"))
+    .to("langchain4j-chat:orders?jsonSchema=resource:classpath:order.json")
+    .unmarshal().json()
+    .log("${body[customer]} pays ${body[total]} euro");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:mails?noop=true"/>
+  <setBody>
+    <simple>Give the name of the customer and the total price of the order in this mail.
+
+${body}</simple>
+  </setBody>
+  <to uri="langchain4j-chat:orders?jsonSchema=resource:classpath:order.json"/>
+  <unmarshal>
+    <json/>
+  </unmarshal>
+  <log message="${body[customer]} pays ${body[total]} euro"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:mails
+      parameters:
+        noop: true
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "Give the name of the customer and the total price of the order in this mail.\n\n${body}"
+        - to:
+            uri: langchain4j-chat:orders
+            parameters:
+              jsonSchema: resource:classpath:order.json
+        - unmarshal:
+            json: {}
+        - log:
+            message: "${body[customer]} pays ${body[total]} euro"
+----
+====
+
+The mail `Hello, we take two lamps for 59.90 euro in total. Regards, Anna` gives `Anna pays 59.9 euro`.
+
+* The body is JSON as text. `unmarshal` makes a `Map` of it
+* The provider and the model must support this. Camel does not check the answer. To do so, send it to the xref:json-validator-component.adoc[JSON Schema Validator] with the same schema
+* Small models can also put a wrong value into the right field, so check the values that matter
+* For a decision, use `"enum": ["positive", "negative"]` in the schema. Then the answer is one of these words
+
+[[_advanced_configure_a_langchain4j_responseformat_bean_in_java]]
+You can also build the schema in Java, as a `ResponseFormat` bean. Name it with `responseFormat=#orderFormat`, and leave out `jsonSchema`:
+
+._Java-only: ResponseFormat bean with a JSON schema_
+[source,java]
+----
+@BindToRegistry("orderFormat")
+public ResponseFormat orderFormat() {
+    return ResponseFormat.builder()
         .type(ResponseFormatType.JSON)
         .jsonSchema(JsonSchema.builder()
-                .name("Person")
-                .rootElement(JsonObjectSchema.builder()
-                        .addStringProperty("name")
-                        .addIntegerProperty("age")
-                        .required("name", "age")
-                        .build())
+            .name("order")
+            .rootElement(JsonObjectSchema.builder()
+                .addStringProperty("customer")
+                .addNumberProperty("total")
+                .required("customer", "total")
                 .build())
+            .build())
         .build();
-camelContext.getRegistry().bind("personResponseFormat", personResponseFormat);
-
-from("direct:person")
-    .to("langchain4j-chat:person?chatModel=#chatModel&responseFormat=#personResponseFormat");
+}
 ----
 
-The `responseFormat` endpoint option accepts a LangChain4j `ResponseFormat` object, not raw JSON text. It is applied to each request and does not mutate the shared `ChatModel`; model-level default request parameters are preserved. Use a provider/model that supports the requested format.
+[summary="enrich with LangChain4jRagAggregatorStrategy from a route that searches an embedding store with returnTextContent; the List of texts; CamelLangChain4jChatAugmentedData",summary-hash=5abfc0be]
+== [[_retrieval_augmented_generation_rag]][[_using_rag_with_content_enricher_and_langchain4jragaggregatorstrategy]][[_using_rag_with_headers]]Answer from Your Documents (RAG)
 
-[summary="CHAT_SINGLE_MESSAGE_WITH_PROMPT: template in the CamelLangChain4jChatPromptTemplate header, Map body of variables; placeholder clash in YAML and XML",summary-hash=a30a3939]
-=== Send a prompt with variables
+The model does not know your documents. With _retrieval-augmented generation_ (RAG), the route first searches for texts that fit the question, and sends them along with it:
 
-To send a prompt with variables, use the Operation type `LangChain4jChatOperations.CHAT_SINGLE_MESSAGE_WITH_PROMPT`.
-This operation allows you to send a single prompt message with dynamic variables, which will be replaced with values provided in the request.
-The template is the header `CamelLangChain4jChatPromptTemplate` (`LangChain4jChatHeaders.PROMPT_TEMPLATE`), and the
-body is a `Map` with the values of its variables.
+image::ROOT:langchain4j-chat-rag.svg["The question goes to enrich, which calls a second route. That route searches your documents, and gives back a list of texts. Camel adds the texts to the question, the model reads both, and answers.",900]
 
-NOTE: In YAML and XML routes, and in properties files, `+{{name}}+` is a property placeholder, which Camel resolves
-before the route runs. There, build the prompt with the simple language instead, as in
-<<_the_body_is_the_message_and_the_answer_replaces_it,The body is the message>>.
-
-.Route example:
-[source, java]
-----
- from("direct:chat")
-      .to("langchain4j-chat:test?chatModel=#chatModel&chatOperation=CHAT_SINGLE_MESSAGE_WITH_PROMPT")
-
-----
-
-.Usage example:
-[source, java]
-----
-var promptTemplate = "Create a recipe for a {{dishType}} with the following ingredients: {{ingredients}}";
-
-Map<String, Object> variables = new HashMap<>();
-variables.put("dishType", "oven dish");
-variables.put("ingredients", "potato, tomato, feta, olive oil");
-
-String response = template.requestBodyAndHeader("direct:chat", variables,
-                LangChain4jChatHeaders.PROMPT_TEMPLATE, promptTemplate, String.class);
-----
-
-[summary="CHAT_MULTIPLE_MESSAGES operation with a List of ChatMessage (SystemMessage and others) as body to continue a conversation; Java example",summary-hash=f6934f5e]
-=== Chat with history
-
-You can send a new prompt along with the chat message history by passing all messages in a list of type `dev.langchain4j.data.message.ChatMessage`.
-Use the Operation type `LangChain4jChatOperations.CHAT_MULTIPLE_MESSAGES`.
-This operation allows you to continue the conversation with the context of previous messages.
-
-.Route example:
-[source, java]
-----
- from("direct:chat")
-      .to("langchain4j-chat:test?chatModel=#chatModel&chatOperation=CHAT_MULTIPLE_MESSAGES")
-
-----
-
-.Usage example:
-[source, java]
-----
-List<ChatMessage> messages = new ArrayList<>();
-messages.add(new SystemMessage("You are asked to provide recommendations for a restaurant based on user reviews."));
-// Add more chat messages as needed
-
-String response = template.requestBody("direct:chat", messages, String.class);
-----
-
-[summary="Enrich chat requests with data retrieved from any Camel endpoint, for all chat operations: via an enricher strategy or a header",summary-hash=d685bfb5]
-=== Retrieval Augmented Generation (RAG)
-
-Use the RAG feature to enrich exchanges with data retrieved from any type of Camel endpoint. The feature is compatible with all LangChain4 Chat operations and is ideal for orchestrating the RAG workflow, utilizing the extensive library of components and Enterprise Integration Patterns (EIPs) available in Apache Camel.
-
-There are two ways for utilizing the RAG feature:
-
-[summary="LangChain4jRagAggregatorStrategy with enrich from a route returning a List of strings; enrich from several sources; Java examples",summary-hash=b3598c59]
-==== Using RAG with Content Enricher and LangChain4jRagAggregatorStrategy
-Enrich the exchange by retrieving a list of strings using any Camel producer. The `LangChain4jRagAggregatorStrategy` is specifically designed to augment data within LangChain4j chat producers.
-
-.Usage example:
-[source, java]
-----
-// Create an instance of the RAG aggregator strategy
-LangChain4jRagAggregatorStrategy aggregatorStrategy = new LangChain4jRagAggregatorStrategy();
-
-from("direct:test")
-     .enrich("direct:rag", aggregatorStrategy)
-     .to("langchain4j-chat:test1?chatOperation=CHAT_SINGLE_MESSAGE");
-
-  from("direct:rag")
-          .process(exchange -> {
-                List<String> augmentedData = List.of("data 1", "data 2" );
-                exchange.getIn().setBody(augmentedData);
-              });
-----
-
-[NOTE]
+[tabs]
 ====
-This method leverages a separate Camel route to fetch and process the augmented data.
+Java::
++
+[source,java]
+----
+from("direct:ask")
+    .enrich("direct:search", new LangChain4jRagAggregatorStrategy())
+    .to("langchain4j-chat:shop");
+
+from("direct:search")
+    .to("langchain4j-embeddings:docs")
+    .to("langchain4j-embeddingstore:docs?action=SEARCH"
+        + "&returnTextContent=true&maxResults=3&minScore=0.7");
+----
+
+XML::
++
+[source,xml]
+----
+<routes>
+  <route>
+    <from uri="direct:ask"/>
+    <enrich aggregationStrategy="#class:org.apache.camel.component.langchain4j.chat.rag.LangChain4jRagAggregatorStrategy">
+      <constant>direct:search</constant>
+    </enrich>
+    <to uri="langchain4j-chat:shop"/>
+  </route>
+  <route>
+    <from uri="direct:search"/>
+    <to uri="langchain4j-embeddings:docs"/>
+    <to uri="langchain4j-embeddingstore:docs?action=SEARCH&amp;
+             returnTextContent=true&amp;maxResults=3&amp;minScore=0.7"/>
+  </route>
+</routes>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:ask
+      steps:
+        - enrich:
+            aggregationStrategy: "#class:org.apache.camel.component.langchain4j.chat.rag.LangChain4jRagAggregatorStrategy"
+            expression:
+              constant:
+                expression: "direct:search"
+        - to:
+            uri: langchain4j-chat:shop
+
+- route:
+    from:
+      uri: direct:search
+      steps:
+        - to:
+            uri: langchain4j-embeddings:docs
+        - to:
+            uri: langchain4j-embeddingstore:docs
+            parameters:
+              action: SEARCH
+              returnTextContent: true
+              maxResults: 3
+              minScore: 0.7
+----
 ====
 
-It is possible to enrich the message from multiple sources within the same exchange.
+The model gets the question, and then the texts after the line `Answer using the following information:`.
 
-.Usage example:
-[source, java]
+* The second route can find the texts in any way, such as with a database or a web service. xref:langchain4j-embeddingstore-component.adoc[LangChain4j Embedding Store] shows how to store and search texts by their meaning
+* *The second route must return a `List` of texts.* A single text is ignored without a warning, so make a list of it: `+${list(${body})}+`. A list of rows from a database fails. Take the text out of each row first
+* Use `enrich` more than once to search in more than one place
+* The texts stay in the header `CamelLangChain4jChatAugmentedData`, and go along with the next question too. Use `removeHeader` when the route asks the model again
+* When nothing is found, the model gets only the question, and can make up an answer. Add to your question: `Say that you do not know it when you have no information.`
+* With `CHAT_MULTIPLE_MESSAGES`, the texts go to the last message, when it is a `UserMessage`
+
+From Java, you can set the header yourself, to a `List` of `Content`:
+
+._Java-only: texts in the header_
+[source,java]
 ----
-// Create an instance of the RAG aggregator strategy
-LangChain4jRagAggregatorStrategy aggregatorStrategy = new LangChain4jRagAggregatorStrategy();
+List<Content> texts = List.of(Content.from("The lamp Luna has a warranty of 7 years."));
 
-from("direct:test")
-     .enrich("direct:rag-from-source-1", aggregatorStrategy)
-     .enrich("direct:rag-from-source-2", aggregatorStrategy)
-     .to("langchain4j-chat:test1?chatOperation=CHAT_SINGLE_MESSAGE");
-----
-
-[summary="A List of dev.langchain4j.rag.content.Content in the CamelLangChain4jChatAugmentedData header, for static or predefined data; Java example",summary-hash=0336205a]
-==== Using RAG with headers
-
-Directly add augmented data into the header. This method is particularly efficient for straightforward use cases where the augmented data is predefined or static.
-You must add augmented data as a List of `dev.langchain4j.rag.content.Content` directly inside the header `CamelLangChain4jChatAugmentedData`.
-
-.Usage example:
-[source, java]
-----
-import dev.langchain4j.rag.content.Content;
-
-...
-
-Content augmentedContent = Content.from("data test");
-List<Content> contents = List.of(augmentedContent);
-
-String response = template.requestBodyAndHeader("direct:chat", messages, LangChain4jChatHeaders.AUGMENTED_DATA, contents, String.class);
+String answer = template.requestBodyAndHeader("direct:chat",
+    "How long is the warranty of the lamp Luna?",
+    LangChain4jChatHeaders.AUGMENTED_DATA, texts, String.class);
 ----
 
-[summary="LangChain4j exceptions reach the exchange unwrapped: RetriableException (RateLimitException, TimeoutException) vs NonRetriableException; onException",summary-hash=534425d9]
-== Error Handling
+[summary="CamelAiErrorCategory with the LangChain4j exception of each category; onException with redelivery; model.maxRetries=0 to avoid double retries",summary-hash=b3162343]
+== [[_error_handling]][[_structured_error_exchange_properties]]When the Model Fails
 
-The component does not wrap what the chat model throws. LangChain4j maps provider HTTP errors onto its own hierarchy in `dev.langchain4j.exception`, and that exception reaches the exchange unchanged, so `onException` can match it by type.
+You get the exception of LangChain4j as it is. The exchange property `CamelAiErrorCategory` tells what kind of error it was:
 
-The hierarchy already splits along the axis that matters for retries:
-
-[cols="2,3"]
+[cols="2,3,4",options="header"]
 |===
-| Exception | Meaning
+| Category | Exception | What happened
 
-| `RetriableException` | Base type for failures worth another attempt
-| `RateLimitException` | Provider rejected the call with a rate limit
-| `InternalServerException` | Provider-side failure
-| `TimeoutException` | The call did not complete within the model's timeout
-| `NonRetriableException` | Base type for failures that will fail the same way again
-| `InvalidRequestException` | Malformed request, including context-length errors
-| `ContentFilteredException` | Content rejected by the provider's moderation, a subclass of `InvalidRequestException`
-| `AuthenticationException` | Bad or missing API key
-| `ModelNotFoundException` | Unknown model name
-| `UnresolvedModelServerException` | The model server address could not be resolved
+| `RATE_LIMIT`
+| `RateLimitException`
+| Too many calls. Wait and try again
+
+| `SERVER_ERROR`
+| `InternalServerException`, `TimeoutException`
+| The provider has a problem, or took longer than `timeout`. Try again
+
+| `AUTH`
+| `AuthenticationException`
+| The API key is wrong
+
+| `VALIDATION`
+| `ModelNotFoundException`, `InvalidRequestException`, `ContentFilteredException`
+| The model is unknown, the text is too long, or the provider refused the content
+
+| `UNKNOWN`
+| All others, such as `RuntimeException`
+| For example, no connection to the server
 |===
 
-Because the two base classes carry the decision, a route rarely has to enumerate the concrete types:
+The exceptions are in the package `dev.langchain4j.exception`. Those that are worth another try extend `RetriableException`, and the others `NonRetriableException`.
 
-[source, java]
+[[_model_retries_vs_camel_redelivery]]
+LangChain4j tries again by itself, two times within a few seconds, before your route gets the error. With redeliveries of Camel on top, one message can call the provider many times. So turn the first off with `model.maxRetries=0`, when your route waits longer:
+
+[tabs]
+====
+Java::
++
+[source,java]
 ----
 onException(RetriableException.class)
     .maximumRedeliveries(3)
-    .redeliveryDelay(2000)
-    .backOffMultiplier(2)
-    .useExponentialBackOff();
-
-onException(NonRetriableException.class)
-    .maximumRedeliveries(0)
+    .redeliveryDelay(20000)
     .handled(true)
-    .to("direct:rejected");
+    .to("jms:queue:later");
 
-from("direct:chat")
-    .to("langchain4j-chat:my-chat");
+from("jms:queue:reviews")
+    .to("langchain4j-chat:reviews?model.maxRetries=0")
+    .to("jms:queue:answers");
 ----
 
-[summary="CamelAiErrorCategory exchange property from the LangChain4j exception, CamelAiRetryAfterMillis not set; mapping depends on the model class",summary-hash=b3d8cbd7]
-=== Structured error exchange properties
-
-When a LangChain4j chat call fails, Camel sets structured metadata on the exchange **before** the model exception propagates. This works even when GenAI observability is disabled.
-
-[cols="2,3"]
-|===
-| Exchange property | Meaning
-
-| `CamelAiErrorCategory` | Coarse category derived from the LangChain4j exception: `RATE_LIMIT`, `SERVER_ERROR`, `VALIDATION`, `AUTH`, or `UNKNOWN`
-| `CamelAiRetryAfterMillis` | Not populated for LangChain4j providers (OpenAI-only today)
-|===
-
-Category-based handling complements matching on `RetriableException` / `NonRetriableException` above:
-
-[source, java]
+XML::
++
+[source,xml]
 ----
-onException(Exception.class)
-    .process(exchange -> {
-        String category = exchange.getProperty("CamelAiErrorCategory", String.class);
-        if ("VALIDATION".equals(category)) {
-            exchange.getIn().setHeader("Rejected", true);
-        }
-    })
-    .handled(true)
-    .to("direct:rejected");
+<route>
+  <from uri="jms:queue:reviews"/>
+  <onException>
+    <exception>dev.langchain4j.exception.RetriableException</exception>
+    <redeliveryPolicy maximumRedeliveries="3" redeliveryDelay="20000"/>
+    <handled>
+      <constant>true</constant>
+    </handled>
+    <to uri="jms:queue:later"/>
+  </onException>
+  <to uri="langchain4j-chat:reviews?model.maxRetries=0"/>
+  <to uri="jms:queue:answers"/>
+</route>
 ----
 
-The same properties are set by xref:langchain4j-agent-component.adoc[LangChain4j Agent] and xref:langchain4j-embeddings-component.adoc[LangChain4j Embeddings] on their failure paths. See xref:ai-llm-integration-guide.adoc#_structured_error_exchange_properties[AI LLM integration guide] for a cross-component overview.
-
-IMPORTANT: The mapping is performed by the LangChain4j model implementation, not by Camel. `OpenAiChatModel` and `OllamaChatModel` route their calls through LangChain4j's exception mapper, but a model that does not will propagate the raw exception of its own HTTP client instead. Verify what your provider throws before relying on the type.
-
-[summary="Builder maxRetries (default 2) multiplies with Camel maximumRedeliveries; configure one layer, maxRetries(0) to retry from onException",summary-hash=18a0b1ef]
-=== Model retries vs Camel redelivery
-
-Most LangChain4j builders expose `maxRetries`, defaulting to `2`, which means one call already makes up to three attempts before any exception reaches Camel. Adding `maximumRedeliveries(3)` on top of that multiplies out to twelve attempts against a provider that is already rate limiting you.
-
-Configure one layer. Either leave the model retries alone and skip Camel redelivery, or build the model with `maxRetries(0)` and drive retries from `onException` so they are visible to the Camel error handler:
-
-[source, java]
+YAML::
++
+[source,yaml]
 ----
-ChatModel model = OpenAiChatModel.builder()
-        .apiKey(System.getenv("OPENAI_API_KEY"))
-        .modelName("gpt-6-luna")
-        .maxRetries(0)
-        .build();
+- onException:
+    exception:
+      - dev.langchain4j.exception.RetriableException
+    redeliveryPolicy:
+      maximumRedeliveries: 3
+      redeliveryDelay: "20000"
+    handled:
+      constant:
+        expression: "true"
+    steps:
+      - to:
+          uri: jms:queue:later
+- route:
+    from:
+      uri: jms:queue:reviews
+      steps:
+        - to:
+            uri: langchain4j-chat:reviews
+            parameters:
+              model.maxRetries: 0
+        - to:
+            uri: jms:queue:answers
 ----
+====
+
+NOTE: The exceptions come from the class of the provider. Try what yours throws, before you rely on the type. OpenAI and Ollama behave as in the table.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

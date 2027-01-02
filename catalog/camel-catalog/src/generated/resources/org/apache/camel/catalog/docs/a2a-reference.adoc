@@ -1,0 +1,406 @@
+= A2A - Reference
+:tabs-sync-option:
+
+xref:ROOT:a2a-component.adoc[Back to A2A]
+
+What A2A and this component have, for looking up.
+
+[summary="SendMessage, SendStreamingMessage, GetTask, ListTasks, CancelTask, SubscribeToTask, push config CRUD: producer and consumer behavior",summary-hash=01a0432c]
+== [[_supported_operations]]Operations
+
+[cols="1,1,1,1"]
+|===
+| Operation (enum) | Method Name | Producer | Consumer
+
+| `MESSAGE_SEND`
+| `SendMessage`
+| Send message, receive Task or Message
+| Route processes message
+
+| `MESSAGE_STREAM`
+| `SendStreamingMessage`
+| Lazy `Iterator<StreamResponse>` (`PAYLOAD`/`POJO`), or raw `InputStream` (`RAW`)
+| Route emits via `+${a2a:emit()}+`
+
+| `TASK_GET`
+| `GetTask`
+| Retrieve task from remote
+| Read from task store
+
+| `TASK_LIST`
+| `ListTasks`
+| List tasks from remote
+| Query task store
+
+| `TASK_CANCEL`
+| `CancelTask`
+| Cancel remote task
+| Update store + cancel in-flight async
+
+| `TASK_SUBSCRIBE`
+| `SubscribeToTask`
+| Lazy `Iterator<StreamResponse>` of task updates
+| Event-to-Stream Bridge (real-time SSE) for REST and JSON-RPC bindings
+
+| `PUSH_CONFIG_CREATE`
+| `CreateTaskPushNotificationConfig`
+| Register webhook
+| Store config + SSRF validation
+
+| `PUSH_CONFIG_GET`
+| `GetTaskPushNotificationConfig`
+| Retrieve config
+| Read from store
+
+| `PUSH_CONFIG_LIST`
+| `ListTaskPushNotificationConfigs`
+| List configs
+| Read from store
+
+| `PUSH_CONFIG_DELETE`
+| `DeleteTaskPushNotificationConfig`
+| Delete config
+| Remove from store
+
+|===
+
+The `CamelA2AOperation` header accepts both the enum name (left column) and the PascalCase method name (second column).
+
+The built-in JSON-RPC consumer dispatches `SendMessage`, `SendStreamingMessage`, `GetTask`, `ListTasks`, `CancelTask`, `SubscribeToTask`, and the push notification config operations.
+
+[summary="Table of REST binding paths and operations (message:send, message:stream, tasks, push configs); basePath; ListTasks filters, pageSize and pageToken",summary-hash=9f23406a]
+== [[_consumer_rest_api_paths]]Addresses of an Agent
+
+When using the default REST protocol binding, the consumer registers these HTTP endpoints:
+
+[cols="1,2,2"]
+|===
+| Method | Path | Operation
+
+| `GET`
+| `/.well-known/agent-card.json`
+| Agent card discovery (always public)
+
+| `POST`
+| `/message:send`
+| SendMessage
+
+| `POST`
+| `/message:stream`
+| SendStreamingMessage (SSE response)
+
+| `GET`
+| `/tasks`
+| ListTasks
+
+| `GET`
+| `/tasks/\{taskId}`
+| GetTask
+
+| `POST`
+| `/tasks/\{taskId}:cancel`
+| CancelTask
+
+| `POST`
+| `/tasks/\{taskId}:subscribe`
+| SubscribeToTask (SSE response)
+
+| `POST`
+| `/tasks/\{taskId}/pushNotificationConfigs`
+| CreateTaskPushNotificationConfig
+
+| `GET`
+| `/tasks/\{taskId}/pushNotificationConfigs`
+| ListTaskPushNotificationConfigs
+
+| `GET`
+| `/tasks/\{taskId}/pushNotificationConfigs/\{configId}`
+| GetTaskPushNotificationConfig
+
+| `DELETE`
+| `/tasks/\{taskId}/pushNotificationConfigs/\{configId}`
+| DeleteTaskPushNotificationConfig
+|===
+
+All paths are prefixed with `basePath` if configured. When using JSON-RPC binding, a single `POST /` endpoint dispatches based on the JSON-RPC `method` field.
+
+The built-in `ListTasks` consumer applies `contextId`, `status`, `statusTimestampAfter`, `pageSize`, `pageToken`, `includeArtifacts`, and `historyLength`. `pageSize` defaults to `50` and is capped at `100`. `pageToken` values returned by the consumer are opaque cursor tokens containing a snapshot of the filtered task IDs for that listing. Clients must send the token back unchanged with the same filters; numeric offsets are rejected.
+
+[summary="Table of error conditions to HTTP status and error codes (401, 403, 405, 413, 429, 404, 409); ErrorInfo reasons; JSON-RPC error codes",summary-hash=d0730889]
+== [[_consumer_error_responses]]Errors of an Agent
+
+REST binding responses use the A2A v1.0 error wrapper with an `error` object. The `ErrorInfo.reason` detail maps back to these component error names:
+
+[cols="2,1,2"]
+|===
+| Condition | HTTP status | Error code
+
+| Unsupported `A2A-Version` request header
+| `400`
+| `VersionNotSupportedError`
+
+| Authentication validation failure
+| `401`
+| `AuthenticationError`
+
+| Authenticated caller is not authorized for the task
+| `403`
+| `AuthorizationError`
+
+| Unsupported requested extension, or required extension not requested
+| `400`
+| `ExtensionSupportRequiredError`
+
+| Empty `SendMessage` or `SendStreamingMessage` body
+| `400`
+| `ContentTypeNotSupportedError`
+
+| Request body larger than `maxPayloadSize`
+| `413`
+| `ContentTypeNotSupportedError`
+
+| Streaming or task subscription requested but `capabilities.streaming` is omitted or `false`
+| `405`
+| `UnsupportedOperationError`
+
+| Push notification config requested but `capabilities.pushNotifications` is omitted or `false`
+| `405`
+| `UnsupportedOperationError`
+
+| Invalid parameters (for example negative `historyLength`, invalid `pageSize`, invalid `pageToken`, or rejected webhook URL)
+| `400`
+| `InvalidParamsError`
+
+| Agent capacity reached, or a turn is already queued or executing for the same task
+| `429`
+| `ServerBusyError`
+
+| Task or push notification config not found
+| `404`
+| `TaskNotFoundError`
+
+| Cancel requested for a terminal task
+| `409`
+| `TaskNotCancelableError`
+
+| Unhandled consumer exception
+| `500`
+| `InternalError`
+|===
+
+REST binding returns these error responses as `application/a2a+json` with an `error` object containing the HTTP status, status name, message, and a `google.rpc.ErrorInfo` detail reason such as `TASK_NOT_FOUND` or `VERSION_NOT_SUPPORTED`.
+
+JSON-RPC binding returns JSON-RPC error envelopes as `application/json`. Parse errors use `-32700`, invalid requests use `-32600`, unknown methods use `-32601`, invalid parameters use `-32602`, internal errors use `-32603`, capacity and authorization errors use `-32000`, missing tasks use `-32001`, non-cancelable terminal tasks use `-32002`, push notification support errors use `-32003`, unsupported operations use `-32004`, unsupported content types use `-32005`, invalid agent responses use `-32006`, extension negotiation failures use `-32008`, and unsupported A2A versions use `-32009`.
+
+[summary="httpServerComponent, camel.rest.component, platform-http, RestConsumerFactory discovery order; tested servers, netty-http buffers SSE",summary-hash=67b2e451]
+== HTTP Server Component Discovery
+
+The consumer needs an HTTP server to register A2A endpoints. The discovery order is:
+
+1. *Explicit `httpServerComponent`* parameter (e.g., `undertow`, `jetty`)
+2. *Global `camel.rest.component`* / REST DSL component configuration
+3. *Already registered `platform-http` component*
+4. Exactly one already registered Camel component implementing `RestConsumerFactory`
+5. Exactly one registry bean implementing `RestConsumerFactory`
+
+The preview component does not auto-create arbitrary HTTP server components and does not choose between multiple discovered server factories. Add and register one of the tested server components, or set `httpServerComponent` explicitly.
+
+Tested behavior in this Preview release:
+
+* `camel-platform-http` / Vert.x - suitable for JSON-RPC agents and REST custom-method paths (including SSE streaming), and serving the public agent card.
+* `camel-undertow` and `camel-jetty` - suitable for REST custom-method paths and real-time SSE streaming.
+* `camel-netty-http` - not suited for SSE streaming: it buffers the response until the stream ends.
+
+[summary="Card precedence: JSON file, agentCard bean reference, URI params name, description, version; merged fields; cached at startup",summary-hash=dcc78f75]
+== Agent Card Resolution
+
+Card fields are resolved with layered precedence (lowest to highest):
+
+1. *Agent card JSON file* — loaded from the URI source (base)
+2. *Bean reference* — `agentCard=#myBean` fills/overrides fields from a programmatic object
+3. *URI parameters* — `name`, `description`, `version` override everything
+
+Security schemes from the card drive auth handler selection. Config parameters (`oauthProfile`, `bearerToken`, `apiKey`) provide the runtime credentials and influence scheme priority.
+
+The resolver currently merges these card fields from file and bean cards: `name`, `description`, `url`, `version`, `provider`, `capabilities`, `skills`, `supportedInterfaces`, `securitySchemes`, `securityRequirements`, `iconUrl`, `documentationUrl`, `defaultInputModes`, `defaultOutputModes`, `supportsAuthenticatedExtendedCard`, and unknown extension properties. Legacy input cards using `security` are converted to `securityRequirements`. URI parameters can override only `name`, `description`, and `version`.
+
+NOTE: The card is loaded once at endpoint startup and cached. Periodic card refresh is not yet implemented.
+
+[summary="A2ASecuritySchemeHandler SPI: bearer, apiKey, oauth2, openIdConnect handlers; overriding a handler bean; mtls with sslContextParameters",summary-hash=b63e0624]
+== Pluggable Authentication
+
+Authentication uses a strategy-per-scheme pattern via the `A2ASecuritySchemeHandler` SPI. Handlers apply producer credentials and validate consumer credentials. The producer handles mutual TLS during the HTTPS handshake.
+
+Default handlers:
+
+[cols="1,1,2"]
+|===
+| Scheme Type | Handler | Description
+
+| `http` (bearer)
+| `HttpBearerSchemeHandler`
+| OAuth profile or static bearer token
+
+| `apiKey`
+| `ApiKeySchemeHandler`
+| API key in `header`, `query`, or `cookie` location. If the security scheme declares `location=header` and `name`, that header is used; otherwise `apiKeyHeader` is used.
+
+| `oauth2`
+| `OAuth2SchemeHandler`
+| Token via `camel-oauth` SPI
+
+| `openIdConnect`
+| `OpenIdConnectSchemeHandler`
+| Same as OAuth2, stores OIDC discovery URL
+|===
+
+Register an `A2ASecuritySchemeHandler` bean to override the handler for its scheme type.
+For example, a route can supply its own bearer token provider while keeping the built-in consumer validation:
+
+[source,java]
+----
+context.getRegistry().bind("agentBearer", new HttpBearerSchemeHandler() {
+    @Override
+    public void applyCredentials(Exchange exchange, SecurityScheme scheme,
+            A2AConfiguration config, CamelContext context) {
+        exchange.getMessage().setHeader(A2AConstants.HEADER_AUTHORIZATION,
+                "Bearer " + tokenProvider.get());
+    }
+});
+----
+
+The producer copies only the credential header for the handler's scheme. It handles query API keys directly.
+For `mtls`, configure xref:others:a2a-producer.adoc[`sslContextParameters`] with the CA used to verify the agent and a client key.
+A registered `mtls` handler can validate the authenticated peer on the consumer side. Configure inbound client
+authentication on the underlying HTTP server.
+
+[summary="Scheme selection order by oauthProfile, bearerToken, apiKey, else card order; consumer tries all schemes until one succeeds or 401",summary-hash=46fb9d5d]
+=== Security Scheme Priority
+
+When the agent card declares multiple security schemes, selection is based on the first configuration hint that is set, in this order:
+
+* `oauthProfile` configured → OAuth2 / OpenID Connect schemes tried first
+* `bearerToken` configured → HTTP bearer schemes tried first
+* `apiKey` configured → API key schemes tried first
+* No hint → schemes tried in agent card declaration order
+
+The producer selects the first security requirement for which it can supply every credential. On the consumer, all declared schemes are tried until one succeeds (or all fail with 401).
+
+[summary="InMemoryTaskStore with completedTaskTtl, maxStoredTasks, cleanupInterval, stuckTaskTtlMs; custom A2ATaskStore SPI, putIfNotTerminal",summary-hash=6f466d11]
+== Task Store
+
+The default `InMemoryTaskStore` manages task state with lazy cleanup. It is thread-safe, using concurrent maps for storage and lock-protected eviction for task-associated data such as message-id mappings, subscribers, and push configs.
+
+The `completedTaskTtl` URI parameter (default 3,600,000 ms / 1 hour) controls the TTL for terminal tasks. Expired tasks are evicted on read or during periodic cleanup.
+
+The following settings are configurable programmatically on the `InMemoryTaskStore` bean, not via URI parameters:
+
+[cols="1,1,3"]
+|===
+| Property | Default | Description
+
+| `maxStoredTasks`
+| `10000`
+| Maximum tasks in the store. When exceeded, the oldest terminal task is evicted; if no terminal task exists, no task is evicted. Set to 0 for unlimited.
+
+| `cleanupInterval`
+| `100`
+| Number of `put()` calls between periodic bulk cleanup runs.
+
+| `stuckTaskTtlMs`
+| `0` (disabled)
+| TTL for non-terminal stuck tasks (`SUBMITTED`, `WORKING`). When set to a positive value, tasks older than this duration are marked `FAILED` on read or periodic cleanup, and subscribers are notified. This preview safety net is disabled by default; prefer `asyncTimeout` on the endpoint for normal timeout handling.
+|===
+
+To customize, register a bean implementing `A2ATaskStore` in the Camel registry. The preview SPI is also split into narrower parent contracts (`A2ATaskRepository`, `A2ATaskSubscriptions`, `A2APushConfigStore`, and `A2ATaskCleanup`) so custom stores can keep storage, subscription, push-config, and cleanup responsibilities separate. Registry-provided stores are wrapped by a guard that enforces terminal-state protection, delegates subscriber registration and notification to the custom store, tracks endpoint subscribers for terminal-event cleanup, validates push webhook URLs, and normalizes push config IDs/task IDs on the endpoint path. Custom stores still need to preserve durable storage and any cross-node notification semantics inside their own implementation; the dispatcher revalidates webhook URLs before delivery.
+
+A custom store with writers outside Camel's store lock, including writers in another JVM, must override `putIfNotTerminal`. Check the current state and write the snapshot atomically in the backing store. Return `false` if a terminal task already exists.
+
+The pending queue is in memory even when the task store is durable. If the JVM stops after admission and before the route starts, the stored task can remain `SUBMITTED` with no status message. A continuation then receives `ServerBusyError`. On recovery, verify that no worker still owns the turn before resuming the work or marking the orphaned task `FAILED`.
+
+Custom subscribers can be registered on a task-store bean for audit logging, metrics, or custom delivery:
+
+._Java-only: registering a custom A2ATaskStore with a global subscriber_
+[source,java]
+----
+@BindToRegistry
+public A2ATaskStore taskStore() {
+    MyAuditingTaskStore store = new MyAuditingTaskStore();
+    store.addGlobalSubscriber((taskId, event) -> auditLog.record(taskId, event));
+    return store;
+}
+----
+
+[summary="Task, Message, SendMessageRequest, SendMessageConfiguration, StreamResponse, TextPart, DataPart, FilePart, Artifact, push config classes",summary-hash=0f0a14b1]
+== Model Classes
+
+The component uses Java model classes aligned with A2A v1.0:
+
+[cols="1,3"]
+|===
+| Class | Description
+
+| `Task`
+| Task with `id`, `contextId`, `status` (`TaskStatus`), `history` (`List<Message>`), `artifacts` (`List<Artifact>`), and `metadata` (`Map<String, Object>`). `contextId` is the key for multi-turn conversations (maps to `CamelA2AContextId` header). `Task.latest()` returns the last message in history.
+
+| `Message`
+| Agent or user message with `role`, `parts`, `messageId`, `contextId`, `taskId`, `referenceTaskIds`, `metadata`, and `extensions`. The `Role` enum uses `ROLE_USER`, `ROLE_AGENT`, and `ROLE_UNSPECIFIED`; `ROLE_UNSPECIFIED` is the fallback for unknown role values during deserialization.
+
+| `SendMessageRequest`
+| Operation request wrapper with `message`, `configuration`, and `metadata`. The consumer requires `message.role` and at least one message part.
+
+| `SendMessageConfiguration`
+| Send-message runtime options with `returnImmediately`, `blocking`, `historyLength`, and retained extension properties. `returnImmediately` wins over `blocking`; `blocking=false` is treated as immediate return.
+
+| `SendMessageResponse`
+| Response wrapper containing exactly one of `task` or `message`.
+
+| `TaskListRequest`
+| List-tasks request with `contextId`, `status`, `statusTimestampAfter`, `includeArtifacts`, `historyLength`, `pageSize`, and `pageToken`.
+
+| `ListTasksResponse`
+| List-tasks response with `tasks`, `nextPageToken`, `pageSize`, and `totalSize`.
+
+| `StreamResponse`
+| SSE event wrapper containing exactly one of `task`, `message`, `statusUpdate`, or `artifactUpdate`.
+
+| `TextPart`
+| Text content part implementing `Part<String>`.
+
+| `DataPart`
+| Structured data part implementing `Part<Object>`.
+
+| `FilePart`
+| File content with `raw` for inline base64 data, `url` for referenced content, plus optional `mediaType`, `filename`, and `metadata`.
+
+| `TaskStatus`
+| Status snapshot with `state` (`TaskState`), optional `message` (`Message`), and `timestamp` (`OffsetDateTime`).
+
+| `Artifact`
+| Named output with `artifactId`, `name`, `description`, `parts` (`List<Part<?>>`), `metadata`, and `extensions`.
+
+| `TaskPushNotificationConfig`
+| Push notification webhook config with `id`, `taskId`, `url`, `token` (simple bearer token), and `authentication` (`AuthenticationInfo` with `scheme` + `credentials`). The `token` field provides a simpler alternative to full `authentication` for webhook auth.
+
+| `ListPushNotificationConfigsResponse`
+| Push notification config list response with `configs`.
+|===
+
+Core immutable model types such as `Task`, `Message`, `Artifact`, and `AgentCard` provide builders, for example: `Task.builder().id("t1").contextId("ctx-1").status(new TaskStatus(TaskState.WORKING)).build()`. Mutable request/configuration classes use standard getters and setters.
+
+[summary="Stable surface: options, headers, model classes, A2ATaskStore, A2AExtensionHandler, A2ASecuritySchemeHandler; sealed A2AProtocol",summary-hash=64b0ab5f]
+== Preview API and SPI Boundaries
+
+The stable user-facing surface for this Preview release is the endpoint URI/options, exchange headers, documented model classes, type converters, and these registry SPIs: `A2ATaskStore`, `A2AExtensionHandler`, and `A2ASecuritySchemeHandler`.
+
+The protocol and operation implementation classes under `org.apache.camel.component.a2a.protocol` and `org.apache.camel.component.a2a.operation` are public so the component can share implementation code across packages and tests, but they are not extension SPIs. `A2AProtocol` is sealed deliberately to the built-in REST and JSON-RPC bindings; select a binding with `protocolBinding` rather than implementing a custom protocol class.
+
+The JSON mapper helper returns a shared, immutable Jackson 3 `ObjectMapper`. Use `rebuild()` to derive a customized mapper: this does not change component-wide serialization behavior.
+
+[summary="Links to the A2A v1.0 specification, its definitions, the project, and the Camel 4.21 upgrade notes",summary-hash=c72a9944]
+== More to Read
+
+* xref:manual::camel-4x-upgrade-guide-4_21.adoc[Camel 4.21 upgrade notes for A2A]
+* https://a2a-protocol.org/latest/specification/[A2A v1.0 Protocol Specification]
+* https://a2a-protocol.org/latest/definitions/[A2A Protocol Definitions]
+* https://github.com/a2aproject/A2A[A2A Protocol GitHub]

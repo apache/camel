@@ -28,8 +28,9 @@ import org.apache.camel.component.huggingface.HuggingFaceEndpoint;
  * Predictor for the SUMMARIZATION task, generating condensed text from input.
  *
  * <p>
- * This predictor uses Hugging Face's summarization pipeline to shorten text while preserving key information. It is
- * designed for tasks like abstracting articles, emails, or reports.
+ * This predictor uses a Hugging Face summarization model to shorten text while preserving key information. It is
+ * designed for tasks like abstracting articles, emails, or reports. The model is used directly, because transformers 5
+ * has no summarization pipeline.
  * </p>
  *
  * <p>
@@ -69,9 +70,8 @@ import org.apache.camel.component.huggingface.HuggingFaceEndpoint;
  * <b>Python Model Input/Output Expectations:</b>
  * </p>
  * <ul>
- * <li><b>Input</b>: String text. Models must support summarization pipeline (e.g., BART, T5).</li>
- * <li><b>Output</b>: String summary text (extracted from pipeline result). Compatible models return this format via HF
- * pipeline.</li>
+ * <li><b>Input</b>: String text. The model must be a sequence-to-sequence model (e.g., BART, T5).</li>
+ * <li><b>Output</b>: String summary text.</li>
  * </ul>
  * <p>
  * To ensure model interchangeability, use summarization-tuned models.

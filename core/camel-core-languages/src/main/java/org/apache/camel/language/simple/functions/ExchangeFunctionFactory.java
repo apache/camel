@@ -26,6 +26,7 @@ import org.apache.camel.util.OgnlHelper;
 import org.apache.camel.util.StringHelper;
 
 import static org.apache.camel.language.simple.SimpleFunctionHelper.ifStartsWithReturnRemainder;
+import static org.apache.camel.language.simple.SimpleFunctionHelper.isKeyInBrackets;
 
 /**
  * Built-in Simple function for exchange-related OGNL navigation: {@code ${camelContext.OGNL}},
@@ -64,7 +65,7 @@ public final class ExchangeFunctionFactory implements SimpleLanguageFunctionFact
                 remainder = remainder.substring(1);
             }
             // remove starting and ending brackets
-            if (remainder.startsWith("[") && remainder.endsWith("]")) {
+            if (isKeyInBrackets(remainder)) {
                 remainder = remainder.substring(1, remainder.length() - 1);
                 String unquoted = StringHelper.removeLeadingAndEndingQuotes(remainder);
                 if (!unquoted.equals(remainder)) {

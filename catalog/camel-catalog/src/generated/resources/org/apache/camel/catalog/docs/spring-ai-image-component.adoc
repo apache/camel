@@ -11,117 +11,16 @@
 //Manually maintained attributes
 :group: AI
 
-The Spring AI Image component generates images from text prompts using any image model
-supported by https://docs.spring.io/spring-ai/reference/[Spring AI], including the OpenAI GPT image models,
-Stability AI, and local models via Ollama.
+Let a model paint a picture from a text. This works with the image models of https://docs.spring.io/spring-ai/reference/api/imageclient.html[Spring AI], such as those of OpenAI and Stability AI, and with a local model in Ollama.
 
 include::partial$component-facts.adoc[]
 
-[summary="spring-ai-image:imageId URI, where imageId is any string identifying the endpoint; the tables of options and headers",summary-hash=233d46a2]
-== URI format
-
-----
-spring-ai-image:imageId[?options]
-----
-
 include::partial$component-options-links.adoc[]
 
-Where *imageId* can be any string to uniquely identify the endpoint.
+[summary="spring-ai-image then file:pictures; the Image converts to the bytes of the file; spring-ai-starter-model-openai with spring.ai.openai.image.model",summary-hash=2757d915]
+== [[_usage]][[_basic_image_generation]][[_saving_images_to_files]]Example
 
-[summary="ImageModel setup, prompts, image options, saving to files, Ollama, multiple images and type converters",summary-hash=e3b0c442]
-== Usage
-
-[summary="A Spring AI ImageModel bean is required; auto-configured by a Spring Boot starter such as spring-ai-starter-model-openai",summary-hash=7e0f6d97]
-=== Configuring the ImageModel
-
-The component requires a Spring AI `ImageModel` bean. When using Spring Boot with a Spring AI starter
-(e.g., `spring-ai-starter-model-openai`), the `ImageModel` bean is auto-configured.
-
-[summary="Text prompt body with imageModel=#imageModel; the response Image holds b64Json or url per provider and responseFormat; converters to byte[]",summary-hash=3070ea29]
-=== Basic Image Generation
-
-Send a text prompt as the message body to generate an image:
-
-._Java-only: Java lambda Processor with Spring AI Image API_
-[source,java]
-----
-from("direct:generate")
-    .setBody(constant("A camel walking through the desert at sunset"))
-    .to("spring-ai-image:gen?imageModel=#imageModel")
-    .log("Generated image: ${body.getClass().getSimpleName()}")
-    .process(exchange -> {
-        Image image = exchange.getIn().getBody(Image.class);
-        String base64Data = image.getB64Json();  // Base64-encoded image bytes
-        String imageUrl = image.getUrl();         // URL (provider-dependent)
-        log.info("Image base64 length: {}, URL: {}",
-            base64Data != null ? base64Data.length() : "N/A", imageUrl);
-    });
-----
-
-The response body is a `org.springframework.ai.image.Image` object containing either base64-encoded
-image data (`b64Json`) or a URL (`url`), depending on the provider and `responseFormat` setting.
-
-The component includes built-in type converters that automatically convert `Image` objects to `byte[]`
-(by decoding the base64 data), `InputStream`, or `String`. This means downstream components like
-`file:` can consume the image directly without any intermediate processing.
-
-[summary="Image generation parameters set on the endpoint or in headers, headers override; or with an ImagePrompt body",summary-hash=8cdd6fcc]
-=== Image Options
-
-Control image generation parameters via endpoint configuration or headers.
-Headers override endpoint configuration at runtime.
-
-[summary="Endpoint options model, width, height, responseFormat=b64_json and style in the URI; Java",summary-hash=111525af]
-==== Via Endpoint Configuration
-
-._Java-only: Java string concatenation in URI_
-[source,java]
-----
-from("direct:generate")
-    .to("spring-ai-image:gen?imageModel=#imageModel"
-        + "&model=gpt-image-2.6-flare"
-        + "&width=1024&height=1024");
-----
-
-[summary="SpringAiImageHeaders WIDTH, HEIGHT, MODEL and RESPONSE_FORMAT set per message with a ProducerTemplate; Java",summary-hash=71fe301f]
-==== Via Headers
-
-._Java-only: Java test API (ProducerTemplate with lambda)_
-[source,java]
-----
-Exchange exchange = template.request("direct:generate", e -> {
-    e.getIn().setBody("A red apple on a white table");
-    e.getIn().setHeader(SpringAiImageHeaders.WIDTH, 1536);
-    e.getIn().setHeader(SpringAiImageHeaders.HEIGHT, 1024);
-    e.getIn().setHeader(SpringAiImageHeaders.MODEL, "gpt-image-2.6-sunburst");
-});
-----
-
-[summary="ImagePrompt options win per option, endpoint options and headers fill unset n, width, height, model, responseFormat, style; OpenAiImageOptions as is",summary-hash=f46f7a22]
-==== With an ImagePrompt body
-
-When the message body is an `org.springframework.ai.image.ImagePrompt`, the options it sets win, and the endpoint
-options and headers fill the options it leaves unset (`n`, `width`, `height`, `model`, `responseFormat` and `style`).
-This applies to the generic options of a prompt (`new ImagePrompt(text)` or options from `ImageOptionsBuilder`). The
-options of a provider, such as `OpenAiImageOptions`, are used as is, as a generic copy of them would lose the
-provider settings (for example the OpenAI `quality`).
-
-._Java-only: Java Spring AI SDK API_
-[source,java]
-----
-// the options of the prompt win per option: the prompt width (1024) overrides the endpoint width (512),
-// and the height the prompt leaves unset falls back to the endpoint height (512)
-ImagePrompt prompt = new ImagePrompt("A red apple on a white table",
-    ImageOptionsBuilder.builder().width(1024).build());
-template.sendBody("spring-ai-image:gen?imageModel=#imageModel&width=512&height=512", prompt);
-----
-
-[summary="Image to byte[] converter lets the file component write the image directly; responseFormat=b64_json needed, URLs not downloaded; Java, XML, YAML",summary-hash=f66eb850]
-=== Saving Images to Files
-
-The component includes a built-in `TypeConverter` that automatically converts `Image` objects
-to `byte[]`. This means you can pipe generated images directly to the `file:` component
-without any intermediate processing:
+This route makes a picture, and saves it as a file:
 
 [tabs]
 ====
@@ -129,10 +28,9 @@ Java::
 +
 [source,java]
 ----
-// Generate and save — no processor needed
-from("direct:generate")
-    .to("spring-ai-image:gen?imageModel=#imageModel&width=512&height=512")
-    .to("file:output?fileName=generated.png");
+from("direct:paint")
+    .to("spring-ai-image:paint?width=1024&height=1024")
+    .to("file:pictures?fileName=camel.png");
 ----
 
 XML::
@@ -140,9 +38,9 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="direct:generate"/>
-    <to uri="spring-ai-image:gen?imageModel=#imageModel&amp;width=512&amp;height=512"/>
-    <to uri="file:output?fileName=generated.png"/>
+  <from uri="direct:paint"/>
+  <to uri="spring-ai-image:paint?width=1024&amp;height=1024"/>
+  <to uri="file:pictures?fileName=camel.png"/>
 </route>
 ----
 
@@ -152,53 +50,50 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:generate
+      uri: direct:paint
       steps:
         - to:
-            uri: spring-ai-image:gen
+            uri: spring-ai-image:paint
             parameters:
-              imageModel: "#imageModel"
-              width: 512
-              height: 512
+              width: 1024
+              height: 1024
         - to:
-            uri: file:output
+            uri: file:pictures
             parameters:
-              fileName: generated.png
+              fileName: camel.png
 ----
 ====
 
-The `Image` → `byte[]` conversion decodes the base64 data automatically. Set `responseFormat=b64_json` when the
-provider returns a URL by default: the URL is not downloaded, so an `Image` with only a URL fails to convert to
-`byte[]` or `InputStream`, and the route fails instead of writing the URL text into the file.
+Send `A camel walks through the desert at sunset`, and wait for some seconds.
 
-[summary="OpenAiImageModel on an openai-java OpenAIClient with the Ollama base URL and model x/flux2-klein:4b; endpoint width and height; Java, XML, YAML",summary-hash=10903cfe]
-=== Using with Ollama (Local Image Generation)
+[[_configuring_the_imagemodel]]
+In Spring Boot, add the starter of the model:
 
-Ollama supports image generation models via its OpenAI-compatible API. Configure the
-Spring AI OpenAI `ImageModel` to point at Ollama. Since Spring AI 2.0 the OpenAI models are built on the
-official openai-java SDK, so the Ollama URL is set on the SDK client:
-
-._Java-only: Java Spring AI SDK configuration_
-[source,java]
+[source,xml]
 ----
-OpenAIClient openAiClient = new OpenAIClientImpl(
-    ClientOptions.builder()
-        .httpClient(SpringAiOpenAiHttpClient.builder().build())
-        .baseUrl("http://localhost:11434/v1")
-        .apiKey("unused")
-        .build());
-
-OpenAiImageOptions defaultOptions = OpenAiImageOptions.builder()
-    .model("x/flux2-klein:4b")
-    .build();
-
-ImageModel imageModel = OpenAiImageModel.builder()
-    .openAiClient(openAiClient)
-    .options(defaultOptions)
-    .build();
+<dependency>
+    <groupId>org.springframework.ai</groupId>
+    <artifactId>spring-ai-starter-model-openai</artifactId>
+</dependency>
 ----
 
-Then use the Camel endpoint to control resolution:
+[source,properties]
+----
+spring.ai.openai.api-key = ${OPENAI_API_KEY}
+spring.ai.openai.image.model = gpt-image-2.6-flare
+----
+
+* For Stability AI, it is `spring-ai-starter-model-stability-ai`, with `spring.ai.stabilityai.image.api-key`
+* The name after `spring-ai-image:` is free, and only tells your endpoints apart
+* The xref:openai-component.adoc[OpenAI] component also makes pictures, and does not need Spring AI
+
+[summary="The Image body has b64Json or url and converts to byte[], InputStream or String; URL only fails to convert, download with toD",summary-hash=6a98e11c]
+== [[_type_converters]][[_multiple_image_generation]]What You Get
+
+The body is an `Image` of Spring AI. Camel makes the bytes of the picture out of it when the next step needs them, such as `file:` or `aws2-s3:`.
+
+* *Some models only give a link.* Then saving fails, as Camel does not load it for you. Set `responseFormat=b64_json`. The GPT image models of OpenAI always give the picture, and do not accept this option
+* With `n=3`, you get three pictures, and the body is a `List` of `Image`. Use a xref:eips:split-eip.adoc[Split] to save each one:
 
 [tabs]
 ====
@@ -206,9 +101,11 @@ Java::
 +
 [source,java]
 ----
-from("direct:generate")
-    .to("spring-ai-image:gen?imageModel=#imageModel&width=512&height=512")
-    .to("file:output?fileName=camel-image.png");
+from("direct:three")
+    .to("spring-ai-image:paint?n=3")
+    .split(simple("${body}"))
+        .to("file:pictures?fileName=camel-${exchangeProperty.CamelSplitIndex}.png")
+    .end();
 ----
 
 XML::
@@ -216,9 +113,12 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="direct:generate"/>
-    <to uri="spring-ai-image:gen?imageModel=#imageModel&amp;width=512&amp;height=512"/>
-    <to uri="file:output?fileName=camel-image.png"/>
+  <from uri="direct:three"/>
+  <to uri="spring-ai-image:paint?n=3"/>
+  <split>
+    <simple>${body}</simple>
+    <to uri="file:pictures?fileName=camel-${exchangeProperty.CamelSplitIndex}.png"/>
+  </split>
 </route>
 ----
 
@@ -228,57 +128,122 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:generate
+      uri: direct:three
       steps:
         - to:
-            uri: spring-ai-image:gen
+            uri: spring-ai-image:paint
             parameters:
-              imageModel: "#imageModel"
-              width: 512
-              height: 512
-        - to:
-            uri: file:output
-            parameters:
-              fileName: camel-image.png
+              n: 3
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - to:
+                  uri: file:pictures
+                  parameters:
+                    fileName: camel-${exchangeProperty.CamelSplitIndex}.png
 ----
 ====
 
-[summary="n greater than 1 returns a List of Image instead of a single Image",summary-hash=fde15be4]
-=== Multiple Image Generation
+[summary="Options model, width, height, n, responseFormat, style and their CamelSpringAiImage headers; ImagePrompt body wins",summary-hash=ae7ed54b]
+== [[_image_options]][[_via_endpoint_configuration]][[_via_headers]][[_with_an_imageprompt_body]]Change the Picture for Each Message
 
-Set the `n` parameter to generate multiple images. When `n > 1`, the body contains a
-`List<Image>` instead of a single `Image`:
+[cols="2,3,4",options="header"]
+|===
+| Option | Header | What it does
 
-._Java-only: Java test API (ProducerTemplate)_
+| `model`
+| `CamelSpringAiImageModel`
+| The model
+
+| `width`, `height`
+| `CamelSpringAiImageWidth`, `CamelSpringAiImageHeight`
+| The size in pixels. Each model only knows some sizes. OpenAI needs both
+
+| `n`
+| `CamelSpringAiImageN`
+| How many pictures
+
+| `responseFormat`
+| `CamelSpringAiImageResponseFormat`
+| `b64_json` for the picture, `url` for a link
+
+| `style`
+| `CamelSpringAiImageStyle`
+| A style, when the model has some
+|===
+
+A header wins over the option. For settings that only one provider has, such as the quality of OpenAI, make an `ImagePrompt` with the options class of this provider, such as `OpenAiImageOptions`, and send it as the body. Then the options of the endpoint are not used. With the general `ImageOptionsBuilder`, they fill what is missing.
+
+[summary="OpenAiImageModel bean with the base URL http://localhost:11434/v1 and the Ollama model x/flux2-klein:4b, in Java, XML and YAML",summary-hash=1e4d93d2]
+== [[_using_with_ollama_local_image_generation]]Use a Model on Your Own Machine
+
+Ollama can make pictures too, with the same API as OpenAI. In Spring Boot, use the starter of OpenAI, and change the address:
+
+[source,properties]
+----
+spring.ai.openai.base-url = http://localhost:11434/v1
+spring.ai.openai.api-key = unused
+spring.ai.openai.image.model = x/flux2-klein:4b
+----
+
+Without Spring Boot, create the model as a bean. This needs the dependencies `org.springframework.ai:spring-ai-openai` and, for XML and YAML, `camel-groovy`:
+
+[tabs]
+====
+Java::
++
 [source,java]
 ----
-from("direct:batch")
-    .to("spring-ai-image:gen?imageModel=#imageModel&n=3");
-
-// Usage:
-List<Image> images = template.requestBody("direct:batch",
-    "A camel in different art styles", List.class);
+@BindToRegistry("imageModel")
+public ImageModel imageModel() {
+    return OpenAiImageModel.builder()
+        .options(OpenAiImageOptions.builder()
+            .baseUrl("http://localhost:11434/v1").apiKey("unused")
+            .model("x/flux2-klein:4b").build())
+        .build();
+}
 ----
 
-[summary="Image converts to byte[] (base64 decoded, URL-only fails), InputStream, and String (base64 or URL)",summary-hash=d1e867c3]
-=== Type Converters
+XML::
++
+[source,xml]
+----
+<camel>
+  <bean name="imageModel" type="org.springframework.ai.image.ImageModel"
+        scriptLanguage="groovy">
+    <script>
+      import org.springframework.ai.openai.*
 
-The component registers automatic type converters for `Image` objects:
+      OpenAiImageModel.builder()
+        .options(OpenAiImageOptions.builder()
+          .baseUrl('http://localhost:11434/v1').apiKey('unused')
+          .model('x/flux2-klein:4b').build())
+        .build()
+    </script>
+  </bean>
+</camel>
+----
 
-[cols="1,1,2"]
-|===
-| From | To | Behavior
+YAML::
++
+[source,yaml]
+----
+- beans:
+    - name: imageModel
+      type: org.springframework.ai.image.ImageModel
+      scriptLanguage: groovy
+      script: |
+        import org.springframework.ai.openai.*
 
-| `Image` | `byte[]` | Decodes base64 data. An `Image` with only a URL fails to convert, as the image is not downloaded: set `responseFormat=b64_json`
-| `Image` | `InputStream` | Wraps the `byte[]` above in ByteArrayInputStream
-| `Image` | `String` | Returns base64 string or URL
-|===
-
-[summary="Links to the Spring AI Image API reference and the Spring AI Chat component",summary-hash=94e5e863]
-== See Also
-
-* https://docs.spring.io/spring-ai/reference/api/image.html[Spring AI Image API]
-* xref:spring-ai-chat-component.adoc[Spring AI Chat Component]
+        OpenAiImageModel.builder()
+          .options(OpenAiImageOptions.builder()
+            .baseUrl('http://localhost:11434/v1').apiKey('unused')
+            .model('x/flux2-klein:4b').build())
+          .build()
+----
+====
 
 // component options: START
 include::partial$component-configure-options.adoc[]

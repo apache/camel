@@ -20,8 +20,10 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.Serial;
 import java.io.Serializable;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.Exchange;
+import org.apache.camel.builder.NotifyBuilder;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.component.sjms.support.JmsTestSupport;
@@ -56,6 +58,16 @@ public class PoisonMessageRedeliveryTest extends JmsTestSupport {
         assertNotNull(exchange.getProperty(Exchange.EXCEPTION_CAUGHT, Exception.class));
     }
 
+    @Test
+    public void testPoisonMessageFailsWithDefaultErrorHandler() {
+        NotifyBuilder failed = new NotifyBuilder(context).fromRoute("poison-default").whenFailed(1).create();
+
+        template.sendBody("sjms:queue:PoisonMessageRedeliveryTest.default?objectMessageEnabled=true", new Poison());
+
+        assertTrue(failed.matches(20, TimeUnit.SECONDS));
+        assertEquals(0, getMockEndpoint("mock:default-step").getReceivedCounter());
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
@@ -63,6 +75,10 @@ public class PoisonMessageRedeliveryTest extends JmsTestSupport {
                 from("sjms:queue:PoisonMessageRedeliveryTest?eagerLoadingOfProperties=true&objectMessageEnabled=true")
                         .errorHandler(deadLetterChannel("mock:dead").maximumRedeliveries(2).redeliveryDelay(0))
                         .to("mock:step");
+
+                from("sjms:queue:PoisonMessageRedeliveryTest.default?eagerLoadingOfProperties=true&objectMessageEnabled=true")
+                        .routeId("poison-default")
+                        .to("mock:default-step");
             }
         };
     }

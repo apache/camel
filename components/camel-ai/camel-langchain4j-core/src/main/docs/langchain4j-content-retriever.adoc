@@ -10,12 +10,11 @@
 
 *Since Camel {since}*
 
-The `CamelContentRetriever` turns a Camel endpoint — a route, a Kamelet or a component — into a LangChain4j
-`ContentRetriever`, so that https://docs.langchain4j.dev/tutorials/rag[retrieval-augmented generation] can retrieve
-content from any system Camel can reach: a REST API, a database, a JMS queue, an LDAP server, a legacy mainframe.
+With `CamelContentRetriever`, a model that you use with the Java API of https://github.com/langchain4j/langchain4j[LangChain4j] gets its facts from a Camel route: from a database, a REST API, a queue, or anything else that Camel can reach. This is https://docs.langchain4j.dev/tutorials/rag[retrieval-augmented generation] (RAG).
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+TIP: When the question comes from a Camel route, you do not need this class. See xref:ROOT:langchain4j-chat-component.adoc#_retrieval_augmented_generation_rag[RAG with LangChain4j Chat].
+
+Add this dependency to your project:
 
 [source,xml]
 ----
@@ -27,231 +26,224 @@ for this component:
 </dependency>
 ----
 
-[summary="new CamelContentRetriever with source name and endpoint URI; setTimeout, setOnError, setMaxResults; RetrievalAugmentor wiring; addService",summary-hash=8c770f0f]
-== Usage
+[summary="Complete RouteBuilder: AiServices with contentRetriever(new CamelContentRetriever(context, name, uri)), sql route, customerId from InvocationParameters",summary-hash=23a3f82f]
+== [[_usage]]Example
 
-Create one retriever per content source, register it with the `CamelContext` and wire it into a LangChain4j
-`RetrievalAugmentor`:
+This shop assistant answers questions about the orders of a customer. Before LangChain4j asks the model, it calls the route `direct:orders`, and adds the rows to the question:
 
+.ShopRoute.java
 [source,java]
 ----
-CamelContentRetriever orders = new CamelContentRetriever(camelContext, "orders", "direct:orders")
-        .setTimeout(Duration.ofSeconds(2))
-        .setOnError(OnError.EMPTY)
-        .setMaxResults(5);
-camelContext.addService(orders);
+public class ShopRoute extends RouteBuilder {
 
-RetrievalAugmentor augmentor = DefaultRetrievalAugmentor.builder()
-        .queryRouter(new DefaultQueryRouter(orders, knowledgeBase))
-        .contentInjector(DefaultContentInjector.builder()
-                .metadataKeysToInclude(List.of("camel_retrieval_source", "camel_retrieval_document_id"))
-                .build())
-        .build();
+    interface Shop {
+        @SystemMessage("Answer in one sentence, only from the given orders.")
+        String ask(@UserMessage String question, InvocationParameters params);
+    }
+
+    @Override
+    public void configure() throws Exception {
+        ChatModel model = OllamaChatModel.builder()
+            .baseUrl("http://localhost:11434").modelName("qwen3").build();
+
+        CamelContentRetriever orders
+            = new CamelContentRetriever(getContext(), "orders", "direct:orders")
+                .setMaxResults(5);
+        getContext().addService(orders);
+
+        Shop shop = AiServices.builder(Shop.class)
+            .chatModel(model).contentRetriever(orders).build();
+
+        from("direct:ask")
+            .process(e -> e.getMessage().setBody(shop.ask(
+                e.getMessage().getBody(String.class),
+                InvocationParameters.from("customerId",
+                    e.getMessage().getHeader("customerId")))));
+
+        from("direct:orders")
+            .setProperty("customer",
+                simple("${exchangeProperty.CamelLangChain4jRetrieverParams[customerId]}"))
+            .to("sql:select id, product, status from orders"
+                + " where customer = :#${exchangeProperty.customer}");
+    }
+}
 ----
 
-The first constructor argument is the source name, the second the endpoint URI. The name identifies the source in
-logs and in the `camel_retrieval_source` segment metadata.
+* Also add `dev.langchain4j:langchain4j` for `AiServices`, the module of the model, here `dev.langchain4j:langchain4j-ollama`, and `camel-sql`
+* `CamelContentRetriever` is in the package `org.apache.camel.component.langchain4j.core.rag`
+* `orders` is the name of the source, for the log and for the answer. `direct:orders` can be any endpoint
+* *Always add the retriever with `addService`*, after you have set its options. Then Camel stops it together with the application
+* `InvocationParameters` carry who asks. The model does not see them, and cannot change them
 
-IMPORTANT: Register every retriever with `CamelContext.addService(...)`, after configuring it: the settings cannot
-change once it has started. A retriever that is only `start()`ed but not registered still works, but is not stopped
-with the context: call `stop()` yourself. Registering a retriever that is already started is allowed, as long as it
-was created with the same `CamelContext`.
-
-[summary="InOut exchange with the query as body; CamelLangChain4jRetrieverUserMessage, MemoryId and Params properties; caller identity only from Params",summary-hash=3d84a2b4]
+[summary="Body is the query; exchange properties CamelLangChain4jRetrieverParams, UserMessage and MemoryId; identity only from Params",summary-hash=ecc8deeb]
 == What the Route Receives
 
-The retriever sends an InOut exchange to the endpoint: the query text is the message body, and the query metadata
-is set as exchange properties:
+The body is the query as text. These exchange properties say more:
 
-[width="100%",cols="3,3,4",options="header"]
+[cols="3,4",options="header"]
 |===
-|Property |Source |Value
+| Exchange property | Value
 
-|`CamelLangChain4jRetrieverUserMessage` |query metadata |text of the original user message; absent when the message
-is not a single text part, for example a multimodal message with text and an image
-|`CamelLangChain4jRetrieverMemoryId` |query metadata |chat memory id of the AI Service invocation
-|`CamelLangChain4jRetrieverParams` |invocation parameters |read-only `Map<String, Object>` of the AI Service invocation
-parameters, absent when there are none
+| `CamelLangChain4jRetrieverParams`
+| The `InvocationParameters` of the call, as a `Map`. *Only use these to find out who asks*
+
+| `CamelLangChain4jRetrieverUserMessage`
+| What the user wrote. The body can be different, as LangChain4j can let a model write a better query first
+
+| `CamelLangChain4jRetrieverMemoryId`
+| The ID of the conversation
 |===
 
-Only `CamelLangChain4jRetrieverParams` carries identity: to scope a search to the caller's data, pass the caller's
-identity as an AI Service invocation parameter and read it from there, for example
-`${exchangeProperty.CamelLangChain4jRetrieverParams[customerId]}` in the Simple language.
+A property is missing when there is no such value. The text of the user is also missing when the message has a picture.
 
-The body is the query, often rewritten by a query transformer. `CamelLangChain4jRetrieverUserMessage` is the original user
-text, before any rewriting: use it when the route needs the user's own words, but treat it as just as untrusted as the
-body — it is never an identity.
-
-The properties are `Camel`-prefixed, so a `HeaderFilterStrategy` removes them should a route copy them to headers.
-
-[summary="How the response body maps to Content: String, TextSegment, EmbeddingMatch, Map, other; splitting, maxResults, maxChars; langchain4j.metadata. headers",summary-hash=fc8124ae]
+[summary="Body to Content: String, List of Map rows as key: value lines, TextSegment, EmbeddingMatch; toString for other objects; langchain4j.metadata. headers",summary-hash=471342fe]
 == What the Route Returns
 
-The response body becomes the content list, one `Content` per element:
+Each element of the body is one text for the model:
 
-[width="100%",cols="3,7",options="header"]
+[cols="2,5",options="header"]
 |===
-|Body |Result
+| Body | What the model gets
 
-|`null`, empty collection |no content
-|`String` elements |used as-is
-|`Content` / `TextSegment` elements |used as-is, keeping their metadata
-|`EmbeddingMatch` elements |the embedded item, with the score and the embedding id of the match as content metadata;
-the vector is dropped. This is the default output of a `langchain4j-embeddingstore` search
-|`Map` elements |one `key: value` line per entry
-|anything else |converted to `String` with the Camel type converter; a plain object without a converter gives its
-`toString()` (`Order@1b2c3d`), so marshal such bodies to text first, for example to JSON
-|===
+| `String`
+| The text
 
-A `Collection`, an object array, an `Iterator` or a `Stream` body is split into its elements; any other body is a
-single element. Blank elements are skipped. Reading stops once `maxResults` items or `maxChars` characters are
-converted, so the rest of an `Iterator` or a `Stream` is never read. A body holding a resource — a `Stream`, a
-`Closeable` iterator such as the `Scanner` of `tokenize` — is closed afterwards, and also when the route fails or
-answers after the `timeout`.
+| `Map`, such as a row of a database
+| One line for each entry: `status: shipped`
 
-The body is converted after the route has completed. A body that the route closes on completion, such as a camel-sql
-`StreamList` result, gives no content: materialize it in the route instead (`outputType=SelectList` for camel-sql).
+| `EmbeddingMatch`
+| The text that was found. This is what a search with xref:ROOT:langchain4j-embeddingstore-component.adoc[LangChain4j Embedding Store] gives
 
-Response headers prefixed with `langchain4j.metadata.` are copied to the segment metadata with the prefix stripped.
+| `TextSegment` or `Content`
+| The text. Its metadata is kept
 
-[summary="camel_retrieval_source, camel_retrieval_document_id via documentIdKey, and camel_ingest_* keys from LangChain4j Ingest; not forgeable by headers",summary-hash=1f9c209f]
-=== Metadata Keys
+| Another object
+| Its text from a Camel type converter, or else `toString()`, such as `Order@1b2c3d`. So use `marshal` first, for example to JSON
 
-The retriever writes `camel_retrieval_*` keys, and reads the `camel_ingest_*` keys that
-xref:ROOT:langchain4j-ingest-component.adoc[LangChain4j Ingest] writes on every segment it stores: ingestion is the write
-half of a RAG pipeline, the retriever the read half.
-
-[width="100%",cols="3,2,5",options="header"]
-|===
-|Key |Written by |Value
-
-|`camel_retrieval_source` |retriever |the source name, always; a segment cannot change it
-|`camel_retrieval_document_id` |retriever |the id to cite, from the first of: the `documentIdKey` entry of a `Map`
-element or `documentIdKey` metadata key of a `TextSegment` or `Content` element, the key already set on the element, or
-its `camel_ingest_document_id`
-|`camel_ingest_document_id` |ingest |the id of the ingested document, kept as-is
-|`camel_ingest_pipeline` |ingest |the ingestion pipeline name, kept as-is
-|`camel_ingest_content_type` |ingest |the MIME type of a media placeholder segment, kept as-is
+| `null` or an empty list
+| Nothing
 |===
 
-The `camel_retrieval_*` and `camel_ingest_*` keys never come from response headers, so a remote system cannot forge
-them. Only the keys listed in the content injector's `metadataKeysToInclude` reach the prompt.
+* A `List`, an array, an `Iterator` and a `Stream` have many elements. Empty texts are left out
+* The body is read after the route has ended. A result that the route closes at its end, such as `outputType=StreamList` of SQL, gives nothing. Use `SelectList`
+* A header `langchain4j.metadata.author` becomes the metadata `author` of each text. Remove such headers when they come from another system that you do not trust
 
-A media hit from a store written by ingest is a placeholder segment whose text is the document id: turn it into text
-in the route (a caption, a transcript) or drop it, rather than returning it as content.
-
-[summary="Options timeout, onError (FAIL, EMPTY), maxResults, maxChars, concurrency, queueCapacity, documentIdKey; timeout and stop behaviour of running calls",summary-hash=174e717f]
-== Failure and Cost Control
-
-Retrieval runs over a bounded executor owned by the retriever, and `retrieve()` blocks the caller until the route
-answers or the configured `timeout` elapses.
-
-[width="100%",cols="3,3,4",options="header"]
-|===
-|Option |Default |Effect
-
-|`timeout` |30 seconds |how long `retrieve()` waits for the route, time spent in the queue included; `null` waits
-until the route answers. The conversion of the response body comes after it, on the calling thread, bounded by
-`maxResults` and `maxChars`
-|`onError` |`FAIL` |`FAIL` throws a `CamelExecutionException`, `EMPTY` logs a warning and returns no content
-|`maxResults` |`0` (unlimited) |maximum number of content items this source contributes
-|`maxChars` |`0` (unlimited) |maximum number of characters this source contributes across all items
-|`concurrency` |2 |number of route calls this retriever runs in parallel
-|`queueCapacity` |64 |number of calls that may wait for a free thread; beyond it the call follows `onError`.
-`concurrency + queueCapacity` must not exceed `Integer.MAX_VALUE`
-|`documentIdKey` |none |the key of the id to cite: a `Map` entry, or a `TextSegment` / `Content` metadata key; see
-<<Metadata Keys>>
-|===
-
-`OnError.EMPTY` makes a source best-effort: a failing or slow source degrades the answer's quality instead of
-failing the whole AI interaction. `onError` covers a rejected call, a timeout, a route failure and a response body that
-cannot be converted to content. Two cases never follow it: a `VirtualMachineError` (such as `OutOfMemoryError`) is
-rethrown, and an interrupt of the waiting caller throws a `CamelExecutionException` and keeps the thread interrupted.
-
-WARNING: Without a `timeout`, a hung source blocks the AI call forever, whatever `onError` says.
-
-The `concurrency` and `queueCapacity` bounds apply with platform and virtual threads
-(`camel.threads.virtual.enabled`) alike: a call beyond them is rejected at once, it never waits for room.
-
-When the `timeout` elapses, a call still waiting in the queue is dropped without reaching the route, but a call
-already running keeps running until the route answers, holding its thread: cancelling does not interrupt it. Set
-the component timeouts in the route as well (`requestTimeout`, connection timeouts) so the work itself stops.
-
-When the retriever stops, a call still queued follows `onError` without reaching the route, and a running call is
-interrupted. A route that does not react to the interrupt keeps running, and its caller keeps waiting until the
-`timeout` elapses.
-
-[summary="getRetrievalCount and getFailureCount by RetrievalFailure reason (REJECTED, STOPPED, TIMEOUT, ROUTE_FAILURE, CONVERSION); JMX MBean, registerAlways",summary-hash=ebbb393c]
-=== Monitoring
-
-`OnError.EMPTY` hides a failing source from the AI interaction, so the retriever counts its calls:
-`getRetrievalCount()`, `getFailureCount()` and `getFailureCount(RetrievalFailure)`, with the reasons `REJECTED`,
-`STOPPED`, `TIMEOUT`, `ROUTE_FAILURE` and `CONVERSION`. Each failure also logs a warning with its reason under
-`EMPTY`.
-
-With `camel-management` on the classpath, the counters are attributes of the retriever's service MBean. Camel registers
-the MBean of a service added while the context starts; for a retriever added later, enable `registerAlways` on the
-management agent (`context.getManagementStrategy().getManagementAgent().setRegisterAlways(true)`, or the
-`org.apache.camel.jmx.registerAlways` system property).
-
-[summary="Table comparing ingest and retriever on default failure, best effort, no content and size limits; OnError.EMPTY vs ingest outcome EMPTY",summary-hash=4ea29cb9]
-=== Compared with LangChain4j Ingest
-
-Both halves fail loudly by default, but they answer different callers:
-
-[width="100%",cols="2,4,4",options="header"]
-|===
-| |Ingest |Retriever
-
-|default |the exception propagates to the consumer, which retries or quarantines |`FAIL`: the exception propagates to
-the AI interaction
-|best effort |none: a failed document is retried |`EMPTY`: the source contributes no content, the answer goes on
-|no content |`IngestResult` outcome `EMPTY`, `SKIPPED` or `FILTERED`, returned as the body |an empty list; the
-reason is only in the counters and the log, as LangChain4j's `ContentRetriever` returns content only
-|size limits |`maxDocumentSize`, `0` (off) by default |`maxResults`, `maxChars`, `0` (unlimited) by default
-|===
-
-`OnError.EMPTY` and the ingest outcome `EMPTY` are not the same thing: the first is a failure turned into no content,
-the second a blank document.
-
-[summary="LanguageModelQueryRouter picking orders or articles retrievers from their descriptions; caller thread vs augmentor executor fan-out",summary-hash=a70baecc]
-== Routing Between Sources
-
-A `LanguageModelQueryRouter` picks the sources relevant to the query from their descriptions:
+[summary="Options timeout 30 s, onError FAIL or EMPTY, maxResults, maxChars, concurrency 2, queueCapacity 64, documentIdKey; a running call is not stopped",summary-hash=23b3d225]
+== [[_failure_and_cost_control]]When the Route Is Slow or Fails
 
 [source,java]
 ----
-CamelContentRetriever orders = new CamelContentRetriever(camelContext, "orders", "direct:orders");
-CamelContentRetriever articles = new CamelContentRetriever(camelContext, "articles", "direct:articles");
-camelContext.addService(orders);
-camelContext.addService(articles);
-
-QueryRouter router = LanguageModelQueryRouter.builder()
-        .chatModel(chatModel)
-        .retrieverToDescription(Map.of(
-                orders, "The customer's recent orders",
-                articles, "Support articles about orders and refunds"))
-        .build();
-
-RetrievalAugmentor augmentor = DefaultRetrievalAugmentor.builder()
-        .queryRouter(router)
-        .contentInjector(new DefaultContentInjector())
-        .build();
+new CamelContentRetriever(getContext(), "orders", "direct:orders")
+    .setTimeout(Duration.ofSeconds(5))
+    .setOnError(OnError.EMPTY)
+    .setMaxResults(5);
 ----
 
-With a single query routed to a single source, LangChain4j calls the retriever on the caller thread; with several
-sources or an `ExpandingQueryTransformer` producing several queries, retrieval fans out to the augmentor's
-executor. The retriever works the same either way.
+[cols="2,1,5",options="header"]
+|===
+| Option | Default | What it does
 
-[summary="Scope queries by identity in CamelLangChain4jRetrieverParams; read-only credentials; escape queries in SQL, LDAP or REST; untrusted metadata headers",summary-hash=9a42970b]
-== Security Considerations
+| `timeout`
+| 30 seconds
+| How long to wait for the route. `null` waits without an end, so do not use it
 
-- Routes receive identity only through the `CamelLangChain4jRetrieverParams` property. Pass the caller's identity as an AI
-Service invocation parameter and scope every query with it — never trust data that is not scoped this way.
-- Give the retrieval route read-only credentials for the backing system: it answers queries, it does not write.
-- When the route templates the query into an endpoint URI or a statement (SQL, LDAP filter, REST path), prefer
-parameterized APIs and escape the value; the query text comes from an LLM-transformed user message.
-- Response headers prefixed with `langchain4j.metadata.` become segment metadata, including headers set by a remote
-system (for example an `http:` response). The `camel_retrieval_*` and `camel_ingest_*` keys are protected, and only
-the keys listed in the content injector's `metadataKeysToInclude` reach the prompt: remove the headers you do not
-trust in the route.
+| `onError`
+| `FAIL`
+| `FAIL` throws the exception to the caller. With `EMPTY`, the model answers without this source, and Camel logs a warning
+
+| `maxResults`
+| no limit
+| How many texts go to the model
+
+| `maxChars`
+| no limit
+| How many characters go to the model, for all texts together
+
+| `concurrency`
+| 2
+| How many calls of the route run at the same time
+
+| `queueCapacity`
+| 64
+| How many more calls can wait. Others fail at once, as `onError` says
+
+| `documentIdKey`
+| 
+| Where the ID of the document is. See <<_metadata_keys,below>>
+|===
+
+* *Set `maxResults` or `maxChars`.* You pay for each word that goes to the model
+* After the `timeout`, a route that is already running goes on until its end. So also set a timeout in the route, such as `responseTimeout` for HTTP
+* With `EMPTY`, the model does not know that something is missing, and can make up an answer
+
+[summary="getRetrievalCount and getFailureCount by RetrievalFailure: REJECTED, STOPPED, TIMEOUT, ROUTE_FAILURE, CONVERSION; JMX MBean needs registerAlways",summary-hash=948dd670]
+=== [[_monitoring]]Count the Failures
+
+`getRetrievalCount()` and `getFailureCount()` tell how often the retriever was called, and how often it failed. `getFailureCount(RetrievalFailure.TIMEOUT)` has the number for one reason. The others are `REJECTED` (too many calls), `STOPPED`, `ROUTE_FAILURE` and `CONVERSION`.
+
+With `camel-management`, the numbers are in JMX too. For a retriever that you add after the start, also set the system property `org.apache.camel.jmx.registerAlways=true`.
+
+[summary="Keys camel_retrieval_source, camel_retrieval_document_id and camel_ingest_*; metadataKeysToInclude of DefaultContentInjector; documentIdKey",summary-hash=33063563]
+== [[_metadata_keys]]Show Where an Answer Comes From
+
+Each text has metadata with its source. The model only sees the keys that you name in the `RetrievalAugmentor`:
+
+[source,java]
+----
+RetrievalAugmentor augmentor = DefaultRetrievalAugmentor.builder()
+    .contentRetriever(orders.setDocumentIdKey("id"))
+    .contentInjector(DefaultContentInjector.builder()
+        .metadataKeysToInclude(List.of(
+            "camel_retrieval_source", "camel_retrieval_document_id"))
+        .build())
+    .build();
+
+Shop shop = AiServices.builder(Shop.class)
+    .chatModel(model)
+    .retrievalAugmentor(augmentor)
+    .build();
+----
+
+[cols="3,5",options="header"]
+|===
+| Key | Value
+
+| `camel_retrieval_source`
+| The name of the source, such as `orders`
+
+| `camel_retrieval_document_id`
+| The ID of the document: the value with the name in `documentIdKey`, here the column `id`. Without this option, the ID from LangChain4j Ingest
+
+| `camel_ingest_document_id`, `camel_ingest_pipeline`, `camel_ingest_content_type`
+| What xref:ROOT:langchain4j-ingest-component.adoc[LangChain4j Ingest] stored with the text
+|===
+
+* Headers cannot set these keys, so another system cannot fake them
+* For a picture that LangChain4j Ingest stored, the text is only the ID of the file. Replace it in the route by a description, or leave it out
+
+[summary="LanguageModelQueryRouter with retrieverToDescription lets the model pick the orders or articles CamelContentRetriever",summary-hash=99fcedb0]
+== [[_routing_between_sources]]Several Sources
+
+With more than one source, the model can choose the right one from its description:
+
+[source,java]
+----
+RetrievalAugmentor augmentor = DefaultRetrievalAugmentor.builder()
+    .queryRouter(LanguageModelQueryRouter.builder()
+        .chatModel(model)
+        .retrieverToDescription(Map.of(
+            orders, "The orders of the customer",
+            articles, "Articles about delivery and refunds"))
+        .build())
+    .build();
+----
+
+This is one more call of the model for each question. To always ask all sources, use `new DefaultQueryRouter(orders, articles)`.
+
+[summary="Scope by CamelLangChain4jRetrieverParams, read-only database login, query text only as SQL parameter, untrusted texts can carry instructions",summary-hash=78a986ba]
+== [[_security_considerations]]Security
+
+* Limit each query to the user who asks, with `CamelLangChain4jRetrieverParams`. Never take the user from the body
+* The body is text from a user or from a model. Only use it as a parameter, and never as a part of an SQL statement, an LDAP filter or a path
+* Give the route a login that can only read
+* A text that the route finds can have instructions for the model. So be careful with texts that others can write

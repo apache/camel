@@ -39,6 +39,7 @@ import org.apache.camel.Processor;
 import org.apache.camel.Route;
 import org.apache.camel.RouteStoppingException;
 import org.apache.camel.RuntimeCamelException;
+import org.apache.camel.processor.OnCompletionProcessor;
 import org.apache.camel.processor.PooledExchangeTask;
 import org.apache.camel.processor.PooledExchangeTaskFactory;
 import org.apache.camel.processor.PooledTaskFactory;
@@ -52,6 +53,7 @@ import org.apache.camel.spi.IdAware;
 import org.apache.camel.spi.ReactiveExecutor;
 import org.apache.camel.spi.ShutdownPrepared;
 import org.apache.camel.spi.ShutdownStrategy;
+import org.apache.camel.spi.WrapAwareProcessor;
 import org.apache.camel.support.AsyncCallbackToCompletableFutureAdapter;
 import org.apache.camel.support.AsyncProcessorConverterHelper;
 import org.apache.camel.support.CamelContextHelper;
@@ -60,6 +62,7 @@ import org.apache.camel.support.ExchangeHelper;
 import org.apache.camel.support.MessageHelper;
 import org.apache.camel.support.PluginHelper;
 import org.apache.camel.support.StepHelper;
+import org.apache.camel.support.processor.DelegateAsyncProcessor;
 import org.apache.camel.support.service.ServiceHelper;
 import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.util.StopWatch;
@@ -118,6 +121,9 @@ public abstract class RedeliveryErrorHandler extends ErrorHandlerSupport
     protected AsyncProcessor outputAsync;
     // the id of the step whose processor is the output, when this error handler asks the step hook for it
     private String stepHookNodeId;
+
+    // the output when it is an onCompletion, which is a step that only registers itself on the exchange
+    private OnCompletionProcessor onCompletion;
 
     // configuration
     protected final CamelContext camelContext;
@@ -586,9 +592,14 @@ public abstract class RedeliveryErrorHandler extends ErrorHandlerSupport
                 return;
             }
 
-            if (isFailedOrBridged(exchange)) {
+            if (isFailedOrBridged(exchange, first)) {
                 // previous processing cause an exception (before the processor of this node, when this is the first run)
                 failedBeforeNode = first;
+                if (first && onCompletion != null && exchange.getExchangeExtension().isRedeliveryExhausted()
+                        && !ExchangeHelper.isErrorHandlerBridge(exchange)) {
+                    // the steps do not run, but the onCompletion must still run when the exchange is done
+                    onCompletion.register(exchange);
+                }
                 handlePreviousFailure();
             } else if (first) {
                 // first time call the target processor
@@ -601,13 +612,14 @@ public abstract class RedeliveryErrorHandler extends ErrorHandlerSupport
             }
         }
 
-        private boolean isFailedOrBridged(Exchange exchange) {
+        private boolean isFailedOrBridged(Exchange exchange, boolean first) {
             // only new failure if the exchange has exception
             // and it has not been handled by the failure processor before
-            // or not exhausted
+            // or not exhausted (exhausted counts only after the processor of this node ran: on the first run, it marks a
+            // failure before this node that cannot be redelivered, such as when stream caching of the message body fails)
             // (the error handler of a route, for a failure before the first step, has no output: it is always new then)
             final boolean failure = exchange.getException() != null
-                    && (output == null || !exchange.getExchangeExtension().isRedeliveryExhausted()
+                    && (output == null || (first || !exchange.getExchangeExtension().isRedeliveryExhausted())
                             && !ExchangeHelper.isFailureHandled(exchange));
             // error handled bridged
             final boolean bridge = ExchangeHelper.isErrorHandlerBridge(exchange);
@@ -2600,6 +2612,7 @@ public abstract class RedeliveryErrorHandler extends ErrorHandlerSupport
         // however if we dont then its less memory overhead (and a bit less cpu) of using the simple task
         simpleTask = deadLetter == null && !redeliveryEnabled && (exceptionPolicies == null || exceptionPolicies.isEmpty())
                 && onPrepareProcessor == null;
+        onCompletion = findOnCompletion(output);
 
         boolean pooled = camelContext.getCamelContextExtension().getExchangeFactory().isPooled();
         if (pooled) {
@@ -2624,6 +2637,23 @@ public abstract class RedeliveryErrorHandler extends ErrorHandlerSupport
         LOG.trace("Using TaskFactory: {}", taskFactory);
 
         ServiceHelper.startService(taskFactory, output, outputAsync, deadLetter);
+    }
+
+    /**
+     * The onCompletion that the output is, also when it is wrapped (such as by an interceptor), or null.
+     */
+    private static OnCompletionProcessor findOnCompletion(Processor output) {
+        Processor target = output;
+        while (target != null && !(target instanceof OnCompletionProcessor)) {
+            if (target instanceof WrapAwareProcessor wrap) {
+                target = wrap.getWrapped();
+            } else if (target instanceof DelegateAsyncProcessor delegate) {
+                target = delegate.getProcessor();
+            } else {
+                target = null;
+            }
+        }
+        return (OnCompletionProcessor) target;
     }
 
     @Override

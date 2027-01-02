@@ -592,10 +592,10 @@ YAML::
 
 The xref:langchain4j-ingest-component.adoc[LangChain4j Ingest] component cuts documents into pieces for you.
 
-[summary="openai:embeddings returns the vector in the body; text in CamelPgVectorTextContent; pgvector:batch-embeddings reads CamelOpenAIOriginalText",summary-hash=3b94a009]
+[summary="openai:embeddings returns the vector in the body; text in CamelPgVectorTextContent; pgvector:batch-embeddings reads CamelOpenAIOriginalText",summary-hash=c0f5e57b]
 == [[_openai_integration]]With the OpenAI Component
 
-The xref:others:openai-operations.adoc#_embeddings_operation[embeddings operation] of the OpenAI component works with OpenAI, and with the servers that have the same API. It puts the vector into the body, so you need no transformer, but you set the text yourself:
+The xref:others:openai-embeddings.adoc[embeddings operation] of the OpenAI component works with OpenAI, and with the servers that have the same API. It puts the vector into the body, so you need no transformer, but you set the text yourself:
 
 [tabs]
 ====

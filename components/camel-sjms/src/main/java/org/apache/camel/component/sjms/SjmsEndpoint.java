@@ -231,8 +231,10 @@ public class SjmsEndpoint extends DefaultEndpoint
     private boolean replyToDeliveryPersistent = true;
     @UriParam(label = "consumer,advanced", defaultValue = "Poison JMS message payload: ${exception.message}",
               description = "With eagerLoadingOfProperties, the body to give the exchange of a message whose body or JMS"
-                            + " properties cannot be read (a poison message), so the route can still handle it; the exception is"
-                            + " set on the exchange. A Simple expression. Set to false to turn this off, so such a message fails.")
+                            + " properties cannot be read (a poison message), so that an onException or a dead letter"
+                            + " channel can process it; the exception is set on the exchange, which is not redelivered. With"
+                            + " batching, it is set on the exchange in the list, for the route to check. A Simple expression."
+                            + " Set to false to turn this off, so such a message fails.")
     private String eagerPoisonBody = "Poison JMS message payload: ${exception.message}";
     @UriParam(label = "consumer,advanced",
               description = "Whether the consumer reads the body and the JMS properties of each message when it receives it,"
@@ -877,8 +879,9 @@ public class SjmsEndpoint extends DefaultEndpoint
 
     /**
      * With eagerLoadingOfProperties, the body to give the exchange of a message whose body or JMS properties cannot be
-     * read (a poison message), so the route can still handle it; the exception is set on the exchange. A Simple
-     * expression. Set to false to turn this off, so such a message fails.
+     * read (a poison message), so that an onException or a dead letter channel can process it; the exception is set on
+     * the exchange, which is not redelivered. With batching, it is set on the exchange in the list, for the route to
+     * check. A Simple expression. Set to false to turn this off, so such a message fails.
      */
     public void setEagerPoisonBody(String eagerPoisonBody) {
         this.eagerPoisonBody = eagerPoisonBody;
