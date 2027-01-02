@@ -32,7 +32,7 @@ public interface AttachmentMessage extends Message {
      * Returns the attachment specified by the id
      *
      * @param  id the id under which the attachment is stored
-     * @return    the data handler for this attachment or <tt>null</tt>
+     * @return    the data handler for this attachment or <code>null</code>
      */
     DataHandler getAttachment(String id);
 
@@ -40,7 +40,7 @@ public interface AttachmentMessage extends Message {
      * Returns the attachment specified by the id
      *
      * @param  id the id under which the attachment is stored
-     * @return    the attachment or <tt>null</tt>
+     * @return    the attachment or <code>null</code>
      */
     Attachment getAttachmentObject(String id);
 
@@ -76,7 +76,7 @@ public interface AttachmentMessage extends Message {
 
     /**
      * Returns all attachments of the message.
-     * <p/>
+     * <p>
      * To add or remove attachments then use the APIs from this message, as the returned map is a read-only instance.
      *
      * @return the attachments in a read-only map
@@ -85,7 +85,7 @@ public interface AttachmentMessage extends Message {
 
     /**
      * Returns all attachments of the message
-     * <p/>
+     * <p>
      * To add or remove attachments then use the APIs from this message, as the returned map is a read-only instance.
      *
      * @return the attachments in a read-only map
@@ -109,7 +109,7 @@ public interface AttachmentMessage extends Message {
     /**
      * Returns whether this message has attachments.
      *
-     * @return <tt>true</tt> if this message has any attachments.
+     * @return <code>true</code> if this message has any attachments.
      */
     boolean hasAttachments();
 
