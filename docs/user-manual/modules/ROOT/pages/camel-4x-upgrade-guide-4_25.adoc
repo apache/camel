@@ -7274,6 +7274,19 @@ With Spring AI 2.1.1, `OpenAiResponsesChatModel` separates the entries of a reas
 it joined them without a separator. The `CamelSpringAiChatReasoning` header, and the `reasoning` entry of the
 `CamelSpringAiChatResponseMetadata` header, therefore have a different text when a summary has more than one entry.
 
+=== camel-spring-ai-chat - the RAG aggregation strategy also adds a text that is not in a List
+
+[.upgrade-impact-behavior]#Behavior change#
+
+`SpringAiRagAggregatorStrategy` now adds a body that is not a list, such as one `String` or one `Document`, to the
+prompt as one document. Before, it ignored such a body without a message in the log, and the model answered without the
+retrieved text. A route that relied on this must return an empty body when there is nothing to add.
+
+Elements of a list that are not a `String` or a `Document` are now converted to `String` with the Camel type converters,
+so a file gives its content. Before, they were converted with `toString()`. Elements that are `null` or blank are left
+out. The strategy no longer changes the list in the `CamelSpringAiChatAugmentedData` header but sets a new one, so an
+immutable list works too.
+
 === camel-spring-ai-vector-store - ADD of a vector adds no metadata, and DELETE without ids does not look at the filter
 
 [.upgrade-impact-behavior]#Behavior change#
