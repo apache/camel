@@ -28,7 +28,7 @@ import org.apache.camel.trait.message.AttachmentDetails;
 
 /**
  * Represents an attachment as part of a {@link Message}.
- * <p/>
+ * <p>
  * The tracer and the debugger of Camel show its metadata ({@link AttachmentDetails}), which never opens the data source
  * of the attachment.
  */
@@ -43,9 +43,9 @@ public interface Attachment extends AttachmentDetails {
 
     /**
      * The content type of the content within this attachment, from its {@link DataHandler}.
-     * <p/>
+     * <p>
      * This never opens the data source of the attachment: for a {@link URLDataSource} (whose content type comes from
-     * opening the URL) it is <tt>null</tt>.
+     * opening the URL) it is <code>null</code>.
      */
     @Override
     default String getContentType() {
@@ -58,7 +58,7 @@ public interface Attachment extends AttachmentDetails {
 
     /**
      * The name of the file of the content within this attachment (its data source), from its {@link DataHandler}.
-     * <p/>
+     * <p>
      * For a {@link URLDataSource} it is the last segment of the path of the URL, without the query of the URL (which
      * can hold a secret, such as the signature of a pre-signed URL).
      */
