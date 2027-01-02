@@ -20,7 +20,10 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
+import org.apache.camel.impl.engine.DefaultErrorRegistry;
 import org.apache.camel.impl.engine.DefaultRuntimeEndpointRegistry;
+import org.apache.camel.spi.ErrorRegistry;
+import org.apache.camel.spi.EventNotifier;
 import org.apache.camel.spi.RuntimeEndpointRegistry;
 import org.junit.jupiter.api.Test;
 
@@ -61,6 +64,39 @@ public class RuntimeEndpointRegistryTest extends ContextTestSupport {
         assertEquals(6, registry.getAllEndpoints(true).size());
         assertEquals(3, registry.getEndpointsPerRoute("foo", true).size());
         assertEquals(3, registry.getEndpointsPerRoute("bar", true).size());
+    }
+
+    @Test
+    public void testRuntimeEndpointRegistryIsRegisteredOnceAsEventNotifier() throws Exception {
+        // normal path: only setRuntimeEndpointRegistry, so doInit must add it
+        assertEquals(1, countEventNotifier(context, context.getRuntimeEndpointRegistry()));
+
+        // bean path: already added with the other EventNotifier beans, as DefaultConfigurationConfigurer does
+        // in camel-main, so doInit must not add it a second time (CAMEL-29142)
+        DefaultRuntimeEndpointRegistry registry = new DefaultRuntimeEndpointRegistry();
+        try (DefaultCamelContext camelContext = new DefaultCamelContext()) {
+            camelContext.setRuntimeEndpointRegistry(registry);
+            camelContext.getManagementStrategy().addEventNotifier(registry);
+            camelContext.start();
+            assertEquals(1, countEventNotifier(camelContext, registry));
+        }
+    }
+
+    @Test
+    public void testErrorRegistryIsRegisteredOnceAsEventNotifier() throws Exception {
+        ErrorRegistry errorRegistry = new DefaultErrorRegistry();
+        try (DefaultCamelContext camelContext = new DefaultCamelContext()) {
+            camelContext.setErrorRegistry(errorRegistry);
+            camelContext.getManagementStrategy().addEventNotifier((EventNotifier) errorRegistry);
+            camelContext.start();
+            assertEquals(1, countEventNotifier(camelContext, errorRegistry));
+        }
+    }
+
+    private long countEventNotifier(CamelContext camelContext, Object notifier) {
+        return camelContext.getManagementStrategy().getEventNotifiers().stream()
+                .filter(n -> n == notifier)
+                .count();
     }
 
     @Override
