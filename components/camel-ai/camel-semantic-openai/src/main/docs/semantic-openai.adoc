@@ -10,11 +10,104 @@
 
 *Since Camel {since}*
 
-This module supplies an explicit expert for the xref:languages:semantic-language.adoc[Semantic language].
-It asks the https://developers.openai.com/api/docs/guides/decisions[OpenAI Decisions API]
-for an assessment. The Camel route decides what action to take with that assessment.
-It has no routing endpoint of its own. It depends on `camel-semantic` and `camel-openai`;
-`camel-openai` remains independently usable and does not depend on Semantic.
+This is the expert of the xref:languages:semantic-language.adoc[Semantic] language that asks OpenAI. It answers questions about texts and pictures.
+
+[summary="Boolean question about a photo from a folder; convertBodyTo byte[] and a Content-Type header make the body a picture; openai component model and api-key",summary-hash=62d48f87]
+== Example: Ask about a Picture
+
+Photos of parcels come into a folder. The ones with a damaged parcel go to another folder:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+import static org.apache.camel.semantic.SemanticEvaluationsBuilder.semanticEvaluations;
+
+semanticEvaluations(this)
+    .evaluation("damaged").expert("vision").type("boolean")
+        .instructions("Is the parcel in this photo damaged?")
+    .register();
+
+from("file:photos?include=.*\\.jpg")
+    .convertBodyTo(byte[].class)
+    .setHeader("Content-Type", constant("image/jpeg"))
+    .filter(simple("${semantic('damaged')}"))
+        .to("file:damaged")
+    .end();
+----
+
+XML::
++
+[source,xml]
+----
+<routes>
+  <semantic>
+    <evaluation name="damaged" expert="vision" type="boolean">
+      <instructions>Is the parcel in this photo damaged?</instructions>
+    </evaluation>
+  </semantic>
+  <route>
+    <from uri="file:photos?include=.*\.jpg"/>
+    <convertBodyTo type="byte[]"/>
+    <setHeader name="Content-Type">
+      <constant>image/jpeg</constant>
+    </setHeader>
+    <filter>
+      <simple>${semantic('damaged')}</simple>
+      <to uri="file:damaged"/>
+    </filter>
+  </route>
+</routes>
+----
+
+YAML::
++
+[source,yaml]
+----
+- semantic:
+    evaluation:
+      damaged:
+        expert: vision
+        type: boolean
+        instructions: Is the parcel in this photo damaged?
+- route:
+    from:
+      uri: file:photos
+      parameters:
+        include: .*\.jpg
+      steps:
+        - convertBodyTo:
+            type: byte[]
+        - setHeader:
+            name: Content-Type
+            expression:
+              constant:
+                expression: image/jpeg
+        - filter:
+            expression:
+              simple:
+                expression: "${semantic('damaged')}"
+            steps:
+              - to:
+                  uri: file:damaged
+----
+====
+
+[source,properties]
+----
+camel.beans.vision = #class:org.apache.camel.semantic.openai.OpenAIDecisionsSemanticAdapter
+camel.component.openai.api-key = {{env:OPENAI_API_KEY}}
+camel.component.openai.model = gpt-6-luna
+----
+
+* Camel must know that the body is a picture: set `Content-Type` to `image/png`, `image/jpeg`, `image/gif` or `image/webp`
+* The address of a picture does not work. Load the picture first
+* For a text, leave out the two steps for the picture. See xref:languages:semantic-language.adoc[Semantic] for questions about a text
+
+[summary="Dependency camel-semantic-openai; one bean per model with endpointUri; server must have the Decisions API",summary-hash=f228cd6d]
+== Set It Up
 
 [source,xml]
 ----
@@ -25,8 +118,25 @@ It has no routing endpoint of its own. It depends on `camel-semantic` and `camel
 </dependency>
 ----
 
+The bean uses the settings of the xref:ROOT:openai-component.adoc[OpenAI] component. To use two models, make two beans:
+
+[source,properties]
+----
+camel.beans.fast = #class:org.apache.camel.semantic.openai.OpenAIDecisionsSemanticAdapter
+camel.beans.fast.endpoint-uri = openai:decisions?model=gpt-6-luna
+camel.beans.careful = #class:org.apache.camel.semantic.openai.OpenAIDecisionsSemanticAdapter
+camel.beans.careful.endpoint-uri = openai:decisions?model={{careful.model}}
+----
+
+It uses the https://developers.openai.com/api/docs/guides/decisions[Decisions API]. Other servers with the API of OpenAI often have only the chat, and that is not enough.
+
+[discrete]
+== The exact rules
+
+The rest of the page is for looking up.
+
 [summary="OpenAIDecisionsSemanticAdapter bean over an openai:decisions endpoint; endpointUri, explicit Decisions model, maxImageBytes; YAML example",summary-hash=bab13689]
-== Register an expert
+== [[_register_an_expert]]The Bean
 
 The adapter uses an `openai:decisions` endpoint's managed client, credentials, base URL,
 proxy, TLS, timeout and retry configuration. Configure the component as described in
@@ -141,7 +251,7 @@ Neither silently converts images into text. In a batch, all experts validate inp
 expert starts inference.
 
 [summary="boolean, choice and score result types; instructions and criteria; threshold, uncertainty, uncertaintyPolicy; CamelSemanticResult(s)",summary-hash=1ff06ae8]
-== Result contract
+== [[_result_contract]]Results
 
 [cols="1,1,3"]
 |===
@@ -215,7 +325,7 @@ never overwritten. Audit drafts retain captured images for an explicit Run witho
 base64 into the editor. Omitted/redacted images cannot be reconstructed by the playground.
 
 [summary="OpenAIDecisionsExternalServiceIT, disabled by default; run with -Dopenai.live.tests=true and openai.live.baseUrl, apiKey, decisions.model properties",summary-hash=6edad9a6]
-== Opt-in API smoke tests
+== [[_opt_in_api_smoke_tests]]Tests against OpenAI
 
 `camel-openai` includes `OpenAIDecisionsExternalServiceIT` for native text batches and mixed
 text/image input. It is disabled by default. To run it against an explicitly configured service,
