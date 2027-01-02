@@ -16,14 +16,20 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.tui;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
+import java.util.stream.Stream;
 
 import org.apache.camel.dsl.jbang.core.commands.CamelJBangMain;
 import org.apache.camel.dsl.jbang.core.common.CliException;
+import org.apache.camel.dsl.jbang.core.common.CommandLineHelper;
 import org.apache.camel.dsl.jbang.core.common.CommandLineTestHelper;
+import org.apache.camel.dsl.jbang.core.common.CommandTree;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.parallel.Isolated;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -78,6 +84,31 @@ class TuiCommandThemeOptionsTest {
                 .hasMessageContaining("'same'")
                 .hasMessageContaining("neon");
         assertThat(Theme.panelTheme()).isNull();
+    }
+
+    @Test
+    void defaultsLeaveOutTheSavedThemeButNotAGivenOne(@TempDir Path home) throws Exception {
+        String originalHome = CommandLineHelper.getHomeDir().toString();
+        CommandLineHelper.useHomeDir(home.toString());
+        try {
+            // the saved theme has the name of the default value of the option in the user configuration
+            Files.writeString(home.resolve(CommandLineHelper.USER_CONFIG), "camel.tui.theme=light\n");
+
+            assertThat(buildArgsWithUserConfig("--defaults")).containsExactly("--defaults");
+            assertThat(buildArgsWithUserConfig("--defaults", "--theme=light"))
+                    .containsExactly("--theme", "light", "--defaults");
+        } finally {
+            CommandLineHelper.useHomeDir(originalHome);
+        }
+    }
+
+    private List<String> buildArgsWithUserConfig(String... args) throws Exception {
+        CamelJBangMain main = new CamelJBangMain();
+        TuiCommand command = main.command(new TuiCommand(getClass().getClassLoader()));
+        CommandTree camel = new CommandTree(main).addSubcommand("tui", new CommandTree(command));
+        CommandLineHelper.augmentWithUserConfiguration(camel);
+        camel.parse(Stream.concat(Stream.of("tui"), Stream.of(args)).toArray(String[]::new));
+        return command.buildArgs();
     }
 
     private CamelMonitor monitor(String... args) {

@@ -22,6 +22,8 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import dev.tamboui.layout.Rect;
+import dev.tamboui.tui.event.KeyCode;
+import dev.tamboui.tui.event.KeyEvent;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -135,5 +137,24 @@ class ActionsPopupTest {
     @Test
     void handlesNullGeometry() {
         assertEquals(-1, ActionsPopup.listItemAt(null, 0, 20, 5, 5), "no captured geometry yet");
+    }
+
+    @Test
+    void escInTheRunOptionsOfAnOpenedProjectGoesBackToTheScreen() {
+        ActionsPopup popup = new ActionsPopup(
+                Set::of, List::of, List::of, new CaptionOverlay(), () -> {
+                }, () -> {
+                }, () -> false, () -> {
+                }, () -> false, () -> {
+                }, new HashSet<>());
+        IntegrationInfo project = new IntegrationInfo();
+        project.phantom = true;
+        project.name = "shop";
+
+        popup.openRunOptionsForPhantom(project);
+        assertTrue(popup.isVisible());
+        popup.handleKeyEvent(KeyEvent.ofKey(KeyCode.ESCAPE));
+
+        assertFalse(popup.isVisible(), "the form was opened from the Overview, not from the list of examples");
     }
 }

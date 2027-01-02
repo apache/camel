@@ -611,8 +611,10 @@ class ActionsPopup {
         if (runOptionsForm.isVisible()) {
             if (ke.isCancel()) {
                 runOptionsForm.close();
-                pendingPhantomRun = null;
-                if (folderInputPopup.getSelectedFolder() != null) {
+                if (pendingPhantomRun != null) {
+                    // opened from the screen with the project, which is what shows again
+                    pendingPhantomRun = null;
+                } else if (folderInputPopup.getSelectedFolder() != null) {
                     folderInputPopup.showInput();
                 } else if (!showActionsMenu) {
                     exampleBrowserPopup.open();

@@ -648,6 +648,12 @@ public final class Theme {
         activate(parsed, true);
     }
 
+    /** Reads the saved theme again, as the settings are now the default ones (--defaults). */
+    static synchronized void reloadSavedMode() {
+        persistedModeLoaded = false;
+        activate(ThemeMode.DARK, false);
+    }
+
     /** Whether {@code value} parses to a known theme mode. */
     public static boolean isValidMode(String value) {
         return ThemeMode.parse(value).isPresent();

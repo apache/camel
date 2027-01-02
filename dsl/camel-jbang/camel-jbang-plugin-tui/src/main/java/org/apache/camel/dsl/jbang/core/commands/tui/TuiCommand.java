@@ -149,7 +149,8 @@ public class TuiCommand extends CamelCommand {
             args.add("--record-duration");
             args.add(String.valueOf(recordDuration));
         }
-        if (theme != null) {
+        // the saved theme (camel.tui.theme) is the default value of the option too, which --defaults leaves out
+        if (theme != null && (!defaults || isOptionGiven("theme"))) {
             args.add("--theme");
             args.add(theme);
         }

@@ -1341,10 +1341,13 @@ class OverviewTab extends AbstractTab {
             // the keys of the table do not apply to About
             hint(spans, "↑↓", "select");
             hint(spans, "Enter", "open");
-            hint(spans, "+/-", "zoom");
-            hint(spans, "←→", "move");
-            hint(spans, "4", "timeline");
-            hint(spans, "5", "diagram");
+            if (!aboutIntegration().phantom) {
+                // an opened project that does not run has no timeline and no diagram
+                hint(spans, "+/-", "zoom");
+                hint(spans, "←→", "move");
+                hint(spans, "4", "timeline");
+                hint(spans, "5", "diagram");
+            }
             hint(spans, "v", "integrations");
             return;
         }
