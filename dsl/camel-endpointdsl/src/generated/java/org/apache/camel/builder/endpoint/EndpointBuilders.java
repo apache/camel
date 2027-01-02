@@ -105,6 +105,7 @@ public interface EndpointBuilders
             org.apache.camel.builder.endpoint.dsl.Dhis2EndpointBuilderFactory,
             org.apache.camel.builder.endpoint.dsl.DigitalSignatureEndpointBuilderFactory,
             org.apache.camel.builder.endpoint.dsl.DirectEndpointBuilderFactory,
+            org.apache.camel.builder.endpoint.dsl.DiscordEndpointBuilderFactory,
             org.apache.camel.builder.endpoint.dsl.DisruptorEndpointBuilderFactory,
             org.apache.camel.builder.endpoint.dsl.DisruptorVmEndpointBuilderFactory,
             org.apache.camel.builder.endpoint.dsl.DnsEndpointBuilderFactory,

@@ -1667,6 +1667,19 @@ public interface ComponentsBuilderFactory {
         return DirectComponentBuilderFactory.direct();
     }
     /**
+     * Discord (camel-discord)
+     * Receive the messages of a Discord channel and post messages to it.
+     * 
+     * Category: chat
+     * Since: 4.25
+     * Maven coordinates: org.apache.camel:camel-discord
+     * 
+     * &#64;return the dsl builder
+     */
+    static DiscordComponentBuilderFactory.DiscordComponentBuilder discord() {
+        return DiscordComponentBuilderFactory.discord();
+    }
+    /**
      * Disruptor (camel-disruptor)
      * Send and receive messages asynchronously between routes through an LMAX
      * Disruptor ring buffer, within one CamelContext (disruptor) or between the
