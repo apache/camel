@@ -58,8 +58,10 @@ that was read as a ternary operator (CAMEL-23035), variable names of an init blo
 
 === Behaviors nobody chose
 
-CAMEL-29157 lists 33 findings: 7 places where the documentation and the code disagree, 2 exceptions of the JDK that
-escape, and 24 behaviors of the parser that look like bugs. Some examples:
+CAMEL-29157 lists 32 findings: 7 places where the documentation and the code disagree, 2 exceptions of the JDK that
+escape, and 23 behaviors of the parser that look like bugs. They were checked against the existing tests, the comments
+in the code and the documentation. One more was withdrawn by that check: text without quotes, as in
+`${header.a} == v1`, is accepted on purpose. Some examples:
 
 [cols="3,4"]
 |===
@@ -68,11 +70,12 @@ escape, and 24 behaviors of the parser that look like bugs. Some examples:
 |`${header.t} ${header.f}`
 |Two predicates with no operator between them are combined with AND.
 
-|`${header.one} == 1 \|\| ${header.one} == 2 ? 'a' : 'b'`
-|Fails, as the ternary operator binds tighter than the logical operators.
+|`${header.t} && ${header.f} ?: true`
+|Fails, as the elvis operator binds tighter than the logical operators, which then refuse it.
 
 |`$init{ $a := 1;$b := 2; }init$`
-|The value of `a` is the text `1;$b := 2`, and `b` is not set. There is no error.
+|The documentation asks for a space after the `;`. Without it, the value of `a` is the text `1;$b := 2`, and `b` is not
+set. There is no error.
 
 |`$init{ $a := 1; $b := ${body; }init$`
 |The function has no end, so the statement is dropped. There is no error.
@@ -311,7 +314,7 @@ whether a difference is a mistake.
 
 == Related tickets
 
-* CAMEL-29157: the 33 findings.
+* CAMEL-29157: the 32 findings.
 * CAMEL-28468, CAMEL-28474: precedence of `&&`, groups, lists, and the operators of Groovy, Perl and Python.
 * CAMEL-22882, CAMEL-22899: init blocks, the chain operator and custom functions.
 * CAMEL-29130, CAMEL-29139: the null-safe operator, and a key in brackets. Both are about the evaluation, which this
