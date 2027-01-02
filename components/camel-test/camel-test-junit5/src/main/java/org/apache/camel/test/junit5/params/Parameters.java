@@ -21,6 +21,12 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
+/**
+ * @deprecated Since Camel 4.25. Use {@link org.junit.jupiter.params.provider.MethodSource} on the parameterized class
+ *             to reference the argument provider. Move the {@code name} attribute to
+ *             {@link org.junit.jupiter.params.ParameterizedClass#name()}.
+ */
+@Deprecated(since = "4.25.0")
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.METHOD)
 public @interface Parameters {

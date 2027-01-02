@@ -22,27 +22,27 @@ import java.util.Collection;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.snakeyaml.model.TestPojo;
 import org.apache.camel.test.junit6.CamelTestSupport;
-import org.apache.camel.test.junit6.params.Parameter;
-import org.apache.camel.test.junit6.params.Parameterized;
-import org.apache.camel.test.junit6.params.Parameters;
-import org.apache.camel.test.junit6.params.Test;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.Parameter;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import static org.apache.camel.component.snakeyaml.SnakeYAMLTestHelper.createDataFormat;
 import static org.apache.camel.component.snakeyaml.SnakeYAMLTestHelper.createPrettyFlowDataFormat;
 import static org.apache.camel.component.snakeyaml.SnakeYAMLTestHelper.createTestMap;
 import static org.apache.camel.component.snakeyaml.SnakeYAMLTestHelper.createTestPojo;
 
-@Parameterized
+@ParameterizedClass
+@MethodSource("yamlCases")
 public class SnakeYAMLTest extends CamelTestSupport {
 
-    @Parameter
+    @Parameter(0)
     private SnakeYAMLDataFormat format;
     @Parameter(1)
     private Object body;
     @Parameter(2)
     private String expected;
 
-    @Parameters
     public static Collection yamlCases() {
         return Arrays.asList(new Object[][] {
                 {

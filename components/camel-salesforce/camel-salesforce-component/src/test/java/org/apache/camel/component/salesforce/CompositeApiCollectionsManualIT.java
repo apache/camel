@@ -30,11 +30,11 @@ import org.apache.camel.component.salesforce.api.dto.DeleteSObjectResult;
 import org.apache.camel.component.salesforce.api.dto.SaveSObjectResult;
 import org.apache.camel.component.salesforce.api.dto.UpsertSObjectResult;
 import org.apache.camel.component.salesforce.dto.generated.Account;
-import org.apache.camel.test.junit6.params.Parameter;
-import org.apache.camel.test.junit6.params.Parameterized;
-import org.apache.camel.test.junit6.params.Parameters;
-import org.apache.camel.test.junit6.params.Test;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.Parameter;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import static org.apache.camel.language.constant.ConstantLanguage.constant;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -43,7 +43,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SuppressWarnings("unchecked")
-@Parameterized
+@ParameterizedClass(name = "version = {0}")
+@MethodSource("versions")
 public class CompositeApiCollectionsManualIT extends AbstractSalesforceTestBase {
 
     private static final Set<String> VERSIONS = new HashSet<>(Arrays.asList("46.0", SalesforceEndpointConfig.DEFAULT_VERSION));
@@ -176,7 +177,6 @@ public class CompositeApiCollectionsManualIT extends AbstractSalesforceTestBase 
         };
     }
 
-    @Parameters(name = "version = {0}")
     public static Iterable<Object[]> versions() {
         return VERSIONS.stream().map(v -> new Object[] { v }).collect(Collectors.toList());
     }

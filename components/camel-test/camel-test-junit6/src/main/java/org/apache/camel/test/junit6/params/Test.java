@@ -21,6 +21,12 @@ import java.lang.annotation.RetentionPolicy;
 
 import org.junit.jupiter.api.TestTemplate;
 
+/**
+ * @deprecated Since Camel 4.25. Use {@link org.junit.jupiter.api.Test} in a
+ *             {@link org.junit.jupiter.params.ParameterizedClass} or {@link org.junit.jupiter.params.ParameterizedTest}
+ *             for a single parameterized method.
+ */
+@Deprecated(since = "4.25.0")
 @Retention(RetentionPolicy.RUNTIME)
 @TestTemplate
 public @interface Test {

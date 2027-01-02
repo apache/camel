@@ -39,6 +39,11 @@ import org.junit.platform.commons.util.ReflectionUtils;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static org.junit.platform.commons.util.AnnotationUtils.isAnnotated;
 
+/**
+ * @deprecated Since Camel 4.25. Use {@link org.junit.jupiter.params.ParameterizedClass}, which registers its own
+ *             extension.
+ */
+@Deprecated(since = "4.25.0")
 public class ParameterizedExtension implements TestTemplateInvocationContextProvider {
 
     @Override

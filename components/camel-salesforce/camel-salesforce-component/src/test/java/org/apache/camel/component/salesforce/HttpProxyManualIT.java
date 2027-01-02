@@ -28,10 +28,6 @@ import java.util.function.Consumer;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.salesforce.api.dto.Version;
 import org.apache.camel.component.salesforce.api.dto.Versions;
-import org.apache.camel.test.junit6.params.Parameter;
-import org.apache.camel.test.junit6.params.Parameterized;
-import org.apache.camel.test.junit6.params.Parameters;
-import org.apache.camel.test.junit6.params.Test;
 import org.eclipse.jetty.server.Request;
 import org.eclipse.jetty.server.Response;
 import org.eclipse.jetty.server.Server;
@@ -39,6 +35,10 @@ import org.eclipse.jetty.server.ServerConnector;
 import org.eclipse.jetty.server.handler.ConnectHandler;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.Parameter;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -50,7 +50,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Test HTTP proxy configuration for Salesforce component.
  */
-@Parameterized
+@ParameterizedClass
+@MethodSource("methods")
 public class HttpProxyManualIT extends AbstractSalesforceTestBase {
 
     private static final Logger LOG = LoggerFactory.getLogger(HttpProxyManualIT.class);
@@ -67,7 +68,6 @@ public class HttpProxyManualIT extends AbstractSalesforceTestBase {
     @Parameter
     private Consumer<SalesforceComponent> configurationMethod;
 
-    @Parameters
     public static Iterable<Consumer<SalesforceComponent>> methods() {
         return Arrays.asList(HttpProxyManualIT::configureProxyViaComponentProperties,
                 HttpProxyManualIT::configureProxyViaClientPropertiesMap);

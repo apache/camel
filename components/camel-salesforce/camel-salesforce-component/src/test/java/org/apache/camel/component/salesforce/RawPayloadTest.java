@@ -29,24 +29,25 @@ import mockwebserver3.MockWebServer;
 import mockwebserver3.RecordedRequest;
 import okhttp3.HttpUrl;
 import org.apache.camel.builder.RouteBuilder;
-import org.apache.camel.test.junit6.params.Parameter;
-import org.apache.camel.test.junit6.params.Parameterized;
-import org.apache.camel.test.junit6.params.Parameters;
-import org.apache.camel.test.junit6.params.Test;
 import org.eclipse.jetty.http.HttpHeader;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.Parameter;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @Tag("standalone")
-@Parameterized
+@ParameterizedClass(name = "format = {0}, endpoint = {1}")
+@MethodSource("parameters")
 public class RawPayloadTest extends AbstractSalesforceTestBase {
 
-    @Parameter
+    @Parameter(0)
     public static String format;
 
     @Parameter(1)
@@ -255,7 +256,6 @@ public class RawPayloadTest extends AbstractSalesforceTestBase {
         };
     }
 
-    @Parameters(name = "format = {0}, endpoint = {1}")
     public static List<String[]> parameters() {
         final String[] endpoints = {
                 "direct:getVersions", "direct:getResources", "direct:getGlobalObjects", "direct:getBasicInfo",

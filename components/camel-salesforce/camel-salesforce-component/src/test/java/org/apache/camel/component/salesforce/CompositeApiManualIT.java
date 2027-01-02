@@ -34,19 +34,20 @@ import org.apache.camel.component.salesforce.api.dto.composite.SObjectCompositeR
 import org.apache.camel.component.salesforce.api.utils.Version;
 import org.apache.camel.component.salesforce.dto.generated.Account;
 import org.apache.camel.component.salesforce.dto.generated.Line_Item__c;
-import org.apache.camel.test.junit6.params.Parameter;
-import org.apache.camel.test.junit6.params.Parameterized;
-import org.apache.camel.test.junit6.params.Parameters;
-import org.apache.camel.test.junit6.params.Test;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.Parameter;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.MethodSource;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
-@Parameterized
+@ParameterizedClass(name = "format = {0}, version = {1}")
+@MethodSource("formats")
 public class CompositeApiManualIT extends AbstractSalesforceTestBase {
 
     public static class Accounts extends AbstractQueryRecordsBase<Account> {
@@ -54,7 +55,7 @@ public class CompositeApiManualIT extends AbstractSalesforceTestBase {
 
     private static final Set<String> VERSIONS = new HashSet<>(Arrays.asList("38.0", SalesforceEndpointConfig.DEFAULT_VERSION));
 
-    @Parameter
+    @Parameter(0)
     private String format;
 
     @Parameter(1)
@@ -254,7 +255,6 @@ public class CompositeApiManualIT extends AbstractSalesforceTestBase {
         };
     }
 
-    @Parameters(name = "format = {0}, version = {1}")
     public static Iterable<Object[]> formats() {
         return VERSIONS.stream().map(v -> new Object[] { "JSON", v }).collect(Collectors.toList());
     }

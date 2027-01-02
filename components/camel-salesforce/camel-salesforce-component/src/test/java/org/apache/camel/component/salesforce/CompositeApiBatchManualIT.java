@@ -33,18 +33,19 @@ import org.apache.camel.component.salesforce.api.dto.composite.SObjectBatchRespo
 import org.apache.camel.component.salesforce.api.dto.composite.SObjectBatchResult;
 import org.apache.camel.component.salesforce.api.utils.Version;
 import org.apache.camel.component.salesforce.dto.generated.Account;
-import org.apache.camel.test.junit6.params.Parameter;
-import org.apache.camel.test.junit6.params.Parameterized;
-import org.apache.camel.test.junit6.params.Parameters;
-import org.apache.camel.test.junit6.params.Test;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.Parameter;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@Parameterized
+@ParameterizedClass(name = "format = {0}, version = {1}")
+@MethodSource("formats")
 public class CompositeApiBatchManualIT extends AbstractSalesforceTestBase {
 
     public static class Accounts extends AbstractQueryRecordsBase<Account> {
@@ -55,7 +56,7 @@ public class CompositeApiBatchManualIT extends AbstractSalesforceTestBase {
 
     private static final String ACCOUNT_EXTERNAL_ID = "CompositeAPIBatch";
 
-    @Parameter
+    @Parameter(0)
     protected String format;
 
     @Parameter(1)
@@ -376,7 +377,6 @@ public class CompositeApiBatchManualIT extends AbstractSalesforceTestBase {
         return response;
     }
 
-    @Parameters(name = "format = {0}, version = {1}")
     public static Iterable<Object[]> formats() {
         return VERSIONS.stream().map(v -> new Object[] { "JSON", v }).collect(Collectors.toList());
     }
