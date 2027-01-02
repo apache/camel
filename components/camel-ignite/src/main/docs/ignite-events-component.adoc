@@ -10,36 +10,79 @@
 :category: messaging,cache,clustering
 //Manually maintained attributes
 :group: Ignite
-:infra: ignite
 
-The Ignite Events endpoint is one of camel-ignite endpoints which allows you to https://apacheignite.readme.io/docs/events[receive events] from the Ignite cluster by creating a local event listener.
-
-The Exchanges created by this consumer put the received Event object into the body of the _IN_ message.
+Hear what happens in an https://ignite.apache.org/docs/ignite2/latest/events/listening-to-events[Ignite] node, such as a changed value in a cache, or a node that joins or leaves.
 
 include::partial$component-facts.adoc[]
 
-include::partial$component-options-links.adoc[]
+[summary="events=EVT_NODE_JOINED,EVT_NODE_LEFT,EVT_NODE_FAILED; cache events need includeEventTypes in the IgniteConfiguration",summary-hash=db83ba9d]
+== [[_usage]]Example
 
-[summary="Needs an Ignite node; events lists EventType names such as EVT_CACHE_OBJECT_PUT, comma separated; includeEventTypes must enable them; YAML",summary-hash=7170ef8c]
-== Usage
+Write to the log when another copy of the application comes or goes:
 
-The component needs an Ignite node: xref:ignite-summary.adoc[Ignite] describes the ways to give it one.
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("ignite-events:nodes"
+    + "?events=EVT_NODE_JOINED,EVT_NODE_LEFT,EVT_NODE_FAILED")
+    .log("${body.shortDisplay}");
+----
 
-The consumer receives the events of the types in `events`, the names of the `EventType` constants, separated by
-commas without spaces. Ignite records only the event types that its configuration includes (`includeEventTypes`
-of the `IgniteConfiguration`):
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="ignite-events:nodes?events=EVT_NODE_JOINED,EVT_NODE_LEFT,EVT_NODE_FAILED"/>
+  <log message="${body.shortDisplay}"/>
+</route>
+----
 
+YAML::
++
 [source,yaml]
 ----
 - route:
     from:
-      uri: ignite-events:cacheEvents
+      uri: ignite-events:nodes
       parameters:
-        events: EVT_CACHE_OBJECT_PUT,EVT_CACHE_OBJECT_REMOVED
+        events: EVT_NODE_JOINED,EVT_NODE_LEFT,EVT_NODE_FAILED
       steps:
         - log:
-            message: "Event: ${body}"
+            message: "${body.shortDisplay}"
 ----
+====
+
+The route needs an Ignite node that you start yourself. See xref:ignite-summary.adoc#_one_node_for_several_components[One Node for Several Components] for the code.
+
+The name after `ignite-events:` has no meaning. The body is the event, an object of Ignite. The names of all events are in its https://ignite.apache.org/releases/latest/javadoc/org/apache/ignite/events/EventType.html[EventType] class. Write them with a comma and without a space.
+
+[summary="Cache events such as EVT_CACHE_OBJECT_PUT are off by default, turn on with IgniteConfiguration.setIncludeEventTypes",summary-hash=d1bb3c3e]
+== Events of a Cache
+
+IMPORTANT: Most events are off in Ignite, as they cost time. Then your route gets nothing, and there is no error. Turn on the ones that you need, in the code that starts the node:
+
+._Java-only: turn on two events_
+[source,java]
+----
+config.setIncludeEventTypes(
+        EventType.EVT_CACHE_OBJECT_PUT,
+        EventType.EVT_CACHE_OBJECT_REMOVED);
+----
+
+See xref:ignite-summary.adoc#_one_node_for_several_components[One Node for Several Components] for the rest of this code. You only get the events of your own node. For the changes of a cache on all nodes, xref:ignite-cache-component.adoc#_listen_for_changes[listen to the cache] in place of this.
+
+[summary="ignite-events:endpointId with options; the tables of component and endpoint options and headers",summary-hash=4515101a]
+== URI format
+
+----
+ignite-events:endpointId[?options]
+----
+
+include::partial$component-options-links.adoc[]
 
 // component options: START
 include::partial$component-configure-options.adoc[]

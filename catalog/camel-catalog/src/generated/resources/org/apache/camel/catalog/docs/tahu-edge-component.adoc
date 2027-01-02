@@ -12,44 +12,190 @@
 :group: Tahu
 :infra: hive-mq sparkplug
 
+Send the values of machines and sensors with https://sparkplug.eclipse.org/[Sparkplug B], a standard for MQTT in industry. Plain MQTT only carries bytes. With Sparkplug, each value has a name and a type, and everybody knows which machines are there and which are gone.
+
+To receive the values, use xref:tahu-host-component.adoc[Tahu Host].
+
 include::partial$component-facts.adoc[]
 
-[summary="tahu-edge://groupId/edgeNodeId for Edge Nodes (clientId, primaryHostId, deviceIds) and tahu-edge://groupId/edgeNodeId/deviceId for Devices",summary-hash=60501e54]
-== URI format
+[summary="tahu-edge:Basic/EdgeNode connects with servers, deviceIds and metricDataTypePayloadMap; tahu-edge:Basic/EdgeNode/D1 sends the temperature from the header CamelTahuMetric.temperature",summary-hash=659c3a48]
+== [[_usage]]Example
 
-Tahu Edge Nodes and Devices use the same URI scheme and Tahu Edge Component and Endpoint.
+A machine with the name `Press1` has a sensor `D1`, and sends its temperature every five seconds:
 
-.Edge Node endpoints, where `groupId` and `edgeNodeId` are the Sparkplug Group and Edge Node IDs describing the Edge Node.
------
-tahu-edge://groupId/edgeNodeId?options
------
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("timer:connect?delay=-1&repeatCount=1")
+    .to("tahu-edge:Hall1/Press1?deviceIds=D1"
+        + "&metricDataTypePayloadMap=#machineMetrics");
 
-include::partial$component-options-links.adoc[]
+from("timer:report?period=5000")
+    .setHeader("CamelTahuMetric.temperature")
+        .groovy("20 + Math.random() * 5d")
+    .to("tahu-edge:Hall1/Press1/D1?metricDataTypePayloadMap=#sensorMetrics");
+----
 
-.Edge Node Producer for Group 'Basic' and Edge Node 'EdgeNode' using MQTT Client ID 'EdgeClient1' connecting to Host Application 'BasicHostApp'
-[caption="Example: "]
-------
-tahu-edge://Basic/EdgeNode?clientId=EdgeClient1&primaryHostId=BasicHostApp&deviceIds=D2,D3,D4
-------
+XML::
++
+[source,xml]
+----
+<routes>
+  <route>
+    <from uri="timer:connect?delay=-1&amp;repeatCount=1"/>
+    <to uri="tahu-edge:Hall1/Press1?deviceIds=D1&amp;
+             metricDataTypePayloadMap=#machineMetrics"/>
+  </route>
+  <route>
+    <from uri="timer:report?period=5000"/>
+    <setHeader name="CamelTahuMetric.temperature">
+      <groovy>20 + Math.random() * 5d</groovy>
+    </setHeader>
+    <to uri="tahu-edge:Hall1/Press1/D1?metricDataTypePayloadMap=#sensorMetrics"/>
+  </route>
+</routes>
+----
 
-.Device endpoints, where `groupId`, `edgeNodeId`, and `deviceId` are the Sparkplug Group, Edge Node, and Device IDs describing the Device.
------
-tahu-edge://groupId/edgeNodeId/deviceId
------
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: timer:connect
+      parameters:
+        delay: -1
+        repeatCount: 1
+      steps:
+        - to:
+            uri: tahu-edge:Hall1/Press1
+            parameters:
+              deviceIds: D1
+              metricDataTypePayloadMap: "#machineMetrics"
 
-.Device Producers for Devices 'D2', 'D3', and 'D4' connected to Edge Node 'EdgeNode' in Group 'Basic', i.e. the Devices of the Edge Node in the example above
-[caption="Example: "]
-------
-tahu-edge://Basic/EdgeNode/D2
-tahu-edge://Basic/EdgeNode/D3
-tahu-edge://Basic/EdgeNode/D4
-------
+- route:
+    from:
+      uri: timer:report
+      parameters:
+        period: 5000
+      steps:
+        - setHeader:
+            name: CamelTahuMetric.temperature
+            expression:
+              groovy:
+                expression: "20 + Math.random() * 5d"
+        - to:
+            uri: tahu-edge:Hall1/Press1/D1
+            parameters:
+              metricDataTypePayloadMap: "#sensorMetrics"
+----
+====
 
-[summary="Edge Node and Device endpoint configuration, their interaction, the message body and a YAML example",summary-hash=e3b0c442]
-== Usage
+[source,properties]
+----
+camel.component.tahu-edge.servers = Plant:tcp://localhost:1883
+----
+
+[source,bash]
+----
+camel infra run mosquitto
+----
+
+Sparkplug wants to know all values and their types before the first one comes. A small class has them:
+
+._Java-only: the names and types of the values_
+[source,java]
+----
+import org.apache.camel.BindToRegistry;
+import org.apache.camel.Configuration;
+import org.eclipse.tahu.message.model.Metric;
+import org.eclipse.tahu.message.model.MetricDataType;
+import org.eclipse.tahu.message.model.SparkplugBPayloadMap;
+
+@Configuration
+public class Metrics {
+
+    @BindToRegistry
+    public SparkplugBPayloadMap machineMetrics() throws Exception {
+        return metric("uptime", MetricDataType.Int64, 0L);
+    }
+
+    @BindToRegistry
+    public SparkplugBPayloadMap sensorMetrics() throws Exception {
+        return metric("temperature", MetricDataType.Double, 0.0);
+    }
+
+    private static SparkplugBPayloadMap metric(
+            String name, MetricDataType type, Object value) throws Exception {
+        return new SparkplugBPayloadMap.SparkplugBPayloadMapBuilder()
+                .addMetric(new Metric.MetricBuilder(name, type, value).createMetric())
+                .createPayload();
+    }
+}
+----
+
+[cols="2,4",options="header"]
+|===
+| Word | What it means
+
+| Group
+| A name for machines that belong together, here `Hall1`
+
+| Edge Node
+| What connects to the broker, here `Press1`
+
+| Device
+| Something that is connected to the Edge Node, here the sensor `D1`
+
+| Metric
+| A value with a name, a type and a time, here `temperature`
+|===
+
+* The first route makes the connection. Its `deviceIds` must name all devices, with a comma between them. It comes first, as a device cannot send before its Edge Node has started
+* Each header that begins with `CamelTahuMetric.` is a value to send
+* A machine without devices sends with `tahu-edge:Hall1/Press1` only
+* With the Camel CLI, add `--dep=camel:tahu`, as the class `Metrics` uses Tahu
+
+[summary="servers, username and password on the component; ssl:// uses the trust store of the JVM; several servers",summary-hash=3be3b7da]
+== Connect and Log In
+
+[source,properties]
+----
+camel.component.tahu-edge.servers = Plant:ssl://mqtt.example.com:8883
+camel.component.tahu-edge.username = press1
+camel.component.tahu-edge.password = {{env:MQTT_PASSWORD}}
+----
+
+* `Plant` is a name that you choose for this broker. For several brokers, write them with a comma between them
+* `ssl` turns TLS on. The client only trusts the certificates that Java knows. For your own authority, start Java with `-Djavax.net.ssl.trustStore`. The option `sslContextParameters` does not work with this component
+* Without a `clientId`, each connection gets a name by chance
+
+[summary="primaryHostId waits for the host to be online; Tahu Host endpoint name",summary-hash=fbba4567]
+== Wait for the Receiver
+
+With `primaryHostId=Office`, the machine only sends while the host application `Office` is connected, such as a route with `tahu-host:Office`. Without it, it sends always.
+
+Your route does not fail while the host is away. When the host comes back, it gets only the newest value of each metric, and not the ones in between.
+
+[summary="The body: a SparkplugBPayload is sent as it is, otherwise metrics from the headers and the body as bytes",summary-hash=2d9d2798]
+== What Is Sent
+
+A message body that is a Tahu `SparkplugBPayload` is published as it is. For any other body the producer makes the
+payload from the message: each `CamelTahuMetric.<name>` header is a metric (a header whose value is a Tahu `Metric` is
+added as it is), and the body, converted to bytes, is the body of the payload. A text or a byte array body is therefore
+the body of the published payload, and a message without a body gives a payload without body. A body that does not
+convert to bytes fails the exchange with an `InvalidPayloadException`.
+
+[discrete]
+== The exact rules
+
+The rest of the page is for looking up.
 
 [summary="Group ID and Edge Node ID form the path; primaryHostId ties to a Host Application; useAliases enables metric aliasing",summary-hash=c0be8c3d]
-=== Edge Node Endpoint Configuration
+== Edge Node Endpoint Configuration
 
 Sparkplug Edge Nodes are identified by a unique combination of Group ID and 
 Edge Node ID, the Edge Node Descriptor. These two elements form the path
@@ -63,7 +209,7 @@ Metric aliasing is handled automatically by the Eclipse Tahu library and
 enabled with the `useAliases` query string variable.
 
 [summary="NBIRTH and NDEATH sequence numbers stored in a local file set by bdSeqNumPath; a custom Tahu BdSeqManager via bdSeqManager",summary-hash=00738858]
-==== Birth/Death Sequence Numbers
+=== Birth/Death Sequence Numbers
 
 The Sparkplug specification requires careful handling of NBIRTH/NDEATH sequence
 numbers for Host Applications to correlate Edge Nodes' session behavior with
@@ -76,7 +222,7 @@ Should another Sparkplug spec-compliant Eclipse Tahu `BdSeqManager` instance be
 required, use the `bdSeqManager` Endpoint property setter method.
 
 [summary="One Tahu client per Edge Node across all CamelContexts; first producer sets servers, clientId, deviceIds and more; others values ignored",summary-hash=788baf27]
-==== One Tahu Client per Edge Node
+=== One Tahu Client per Edge Node
 
 The producers of the same Edge Node (the same Group ID and Edge Node ID) share one Tahu
 client, which holds the MQTT connection of the Edge Node. The client is shared by all
@@ -91,7 +237,7 @@ as it is, so its own values of these options are not used. Configure them on one
 Edge Node Endpoint per Edge Node.
 
 [summary="Device path adds deviceId; inherits MQTT connection from the Edge Node; sending with no Edge Node producer started gives IllegalStateException",summary-hash=16205fcc]
-=== Device Endpoint Configuration
+== Device Endpoint Configuration
 
 Sparkplug Devices are identified by a unique combination of the Edge Node Descriptor
 to which the Device is connected and the Device's Device ID. These three elements
@@ -109,15 +255,15 @@ A Device Producer publishes through the client of its Edge Node Producer and nev
 creates one, so sending to a Device Endpoint while no producer of its Edge Node
 Endpoint is started fails the exchange with an `IllegalStateException`.
 
-[summary="Device-level metrics need deviceIds on the Edge Node; a SparkplugBPayloadMap via metricDataTypePayloadMap on each endpoint for NBIRTH and DBIRTH",summary-hash=ccc988a8]
-=== Edge Node and Device Endpoint Interaction
+[summary="Device-level metrics need deviceIds on the Edge Node; a SparkplugBPayloadMap via metricDataTypePayloadMap on each endpoint for NBIRTH and DBIRTH",summary-hash=7fe5ab9e]
+== Edge Node and Device Endpoint Interaction
 
 Sparkplug Edge Nodes are not required to have a Device hierarchy and physical
 devices may be represented directly as Edge Nodes--this decision is left to
 Sparkplug application developers.
 
 However if an Edge Node will be reporting Device-level metrics in addition to
-and Edge Node-level metrics, the Edge Node Endpoint is required to have a 
+Edge Node-level metrics, the Edge Node Endpoint is required to have a 
 `deviceIds` list configured to publish correct NBIRTH and DBIRTH payloads required
 by the Sparkplug specification.
 
@@ -128,78 +274,14 @@ using the `metricDataTypePayloadMap` Endpoint property setter method.
 
 These requirements allow Sparkplug 3.0.0 compliant behavior.
 
-[summary="SparkplugBPayload published as is; else CamelTahuMetric.name headers are metrics and the body as bytes; InvalidPayloadException otherwise",summary-hash=2d9d2798]
-=== Message Body
+[summary="tahu-edge:groupId/edgeNode/deviceId with options; the tables of component and endpoint options and headers",summary-hash=ac017880]
+== URI format
 
-A message body that is a Tahu `SparkplugBPayload` is published as it is. For any other body the producer makes the
-payload from the message: each `CamelTahuMetric.<name>` header is a metric (a header whose value is a Tahu `Metric` is
-added as it is), and the body, converted to bytes, is the body of the payload. A text or a byte array body is therefore
-the body of the published payload, and a message without a body gives a payload without body. A body that does not
-convert to bytes fails the exchange with an `InvalidPayloadException`.
-
-[summary="YAML routes publishing a temperature for device D1: Edge Node with servers and deviceIds, Groovy metric beans; camel run needs --dep=camel:tahu",summary-hash=3405abd9]
-=== Example
-
-The following routes publish a temperature for device `D1` of Edge Node `EdgeNode` in group `Basic`:
-
-* The Edge Node endpoint has the MQTT server, the client ID and the device IDs. Its route comes first, so that the Edge
-  Node starts before its device.
-* Both endpoints have the metric definitions of their birth messages, made by a Groovy script.
-* The body is a `SparkplugBPayload` with the metrics to publish.
-
-[source,yaml]
 ----
-- beans:
-    - name: edgeMetrics
-      scriptLanguage: groovy
-      script: |
-        import org.eclipse.tahu.message.model.*
-        new SparkplugBPayloadMap.SparkplugBPayloadMapBuilder()
-                .addMetric(new Metric.MetricBuilder('uptime', MetricDataType.Int64, 0L).createMetric())
-                .createPayload()
-    - name: deviceMetrics
-      scriptLanguage: groovy
-      script: |
-        import org.eclipse.tahu.message.model.*
-        new SparkplugBPayloadMap.SparkplugBPayloadMapBuilder()
-                .addMetric(new Metric.MetricBuilder('temperature', MetricDataType.Double, 0.0d).createMetric())
-                .createPayload()
-- route:
-    from:
-      uri: timer:node
-      parameters:
-        delay: -1
-        repeatCount: 1
-      steps:
-        - to:
-            uri: tahu-edge://Basic/EdgeNode
-            parameters:
-              clientId: EdgeClient1
-              servers: "Mqtt:tcp://localhost:1883"
-              deviceIds: D1
-              metricDataTypePayloadMap: "#bean:edgeMetrics"
-- route:
-    from:
-      uri: timer:report
-      parameters:
-        period: 5000
-      steps:
-        - setBody:
-            expression:
-              groovy:
-                expression: |
-                  import org.eclipse.tahu.message.model.*
-                  new SparkplugBPayload.SparkplugBPayloadBuilder()
-                          .addMetric(new Metric.MetricBuilder('temperature', MetricDataType.Double, 21.5d).createMetric())
-                          .createPayload()
-        - to:
-            uri: tahu-edge://Basic/EdgeNode/D1
-            parameters:
-              metricDataTypePayloadMap: "#bean:deviceMetrics"
+tahu-edge:groupId/edgeNode[/deviceId][?options]
 ----
 
-NOTE: With `camel run`, add `--dep=camel:tahu`. The beans are created before the dependencies of the routes are
-added, and the Groovy scripts need the Tahu classes.
+include::partial$component-options-links.adoc[]
 
 // component options: START
 include::partial$component-configure-options.adoc[]
