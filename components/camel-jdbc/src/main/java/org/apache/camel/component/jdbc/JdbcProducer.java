@@ -23,6 +23,7 @@ import java.sql.SQLDataException;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -226,7 +227,11 @@ public class JdbcProducer extends DefaultProducer {
             }
 
             if (shouldRetrieveGeneratedKeys) {
-                setGeneratedKeys(exchange, conn, ps.getGeneratedKeys());
+                if (stmtExecutionResult) {
+                    setNoGeneratedKeys(exchange);
+                } else {
+                    setGeneratedKeys(exchange, conn, ps.getGeneratedKeys());
+                }
             }
         } finally {
             if (shouldCloseResources) {
@@ -296,7 +301,11 @@ public class JdbcProducer extends DefaultProducer {
             }
 
             if (shouldRetrieveGeneratedKeys) {
-                setGeneratedKeys(exchange, conn, stmt.getGeneratedKeys());
+                if (stmtExecutionResult) {
+                    setNoGeneratedKeys(exchange);
+                } else {
+                    setGeneratedKeys(exchange, conn, stmt.getGeneratedKeys());
+                }
             }
         } finally {
             if (shouldCloseResources) {
@@ -417,6 +426,16 @@ public class JdbcProducer extends DefaultProducer {
             exchange.getMessage().setHeader(JdbcConstants.JDBC_GENERATED_KEYS_ROW_COUNT, data.size());
             exchange.getMessage().setHeader(JdbcConstants.JDBC_GENERATED_KEYS_DATA, data);
         }
+    }
+
+    /**
+     * A statement with a result set, such as a SELECT, has no generated keys. Asking for them fails when the rows are
+     * read already, as this closes the statement, and it would close a result set that the route reads later
+     * (outputType=StreamList).
+     */
+    private static void setNoGeneratedKeys(Exchange exchange) {
+        exchange.getMessage().setHeader(JdbcConstants.JDBC_GENERATED_KEYS_ROW_COUNT, 0);
+        exchange.getMessage().setHeader(JdbcConstants.JDBC_GENERATED_KEYS_DATA, Collections.emptyList());
     }
 
     /**
