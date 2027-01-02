@@ -72,6 +72,23 @@ public interface HibernateComponentBuilderFactory {
         }
     
         /**
+         * The entity classes that the component registers when it bootstraps
+         * the SessionFactory: the class names separated by commas, or an array
+         * of classes.
+         * 
+         * The option is a: &lt;code&gt;java.lang.Object&lt;/code&gt; type.
+         * 
+         * Group: common
+         * 
+         * &#64;param entityClasses the value to set
+         * &#64;return the dsl builder
+         */
+        default HibernateComponentBuilder entityClasses(java.lang.Object entityClasses) {
+            doSetProperty("entityClasses", entityClasses);
+            return this;
+        }
+    
+        /**
          * Hibernate configuration properties, such as hibernate.show_sql, that
          * the component passes to Hibernate when it bootstraps the
          * SessionFactory.
@@ -217,6 +234,7 @@ public interface HibernateComponentBuilderFactory {
                 Object value) {
             switch (name) {
             case "dataSource": ((HibernateComponent) component).setDataSource((java.lang.Object) value); return true;
+            case "entityClasses": ((HibernateComponent) component).setEntityClasses((java.lang.Object) value); return true;
             case "hibernateProperties": ((HibernateComponent) component).setHibernateProperties((java.util.Map) value); return true;
             case "schemaAction": ((HibernateComponent) component).setSchemaAction((java.lang.String) value); return true;
             case "sessionFactory": ((HibernateComponent) component).setSessionFactory((org.hibernate.SessionFactory) value); return true;
