@@ -17,6 +17,7 @@
 
 package org.apache.camel.component.kafka.consumer.errorhandler;
 
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Predicate;
 
 import org.apache.camel.component.kafka.SeekPolicy;
@@ -32,6 +33,11 @@ import org.slf4j.LoggerFactory;
  * The consumer listener of the pausable EIP for Kafka. When the check of the pausable EIP fails after a poll, or the
  * processing of a record fails, it pauses the partitions and seeks each partition back to the first record of the poll
  * that was not processed, so that the consumer continues with that record after it resumes.
+ * <p>
+ * Each consumer thread gets its own copy of the listener when {@code consumersCount} is greater than 1, with the same
+ * check, and so does a route when another running route already uses the same listener bean. In both cases, a subclass
+ * must override {@link #newInstance()} to return a new instance of its own type, or the route fails to start. Give each
+ * route its own listener: a listener holds one check.
  */
 public class KafkaConsumerListener implements ConsumerListener<Object, ProcessingResult> {
     private static final Logger LOG = LoggerFactory.getLogger(KafkaConsumerListener.class);
@@ -40,6 +46,8 @@ public class KafkaConsumerListener implements ConsumerListener<Object, Processin
     private ConsumerRecords<?, ?> polledRecords;
 
     private Predicate<?> afterConsumeEval;
+    // whether a running route has claimed this instance, so no other route may use it itself (CAMEL-29111)
+    private final AtomicBoolean inUse = new AtomicBoolean();
 
     public Consumer<?, ?> getConsumer() {
         return consumer;
@@ -68,6 +76,43 @@ public class KafkaConsumerListener implements ConsumerListener<Object, Processin
     @Override
     public void setResumableCheck(Predicate<?> afterConsumeEval) {
         this.afterConsumeEval = afterConsumeEval;
+    }
+
+    /**
+     * A copy of this listener for one consumer thread, with the same check. A subclass overrides {@link #newInstance()}
+     * to return a new instance of its own type; this final method sets the check on it.
+     *
+     * @return the listener for one consumer thread, never null
+     * @since  4.25
+     */
+    public final KafkaConsumerListener copy() {
+        KafkaConsumerListener copy = newInstance();
+        if (copy != null) {
+            copy.afterConsumeEval = afterConsumeEval;
+            copy.seekPolicy = seekPolicy;
+        }
+        return copy;
+    }
+
+    /**
+     * A new instance of the type of this listener, with the state of a subclass. {@link #copy()} sets the check on it.
+     * It must return a new instance on every call, never this listener itself and never null.
+     *
+     * @return a new instance of the type of this listener, with the state of a subclass
+     * @since  4.25
+     */
+    protected KafkaConsumerListener newInstance() {
+        return new KafkaConsumerListener();
+    }
+
+    /** Claims this instance for one route; false when another running route already claimed it. */
+    public boolean claimInUse() {
+        return inUse.compareAndSet(false, true);
+    }
+
+    /** Releases this instance when the route that claimed it stops. */
+    public void releaseInUse() {
+        inUse.set(false);
     }
 
     /**

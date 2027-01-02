@@ -4919,6 +4919,20 @@ well to have the stop of such a consumer bounded.
 
 The `seekTo` option (`BEGINNING` or `END`) used to run on every partition assignment: when the consumer started, after a rebalance, and after a reconnect. `BEGINNING` then replayed the whole partition, and `END` skipped records. Now `seekTo` is applied when a partition is assigned after the route starts, until the first records of that partition have been polled. A later assignment of the same partition keeps the committed offset. If the partition moves to another consumer of the same route before that first poll, `seekTo` is applied again on the new owner. With `breakOnFirstError=true`, a failed record is still retried when `seekTo` started this run before or after an old committed offset.
 
+=== camel-kafka - the pausable EIP works with consumersCount greater than 1
+
+[.upgrade-impact-breaking]#Breaking#
+
+With the pausable EIP and a `KafkaConsumerListener`, an endpoint with `consumersCount` greater than 1 lost records:
+the consumer threads shared one listener, each thread set its Kafka consumer on it, and the listener then paused,
+resumed and sought the consumer of another thread, which the Kafka client refuses. The records of that poll were not
+processed, and their offsets were committed.
+
+The pausable EIP now works with `consumersCount` greater than 1: each consumer thread gets its own copy of the
+listener, with the same check. A route also works with a copy when another running route already uses the same listener
+bean. In both cases, a subclass of `KafkaConsumerListener` must override the new `newInstance()` method to return a new
+instance of its own type, or the route fails to start. Give each route its own listener: a listener holds one check.
+
 === camel-kafka - the records of an Iterable body use the partition, key and timestamp of the message
 
 [.upgrade-impact-behavior]#Behavior change#

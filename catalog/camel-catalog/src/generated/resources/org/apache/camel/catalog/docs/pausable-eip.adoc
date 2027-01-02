@@ -99,7 +99,7 @@ public class ShopIsUp implements Predicate<Object> {
 
 To try it, start Kafka with `camel infra run kafka`, and the route with `+camel run * --dep=camel-kafka+`.
 
-[summary="Table: check false, check true again, a record that fails; the consumer seeks back to the record it did not process; the check runs after every poll",summary-hash=94c9097a]
+[summary="Table: check false, check true again, a record that fails; the consumer seeks back to the record it did not process; the check runs after every poll",summary-hash=393d169a]
 == How It Works
 
 Camel calls the check each time after it has polled Kafka, so at least every 5 seconds (`pollTimeoutMs`), also while the consumer is
@@ -125,9 +125,10 @@ WARNING: A record that always fails is tried again for ever, and blocks those af
 example with xref:manual::exception-clause.adoc[onException] and `handled`, or with a
 xref:dead-letter-channel.adoc[Dead Letter Channel].
 
-WARNING: Do not use it with `consumersCount` higher than `1`. All the consumers would use the same listener, and records are lost
-(https://issues.apache.org/jira/browse/CAMEL-29111[CAMEL-29111]). Run more instances of the application instead. Give each route a
-listener of its own, too.
+NOTE: With `consumersCount` greater than `1`, each consumer thread gets its own copy of the listener, with the same
+check. A route also works with a copy when another running route already uses the same listener bean. In both cases, a
+subclass of `KafkaConsumerListener` must override `newInstance()` to return a new instance of its own type, or the
+route fails to start. Give each route its own listener: a listener holds one check.
 
 [summary="The generated table of options of the Pausable EIP",summary-hash=a2c40cd3]
 == [[_eip_options]]Options

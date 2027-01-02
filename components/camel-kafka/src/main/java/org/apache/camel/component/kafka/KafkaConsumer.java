@@ -18,6 +18,7 @@ package org.apache.camel.component.kafka;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
@@ -74,6 +75,9 @@ public class KafkaConsumer extends DefaultConsumer
     private final String defaultGroupId = UUID.randomUUID().toString();
     private ResumeStrategy resumeStrategy;
     private KafkaConsumerListener consumerListener;
+    // the supplied listener this route claimed, so that stopping releases that instance even if setConsumerListener
+    // was called again in between
+    private KafkaConsumerListener registeredListener;
     private boolean asynchronousHandoffTrackingRegistered;
     // seekTo is not applied again after the first records of a partition have been polled: a later assignment, after
     // a rebalance or a reconnect, keeps the committed offset (CAMEL-27892). Until that poll, a rebalance that moves
@@ -223,6 +227,9 @@ public class KafkaConsumer extends DefaultConsumer
             asynchronousHandoffTrackingRegistered = true;
         }
         try {
+            // resolve the listener of every consumer thread before any task starts, so a listener that cannot be
+            // copied fails the startup instead of leaving some threads running (CAMEL-29111)
+            List<KafkaConsumerListener> taskListeners = resolveTaskListeners();
             for (int i = 0; i < endpoint.getConfiguration().getConsumersCount(); i++) {
                 Properties props = getProps(i);
                 if (i == 0) {
@@ -230,7 +237,7 @@ public class KafkaConsumer extends DefaultConsumer
                     endpoint.checkSchemaRegistrySerde(props, ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG);
                 }
                 KafkaFetchRecords task = new KafkaFetchRecords(
-                        this, bridge, topic, pattern, Integer.toString(i), props, consumerListener);
+                        this, bridge, topic, pattern, Integer.toString(i), props, taskListeners.get(i));
 
                 // if camel has not been fully started yet then delay starting this consumer to avoid
                 // process incoming message before camel is fully started
@@ -239,8 +246,83 @@ public class KafkaConsumer extends DefaultConsumer
                 tasks.add(task);
             }
         } catch (Exception | Error startupFailure) {
+            releaseSuppliedListener();
             unregisterAsynchronousHandoffTracking();
             throw startupFailure;
+        }
+    }
+
+    /**
+     * The listener that each consumer thread works with. A listener keeps the Kafka consumer of its thread and the
+     * records of its last poll, so one instance must not run on two threads: the threads would overwrite each other's
+     * consumer and pause, resume and seek a consumer that another thread polls, which the Kafka client refuses, and the
+     * records of that poll would be skipped and committed (CAMEL-29111).
+     * <p>
+     * With {@code consumersCount=1} the supplied instance itself runs, as before, unless another running route already
+     * works with the same bean. Otherwise each thread works with its own {@link KafkaConsumerListener#copy() copy} of
+     * the supplied listener, with the same check. A copy that is not of the type of the supplied listener would
+     * silently drop a subclass and its state, so it fails the startup instead.
+     */
+    private List<KafkaConsumerListener> resolveTaskListeners() {
+        int consumersCount = endpoint.getConfiguration().getConsumersCount();
+        List<KafkaConsumerListener> taskListeners = new ArrayList<>(consumersCount);
+        if (consumerListener == null) {
+            for (int i = 0; i < consumersCount; i++) {
+                taskListeners.add(null);
+            }
+            return taskListeners;
+        }
+        // a route claims the supplied bean before consumersCount is looked at, so that a bean shared with another
+        // running route is warned about in every combination of consumersCount, not only between routes with one
+        // consumer thread each: the bean holds one check, set by the route that was created last, so the routes may
+        // not run with their own check
+        boolean claimed = consumerListener.claimInUse();
+        if (claimed) {
+            registeredListener = consumerListener;
+        } else {
+            LOG.warn("The KafkaConsumerListener bean is shared with another route and holds one check; give each route"
+                     + " its own listener");
+        }
+        if (consumersCount == 1) {
+            taskListeners.add(claimed
+                    ? consumerListener
+                    : copyOfSuppliedListener(
+                            "the same KafkaConsumerListener bean is already used by another running route"));
+            return taskListeners;
+        }
+        Set<KafkaConsumerListener> copies = Collections.newSetFromMap(new IdentityHashMap<>());
+        for (int i = 0; i < consumersCount; i++) {
+            KafkaConsumerListener copy = copyOfSuppliedListener("consumersCount=" + consumersCount);
+            if (!copies.add(copy)) {
+                throw new IllegalStateException(
+                        "KafkaConsumerListener.copy() of " + consumerListener.getClass().getName()
+                                                + " returned the same instance for more than one consumer thread: each"
+                                                + " consumer thread needs its own listener instance, so override"
+                                                + " newInstance() to return a new instance on every call");
+            }
+            taskListeners.add(copy);
+        }
+        return taskListeners;
+    }
+
+    private KafkaConsumerListener copyOfSuppliedListener(String reason) {
+        KafkaConsumerListener copy = consumerListener.copy();
+        if (copy == null || copy == consumerListener || copy.getClass() != consumerListener.getClass()) {
+            throw new IllegalStateException(
+                    "The KafkaConsumerListener " + consumerListener.getClass().getName()
+                                            + " cannot be copied for each consumer thread (" + reason + "): copy() returned "
+                                            + (copy == null ? "null"
+                                                    : copy == consumerListener ? "itself" : copy.getClass().getName())
+                                            + ". A subclass must override newInstance() to return a new instance of its"
+                                            + " own type when consumersCount is greater than 1 or the bean is shared");
+        }
+        return copy;
+    }
+
+    private void releaseSuppliedListener() {
+        if (registeredListener != null) {
+            registeredListener.releaseInUse();
+            registeredListener = null;
         }
     }
 
@@ -362,6 +444,7 @@ public class KafkaConsumer extends DefaultConsumer
 
             super.doStop();
         } finally {
+            releaseSuppliedListener();
             seekToApplied.clear();
             committedOffsets.clear();
             unregisterAsynchronousHandoffTracking();
