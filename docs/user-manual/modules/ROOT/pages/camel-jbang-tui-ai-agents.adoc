@@ -39,7 +39,7 @@ have -- and can act on it. The agent can:
 
 image::jbang/camel-tui-ai-agent-teaching.gif[An agent connected over MCP explains the integration with arrows and notes on the topology and the route statistics]
 
-[summary="camel tui --mcp starts an MCP server on 127.0.0.1:8123 (--mcp-port); footer shows client status; F2 MCP Info and MCP Log",summary-hash=29342456]
+[summary="camel tui --mcp starts an MCP server on 127.0.0.1:8123 (--mcp-port); footer shows client status; F2 MCP Info and MCP Log",summary-hash=919066c8]
 == Enabling MCP
 
 [source,bash]
@@ -78,7 +78,7 @@ F8 AI panel (and as an MCP tool) through `tui_get_status`, which takes a `sectio
 returns that section only; pass `sections` to list what the document contains. Sections such as
 `events` can be large, so ask for the one you need.
 
-[summary="Ctrl+P picks an ACP agent (acp:claude, codex, bob, qwen, opencode, dsh, custom); auto MCP server, permission popups, /agent: commands",summary-hash=f60fee08]
+[summary="Ctrl+P picks an ACP agent (acp:claude, codex, bob, qwen, opencode, dsh, custom); auto MCP server, permission popups, /agent: commands",summary-hash=49246c60]
 == Using a coding agent (ACP)
 
 Instead of talking to a model directly, the AI panel can hand the conversation to an external coding agent that
@@ -105,39 +105,71 @@ Any agent that speaks ACP works. Press `Ctrl+P` in the AI panel and pick one of 
 |===
 
 The `npx` entries need Node.js 22 or newer (the Claude adapter requires it). The agent starts with your first
-question; the first start can take a while when `npx` has to download the adapter. Once the session is open the
-panel shows a two-row header with the agent's coloured glyph, the agent's name and version, the session id, the
-working directory and the number of commands it advertises. Use `F2` -> _Settings_ to make an
-agent the default provider or to set the custom command (a plain command line split on whitespace, no quoting).
+question. The first start can take a while, when `npx` has to download the adapter.
+
+Once the session is open, the panel shows a two-row header with the agent's coloured glyph, name and version, the
+session id, the working directory, and the number of commands it advertises.
+
+Use `F2` -> _Settings_ to make an agent the default provider, or to set the custom command: a plain command line, split
+on whitespace, without quoting.
 
 The MCP server is started automatically on a random localhost port when an agent needs it, so `--mcp` is not
 required. `F2` -> _MCP Info_ shows the port and the tool calls the agent makes. Like the server started with
 `--mcp`, it is bound to `127.0.0.1` with no authentication, and it rejects requests that carry an `Origin`
 header (so a web page cannot reach it) or that are not JSON.
 
-Permissions: calls to the TUI's own tools are approved without asking, as for the AI panel's own model. The
-TUI asks you itself before the few calls that need it, such as a file write, a message to an endpoint the
-integration does not have, SQL that is not a `SELECT`, or a Groovy expression (see
-xref:camel-jbang-tui-ai.adoc#_what_asks_first[What asks first]). For anything the agent wants to do with its own
-tools, such as editing a file or running a command, a popup shows the agent's options; `Enter` selects, `Esc`
-rejects that one call and lets the turn continue, and `Ctrl+C` cancels the whole turn. While a tape records, or
-`--record` plays one, nothing asks.
-The preamble tells the agent to edit route sources through `camel_write_file` rather than its own file tools, so
-that you see the diff or watch the edit; when it still asks to edit a file directly, the popup says so and `Esc`
-sends it back to `camel_write_file`.
-"Always allow" choices are remembered by the agent for the session. The model, reasoning settings and any
-"always allow" rules are configured in the agent, not in the TUI; `/model` only reports the agent in use.
+What the agent can do without asking you depends on whose tools it uses:
+
+[cols="2,3",options="header"]
+|===
+| The agent wants to | What happens
+
+| Call a tool of the TUI
+| It is approved without asking, as for the AI panel's own model.
+
+| Write a file, send a message to an endpoint the integration does not have, run SQL that is not a `SELECT`, or evaluate
+a Groovy expression, with a tool of the TUI
+| The TUI asks you itself, see xref:camel-jbang-tui-ai.adoc#_what_asks_first[What asks first].
+
+| Do anything with its own tools, such as editing a file or running a command
+| A popup shows the agent's options: `Enter` selects, `Esc` rejects that one call and lets the turn continue, and `Ctrl+C`
+cancels the whole turn.
+
+| Do any of these while a tape records, or `--record` plays one
+| Nothing asks.
+|===
+
+The agent is told to edit route sources through `camel_write_file` rather than with its own file tools, so that you see
+the diff or watch the edit. When it still asks to edit a file directly, the popup says so, and `Esc` sends it back to
+`camel_write_file`.
+
+The model, the reasoning settings and any "always allow" rules are configured in the agent, not in the TUI. `/model`
+only reports the agent in use. The agent remembers an "Always allow" choice for the session.
 
 The agent's own slash commands, for example Claude Code skills, appear as `/agent:<name>` in the `/` completion
 hints once the session is open; `/agent:` alone lists them. `/agent:<name> …` always reaches the agent, even when
 the name is also a panel command (`/agent:clear` clears the agent's context, `/clear` the panel). Anything else
 starting with `/` that is not a panel command is sent to the agent as is.
 
-The panel's own `/retry` resends the last question (or `/agent:` command) to the agent. `/context` shows the agent,
-its session, working directory, MCP server and the size of the preamble instead of a model history, and `/prompt`
-shows that preamble, sent once per session ahead of the first prompt. `/compact` and `/tools` do not apply while an
-agent is selected: the agent manages its own history and reaches the camel-tui tools through the MCP server; the panel
-says so and points to `/agent:compact` when the agent offers that command.
+The panel's own commands work like this with an agent:
+
+[cols="1,3",options="header"]
+|===
+| Command | What it does
+
+| `/retry`
+| Resends the last question (or `/agent:` command) to the agent
+
+| `/context`
+| Shows the agent, its session, working directory, MCP server and the size of the preamble, instead of a model history
+
+| `/prompt`
+| Shows the preamble, which is sent once per session ahead of the first prompt
+
+| `/compact`, `/tools`
+| Do not apply, and the panel says so. The agent manages its own history, and reaches the camel-tui tools through the MCP
+server. The panel points to `/agent:compact` when the agent offers that command.
+|===
 
 If the agent asks for authentication and can sign you in itself, the TUI triggers that flow once; otherwise the
 panel shows the login command from the table above.
@@ -167,20 +199,41 @@ http://localhost:8123/mcp`, or add it to your project configuration (`.mcp.json`
 While `camel tui --mcp` runs, the TUI writes this `.mcp.json` in the folder it was started in, unless the folder has
 one already, and removes it when it exits. An agent started in the same folder finds the server without any setup.
 
-[summary="Shared camel_ tools (catalog doc, validate, write file, run, eval) and tui_ tools grouped as observe, navigate, act, edit, annotate, present",summary-hash=df74486f]
+[summary="Shared camel_ tools (catalog doc, validate, write file, run, eval) and tui_ tools grouped as observe, navigate, act, edit, annotate, present",summary-hash=d4cb5847]
 == What AI Agents Can Do
 
-The MCP server exposes two kinds of tools. The `camel_` tools are the Camel authoring set shared with the
-`camel mcp` server (see xref:camel-jbang-mcp.adoc[]): catalog documentation with the endpoint URI rules and the
-simple syntax (`camel_catalog_doc`, `camel_catalog_find`), source validation (`camel_validate_source`), reading
-and writing the source files (`camel_get_files`, `camel_write_file`), running an integration in dev mode and
-controlling it (`camel_run`, `camel_control`), its log and failed exchanges (`camel_get_log`, `camel_get_errors`),
-expression evaluation (`camel_eval_expression`) and trying a data format on a sample body (`camel_eval_dataformat`).
-They are defined
-once in the Camel CLI, so an agent gets the same tools, names and answers through either server; in the TUI
-they work on the selected integration unless a `directory` or `name` argument says otherwise, and a write goes
-through the TUI's confirm dialog or live replay. The `tui_` tools are the ones only the TUI can offer, organized
-by purpose:
+The MCP server exposes two kinds of tools, `camel_` and `tui_`.
+
+The `camel_` tools are for writing Camel routes. They are shared with the `camel mcp` server (see
+xref:camel-jbang-mcp.adoc[]), so an agent gets the same tools, names and answers through either server:
+
+[cols="2,3",options="header"]
+|===
+| To | Tools
+
+| Look up catalog documentation, with the endpoint URI rules and the simple syntax
+| `camel_catalog_doc`, `camel_catalog_find`
+
+| Validate sources
+| `camel_validate_source`
+
+| Read and write the source files
+| `camel_get_files`, `camel_write_file`
+
+| Run an integration in dev mode, and control it
+| `camel_run`, `camel_control`
+
+| Read its log and failed exchanges
+| `camel_get_log`, `camel_get_errors`
+
+| Evaluate an expression, or try a data format on a sample body
+| `camel_eval_expression`, `camel_eval_dataformat`
+|===
+
+In the TUI, they work on the selected integration unless a `directory` or `name` argument says otherwise, and a write
+goes through the TUI's confirm dialog or live replay.
+
+The `tui_` tools are the ones only the TUI can offer, organized by purpose:
 
 * *Observe* -- read the screen, get structured state, query tables/logs/errors/traces/topology/diagram/files,
   list the running infra services (brokers, databases) and read their logs, read the performance of the
@@ -199,101 +252,196 @@ by purpose:
   an agent can also write a `.tape` file using the same commands and play it with `camel tui --record`, see
   xref:camel-jbang-tui-recording.adoc#_scripted_recording[Scripted Recording]
 
-[summary="camel_get_files, camel_write_file with confirm dialog and diff, /write auto; camel_validate_source; camel_eval_expression, camel_eval_dataformat",summary-hash=9ab55abd]
+[summary="camel_get_files tells where the sources are and if editing makes sense (devMode, temporary); camel_write_file writes a file",summary-hash=dd27e9bb]
 == Editing source files from an AI agent
 
-The TUI is for prototyping, human and AI together, so an agent (the built-in `F8` panel or an
-external MCP client) can change the routes it is looking at. `camel_get_files` tells the agent where
-the sources are, which differs with how the integration was started (plain files, `--source-dir`,
-an example extracted to a temporary folder, or an exported project), and whether editing makes
-sense: `devMode` (changes are reloaded automatically), `temporary` (a copy that is lost when the
-integration stops) and an `editing` hint. `camel_write_file` then writes the complete new content of
-a file in that directory.
+The TUI is for prototyping, human and AI together. So an agent (the built-in `F8` panel or an external MCP client) can
+change the routes it is looking at.
 
-An integration started with `--runtime=spring-boot` or `--runtime=quarkus` runs from an exported Maven
-project, where the routes sit under `src/main/resources/camel` rather than next to a `pom.xml`. The
-listing understands that layout: it names the route and configuration files first, lists every file
-with its path relative to the project (build output skipped), and maps each running route to its file
-and line, so the agent reads the right file in one call instead of guessing names. File paths given to
-`camel_get_files` and `camel_write_file` are relative to that directory and may name a subdirectory; an
-absolute path inside that directory is taken too, and a path that leaves it, also through a symbolic link, is
-refused.
+`camel_get_files` tells the agent where the sources are. This differs with how the integration was started: plain files,
+`--source-dir`, an example extracted to a temporary folder, or an exported project. It also tells whether editing makes
+sense:
 
-Every write is confirmed in the TUI first: a dialog names the file, the directory and the size of the
-change (`+3 -1` lines); press `d` to see the change as a unified diff, with removed lines on red and
-added lines on green like the Source tab's `F7` diff, and scroll it with the arrow keys; `Enter`, `Esc` or
-`d` returns to the summary. In the summary `Enter` applies the write and `Esc` rejects it, in which case the
-agent is told that the file is unchanged and not to retry. The dialog cannot be skipped by the agent on
-its own: `confirm=false` is honoured only after you switched to `/write auto` in the AI panel (the default
-`/write confirm` shows the dialog for every write, whatever the agent passes). Only plain file names in the source
-directory are accepted; the tool cannot write elsewhere, and there is no git integration, so the
-worst case is a wrong route file in a folder you are watching.
+* `devMode`: changes are reloaded automatically
+* `temporary`: a copy that is lost when the integration stops
+* an `editing` hint
 
-Before writing, an agent can check its content with `camel_validate_source`, which runs the same checks as
-the Source tab's save: YAML routes against the Camel YAML DSL schema (a misspelled option such as `logLevel`
-instead of `loggingLevel` is reported) plus endpoint URIs and simple expressions, Java and XML routes read into
-the Camel model with the same endpoint and simple checks, and `.properties` files against the catalog of
-`camel.*` and Spring Boot options. `camel_write_file` runs that validation itself and
-refuses to write an invalid file, returning the errors instead, so a model fixes them rather than the user
-finding them in the log after the reload. Both tools are part of the core
-tool set, so local models (Ollama) get them as well.
+`camel_write_file` then writes the complete new content of a file in that directory.
 
-Simple expressions get two more helpers, because they are what a small model gets wrong most often
-(functions belong inside the `${...}` placeholder, operators between placeholders with a space on both sides:
-`${header.user} ?: 'Guest'`, not `${header.user ?:'Guest'}`, which reads a header named `user ?:'Guest'`).
-`camel_catalog_doc` for the `simple` language returns those syntax rules
-together with the catalog's functions and operators (their count and names by group, or with `optionsFilter`
-the matching ones with parameters and examples), and `docPage` serves the operators, functions, OGNL and
-advanced documentation pages. `camel_eval_expression` evaluates an expression inside the running integration,
-like `camel eval expression`, or locally when no integration is selected, and returns the value with its Java class (and
-the shape of a Map or List, which is shown as JSON) or the parser error,
-so the agent can try an expression before it answers or writes it; it takes the headers, variables, `resultType`,
-predicate mode and language `options` (such as the `namespace` of an xpath) the expression has in the route. A path that finds nothing in a JSON body (`jsonpath`, `jq`, or a simple or
-Groovy path of the body), and an `xpath` that finds nothing in an XML body, is answered with what the body has there: the fields at that level, where else a field of that name is,
-and for XML elements in a namespace, the XPath and the `namespace` option that read them. `camel_eval_dataformat`
-does the same for a data format: it marshals or unmarshals a sample body with the options of the
-route, and returns the output with its Java class and the shape of a Map or List, so a mapping that unmarshals to a
-List where the next step expects a Map is seen before it is written. Component lookups get the same treatment for endpoint URIs: every endpoint option
-says whether it is part of the URI path or a query parameter, and the result spells out the URI rules for
-that component (its path options, the `?option=value&option=value` form, the YAML `uri` plus `parameters`
-form, placeholders, `RAW()`, and that component options belong in `application.properties`). With
-`endpoint` the same tool checks a URI against the catalog, the way the YAML validator does on a write:
-unknown options with the closest real names, values that are not among the allowed ones, missing path
-parts, consumer options on a producer endpoint and the like, plus the options the URI uses with their
-documentation, so the agent can check an endpoint before it answers or writes it.
+[summary="/write confirm shows each change as a diff: Enter applies, Esc rejects, d shows the diff; confirm=false only works after /write auto",summary-hash=29e337a5]
+=== Confirming a write
 
-[summary="/write live replays changes in the Source tab editor: Enter, Esc, F4, F9, save with Ctrl+S or F5; camel_edit_file; F8 asks about an edit",summary-hash=68611fbd]
+Every write is confirmed in the TUI first. A dialog names the file, the directory and the size of the change (`+3 -1`
+lines):
+
+[cols="1,4",options="header"]
+|===
+| Key | What it does
+
+| `Enter`
+| Applies the write
+
+| `Esc`
+| Rejects it. The agent is told that the file is unchanged, and not to retry.
+
+| `d`
+| Shows the change as a unified diff, with removed lines on red and added lines on green, like the Source tab's `F7`
+diff. Scroll it with the arrow keys. `Enter`, `Esc` or `d` returns to the summary.
+|===
+
+The agent cannot skip the dialog on its own. `confirm=false` works only after you switched to `/write auto` in the AI
+panel. The default, `/write confirm`, shows the dialog for every write, whatever the agent passes.
+
+Only files in the source directory are accepted, and there is no git integration. So the worst case is a wrong route
+file in a folder you are watching.
+
+[summary="Paths are relative to the source directory; the listing of an exported Spring Boot or Quarkus project maps routes to file and line",summary-hash=80b705fe]
+=== Which file to read or write
+
+The file paths given to `camel_get_files` and `camel_write_file` are relative to the source directory, and may name a
+subdirectory. An absolute path inside that directory is taken, too. A path that leaves it, also through a symbolic link,
+is refused.
+
+An integration started with `--runtime=spring-boot` or `--runtime=quarkus` runs from an exported Maven project, where
+the routes are under `src/main/resources/camel`, not next to a `pom.xml`. The listing understands that layout:
+
+* it names the route and configuration files first;
+* it lists every file with its path relative to the project, without the build output;
+* it maps each running route to its file and line.
+
+So the agent reads the right file in one call instead of guessing names.
+
+[summary="camel_validate_source runs the checks of the Source tab's save on YAML, Java, XML and properties; camel_write_file refuses an invalid file",summary-hash=ea58707a]
+=== Checking a file before it is written
+
+`camel_validate_source` runs the same checks as the Source tab's save:
+
+[cols="1,3",options="header"]
+|===
+| Source | Checks
+
+| YAML routes
+| The Camel YAML DSL schema (a misspelled option such as `logLevel` instead of `loggingLevel` is reported), endpoint URIs
+and simple expressions
+
+| Java and XML routes
+| They are read into the Camel model, with the same checks of endpoint URIs and simple expressions
+
+| `.properties` files
+| The catalog of `camel.*` and Spring Boot options
+|===
+
+`camel_write_file` runs that validation itself. It refuses to write an invalid file and returns the errors instead, so a
+model fixes them, and you do not find them in the log after the reload. Both tools are part of the core tool set, so
+local models (Ollama) get them as well.
+
+[summary="camel_catalog_doc has the rules of simple expressions and endpoint URIs; camel_eval_expression and camel_eval_dataformat try them out",summary-hash=2ffec4a3]
+=== Checking expressions, data formats and endpoints
+
+An agent can look up the rules, and try an expression, a data format or an endpoint URI, before it answers or writes a
+file. This helps most with simple expressions, which a small model gets wrong most often.
+
+*Look up the simple syntax*: `camel_catalog_doc` for the `simple` language returns the syntax rules, together with the
+functions and operators of the catalog: their count and names by group, or with `optionsFilter` the matching ones with
+parameters and examples. `docPage` serves the documentation pages about operators, functions, OGNL and advanced use.
+
+The most common mistake is the place of an operator. Functions belong inside the `${...}` placeholder. Operators belong
+between placeholders, with a space on both sides: `${header.user} ?: 'Guest'`. With `${header.user ?:'Guest'}`, Camel
+reads a header named `user ?:'Guest'`.
+
+*Try an expression*: `camel_eval_expression` evaluates it inside the running integration, like `camel eval expression`,
+or locally when no integration is selected.
+
+* It takes what the expression has in the route: the headers, variables, `resultType`, predicate mode and language
+  `options`, such as the `namespace` of an xpath.
+* It returns the value with its Java class, or the parser error. A Map or List is shown as JSON, with its shape.
+* When a path finds nothing in a JSON body (`jsonpath`, `jq`, or a simple or Groovy path), or an `xpath` finds nothing
+  in an XML body, it answers with what the body has there: the fields at that level, and where else a field of that name
+  is. For XML elements in a namespace, it gives the XPath and the `namespace` option that read them.
+
+*Try a data format*: `camel_eval_dataformat` marshals or unmarshals a sample body with the options of the route. It
+returns the output with its Java class, and the shape of a Map or List. So the agent sees that a mapping unmarshals to a
+List where the next step expects a Map, before it writes the route.
+
+*Look up a component*: for every endpoint option, `camel_catalog_doc` says whether it is part of the URI path or a query
+parameter. It also has the URI rules for that component:
+
+* its path options, and the `?option=value&option=value` form
+* the YAML form with `uri` and `parameters`
+* placeholders and `RAW()`
+* that component options belong in `application.properties`
+
+*Check an endpoint*: with `endpoint`, the same tool checks a URI against the catalog, as the YAML validator does on a
+write, and returns the documentation of the options that the URI uses. It finds:
+
+* unknown options, with the closest real names
+* values that are not among the allowed ones
+* missing path parts
+* consumer options on a producer endpoint, and the like
+
+[summary="/write live replays changes in the Source tab editor: table of keys Enter, Esc, F4, F9, F8; save with Ctrl+S or F5; camel_edit_file",summary-hash=e0e0a3b4]
 === Watching the AI edit (live mode)
 
-With `/write live` the change is not shown as a diff but replayed in the Source tab's editor: the AI
-panel hides so the editor has the whole screen, the file opens in edit mode, the cursor jumps to the
-first change, removed lines disappear and added lines are typed at a readable pace. A large change is typed
-faster, so no single change takes longer than a few seconds. The AI panel comes
-back once you have saved or discarded. This is meant for learning Camel and the YAML DSL: you see the edit land in
-the full, syntax-highlighted file and can look up what the new lines mean. Every change is its own step,
-even when changes sit a line apart, and between them the replay pauses: `Enter` continues with the next change, `Esc` stops (what was typed stays in the editor), any
-other key finishes the current change at once, and `F4` (the editor's edit key) hands the keyboard to you
-so you can edit yourself; `F9` then continues with the remaining changes. Those are located by their surrounding lines,
-so your own edits elsewhere in the file shift them rather than break them; a change whose surroundings
-you edited is skipped and reported to the agent. When the replay is over you review with `F7` and
-save with `Ctrl+S` or `F5`, which is the confirmation, or discard with `Esc`. The agent waits until then
-and is told what was applied, what was skipped, and the content of the saved file if you changed it. If you take
-longer than five minutes, the agent stops waiting and ends its turn; the edit stays in the editor, and the agent is
-told what became of it with your next question.
+With `/write live`, the change is not shown as a diff but replayed in the Source tab's editor. This is meant for
+learning Camel and the YAML DSL: you see the edit land in the full, syntax-highlighted file, and can look up what the new
+lines mean.
+
+The AI panel hides so that the editor has the whole screen, and comes back once you have saved or discarded. The file
+opens in edit mode, the cursor jumps to the first change, removed lines disappear, and added lines are typed at a
+readable pace. A large change is typed faster, so no single change takes longer than a few seconds.
+
+Every change is its own step, even when changes are only a line apart, and the replay pauses between them:
+
+[cols="1,4",options="header"]
+|===
+| Key | During the replay
+
+| `Enter`
+| Continues with the next change
+
+| `Esc`
+| Stops. What was typed stays in the editor.
+
+| `F4`
+| The editor's edit key: you get the keyboard and can edit yourself. `F9` then continues with the remaining changes.
+
+| `F8`
+| Asks the agent about the change, see <<_asking_about_a_change>>
+
+| Any other key
+| Finishes the current change at once
+|===
+
+When the replay is over, review with `F7`. Then save with `Ctrl+S` or `F5`, which is the confirmation, or discard with
+`Esc`.
+
+The remaining changes are located by the lines around them. So when you edit elsewhere in the file, they still find their
+place. A change whose surroundings you edited is skipped and reported to the agent.
+
+The agent waits until you save or discard. It is told what was applied, what was skipped, and the content of the saved
+file if you changed it. If you take longer than five minutes, the agent stops waiting and ends its turn. The edit stays
+in the editor, and the agent is told what became of it with your next question.
 
 An edit (`camel_edit_file`, which the agent uses to change a file without rewriting it) goes the same way: the
 snippet is replaced in the file's content and the result is confirmed or replayed like any write, so what you see
 in the editor is the finished file either way. An edit with several changes (`edits`) is one change to confirm.
 
-While the replay pauses you can also ask the agent about the change it just made: `F8` opens the AI panel
-with the question prefilled (`About edit 2 of 3:`), in a compact panel that leaves the edit in view (`Shift+F8`
-sizes it), you complete it and press `Enter`. The waiting
-`camel_write_file` call returns to the agent with the question, the edits applied so far and the editor's
-content, and the agent answers in the same turn -- nothing is written meanwhile. Close the panel with `F8`
-(or `Esc` to leave without asking) and the pause continues where it was; while the panel is open, the
-keys stay with it and do not reach the editor beneath. If your question makes the agent
-revise the change, its next `camel_write_file` of the same file continues in the editor from the current
-content instead of starting over. If you save or discard without the agent being involved again, it is
+[summary="F8 during a pause opens the AI panel with the question prefilled; the agent answers in the same turn and may revise the change",summary-hash=5d963d1e]
+==== Asking about a change
+
+While the replay pauses, you can ask the agent about the change it just made:
+
+. Press `F8`. The AI panel opens with the question prefilled (`About edit 2 of 3:`), in a compact panel that leaves the
+  edit in view. `Shift+F8` sizes it.
+. Complete the question and press `Enter`. The agent gets the question, the edits applied so far and the editor's
+  content, as the answer of the waiting `camel_write_file` call. It answers in the same turn, and nothing is written
+  meanwhile.
+. Close the panel with `F8`, or with `Esc` to leave without asking. The pause continues where it was.
+
+While the panel is open, the keys go to it and do not reach the editor.
+
+If your question makes the agent revise the change, its next `camel_write_file` of the same file continues in the editor
+from the current content, instead of starting over. If you save or discard without the agent being involved again, it is
 told what became of the edit with your next question.
 
 [summary="Sample prompts: find failing routes and why, show a message flow through the diagram, highlight bottleneck routes with boxes and labels",summary-hash=b5793f47]
