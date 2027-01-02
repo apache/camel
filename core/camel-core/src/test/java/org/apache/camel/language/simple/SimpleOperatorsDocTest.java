@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.camel.LanguageTestSupport;
+import org.apache.camel.language.simple.types.SimpleIllegalSyntaxException;
 import org.apache.camel.spi.Registry;
 import org.junit.jupiter.api.Test;
 
@@ -30,9 +31,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * The examples of the "Built-in Operators" page of the Simple language (simple-operators.adoc), each with the result
- * that the page gives for it. A failure here means that the page and the language no longer agree: fix the one that is
+ * Examples of the "Built-in Operators" page of the Simple language (simple-operators.adoc), each with the result that
+ * the page gives for it. A failure here means that the page and the language no longer agree: fix the one that is
  * wrong.
+ * <p/>
+ * Examples that do not work today are in {@link SimpleKnownIssuesTest}, and those of the init block operators are on
+ * the "Advanced" page, see {@link SimpleInitBlockTest} and {@link SimpleInitBlockFunctionTest}.
  */
 public class SimpleOperatorsDocTest extends LanguageTestSupport {
 
@@ -531,13 +535,15 @@ public class SimpleOperatorsDocTest extends LanguageTestSupport {
     @Test
     public void testWhereNotDoesNotWork() {
         // ! negates a function or a group, not a comparison
-        assertThatThrownBy(() -> matches("!${body} == 'x'")).isInstanceOf(Exception.class);
+        assertThatThrownBy(() -> matches("!${body} == 'x'")).isInstanceOf(SimpleIllegalSyntaxException.class);
         assertPredicate("!(${body} == 'x')", true);
         assertPredicate("${body} != 'x'", true);
         // it cannot be the right hand side of a comparison
-        assertThatThrownBy(() -> matches("${body} == !${header.foo}")).isInstanceOf(Exception.class);
+        assertThatThrownBy(() -> matches("${body} == !${header.foo}")).isInstanceOf(SimpleIllegalSyntaxException.class);
+        // with a space the ! is not the operator
+        assertThatThrownBy(() -> matches("! ${body.isEmpty()}")).isInstanceOf(SimpleIllegalSyntaxException.class);
         // double negation only works inside the braces
-        assertThatThrownBy(() -> matches("!!${body.isEmpty()}")).isInstanceOf(Exception.class);
+        assertThatThrownBy(() -> matches("!!${body.isEmpty()}")).isInstanceOf(SimpleIllegalSyntaxException.class);
     }
 
     // ---- Combining multiple expression using AND / OR Operator ----

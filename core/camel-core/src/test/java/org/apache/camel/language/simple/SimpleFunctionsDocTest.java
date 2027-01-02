@@ -34,19 +34,24 @@ import java.util.Set;
 import java.util.TimeZone;
 import java.util.UUID;
 
+import org.apache.camel.Exchange;
 import org.apache.camel.LanguageTestSupport;
+import org.apache.camel.util.InetAddressUtil;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * The examples of the "Built-in Functions" page of the Simple language (simple-functions.adoc), each with the result
- * that the page gives for it. A failure here means that the page and the language no longer agree: fix the one that is
+ * Examples of the "Built-in Functions" page of the Simple language (simple-functions.adoc), each with the result that
+ * the page gives for it. A failure here means that the page and the language no longer agree: fix the one that is
  * wrong.
  * <p/>
- * Only the functions of camel-core are here. The functions that need another JAR (jq, jsonpath, xpath, attachments,
- * base64, HTML, A2A, semantic) are tested in their own modules.
+ * Only functions of camel-core are here. The functions that need another JAR (jq, jsonpath, xpath, attachments, base64,
+ * HTML, A2A, semantic) are tested in their own modules. The functions about the route and the exchange (such as
+ * routeId, stepId, messageHistory, originalBody and logExchange) are left out, as they need a running route: see
+ * {@link SimpleTest} and {@link SimpleMessageHistoryTest}. Examples that do not work today are in
+ * {@link SimpleKnownIssuesTest}.
  */
 public class SimpleFunctionsDocTest extends LanguageTestSupport {
 
@@ -781,6 +786,19 @@ public class SimpleFunctionsDocTest extends LanguageTestSupport {
 
         assertExpression("${threadId}", String.valueOf(Thread.currentThread().threadId()));
         assertExpression("${threadName}", Thread.currentThread().getName());
+        assertExpression("${hostname}", InetAddressUtil.getLocalHostNameSafe());
+    }
+
+    @Test
+    public void testRefTypeAndLoad() {
+        Object bean = new Object();
+        context.getRegistry().bind("myBean", bean);
+        assertThat(evaluate("${ref:myBean}")).isSameAs(bean);
+
+        assertExpression("${type:org.apache.camel.Exchange.FILE_NAME}", Exchange.FILE_NAME);
+
+        // the content of a file on the classpath, as it is: the function in it is not evaluated
+        assertExpression("${load(mysimple.txt)}", "The name is ${body}");
     }
 
     @Test

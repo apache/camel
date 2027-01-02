@@ -28,8 +28,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * The examples of the "OGNL Expressions" page of the Simple language (simple-ognl.adoc), each with the result that the
- * page gives for it. A failure here means that the page and the language no longer agree: fix the one that is wrong.
+ * Examples of the "OGNL Expressions" page of the Simple language (simple-ognl.adoc), each with the result that the page
+ * gives for it. A failure here means that the page and the language no longer agree: fix the one that is wrong.
+ * <p/>
+ * More about keys in brackets is in {@link SimpleKeyInBracketsTest}. The null-safe operator after a key that is not
+ * there, as in <code>${body[foo]?.name}</code>, is left out: it does not work yet (CAMEL-29130).
  */
 public class SimpleOgnlDocTest extends LanguageTestSupport {
 
@@ -135,6 +138,16 @@ public class SimpleOgnlDocTest extends LanguageTestSupport {
     }
 
     @Test
+    public void testKeyAfterANameInBrackets() {
+        exchange.setVariable("my.order", Map.of("id", 123));
+        assertExpression("${variable['my.order'][id]}", 123);
+
+        exchange.getIn().setHeader("order", Map.of("id", 456));
+        assertExpression("${header[order][id]}", 456);
+        assertExpression("${header.order[id]}", 456);
+    }
+
+    @Test
     public void testListIndexAndLast() {
         Address address = new Address("Main Street", 2200, List.of("line 1", "line 2", "line 3"));
         exchange.getIn().setBody(new Customer("Jackson", address));
@@ -153,6 +166,7 @@ public class SimpleOgnlDocTest extends LanguageTestSupport {
         exchange.getIn().setBody(new String[] { "foo", "bar", "cat" });
 
         assertExpression("There are ${body.length} lines", "There are 3 lines");
+        assertExpression("There are ${length()} lines", "There are 3 lines");
     }
 
     @Test

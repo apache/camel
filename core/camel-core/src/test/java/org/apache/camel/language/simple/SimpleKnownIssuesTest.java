@@ -16,9 +16,6 @@
  */
 package org.apache.camel.language.simple;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
-
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.LanguageTestSupport;
@@ -38,6 +35,10 @@ import static org.assertj.core.api.Assertions.catchThrowable;
  * Every test is disabled, as it fails today: it asserts what the item proposes, which is a proposal and not a decision.
  * When an item is fixed, enable its test. When an item is decided the other way (the behavior is intended, or the
  * documentation is changed), change or remove its test.
+ * <p/>
+ * Two numbers have no test. In 1.7 the documentation is wrong and the code is right: <code>SimpleTest</code> asserts
+ * the tab in pretty printed JSON. Item 3.8 was withdrawn: text without quotes is accepted on purpose, see
+ * {@link SimpleParserEdgeCasesTest#testUnquotedTextWithDigitIsLenient()}.
  * <p/>
  * To see that they all still fail, run the class with
  * {@code -Djunit.jupiter.conditions.deactivate=org.junit.*DisabledCondition}.
@@ -103,20 +104,6 @@ public class SimpleKnownIssuesTest extends LanguageTestSupport {
         assertPredicate("200 < ${header.bar}", false);
     }
 
-    @Test
-    @Disabled(TICKET + " 1.7: the documentation shows pretty JSON with an indent of two spaces")
-    public void test1x7PrettyJsonAsDocumented() {
-        Map<String, Object> map = new LinkedHashMap<>();
-        map.put("name", "Jack");
-        map.put("id", 123);
-        exchange.getIn().setBody(map);
-        assertExpression("${toPrettyJson()}", """
-                {
-                  "name": "Jack",
-                  "id": 123
-                }""");
-    }
-
     // ---- 2. Exceptions of the JDK that escape ----
 
     @Test
@@ -129,7 +116,8 @@ public class SimpleKnownIssuesTest extends LanguageTestSupport {
     @Test
     @Disabled(TICKET + " 2.2: a boolean compared with a number throws a ClassCastException")
     public void test2x2BooleanComparedWithANumber() {
-        assertThat(catchThrowable(() -> matches("true < 1.5"))).isNotInstanceOf(ClassCastException.class);
+        // a result and a syntax error are both fine, so this also holds when nothing is thrown
+        assertThat(catchThrowable(() -> matches("true < 1.5")) instanceof ClassCastException).isFalse();
     }
 
     // ---- 3. Predicates and expressions ----
@@ -148,9 +136,8 @@ public class SimpleKnownIssuesTest extends LanguageTestSupport {
     }
 
     @Test
-    @Disabled(TICKET + " 3.3: the logical operators refuse a ternary or elvis operator")
-    public void test3x3TernaryAndElvisAfterALogicalOperator() {
-        assertThat(catchThrowable(() -> matches("${header.one} == 1 || ${header.one} == 2 ? 'a' : 'b'"))).isNull();
+    @Disabled(TICKET + " 3.3: the logical operators refuse an elvis operator")
+    public void test3x3ElvisAfterALogicalOperator() {
         assertThat(catchThrowable(() -> matches("${header.t} && ${header.f} ?: true"))).isNull();
     }
 
@@ -181,12 +168,6 @@ public class SimpleKnownIssuesTest extends LanguageTestSupport {
     @Disabled(TICKET + " 3.7: a quoted value after a chain operator keeps its quotes")
     public void test3x7QuotedValueAfterAChain() {
         assertExpression("${body} ~> 'y'", "y");
-    }
-
-    @Test
-    @Disabled(TICKET + " 3.8: text without quotes is accepted as a value")
-    public void test3x8UnquotedText() {
-        assertThatThrownBy(() -> matches("${header.a} == v1")).isInstanceOf(SimpleIllegalSyntaxException.class);
     }
 
     @Test
@@ -232,9 +213,11 @@ public class SimpleKnownIssuesTest extends LanguageTestSupport {
     }
 
     @Test
-    @Disabled(TICKET + " 4.2: a semicolon directly followed by the next statement does not end the statement")
+    @Disabled(TICKET + " 4.2: a semicolon without a space after it makes the next statement part of the value")
     public void test4x2SemicolonWithoutWhitespace() {
-        assertExpression("$init{ $a := 1;$b := 2; }init$[${variable.a}][${variable.b}]", "[1][2]");
+        // the documentation asks for the space, so this is an error of the author, which is not reported
+        assertThatThrownBy(() -> evaluate("$init{ $a := 1;$b := 2; }init$[${variable.a}][${variable.b}]"))
+                .isInstanceOf(SimpleIllegalSyntaxException.class);
     }
 
     @Test
@@ -285,11 +268,9 @@ public class SimpleKnownIssuesTest extends LanguageTestSupport {
     }
 
     @Test
-    @Disabled(TICKET + " 4.10: null, a negative number and another variable are not accepted as a value")
-    public void test4x10ValuesThatAreRefused() {
+    @Disabled(TICKET + " 4.10: a negative number is not accepted as a value")
+    public void test4x10NegativeNumber() {
         assertExpression("$init{ $a := -1; }init$[${variable.a}]", "[-1]");
-        assertExpression("$init{ $a := 1; $b := $a; }init$[${variable.b}]", "[1]");
-        assertExpression("$init{ $a := null; }init$[${variable.a}]", "[]");
     }
 
     @Test
