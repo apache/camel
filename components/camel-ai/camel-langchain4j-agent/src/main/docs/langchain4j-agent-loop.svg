@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="290" viewBox="0 0 900 290" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>The route sends a question to the agent, and gets the answer. The agent sends the question and the list of tools to the model. The model asks for a tool, or gives the answer. The agent calls the tool, which is a Camel route, an MCP server or a Java method, and sends the result to the model. This goes on until the model has the answer.</title>
+  <defs>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3e8635"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0066cc"/></marker>
+    <marker id="n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/></marker>
+    <marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c46100"/></marker>
+  </defs>
+  <rect x="0" y="0" width="900" height="290" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="900" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="900" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="900" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="14" font-weight="600" fill="#151515">The model decides which tool it needs, and the agent calls it</text>
+  <rect x="20" y="76" width="150" height="64" rx="6" fill="#ffffff" stroke="#8a8d90" stroke-width="1.5"/>
+  <text x="95.0" y="104.0" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Your route</text>
+  <text x="95.0" y="121.0" font-size="12" fill="#151515" text-anchor="middle">direct, HTTP, JMS …</text>
+  <rect x="330" y="76" width="190" height="64" rx="6" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5"/>
+  <text x="425.0" y="104.0" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">LangChain4j Agent</text>
+  <text x="425.0" y="121.0" font-size="12" fill="#151515" text-anchor="middle">Camel</text>
+  <rect x="720" y="76" width="160" height="64" rx="6" fill="#fdf3e7" stroke="#c46100" stroke-width="1.5"/>
+  <text x="800.0" y="104.0" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Model</text>
+  <text x="800.0" y="121.0" font-size="12" fill="#151515" text-anchor="middle">OpenAI, Ollama …</text>
+  <line x1="170" y1="96" x2="326" y2="96" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <text x="248" y="88" font-size="12" fill="#4d5258" text-anchor="middle">question</text>
+  <line x1="330" y1="122" x2="174" y2="122" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <text x="252" y="138" font-size="12" fill="#4d5258" text-anchor="middle">answer</text>
+  <line x1="520" y1="96" x2="716" y2="96" stroke="#c46100" stroke-width="2" marker-end="url(#o)"/>
+  <text x="618" y="88" font-size="12" fill="#4d5258" text-anchor="middle">question and tools</text>
+  <line x1="720" y1="122" x2="524" y2="122" stroke="#c46100" stroke-width="2" marker-end="url(#o)"/>
+  <text x="622" y="138" font-size="12" fill="#4d5258" text-anchor="middle">“call orderStatus(42)”</text>
+  <rect x="190" y="216" width="150" height="50" rx="6" fill="#eef7ea" stroke="#3e8635" stroke-width="1.5"/>
+  <text x="265.0" y="237.0" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Camel route</text>
+  <text x="265.0" y="254.0" font-size="12" fill="#151515" text-anchor="middle">ai-tool</text>
+  <rect x="365" y="216" width="120" height="50" rx="6" fill="#eef7ea" stroke="#3e8635" stroke-width="1.5"/>
+  <text x="425.0" y="245.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">MCP server</text>
+  <rect x="510" y="216" width="120" height="50" rx="6" fill="#eef7ea" stroke="#3e8635" stroke-width="1.5"/>
+  <text x="570.0" y="245.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Java method</text>
+  <line x1="405" y1="140" x2="405" y2="212" stroke="#0066cc" stroke-width="2" marker-end="url(#b)"/>
+  <text x="396" y="184" font-size="12" fill="#4d5258" text-anchor="end">calls the tool</text>
+  <line x1="445" y1="216" x2="445" y2="144" stroke="#0066cc" stroke-width="2" marker-end="url(#b)"/>
+  <text x="454" y="184" font-size="12" fill="#4d5258" text-anchor="start">result</text>
+  <path d="M 265 216 L 265 200 L 570 200 L 570 216" fill="none" stroke="#3e8635" stroke-width="1.5"/>
+</svg>
