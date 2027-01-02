@@ -59,7 +59,14 @@ public class SqlSendDynamicAware extends SendDynamicAwareSupport {
     // the text that stands for an expression parameter while the rest of the uri is computed
     private final String marker = "CamelSqlParameter" + UUID.randomUUID().toString().replace("-", "");
     private final Pattern markerPattern = Pattern.compile(Pattern.quote(marker) + "(\\d{1,9})_");
+    private String prefix;
     private volatile Template template;
+
+    @Override
+    protected void doInit() throws Exception {
+        super.doInit();
+        prefix = getScheme() + ":";
+    }
 
     @Override
     public boolean isLenientProperties() {
@@ -144,7 +151,7 @@ public class SqlSendDynamicAware extends SendDynamicAwareSupport {
      * Rejects a computed uri whose query loads the SQL from a resource (file:, classpath:, http:, ref:, bean: ...) when
      * the query as written in the route does not, in the text as it is and as the endpoint decodes it.
      */
-    private static void checkQueryResource(String uri) {
+    private void checkQueryResource(String uri) {
         if (uri != null && (ResourceHelper.hasScheme(queryOf(uri)) || ResourceHelper.hasScheme(queryOf(decode(uri))))) {
             throw new ResolveEndpointFailedException(
                     uri, "The query is loaded from a resource that is not in the uri as written in the route."
@@ -155,10 +162,10 @@ public class SqlSendDynamicAware extends SendDynamicAwareSupport {
     /**
      * The query of a sql uri: the text after the scheme, up to the options.
      */
-    private static String queryOf(String uri) {
+    private String queryOf(String uri) {
         String text = uri;
-        if (text.startsWith("sql:")) {
-            text = text.substring(4);
+        if (text.startsWith(prefix)) {
+            text = text.substring(prefix.length());
         }
         if (text.startsWith("//")) {
             text = text.substring(2);

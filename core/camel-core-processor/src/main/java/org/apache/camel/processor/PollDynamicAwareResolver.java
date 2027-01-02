@@ -35,15 +35,12 @@ public class PollDynamicAwareResolver {
         // use factory finder to find a custom implementations
         Class<?> type = null;
         try {
-            type = findFactory(scheme, context);
+            type = ProcessorHelper.findByComponentName(context, scheme, name -> findFactory(name, context));
         } catch (Exception e) {
             // ignore
         }
 
         if (type != null) {
-            if (LOG.isDebugEnabled()) {
-                LOG.debug("Found PollDynamicAware: {} via: {}{}", type.getName(), factoryFinder.getResourcePath(), scheme);
-            }
             if (PollDynamicAware.class.isAssignableFrom(type)) {
                 PollDynamicAware answer = (PollDynamicAware) context.getInjector().newInstance(type, false);
                 answer.setScheme(scheme);
@@ -61,7 +58,11 @@ public class PollDynamicAwareResolver {
         if (factoryFinder == null) {
             factoryFinder = context.getCamelContextExtension().getFactoryFinder(RESOURCE_PATH);
         }
-        return factoryFinder.findClass(name).orElse(null);
+        Class<?> type = factoryFinder.findClass(name).orElse(null);
+        if (type != null && LOG.isDebugEnabled()) {
+            LOG.debug("Found PollDynamicAware: {} via: {}{}", type.getName(), factoryFinder.getResourcePath(), name);
+        }
+        return type;
     }
 
 }
