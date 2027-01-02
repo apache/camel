@@ -34,6 +34,8 @@ public class DebeziumSqlserverEndpointConfigurer extends PropertyConfigurerSuppo
         case "columnPropagateSourceType": target.getConfiguration().setColumnPropagateSourceType(property(camelContext, java.lang.String.class, value)); return true;
         case "connectionvalidationtimeoutms":
         case "connectionValidationTimeoutMs": target.getConfiguration().setConnectionValidationTimeoutMs(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
+        case "convertstructstomaps":
+        case "convertStructsToMaps": target.setConvertStructsToMaps(property(camelContext, boolean.class, value)); return true;
         case "converters": target.getConfiguration().setConverters(property(camelContext, java.lang.String.class, value)); return true;
         case "custommetrictags":
         case "customMetricTags": target.getConfiguration().setCustomMetricTags(property(camelContext, java.lang.String.class, value)); return true;
@@ -288,6 +290,8 @@ public class DebeziumSqlserverEndpointConfigurer extends PropertyConfigurerSuppo
         case "columnPropagateSourceType": return java.lang.String.class;
         case "connectionvalidationtimeoutms":
         case "connectionValidationTimeoutMs": return long.class;
+        case "convertstructstomaps":
+        case "convertStructsToMaps": return boolean.class;
         case "converters": return java.lang.String.class;
         case "custommetrictags":
         case "customMetricTags": return java.lang.String.class;
@@ -543,6 +547,8 @@ public class DebeziumSqlserverEndpointConfigurer extends PropertyConfigurerSuppo
         case "columnPropagateSourceType": return target.getConfiguration().getColumnPropagateSourceType();
         case "connectionvalidationtimeoutms":
         case "connectionValidationTimeoutMs": return target.getConfiguration().getConnectionValidationTimeoutMs();
+        case "convertstructstomaps":
+        case "convertStructsToMaps": return target.isConvertStructsToMaps();
         case "converters": return target.getConfiguration().getConverters();
         case "custommetrictags":
         case "customMetricTags": return target.getConfiguration().getCustomMetricTags();

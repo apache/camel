@@ -91,6 +91,44 @@ public interface DebeziumPostgresEndpointBuilderFactory {
             return this;
         }
         /**
+         * Whether Kafka Connect Struct values in the message body and the
+         * CamelDebeziumKey and CamelDebeziumBefore headers are converted to
+         * ordered Maps. Conversion is recursive for nested Struct values in
+         * maps and lists. This is useful when marshalling change events to
+         * JSON. The default is false, preserving Struct values.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: consumer
+         * 
+         * @param convertStructsToMaps the value to set
+         * @return the dsl builder
+         */
+        default DebeziumPostgresEndpointBuilder convertStructsToMaps(boolean convertStructsToMaps) {
+            doSetProperty("convertStructsToMaps", convertStructsToMaps);
+            return this;
+        }
+        /**
+         * Whether Kafka Connect Struct values in the message body and the
+         * CamelDebeziumKey and CamelDebeziumBefore headers are converted to
+         * ordered Maps. Conversion is recursive for nested Struct values in
+         * maps and lists. This is useful when marshalling change events to
+         * JSON. The default is false, preserving Struct values.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: consumer
+         * 
+         * @param convertStructsToMaps the value to set
+         * @return the dsl builder
+         */
+        default DebeziumPostgresEndpointBuilder convertStructsToMaps(String convertStructsToMaps) {
+            doSetProperty("convertStructsToMaps", convertStructsToMaps);
+            return this;
+        }
+        /**
          * The converter class that Camel passes to Debezium as
          * internal.key.converter. Debezium does not read this property: it
          * always stores the keys of the offsets as JSON, so this option has no
@@ -3930,10 +3968,12 @@ public interface DebeziumPostgresEndpointBuilderFactory {
             return "CamelDebeziumIdentifier";
         }
         /**
-         * The key of the event as a Kafka Connect Struct, usually the primary
-         * key columns of the row. Null for a table without a primary key.
+         * The key of the event as a Kafka Connect Struct by default, usually
+         * the primary key columns of the row, or as a Map when the endpoint
+         * option convertStructsToMaps is enabled. Null for a table without a
+         * primary key.
          * 
-         * The option is a: {@code Struct} type.
+         * The option is a: {@code Object} type.
          * 
          * Group: consumer
          * 
@@ -3972,11 +4012,12 @@ public interface DebeziumPostgresEndpointBuilderFactory {
             return "CamelDebeziumTimestamp";
         }
         /**
-         * The row before the change as a Kafka Connect Struct, for an update or
-         * a delete when the connector provides it. Null for an insert and a
-         * snapshot read.
+         * The row before the change as a Kafka Connect Struct by default, or a
+         * Map when the endpoint option convertStructsToMaps is enabled. It is
+         * set for an update or a delete when the connector provides it, and is
+         * null for an insert and a snapshot read.
          * 
-         * The option is a: {@code Struct} type.
+         * The option is a: {@code Object} type.
          * 
          * Group: consumer
          * 

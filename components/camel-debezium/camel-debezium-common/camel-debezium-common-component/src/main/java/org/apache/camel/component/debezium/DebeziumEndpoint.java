@@ -27,6 +27,7 @@ import org.apache.camel.Message;
 import org.apache.camel.Processor;
 import org.apache.camel.Producer;
 import org.apache.camel.component.debezium.configuration.EmbeddedDebeziumConfiguration;
+import org.apache.camel.spi.UriParam;
 import org.apache.camel.support.DefaultEndpoint;
 import org.apache.kafka.connect.data.Schema;
 import org.apache.kafka.connect.data.Struct;
@@ -42,6 +43,14 @@ public abstract class DebeziumEndpoint<C extends EmbeddedDebeziumConfiguration> 
     private static final String DEBEZIUM_SCHEMA_NAME_PREFIX = "io.debezium.";
     // the name of the field or header that the ExtractNewRecordState SMT adds for the operation with its default prefix
     private static final String FLATTENED_OPERATION = "__op";
+
+    @UriParam(label = "consumer", defaultValue = "false",
+              description = "Whether Kafka Connect Struct values in the message body and the "
+                            + "CamelDebeziumKey and CamelDebeziumBefore headers are converted to ordered Maps. "
+                            + "Conversion is recursive for nested Struct values in maps and lists. This is "
+                            + "useful when marshalling change events to JSON. The default is false, preserving "
+                            + "Struct values.")
+    private boolean convertStructsToMaps;
 
     protected DebeziumEndpoint(String uri, DebeziumComponent<C> component) {
         super(uri, component);
@@ -85,13 +94,15 @@ public abstract class DebeziumEndpoint<C extends EmbeddedDebeziumConfiguration> 
         // extract values from SourceRecord
         final Map<String, Object> sourceMetadata = extractSourceMetadataValueFromValueStruct(valueSchema, value);
         final Object operation = extractOperation(sourceRecord, valueSchema, value);
-        final Object before = extractValueFromValueStruct(valueSchema, value, Envelope.FieldName.BEFORE);
-        final Object body = extractBodyValueFromValueStruct(valueSchema, value);
+        final Object key = convertValueIfConfigured(sourceRecord.key());
+        final Object before = convertValueIfConfigured(
+                extractValueFromValueStruct(valueSchema, value, Envelope.FieldName.BEFORE));
+        final Object body = convertValueIfConfigured(extractBodyValueFromValueStruct(valueSchema, value));
         final Object timestamp = extractValueFromValueStruct(valueSchema, value, Envelope.FieldName.TIMESTAMP);
         final Object ddl = extractValueFromValueStruct(valueSchema, value, HistoryRecord.Fields.DDL_STATEMENTS);
         // set message headers
         message.setHeader(DebeziumConstants.HEADER_IDENTIFIER, sourceRecord.topic());
-        message.setHeader(DebeziumConstants.HEADER_KEY, sourceRecord.key());
+        message.setHeader(DebeziumConstants.HEADER_KEY, key);
         message.setHeader(DebeziumConstants.HEADER_SOURCE_METADATA, sourceMetadata);
         message.setHeader(DebeziumConstants.HEADER_OPERATION, operation);
         message.setHeader(DebeziumConstants.HEADER_BEFORE, before);
@@ -102,6 +113,23 @@ public abstract class DebeziumEndpoint<C extends EmbeddedDebeziumConfiguration> 
         message.setBody(body);
 
         return exchange;
+    }
+
+    public boolean isConvertStructsToMaps() {
+        return convertStructsToMaps;
+    }
+
+    /**
+     * Whether Kafka Connect Struct values in the message body and the CamelDebeziumKey and CamelDebeziumBefore headers
+     * are converted to ordered Maps. Conversion is recursive for nested Struct values in maps and lists. This is useful
+     * when marshalling change events to JSON. The default is false, preserving Struct values.
+     */
+    public void setConvertStructsToMaps(boolean convertStructsToMaps) {
+        this.convertStructsToMaps = convertStructsToMaps;
+    }
+
+    private Object convertValueIfConfigured(Object value) {
+        return convertStructsToMaps ? DebeziumTypeConverter.convertValue(value) : value;
     }
 
     public abstract C getConfiguration();
