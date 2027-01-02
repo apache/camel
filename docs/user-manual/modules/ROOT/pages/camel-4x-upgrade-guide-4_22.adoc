@@ -579,6 +579,35 @@ access token or the OAuth signature) only to the requests for the scheme, host a
 `addIssue` now fails the exchange with an `IllegalStateException`, and sends no further request, when Jira returns a key
 for the created issue that is not an issue key or a numeric issue id.
 
+=== camel-kafka - a TrustManager or KeyStore object of sslContextParameters is applied
+// upgrade-guide-change: own
+
+[.upgrade-impact-breaking]#Breaking#
+
+The Kafka client now uses these settings of `sslContextParameters`. Before, they were not applied:
+
+- a `TrustManager` object on the trust managers
+- a `KeyStore` object as the key store or the trust store, set directly or with a `ref:` resource
+- the `SSLContext` of a class that extends `SSLContextParameters` and overrides `createSSLContext`
+
+Check that such a `TrustManager` or trust store accepts the certificates of your brokers, otherwise the connection now
+fails. The option `camel.ssl.trustAllCertificates=true` also sets a `TrustManager` object, so with
+`useGlobalSslContextParameters=true` it now takes effect for Kafka as well.
+
+When one of these is set:
+
+- A key store or trust store from the Kafka SSL options (`sslKeystoreLocation`, `sslTruststoreLocation`, or `ssl.*` in
+  `additionalProperties`) still replaces the one of `sslContextParameters`. If that leaves a part that cannot be combined
+  with it, such as a `TrustManager` object together with `sslKeystoreLocation`, the endpoint now fails to start. Configure
+  both on `sslContextParameters` then.
+- The TLS protocol, the provider and the algorithms of the key and trust managers come from `sslContextParameters`, and
+  the `sslProtocol`, `sslProvider`, `sslKeymanagerAlgorithm` and `sslTrustmanagerAlgorithm` options are not used.
+- A key store on `sslContextParameters` needs the `keyPassword` of the key managers, also when it is the same as the
+  password of the key store.
+
+Nothing changes for key stores and trust stores that are given as a file, and for an own `ssl.engine.factory.class` in
+`additionalProperties`.
+
 === camel-keycloak - JWKS public key resolution rate limiting
 
 [.upgrade-impact-behavior]#Behavior change#
