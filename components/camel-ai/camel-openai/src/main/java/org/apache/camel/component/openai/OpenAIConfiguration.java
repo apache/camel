@@ -116,7 +116,7 @@ public class OpenAIConfiguration implements Cloneable {
 
     @UriParam
     @Metadata(description = "The model of the chat-completion and responses operations and of the requests that the "
-                            + "batch operation builds for them, such as gpt-5 or a model name of an OpenAI-compatible "
+                            + "batch operation builds for them, such as gpt-6-luna or a model name of an OpenAI-compatible "
                             + "server. Required by these operations; the other operations have model options of their "
                             + "own, and decisions takes the model from its body.")
     private String model;
@@ -124,7 +124,8 @@ public class OpenAIConfiguration implements Cloneable {
     @UriParam
     @Metadata(description = "The sampling temperature, between 0 and 2: higher values such as 0.8 make the answer more "
                             + "random, lower values such as 0.2 more focused. OpenAI recommends changing temperature or "
-                            + "topP, not both. When not set, it is not sent and the model default applies. Used by "
+                            + "topP, not both. The reasoning models of OpenAI, such as gpt-6-luna, refuse a value "
+                            + "other than their default. When not set, it is not sent and the model default applies. Used by "
                             + "chat-completion, responses and batch.")
     private Double temperature;
 
@@ -469,8 +470,9 @@ public class OpenAIConfiguration implements Cloneable {
 
     @UriParam
     @Metadata(description = "The model of the audio-transcription and audio-translation operations, such as "
-                            + "gpt-4o-transcribe or whisper-1 (OpenAI only offers whisper-1 for translation). Required by "
-                            + "these operations.")
+                            + "gpt-transcribe. OpenAI stops whisper-1, the gpt-4o-transcribe models and the translation endpoint on "
+                            + "February 26, 2027, so audio-translation then needs another server (baseUrl). Required by these "
+                            + "operations.")
     private String audioModel;
 
     @UriParam
@@ -549,8 +551,9 @@ public class OpenAIConfiguration implements Cloneable {
     // ========== AUDIO SPEECH (TEXT-TO-SPEECH) CONFIGURATION ==========
 
     @UriParam
-    @Metadata(description = "The model of the audio-speech operation, such as gpt-4o-mini-tts, tts-1 or tts-1-hd. "
-                            + "Required by the operation.")
+    @Metadata(description = "The model of the audio-speech operation, as the server names it. OpenAI stops all its models "
+                            + "for this operation (gpt-4o-mini-tts, tts-1 and tts-1-hd) on January 6, 2027, so it then needs "
+                            + "another server (baseUrl). Required by the operation.")
     private String speechModel;
 
     @UriParam(defaultValue = "alloy")
@@ -872,7 +875,7 @@ public class OpenAIConfiguration implements Cloneable {
 
     /**
      * The model of the chat-completion and responses operations and of the requests that the batch operation builds for
-     * them, such as gpt-5 or a model name of an OpenAI-compatible server. Required by these operations; the other
+     * them, such as gpt-6-luna or a model name of an OpenAI-compatible server. Required by these operations; the other
      * operations have model options of their own, and decisions takes the model from its body.
      */
     public void setModel(String model) {
@@ -885,8 +888,9 @@ public class OpenAIConfiguration implements Cloneable {
 
     /**
      * The sampling temperature, between 0 and 2: higher values such as 0.8 make the answer more random, lower values
-     * such as 0.2 more focused. OpenAI recommends changing temperature or topP, not both. When not set, it is not sent
-     * and the model default applies. Used by chat-completion, responses and batch.
+     * such as 0.2 more focused. OpenAI recommends changing temperature or topP, not both. The reasoning models of
+     * OpenAI, such as gpt-6-luna, refuse a value other than their default. When not set, it is not sent and the model
+     * default applies. Used by chat-completion, responses and batch.
      */
     public void setTemperature(Double temperature) {
         this.temperature = temperature;
@@ -1294,8 +1298,9 @@ public class OpenAIConfiguration implements Cloneable {
     }
 
     /**
-     * The model of the audio-transcription and audio-translation operations, such as gpt-4o-transcribe or whisper-1
-     * (OpenAI only offers whisper-1 for translation). Required by these operations.
+     * The model of the audio-transcription and audio-translation operations, such as gpt-transcribe. OpenAI stops
+     * whisper-1, the gpt-4o-transcribe models and the translation endpoint on February 26, 2027, so audio-translation
+     * then needs another server (baseUrl). Required by these operations.
      */
     public void setAudioModel(String audioModel) {
         this.audioModel = audioModel;
@@ -1457,7 +1462,9 @@ public class OpenAIConfiguration implements Cloneable {
     }
 
     /**
-     * The model of the audio-speech operation, such as gpt-4o-mini-tts, tts-1 or tts-1-hd. Required by the operation.
+     * The model of the audio-speech operation, as the server names it. OpenAI stops all its models for this operation
+     * (gpt-4o-mini-tts, tts-1 and tts-1-hd) on January 6, 2027, so it then needs another server (baseUrl). Required by
+     * the operation.
      */
     public void setSpeechModel(String speechModel) {
         this.speechModel = speechModel;

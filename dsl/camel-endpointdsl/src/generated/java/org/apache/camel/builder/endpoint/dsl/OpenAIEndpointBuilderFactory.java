@@ -326,8 +326,10 @@ public interface OpenAIEndpointBuilderFactory {
         }
         /**
          * The model of the audio-transcription and audio-translation
-         * operations, such as gpt-4o-transcribe or whisper-1 (OpenAI only
-         * offers whisper-1 for translation). Required by these operations.
+         * operations, such as gpt-transcribe. OpenAI stops whisper-1, the
+         * gpt-4o-transcribe models and the translation endpoint on February 26,
+         * 2027, so audio-translation then needs another server (baseUrl).
+         * Required by these operations.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1632,8 +1634,8 @@ public interface OpenAIEndpointBuilderFactory {
         }
         /**
          * The model of the chat-completion and responses operations and of the
-         * requests that the batch operation builds for them, such as gpt-5 or a
-         * model name of an OpenAI-compatible server. Required by these
+         * requests that the batch operation builds for them, such as gpt-6-luna
+         * or a model name of an OpenAI-compatible server. Required by these
          * operations; the other operations have model options of their own, and
          * decisions takes the model from its body.
          * 
@@ -1873,8 +1875,10 @@ public interface OpenAIEndpointBuilderFactory {
             return this;
         }
         /**
-         * The model of the audio-speech operation, such as gpt-4o-mini-tts,
-         * tts-1 or tts-1-hd. Required by the operation.
+         * The model of the audio-speech operation, as the server names it.
+         * OpenAI stops all its models for this operation (gpt-4o-mini-tts,
+         * tts-1 and tts-1-hd) on January 6, 2027, so it then needs another
+         * server (baseUrl). Required by the operation.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2121,9 +2125,10 @@ public interface OpenAIEndpointBuilderFactory {
         /**
          * The sampling temperature, between 0 and 2: higher values such as 0.8
          * make the answer more random, lower values such as 0.2 more focused.
-         * OpenAI recommends changing temperature or topP, not both. When not
-         * set, it is not sent and the model default applies. Used by
-         * chat-completion, responses and batch.
+         * OpenAI recommends changing temperature or topP, not both. The
+         * reasoning models of OpenAI, such as gpt-6-luna, refuse a value other
+         * than their default. When not set, it is not sent and the model
+         * default applies. Used by chat-completion, responses and batch.
          * 
          * The option is a: <code>java.lang.Double</code> type.
          * 
@@ -2139,9 +2144,10 @@ public interface OpenAIEndpointBuilderFactory {
         /**
          * The sampling temperature, between 0 and 2: higher values such as 0.8
          * make the answer more random, lower values such as 0.2 more focused.
-         * OpenAI recommends changing temperature or topP, not both. When not
-         * set, it is not sent and the model default applies. Used by
-         * chat-completion, responses and batch.
+         * OpenAI recommends changing temperature or topP, not both. The
+         * reasoning models of OpenAI, such as gpt-6-luna, refuse a value other
+         * than their default. When not set, it is not sent and the model
+         * default applies. Used by chat-completion, responses and batch.
          * 
          * The option will be converted to a <code>java.lang.Double</code> type.
          * 
@@ -3149,8 +3155,10 @@ public interface OpenAIEndpointBuilderFactory {
         }
         /**
          * The model of the audio-transcription and audio-translation
-         * operations, such as gpt-4o-transcribe or whisper-1 (OpenAI only
-         * offers whisper-1 for translation). Required by these operations.
+         * operations, such as gpt-transcribe. OpenAI stops whisper-1, the
+         * gpt-4o-transcribe models and the translation endpoint on February 26,
+         * 2027, so audio-translation then needs another server (baseUrl).
+         * Required by these operations.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -4455,8 +4463,8 @@ public interface OpenAIEndpointBuilderFactory {
         }
         /**
          * The model of the chat-completion and responses operations and of the
-         * requests that the batch operation builds for them, such as gpt-5 or a
-         * model name of an OpenAI-compatible server. Required by these
+         * requests that the batch operation builds for them, such as gpt-6-luna
+         * or a model name of an OpenAI-compatible server. Required by these
          * operations; the other operations have model options of their own, and
          * decisions takes the model from its body.
          * 
@@ -4696,8 +4704,10 @@ public interface OpenAIEndpointBuilderFactory {
             return this;
         }
         /**
-         * The model of the audio-speech operation, such as gpt-4o-mini-tts,
-         * tts-1 or tts-1-hd. Required by the operation.
+         * The model of the audio-speech operation, as the server names it.
+         * OpenAI stops all its models for this operation (gpt-4o-mini-tts,
+         * tts-1 and tts-1-hd) on January 6, 2027, so it then needs another
+         * server (baseUrl). Required by the operation.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -4944,9 +4954,10 @@ public interface OpenAIEndpointBuilderFactory {
         /**
          * The sampling temperature, between 0 and 2: higher values such as 0.8
          * make the answer more random, lower values such as 0.2 more focused.
-         * OpenAI recommends changing temperature or topP, not both. When not
-         * set, it is not sent and the model default applies. Used by
-         * chat-completion, responses and batch.
+         * OpenAI recommends changing temperature or topP, not both. The
+         * reasoning models of OpenAI, such as gpt-6-luna, refuse a value other
+         * than their default. When not set, it is not sent and the model
+         * default applies. Used by chat-completion, responses and batch.
          * 
          * The option is a: <code>java.lang.Double</code> type.
          * 
@@ -4962,9 +4973,10 @@ public interface OpenAIEndpointBuilderFactory {
         /**
          * The sampling temperature, between 0 and 2: higher values such as 0.8
          * make the answer more random, lower values such as 0.2 more focused.
-         * OpenAI recommends changing temperature or topP, not both. When not
-         * set, it is not sent and the model default applies. Used by
-         * chat-completion, responses and batch.
+         * OpenAI recommends changing temperature or topP, not both. The
+         * reasoning models of OpenAI, such as gpt-6-luna, refuse a value other
+         * than their default. When not set, it is not sent and the model
+         * default applies. Used by chat-completion, responses and batch.
          * 
          * The option will be converted to a <code>java.lang.Double</code> type.
          * 
@@ -5821,8 +5833,10 @@ public interface OpenAIEndpointBuilderFactory {
         }
         /**
          * The model of the audio-transcription and audio-translation
-         * operations, such as gpt-4o-transcribe or whisper-1 (OpenAI only
-         * offers whisper-1 for translation). Required by these operations.
+         * operations, such as gpt-transcribe. OpenAI stops whisper-1, the
+         * gpt-4o-transcribe models and the translation endpoint on February 26,
+         * 2027, so audio-translation then needs another server (baseUrl).
+         * Required by these operations.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -7127,8 +7141,8 @@ public interface OpenAIEndpointBuilderFactory {
         }
         /**
          * The model of the chat-completion and responses operations and of the
-         * requests that the batch operation builds for them, such as gpt-5 or a
-         * model name of an OpenAI-compatible server. Required by these
+         * requests that the batch operation builds for them, such as gpt-6-luna
+         * or a model name of an OpenAI-compatible server. Required by these
          * operations; the other operations have model options of their own, and
          * decisions takes the model from its body.
          * 
@@ -7368,8 +7382,10 @@ public interface OpenAIEndpointBuilderFactory {
             return this;
         }
         /**
-         * The model of the audio-speech operation, such as gpt-4o-mini-tts,
-         * tts-1 or tts-1-hd. Required by the operation.
+         * The model of the audio-speech operation, as the server names it.
+         * OpenAI stops all its models for this operation (gpt-4o-mini-tts,
+         * tts-1 and tts-1-hd) on January 6, 2027, so it then needs another
+         * server (baseUrl). Required by the operation.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -7616,9 +7632,10 @@ public interface OpenAIEndpointBuilderFactory {
         /**
          * The sampling temperature, between 0 and 2: higher values such as 0.8
          * make the answer more random, lower values such as 0.2 more focused.
-         * OpenAI recommends changing temperature or topP, not both. When not
-         * set, it is not sent and the model default applies. Used by
-         * chat-completion, responses and batch.
+         * OpenAI recommends changing temperature or topP, not both. The
+         * reasoning models of OpenAI, such as gpt-6-luna, refuse a value other
+         * than their default. When not set, it is not sent and the model
+         * default applies. Used by chat-completion, responses and batch.
          * 
          * The option is a: <code>java.lang.Double</code> type.
          * 
@@ -7634,9 +7651,10 @@ public interface OpenAIEndpointBuilderFactory {
         /**
          * The sampling temperature, between 0 and 2: higher values such as 0.8
          * make the answer more random, lower values such as 0.2 more focused.
-         * OpenAI recommends changing temperature or topP, not both. When not
-         * set, it is not sent and the model default applies. Used by
-         * chat-completion, responses and batch.
+         * OpenAI recommends changing temperature or topP, not both. The
+         * reasoning models of OpenAI, such as gpt-6-luna, refuse a value other
+         * than their default. When not set, it is not sent and the model
+         * default applies. Used by chat-completion, responses and batch.
          * 
          * The option will be converted to a <code>java.lang.Double</code> type.
          * 

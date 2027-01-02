@@ -396,13 +396,13 @@ A parser reads the whole document into memory and extracts its whole text before
 not limit the memory that parsing needs. Configure the limits of the parser, such as the maximum number of characters of
 the PDFBox parser, on a parser bean. Documents from untrusted sources are best parsed in a separate process.
 
-[summary="tokenCountEstimator open-ai or azure-open-ai with modelName, or a bean; how tokens are counted; a Qwen estimator sends text to DashScope",summary-hash=a6a4a16f]
+[summary="tokenCountEstimator open-ai or azure-open-ai with modelName, or a bean; how tokens are counted; a Qwen estimator sends text to DashScope",summary-hash=935a30f2]
 == Sizes in tokens
 
 By default, `maxSegmentSize` and `maxOverlap` count characters, and the chunker needs no other dependency. To count
 tokens, as an embedding model does, set a token count estimator:
 
-* `open-ai` with `modelName`, such as `gpt-4o-mini` or `text-embedding-3-small`: counts the tokens of an OpenAI model on
+* `open-ai` with `modelName`, such as `gpt-6-luna` or `text-embedding-3-small`: counts the tokens of an OpenAI model on
   the machine, and needs `dev.langchain4j:langchain4j-open-ai`;
 * `azure-open-ai` with `modelName`: the same for Azure OpenAI, and needs `dev.langchain4j:langchain4j-azure-open-ai`;
 * `+#name+`: any LangChain4j `TokenCountEstimator` bean, configured on the bean. Setting `modelName` too fails the start

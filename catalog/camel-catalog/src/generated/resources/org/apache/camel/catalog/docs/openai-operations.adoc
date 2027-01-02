@@ -306,7 +306,7 @@ defined by the provider, so it is not a substitute for authentication, authoriza
 against prompt injection. The operation only reports a verdict — a flagged body keeps flowing unless the route stops
 or replaces it, as in the example below.
 
-[summary="Java and YAML: moderationModel=omni-moderation-latest, then choice on CamelOpenAIModerationFlagged before chat-completion",summary-hash=a241ae53]
+[summary="Java and YAML: moderationModel=omni-moderation-latest, then choice on CamelOpenAIModerationFlagged before chat-completion",summary-hash=e51bdd51]
 === Guarding a Route
 
 [tabs]
@@ -321,7 +321,7 @@ from("platform-http:/chat")
         .when(header(OpenAIConstants.MODERATION_FLAGGED).isEqualTo(true))
             .setBody(constant("Your message violates our usage policy."))
         .otherwise()
-            .to("openai:chat-completion?model=gpt-5")
+            .to("openai:chat-completion?model=gpt-6-luna")
     .end();
 ----
 
@@ -352,7 +352,7 @@ YAML::
                 - to:
                     uri: openai:chat-completion
                     parameters:
-                      model: gpt-5
+                      model: gpt-6-luna
 ----
 ====
 
@@ -510,12 +510,12 @@ NOTE: The `illicit` and `illicit/violent` categories are optional in the API mod
 xref:others:openai-providers.adoc[OpenAI-compatible provider] may not, in which case they are absent from the
 category map. The score map always contains every category.
 
-[summary="The audio-transcription operation turns audio files into text with speech-to-text models such as Whisper and GPT-4o Transcribe",summary-hash=fc04d3c5]
+[summary="The audio-transcription operation turns audio files into text with speech-to-text models such as gpt-transcribe",summary-hash=a550aa54]
 == Audio Transcription Operation
 
-The `audio-transcription` operation transcribes audio files to text using OpenAI's speech-to-text models (Whisper, GPT-4o Transcribe).
+The `audio-transcription` operation transcribes audio files to text, with the model `gpt-transcribe` of OpenAI or a model on a server of your own.
 
-[summary="Java and YAML example of openai:audio-transcription with audioModel=whisper-1, logging the transcribed body",summary-hash=98629a9f]
+[summary="Java and YAML example of openai:audio-transcription with audioModel=gpt-transcribe, logging the transcribed body",summary-hash=1d3b2b48]
 === Basic Audio Transcription
 
 [tabs]
@@ -525,7 +525,7 @@ Java::
 [source,java]
 ----
 from("file:audio?noop=true")
-    .to("openai:audio-transcription?audioModel=whisper-1")
+    .to("openai:audio-transcription?audioModel=gpt-transcribe")
     .log("Transcription: ${body}");
 ----
 
@@ -540,7 +540,7 @@ YAML::
         - to:
             uri: openai:audio-transcription
             parameters:
-              audioModel: whisper-1
+              audioModel: gpt-transcribe
         - log:
             message: "Transcription: ${body}"
 ----
@@ -558,15 +558,15 @@ The audio transcription operation accepts the following types in the message bod
 
 Supported audio formats: flac, mp3, mp4, mpeg, mpga, m4a, ogg, wav, webm.
 
-[summary="Table of audioModel, audioLanguage, audioPrompt, audioResponseFormat (json, text, srt, verbose_json, vtt), audioTemperature, timestamp granularities",summary-hash=a92a0bc5]
+[summary="Table of audioModel, audioLanguage, audioPrompt, audioResponseFormat (json, text, srt, verbose_json, vtt), audioTemperature, timestamp granularities",summary-hash=533f4098]
 === Audio Transcription Parameters
 
 [cols="1,1,1,3"]
 |===
 | Parameter | Type | Default | Description
 
-| `audioModel` | String | | The model to use (e.g., `whisper-1`, `gpt-4o-transcribe`). Required.
-| `audioLanguage` | String | | Input audio language in ISO-639-1 format (e.g., `en`). Improves accuracy.
+| `audioModel` | String | | The model to use (e.g., `gpt-transcribe`). Required.
+| `audioLanguage` | String | | Input audio language in ISO-639-1 format (e.g., `en`). Improves accuracy. For `gpt-transcribe`, use `audioLanguages` instead.
 | `audioPrompt` | String | | Optional text to guide the model's style or continue a previous segment.
 | `audioResponseFormat` | String | `json` | Output format: `json`, `text`, `srt`, `verbose_json`, `vtt`.
 | `audioTemperature` | Double | | Sampling temperature (0.0 to 1.0).
@@ -586,24 +586,25 @@ Supported audio formats: flac, mp3, mp4, mpeg, mpga, m4a, ogg, wav, webm.
 
 Set `storeFullResponse=true` to keep the complete SDK response in the `CamelOpenAIAudioTranscriptionResponse` exchange property.
 
-[summary="Table of OpenAI transcription models: whisper-1, gpt-4o-transcribe and gpt-4o-mini-transcribe",summary-hash=181352f8]
+[summary="Use gpt-transcribe at OpenAI; whisper-1 and the gpt-4o-transcribe models stop on February 26 2027; faster-whisper on a local server",summary-hash=902fc0d7]
 === Audio Models by Provider
 
 [cols="1,2,3"]
 |===
 | Provider | Model | Description
 
-| OpenAI | `whisper-1` | General-purpose speech recognition
-| OpenAI | `gpt-4o-transcribe` | High-accuracy transcription based on GPT-4o
-| OpenAI | `gpt-4o-mini-transcribe` | Lighter-weight GPT-4o variant
+| OpenAI | `gpt-transcribe` | The model that OpenAI recommends for recorded speech
+| OpenAI | `whisper-1`, `gpt-4o-transcribe`, `gpt-4o-mini-transcribe`, `gpt-4o-transcribe-diarize` | OpenAI stops them on February 26, 2027. Subtitles (`srt`, `vtt`), timestamps and speaker labels need one of them
+| Speaches | `Systran/faster-whisper-small` | Runs on your own machine, and can also make subtitles and timestamps
 |===
 
-[summary="OpenAI-compatible servers with /v1/audio/transcriptions, tested with MLX Audio; baseUrl examples in Java, XML and YAML; model as a path",summary-hash=8e5d0cc9]
+[summary="OpenAI-compatible servers with /v1/audio/transcriptions, tested with MLX Audio; baseUrl examples in Java, XML and YAML; model as a path",summary-hash=2c952c70]
 === Local Audio Transcription Servers
 
 The audio transcription operation works with any OpenAI-compatible server that implements the `POST /v1/audio/transcriptions` endpoint. It has been tested with:
 
 * https://github.com/ml-explore/mlx-audio[MLX Audio] — `python3 -m mlx_audio.server --host 127.0.0.1 --port 8003`
+* https://github.com/speaches-ai/speaches[Speaches] — `docker run -p 127.0.0.1:8000:8000 ghcr.io/speaches-ai/speaches:latest-cpu`
 
 .Example using MLX Audio for local transcription:
 
@@ -649,12 +650,18 @@ YAML::
 Some local servers require the model parameter to be a path (e.g., `./models/granite-speech-4.1-2b-8bit`). Refer to your server's documentation for the expected model identifier format.
 ====
 
-[summary="The audio-translation operation transcribes audio in any language into English text via /v1/audio/translations",summary-hash=4ceb2888]
+[summary="The audio-translation operation turns audio in any language into English text; OpenAI stops the endpoint on February 26 2027, use a server of your own",summary-hash=ee806ef5]
 == Audio Translation Operation
 
-The `audio-translation` operation transcribes audio in any supported language and translates it into English text using OpenAI's `POST /v1/audio/translations` endpoint. It mirrors the transcription operation and accepts the same body types.
+The `audio-translation` operation transcribes audio in any supported language and translates it into English text, with the `POST /v1/audio/translations` endpoint. It mirrors the transcription operation and accepts the same body types.
 
-[summary="Java, XML and YAML example translating voicemail files with openai:audio-translation and audioModel=whisper-1",summary-hash=7acae25a]
+[WARNING]
+====
+OpenAI stops this endpoint on *February 26, 2027*, and its replacement is the Realtime API, which this component does not have. The operation still works with an OpenAI-compatible server. The examples on this page use
+https://github.com/speaches-ai/speaches[Speaches], which is open source and runs on your own machine.
+====
+
+[summary="Java, XML and YAML example translating voicemail files with openai:audio-translation on a local Speaches server",summary-hash=d365100b]
 === Basic Audio Translation
 
 [tabs]
@@ -664,7 +671,8 @@ Java::
 [source,java]
 ----
 from("file:inbox/voicemail?noop=true")
-    .to("openai:audio-translation?audioModel=whisper-1")
+    .to("openai:audio-translation?audioModel=Systran/faster-whisper-small"
+        + "&baseUrl=http://127.0.0.1:8000/v1")
     .log("English transcript: ${body}");
 ----
 
@@ -674,7 +682,8 @@ XML::
 ----
 <route>
   <from uri="file:inbox/voicemail?noop=true"/>
-  <to uri="openai:audio-translation?audioModel=whisper-1"/>
+  <to uri="openai:audio-translation?audioModel=Systran/faster-whisper-small&amp;
+           baseUrl=http://127.0.0.1:8000/v1"/>
   <log message="English transcript: ${body}"/>
 </route>
 ----
@@ -692,7 +701,8 @@ YAML::
         - to:
             uri: openai:audio-translation
             parameters:
-              audioModel: whisper-1
+              audioModel: Systran/faster-whisper-small
+              baseUrl: http://127.0.0.1:8000/v1
         - log:
             message: "English transcript: ${body}"
 ----
@@ -708,14 +718,14 @@ The audio translation operation accepts the same message body types as transcrip
 * `java.io.InputStream` - Audio data stream
 * `byte[]` - Raw audio bytes
 
-[summary="Table of audioModel, audioPrompt (in English), audioResponseFormat and audioTemperature; no audioLanguage as output is always English",summary-hash=c2675a0a]
+[summary="Table of audioModel, audioPrompt (in English), audioResponseFormat and audioTemperature; no audioLanguage as output is always English",summary-hash=5428c4e7]
 === Audio Translation Parameters
 
 [cols="1,1,1,3"]
 |===
 | Parameter | Type | Default | Description
 
-| `audioModel` | String | | The model to use (e.g., `whisper-1`). Required.
+| `audioModel` | String | | The model to use (e.g., `Systran/faster-whisper-small`). Required.
 | `audioPrompt` | String | | Optional text to guide the model's style. Should be in English.
 | `audioResponseFormat` | String | `json` | Output format: `json`, `text`, `srt`, `verbose_json`, `vtt`.
 | `audioTemperature` | Double | | Sampling temperature (0.0 to 1.0).
@@ -736,12 +746,18 @@ NOTE: The translation operation always outputs English text, so it does not acce
 
 Set `storeFullResponse=true` to keep the complete SDK response in the `CamelOpenAIAudioTranslationResponse` exchange property.
 
-[summary="The audio-speech operation turns the body text into audio as byte[] via /v1/audio/speech, with Content-Type set from the format",summary-hash=cf9c1a25]
+[summary="The audio-speech operation turns the body text into audio as byte[]; OpenAI stops its speech models on January 6 2027, use a server of your own",summary-hash=e251d1a8]
 == Audio Speech (Text-to-Speech) Operation
 
-The `audio-speech` operation synthesizes spoken audio from text using OpenAI's `POST /v1/audio/speech` endpoint. The message body is the input text, and the produced body is the generated audio as a `byte[]`. The `Content-Type` header is set based on the selected response format, so the result chains naturally into `file:`, object storage, or messaging endpoints.
+The `audio-speech` operation synthesizes spoken audio from text with the `POST /v1/audio/speech` endpoint. The message body is the input text, and the produced body is the generated audio as a `byte[]`. The `Content-Type` header is set based on the selected response format, so the result chains naturally into `file:`, object storage, or messaging endpoints.
 
-[summary="Java, XML and YAML example with speechModel=gpt-4o-mini-tts, speechVoice=alloy and speechResponseFormat=mp3 written to a file",summary-hash=9c018fd1]
+[WARNING]
+====
+OpenAI stops all models for this endpoint (`gpt-4o-mini-tts`, `tts-1` and `tts-1-hd`) on *January 6, 2027*, and their replacement is the Realtime API, which this component does not have. The operation still works with an OpenAI-compatible server. The examples on this page use
+https://github.com/speaches-ai/speaches[Speaches], which is open source and runs on your own machine.
+====
+
+[summary="Java, XML and YAML example that writes an mp3 file with the Kokoro model on a local Speaches server",summary-hash=a5ae7c31]
 === Basic Text-to-Speech
 
 [tabs]
@@ -751,7 +767,8 @@ Java::
 [source,java]
 ----
 from("direct:speak")
-    .to("openai:audio-speech?speechModel=gpt-4o-mini-tts&speechVoice=alloy&speechResponseFormat=mp3")
+    .to("openai:audio-speech?speechModel=speaches-ai/Kokoro-82M-v1.0-ONNX"
+        + "&speechVoice=af_heart&baseUrl=http://127.0.0.1:8000/v1")
     .to("file:out?fileName=answer.mp3");
 ----
 
@@ -761,7 +778,8 @@ XML::
 ----
 <route>
   <from uri="direct:speak"/>
-  <to uri="openai:audio-speech?speechModel=gpt-4o-mini-tts&amp;speechVoice=alloy&amp;speechResponseFormat=mp3"/>
+  <to uri="openai:audio-speech?speechModel=speaches-ai/Kokoro-82M-v1.0-ONNX&amp;
+           speechVoice=af_heart&amp;baseUrl=http://127.0.0.1:8000/v1"/>
   <to uri="file:out?fileName=answer.mp3"/>
 </route>
 ----
@@ -777,9 +795,9 @@ YAML::
         - to:
             uri: openai:audio-speech
             parameters:
-              speechModel: gpt-4o-mini-tts
-              speechVoice: alloy
-              speechResponseFormat: mp3
+              speechModel: speaches-ai/Kokoro-82M-v1.0-ONNX
+              speechVoice: af_heart
+              baseUrl: http://127.0.0.1:8000/v1
         - to:
             uri: file:out
             parameters:
@@ -787,7 +805,7 @@ YAML::
 ----
 ====
 
-[summary="Java route: chat-completion answer turned into an mp3 by audio-speech and stored in aws2-s3",summary-hash=acb1d226]
+[summary="Java route: chat-completion answer turned into an mp3 by audio-speech and stored in aws2-s3",summary-hash=a1b3afd1]
 === Chaining Chat Completion into Speech
 
 Turn an LLM answer into an mp3 and drop it on object storage:
@@ -795,23 +813,24 @@ Turn an LLM answer into an mp3 and drop it on object storage:
 [source,java]
 ----
 from("direct:speak")
-    .to("openai:chat-completion?model=gpt-5")
-    .to("openai:audio-speech?speechModel=gpt-4o-mini-tts&speechVoice=alloy&speechResponseFormat=mp3")
+    .to("openai:chat-completion?model=gpt-6-luna")
+    .to("openai:audio-speech?speechModel=speaches-ai/Kokoro-82M-v1.0-ONNX"
+        + "&speechVoice=af_heart&baseUrl=http://127.0.0.1:8000/v1")
     .to("aws2-s3://announcements?keyName=answer-${exchangeId}.mp3");
 ----
 
-[summary="Table of speechModel, speechVoice (alloy, echo, nova...), speechResponseFormat (mp3, opus, aac, flac, wav, pcm), speechSpeed, speechInstructions",summary-hash=1f7186d7]
+[summary="Table of speechModel, speechVoice (alloy, echo, nova...), speechResponseFormat (mp3, opus, aac, flac, wav, pcm), speechSpeed, speechInstructions",summary-hash=366c3ca4]
 === Audio Speech Parameters
 
 [cols="1,1,1,3"]
 |===
 | Parameter | Type | Default | Description
 
-| `speechModel` | String | | The model to use (e.g., `gpt-4o-mini-tts`, `tts-1`, `tts-1-hd`). Required.
-| `speechVoice` | String | `alloy` | The voice to use (e.g., `alloy`, `echo`, `fable`, `onyx`, `nova`, `shimmer`).
+| `speechModel` | String | | The model to use on the server. Required.
+| `speechVoice` | String | `alloy` | The voice to use. The names depend on the model, so set it for other servers than OpenAI.
 | `speechResponseFormat` | String | `mp3` | Audio format: `mp3`, `opus`, `aac`, `flac`, `wav`, `pcm`.
 | `speechSpeed` | Double | | Playback speed from 0.25 to 4.0 (1.0 is normal).
-| `speechInstructions` | String | | Optional instructions to control the voice. Does not work with `tts-1` or `tts-1-hd`.
+| `speechInstructions` | String | | Optional instructions to control the voice. Many models ignore them.
 |===
 
 [summary="Body is the audio as byte[], fully buffered in memory; Content-Type from the HTTP response or derived from speechResponseFormat",summary-hash=3f915531]
@@ -829,7 +848,7 @@ The generated audio is fully buffered into a `byte[]` in memory. This is fine fo
 
 The `image-generation` operation creates images from a text prompt using OpenAI's `POST /v1/images/generations` endpoint. The message body is the prompt, and the produced body is the generated image as a `byte[]` together with a `Content-Type` header, so the result chains straight into `file:`, object storage, or messaging endpoints.
 
-[summary="Java, XML and YAML example with imageModel=gpt-image-1 and imageSize; imagePrompt option or CamelOpenAIImagePrompt header override the body",summary-hash=bab9e1ef]
+[summary="Java, XML and YAML example with imageModel=gpt-image-2.6-flare and imageSize; imagePrompt option or CamelOpenAIImagePrompt header override the body",summary-hash=bab9e1ef]
 === Basic Image Generation
 
 [tabs]
@@ -951,7 +970,7 @@ The multipart file name is kept consistent with that content type: the `CamelFil
 
 That means an image arriving from `file:` or from an object storage component needs no extra configuration. A `byte[]` body of a JPEG or WebP image needs either `CamelFileNameOnly`, `Content-Type` or the `CamelOpenAIMediaType` header, or it will be uploaded as PNG.
 
-[summary="One image as the body, several as a List; base64 decoded to byte[]; CamelOpenAIImageResultCount, RevisedPrompt and token headers; storeFullResponse",summary-hash=e6699b95]
+[summary="One image as the body, several as a List; base64 decoded to byte[]; CamelOpenAIImageResultCount, RevisedPrompt and token headers; storeFullResponse",summary-hash=8503a92c]
 === Image Output
 
 A single image becomes the message body directly, and several images become a `List`, so the common case does not force routes to unwrap a one-element list. Images returned as base64 are decoded into `byte[]`, and images returned as URLs stay as `String`.
@@ -973,5 +992,5 @@ Set `storeFullResponse=true` to keep the complete SDK response in the `CamelOpen
 
 [NOTE]
 ====
-Generated images are fully buffered into memory as `byte[]`. Requesting several large, high-quality images in a single exchange multiplies that cost, so prefer the `url` response format on `dall-e-2` and `dall-e-3` when the route only needs to pass a reference along.
+Generated images are fully buffered into memory as `byte[]`. Requesting several large, high-quality images in a single exchange multiplies that cost, so prefer the `url` response format when your server supports it and the route only needs to pass a reference along.
 ====
