@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.kafka;
 
+import java.io.IOException;
+import java.security.GeneralSecurityException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -24,7 +26,9 @@ import java.util.Objects;
 import java.util.Properties;
 import java.util.concurrent.ExecutorService;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
+import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.component.kafka.consumer.KafkaManualCommit;
@@ -722,6 +726,82 @@ public class KafkaConfiguration implements Cloneable, HeaderFilterStrategyAware 
                 addPropertyIfNotNull(props, SslConfigs.SSL_TRUSTSTORE_LOCATION_CONFIG, location);
                 addPropertyIfNotEmpty(props, SslConfigs.SSL_TRUSTSTORE_PASSWORD_CONFIG, keyStore.getPassword());
             }
+        }
+    }
+
+    /**
+     * Makes the Kafka client use the SSLContext of the sslContextParameters, when these have key or trust settings that
+     * the ssl properties cannot hold: a TrustManager or KeyStore object, or a class with its own createSSLContext. In
+     * all other cases the properties are not changed.
+     *
+     * @param props        the final properties of the Kafka client
+     * @param camelContext the CamelContext to create the SSLContext with
+     */
+    void configureSslEngineFactory(Properties props, CamelContext camelContext) {
+        if (sslContextParameters == null || props.containsKey(SslConfigs.SSL_ENGINE_FACTORY_CLASS_CONFIG)
+                || !isSsl(props.getProperty(CommonClientConfigs.SECURITY_PROTOCOL_CONFIG))) {
+            return;
+        }
+
+        boolean ownSslContext = overridesCreateSSLContext(sslContextParameters);
+        KeyManagersParameters keyManagers = sslContextParameters.getKeyManagers();
+        TrustManagersParameters trustManagers = sslContextParameters.getTrustManagers();
+        boolean keyObject = ownSslContext || keyManagers != null && hasKeyStoreObject(keyManagers.getKeyStore());
+        boolean trustObject = ownSslContext || trustManagers != null
+                && (trustManagers.getTrustManager() != null || hasKeyStoreObject(trustManagers.getKeyStore()));
+
+        // the stores of the endpoint options and the additional properties replace those of the sslContextParameters
+        boolean keyOption = ObjectHelper.isNotEmpty(getSslKeystoreLocation())
+                || hasAdditionalProperty(SslConfigs.SSL_KEYSTORE_LOCATION_CONFIG, SslConfigs.SSL_KEYSTORE_KEY_CONFIG);
+        boolean trustOption = ObjectHelper.isNotEmpty(getSslTruststoreLocation())
+                || hasAdditionalProperty(SslConfigs.SSL_TRUSTSTORE_LOCATION_CONFIG,
+                        SslConfigs.SSL_TRUSTSTORE_CERTIFICATES_CONFIG);
+        if ((!keyObject || keyOption) && (!trustObject || trustOption)) {
+            return;
+        }
+        if (keyOption || trustOption) {
+            throw new IllegalArgumentException(
+                    "The " + (keyOption ? "key store" : "trust store")
+                                               + " of the Kafka ssl options cannot be combined with sslContextParameters that have a"
+                                               + " TrustManager or KeyStore object, or create their own SSLContext:"
+                                               + " configure it on the sslContextParameters instead");
+        }
+
+        try {
+            props.put(CamelSslEngineFactory.SSL_CONTEXT_CONFIG, sslContextParameters.createSSLContext(camelContext));
+        } catch (GeneralSecurityException | IOException e) {
+            throw new RuntimeCamelException("Failed to create the SSLContext of sslContextParameters", e);
+        }
+        props.put(SslConfigs.SSL_ENGINE_FACTORY_CLASS_CONFIG, CamelSslEngineFactory.class);
+    }
+
+    private static boolean isSsl(String securityProtocol) {
+        return SecurityProtocol.SSL.name().equals(securityProtocol)
+                || SecurityProtocol.SASL_SSL.name().equals(securityProtocol);
+    }
+
+    /**
+     * Whether the store is given as a KeyStore object, set directly or as a bean in the registry, and not as a file.
+     */
+    private static boolean hasKeyStoreObject(KeyStoreParameters keyStore) {
+        return keyStore != null && (keyStore.getResource() == null || keyStore.getResource().startsWith("ref:"));
+    }
+
+    private boolean hasAdditionalProperty(String... names) {
+        return getAdditionalProperties() != null
+                && Stream.of(names).anyMatch(name -> getAdditionalProperties().get(name) != null);
+    }
+
+    private static boolean overridesCreateSSLContext(SSLContextParameters sslContextParameters) {
+        Class<?> type = sslContextParameters.getClass();
+        if (type == SSLContextParameters.class) {
+            return false;
+        }
+        try {
+            return type.getMethod("createSSLContext", CamelContext.class).getDeclaringClass() != SSLContextParameters.class;
+        } catch (NoSuchMethodException e) {
+            // no reflection metadata for the subclass (native image): its SSLContext is right in any case
+            return true;
         }
     }
 
