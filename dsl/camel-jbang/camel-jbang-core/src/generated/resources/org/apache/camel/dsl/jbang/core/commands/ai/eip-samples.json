@@ -127,6 +127,12 @@
       "yaml": "- route:\n    from:\n      uri: jms:topic:product.changes\n      steps:\n        - bean:\n            ref: productCache\n            method: \"delete('product-${header.productId}')\"\n"
     }
   ],
+  "changeDataCapture": [
+    {
+      "source": "change-data-capture.adoc",
+      "yaml": "- route:\n    from:\n      uri: debezium-postgres:orders\n      parameters:\n        tableIncludeList: public.orders\n        slotName: orders\n        offsetStorageFileName: data\/orders.dat\n      steps:\n        - log:\n            message: \"${header.CamelDebeziumOperation}: ${body}\"\n"
+    }
+  ],
   "choice": [
     {
       "source": "choice-eip.adoc",

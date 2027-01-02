@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="250" viewBox="0 0 900 250" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>An application writes to the table orders in a database. The database writes each change into its log. Debezium, which runs inside Camel, reads this log, and the route gets one message for each change. Debezium saves its position in a file, so that it goes on from there after a restart.</title>
+  <defs>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3e8635"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c9190b"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0066cc"/></marker>
+  </defs>
+  <rect x="0" y="0" width="900" height="250" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="900" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="900" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="900" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="14" font-weight="600" fill="#151515">Each change in the table becomes a message in your route</text>
+  <rect x="15" y="80" width="140" height="56" rx="6" fill="#ffffff" stroke="#8a8d90" stroke-width="1.5"/>
+  <text x="85.0" y="104.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Your application</text>
+  <text x="85.0" y="121.5" font-size="13" fill="#151515" text-anchor="middle">INSERT, UPDATE …</text>
+  <rect x="205" y="80" width="140" height="56" rx="6" fill="#ffffff" stroke="#8a8d90" stroke-width="1.5"/>
+  <text x="275.0" y="104.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Database</text>
+  <text x="275.0" y="121.5" font-size="13" fill="#151515" text-anchor="middle">table orders</text>
+  <rect x="205" y="176" width="140" height="46" rx="6" fill="#eef7ea" stroke="#3e8635" stroke-width="1.5"/>
+  <text x="275.0" y="204.0" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Log of the database</text>
+  <rect x="425" y="60" width="460" height="176" rx="8" fill="#ffffff" stroke="#0066cc" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="440" y="80" font-size="13" font-weight="600" fill="#0066cc">Camel application</text>
+  <rect x="445" y="100" width="130" height="56" rx="6" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5"/>
+  <text x="510.0" y="124.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Debezium</text>
+  <text x="510.0" y="141.5" font-size="13" fill="#151515" text-anchor="middle">reads the log</text>
+  <rect x="645" y="100" width="220" height="56" rx="6" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5"/>
+  <text x="755.0" y="124.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Your route</text>
+  <text x="755.0" y="141.5" font-size="13" fill="#151515" text-anchor="middle">one message for each change</text>
+  <rect x="445" y="182" width="130" height="40" rx="6" fill="#eef7ea" stroke="#3e8635" stroke-width="1.5"/>
+  <text x="510.0" y="207.0" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Position file</text>
+  <line x1="155" y1="108" x2="201" y2="108" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <line x1="275" y1="136" x2="275" y2="172" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <path d="M 345 199 L 395 199 L 395 128 L 441 128" fill="none" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <line x1="575" y1="128" x2="641" y2="128" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <line x1="510" y1="156" x2="510" y2="178" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <text x="645" y="196" font-size="13" font-weight="400" fill="#6a6e73">c  new row       u  changed row</text>
+  <text x="645" y="216" font-size="13" font-weight="400" fill="#6a6e73">d  deleted row   r  was there at the start</text>
+</svg>
