@@ -320,20 +320,9 @@ class TestsTab extends AbstractTableTab {
                 lines.add(Line.from(Span.raw("")));
                 addField(lines, "Error", result.getString("error"), Theme.error());
             }
-            JsonArray integrations = result.getCollection("integrations");
-            if (integrations != null) {
-                for (Object o : integrations) {
-                    if (o instanceof JsonObject jo && jo.getString("tail") != null) {
-                        lines.add(Line.from(Span.raw("")));
-                        lines.add(Line.from(Span.styled(" The end of the log of " + jo.getString("name") + " (pid "
-                                                        + jo.get("pid") + "):",
-                                Theme.label())));
-                        for (String l : jo.getString("tail").split("\\R")) {
-                            lines.add(Line.from(Span.raw("   " + l)));
-                        }
-                    }
-                }
-            }
+            // in the result of the failed test, or of the run when it has no result of a test, such as after a timeout
+            addIntegrationLogs(lines, failed);
+            addIntegrationLogs(lines, result);
             String output = result.getString("output");
             if (output != null) {
                 lines.add(Line.from(Span.raw("")));
@@ -357,6 +346,25 @@ class TestsTab extends AbstractTableTab {
             }
         }
         return lines;
+    }
+
+    /** The end of the log of each integration that the test started, when the result has them. */
+    private static void addIntegrationLogs(List<Line> lines, JsonObject result) {
+        JsonArray integrations = result != null ? result.getCollection("integrations") : null;
+        if (integrations == null) {
+            return;
+        }
+        for (Object o : integrations) {
+            if (o instanceof JsonObject jo && jo.getString("tail") != null) {
+                String name = jo.getString("name") != null ? jo.getString("name") : "the integration";
+                lines.add(Line.from(Span.raw("")));
+                lines.add(Line.from(Span.styled(" The end of the log of " + name + " (pid " + jo.get("pid") + "):",
+                        Theme.label())));
+                for (String l : jo.getString("tail").split("\\R")) {
+                    lines.add(Line.from(Span.raw("   " + l)));
+                }
+            }
+        }
     }
 
     private static void addField(List<Line> lines, String label, String value, Style style) {

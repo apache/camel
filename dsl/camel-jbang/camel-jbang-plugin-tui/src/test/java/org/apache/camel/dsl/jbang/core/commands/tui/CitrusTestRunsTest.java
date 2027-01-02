@@ -84,16 +84,21 @@ class CitrusTestRunsTest {
         test.put("action", "http:receive-response");
         test.put("error", "Values not equal for header element 'status', expected '200' but was '500'");
         test.put("cause", "Connection refused");
+        // camel test run has the log of the integrations in the result of the failed test (CAMEL-28439)
+        test.put("integrations", integrations());
+        JsonObject result = new JsonObject();
+        result.put("status", "failed");
+        result.put("results", new JsonArray(List.of(test)));
+        result.put("log", log.toString());
+        return result;
+    }
+
+    private static JsonArray integrations() {
         JsonObject integration = new JsonObject();
         integration.put("name", "orders");
         integration.put("pid", 4711L);
         integration.put("tail", "ERROR Failed delivery for exchange\nCaused by: boom");
-        JsonObject result = new JsonObject();
-        result.put("status", "failed");
-        result.put("results", new JsonArray(List.of(test)));
-        result.put("integrations", new JsonArray(List.of(integration)));
-        result.put("log", log.toString());
-        return result;
+        return new JsonArray(List.of(integration));
     }
 
     @Test
@@ -148,6 +153,23 @@ class CitrusTestRunsTest {
                 "Caused by: boom",
                 "The end of the log of the test (.citrus-jbang/test-run.log):",
                 "ERROR action http:receive-response failed");
+    }
+
+    @Test
+    void aRunWithoutTheResultOfATestShowsTheLogOfTheIntegrationToo(@TempDir Path dir) {
+        // a test that timed out: the log of the integration is in the result of the run
+        JsonObject result = new JsonObject();
+        result.put("status", "timeout");
+        result.put("error", "The test did not end in 300 seconds");
+        result.put("integrations", integrations());
+        CitrusTestRuns runs = runs((folder, file, timeout) -> result, Runnable::run);
+
+        CitrusTestRuns.Run run = runs.run("orders", List.of("test/orders.citrus.it.yaml"), () -> dir).get(0);
+
+        assertThat(text(TestsTab.detailLines(run))).contains(
+                "Error: The test did not end in 300 seconds",
+                "The end of the log of orders (pid 4711):",
+                "Caused by: boom");
     }
 
     @Test
