@@ -17,7 +17,7 @@ control over the local Camel integrations -- running and stopping them, changing
 them and running commands.
 ====
 
-image::jbang/camel-tui-overview.png[TUI Overview showing multiple routes]
+image::jbang/camel-tui-overview.png["The Overview with three running integrations: their state, messages per second and response times in a table, the message rate of the selected orders integration as a chart, and the end of its log"]
 
 [summary="Links to the TUI pages: getting started, source editor, diagram, observing, AI panel (F8), AI agents over MCP and ACP, themes, recordings",summary-hash=a3061f41]
 == Key Features
