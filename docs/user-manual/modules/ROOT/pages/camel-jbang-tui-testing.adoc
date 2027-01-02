@@ -212,7 +212,7 @@ fail in the second route after the first one has completed.
 
 image::jbang/camel-tui-chaos-explore.png["The exploration of the chaos example on the Chaos tab: six experiments in five minutes on a strip of time, and the failed one in detail: 2 orders lost at the dead letter channel"]
 
-[summary="Tests tab: Citrus test runs with outcome, action steps as arrows, error and logs; camel test run --json, one at a time; r rerun, c clear",summary-hash=2d844f65]
+[summary="Tests tab: Citrus test runs with outcome, action steps as arrows, error and logs; camel test run --json, one at a time; r rerun, c clear",summary-hash=53054dee]
 == Tests
 
 The Tests tab (under More > Project) has the xref:camel-jbang-test.adoc[Citrus tests] run from the run options form,
@@ -228,6 +228,8 @@ Below the table, the selected run starts with the steps of the test on one line,
 
 The finally actions follow, such as the `camel:cli:stop` with which Citrus stops the integration. When the steps do not
 fit the line, the first ones are left out, so you always see the action that runs or failed.
+
+image::jbang/camel-tui-tests.png["A failed Citrus test on the Tests tab: the three actions that passed in green, a red arrow into the one that failed, dotted arrows into the skipped ones, and the error: expected 'paid' but was 'pending'"]
 
 The steps come from the test log as the actions end. The names of those to come are read from the test file, or from the
 report of an earlier run of the test.

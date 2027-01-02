@@ -172,13 +172,13 @@ integration, and `camel get timeline` shows the same from the command line
 The Inspect tab (key `8`) lets you step through an exchange processor by processor, like scrubbing through a video
 of the message's journey, to see what Camel does with your data at every step.
 
-[summary="Inspect shows the last completed exchange across routes; f keeps it; steps with direction, route, node id, BHPV change letters and elapsed time",summary-hash=7b27041f]
+[summary="Inspect shows the last completed exchange across routes; F5 refresh, f follow; steps with direction, route, node id, BHPV change letters and elapsed time",summary-hash=ee758612]
 === History of Last Exchange
 
 When you open the Inspect tab, it shows the last completed message: the exchange that finished last, with the steps
-of the routes it reached downstream (over direct, seda, kafka, and so on). Only that one message is kept: the next one
-that completes replaces it. `f` keeps the message shown instead of following the last one, and `f` again follows
-again. To see many recent exchanges, turn on tracing (see <<_live_tracing,Live Tracing>>).
+of the routes it reached downstream (over direct, seda, kafka, and so on). The tab stays on that message while you read
+it. `F5` shows the message that completed last by now, and `f` turns follow on or off: with follow on, the tab always
+shows the last one. To see many recent exchanges, turn on tracing (see <<_live_tracing,Live Tracing>>).
 
 The top panel lists every processing step with:
 
@@ -190,6 +190,8 @@ The top panel lists every processing step with:
 
 Select a step with arrow keys, and the detail panel below shows the full exchange state:
 body content, headers, properties, and variables at that exact point in the processing chain.
+
+image::jbang/camel-tui-inspect.png["The steps of an order through the checkout and warehouse routes, and one step in detail: its three headers, and the body, which is now the pick list that the step before made"]
 
 [summary="Keys b, h, p, v toggle body, headers, properties, variables; w wrap, n labels; t tries the step message in the Transform tab",summary-hash=91cd8d90]
 === Controlling What You See
