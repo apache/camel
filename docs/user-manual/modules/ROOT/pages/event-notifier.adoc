@@ -34,14 +34,14 @@ public class FailureNotifier extends EventNotifierSupport {
 
 IMPORTANT: An error that the route handles, such as with a xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel] or `handled(true)`, is no `ExchangeFailed` event. Use `ExchangeFailureHandled` for these.
 
-[summary="BindToRegistry, a Spring or CDI bean, or addEventNotifier in Java",summary-hash=e3ca147c]
+[summary="BindToRegistry, a Spring or CDI bean, or addEventNotifier in Java",summary-hash=f3481e26]
 == Add It to Your Application
 
 [cols="1,3",options="header"]
 |===
 | Runtime | How
 | Camel CLI | `@BindToRegistry` on the class, as above
-| Camel Main | `main.bind("failures", new FailureNotifier())`. `@BindToRegistry` on the class is not enough.
+| Camel Main | `@BindToRegistry` on the class, in a package that Camel scans, or `main.bind("failures", new FailureNotifier())`
 | Spring Boot | `@Component` on the class
 | Java | `context.getManagementStrategy().addEventNotifier(new FailureNotifier())`
 |===

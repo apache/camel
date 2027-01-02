@@ -10,7 +10,7 @@ This page is for advanced users: library and platform authors, and authors of te
 application usually needs none of them: route configuration, xref:exception-clause.adoc[error handling] and the
 xref:components:eips:intercept.adoc[Intercept] EIP cover most needs inside the routes.
 
-[summary="Table of extension points and how each is registered: ContextServicePlugin, OnCamelContext callbacks, SendHook, StepHook, SimpleFunction",summary-hash=e345c49c]
+[summary="Table of extension points and how each is registered: ContextServicePlugin, OnCamelContext callbacks, SendHook, StepHook, SimpleFunction",summary-hash=05b458f5]
 == Overview
 
 [cols="2,3,3",options="header"]
@@ -85,8 +85,8 @@ xref:components:eips:intercept.adoc[Intercept] EIP cover most needs inside the r
 | See <<_class_and_resource_resolvers>>
 |===
 
-NOTE: With Camel Main and Camel CLI, `@BindToRegistry` on the class is not enough for an `InterceptStrategy`, a `LifecycleStrategy` or a
-`RoutePolicyFactory`. Camel does not use it, and there is no message. Add it in a `CamelConfiguration` class with the method of the table.
+NOTE: With Camel Main and Camel CLI, `@BindToRegistry` on the class is enough for most of these types, such as an `InterceptStrategy`, a
+`LifecycleStrategy` or a `RoutePolicyFactory`. For the exceptions, see xref:camelcontext-autoconfigure.adoc#_when_the_bean_is_not_used[When the Bean Is Not Used].
 
 [summary="Set up a library in every CamelContext via META-INF/services and ServiceLoader; load, onReload and unload; exceptions logged at WARN, undefined order",summary-hash=eb6de2eb]
 == ContextServicePlugin

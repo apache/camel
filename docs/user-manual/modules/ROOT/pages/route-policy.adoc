@@ -182,7 +182,7 @@ public class TimePolicy extends RoutePolicySupport {
 
 To control the route, call `suspendOrStopConsumer(route.getConsumer())` and `resumeOrStartConsumer(route.getConsumer())`.
 
-[summary="RoutePolicyFactory: a policy for each route, or for the routes of a group",summary-hash=94ad6d46]
+[summary="RoutePolicyFactory: a policy for each route, or for the routes of a group",summary-hash=487858c6]
 == [[_using_routepolicyfactory]]A Policy for All Routes
 
 With a `RoutePolicyFactory`, you do not have to set the policy on each route. Camel asks the factory for a policy once for each route. This one gives a policy to the routes of the xref:route-group.adoc[group] `audit` only:
@@ -205,7 +205,7 @@ public class AuditPolicyFactory implements RoutePolicyFactory {
 [cols="1,3",options="header"]
 |===
 | Runtime | How to add the factory
-| Camel Main, Camel CLI | In Java, `context.addRoutePolicyFactory(new AuditPolicyFactory())` in a class that implements xref:camelcontext.adoc[CamelConfiguration]. In XML and YAML, as a bean. `@BindToRegistry` on the class is not enough.
+| Camel Main, Camel CLI | `@BindToRegistry` on the class. In XML and YAML, as a bean. Or in Java, `context.addRoutePolicyFactory(new AuditPolicyFactory())` in a class that implements xref:camelcontext.adoc[CamelConfiguration].
 | Spring Boot | `@Component` on the class
 | Quarkus | `@ApplicationScoped` on the class
 |===

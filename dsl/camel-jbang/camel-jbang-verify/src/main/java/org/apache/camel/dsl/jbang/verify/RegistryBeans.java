@@ -34,10 +34,11 @@ import java.util.regex.Pattern;
  * with no route naming them, and applies them to every route. The models do not have what such a bean does, so a bean
  * leaves the routes checked only when verify can tell that it is not one.
  * <p>
- * Camel Main looks most of these types up once, while it configures the {@code CamelContext}
- * ({@code DefaultConfigurationConfigurer.afterConfigure}): an {@code InterceptStrategy}, a {@code RoutePolicyFactory},
- * an {@code EventNotifier}, a {@code LogListener}, a {@code LifecycleStrategy}, a {@code ProcessorFactory} and the
- * like. Spring Boot calls the same method with its beans. Camel looks up others as it builds and starts the routes: a
+ * Camel Main looks most of these types up while it configures the {@code CamelContext}
+ * ({@code DefaultConfigurationConfigurer.afterConfigure}), and again after the auto configuration and after the routes
+ * are loaded ({@code configureBoundServices}): an {@code InterceptStrategy}, a {@code RoutePolicyFactory}, an
+ * {@code EventNotifier}, a {@code LogListener}, a {@code LifecycleStrategy}, a {@code ProcessorFactory} and the like.
+ * Spring Boot calls the same method with its beans. Camel looks up others as it builds and starts the routes: a
  * {@code CamelConfiguration}, a {@code ComponentCustomizer}, a {@code RouteBuilderLifecycleStrategy}, the
  * {@code OnCamelContextStarted} handlers and the like, and the route builders. Whether a bean of a route file is bound
  * before Camel Main looks the first ones up depends on the runtime and the DSL, so the rule holds however the bean is
