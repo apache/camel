@@ -105,6 +105,7 @@ public class DataLakeProducer extends DefaultProducer {
     private void setResponse(final Exchange exchange, final DataLakeOperationResponse dataLakeOperationResponse) {
         exchange.getMessage().setBody(dataLakeOperationResponse.getBody());
         exchange.getMessage().getHeaders().putAll(dataLakeOperationResponse.getHeaders());
+        DataLakeExchangeHeaders.rememberContentMd5(exchange, dataLakeOperationResponse.getHeaders());
     }
 
     private DataLakeOperationsDefinition determineOperation(final Exchange exchange) {

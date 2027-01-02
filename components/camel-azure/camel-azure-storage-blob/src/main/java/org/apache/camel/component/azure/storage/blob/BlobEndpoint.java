@@ -194,6 +194,7 @@ public class BlobEndpoint extends ScheduledPollEndpoint implements EndpointServi
 
         message.setBody(response.getBody());
         message.setHeaders(response.getHeaders());
+        BlobExchangeHeaders.rememberContentMd5(exchange, response.getHeaders());
     }
 
     /**

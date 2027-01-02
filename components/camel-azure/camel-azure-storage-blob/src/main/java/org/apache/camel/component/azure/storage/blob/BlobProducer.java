@@ -183,6 +183,7 @@ public class BlobProducer extends DefaultProducer {
     private void setResponse(final Exchange exchange, final BlobOperationResponse blobOperationResponse) {
         exchange.getMessage().setBody(blobOperationResponse.getBody());
         exchange.getMessage().getHeaders().putAll(blobOperationResponse.getHeaders());
+        BlobExchangeHeaders.rememberContentMd5(exchange, blobOperationResponse.getHeaders());
     }
 
     @Override
