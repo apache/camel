@@ -310,7 +310,7 @@ The last lines say that the test passed. Change `orders.large` to `5000`, and ru
 which answer was not the expected one. The tests are written with https://citrusframework.org/[Citrus], see
 xref:camel-jbang-test.adoc[Testing Plugin]. For unit tests in Java, see xref:testing.adoc[Testing].
 
-[summary="camel export --runtime=spring-boot, quarkus or camel-main creates a Maven project with the route, the properties and the test",summary-hash=df30224e]
+[summary="camel export --runtime=spring-boot, quarkus or camel-main creates a Maven project with the route, the properties and the test",summary-hash=72a5a6ee]
 == 7. Export it to a project
 
 Up to here you needed no project. When you want one, to build it with Maven, add Java code or deploy it, `camel export` makes
@@ -322,21 +322,21 @@ Spring Boot::
 +
 [source,bash]
 ----
-$ camel export --runtime=spring-boot --gav=com.acme:orders:1.0 --dir=../orders-app
+$ camel export . --runtime=spring-boot --gav=com.acme:orders:1.0 --dir=../orders-app
 ----
 
 Quarkus::
 +
 [source,bash]
 ----
-$ camel export --runtime=quarkus --gav=com.acme:orders:1.0 --dir=../orders-app
+$ camel export . --runtime=quarkus --gav=com.acme:orders:1.0 --dir=../orders-app
 ----
 
 Camel Main::
 +
 [source,bash]
 ----
-$ camel export --runtime=camel-main --gav=com.acme:orders:1.0 --dir=../orders-app
+$ camel export . --runtime=camel-main --gav=com.acme:orders:1.0 --dir=../orders-app
 ----
 ====
 

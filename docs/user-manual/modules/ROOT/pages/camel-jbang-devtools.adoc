@@ -339,7 +339,7 @@ The xref:components::stream-component.adoc[Stream component] reads from _System 
 
 Use `stream:in?readLine=false` for raw mode.
 
-[summary="camel export --runtime=camel-main --gav --directory to a Maven project for IDEA, VS Code or Eclipse code completion",summary-hash=17e61f11]
+[summary="camel export --runtime=camel-main --gav --directory to a Maven project for IDEA, VS Code or Eclipse code completion",summary-hash=048cfd88]
 == Editing code in an IDE
 
 To work on an integration in IDEA, VS Code or Eclipse, with code completion of the Camel classes, export it to a Maven
@@ -347,7 +347,7 @@ project and open the project in your IDE (see xref:camel-jbang-projects.adoc[Exp
 
 [source,bash]
 ----
-$ camel export --runtime=camel-main --gav=com.foo:acme:1.0-SNAPSHOT --directory=../myproject
+$ camel export . --runtime=camel-main --gav=com.foo:acme:1.0-SNAPSHOT --directory=../myproject
 ----
 
 [summary="jbang edit -b with //DEPS comments for IDE project setup, Camel BOM @pom first; camel run modeline deprecated, use camel.jbang.dependencies or --dep",summary-hash=6edaf492]

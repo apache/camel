@@ -29,16 +29,16 @@ The routes are the same on every runtime, and so are most of the `camel.*` optio
 The xref:camel-jbang.adoc[Camel CLI] is a development tool, not a runtime for production. Use it to write and run the
 routes, and then export them to a project for one of the runtimes above.
 
-[summary="camel export --runtime=spring-boot, quarkus or camel-main to a Maven project with the Maven Wrapper and a readme",summary-hash=f2216fc0]
+[summary="camel export --runtime=spring-boot, quarkus or camel-main to a Maven project with the Maven Wrapper and a readme",summary-hash=b5d4d8c0]
 == From a route to a project
 
 `camel export` turns route files into a Maven project, for the runtime you choose:
 
 [source,bash]
 ----
-camel export --runtime=spring-boot --gav=com.foo:acme:1.0-SNAPSHOT
-camel export --runtime=quarkus --gav=com.foo:acme:1.0-SNAPSHOT
-camel export --runtime=camel-main --gav=com.foo:acme:1.0-SNAPSHOT
+camel export . --runtime=spring-boot --gav=com.foo:acme:1.0-SNAPSHOT --dir=../acme
+camel export . --runtime=quarkus --gav=com.foo:acme:1.0-SNAPSHOT --dir=../acme
+camel export . --runtime=camel-main --gav=com.foo:acme:1.0-SNAPSHOT --dir=../acme
 ----
 
 The project builds with the Maven Wrapper that comes with it (`./mvnw package`), and its `readme.md` tells how to run it

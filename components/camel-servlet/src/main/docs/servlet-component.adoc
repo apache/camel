@@ -192,7 +192,7 @@ For example, to define a route that exposes an HTTP service under the path `/ser
 </web-app>
 ----
 
-[summary="The servlet creates no CamelContext and answers 404 without a consumer; Spring Boot WAR via camel export --packaging=war, or ContextLoaderListener",summary-hash=46f8cfb4]
+[summary="The servlet creates no CamelContext and answers 404 without a consumer; Spring Boot WAR via camel export --packaging=war, or ContextLoaderListener",summary-hash=451819b4]
 ==== Starting the CamelContext in a WAR
 
 `CamelHttpTransportServlet` does not create a `CamelContext`. It passes each request to a servlet consumer of a running
@@ -206,7 +206,7 @@ xref:manual::camel-jbang-projects.adoc#_packaging_a_spring_boot_application_as_a
 
 [source,bash]
 ----
-camel export --runtime=spring-boot --packaging=war --gav=com.foo:acme:1.0-SNAPSHOT
+camel export . --runtime=spring-boot --packaging=war --gav=com.foo:acme:1.0-SNAPSHOT
 ----
 
 A legacy application with routes in Spring XML can start the `CamelContext` with the Spring `ContextLoaderListener`
