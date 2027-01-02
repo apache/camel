@@ -2875,7 +2875,8 @@ public abstract class AbstractCamelContext extends BaseService
             }
         }
         if (runtimeEndpointRegistry != null) {
-            if (runtimeEndpointRegistry instanceof EventNotifier en && getManagementStrategy() != null) {
+            if (runtimeEndpointRegistry instanceof EventNotifier en && getManagementStrategy() != null
+                    && !getManagementStrategy().getEventNotifiers().contains(en)) {
                 getManagementStrategy().addEventNotifier(en);
             }
             addService(runtimeEndpointRegistry, true, true);
@@ -2883,7 +2884,8 @@ public abstract class AbstractCamelContext extends BaseService
 
         // register error registry as event notifier so it captures exchange failure events
         ErrorRegistry errorRegistry = getErrorRegistry();
-        if (errorRegistry instanceof EventNotifier en && getManagementStrategy() != null) {
+        if (errorRegistry instanceof EventNotifier en && getManagementStrategy() != null
+                && !getManagementStrategy().getEventNotifiers().contains(en)) {
             getManagementStrategy().addEventNotifier(en);
         }
 
