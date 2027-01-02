@@ -25,9 +25,9 @@ public class MongoDbConnectorEmbeddedDebeziumConfiguration
     @UriParam(label = LABEL_NAME, description = "A comma-separated list of key-value pairs that are appended to the MBean object name. Keys must be valid JMX ObjectName property keys. For example: k1=v1,k2=v2")
     private String customMetricTags;
     @UriParam(label = LABEL_NAME, description = "Database connection string.")
+    @Metadata(required = true)
     private String mongodbConnectionString;
     @UriParam(label = LABEL_NAME, description = "Password to be used when connecting to MongoDB, if necessary.", secret = true)
-    @Metadata(required = true)
     private String mongodbPassword;
     @UriParam(label = LABEL_NAME, description = "This class must implement the 'MongoDbAuthProvider' interface and is called on each app boot to provide the MongoDB credentials from the provided config.", defaultValue = "io.debezium.connector.mongodb.connection.DefaultMongoDbAuthProvider")
     private String mongodbAuthenticationClass = "io.debezium.connector.mongodb.connection.DefaultMongoDbAuthProvider";
@@ -1729,8 +1729,8 @@ public class MongoDbConnectorEmbeddedDebeziumConfiguration
 
     @Override
     protected ConfigurationValidation validateConnectorConfiguration() {
-        if (isFieldValueNotSet(mongodbPassword)) {
-        	return ConfigurationValidation.notValid("Required field 'mongodbPassword' must be set.");
+        if (isFieldValueNotSet(mongodbConnectionString)) {
+        	return ConfigurationValidation.notValid("Required field 'mongodbConnectionString' must be set.");
         }
         if (isFieldValueNotSet(topicPrefix)) {
         	return ConfigurationValidation.notValid("Required field 'topicPrefix' must be set.");

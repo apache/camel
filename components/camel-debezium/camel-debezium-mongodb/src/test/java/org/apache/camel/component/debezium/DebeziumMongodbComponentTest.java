@@ -68,6 +68,7 @@ public class DebeziumMongodbComponentTest {
     void testIfCreatesComponentWithExternalConfiguration() throws Exception {
         final MongoDbConnectorEmbeddedDebeziumConfiguration configuration = new MongoDbConnectorEmbeddedDebeziumConfiguration();
         configuration.setName("test_config");
+        configuration.setMongodbConnectionString("mongodb://localhost:27017/?replicaSet=rs0");
         configuration.setMongodbUser("test_db");
         configuration.setMongodbPassword("pwd");
         configuration.setOffsetStorageFileName("target/offset-file");

@@ -1568,6 +1568,7 @@ public interface DebeziumMongodbEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
+         * Required: true
          * Group: mongodb
          * 
          * @param mongodbConnectionString the value to set
@@ -1646,7 +1647,6 @@ public interface DebeziumMongodbEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Required: true
          * Group: mongodb
          * 
          * @param mongodbPassword the value to set
