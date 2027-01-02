@@ -937,6 +937,9 @@ public class LangChain4jAgentProducer extends DefaultProducer {
             if (props.containsKey("oauthProfile")) {
                 def.setOauthProfile(props.get("oauthProfile"));
             }
+            if (props.containsKey("protocolVersion")) {
+                def.setProtocolVersion(props.get("protocolVersion"));
+            }
 
             // Collect environment variables (environment.<key>=<value>)
             Map<String, String> environment = new LinkedHashMap<>();

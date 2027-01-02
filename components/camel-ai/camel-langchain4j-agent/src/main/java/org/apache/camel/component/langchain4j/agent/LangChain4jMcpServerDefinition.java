@@ -65,6 +65,7 @@ public class LangChain4jMcpServerDefinition {
     private boolean logRequests;
     private boolean logResponses;
     private String oauthProfile;
+    private String protocolVersion;
 
     /**
      * Gets the server name (used for identification and as the MCP client key).
@@ -195,6 +196,22 @@ public class LangChain4jMcpServerDefinition {
     }
 
     /**
+     * Gets the MCP protocol version to use with the server, or null to detect it.
+     */
+    public String getProtocolVersion() {
+        return protocolVersion;
+    }
+
+    /**
+     * Sets the MCP protocol version to use with the server. By default the client detects it, and first sends a request
+     * of the newest version. An older server can stop on that request, as it does not know it. With 2025-11-25 or
+     * 2024-11-05 the client does not send it; with another older version it still does.
+     */
+    public void setProtocolVersion(String protocolVersion) {
+        this.protocolVersion = protocolVersion;
+    }
+
+    /**
      * Builds an {@link McpClient} from this definition.
      *
      * @param  camelContext             the CamelContext for resolving OAuth profiles (may be null if no oauthProfile is
@@ -212,6 +229,9 @@ public class LangChain4jMcpServerDefinition {
 
         if (serverName != null) {
             clientBuilder.key(serverName);
+        }
+        if (protocolVersion != null) {
+            clientBuilder.protocolVersion(protocolVersion);
         }
 
         return clientBuilder.build();
