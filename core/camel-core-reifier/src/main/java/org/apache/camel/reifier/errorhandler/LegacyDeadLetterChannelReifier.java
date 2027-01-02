@@ -65,12 +65,20 @@ public class LegacyDeadLetterChannelReifier extends LegacyDefaultErrorHandlerRei
     }
 
     private Processor createDeadLetterChannelProcessor(String uri) {
+        // an error handler is created for each step of the route, and they share the processor, so the route has one
+        // producer to the dead letter endpoint and not one for each step
+        Processor answer = route.getDeadLetterProcessor(uri);
+        if (answer != null) {
+            return answer;
+        }
         // wrap in our special safe fallback error handler if sending to
         // dead letter channel fails
         Processor child = new SendProcessor(camelContext.getEndpoint(uri), ExchangePattern.InOnly);
         // force MEP to be InOnly so when sending to DLQ we would not expect
         // a reply if the MEP was InOut
-        return new FatalFallbackErrorHandler(child, true);
+        answer = new FatalFallbackErrorHandler(child, true);
+        route.setDeadLetterProcessor(uri, answer);
+        return answer;
     }
 
 }
