@@ -70,6 +70,23 @@ class TuiUserConfigTest {
         assertEquals("light", TuiUserConfig.read("camel.tui.theme"));
     }
 
+    @Test
+    void defaultsReplaceASavedThemeThatIsReadAlready(@TempDir Path tempDir) throws Exception {
+        useHome(tempDir);
+        Files.writeString(tempDir.resolve(CommandLineHelper.USER_CONFIG), "camel.tui.theme=light\n");
+        Theme.resetForTesting(false);
+        try {
+            // the commands are created, which reads the theme, before the option --defaults is known
+            Theme.accent();
+            assertEquals("light", Theme.mode());
+
+            TuiUserConfig.useDefaults();
+            assertEquals("dark", Theme.mode());
+        } finally {
+            Theme.resetForTesting();
+        }
+    }
+
     private void useHome(Path dir) {
         originalHome = CommandLineHelper.getHomeDir().toString();
         CommandLineHelper.useHomeDir(dir.toString());

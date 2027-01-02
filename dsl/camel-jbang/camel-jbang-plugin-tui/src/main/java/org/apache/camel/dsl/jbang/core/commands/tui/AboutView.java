@@ -287,6 +287,10 @@ final class AboutView {
         result.put("view", "About");
         result.put("integration", info.name != null ? info.name : info.pid);
         result.put("pid", info.pid);
+        if (info.phantom) {
+            // an opened project that does not run
+            result.put("running", false);
+        }
         About.Model m = model;
         if (m == null) {
             result.put("loading", error != null ? error : "reading the sources");
@@ -601,7 +605,7 @@ final class AboutView {
         if (roomy) {
             renderRoomy(frame, area, info, name, head, columns, status, strips);
         } else {
-            status.add(next());
+            status.add(next(info));
             renderCompact(frame, area, info, name, head, columns, status, strips);
         }
     }
@@ -650,7 +654,7 @@ final class AboutView {
             frame.renderWidget(Paragraph.builder().text(Text.from(strips))
                     .block(block(happenedTitle(info), Padding.uniform(1), false)).build(), rows.get(6));
         }
-        frame.renderWidget(Paragraph.builder().text(Text.from(next())).build(), indent(rows.get(8)));
+        frame.renderWidget(Paragraph.builder().text(Text.from(next(info))).build(), indent(rows.get(8)));
     }
 
     /** The area without the two columns the panels have before their text: their border and their padding. */
@@ -680,10 +684,17 @@ final class AboutView {
         String p = purpose;
         String pFrom = purposeFrom;
         List<Line> head = new ArrayList<>();
-        head.add(Line.from(Span.raw(" "), Span.raw(meta(info, o)), StatusAge.stale(info)
-                ? Span.styled("  ✗ no status", Theme.error())
-                : Span.styled(info.vanishing ? "  ○ stopped" : "  ● running",
-                        info.vanishing ? Theme.muted() : Theme.success())));
+        Span state;
+        if (info.phantom) {
+            // an opened project that does not run, as the table of the integrations has it
+            state = OverviewTab.projectStatus(info, MonotonicClock.millis());
+        } else if (StatusAge.stale(info)) {
+            state = Span.styled("✗ no status", Theme.error());
+        } else {
+            state = Span.styled(info.vanishing ? "○ stopped" : "● running",
+                    info.vanishing ? Theme.muted() : Theme.success());
+        }
+        head.add(Line.from(Span.raw(" "), Span.raw(meta(info, o)), Span.raw("  "), state));
         if (p != null) {
             for (String l : wrap(p, Math.max(20, width - 8), 2)) {
                 head.add(Line.from(Span.styled(" " + l, Style.EMPTY.bold())));
@@ -961,28 +972,30 @@ final class AboutView {
     }
 
     private static String meta(IntegrationInfo info, ProjectOverview.Overview o) {
-        StringBuilder sb = new StringBuilder();
+        List<String> parts = new ArrayList<>();
         if (info.camelVersion != null) {
-            sb.append("Camel ").append(info.camelVersion);
+            parts.add("Camel " + info.camelVersion);
         }
         if (info.platform != null) {
-            sb.append(" · ").append(info.platform);
+            parts.add(info.platform);
         }
         if (info.profile != null) {
-            sb.append(" · ").append(info.profile);
+            parts.add(info.profile);
         }
         if (o != null) {
-            sb.append(" · ").append(o.files().size()).append(o.files().size() == 1 ? " file" : " files");
-            if (o.files().size() == 1) {
-                sb.append(" (").append(o.files().get(0)).append(')');
-            }
+            int files = o.files().size();
+            parts.add(files == 1 ? "1 file (" + o.files().get(0) + ")" : files + " files");
         }
-        sb.append(" · ").append(info.routes.size()).append(info.routes.size() == 1 ? " route" : " routes");
+        if (!info.phantom || o != null) {
+            // an opened project that does not run has the routes of its sources
+            int routes = info.phantom ? o.flows().size() : info.routes.size();
+            parts.add(routes + (routes == 1 ? " route" : " routes"));
+        }
         if (info.uptime > 0) {
             // the time it started
-            sb.append(" · up ").append(TimeUtils.printSince(info.uptime));
+            parts.add("up " + TimeUtils.printSince(info.uptime));
         }
-        return sb.toString();
+        return String.join(" · ", parts);
     }
 
     /** The file of the first route, where its comment goes: not a file that only declares beans. */
@@ -1250,6 +1263,10 @@ final class AboutView {
     /** The last minutes, and what to watch. */
     private List<Line> status(IntegrationInfo info, int width) {
         List<Line> lines = new ArrayList<>();
+        if (info.phantom) {
+            // it does not run: nothing has happened, and there is nothing to watch
+            return lines;
+        }
         lines.add(happened(info, width));
         List<Span> watch = new ArrayList<>();
         watch.add(Span.styled(" Watch    ", Theme.muted()));
@@ -1349,11 +1366,20 @@ final class AboutView {
     }
 
     /** Where to go next: the README and the summary of the project too. */
-    private Line next() {
-        List<Span> spans = new ArrayList<>(
-                List.of(Span.styled(" Next     ", Theme.muted()), Span.styled(" 4 ", Theme.hintKey()),
-                        Span.raw(" what happened, per second  "), Span.styled(" 5 ", Theme.hintKey()),
-                        Span.raw(" diagram  "), Span.styled(" 2 ", Theme.hintKey()), Span.raw(" source  ")));
+    private Line next(IntegrationInfo info) {
+        List<Span> spans = new ArrayList<>();
+        spans.add(Span.styled(" Next     ", Theme.muted()));
+        if (!info.phantom) {
+            spans.add(Span.styled(" 4 ", Theme.hintKey()));
+            spans.add(Span.raw(" what happened, per second  "));
+            spans.add(Span.styled(" 5 ", Theme.hintKey()));
+            spans.add(Span.raw(" diagram  "));
+        } else if (info.startingSince == 0) {
+            spans.add(Span.styled(" F10 ", Theme.hintKey()));
+            spans.add(Span.raw(" run it  "));
+        }
+        spans.add(Span.styled(" 2 ", Theme.hintKey()));
+        spans.add(Span.raw(" source  "));
         if (readme != null) {
             spans.add(Span.styled(" r ", Theme.hintKey()));
             spans.add(Span.raw(" readme  "));

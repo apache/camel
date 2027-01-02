@@ -80,6 +80,8 @@ final class TuiUserConfig {
     static void useDefaults() {
         if (session == null) {
             session = new ConcurrentHashMap<>();
+            // the theme may be read already, as the commands are created before their options are known
+            Theme.reloadSavedMode();
         }
     }
 

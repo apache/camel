@@ -268,6 +268,21 @@ class OverviewTabRenderTest {
     }
 
     @Test
+    void theFooterOfAnOpenedProjectHasNoKeysOfARunningOne() {
+        info.phantom = true;
+        ctx.selectedPid = info.pid;
+        OverviewTab tab = new OverviewTab(ctx, new MetricsCollector(), new HashSet<>(), () -> {
+        });
+        List<Span> spans = new ArrayList<>();
+        tab.renderFooter(spans);
+
+        String footer = spans.stream().map(Span::content).reduce("", String::concat);
+        assertTrue(tab.showsAbout(), "one integration shows as About");
+        assertTrue(footer.contains("integrations"), footer);
+        assertFalse(footer.contains("timeline") || footer.contains("diagram"), footer);
+    }
+
+    @Test
     void renderFailedCountInRed() {
         info.state = 5;
         info.failed = 42;

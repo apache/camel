@@ -801,4 +801,39 @@ class AboutViewTest {
         }
         throw new AssertionError(text + " is not on the screen");
     }
+
+    @Test
+    void anOpenedProjectThatDoesNotRunIsNotShownAsRunning() throws Exception {
+        Files.writeString(dir.resolve("shop.camel.yaml"), """
+                - route:
+                    id: orders
+                    from:
+                      uri: timer:orders
+                      steps:
+                        - to: log:orders
+                - route:
+                    id: stock
+                    from:
+                      uri: timer:stock
+                      steps:
+                        - to: log:stock
+                """);
+        IntegrationInfo project = new IntegrationInfo();
+        project.phantom = true;
+        project.pid = "phantom-shop";
+        project.name = "shop";
+        project.directory = dir.toString();
+        AboutView about = new AboutView(
+                new MonitorContext(new AtomicReference<>(List.of(project)), new AtomicReference<>(List.of())));
+        // the sources are read in the background
+        await().atMost(20, TimeUnit.SECONDS).until(() -> render(about, project).contains("1 file"));
+
+        String screen = render(about, project);
+        assertThat(screen).contains(" 1 file (shop.camel.yaml) · 2 routes  " + TuiIcons.STOPPED + " Stopped")
+                .contains(" F10  run it").doesNotContain("running").doesNotContain("nothing recorded yet");
+        assertThat(about.tableJson(project).get("running")).isEqualTo(false);
+
+        project.startingSince = MonotonicClock.millis();
+        assertThat(render(about, project)).contains("Starting").doesNotContain("Stopped").doesNotContain("run it");
+    }
 }
