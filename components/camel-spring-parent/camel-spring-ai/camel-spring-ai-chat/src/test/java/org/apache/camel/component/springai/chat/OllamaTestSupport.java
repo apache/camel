@@ -44,6 +44,12 @@ import org.springframework.ai.openai.OpenAiEmbeddingOptions;
  */
 public class OllamaTestSupport extends CamelTestSupport {
 
+    /**
+     * The longest answer, in tokens, that a test lets the model write. Without a limit a small model that repeats
+     * itself goes on for hours: Ollama does not always stop when the test times out, and then it answers nobody else.
+     */
+    protected static final int MAX_ANSWER_TOKENS = 2048;
+
     protected ChatModel chatModel;
 
     @RegisterExtension
@@ -79,6 +85,7 @@ public class OllamaTestSupport extends CamelTestSupport {
         OllamaChatOptions ollamaOptions = OllamaChatOptions.builder()
                 .model(modelName())
                 .temperature(0.3)
+                .numPredict(MAX_ANSWER_TOKENS)
                 .disableThinking()
                 .build();
 

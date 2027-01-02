@@ -34,6 +34,12 @@ import static java.time.Duration.ofSeconds;
 public class ModelHelper {
 
     /**
+     * The longest answer, in tokens, that a test lets a model on Ollama write. Without a limit a small model that
+     * repeats itself goes on for hours, as Ollama does not always stop when the test times out.
+     */
+    private static final int MAX_ANSWER_TOKENS = 2048;
+
+    /**
      * Load chat model from OllamaService. Detects if the service is OpenAIService and creates the appropriate model
      * type.
      */
@@ -59,6 +65,7 @@ public class ModelHelper {
                 .baseUrl(ollamaService.baseUrl())
                 .modelName(ollamaService.modelName())
                 .temperature(0.0)
+                .numPredict(MAX_ANSWER_TOKENS)
                 .timeout(ofSeconds(120))
                 .build();
     }
@@ -86,6 +93,7 @@ public class ModelHelper {
                 .modelName(ollamaService.modelName())
                 .responseFormat(responseFormat)
                 .temperature(0.0)
+                .numPredict(MAX_ANSWER_TOKENS)
                 .timeout(ofSeconds(120))
                 .build();
     }
