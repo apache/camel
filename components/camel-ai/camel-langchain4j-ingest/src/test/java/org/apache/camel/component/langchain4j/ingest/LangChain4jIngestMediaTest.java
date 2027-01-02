@@ -209,7 +209,7 @@ class LangChain4jIngestMediaTest extends CamelTestSupport {
     @Test
     void oversizedFileIsRefusedBeforeItIsRead() {
         // a file consumer announces the length up front; the cap applies to it before any read
-        Throwable thrown = catchThrowable(() -> template.requestBodyAndHeaders("direct:capped", unreadableBody(),
+        Throwable thrown = catchThrowable(() -> template.requestBodyAndHeaders("direct:capped-stream", unreadableBody(),
                 Map.<String, Object> of(Exchange.FILE_NAME, "big.wav", Exchange.FILE_LENGTH, 101L)));
 
         assertThat(thrown).isInstanceOf(CamelExecutionException.class)
@@ -309,7 +309,9 @@ class LangChain4jIngestMediaTest extends CamelTestSupport {
             context.addRoutes(new RouteBuilder() {
                 @Override
                 public void configure() {
-                    from("direct:in").to("langchain4j-ingest:pipe?modality=media&documentIdHeader=CamelFileName");
+                    // without stream caching, which would read the body, and fail, before the endpoint does
+                    from("direct:in").noStreamCaching()
+                            .to("langchain4j-ingest:pipe?modality=media&documentIdHeader=CamelFileName");
                 }
             });
             context.start();
