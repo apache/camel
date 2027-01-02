@@ -1,15 +1,16 @@
-= Docling - Asynchronous Processing
+= Docling - Large Documents
 :tabs-sync-option:
 
-xref:ROOT:docling-component.adoc[Back to Docling Component]
+xref:ROOT:docling-component.adoc[Back to Docling]
 
-The component supports asynchronous document conversion when using docling-serve API mode. This is particularly useful for:
-- Large documents that take a long time to process
-- High-volume batch processing scenarios
-- Better resource utilization on the server side
+A large document can take many minutes. The server only waits two minutes for the result of a normal call, and then the message fails with `Conversion is taking too long`. This page shows two ways around this.
 
-[summary="Java and YAML example of useDoclingServe=true with useAsyncMode=true, asyncPollInterval, asyncTimeout and contentInBody",summary-hash=33d39250]
-== Enabling Async Mode
+Both need the xref:others:docling-serve.adoc[Docling server].
+
+[summary="useAsyncMode=true lets Camel ask again until the document is done; asyncTimeout of five minutes, asyncPollInterval",summary-hash=4c95ecbd]
+== [[_enabling_async_mode]][[_async_processing_with_custom_timeout]][[_using_headers_to_control_async_behavior]]Wait Longer
+
+With `useAsyncMode=true`, Camel gives the document to the server, and asks again and again if it is done. The route still waits at this step, but there is no limit of two minutes:
 
 [tabs]
 ====
@@ -17,14 +18,21 @@ Java::
 +
 [source,java]
 ----
-from("file:///data/documents?include=.*\\.pdf")
-    .to("docling:CONVERT_TO_MARKDOWN?" +
-        "useDoclingServe=true&" +
-        "useAsyncMode=true&" +
-        "asyncPollInterval=2000&" +
-        "asyncTimeout=300000&" +
-        "contentInBody=true")
-    .to("file:///data/output");
+from("file:documents?noop=true")
+    .to("docling:CONVERT_TO_MARKDOWN?useAsyncMode=true&asyncTimeout=1800000")
+    .to("file:markdown?fileName=${file:name.noext}.md");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:documents?noop=true"/>
+  <to uri="docling:CONVERT_TO_MARKDOWN?useAsyncMode=true&amp;
+           asyncTimeout=1800000"/>
+  <to uri="file:markdown?fileName=${file:name.noext}.md"/>
+</route>
 ----
 
 YAML::
@@ -33,27 +41,28 @@ YAML::
 ----
 - route:
     from:
-      uri: file:///data/documents
+      uri: file:documents
       parameters:
-        include: ".*\\.pdf"
+        noop: true
       steps:
         - to:
             uri: docling:CONVERT_TO_MARKDOWN
             parameters:
-              useDoclingServe: true
               useAsyncMode: true
-              asyncPollInterval: 2000
-              asyncTimeout: 300000
-              contentInBody: true
+              asyncTimeout: 1800000
         - to:
-            uri: file:///data/output
+            uri: file:markdown
+            parameters:
+              fileName: "${file:name.noext}.md"
 ----
 ====
 
-[summary="Java and YAML example raising asyncTimeout to 10 minutes and asyncPollInterval to 5 seconds for very large documents",summary-hash=490293bc]
-== Async Processing with Custom Timeout
+`asyncTimeout` is the longest time to wait, here 30 minutes. The default is five minutes. `asyncPollInterval` is the time between two questions, two seconds by default. Both are in milliseconds. The header `CamelDoclingUseAsyncMode` turns this on for one message.
 
-For very large documents, you may need to increase the timeout:
+[summary="SUBMIT_ASYNC_CONVERSION gives a task ID at once; a route from docling gets each result with the same CamelDoclingTaskId",summary-hash=b7496f75]
+== [[_custom_async_workflows]]Do Not Wait
+
+The first route only gives the document to the server, and is done. The second route gets each result when it is ready:
 
 [tabs]
 ====
@@ -61,14 +70,31 @@ Java::
 +
 [source,java]
 ----
-from("file:///data/large-documents?include=.*\\.pdf")
-    .to("docling:CONVERT_TO_MARKDOWN?" +
-        "useDoclingServe=true&" +
-        "useAsyncMode=true&" +
-        "asyncPollInterval=5000&" +
-        "asyncTimeout=600000&" +  // 10 minutes
-        "contentInBody=true")
-    .to("file:///data/output");
+from("file:documents")
+    .to("docling:SUBMIT_ASYNC_CONVERSION?outputFormat=markdown")
+    .log("Task ${body} is ${file:name}");
+
+from("docling:done?delay=5000")
+    .log("Task ${header.CamelDoclingTaskId} is done")
+    .to("file:markdown?fileName=${header.CamelDoclingTaskId}.md");
+----
+
+XML::
++
+[source,xml]
+----
+<routes>
+  <route>
+    <from uri="file:documents"/>
+    <to uri="docling:SUBMIT_ASYNC_CONVERSION?outputFormat=markdown"/>
+    <log message="Task ${body} is ${file:name}"/>
+  </route>
+  <route>
+    <from uri="docling:done?delay=5000"/>
+    <log message="Task ${header.CamelDoclingTaskId} is done"/>
+    <to uri="file:markdown?fileName=${header.CamelDoclingTaskId}.md"/>
+  </route>
+</routes>
 ----
 
 YAML::
@@ -77,260 +103,44 @@ YAML::
 ----
 - route:
     from:
-      uri: file:///data/large-documents
-      parameters:
-        include: ".*\\.pdf"
+      uri: file:documents
       steps:
         - to:
-            uri: docling:CONVERT_TO_MARKDOWN
+            uri: docling:SUBMIT_ASYNC_CONVERSION
             parameters:
-              useDoclingServe: true
-              useAsyncMode: true
-              asyncPollInterval: 5000
-              asyncTimeout: 600000
-              contentInBody: true
-        - to:
-            uri: file:///data/output
-----
-====
+              outputFormat: markdown
+        - log:
+            message: "Task ${body} is ${file:name}"
 
-[summary="Per-message override with the CamelDoclingUseAsyncMode and CamelDoclingAsyncTimeout headers, e.g. async only for files over 10 MB (Java, YAML)",summary-hash=b23e2dca]
-== Using Headers to Control Async Behavior
-
-You can override async settings per-message using headers:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("file:///data/documents?include=.*\\.pdf")
-    .process(exchange -> {
-        File file = exchange.getIn().getBody(File.class);
-        // Use async mode only for large files
-        if (file.length() > 10 * 1024 * 1024) { // > 10MB
-            exchange.getIn().setHeader("CamelDoclingUseAsyncMode", true);
-            exchange.getIn().setHeader("CamelDoclingAsyncTimeout", 600000L);
-        }
-    })
-    .to("docling:CONVERT_TO_MARKDOWN?useDoclingServe=true&contentInBody=true")
-    .to("file:///data/output");
-----
-
-YAML::
-+
-[source,yaml]
-----
 - route:
     from:
-      uri: file:///data/documents
+      uri: docling:done
       parameters:
-        include: ".*\\.pdf"
-      steps:
-        - process:
-            ref: "asyncDecisionProcessor"
-        - to:
-            uri: docling:CONVERT_TO_MARKDOWN
-            parameters:
-              useDoclingServe: true
-              contentInBody: true
-        - to:
-            uri: file:///data/output
-----
-====
-
-[summary="SUBMIT_ASYNC_CONVERSION and CHECK_CONVERSION_STATUS operations for own polling, retry and backoff, versus the built-in useAsyncMode=true",summary-hash=7bfed325]
-== Custom Async Workflows
-
-For advanced use cases, you can use the `SUBMIT_ASYNC_CONVERSION` and `CHECK_CONVERSION_STATUS` operations to build custom async workflows with full control over task submission and status polling.
-
-**When to use custom workflows:**
-
-- You need custom polling intervals that vary per task
-- You want to implement custom retry or backoff strategies
-- You need to coordinate multiple async tasks
-- You want to store task IDs in a database for later retrieval
-- You need fine-grained control over timeout and error handling
-
-**When to use built-in async mode (useAsyncMode=true):**
-
-- Standard use cases where automatic polling is sufficient
-- You want the simplest configuration
-- Default polling intervals and timeouts work for your needs
-
-NOTE: Custom polling workflows require Java processors and are more complex. The built-in async mode (`useAsyncMode=true`) is recommended for most use cases.
-
-[summary="Java ProducerTemplate loop: submit with SUBMIT_ASYNC_CONVERSION, poll CHECK_CONVERSION_STATUS until isInProgress is false, read getResult",summary-hash=1e23c92e]
-=== Simple Manual Polling (Java)
-
-The simplest custom workflow uses a Java loop to poll for status:
-
-._Java-only: Java test API (ProducerTemplate with polling loop)_
-
-[source,java]
-----
-// Submit conversion
-String taskId = template.requestBody(
-    "docling:convert?operation=SUBMIT_ASYNC_CONVERSION&useDoclingServe=true",
-    "/path/to/document.pdf", String.class);
-
-// Poll for completion
-ConversionStatus status;
-int attempts = 0;
-do {
-    Thread.sleep(1000);
-    status = template.requestBody(
-        "docling:convert?operation=CHECK_CONVERSION_STATUS&useDoclingServe=true",
-        taskId, ConversionStatus.class);
-    attempts++;
-} while (status.isInProgress() && attempts < 60);
-
-// Get result
-if (status.isCompleted()) {
-    String result = status.getResult();
-    // Process result...
-}
-----
-
-[summary="Java route with loopDoWhile, a polling helper, attempt counter and ConversionStatus checks; YAML variant delegating to a polling bean",summary-hash=c411c032]
-=== Submit and Poll Pattern (Camel Route)
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-// Submit async conversion and poll until complete
-from("file:///data/documents?include=.*\\.pdf")
-    .log("Starting async conversion for: ${header.CamelFileName}")
-    // Step 1: Submit conversion
-    .to("docling:convert?operation=SUBMIT_ASYNC_CONVERSION&useDoclingServe=true")
-    .log("Submitted conversion with task ID: ${body}")
-    .setHeader("taskId", body())
-    .setProperty("maxAttempts", constant(60))
-    .setProperty("attempt", constant(0))
-    // Step 2: Poll for completion
-    .loopDoWhile(method(MyPollingHelper.class, "shouldContinuePolling"))
-        .process(exchange -> {
-            // Increment attempt counter
-            Integer attempt = exchange.getProperty("attempt", Integer.class);
-            exchange.setProperty("attempt", attempt != null ? attempt + 1 : 1);
-        })
-        .log("Polling attempt ${exchangeProperty.attempt} of ${exchangeProperty.maxAttempts}")
-        .setBody(header("taskId"))
-        .to("docling:convert?operation=CHECK_CONVERSION_STATUS&useDoclingServe=true")
-        .setProperty("conversionStatus", body())
-        .process(exchange -> {
-            ConversionStatus status = exchange.getProperty("conversionStatus", ConversionStatus.class);
-            if (status.isCompleted()) {
-                exchange.setProperty("isCompleted", true);
-            } else if (status.isFailed()) {
-                exchange.setProperty("isFailed", true);
-                exchange.setProperty("errorMessage", status.getErrorMessage());
-            }
-        })
-        .choice()
-            .when(exchangeProperty("isCompleted").isEqualTo(true))
-                .stop()
-            .when(exchangeProperty("isFailed").isEqualTo(true))
-                .throwException(new RuntimeException("Conversion failed"))
-        .end()
-        .delay(1000)
-    .end()
-    // Step 3: Extract result
-    .process(exchange -> {
-        ConversionStatus status = exchange.getProperty("conversionStatus", ConversionStatus.class);
-        if (status != null && status.isCompleted() && status.getResult() != null) {
-            exchange.getIn().setBody(status.getResult());
-        } else {
-            throw new RuntimeException("Conversion did not complete");
-        }
-    })
-    .to("file:///data/output");
-
-// Helper class for loop condition
-public class MyPollingHelper {
-    public static boolean shouldContinuePolling(Exchange exchange) {
-        Integer attempt = exchange.getProperty("attempt", Integer.class);
-        Integer maxAttempts = exchange.getProperty("maxAttempts", Integer.class);
-        Boolean isCompleted = exchange.getProperty("isCompleted", Boolean.class);
-        Boolean isFailed = exchange.getProperty("isFailed", Boolean.class);
-
-        if (Boolean.TRUE.equals(isCompleted) || Boolean.TRUE.equals(isFailed)) {
-            return false;
-        }
-        if (attempt != null && maxAttempts != null && attempt >= maxAttempts) {
-            return false;
-        }
-        return true;
-    }
-}
-----
-
-YAML::
-+
-[source,yaml]
-----
-# Note: For YAML, consider using the built-in async mode (useAsyncMode=true)
-# which handles polling automatically. Custom polling is easier in Java DSL.
-
-- route:
-    id: async-with-custom-polling
-    from:
-      uri: file:///data/documents
-      parameters:
-        include: ".*\\.pdf"
+        delay: 5000
       steps:
         - log:
-            message: "Starting async conversion for: ${header.CamelFileName}"
+            message: "Task ${header.CamelDoclingTaskId} is done"
         - to:
-            uri: docling:convert
+            uri: file:markdown
             parameters:
-              operation: "SUBMIT_ASYNC_CONVERSION"
-              useDoclingServe: true
-        - log:
-            message: "Submitted conversion with task ID: ${body}"
-        - setHeader:
-            name: "taskId"
-            expression:
-              simple:
-                expression: "${body}"
-        # For YAML, simpler to use Java processor bean or built-in async mode
-        - to:
-            uri: bean:asyncPollingProcessor
-        - to:
-            uri: file:///data/output
+              fileName: "${header.CamelDoclingTaskId}.md"
 ----
 ====
 
-[summary="ConversionStatus fields (taskId, status, result, errorMessage, progress), isCompleted; partial_success and failOnPartialSuccess",summary-hash=39d56fec]
-=== ConversionStatus Object
+* The word after `docling:` in the second route is only a name
+* The header `CamelDoclingTaskId` is in both routes. The name of the file is not in the second one, so keep it together with the task ID when you need it
+* `outputFormat` can be `markdown`, `html`, `json`, `text` or `doclang`
+* When a document fails, the second route gets the error, so `onException` works there
+* `asyncTimeout` counts here too, so raise it for large documents
 
-The `CHECK_CONVERSION_STATUS` operation returns a `ConversionStatus` object with the following properties:
+CAUTION: The list of open tasks is only in memory. After a restart it is empty, and you do not get these results. The first route above has already moved the file away, so keep a copy when you cannot lose one.
 
-- **taskId** (String) - The task identifier
-- **status** (enum) - PENDING, IN_PROGRESS, COMPLETED, FAILED, or UNKNOWN
-- **result** (String) - Converted document content (available when status is COMPLETED)
-- **errorMessage** (String) - Error details (available when status is FAILED)
-- **progress** (Integer) - Task queue position
+Use only one route from `docling:` in an application. It gets the results of all tasks, and two of them would share the results.
 
-Helper methods:
-- `isCompleted()` - Returns true if conversion completed successfully
-- `isFailed()` - Returns true if conversion failed
-- `isInProgress()` - Returns true if conversion is still processing
+[summary="CHECK_CONVERSION_STATUS with the task ID in the body gives a ConversionStatus; a finished task can be read only once",summary-hash=dd9d0f51]
+== [[_submit_and_poll_pattern_camel_route]][[_simple_manual_polling_java]][[_conversionstatus_object]][[_parallel_processing_with_custom_workflow]]Ask for the Status
 
-docling-serve completes the task also when it could not convert the document. A task of `SUBMIT_ASYNC_CONVERSION`
-whose document docling-serve could not convert is reported as `FAILED`, with the errors of the server in its error
-message. One whose document docling-serve converted only in part is `COMPLETED`, and the `CamelDoclingDocumentStatus`
-header is set to `partial_success`, with the errors, if any, in the `CamelDoclingDocumentErrors` header; with
-`failOnPartialSuccess=true` on the endpoint of `CHECK_CONVERSION_STATUS`, it is reported as `FAILED` instead. A task id
-that the component does not know is checked on the server, which reports the status of the task only. See Document
-status in the xref:ROOT:docling-component.adoc[Docling component] page.
-
-[summary="Java: submitted task ids to seda with concurrentConsumers=5 and polling per task; YAML alternative with the built-in useAsyncMode",summary-hash=78981625]
-=== Parallel Processing with Custom Workflow
+Instead of the second route, you can ask for one task, for example from your own REST service. The body is the task ID:
 
 [tabs]
 ====
@@ -338,80 +148,78 @@ Java::
 +
 [source,java]
 ----
-// Submit multiple conversions
-from("file:///data/documents?include=.*\\.pdf")
-    .to("docling:convert?operation=SUBMIT_ASYNC_CONVERSION&useDoclingServe=true")
-    .to("seda:task-queue");
-
-// Process task queue with multiple threads
-from("seda:task-queue?concurrentConsumers=5")
-    .log("Processing task: ${body}")
-    .setHeader("taskId", body())
-    .setProperty("maxAttempts", constant(60))
-    .setProperty("attempt", constant(0))
-    .loopDoWhile(method(MyPollingHelper.class, "shouldContinuePolling"))
-        .process(exchange -> {
-            Integer attempt = exchange.getProperty("attempt", Integer.class);
-            exchange.setProperty("attempt", attempt != null ? attempt + 1 : 1);
-        })
-        .setBody(header("taskId"))
-        .to("docling:convert?operation=CHECK_CONVERSION_STATUS&useDoclingServe=true")
-        .setProperty("conversionStatus", body())
-        .process(exchange -> {
-            ConversionStatus status = exchange.getProperty("conversionStatus", ConversionStatus.class);
-            if (status.isCompleted()) {
-                exchange.setProperty("isCompleted", true);
-            } else if (status.isFailed()) {
-                exchange.setProperty("isFailed", true);
-            }
-        })
-        .choice()
-            .when(exchangeProperty("isCompleted").isEqualTo(true))
-                .stop()
-            .when(exchangeProperty("isFailed").isEqualTo(true))
-                .stop()
-        .end()
-        .delay(1000)
-    .end()
-    .process(exchange -> {
-        ConversionStatus status = exchange.getProperty("conversionStatus", ConversionStatus.class);
-        if (status != null && status.isCompleted()) {
-            exchange.getIn().setBody(status.getResult());
-        }
-    })
+from("direct:status")
+    .to("docling:CHECK_CONVERSION_STATUS")
     .choice()
-        .when(body().isNotNull())
-            .to("file:///data/output?fileName=${header.CamelFileName}")
+        .when(simple("${body.completed}"))
+            .setBody(simple("${body.result}"))
+        .when(simple("${body.failed}"))
+            .log("Failed: ${body.errorMessage}")
+        .otherwise()
+            .log("Not done yet")
     .end();
 ----
 
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:status"/>
+  <to uri="docling:CHECK_CONVERSION_STATUS"/>
+  <choice>
+    <when>
+      <simple>${body.completed}</simple>
+      <setBody>
+        <simple>${body.result}</simple>
+      </setBody>
+    </when>
+    <when>
+      <simple>${body.failed}</simple>
+      <log message="Failed: ${body.errorMessage}"/>
+    </when>
+    <otherwise>
+      <log message="Not done yet"/>
+    </otherwise>
+  </choice>
+</route>
+----
+
 YAML::
 +
 [source,yaml]
 ----
-# For parallel processing in YAML, recommend using built-in async mode
-# which is simpler and handles concurrency automatically
-
 - route:
     from:
-      uri: file:///data/documents
-      parameters:
-        include: ".*\\.pdf"
+      uri: direct:status
       steps:
         - to:
-            uri: docling:convert
-            parameters:
-              operation: "CONVERT_TO_MARKDOWN"
-              useDoclingServe: true
-              useAsyncMode: true
-              asyncPollInterval: 1000
-              asyncTimeout: 120000
-              contentInBody: true
-        - to:
-            uri: file:///data/output
-            parameters:
-              fileName: "${header.CamelFileName}"
+            uri: docling:CHECK_CONVERSION_STATUS
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${body.completed}"
+                steps:
+                  - setBody:
+                      expression:
+                        simple:
+                          expression: "${body.result}"
+              - expression:
+                  simple:
+                    expression: "${body.failed}"
+                steps:
+                  - log:
+                      message: "Failed: ${body.errorMessage}"
+            otherwise:
+              steps:
+                - log:
+                    message: "Not done yet"
 ----
 ====
 
-TIP: For a complete working example of custom polling workflow, see the `testCustomPollingWorkflowWithRoute()` test in `DoclingServeProducerIT.java` in the camel-docling test sources.
+The header `CamelDoclingTaskStatus` has the status too: `PENDING`, `IN_PROGRESS`, `COMPLETED` or `FAILED`.
+
+CAUTION: You get the result only once. Camel forgets the task afterwards, and the next question gives `FAILED` with `Task not found`. Also do not use this together with a route from `docling:`, as each of them takes the results away from the other.
+
+Camel also forgets a task after 24 hours. The option `asyncTaskTtl` of the component changes this.

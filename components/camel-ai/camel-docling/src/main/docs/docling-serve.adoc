@@ -1,280 +1,80 @@
-= Docling - Using Docling-Serve API
+= Docling - Server
 :tabs-sync-option:
 
-xref:ROOT:docling-component.adoc[Back to Docling Component]
+xref:ROOT:docling-component.adoc[Back to Docling]
 
-[summary="Converting PDF files to Markdown with useDoclingServe=true, doclingServeUrl and contentInBody, in Java and YAML",summary-hash=07d8375e]
-== Basic usage with docling-serve
+The https://github.com/docling-project/docling-serve[Docling server] keeps the models in memory, so it is faster than the command line, and several applications can use it.
 
-[tabs]
-====
-Java::
-+
-[source,java]
+[summary="camel infra run docling, the container image quay.io/docling-project/docling-serve, or pip install docling-serve; port 5001",summary-hash=a9a33096]
+== [[_basic_usage_with_docling_serve]]Start It
+
+For development:
+
+[source,bash]
 ----
-from("file:///data/documents?include=.*\\.pdf")
-    .to("docling:CONVERT_TO_MARKDOWN?useDoclingServe=true&doclingServeUrl=http://localhost:5001&contentInBody=true")
-    .process(exchange -> {
-        String markdown = exchange.getIn().getBody(String.class);
-        log.info("Converted content: {}", markdown);
-    });
+camel infra run docling
 ----
 
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: file:///data/documents
-      parameters:
-        include: ".*\\.pdf"
-      steps:
-        - to:
-            uri: docling:CONVERT_TO_MARKDOWN
-            parameters:
-              useDoclingServe: true
-              doclingServeUrl: "http://localhost:5001"
-              contentInBody: true
-        - process:
-            ref: "markdownProcessor"
-----
-====
+Or run the container yourself:
 
-[summary="A document URL set as the body and converted with CONVERT_TO_MARKDOWN through docling-serve, in Java and YAML",summary-hash=dc7d4ad5]
-== Converting documents from URLs using docling-serve
-
-When using docling-serve API mode, you can also process documents from URLs:
-
-[tabs]
-====
-Java::
-+
-[source,java]
+[source,bash]
 ----
-from("timer:convert?repeatCount=1")
-    .setBody(constant("https://arxiv.org/pdf/2501.17887"))
-    .to("docling:CONVERT_TO_MARKDOWN?useDoclingServe=true&contentInBody=true")
-    .to("file:///data/output");
+docker run -p 5001:5001 quay.io/docling-project/docling-serve:v1.43.0
 ----
 
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: timer:convert
-      parameters:
-        repeatCount: 1
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: "https://arxiv.org/pdf/2501.17887"
-        - to:
-            uri: docling:CONVERT_TO_MARKDOWN
-            parameters:
-              useDoclingServe: true
-              contentInBody: true
-        - to:
-            uri: file:///data/output
-----
-====
+The page `http://localhost:5001/docs` then shows its API. Without a container, `pip install docling-serve` and `docling-serve run` do the same.
 
-[summary="Converting PDF and DOCX files from a directory to HTML with CONVERT_TO_HTML, named by file name, in Java and YAML",summary-hash=ff8c6908]
-== Batch processing with docling-serve
+[summary="use-docling-serve, docling-serve-url and process-timeout in application.properties",summary-hash=6e549059]
+== Connect
 
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("file:///data/documents?include=.*\\.(pdf|docx)")
-    .to("docling:CONVERT_TO_HTML?useDoclingServe=true&doclingServeUrl=http://localhost:5001&contentInBody=true")
-    .to("file:///data/converted?fileName=${file:name.noext}.html");
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: file:///data/documents
-      parameters:
-        include: ".*\\.(pdf|docx)"
-      steps:
-        - to:
-            uri: docling:CONVERT_TO_HTML
-            parameters:
-              useDoclingServe: true
-              doclingServeUrl: "http://localhost:5001"
-              contentInBody: true
-        - to:
-            uri: file:///data/converted
-            parameters:
-              fileName: "${file:name.noext}.html"
-----
-====
-
-[summary="Authentication for secured docling-serve instances: bearer token, API key, tokens from properties, OAuth",summary-hash=2c7f9cf1]
-== Authentication with docling-serve
-
-The component supports multiple authentication mechanisms for secured docling-serve instances.
-
-[summary="authenticationScheme=BEARER with authenticationToken on a docling-serve endpoint, in Java and YAML",summary-hash=16e42439]
-=== Bearer Token Authentication
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("file:///data/documents?include=.*\\.pdf")
-    .to("docling:CONVERT_TO_MARKDOWN?" +
-        "useDoclingServe=true&" +
-        "doclingServeUrl=http://localhost:5001&" +
-        "authenticationScheme=BEARER&" +
-        "authenticationToken=your-bearer-token-here&" +
-        "contentInBody=true")
-    .to("file:///data/output");
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: file:///data/documents
-      parameters:
-        include: ".*\\.pdf"
-      steps:
-        - to:
-            uri: docling:CONVERT_TO_MARKDOWN
-            parameters:
-              useDoclingServe: true
-              doclingServeUrl: "http://localhost:5001"
-              authenticationScheme: "BEARER"
-              authenticationToken: "your-bearer-token-here"
-              contentInBody: true
-        - to:
-            uri: file:///data/output
-----
-====
-
-[summary="authenticationScheme=API_KEY with authenticationToken; always sent in the X-Api-Key header, apiKeyHeader deprecated with no effect",summary-hash=dca4d47a]
-=== API Key Authentication
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("file:///data/documents?include=.*\\.pdf")
-    .to("docling:CONVERT_TO_MARKDOWN?" +
-        "useDoclingServe=true&" +
-        "doclingServeUrl=http://localhost:5001&" +
-        "authenticationScheme=API_KEY&" +
-        "authenticationToken=your-api-key-here&" +
-        "contentInBody=true")
-    .to("file:///data/output");
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: file:///data/documents
-      parameters:
-        include: ".*\\.pdf"
-      steps:
-        - to:
-            uri: docling:CONVERT_TO_MARKDOWN
-            parameters:
-              useDoclingServe: true
-              doclingServeUrl: "http://localhost:5001"
-              authenticationScheme: "API_KEY"
-              authenticationToken: "your-api-key-here"
-              contentInBody: true
-        - to:
-            uri: file:///data/output
-----
-====
-
-The API key is always sent in the `X-Api-Key` header, which is the header the docling-serve client uses.
-The `apiKeyHeader` option therefore has no effect and is deprecated.
-
-[summary="doclingServeUrl and authenticationToken as property placeholders defined in application.properties, in Java and YAML",summary-hash=c91b7a32]
-=== Using Authentication Token from Properties
-
-For better security, store authentication tokens in properties or environment variables:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("file:///data/documents?include=.*\\.pdf")
-    .to("docling:CONVERT_TO_MARKDOWN?" +
-        "useDoclingServe=true&" +
-        "doclingServeUrl={{docling.serve.url}}&" +
-        "authenticationScheme=BEARER&" +
-        "authenticationToken={{docling.serve.token}}&" +
-        "contentInBody=true")
-    .to("file:///data/output");
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: file:///data/documents
-      parameters:
-        include: ".*\\.pdf"
-      steps:
-        - to:
-            uri: docling:CONVERT_TO_MARKDOWN
-            parameters:
-              useDoclingServe: true
-              doclingServeUrl: "{{docling.serve.url}}"
-              authenticationScheme: "BEARER"
-              authenticationToken: "{{docling.serve.token}}"
-              contentInBody: true
-        - to:
-            uri: file:///data/output
-----
-====
-
-Then define in `application.properties`:
-[source,properties]
-----
-docling.serve.url=http://localhost:5001
-docling.serve.token=your-bearer-token-here
-----
-
-[summary="oauthProfile with camel-oauth client credentials, token resolved per request; camel.oauth properties; errors on first exchange; Java, XML, YAML",summary-hash=842aa97a]
-=== OAuth Authentication
-
-When the docling-serve instance is protected by an OAuth identity provider, set the `oauthProfile` parameter to acquire an access token via the OAuth 2.0 Client Credentials grant. The token is resolved from the camel-oauth cache on every outbound request so that short-lived tokens are refreshed automatically without restarting the route. No `authenticationScheme` or `authenticationToken` configuration is needed. This requires `camel-oauth` on the classpath.
-
-NOTE: Because the token is resolved per request, a misconfigured profile name, a missing `camel-oauth` dependency, or an unreachable identity provider will cause an exception on the first exchange rather than at route start.
+Set this once for all endpoints, in `application.properties`:
 
 [source,properties]
 ----
-camel.oauth.docling.client-id=my-client
-camel.oauth.docling.client-secret=my-secret
-camel.oauth.docling.token-endpoint=https://idp.example.com/token
+camel.component.docling.use-docling-serve = true
+camel.component.docling.docling-serve-url = http://docling.example.com:5001
+camel.component.docling.process-timeout = 120000
 ----
+
+`processTimeout` is how long Camel waits for an answer, in milliseconds. The default of 30 seconds is too short for many PDF files, and for scanned pages.
+
+NOTE: The server answers after about two seconds, also for a small document, as it looks every two seconds if the work is done. Its own setting `DOCLING_SERVE_SYNC_POLL_INTERVAL` changes this.
+
+[summary="authentication-scheme API_KEY or BEARER with authentication-token; oauthProfile with camel-oauth; a token without a scheme is not sent",summary-hash=58b005cf]
+== [[_authentication_with_docling_serve]][[_api_key_authentication]][[_bearer_token_authentication]][[_using_authentication_token_from_properties]]Log In
+
+The server has no password until you set one, with its environment variable `DOCLING_SERVE_API_KEY`. Camel sends the key like this:
+
+[source,properties]
+----
+camel.component.docling.authentication-scheme = API_KEY
+camel.component.docling.authentication-token = {{env:DOCLING_API_KEY}}
+----
+
+CAUTION: Set both options. Without `authentication-scheme`, Camel does not send the token, and you get `Unauthorized`.
+
+When a gateway in front of the server wants a bearer token, use the scheme `BEARER`.
+
+[summary="oauthProfile=docling with camel.oauth properties; needs camel-oauth; the token is taken for each call",summary-hash=846f0587]
+=== [[_oauth_authentication]]Log In with OAuth
+
+When an identity provider gives out the tokens, add the dependency `camel-oauth`, and name a profile:
+
+[source,properties]
+----
+camel.component.docling.oauth-profile = docling
+
+camel.oauth.docling.client-id = camel
+camel.oauth.docling.client-secret = {{env:OAUTH_SECRET}}
+camel.oauth.docling.token-endpoint = https://id.example.com/token
+----
+
+Camel gets a token, and a new one before it ends. When the profile is wrong, the route still starts, and the first message fails.
+
+[summary="allowUrlSource=true and a body with the URL; the server downloads the document",summary-hash=59c02d86]
+== [[_converting_documents_from_urls_using_docling_serve]]Convert a Page of the Web
+
+The server can download the document itself:
 
 [tabs]
 ====
@@ -282,8 +82,9 @@ Java::
 +
 [source,java]
 ----
-from("file:///data/input")
-    .to("docling:CONVERT_TO_MARKDOWN?useDoclingServe=true&doclingServeUrl=http://localhost:5001&oauthProfile=docling&contentInBody=true")
+from("timer:once?repeatCount=1")
+    .setBody(constant("https://camel.apache.org/manual/architecture.html"))
+    .to("docling:CONVERT_TO_MARKDOWN?allowUrlSource=true")
     .log("${body}");
 ----
 
@@ -292,8 +93,11 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="file:///data/input"/>
-  <to uri="docling:CONVERT_TO_MARKDOWN?useDoclingServe=true&amp;doclingServeUrl=http://localhost:5001&amp;oauthProfile=docling&amp;contentInBody=true"/>
+  <from uri="timer:once?repeatCount=1"/>
+  <setBody>
+    <constant>https://camel.apache.org/manual/architecture.html</constant>
+  </setBody>
+  <to uri="docling:CONVERT_TO_MARKDOWN?allowUrlSource=true"/>
   <log message="${body}"/>
 </route>
 ----
@@ -304,16 +108,23 @@ YAML::
 ----
 - route:
     from:
-      uri: file:///data/input
+      uri: timer:once
+      parameters:
+        repeatCount: 1
       steps:
+        - setBody:
+            expression:
+              constant:
+                expression: "https://camel.apache.org/manual/architecture.html"
         - to:
             uri: docling:CONVERT_TO_MARKDOWN
             parameters:
-              useDoclingServe: true
-              doclingServeUrl: "http://localhost:5001"
-              oauthProfile: docling
-              contentInBody: true
+              allowUrlSource: true
         - log:
             message: "${body}"
 ----
 ====
+
+WARNING: Do not take the URL from a user without a check. The server would also call addresses in your own network.
+
+For many documents, see xref:others:docling-batch-processing.adoc[Many Documents at Once].

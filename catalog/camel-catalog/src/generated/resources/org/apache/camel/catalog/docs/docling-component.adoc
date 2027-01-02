@@ -12,188 +12,203 @@
 :group: AI
 :infra: docling
 
-The Docling component allows you to convert and process documents using https://github.com/DS4SD/docling[IBM's Docling AI document parser].
-Docling is a powerful Python library that can parse and convert various document formats including PDF, Word documents, PowerPoint presentations, and more into structured formats like Markdown, HTML, JSON, or plain text.
+Turn PDF, Word, PowerPoint and HTML files, and scanned pages, into Markdown, plain text or data, for example to search them or to give them to a language model. https://github.com/docling-project/docling[Docling] finds the headings and the tables, and reads the text in pictures. It runs on your own machines, so no document leaves them.
 
 include::partial$component-facts.adoc[]
 
-[summary="CLI mode (default) needs pip install docling; API mode needs a running docling-serve, via pip or the Docker image on port 5001",summary-hash=fa70e569]
-== Prerequisites
+include::partial$component-options-links.adoc[]
 
-This component supports two modes of operation:
+[summary="Route that converts each file of a folder to Markdown with docling-serve, and the Markdown it gives",summary-hash=707c5844]
+== Example
 
-1. **CLI Mode (default)**: Requires Docling to be installed on your system via pip:
+This route converts each file in the folder `documents` to Markdown:
+
+[tabs]
+====
+Java::
 +
-[source,bash]
+[source,java]
 ----
-pip install docling
-----
-
-2. **API Mode**: Requires a running docling-serve instance. The component uses the official https://github.com/docling-project/docling-java[docling-java] library for communication with docling-serve, providing robust API integration with native async support. You can run docling-serve using:
-+
-[source,bash]
-----
-# Install docling-serve
-pip install docling-serve
-
-# Run docling-serve
-docling-serve --host 0.0.0.0 --port 5001
-----
-+
-Or using Docker:
-+
-[source,bash]
-----
-docker run -p 5001:5001 ghcr.io/docling-project/docling-serve:latest
+from("file:documents?noop=true")
+    .to("docling:CONVERT_TO_MARKDOWN")
+    .to("file:markdown?fileName=${file:name.noext}.md");
 ----
 
-[summary="The docling:operation URI, where the path is the processing operation; the tables of options and headers",summary-hash=e684da40]
-== URI format
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:documents?noop=true"/>
+  <to uri="docling:CONVERT_TO_MARKDOWN"/>
+  <to uri="file:markdown?fileName=${file:name.noext}.md"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:documents
+      parameters:
+        noop: true
+      steps:
+        - to:
+            uri: docling:CONVERT_TO_MARKDOWN
+        - to:
+            uri: file:markdown
+            parameters:
+              fileName: "${file:name.noext}.md"
+----
+====
+
+Tell Camel to use the Docling server, in `application.properties`:
+
+[source,properties]
+----
+camel.component.docling.use-docling-serve = true
+camel.component.docling.docling-serve-url = http://localhost:5001
+----
+
+`camel infra run docling` starts the server. Its image is large, about 5 GB to download. A PDF file with a table gives:
+
+[source,markdown]
+----
+## Lamp Report 2026
+
+This report is about the lamps of our shop. We sold more lamps than last year.
+
+## Sales
+
+The table shows how many lamps we sold in each country.
+
+| Country   |   Lamps |   Returns |
+|-----------|---------|-----------|
+| Denmark   |    1200 |        14 |
+| Italy     |    3400 |        52 |
+----
+
+[summary="Table: docling-serve with useDoclingServe=true, or the docling command line, which is the default; start, speed, pieces, batch and async",summary-hash=47a06e3e]
+== [[_prerequisites]][[_performance_considerations]]Server or Command Line
+
+Camel can use Docling in two ways:
+
+[cols="2,3,3",options="header"]
+|===
+|  | Server | Command line
+
+| Option
+| `useDoclingServe=true`
+| `useDoclingServe=false`. This is the default
+
+| What you need
+| A running xref:others:docling-serve.adoc[docling-serve]
+| Python and `pip install docling` on the same machine
+
+| Speed
+| The models stay in memory
+| Each document starts a new process, which loads the models again
+
+| Pieces for a vector database, batch and async
+| Yes
+| No
+
+| The result
+| In the message body
+| A file, or the body with `contentInBody=true`
+|===
+
+Prefer the server. For the other way, see xref:others:docling-cli.adoc[Command Line]. All examples on this page use the server.
+
+[summary="Table of the operations and what the message body is afterwards; a misspelled operation gives Markdown without an error",summary-hash=437ecf8a]
+== [[_uri_format]][[_supported_operations]][[_output_behavior]][[_basic_document_conversion_to_markdown]][[_convert_to_html_with_content_in_body]][[_content_in_body_vs_file_path_output]]Operations
 
 ----
 docling:operation[?options]
 ----
 
-include::partial$component-options-links.adoc[]
-
-Where `operation` represents the document processing operation to perform.
-
-[summary="Operations: CONVERT_TO_MARKDOWN (default), CONVERT_TO_HTML, CONVERT_TO_JSON, EXTRACT_TEXT, EXTRACT_METADATA, async conversion, CHUNK_HYBRID",summary-hash=0a9a474b]
-=== Supported Operations
-
-The component supports the following operations:
-
-[width="100%",cols="2,4",options="header"]
+[cols="2,3",options="header"]
 |===
-| Operation | Description
+| Operation | Message body afterwards
 
 | `CONVERT_TO_MARKDOWN`
-| Convert document to Markdown format (default)
+| The document as Markdown
 
 | `CONVERT_TO_HTML`
-| Convert document to HTML format
-
-| `CONVERT_TO_JSON`
-| Convert document to JSON format. Returns a `DoclingDocument` object (`ai.docling.core.DoclingDocument`) in both API and CLI modes.
+| The document as HTML
 
 | `EXTRACT_TEXT`
-| Extract plain text content from document
+| The plain text. Tables stay readable
+
+| `CONVERT_TO_JSON`
+| A `DoclingDocument` object with all parts of the document
 
 | `EXTRACT_STRUCTURED_DATA`
-| Extract structured data with table structure recognition enabled by default. Returns a `DoclingDocument` object in both API and CLI modes. Additional enrichment features (code, formula, picture classification) can be enabled via configuration.
+| The same object, and the model for tables is always on. See <<_tables,Read the Tables>>
 
 | `EXTRACT_METADATA`
-| Extract document metadata (title, page count, document type, MIME type, file name and size)
+| A `DocumentMetadata` object. See <<_metadata,Number of Pages and File Type>>
 
-| `SUBMIT_ASYNC_CONVERSION`
-| Submit an async conversion and return task ID (docling-serve only). The result is in the format of the `outputFormat`
-option or of the `CamelDoclingOutputFormat` header; `doclang` is DocLang, the native format of Granite-Docling v2
+| `CHUNK_HYBRID`, `CHUNK_HIERARCHICAL`
+| The document in pieces. See <<_chunking,Cut a Document into Pieces>>
 
-| `CHECK_CONVERSION_STATUS`
-| Check the status of an async conversion task (docling-serve only)
+| `SUBMIT_ASYNC_CONVERSION`, `CHECK_CONVERSION_STATUS`
+| See xref:others:docling-async-processing.adoc[Large Documents]
 
-| `CHUNK_HYBRID`
-| Chunk document using HybridChunker — token-aware and structure-aware (docling-serve only)
-
-| `CHUNK_HIERARCHICAL`
-| Chunk document using HierarchicalChunker — structure-aware (docling-serve only)
-
+| `BATCH_...`
+| See xref:others:docling-batch-processing.adoc[Many Documents at Once]
 |===
 
-[summary="Accepted body types, opt-in for URL and file path String bodies with base directories, and contentInBody output behavior",summary-hash=e3b0c442]
-== Usage
+The header `CamelDoclingOperation` changes the operation for one message.
 
-[summary="Body types: String content, byte[], File, InputStream written to a temp file; maxFileSize limit; path lists for batch operations",summary-hash=2c34fee5]
-=== Input Types
+CAUTION: Check the spelling. Camel takes any other word, such as `TO_HTML`, as a name for the endpoint, and converts to Markdown without an error.
 
-The component accepts the following input types in the message body:
+[summary="Table of the message bodies: a file, bytes, text, a path or a URL; allowFilePathSource and allowUrlSource; Markdown, text and AsciiDoc only work as a file",summary-hash=802af321]
+== [[_usage]][[_input_types]]What You Can Send
 
-- `String` - Document content. It is only read as a location when the endpoint opts in - see <<_input_sources>> below
-- `byte[]` - Binary document content, written to a temporary file
-- `File` - File object
-- `InputStream` - Input stream containing document data, such as the stream body of an HTTP or FTP consumer, or
-the stream cache that stream caching makes of a stream. It is written to a temporary file as a `byte[]` is; a
-stream cache is reset afterwards, so the route can read it again.
-
-A `byte[]` or `InputStream` body larger than `maxFileSize`, and a `File` larger than it, is rejected.
-
-For the batch operations the body may also be a `List<String>` or `String[]` of file paths, a `List<File>`
-or `File[]`, or a single directory path `String`.
-
-[#_input_sources]
-[summary="allowUrlSource, allowFilePathSource, inputBaseDirectory and outputBaseDirectory; CamelDoclingInputFilePath and CamelDoclingOutputFilePath checks",summary-hash=36e2d053]
-=== Input Sources
-
-A `String` body is ambiguous: it could be the document itself, a URL to fetch, or a path to read. By default
-the component treats it as the document, and the two location readings must be enabled explicitly:
-
-[cols="1,1,3", options="header"]
+[cols="2,3",options="header"]
 |===
-| Option | Default | Effect when enabled
+| Message body | What happens
 
-| `allowUrlSource`
-| `false`
-| A body starting with `http://` or `https://` is handed to Docling as a remote URL to fetch.
+| A file, also from the xref:file-component.adoc[File] component
+| Docling reads it. This is the best way, as Docling also gets the name of the file
 
-| `allowFilePathSource`
-| `false`
-| A body starting with `/`, or containing `\`, is read from the local filesystem. This also covers the single
-directory-or-file `String` body accepted by the batch operations.
+| Bytes or a stream, such as from HTTP or FTP
+| Camel writes them to a temporary file first
 
-| `inputBaseDirectory`
-| _(none)_
-| When set, every local input path must resolve inside this directory once normalized. Applies to the
-`CamelDoclingInputFilePath` header, to file path bodies, and to the paths used by the batch operations.
+| Text, such as a HTML page
+| The text is the document
 
-| `outputBaseDirectory`
-| _(none)_
-| When set, the output directory passed to the docling CLI must resolve inside this directory once normalized.
-Applies to the `CamelDoclingOutputFilePath` header. When not set, that header must be a relative path.
+| Text with a path
+| Set `allowFilePathSource=true`. Otherwise the message fails
+
+| Text with a URL
+| Set `allowUrlSource=true`. Otherwise the message fails. The server downloads the document
 |===
 
-With both options left at their defaults, a body that is neither a URL nor a path is written to a temporary
-file and converted as document content, exactly as before.
+The header `CamelDoclingInputFilePath` can name a file too. Camel then does not read the body.
 
-The `CamelDoclingInputFilePath` header is an explicit "the document lives here" signal from the route, so it
-keeps working without `allowFilePathSource`. It is still subject to `inputBaseDirectory` when one is set.
-Typed bodies - `File`, `byte[]`, `InputStream`, and the explicit path collections used by the batch
-operations - are unambiguous and are likewise unaffected.
+Docling knows many more types, such as Excel, OpenDocument, e-mail, EPUB and pictures.
 
-The `CamelDoclingOutputFilePath` header, which selects the CLI `--output` directory, is normalized lexically
-and then checked:
+NOTE: Markdown, AsciiDoc and plain text only work when Docling sees the name of the file. When you send them as bytes or text, you get `File format not allowed`. Write them to a file first.
 
-- With `outputBaseDirectory` set, a relative value is resolved against that directory, and the result must
-stay inside it. An absolute value is accepted when it is inside the directory.
-- With `outputBaseDirectory` unset, the value must be a relative path that does not start with `../` once
-normalized, the same rule as for the custom arguments. It resolves against the CLI working directory. To use
-absolute output directories, set `outputBaseDirectory` to a directory that contains them.
+[[_input_sources]]
+[IMPORTANT]
+====
+When a path or a URL comes from a user, limit what it can reach:
 
-The checks are lexical and do not resolve symbolic links (as with `inputBaseDirectory`).
+* `inputBaseDirectory` allows only files in this folder. It does not follow symbolic links to check them
+* With `allowUrlSource=true`, a user can let the server call addresses in your own network. Check the URL before
 
-[source,java]
-----
-// the body is the document itself - no opt-in needed
-from("direct:content")
-    .to("docling:convert?operation=CONVERT_TO_MARKDOWN");
+See xref:manual::security-model.adoc[Security Model].
+====
 
-// the body is a path, confined to /var/docs
-from("direct:paths")
-    .to("docling:convert?operation=CONVERT_TO_MARKDOWN&allowFilePathSource=true&inputBaseDirectory=/var/docs");
-----
+[summary="EXTRACT_STRUCTURED_DATA and two splits over body.tables and body.data.grid, one message for each row; tableMode FAST",summary-hash=eec1e173]
+== [[_tables]][[_extract_structured_data_from_documents]][[_doclingdocument_return_type]]Read the Tables
 
-[summary="contentInBody=true puts the content in the body and deletes the file; false returns the output file path, fails for temp inputs",summary-hash=5f9cb683]
-=== Output Behavior
-
-The component behavior depends on the `contentInBody` configuration option:
-
-- When `contentInBody=true` (default: false): The converted content is placed in the exchange body and the output file is automatically deleted
-- When `contentInBody=false`: The file path to the generated output file is returned in the exchange body. When the `CamelDoclingOutputFilePath` header is set, the file is in that directory. Otherwise it is moved next to the input file. When the body is a String, byte[] or InputStream (temp input), the conversion fails: the output would be placed in the temp input directory, which is deleted when the exchange completes. Use `contentInBody=true` or set the `CamelDoclingOutputFilePath` header instead.
-
-[summary="Java and YAML examples: conversions, OCR, headers, custom CLI arguments and their allowlist, metadata extraction, processor beans",summary-hash=e3b0c442]
-== Examples
-
-[summary="Java and YAML route converting PDF files from a directory with docling:CONVERT_TO_MARKDOWN and writing the result to files",summary-hash=b012c10a]
-=== Basic document conversion to Markdown
+This route makes a message for each row of each table. A row is a list of cells:
 
 [tabs]
 ====
@@ -201,499 +216,175 @@ Java::
 +
 [source,java]
 ----
-from("file:///data/documents?include=.*\\.pdf")
-    .to("docling:CONVERT_TO_MARKDOWN")
-    .to("file:///data/output");
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: file:///data/documents
-      parameters:
-        include: ".*\\.pdf"
-      steps:
-        - to:
-            uri: docling:CONVERT_TO_MARKDOWN
-        - to:
-            uri: file:///data/output
-----
-====
-
-[summary="Java and YAML route using CONVERT_TO_HTML with contentInBody=true to get the HTML as a String body",summary-hash=e03d7aa4]
-=== Convert to HTML with content in body
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("file:///data/documents?include=.*\\.pdf")
-    .to("docling:CONVERT_TO_HTML?contentInBody=true")
-    .process(exchange -> {
-        String htmlContent = exchange.getIn().getBody(String.class);
-        // Process the HTML content
-    });
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: file:///data/documents
-      parameters:
-        include: ".*\\.pdf"
-      steps:
-        - to:
-            uri: docling:CONVERT_TO_HTML
-            parameters:
-              contentInBody: true
-        - process:
-            ref: "htmlProcessor"
-----
-====
-
-[summary="EXTRACT_STRUCTURED_DATA returns a DoclingDocument with tables, in API (useDoclingServe) and CLI mode; Java and YAML examples",summary-hash=4b0f9112]
-=== Extract structured data from documents
-
-When using docling-serve API mode, `EXTRACT_STRUCTURED_DATA` returns a `DoclingDocument` object with table structure recognition enabled by default. In CLI mode, the JSON output is parsed into a `DoclingDocument`.
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("file:///data/documents?include=.*\\.pdf")
-    .to("docling:EXTRACT_STRUCTURED_DATA?useDoclingServe=true&contentInBody=true")
-    .process(exchange -> {
-        DoclingDocument doc = exchange.getIn().getBody(DoclingDocument.class);
-
-        // Access tables extracted from the document
-        List<DoclingDocument.TableItem> tables = doc.getTables();
-        for (DoclingDocument.TableItem table : tables) {
-            DoclingDocument.TableData data = table.getData();
-            log.info("Table: {}x{}", data.getNumRows(), data.getNumCols());
-        }
-    });
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: file:///data/documents
-      parameters:
-        include: ".*\\.pdf"
-      steps:
-        - to:
-            uri: docling:EXTRACT_STRUCTURED_DATA
-            parameters:
-              useDoclingServe: true
-              contentInBody: true
-        - process:
-            ref: "structuredDataProcessor"
-----
-====
-
-[summary="enableOCR=false in CLI mode, doOcr=false in API mode with useDoclingServe; Java and YAML examples",summary-hash=c9fd40e9]
-=== Convert with OCR disabled
-
-In CLI mode, use `enableOCR=false`. In API mode, setting `enableOCR=false` sends `doOcr(false)` to the server. You can also use the `doOcr` property directly for API mode control.
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-// CLI mode
-from("file:///data/documents?include=.*\\.pdf")
-    .to("docling:CONVERT_TO_MARKDOWN?enableOCR=false")
-    .to("file:///data/output");
-
-// API mode
-from("file:///data/documents?include=.*\\.pdf")
-    .to("docling:CONVERT_TO_MARKDOWN?useDoclingServe=true&doOcr=false&contentInBody=true")
-    .to("file:///data/output");
-----
-
-YAML::
-+
-[source,yaml]
-----
-# CLI mode
-- route:
-    from:
-      uri: file:///data/documents
-      parameters:
-        include: ".*\\.pdf"
-      steps:
-        - to:
-            uri: docling:CONVERT_TO_MARKDOWN
-            parameters:
-              enableOCR: false
-        - to:
-            uri: file:///data/output
-
-# API mode
-- route:
-    from:
-      uri: file:///data/documents
-      parameters:
-        include: ".*\\.pdf"
-      steps:
-        - to:
-            uri: docling:CONVERT_TO_MARKDOWN
-            parameters:
-              useDoclingServe: true
-              doOcr: false
-              contentInBody: true
-        - to:
-            uri: file:///data/output
-----
-====
-
-[summary="Page headers and footers go to the FURNITURE content layer and are left out of Markdown, text and HTML; not selectable with docling-serve",summary-hash=44678b7c]
-=== OCR and page headers/footers
-
-Docling recognizes page headers and footers (page numbers, copyright lines, running titles, footnotes, and similar
-content) during OCR, classifying them as page _furniture_ in docling's `FURNITURE` content layer.
-
-Docling's Markdown, text and HTML exports include only the `BODY` layer by default, so header and footer text is
-omitted from the converted output even though the OCR engine read it correctly. When using `useDoclingServe=true`,
-the component cannot currently include the `FURNITURE` layer because docling-serve does not expose a content-layer
-selection option. This is tracked in https://github.com/docling-project/docling-serve/issues/271[docling-serve#271].
-
-[summary="CamelDoclingOperation, CamelDoclingEnableOCR and CamelDoclingOCRLanguage headers override the endpoint; Java and YAML",summary-hash=06eb5041]
-=== Using headers to control processing
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("file:///data/documents?include=.*\\.pdf")
-    .setHeader("CamelDoclingOperation", constant(DoclingOperations.CONVERT_TO_HTML))
-    .setHeader("CamelDoclingEnableOCR", constant(true))
-    .setHeader("CamelDoclingOCRLanguage", constant("es"))
-    .to("docling:CONVERT_TO_MARKDOWN")  // Operation will be overridden by header
-    .to("file:///data/output");
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: file:///data/documents
-      parameters:
-        include: ".*\\.pdf"
-      steps:
-        - setHeader:
-            name: "CamelDoclingOperation"
-            expression:
-              constant:
-                expression: "CONVERT_TO_HTML"
-        - setHeader:
-            name: "CamelDoclingEnableOCR"
-            expression:
-              constant:
-                expression: "true"
-        - setHeader:
-            name: "CamelDoclingOCRLanguage"
-            expression:
-              constant:
-                expression: "es"
-        - to:
-            uri: docling:CONVERT_TO_MARKDOWN  # Operation will be overridden by header
-        - to:
-            uri: file:///data/output
-----
-====
-
-[summary="Passing a list of docling CLI flags in the CamelDoclingCustomArguments header; Java and YAML examples",summary-hash=4505c104]
-=== Processing with custom arguments
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("file:///data/documents?include=.*\\.pdf")
-    .process(exchange -> {
-        List<String> customArgs = Arrays.asList("--verbose", "--ocr-mode", "full_page");
-        exchange.getIn().setHeader("CamelDoclingCustomArguments", customArgs);
-    })
-    .to("docling:CONVERT_TO_MARKDOWN")
-    .to("file:///data/output");
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: file:///data/documents
-      parameters:
-        include: ".*\\.pdf"
-      steps:
-        - setHeader:
-            name: "CamelDoclingCustomArguments"
-            expression:
-              method:
-                ref: "customArgsBean"
-                method: "createCustomArgs"
-        - to:
-            uri: docling:CONVERT_TO_MARKDOWN
-        - to:
-            uri: file:///data/output
-----
-====
-
-[summary="Allowlist of docling CLI flags for CamelDoclingCustomArguments; --output and --trust-remote-code refused; engine option, path and shell checks",summary-hash=8bba3b3b]
-=== Custom argument validation
-
-When passing custom CLI arguments via the `CamelDoclingCustomArguments` header, the component enforces an **allowlist** of recognized docling CLI flags.
-Only the following flags are permitted:
-
-[width="100%",cols="2,4",options="header"]
-|===
-| Category | Allowed flags
-
-| Input/output format
-| `--from`, `--to`
-
-| Pipeline
-| `--pipeline`, `--vlm-model`, `--asr-model`, `--vlm-max-new-tokens`, `--doclang-tasks`, `--asr-language`
-
-| OCR
-| `--ocr`, `--no-ocr`, `--force-ocr`, `--no-force-ocr`, `--ocr-engine`, `--ocr-lang`, `--psm`, `--ocr-mode`, `--ocr-option`, `--replace-broken-text-layer`, `--no-replace-broken-text-layer`
-
-| Layout
-| `--layout-engine`, `--layout-option`
-
-| Tables
-| `--tables`, `--no-tables`, `--table-mode`, `--table-structure-engine`, `--table-structure-option`
-
-| PDF
-| `--pdf-backend`, `--pdf-password`, `--page-range`, `--parser-threads`, `--heading-hierarchy`, `--no-heading-hierarchy`, `--extract-form-fields`, `--no-extract-form-fields`
-
-| Enrichment
-| `--enrich-code`, `--no-enrich-code`, `--enrich-formula`, `--no-enrich-formula`, `--enrich-picture-classes`, `--no-enrich-picture-classes`, `--enrich-picture-description`, `--no-enrich-picture-description`, `--enrich-chart-extraction`, `--no-enrich-chart-extraction`, `--chart-extraction-preset`
-
-| Output formatting
-| `--image-export-mode`, `--show-layout`, `--no-show-layout`
-
-| Advanced
-| `--headers`, `--artifacts-path`, `--enable-remote-services`, `--no-enable-remote-services`, `--allow-external-plugins`, `--no-allow-external-plugins`, `--show-external-plugins`, `--no-show-external-plugins`, `--document-timeout`, `--device`, `--num-threads`, `--page-batch-size`
-
-| Debug
-| `--verbose`, `-v` / `-vv` / `-vvv`, `--quiet` / `-q`, `--debug-visualize-cells`, `--no-debug-visualize-cells`, `--debug-visualize-ocr`, `--no-debug-visualize-ocr`, `--debug-visualize-layout`, `--no-debug-visualize-layout`, `--debug-visualize-tables`, `--no-debug-visualize-tables`
-
-| Performance and error handling
-| `--abort-on-error`, `--no-abort-on-error`, `--fail-on`, `--profiling`, `--no-profiling`, `--save-profiling`, `--no-save-profiling`
-
-| Info
-| `--version`, `--help`, `--logo`
-
-|===
-
-docling deprecates `--force-ocr` and `--psm`, which stay allowed: use `--ocr-mode full_page` instead of `--force-ocr`,
-and `--ocr-option psm=N` instead of `--psm N` with the `tesseract` and `tesserocr` engines only (`--ocr-engine
-tesseract`). The other engines ignore `--psm`, but reject the `psm` option.
-
-The `--output` (`-o`) and `--output-file` flags are **not permitted** because the output is managed by the producer.
-Use the `CamelDoclingOutputFilePath` header or endpoint configuration instead. That header must be a relative
-path, or, when `outputBaseDirectory` is set, a path inside that directory (see the security options above).
-
-The `--trust-remote-code`, `--html-image-fetch`, `--html-image-headers` and `--html-image-headers-origin` flags are
-left out on purpose: the first runs the code of a model repository, and the others make docling fetch the images of
-an HTML document, with the given headers.
-
-The value of `--ocr-option`, `--layout-option` and `--table-structure-option` must be an engine option in the
-`KEY=VALUE` form, such as `--ocr-option psm=6`, where `KEY` is the name of an option. docling reads the argument after
-these flags as their value, even when it starts with a dash, so these flags cannot be the last argument. The value is
-checked as follows:
-
-- The options that choose an executable, a remote endpoint or the headers sent to it are rejected: the keys that end in
-`_cmd`, such as `tesseract_cmd`, which chooses the executable that the Tesseract engine runs, the keys that contain `url`
-or `endpoint`, such as `url`, the remote endpoint of the KServe engines, and `headers`.
-- `VALUE` is a plain value, such as `fast`, `0.6` or `false`: a JSON string, list or object is rejected. For the OCR
-languages, which are a list, use the `ocrLanguage` option or the `CamelDoclingOCRLanguage` header.
-- `VALUE` follows the same path restrictions as the other arguments.
-
-Additionally, the following are rejected:
-
-- **Shell metacharacters**: `;`, `|`, `` ` ``, `$()` — blocked as defense-in-depth even though ProcessBuilder does not interpret them.
-- **Absolute paths and path traversal**: absolute paths, paths that start with `/`, `\` or a drive such as `C:`, a `..`
-component, and paths that resolve to traversal after normalization.
-- **Unknown flags**: any flag not in the allowlist above.
-
-[summary="EXTRACT_METADATA returns DocumentMetadata (title, type, page count, format) and CamelDoclingMetadata headers; Java and YAML",summary-hash=d71fcba7]
-=== Extracting document metadata
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("file:///data/documents?include=.*\\.pdf")
-    .to("docling:EXTRACT_METADATA")
-    .process(exchange -> {
-        DocumentMetadata metadata = exchange.getIn().getBody(DocumentMetadata.class);
-
-        // Access metadata fields
-        String title = metadata.getTitle();
-        String documentType = metadata.getDocumentType();
-        Integer pageCount = metadata.getPageCount();
-        String format = metadata.getFormat();
-
-        log.info("Document: {} ({}), Pages: {}, Format: {}",
-            title, documentType, pageCount, format);
-
-        // Metadata is also available in headers
-        String titleFromHeader = exchange.getIn().getHeader("CamelDoclingMetadataTitle", String.class);
-    });
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: file:///data/documents
-      parameters:
-        include: ".*\\.pdf"
-      steps:
-        - to:
-            uri: docling:EXTRACT_METADATA
-        - log:
-            message: "Document: ${header.CamelDoclingMetadataTitle} (${header.CamelDoclingMetadataDocumentType})"
-        - log:
-            message: "Pages: ${header.CamelDoclingMetadataPageCount}"
-        - process:
-            ref: "metadataProcessor"
-----
-====
-
-[summary="includeRawMetadata=true adds the raw parser metadata map to DocumentMetadata; Java and YAML examples",summary-hash=4aac21f4]
-=== Extract metadata with all fields
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("file:///data/documents?include=.*\\.pdf")
-    .to("docling:EXTRACT_METADATA?includeRawMetadata=true")
-    .process(exchange -> {
-        DocumentMetadata metadata = exchange.getIn().getBody(DocumentMetadata.class);
-
-        log.info("Page Count: {}", metadata.getPageCount());
-
-        // Raw metadata from parser
-        Map<String, Object> rawMetadata = metadata.getRawMetadata();
-        log.info("Raw metadata: {}", rawMetadata);
-    });
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: file:///data/documents
-      parameters:
-        include: ".*\\.pdf"
-      steps:
-        - to:
-            uri: docling:EXTRACT_METADATA
-            parameters:
-              includeRawMetadata: true
-        - process:
-            ref: "fullMetadataProcessor"
-----
-====
-
-[summary="Content-based routing with choice on CamelDoclingMetadataPageCount and CamelDoclingMetadataTitle headers; Java and YAML",summary-hash=d01bb398]
-=== Route documents based on metadata
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("file:///data/documents?include=.*\\.pdf")
-    .to("docling:EXTRACT_METADATA")
-    .choice()
-        .when(simple("${header.CamelDoclingMetadataPageCount} > 100"))
-            .log("Large document with ${header.CamelDoclingMetadataPageCount} pages")
-            .to("file:///data/large-docs")
-        .when(simple("${header.CamelDoclingMetadataTitle} contains 'Invoice'"))
-            .log("Invoice document")
-            .to("file:///data/invoices")
-        .otherwise()
-            .to("file:///data/other-docs")
+from("file:documents?noop=true")
+    .to("docling:EXTRACT_STRUCTURED_DATA")
+    .split(simple("${body.tables}"))
+        .split(simple("${body.data.grid}"))
+            .log("${body[0].text}: ${body[1].text}")
+        .end()
     .end();
 ----
 
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:documents?noop=true"/>
+  <to uri="docling:EXTRACT_STRUCTURED_DATA"/>
+  <split>
+    <simple>${body.tables}</simple>
+    <split>
+      <simple>${body.data.grid}</simple>
+      <log message="${body[0].text}: ${body[1].text}"/>
+    </split>
+  </split>
+</route>
+----
+
 YAML::
 +
 [source,yaml]
 ----
 - route:
     from:
-      uri: file:///data/documents
+      uri: file:documents
       parameters:
-        include: ".*\\.pdf"
+        noop: true
       steps:
         - to:
+            uri: docling:EXTRACT_STRUCTURED_DATA
+        - split:
+            expression:
+              simple:
+                expression: "${body.tables}"
+            steps:
+              - split:
+                  expression:
+                    simple:
+                      expression: "${body.data.grid}"
+                  steps:
+                    - log:
+                        message: "${body[0].text}: ${body[1].text}"
+----
+====
+
+For the document above, this logs `Country: Lamps`, `Denmark: 1200` and `Italy: 3400`.
+
+The class is `ai.docling.core.DoclingDocument`. It also has the `texts`, `pictures` and `pages` of the document.
+
+TIP: `tableMode=FAST` is faster, but makes more mistakes. In our test it put numbers into the wrong column of this small table. Keep the default, `ACCURATE`, when you need the numbers.
+
+[summary="EXTRACT_METADATA sets CamelDoclingMetadata headers; choice on the number of pages; the body becomes DocumentMetadata, so keep the file in a variable",summary-hash=53b5b3ca]
+== [[_metadata]][[_extracting_document_metadata]][[_extract_metadata_with_all_fields]][[_route_documents_based_on_metadata]][[_extract_metadata_without_headers]]Number of Pages and File Type
+
+This route puts long documents into another folder:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:documents")
+    .setVariable("document", simple("${body}"))
+    .to("docling:EXTRACT_METADATA")
+    .setBody(variable("document"))
+    .choice()
+        .when(simple("${header.CamelDoclingMetadataPageCount} > 100"))
+            .to("file:long")
+        .otherwise()
+            .to("file:short")
+    .end();
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:documents"/>
+  <setVariable name="document">
+    <simple>${body}</simple>
+  </setVariable>
+  <to uri="docling:EXTRACT_METADATA"/>
+  <setBody>
+    <variable>document</variable>
+  </setBody>
+  <choice>
+    <when>
+      <simple>${header.CamelDoclingMetadataPageCount} > 100</simple>
+      <to uri="file:long"/>
+    </when>
+    <otherwise>
+      <to uri="file:short"/>
+    </otherwise>
+  </choice>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:documents
+      steps:
+        - setVariable:
+            name: document
+            expression:
+              simple:
+                expression: "${body}"
+        - to:
             uri: docling:EXTRACT_METADATA
+        - setBody:
+            expression:
+              variable:
+                expression: document
         - choice:
             when:
               - expression:
                   simple:
                     expression: "${header.CamelDoclingMetadataPageCount} > 100"
                 steps:
-                  - log:
-                      message: "Large document with ${header.CamelDoclingMetadataPageCount} pages"
                   - to:
-                      uri: file:///data/large-docs
-              - expression:
-                  simple:
-                    expression: "${header.CamelDoclingMetadataTitle} contains 'Invoice'"
-                steps:
-                  - log:
-                      message: "Invoice document"
-                  - to:
-                      uri: file:///data/invoices
+                      uri: file:long
             otherwise:
               steps:
                 - to:
-                    uri: file:///data/other-docs
+                    uri: file:short
 ----
 ====
 
-[summary="includeMetadataInHeaders=false keeps the metadata in the DocumentMetadata body only; Java and YAML examples",summary-hash=80292675]
-=== Extract metadata without headers
+The operation replaces the body, so the route keeps the document in a variable. The headers are:
+
+[cols="3,4",options="header"]
+|===
+| Header | Value
+
+| `CamelDoclingMetadataPageCount`
+| The number of pages. It is `0` for types without fixed pages, such as Word
+
+| `CamelDoclingMetadataDocumentType`
+| Such as `PDF` or `DOCX`. It is `TMP` when you send bytes, so use the format then
+
+| `CamelDoclingMetadataFormat`
+| The MIME type, such as `application/pdf`
+
+| `CamelDoclingMetadataFileName`, `CamelDoclingMetadataFileSize`
+| The name, and the size in bytes
+
+| `CamelDoclingMetadataTitle`
+| The title, if Docling finds one. For most PDF files it does not, as it takes the title for a normal heading
+|===
+
+This needs a full conversion, so it takes as long as the other operations. `includeRawMetadata=true` also gives you the whole document as a `Map`.
+
+[summary="CHUNK_HYBRID with contentInBody=true and a split; chunkIndex, text, headings, pageNumbers; chunkingMaxTokens and chunkingTokenizer; CHUNK_HIERARCHICAL",summary-hash=4fcc5cc9]
+== [[_chunking]][[_document_chunking]][[_basic_chunking]][[_hierarchical_chunking]]Cut a Document into Pieces
+
+A language model works best with short texts. Docling cuts a document where a heading or a paragraph ends, and not in the middle of a sentence:
 
 [tabs]
 ====
@@ -701,287 +392,91 @@ Java::
 +
 [source,java]
 ----
-from("file:///data/documents?include=.*\\.pdf")
-    .to("docling:EXTRACT_METADATA?includeMetadataInHeaders=false")
-    .process(exchange -> {
-        DocumentMetadata metadata = exchange.getIn().getBody(DocumentMetadata.class);
-
-        // All metadata is in the body object only
-        // Headers are not populated with metadata fields
-        log.info("Metadata: {}", metadata);
-    });
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: file:///data/documents
-      parameters:
-        include: ".*\\.pdf"
-      steps:
-        - to:
-            uri: docling:EXTRACT_METADATA
-            parameters:
-              includeMetadataInHeaders: false
-        - process:
-            ref: "metadataBodyProcessor"
-----
-====
-
-[summary="contentInBody=true gives the content and deletes the file; false gives the preserved output file path; Java and YAML",summary-hash=a67e7da7]
-=== Content in body vs file path output
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-// Get content directly in body (file is automatically deleted)
-from("file:///data/documents?include=.*\\.pdf")
-    .to("docling:CONVERT_TO_MARKDOWN?contentInBody=true")
-    .process(exchange -> {
-        String markdownContent = exchange.getIn().getBody(String.class);
-        log.info("Converted content: {}", markdownContent);
-    });
-
-// Get file path (file is preserved)
-from("file:///data/documents?include=.*\\.pdf")
-    .to("docling:CONVERT_TO_MARKDOWN?contentInBody=false")
-    .process(exchange -> {
-        String outputFilePath = exchange.getIn().getBody(String.class);
-        log.info("Output file saved at: {}", outputFilePath);
-    });
-----
-
-YAML::
-+
-[source,yaml]
-----
-# Get content directly in body (file is automatically deleted)
-- route:
-    from:
-      uri: file:///data/documents
-      parameters:
-        include: ".*\\.pdf"
-      steps:
-        - to:
-            uri: docling:CONVERT_TO_MARKDOWN
-            parameters:
-              contentInBody: true
-        - process:
-            ref: "contentProcessor"
-
-# Get file path (file is preserved)
-- route:
-    from:
-      uri: file:///data/documents
-      parameters:
-        include: ".*\\.pdf"
-      steps:
-        - to:
-            uri: docling:CONVERT_TO_MARKDOWN
-            parameters:
-              contentInBody: false
-        - process:
-            ref: "filePathProcessor"
-----
-====
-
-[summary="Java Spring @Component processor beans referenced by the YAML examples: htmlProcessor, contentProcessor, customArgsBean and others",summary-hash=eff15ddc]
-=== Processor Bean Examples
-
-When using YAML DSL, the processor references used in the examples above would be implemented as Spring beans:
-
-._Java-only: Spring bean Processor implementation_
-
-[source,java]
-----
-@Component("htmlProcessor")
-public class HtmlProcessor implements Processor {
-    @Override
-    public void process(Exchange exchange) throws Exception {
-        String htmlContent = exchange.getIn().getBody(String.class);
-        // Process the HTML content
-        log.info("Processing HTML content of length: {}", htmlContent.length());
-    }
-}
-
-@Component("structuredDataProcessor")
-public class StructuredDataProcessor implements Processor {
-    private static final Logger log = LoggerFactory.getLogger(StructuredDataProcessor.class);
-
-    @Override
-    public void process(Exchange exchange) throws Exception {
-        DoclingDocument doc = exchange.getIn().getBody(DoclingDocument.class);
-        log.info("Document schema: {}, tables: {}", doc.getSchemaName(), doc.getTables().size());
-    }
-}
-
-@Component("contentProcessor")
-public class ContentProcessor implements Processor {
-    private static final Logger log = LoggerFactory.getLogger(ContentProcessor.class);
-
-    @Override
-    public void process(Exchange exchange) throws Exception {
-        String markdownContent = exchange.getIn().getBody(String.class);
-        log.info("Converted content: {}", markdownContent);
-    }
-}
-
-@Component("filePathProcessor")
-public class FilePathProcessor implements Processor {
-    private static final Logger log = LoggerFactory.getLogger(FilePathProcessor.class);
-
-    @Override
-    public void process(Exchange exchange) throws Exception {
-        String outputFilePath = exchange.getIn().getBody(String.class);
-        log.info("Output file saved at: {}", outputFilePath);
-    }
-}
-
-@Component("customArgsBean")
-public class CustomArgsBean {
-    public List<String> createCustomArgs() {
-        return Arrays.asList("--verbose", "--ocr-mode", "full_page");
-    }
-}
-----
-
-[summary="CHUNK_HYBRID and CHUNK_HIERARCHICAL need useDoclingServe=true; chunkingTokenizer, chunkingMaxTokens; List of Chunk fields; partial_success",summary-hash=1d982986]
-== Document Chunking
-
-The component supports document chunking via docling-serve, which splits documents into semantically meaningful chunks suitable for RAG (Retrieval-Augmented Generation) pipelines, vector databases, and other NLP workflows. Unlike naive text splitting, docling chunking is structure-aware — it respects document headings, paragraphs, and tables — and the hybrid chunker is also token-aware, ensuring chunks fit within model token limits.
-
-NOTE: Both chunking operations require `useDoclingServe=true`. The Docling CLI does not expose chunking as a command — chunking is only available through the docling-serve REST API.
-
-`CHUNK_HYBRID` uses the HybridChunker, which is both structure-aware and token-aware. It respects document structure while ensuring each chunk stays within a configurable token limit. Best for RAG pipelines with embedding models that have fixed token windows. Configure it with the `chunkingTokenizer`, `chunkingMaxTokens`, and `chunkingMergePeers` options (see the endpoint options table above).
-
-`CHUNK_HIERARCHICAL` uses the HierarchicalChunker, which is structure-aware only. It splits at document structure boundaries (sections, paragraphs) without enforcing token limits. Best when chunk size is less important than preserving complete structural units.
-
-When `contentInBody=true`, the exchange body is set to a `List<Chunk>` (`ai.docling.serve.api.chunk.response.Chunk`), ready for use with Camel's `.split(body())` EIP. Each `Chunk` object provides:
-
-- `text` — the chunk text content
-- `chunkIndex` — zero-based position in the document
-- `filename` — source document filename
-- `headings` — list of heading strings leading to this chunk
-- `pageNumbers` — list of page numbers this chunk spans
-- `captions` — list of captions (e.g., table or figure captions)
-- `numTokens` — token count (hybrid chunker only)
-
-When `contentInBody=false`, the full `ChunkDocumentResponse` is returned.
-
-docling-serve chunks only the documents that it converted completely. A document that it could not convert fails the
-exchange, and one that it converted only in part gives no chunks, with the `CamelDoclingDocumentStatus` header set to
-`partial_success` (see <<_document_status,Document status>>).
-
-[summary="CHUNK_HYBRID with chunkingTokenizer, chunkingMaxTokens and chunkingMergePeers, then split the chunks; Java and YAML",summary-hash=cae54262]
-=== Basic Chunking
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("file:///data/documents?include=.*\\.pdf")
-    .setHeader("CamelDoclingInputFilePath", simple("${file:absolute.path}"))
-    .to("docling:CHUNK_HYBRID?" +
-        "useDoclingServe=true&" +
-        "contentInBody=true&" +
-        "chunkingTokenizer=sentence-transformers/all-MiniLM-L6-v2&" +
-        "chunkingMaxTokens=128&" +
-        "chunkingMergePeers=true")
+from("file:documents?noop=true")
+    .to("docling:CHUNK_HYBRID?contentInBody=true&chunkingMaxTokens=200")
     .split(body())
-        .log("Chunk ${body.chunkIndex}: ${body.text}")
+        .log("${body.chunkIndex}, page ${body.pageNumbers}: ${body.text}")
     .end();
 ----
 
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:documents?noop=true"/>
+  <to uri="docling:CHUNK_HYBRID?contentInBody=true&amp;
+           chunkingMaxTokens=200"/>
+  <split>
+    <simple>${body}</simple>
+    <log message="${body.chunkIndex}, page ${body.pageNumbers}: ${body.text}"/>
+  </split>
+</route>
+----
+
 YAML::
 +
 [source,yaml]
 ----
 - route:
     from:
-      uri: file:///data/documents
+      uri: file:documents
       parameters:
-        include: ".*\\.pdf"
+        noop: true
       steps:
-        - setHeader:
-            name: CamelDoclingInputFilePath
-            expression:
-              simple:
-                expression: "${file:absolute.path}"
         - to:
             uri: docling:CHUNK_HYBRID
             parameters:
-              useDoclingServe: true
               contentInBody: true
-              chunkingTokenizer: "sentence-transformers/all-MiniLM-L6-v2"
-              chunkingMaxTokens: 128
-              chunkingMergePeers: true
+              chunkingMaxTokens: 200
         - split:
             expression:
               simple:
                 expression: "${body}"
             steps:
               - log:
-                  message: "Chunk ${body.chunkIndex}: ${body.text}"
+                  message: "${body.chunkIndex}, page ${body.pageNumbers}: ${body.text}"
 ----
 ====
 
-[summary="docling:chunk-texts transformer, CamelDoclingChunkMetadatas keys; ingest route embedding with openai and UPSERT to pgvector, Java and YAML",summary-hash=0c4459f8]
-=== Chunking for RAG Pipelines
+Each piece begins with the heading that it belongs to. Without `contentInBody=true`, the body is the whole answer of the server, a `ChunkDocumentResponse`.
 
-A common use case is to chunk documents, generate embeddings, and store them in a vector database. The
-`docling:chunk-texts` data type transformer turns the chunks into what an embeddings call takes, so that all the chunks
-of a document are embedded in one call, with their metadata:
-
-- the body becomes the `List<String>` of the texts of the chunks, in their order. The text of a chunk is its `text`,
-  with the context of its headings, as docling-serve gives it;
-- the `CamelDoclingChunkMetadatas` header becomes a `List<String>` with the metadata of each chunk, a JSON object, in
-  the same order.
-
-The transformer takes the `List<Chunk>` of `contentInBody=true`, the `ChunkDocumentResponse` of `contentInBody=false`,
-or a single `Chunk`, which gives a `List` of one text. The metadata has the keys and the types of the
-`langchain4j-embeddings:docling-chunks` transformer, so that a document gets the same metadata whatever the path:
-
-[cols="1,1,3",options="header"]
+[cols="2,4",options="header"]
 |===
-| Key | Type | Value
+| Operation | How it cuts
 
-| `filename`
-| string
-| The file name of the source document. Left out when docling-serve gives none.
+| `CHUNK_HYBRID`
+| By the structure, and no piece is longer than `chunkingMaxTokens`. Small pieces under the same heading are put together. Use this one for a vector database
 
-| `chunk_index`
-| number
-| The zero-based position of the chunk in the document.
-
-| `page_numbers`
-| string
-| The pages of the chunk, a JSON array written as a string, such as `"[1,2]"`. Left out when there are none.
-
-| `headings`
-| string
-| The headings the chunk is under, a JSON array written as a string, such as `"[\"Report\",\"Intro\"]"`. Left out when
-there are none.
+| `CHUNK_HIERARCHICAL`
+| By the structure only, so a piece can be of any length
 |===
 
-A chunk without text fails, and so does a file name with a NUL character (U+0000), which PostgreSQL `jsonb` cannot
-store. No chunks give an empty `List` and an empty `CamelDoclingChunkMetadatas` header. Every docling operation removes
-the `CamelDoclingChunkMetadatas` header, so that it is not paired with the texts of another document.
+A _token_ is a part of a word. Set `chunkingTokenizer` to your embedding model, so that Docling counts in the same way, such as `sentence-transformers/all-MiniLM-L6-v2`, which is the default.
 
-The route below embeds the chunks of a document with the xref:openai-component.adoc[OpenAI] component, in requests of
-at most 256 texts (see the `maxEmbeddingInputsPerRequest` option), and stores them in one batch UPSERT of the
-xref:pgvector-component.adoc[PGVector] component, with the metadata of each chunk. The `pgvector:batch-embeddings`
-transformer turns the vectors and the texts into the message of the batch, and removes the `CamelPgVectorMetadatas`
-header, as OpenAI gives no metadata: the route sets it after the transformer, from the `CamelDoclingChunkMetadatas`
-header. The example needs the `baseUrl` of the embeddings server, a `DataSource` and a table with the dimensions of the
-vectors of the model (see the xref:pgvector-component.adoc#_ingesting_the_chunks_of_a_document[PGVector] page).
+[summary="Transformer docling:chunk-texts turns the pieces into texts for openai:embeddings, and the metadata into CamelDoclingChunkMetadatas for pgvector; the transformers for LangChain4j and Spring AI",summary-hash=74c980c9]
+=== [[_chunking_for_rag_pipelines]]Store the Pieces in a Vector Database
+
+There is a transformer for each way to make the vectors:
+
+[cols="3,3,3",options="header"]
+|===
+| You use | Transformer | Example
+
+| LangChain4j
+| `langchain4j-embeddings:docling-chunks`
+| xref:langchain4j-embeddings-component.adoc#_docling_chunks[LangChain4j Embeddings]
+
+| Spring AI
+| `spring-ai-vector-store:docling-chunks`
+| xref:spring-ai-vector-store-component.adoc#_add_docling_chunks[Spring AI Vector Store]
+
+| OpenAI, or a server with the same API
+| `docling:chunk-texts`
+| Below
+|===
+
+This route stores a document with the xref:openai-component.adoc[OpenAI] and the xref:pgvector-component.adoc[PGVector] component:
 
 [tabs]
 ====
@@ -989,23 +484,36 @@ Java::
 +
 [source,java]
 ----
-from("direct:ingest-pdf")
-    .setHeader("CamelDoclingInputFilePath", header("pdfFilePath"))
-    .to("docling:CHUNK_HYBRID?" +
-        "useDoclingServe=true&" +
-        "contentInBody=true&" +
-        "chunkingTokenizer={{embedding.tokenizer}}&" +
-        "chunkingMaxTokens={{embedding.max-tokens}}&" +
-        "chunkingMergePeers=true")
-    .transformDataType(new DataType("docling:chunk-texts"))
-    // a document that docling-serve converted only in part gives no chunks, and embeddings need a text
-    .filter(simple("${size()} > 0"))
-        .to("openai:embeddings?embeddingModel={{embedding.model}}&maxEmbeddingInputsPerRequest=256")
-        .transformDataType(new DataType("pgvector:batch-embeddings"))
-        .setHeader("CamelPgVectorMetadatas", header("CamelDoclingChunkMetadatas"))
-        .setHeader("CamelPgVectorAction", constant("UPSERT"))
-        .to("pgvector:documents")
+from("file:documents?noop=true")
+    .to("docling:CHUNK_HYBRID?contentInBody=true")
+    .transformDataType("docling:chunk-texts")
+    .filter(simple("${body.size} > 0"))
+        .to("openai:embeddings?embeddingModel={{embedding.model}}")
+        .transformDataType("pgvector:batch-embeddings")
+        .setHeader("CamelPgVectorMetadatas",
+            simple("${header.CamelDoclingChunkMetadatas}"))
+        .to("pgvector:docs?action=UPSERT")
     .end();
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:documents?noop=true"/>
+  <to uri="docling:CHUNK_HYBRID?contentInBody=true"/>
+  <transformDataType toType="docling:chunk-texts"/>
+  <filter>
+    <simple>${body.size} > 0</simple>
+    <to uri="openai:embeddings?embeddingModel={{embedding.model}}"/>
+    <transformDataType toType="pgvector:batch-embeddings"/>
+    <setHeader name="CamelPgVectorMetadatas">
+      <simple>${header.CamelDoclingChunkMetadatas}</simple>
+    </setHeader>
+    <to uri="pgvector:docs?action=UPSERT"/>
+  </filter>
+</route>
 ----
 
 YAML::
@@ -1013,76 +521,120 @@ YAML::
 [source,yaml]
 ----
 - route:
-    id: ingest-pdf
     from:
-      uri: direct:ingest-pdf
+      uri: file:documents
+      parameters:
+        noop: true
       steps:
-        - setHeader:
-            name: CamelDoclingInputFilePath
-            expression:
-              simple:
-                expression: "${header.pdfFilePath}"
         - to:
             uri: docling:CHUNK_HYBRID
             parameters:
-              useDoclingServe: true
               contentInBody: true
-              chunkingTokenizer: "{{embedding.tokenizer}}"
-              chunkingMaxTokens: "{{embedding.max-tokens}}"
-              chunkingMergePeers: true
         - transformDataType:
-            toType: "docling:chunk-texts"
+            toType: docling:chunk-texts
         - filter:
             expression:
               simple:
-                expression: "${size()} > 0"
+                expression: "${body.size} > 0"
             steps:
               - to:
                   uri: openai:embeddings
                   parameters:
                     embeddingModel: "{{embedding.model}}"
-                    maxEmbeddingInputsPerRequest: 256
               - transformDataType:
-                  toType: "pgvector:batch-embeddings"
+                  toType: pgvector:batch-embeddings
               - setHeader:
                   name: CamelPgVectorMetadatas
                   expression:
                     simple:
                       expression: "${header.CamelDoclingChunkMetadatas}"
-              - setHeader:
-                  name: CamelPgVectorAction
-                  expression:
-                    constant:
-                      expression: UPSERT
               - to:
-                  uri: pgvector:documents
+                  uri: pgvector:docs
+                  parameters:
+                    action: UPSERT
 ----
 ====
 
-The filter skips a document without chunks, such as one that docling-serve converted only in part (see
-<<_document_status,Document status>>), which the embeddings call would fail. Set `failOnPartialSuccess=true` to fail
-such a document instead; keep the filter for a document that docling-serve converted but that gives no chunks.
+* The body becomes a list with the texts, so the model makes all vectors in one call
+* The header `CamelDoclingChunkMetadatas` has the metadata of each piece as JSON, with the keys `filename`, `chunk_index`, `page_numbers` and `headings`
+* When Docling can read the document only in part, there are no pieces. The filter skips such a document. Set `failOnPartialSuccess=true` to get an error instead
+* When you store a document again, delete its old pieces first. See xref:pgvector-component.adoc#_ingesting_the_chunks_of_a_document[PGVector]
 
-Apply the transformer to all the chunks that are embedded together, after any split of the `List`: a split, such as
-`${collate(100)}`, gives each part a copy of the headers, so the `CamelDoclingChunkMetadatas` header would hold the
-metadata of all the chunks, not of the chunks of the part. The `maxEmbeddingInputsPerRequest` option of OpenAI already
-sends a large `List` in several requests, and keeps the vectors in the order of the texts.
+[summary="OCR is on by default; enableOCR=false, forceOcr, ocrLanguage and ocrPreset; page headers and footers are left out",summary-hash=69ee4eeb]
+== [[_ocr_options]][[_convert_with_ocr_disabled]][[_ocr_and_page_headersfooters]]Scanned Pages and Pictures
 
-Each UPSERT stores new rows with new IDs: to ingest a document again, delete its rows before, or set the
-`CamelPgVectorRecordIds` header to IDs that the route computes again (see
-xref:pgvector-component.adoc#_ingesting_the_chunks_of_a_document[Ingesting the chunks of a document]).
+Docling reads the text in scanned pages and pictures. This is called OCR, and it is on unless you turn it off:
 
-To store the chunks with LangChain4j or Spring AI, map them with the `langchain4j-embeddings:docling-chunks` data type
-transformer to LangChain4j `TextSegment`s (see
-xref:langchain4j-embeddings-component.adoc#_docling_chunks[LangChain4j Embeddings]), or with
-`spring-ai-vector-store:docling-chunks` to Spring AI `Document`s (see
-xref:spring-ai-vector-store-component.adoc#_add_docling_chunks[Spring AI Vector Store]). Both pages have an ingest
-route and the metadata keys.
+[cols="3,4",options="header"]
+|===
+| You want to | Option
 
-[summary="CHUNK_HIERARCHICAL keeps whole structural units without token limits, logging headings and page numbers; Java and YAML",summary-hash=59820081]
-=== Hierarchical Chunking
+| Turn it off, as all your files have real text
+| `enableOCR=false`. This is faster, but a scanned page then gives an empty text
 
-Use hierarchical chunking when you want to preserve complete structural units without token limits:
+| Use it although the PDF file has text, as this text is broken
+| `forceOcr=true`
+
+| Set the language
+| `ocrLanguage`, or the header `CamelDoclingOCRLanguage`. The names depend on the engine, such as `de` or `deu`
+
+| Use another engine
+| `ocrPreset`, such as `easyocr` or `tesseract`. The engine must be installed on the server
+|===
+
+Docling leaves out the text at the top and the bottom of each page, such as page numbers. The server cannot include it, see https://github.com/docling-project/docling-serve/issues/271[docling-serve#271].
+
+[summary="Table of the options by need: pageRange, doPdfHeadingHierarchy, images, doPictureDescription, doChartExtraction, doFormulaEnrichment, doCodeEnrichment, pipeline=VLM; presets",summary-hash=d923ef14]
+== [[_advanced_processing_options_api_mode]][[_table_and_structure_options]][[_enrichment_options]][[_pipeline_and_output_options]][[_example_advanced_processing_configuration]]Get More out of a Document
+
+The server can do more than the default. Most of this takes more time, and some of it needs more models on the server:
+
+[cols="3,4",options="header"]
+|===
+| You want | Option
+
+| Only some pages
+| `pageRange=2-5`
+
+| The right level for the headings of a PDF file
+| `doPdfHeadingHierarchy=true`. Otherwise all have the same level
+
+| A mark between two pages
+| `mdPageBreakPlaceholder`
+
+| Short tables, which use fewer tokens of a language model
+| `mdCompactTables=true`
+
+| The pictures in the document
+| `includeImages=true` and `imageExportMode=EMBEDDED`
+
+| A text that describes each picture
+| `doPictureDescription=true`
+
+| The kind of each picture, such as a photo or a chart
+| `doPictureClassification=true`
+
+| The numbers in a chart
+| `doChartExtraction=true`
+
+| Formulas as LaTeX
+| `doFormulaEnrichment=true`
+
+| Source code as code
+| `doCodeEnrichment=true`
+
+| One vision model for the whole page, for documents with a difficult layout
+| `pipeline=VLM` and `vlmPipelinePreset=default`
+|===
+
+NOTE: With `pipeline=VLM`, always set `vlmPipelinePreset`. Without it, the server uses an old model.
+
+Most of these have a _preset_, which chooses the model, such as `pictureDescriptionPreset`. The administrator of the server decides which ones are allowed.
+
+[summary="Table of the errors with what to do: Connection refused, request timed out, Unauthorized, File format not allowed; doTry with DoclingConversionException; partial_success",summary-hash=820b0cca]
+== [[_error_handling]][[_http_client_configuration]][[_timeout_configuration]][[_configuration_examples]][[_long_running_document_processing]][[_best_practices]]When Something Goes Wrong
+
+When Docling cannot read a document, the message fails with a `DoclingConversionException`. All other problems are an `IOException` or an `IllegalArgumentException`. So a route can put broken documents aside, and try again when the server is down:
 
 [tabs]
 ====
@@ -1090,553 +642,104 @@ Java::
 +
 [source,java]
 ----
-from("file:///data/documents?include=.*\\.pdf")
-    .setHeader("CamelDoclingInputFilePath", simple("${file:absolute.path}"))
-    .to("docling:CHUNK_HIERARCHICAL?" +
-        "useDoclingServe=true&" +
-        "contentInBody=true")
-    .split(body())
-        .log("Section [${body.headings}] page ${body.pageNumbers}: ${body.text}")
+from("file:documents")
+    .doTry()
+        .to("docling:CONVERT_TO_MARKDOWN")
+        .to("file:markdown?fileName=${file:name.noext}.md")
+    .doCatch(DoclingConversionException.class)
+        .log("Cannot read ${file:name}: ${exception.message}")
+        .to("file:broken")
     .end();
 ----
 
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:documents"/>
+  <doTry>
+    <to uri="docling:CONVERT_TO_MARKDOWN"/>
+    <to uri="file:markdown?fileName=${file:name.noext}.md"/>
+    <doCatch>
+      <exception>org.apache.camel.component.docling.DoclingConversionException</exception>
+      <log message="Cannot read ${file:name}: ${exception.message}"/>
+      <to uri="file:broken"/>
+    </doCatch>
+  </doTry>
+</route>
+----
+
 YAML::
 +
 [source,yaml]
 ----
 - route:
     from:
-      uri: file:///data/documents
-      parameters:
-        include: ".*\\.pdf"
+      uri: file:documents
       steps:
-        - setHeader:
-            name: CamelDoclingInputFilePath
-            expression:
-              simple:
-                expression: "${file:absolute.path}"
-        - to:
-            uri: docling:CHUNK_HIERARCHICAL
-            parameters:
-              useDoclingServe: true
-              contentInBody: true
-        - split:
-            expression:
-              simple:
-                expression: "${body}"
+        - doTry:
             steps:
-              - log:
-                  message: "Section [${body.headings}] page ${body.pageNumbers}: ${body.text}"
+              - to:
+                  uri: docling:CONVERT_TO_MARKDOWN
+              - to:
+                  uri: file:markdown
+                  parameters:
+                    fileName: "${file:name.noext}.md"
+            doCatch:
+              - exception:
+                  - org.apache.camel.component.docling.DoclingConversionException
+                steps:
+                  - log:
+                      message: "Cannot read ${file:name}: ${exception.message}"
+                  - to:
+                      uri: file:broken
 ----
 ====
 
-[summary="docling-serve options for OCR, table recognition, enrichment and output formatting, sent with useDoclingServe=true",summary-hash=7d7f98f1]
-== Advanced Processing Options (API Mode)
-
-When using docling-serve API mode (`useDoclingServe=true`), the component exposes advanced processing options that control how the server processes documents. These options are passed directly to the docling-serve API and provide fine-grained control over OCR, table recognition, enrichment features, and output formatting.
-
-[summary="doOcr, ocrLanguage, forceOcr, ocrPreset and the deprecated ocrEngine; how enableOCR=false and ocrLanguage turn OCR on or off",summary-hash=4ee4e22d]
-=== OCR Options
-
-[width="100%",cols="2,1,4",options="header"]
+[cols="3,4",options="header"]
 |===
-| Parameter | Default | Description
+| Message | What to do
 
-| `doOcr`
-| _not set_
-| Enable OCR processing in docling-serve API mode. When not set, OCR is turned on if `ocrLanguage` is set, and otherwise the server uses its own defaults. Set `enableOCR` to `false` to explicitly disable OCR.
+| `Connection refused`
+| The server does not run, or `doclingServeUrl` is wrong
 
-| `ocrLanguage`
-| _not set_
-| Language for OCR. When set, it is sent as `ocr_lang` with `do_ocr=true`, unless `enableOCR` or `doOcr` is `false`. When not set, the server uses its own default languages.
+| `request timed out`
+| It took longer than `processTimeout`, which is 30 seconds. Set for example `120000`
 
-| `forceOcr`
-| _not set_
-| Force OCR processing even for digital documents (documents with selectable text).
+| `Conversion is taking too long`
+| The server waits two minutes at most. See xref:others:docling-async-processing.adoc[Large Documents]
 
-| `ocrPreset`
-| _not set_
-| OCR preset, sent as `ocr_preset`: an OCR engine such as `auto`, `easyocr`, `rapidocr`, `tesserocr`, `tesseract` or
-`ocrmac`, or a custom OCR preset of the server (docling-serve 1.37.0 or later). Unlike the other presets, there is no
-built-in `default` preset: docling-serve rejects `default` unless a custom OCR preset has that name. It wins over
-`ocrEngine` when both are set.
+| `Unauthorized`
+| See xref:others:docling-serve.adoc#_log_in[Log In]
 
-| `ocrEngine`
-| _not set_
-| *Deprecated*: use `ocrPreset`, with the engine in lower case. OCR engine to use, sent as `ocr_engine`, which
-docling-serve deprecates. Supported values: `AUTO`, `EASYOCR`, `OCRMAC`, `RAPIDOCR`, `TESSEROCR`, `TESSERACT`.
+| `File size (...) exceeds maximum allowed size`
+| The limit is `maxFileSize`, which is 50 MB
 
+| `File format not allowed`
+| See <<_usage,What You Can Send>>
+
+| `An error occurred while making POST request`
+| The server does not accept a value, such as an unknown preset. Its log says which one
 |===
 
-NOTE: In API mode, use `doOcr` to explicitly control OCR behavior. When `doOcr` is not set, a configured `ocrLanguage` turns OCR on, the same way as the `CamelDoclingOCRLanguage` header; otherwise the server uses its own defaults. Setting `enableOCR=false` will send `doOcr(false)` to the server to disable OCR. In CLI mode, `ocrLanguage` defaults to `en` when it is not set.
+[summary="CamelDoclingDocumentStatus is partial_success and CamelDoclingDocumentErrors has the reasons; failOnPartialSuccess; documentTimeout",summary-hash=a1a4e38f]
+=== [[_document_status]]Documents That Are Only Read in Part
 
-[summary="doTableStructure, tableMode ACCURATE or FAST, tableCellMatching, tableStructurePreset, layoutPreset, doPdfHeadingHierarchy",summary-hash=ad68da63]
-=== Table and Structure Options
+Docling can also stop in the middle, for example after the time of `documentTimeout`. You then get what it has read so far, and these headers:
 
-[width="100%",cols="2,1,4",options="header"]
-|===
-| Parameter | Default | Description
+* `CamelDoclingDocumentStatus` is `partial_success`
+* `CamelDoclingDocumentErrors` is a list with the reasons, if the server gives any
 
-| `doTableStructure`
-| _not set_
-| Enable table structure recognition. Automatically enabled for `EXTRACT_STRUCTURED_DATA` operations.
+When all is well, the headers are not set. With `failOnPartialSuccess=true`, such a document fails instead.
 
-| `tableMode`
-| _not set_
-| Table structure recognition mode. Supported values: `ACCURATE`, `FAST`.
+[summary="More pages about Docling: server, large documents, many documents, command line",summary-hash=70241a48]
+== [[_sub_pages]][[_consuming_asynchronous_conversions]]More
 
-| `tableCellMatching`
-| _not set_
-| Enable table cell matching post-processing for better cell boundary detection.
-
-| `tableStructurePreset`
-| _not set_
-| Preset of the table structure model, such as `tableformer_v1_accurate`, `tableformer_v1_fast`, `tableformer_v2` or
-`default`. When it is set, docling-serve ignores `tableMode` and `tableCellMatching`.
-
-| `layoutPreset`
-| _not set_
-| Preset of the layout model: `default`, or another preset that the server allows.
-
-| `doPdfHeadingHierarchy`
-| `false`
-| Infer the levels of the section headers of PDF and image documents from the bookmarks, the numbering and the font
-style of the headings, with the default settings of the server. Otherwise every heading has level 1. Standard pipeline
-only.
-
-|===
-
-[summary="doCodeEnrichment, doFormulaEnrichment, doPictureClassification, doPictureDescription, doChartExtraction and their presets",summary-hash=6694c255]
-=== Enrichment Options
-
-[width="100%",cols="2,1,4",options="header"]
-|===
-| Parameter | Default | Description
-
-| `doCodeEnrichment`
-| _not set_
-| Enable code enrichment in document processing. Identifies and annotates code blocks.
-
-| `doFormulaEnrichment`
-| _not set_
-| Enable formula enrichment in document processing. Detects and processes mathematical formulas.
-
-| `codeFormulaPreset`
-| _not set_
-| Preset of the model that recognizes code and formulas, with `doCodeEnrichment` or `doFormulaEnrichment`.
-
-| `doPictureClassification`
-| _not set_
-| Enable picture classification (e.g., chart, photo, diagram). May require additional ML models on the server.
-
-| `pictureClassificationPreset`
-| _not set_
-| Preset of the picture classification model, with `doPictureClassification`.
-
-| `doPictureDescription`
-| _not set_
-| Enable picture description generation. May require a Vision Language Model (VLM) on the server.
-
-| `pictureDescriptionPreset`
-| _not set_
-| Preset of the model that describes the pictures, with `doPictureDescription`, such as `smolvlm` or `granite_vision`.
-
-| `doChartExtraction`
-| _not set_
-| Extract the data of the bar, pie and line charts. Requires a Vision Language Model (VLM) on the server.
-
-| `chartExtractionPreset`
-| _not set_
-| Preset of the chart extraction model, with `doChartExtraction`, such as `granite_vision_v4`.
-
-|===
-
-The presets are sent to docling-serve as they are configured. docling-serve accepts only the presets that it allows,
-and `default` selects the preset that its administrator chose for the stage (except for `ocrPreset`). When a preset is
-not set, the server default applies.
-
-[summary="pipeline ASR, STANDARD or VLM, vlmPipelinePreset, pdfBackend, pageRange, image export, Markdown options, abortOnError, documentTimeout",summary-hash=3c5018f7]
-=== Pipeline and Output Options
-
-[width="100%",cols="2,1,4",options="header"]
-|===
-| Parameter | Default | Description
-
-| `pipeline`
-| _not set_
-| Processing pipeline to use. Supported values: `ASR`, `STANDARD`, `VLM`.
-
-| `vlmPipelinePreset`
-| _not set_
-| Preset of the VLM pipeline, sent as it is: `default` for the default preset of the server, or the ID of a preset such
-as `granite_docling_v2_500m` or `granite_docling_v2_2b`. See the note below.
-
-| `pdfBackend`
-| _not set_
-| PDF parsing backend. Supported values: `DLPARSE_V1`, `DLPARSE_V2`, `DLPARSE_V4`, `PYPDFIUM2`.
-
-| `pageRange`
-| _not set_
-| The pages to convert: `FIRST-LAST`, such as `2-5`, or a single page. The first page is `1`.
-
-| `includeImages`
-| _not set_
-| Include images in the conversion output.
-
-| `includePageImages`
-| _not set_
-| Include an image of each whole page in the output, independently of `includeImages`, which covers the pictures only.
-
-| `imageExportMode`
-| _not set_
-| Image export mode for referenced images. Supported values: `EMBEDDED`, `PLACEHOLDER`, `REFERENCED`.
-
-| `imagesScale`
-| _not set_
-| Scale factor for exported images (e.g., `2.0` for double resolution).
-
-| `mdPageBreakPlaceholder`
-| _not set_
-| Placeholder string for page breaks in markdown output.
-
-| `mdCompactTables`
-| _not set_
-| Write the Markdown tables without padding in the columns, which suits large tables and further processing.
-
-| `abortOnError`
-| _not set_
-| Abort processing on error instead of continuing with partial results.
-
-| `documentTimeout`
-| _not set_
-| Document processing timeout in seconds (server-side timeout).
-
-|===
-
-NOTE: With `pipeline=VLM` and no `vlmPipelinePreset`, docling-serve does not use its default VLM preset: it falls back to
-the legacy Granite-Docling model. Set `vlmPipelinePreset=default` to use the default preset of the server, which is
-Granite-Docling v2 (`granite_docling_v2_500m`) since docling-serve 1.41.0, or name a preset. docling-serve accepts the
-presets of docling that it allows (`allowed_vlm_presets`, all of them when it is not set) and the presets of its
-administrator. A custom VLM configuration, which this component does not send, also needs `allow_custom_vlm_config` on
-the server.
-
-[summary="EXTRACT_STRUCTURED_DATA with doOcr, ocrPreset, doTableStructure, tableMode, doCodeEnrichment, pdfBackend, processTimeout; Java and YAML",summary-hash=5ec62153]
-=== Example: Advanced Processing Configuration
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("file:///data/documents?include=.*\\.pdf")
-    .to("docling:EXTRACT_STRUCTURED_DATA?" +
-        "useDoclingServe=true&" +
-        "doOcr=true&" +
-        "ocrPreset=tesseract&" +
-        "doTableStructure=true&" +
-        "tableMode=ACCURATE&" +
-        "doCodeEnrichment=true&" +
-        "pdfBackend=DLPARSE_V4&" +
-        "processTimeout=120000&" +     // 2 minutes for complex PDFs
-        "contentInBody=true")
-    .process(exchange -> {
-        DoclingDocument doc = exchange.getIn().getBody(DoclingDocument.class);
-        // Process the structured document
-    });
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: file:///data/documents
-      parameters:
-        include: ".*\\.pdf"
-      steps:
-        - to:
-            uri: docling:EXTRACT_STRUCTURED_DATA
-            parameters:
-              useDoclingServe: true
-              doOcr: true
-              ocrPreset: "tesseract"
-              doTableStructure: true
-              tableMode: "ACCURATE"
-              doCodeEnrichment: true
-              pdfBackend: "DLPARSE_V4"
-              processTimeout: 120000
-              contentInBody: true
-        - process:
-            ref: "structuredDataProcessor"
-----
-====
-
-[summary="CONVERT_TO_JSON and EXTRACT_STRUCTURED_DATA return an ai.docling.core DoclingDocument: schema name, tables, pictures; Java and YAML",summary-hash=ae50e6c1]
-== DoclingDocument Return Type
-
-When using docling-serve API mode, the `CONVERT_TO_JSON` and `EXTRACT_STRUCTURED_DATA` operations return a `DoclingDocument` object (from the `ai.docling.core` package) instead of a raw JSON string. This object provides type-safe access to the document structure.
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("file:///data/documents?include=.*\\.pdf")
-    .to("docling:CONVERT_TO_JSON?" +
-        "useDoclingServe=true&" +
-        "contentInBody=true")
-    .process(exchange -> {
-        DoclingDocument doc = exchange.getIn().getBody(DoclingDocument.class);
-
-        // Access document structure
-        String schemaName = doc.getSchemaName();
-
-        // Access tables
-        List<DoclingDocument.TableItem> tables = doc.getTables();
-        for (DoclingDocument.TableItem table : tables) {
-            DoclingDocument.TableData data = table.getData();
-            int rows = data.getNumRows();
-            int cols = data.getNumCols();
-            log.info("Table: {}x{}", rows, cols);
-        }
-
-        // Access pictures
-        List<DoclingDocument.PictureItem> pictures = doc.getPictures();
-        log.info("Found {} pictures", pictures.size());
-    });
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: file:///data/documents
-      parameters:
-        include: ".*\\.pdf"
-      steps:
-        - to:
-            uri: docling:CONVERT_TO_JSON
-            parameters:
-              useDoclingServe: true
-              contentInBody: true
-        - process:
-            ref: "doclingDocumentProcessor"
-----
-====
-
-[summary="A docling consumer emits each SUBMIT_ASYNC_CONVERSION task when done, CamelDoclingTaskId; one consumer per component; tasks in memory",summary-hash=62410777]
-== Consuming asynchronous conversions
-
-Instead of submitting a conversion with `SUBMIT_ASYNC_CONVERSION` and then polling `CHECK_CONVERSION_STATUS` by hand, a
-`docling:` consumer can emit each async conversion event-driven, as soon as it finishes:
-
-[source,java]
-----
-// submit conversions asynchronously; each returns a task id and runs in the background
-from("direct:submit")
-    .to("docling:convert?useDoclingServe=true&operation=SUBMIT_ASYNC_CONVERSION");
-
-// the consumer emits one exchange per completed task; the path ("onComplete") is still the required operationId,
-// but the consumer ignores the operation — it always drains the component's completed tasks
-from("docling:onComplete?useDoclingServe=true&delay=5000")
-    .to("mock:done");
-----
-
-The consumer scans the tasks submitted via `SUBMIT_ASYNC_CONVERSION` on the same component and emits one exchange as
-each task completes:
-
-- a successful conversion carries the converted content as the message body — extracted in the `outputFormat` the task
-  was *submitted* with (the `CamelDoclingOutputFormat` header, or the submitting endpoint's `outputFormat`), because
-  docling-serve returns only the requested format — and the task id in the `CamelDoclingTaskId` header;
-- a failed conversion completes the exchange with the underlying exception, so the route's `onException` machinery
-  applies. A document that docling-serve could not convert fails the exchange with a `DoclingConversionException`, and
-  one that it converted only in part carries its content and the document status headers (see <<_document_status,Document status>>).
-
-It is a scheduled polling consumer, so the poll interval and the other scheduler options (`delay`, `initialDelay`,
-`useFixedDelay`, ...) are configured on the endpoint as usual.
-
-[NOTE]
-====
-The consumer drains the tasks of the *whole component*, whatever endpoint, path or options submitted them. Run at most
-one consumer per `docling` component — a second consumer competes for the same tasks, and each completed task is emitted
-by whichever consumer claims it first.
-
-Because the consumer removes each completed task from the shared registry, do not mix it with manual
-`CHECK_CONVERSION_STATUS` polling on the same component: once the consumer has claimed a task, a later status check for
-that id no longer finds it locally and falls back to the server, which does not know the local task id.
-
-Pending tasks live in an in-memory map on the component, visible only to the same `CamelContext`. They are not
-persisted — they are lost on restart, and stopping the context cancels any conversions still in flight.
-====
-
-[summary="Errors: maxFileSize exceeded, processTimeout, invalid formats, Docling not installed, connection and 401 authentication errors",summary-hash=fb36197d]
-== Error Handling
-
-The component handles various error scenarios:
-
-- **File size limit exceeded**: Files larger than `maxFileSize` are rejected
-- **Process timeout**: Long-running conversions are terminated after `processTimeout` milliseconds
-- **Invalid file formats**: Unsupported file formats result in processing errors
-- **Docling not found**: Missing Docling installation causes startup failures (CLI mode)
-- **Connection errors**: When using docling-serve API mode, connection failures to the API endpoint will result in errors
-- **Authentication errors**: Invalid or missing authentication credentials will result in 401 Unauthorized errors from the docling-serve API
-- **Documents that docling-serve could not convert**: see <<_document_status,Document status>>
-
-[summary="success, partial_success and failure; CamelDoclingDocumentStatus, CamelDoclingDocumentErrors, failOnPartialSuccess, DoclingConversionException",summary-hash=52ea681e]
-=== Document status
-
-docling-serve answers with HTTP 200 also when it could not convert the document, and gives the status of the document
-and the errors in the response:
-
-- `success`: the content is returned. The `CamelDoclingDocumentStatus` header is not set.
-- `partial_success`: docling-serve converted only part of the document, for example because the `documentTimeout` ran
-  out. The content that was converted is returned, and the `CamelDoclingDocumentStatus` header is set to
-  `partial_success`. The errors that docling-serve reports, such as the reason, are in the `CamelDoclingDocumentErrors`
-  header (a `List<String>`), which is not set when it reports none. With `failOnPartialSuccess=true`, such a document
-  fails like a document that could not be converted.
-- `failure` or `skipped`: the exchange fails with a `DoclingConversionException`, whose message gives the errors of the
-  server. Its `getDocumentStatus()` and `getDocumentErrors()` methods return them too, so a route can handle such a
-  document apart from a failure to reach the server.
-
-This applies to the docling-serve conversion, `EXTRACT_METADATA` and chunking operations, and to the consumer. The
-headers describe the document of the last docling operation: an operation removes those that an earlier one set.
-`CHECK_CONVERSION_STATUS` reports a task of `SUBMIT_ASYNC_CONVERSION` whose document could not be converted as a
-`FAILED` task, with the errors of the server in its error message. The batch operations count such a document as a
-failure, and give the status and the errors of each document in the `documentStatus` and `documentErrors` of its
-`BatchConversionResult`; with `batchFailOnFirstError=true`, the exception that stops the batch has the
-`DoclingConversionException` as its cause.
-
-[source,java]
-----
-from("direct:convert")
-    .onException(DoclingConversionException.class)
-        .handled(true)
-        .log("docling-serve could not convert the document: ${exception.message}")
-        .to("direct:not-converted")
-    .end()
-    .to("docling:convert?operation=CONVERT_TO_MARKDOWN&useDoclingServe=true&documentTimeout=120")
-    .filter(header("CamelDoclingDocumentStatus").isEqualTo("partial_success"))
-        .log("Only part of the document was converted: ${header.CamelDoclingDocumentErrors}")
-    .end()
-    .to("direct:converted");
-----
-
-[summary="processTimeout for CLI and HTTP, OCR cost, API vs CLI mode, useAsyncMode with asyncPollInterval and asyncTimeout, maxFileSize",summary-hash=bc5bed6d]
-== Performance Considerations
-
-- **Process Timeout**: The `processTimeout` setting (default: 30000ms / 30 seconds) controls both the CLI subprocess timeout and the HTTP read timeout for docling-serve API mode. For complex PDF documents that require OCR or enrichment processing, increase this value (e.g., `processTimeout=120000` for 2 minutes).
-- OCR processing significantly increases processing time for scanned documents.
-- Consider using `contentInBody=true` when using docling-serve API mode to get results directly in the body.
-- The `maxFileSize` setting helps prevent resource exhaustion.
-- **API Mode vs CLI Mode**: The docling-serve API mode typically offers better performance and resource utilization for high-volume document processing, as it maintains a persistent server instance.
-- **Async Mode**: For large documents or high-volume processing, enable `useAsyncMode=true` to prevent blocking the Camel thread pool. The component will poll the docling-serve API for completion status while freeing up processing threads.
-- **Async Configuration**: Adjust `asyncPollInterval` (default 2000ms) and `asyncTimeout` (default 300000ms/5 minutes) based on your document size and processing requirements.
-- **Batch Processing**: When processing multiple documents, async mode allows better parallelization as the docling-serve instance can process multiple documents concurrently while Camel polls for results.
-- **Enrichment Features**: Enabling advanced options like `doPictureClassification` or `doPictureDescription` may require additional ML models on the server and can increase processing time.
-
-[summary="Links to the Batch Processing, Asynchronous Processing and Using Docling-Serve API (URLs, authentication) pages",summary-hash=5c2a6e6e]
-== Sub-Pages
-
-For more details on specific features, see:
-
-* xref:others:docling-batch-processing.adoc[Batch Processing] - Batch operations, queue-based processing, error handling, and result splitting
-* xref:others:docling-async-processing.adoc[Asynchronous Processing] - Async mode, custom timeouts, polling patterns, and parallel processing
-* xref:others:docling-serve.adoc[Using Docling-Serve API] - Remote API usage, URL processing, and authentication methods
-
-[summary="API mode uses the docling-java library and the JDK HttpClient with automatic connection management; timeouts and best practices",summary-hash=e92d61a4]
-== HTTP Client Configuration
-
-When using docling-serve API mode, the component uses the https://github.com/docling-project/docling-java[docling-java] library which internally uses Java's built-in `HttpClient`. The HTTP client is configured with sensible defaults and connection management is handled automatically by the library.
-
-[summary="processTimeout (30 s default, raise for complex PDFs), asyncPollInterval, asyncTimeout and asyncTaskTtl for pending task eviction",summary-hash=b8213d06]
-=== Timeout Configuration
-
-[width="100%",cols="2,1,4",options="header"]
-|===
-| Parameter | Default | Description
-
-| `processTimeout`
-| 30000
-| HTTP read timeout in milliseconds for synchronous API calls. Also used as the CLI subprocess timeout. Increase this for large or complex documents (e.g., 120000 for 2 minutes).
-
-| `asyncPollInterval`
-| 2000
-| Poll interval in milliseconds when checking async task status.
-
-| `asyncTimeout`
-| 300000
-| Maximum time to wait for async conversion completion in milliseconds (5 minutes).
-
-| `asyncTaskTtl`
-| 86400000
-| Time-to-live for pending async conversion tasks in milliseconds (24 hours). Tasks older than this will be automatically evicted from memory to prevent leaks. A background cleanup task runs periodically to remove expired entries.
-
-|===
-
-IMPORTANT: The default `processTimeout` of 30 seconds may not be sufficient for complex PDF documents, especially when OCR or enrichment options are enabled. For production use with PDF files, consider increasing `processTimeout` to at least 120000 (2 minutes).
-
-[summary="Example of long-running document processing with useAsyncMode, asyncPollInterval and asyncTimeout",summary-hash=e3b0c442]
-=== Configuration Examples
-
-[summary="Large documents with useAsyncMode=true, asyncPollInterval=5000 and asyncTimeout=600000; Java and YAML examples",summary-hash=7f8a2126]
-==== Long-Running Document Processing
-
-For large documents that take a long time to process, increase the async timeout:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("file:///data/large-documents?include=.*\\.pdf")
-    .to("docling:CONVERT_TO_MARKDOWN?" +
-        "useDoclingServe=true&" +
-        "useAsyncMode=true&" +
-        "asyncPollInterval=5000&" +      // Check every 5 seconds
-        "asyncTimeout=600000&" +          // 10 minutes timeout
-        "contentInBody=true")
-    .to("file:///data/output");
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: file:///data/large-documents
-      parameters:
-        include: ".*\\.pdf"
-      steps:
-        - to:
-            uri: docling:CONVERT_TO_MARKDOWN
-            parameters:
-              useDoclingServe: true
-              useAsyncMode: true
-              asyncPollInterval: 5000
-              asyncTimeout: 600000
-              contentInBody: true
-        - to:
-            uri: file:///data/output
-----
-====
-
-[summary="Use useAsyncMode for large documents, tune asyncPollInterval and asyncTimeout, DEBUG logging for API calls and task status",summary-hash=9369ebf3]
-=== Best Practices
-
-1. **Use async mode for large documents**: Enable `useAsyncMode=true` for documents that may take longer to process. The docling-java library handles polling automatically.
-
-2. **Adjust poll interval appropriately**: For high-volume scenarios, increase `asyncPollInterval` to reduce polling overhead. For interactive use cases, a shorter interval provides faster feedback.
-
-3. **Set appropriate timeouts**: Adjust `asyncTimeout` based on your largest expected document size. The default 5 minutes is suitable for most documents.
-
-4. **Monitor with logging**: Use DEBUG level logging to monitor API calls and async task status.
+* xref:others:docling-serve.adoc[Docling Server]: how to start it, and how to log in
+* xref:others:docling-async-processing.adoc[Large Documents]: do not wait for the result
+* xref:others:docling-batch-processing.adoc[Many Documents at Once]
+* xref:others:docling-cli.adoc[Command Line]: without a server
 
 // component options: START
 include::partial$component-configure-options.adoc[]
