@@ -76,6 +76,16 @@ public class RouteWatcherReloadStrategy extends FileWatcherResourceReloadStrateg
 
     private static final String DEFAULT_PATTERN = "*.yaml,*.xml";
 
+    /**
+     * The folders with the resources of a project, and the folders that the build copies them to: Maven, Gradle, and
+     * IntelliJ when it builds a Gradle project itself. A file is the same resource in each of them.
+     */
+    private static final String[] RESOURCE_FOLDERS = {
+            "src/main/resources/", "src/test/resources/",
+            "target/classes/", "target/test-classes/",
+            "build/resources/main/", "build/resources/test/",
+            "out/production/resources/", "out/test/resources/" };
+
     private String pattern;
     private boolean removeAllRoutes = true;
     private final List<Resource> previousSources = new ArrayList<>();
@@ -604,6 +614,8 @@ public class RouteWatcherReloadStrategy extends FileWatcherResourceReloadStrateg
         // the revision of each route before the reload, to tell the routes it changed (CAMEL-25771)
         Map<String, Integer> revisions = new HashMap<>();
         getCamelContext().getRoutes().forEach(r -> revisions.put(r.getId(), r.getRevision()));
+        // the routes that are removed, but have no file to load them from again (CAMEL-29107)
+        List<String> notReloadable = new ArrayList<>();
 
         try {
             // should all existing routes be stopped and removed first?
@@ -620,6 +632,9 @@ public class RouteWatcherReloadStrategy extends FileWatcherResourceReloadStrateg
                 getCamelContext().getRoutes().forEach(r -> {
                     addRouteSources(resources, sources, r);
                     addTemplateSource(templateSources, r);
+                    if (!removeEverything && isNotReloadable(r)) {
+                        notReloadable.add(r.getId());
+                    }
                 });
                 // first stop and remove all routes
                 getCamelContext().getRouteController().removeAllRoutes();
@@ -695,6 +710,7 @@ public class RouteWatcherReloadStrategy extends FileWatcherResourceReloadStrateg
             } else {
                 rememberContent(sources);
             }
+            warnRoutesNotReloaded(notReloadable);
 
             if (!ids.isEmpty()) {
                 List<String> lines = new ArrayList<>();
@@ -782,6 +798,7 @@ public class RouteWatcherReloadStrategy extends FileWatcherResourceReloadStrateg
             // mistake in one file leaves the rest running (CAMEL-24860); the failed file loads on its next save,
             // or when the properties change and a missing property was the reason it failed (CAMEL-25032)
             restorePreviousRoutes(resources, e);
+            warnRoutesNotReloaded(notReloadable);
             failedSources.clear();
             if (resources != null) {
                 failedSources.addAll(resources);
@@ -1048,13 +1065,45 @@ public class RouteWatcherReloadStrategy extends FileWatcherResourceReloadStrateg
         boolean answer = u1.equals(u2);
         if (!answer) {
             // file and classpath may refer to the same when they have src/main/resources && target/classes
-            String s1 = u1.toString().replace("src/main/resources/", "").replace("src/test/resources/", "")
-                    .replace("target/classes/", "");
-            String s2 = u2.toString().replace("src/main/resources/", "").replace("src/test/resources/", "")
-                    .replace("target/classes/", "");
-            answer = s1.equals(s2);
+            answer = withoutResourceFolder(u1).equals(withoutResourceFolder(u2));
         }
         return answer;
+    }
+
+    private static String withoutResourceFolder(URI uri) {
+        String answer = uri.toString();
+        for (String folder : RESOURCE_FOLDERS) {
+            answer = answer.replace(folder, "");
+        }
+        return answer;
+    }
+
+    /**
+     * Whether the reload cannot create the route again after it was removed: nothing was loaded for it from a file (a
+     * route of a Java class), or only its route template was. The routes of Kamelets come back with the route that uses
+     * the Kamelet, and the route of the REST API documentation with the next file that is loaded.
+     */
+    private static boolean isNotReloadable(Route route) {
+        if (route.isCreatedByKamelet() || route.getEndpoint().getEndpointUri().startsWith("rest-api:")) {
+            return false;
+        }
+        return route.getSourceResource() == null
+                || route.getRouteTemplateId() != null && route.getTemplatedRouteResource() == null;
+    }
+
+    /**
+     * The reload removes all routes, and loads only those again that have a file: the other routes, such as those of a
+     * RouteBuilder class, are gone, so say it.
+     */
+    private void warnRoutesNotReloaded(Collection<String> notReloadable) {
+        List<String> gone = notReloadable.stream().filter(id -> getCamelContext().getRoute(id) == null).toList();
+        if (!gone.isEmpty()) {
+            LOG.warn("The reload removed {} route(s) that were not loaded from a file (such as from a Java class), and"
+                     + " cannot load them again: {}. They are gone until the application is restarted. To keep them, set"
+                     + " camel.main.routesReloadRemoveAllRoutes=false: a reload then only replaces the routes of the"
+                     + " changed file, which it finds by their route id.",
+                    gone.size(), String.join(", ", gone));
+        }
     }
 
 }
