@@ -27,14 +27,18 @@ import io.fabric8.kubernetes.client.KubernetesClient;
 import io.fabric8.kubernetes.client.NamespacedKubernetesClient;
 import io.fabric8.kubernetes.client.server.mock.EnableKubernetesMockClient;
 import io.fabric8.kubernetes.client.server.mock.KubernetesMockServer;
+import io.fabric8.kubernetes.client.utils.Serialization;
 import org.apache.camel.BindToRegistry;
 import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.kubernetes.KubernetesConstants;
 import org.apache.camel.component.kubernetes.KubernetesTestSupport;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @EnableKubernetesMockClient
@@ -128,6 +132,37 @@ public class KubernetesEventsProducerTest extends KubernetesTestSupport {
         assertEquals("event1", result.getMetadata().getName());
         assertEquals(labels, result.getMetadata().getLabels());
         assertEquals(reason, result.getReason());
+    }
+
+    @Test
+    void createEventWithoutTimeUsesNowWithSixFractionDigits() throws Exception {
+        String time = eventTimeSentFor(null);
+        assertTrue(time.matches("\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.\\d{6}(Z|[+-]\\d\\d:\\d\\d)"), time);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "2027-01-02T10:15:30+01:00,2027-01-02T10:15:30.000000+01:00",
+            "2027-01-02T10:15:30.123456789Z,2027-01-02T10:15:30.123456Z",
+            "2027-01-02T10:15:30.5-05:30,2027-01-02T10:15:30.500000-05:30",
+            "2027-01-02T10:15:30.123456+01:00,2027-01-02T10:15:30.123456+01:00",
+            "yesterday,yesterday" })
+    void createEventSendsTheTimeOfTheHeaderWithSixFractionDigits(String time, String expected) throws Exception {
+        assertEquals(expected, eventTimeSentFor(time));
+    }
+
+    private String eventTimeSentFor(String time) throws Exception {
+        server.expect().post().withPath("/apis/events.k8s.io/v1/namespaces/test/events")
+                .andReturn(200, new EventBuilder().build()).once();
+
+        Exchange ex = template.request("direct:create", exchange -> {
+            exchange.getIn().setHeader(KubernetesConstants.KUBERNETES_NAMESPACE_NAME, "test");
+            exchange.getIn().setHeader(KubernetesConstants.KUBERNETES_EVENT_NAME, "event1");
+            exchange.getIn().setHeader(KubernetesConstants.KUBERNETES_EVENT_TIME, time);
+        });
+        assertNull(ex.getException());
+
+        return Serialization.unmarshal(server.getLastRequest().getBody().inputStream(), Event.class).getEventTime().getTime();
     }
 
     @Test

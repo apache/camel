@@ -1596,11 +1596,11 @@ public interface KubernetesEventsEndpointBuilderFactory {
             return "CamelKubernetesEventsLabels";
         }
         /**
-         * The eventTime of the Event for createEvent and updateEvent, as an RFC
-         * 3339 date-time with microseconds (the MicroTime of Kubernetes), such
-         * as 2011-12-03T10:15:30.000000+01:00. When not set, the current time
-         * of the JVM that runs Camel is used. Ignored when the message body is
-         * an EventBuilder.
+         * The eventTime of the Event for createEvent and updateEvent, as an ISO
+         * 8601 date-time with an offset, such as 2011-12-03T10:15:30+01:00.
+         * Camel writes it with microseconds (the MicroTime of Kubernetes). When
+         * not set, the current time of the JVM that runs Camel is used. Ignored
+         * when the message body is an EventBuilder.
          * 
          * The option is a: {@code String} type.
          * 
