@@ -11,23 +11,134 @@
 //Manually maintained attributes
 :group: AI
 
-The TensorFlow Serving component provides support for invoking the https://github.com/tensorflow/serving/blob/2.18.0/tensorflow_serving/apis/prediction_service.proto[TensorFlow Serving Client API (gRPC)]. It enables Camel to access https://www.tensorflow.org/tfx/guide/serving[TensorFlow Serving model servers] to run inference with TensorFlow saved models remotely.
+Ask a model that runs on a https://www.tensorflow.org/tfx/guide/serving[TensorFlow Serving] server. Camel talks to the server with gRPC.
 
 include::partial$component-facts.adoc[]
 
-[summary="The tensorflow-serving:api URI, where api is a TensorFlow Serving gRPC Client API; REST API not supported; tables of options and headers",summary-hash=c26da64e]
-== URI format
+[summary="docker run tensorflow/serving with half_plus_two; tensorflow-serving:predict with a PredictRequest built in Java or groovy; getOutputsOrThrow",summary-hash=9da64707]
+== Example
 
+The server comes with a small model to try. It computes half of each number, plus two:
+
+[source,bash]
 ----
-tensorflow-serving:api[?options]
+git clone --depth 1 https://github.com/tensorflow/serving
+docker run -p 8500:8500 -e MODEL_NAME=half_plus_two \
+  -v $PWD/serving/tensorflow_serving/servables/tensorflow/testdata/saved_model_half_plus_two_cpu:/models/half_plus_two \
+  tensorflow/serving
 ----
 
-include::partial$component-options-links.adoc[]
+The route sends three numbers, and gets three back:
 
-Where `api` represents one of the https://github.com/tensorflow/serving/blob/2.18.0/tensorflow_serving/apis/prediction_service.proto[TensorFlow Serving Client API (gPRC)]. While its RESTful Client API is not directly supported by the component, you can refer to the https://www.tensorflow.org/tfx/serving/api_rest[doc] to get an idea of each API that TensorFlow Serving provides.
+[tabs]
+====
+Java::
++
+[source,java]
+----
+import org.tensorflow.framework.*;
+import tensorflow.serving.Predict.PredictRequest;
+
+from("timer:once?repeatCount=1")
+    .setBody(constant(request(1, 2, 5)))
+    .to("tensorflow-serving:predict?modelName=half_plus_two")
+    .log("Result: ${body.getOutputsOrThrow('y').floatValList}");
+
+PredictRequest request(float... numbers) {
+    TensorProto.Builder x = TensorProto.newBuilder()
+        .setDtype(DataType.DT_FLOAT)
+        .setTensorShape(TensorShapeProto.newBuilder()
+            .addDim(TensorShapeProto.Dim.newBuilder().setSize(numbers.length)));
+    for (float number : numbers) {
+        x.addFloatVal(number);
+    }
+    return PredictRequest.newBuilder().putInputs("x", x.build()).build();
+}
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="timer:once?repeatCount=1"/>
+  <setBody>
+    <groovy>
+      import org.tensorflow.framework.*
+      import tensorflow.serving.Predict.PredictRequest
+      def x = TensorProto.newBuilder()
+          .setDtype(DataType.DT_FLOAT)
+          .setTensorShape(TensorShapeProto.newBuilder()
+              .addDim(TensorShapeProto.Dim.newBuilder().setSize(3)))
+          .addAllFloatVal([1.0f, 2.0f, 5.0f])
+      PredictRequest.newBuilder().putInputs('x', x.build()).build()
+    </groovy>
+  </setBody>
+  <to uri="tensorflow-serving:predict?modelName=half_plus_two"/>
+  <log message="Result: ${body.getOutputsOrThrow('y').floatValList}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: timer:once
+      parameters:
+        repeatCount: 1
+      steps:
+        - setBody:
+            expression:
+              groovy:
+                expression: |-
+                  import org.tensorflow.framework.*
+                  import tensorflow.serving.Predict.PredictRequest
+                  def x = TensorProto.newBuilder()
+                      .setDtype(DataType.DT_FLOAT)
+                      .setTensorShape(TensorShapeProto.newBuilder()
+                          .addDim(TensorShapeProto.Dim.newBuilder().setSize(3)))
+                      .addAllFloatVal([1.0f, 2.0f, 5.0f])
+                  PredictRequest.newBuilder().putInputs('x', x.build()).build()
+        - to:
+            uri: tensorflow-serving:predict
+            parameters:
+              modelName: half_plus_two
+        - log:
+            message: "Result: ${body.getOutputsOrThrow('y').floatValList}"
+----
+====
+
+This writes `Result: [2.5, 3.0, 4.5]`.
+
+* The body must be a `PredictRequest`. Camel does not make one from JSON or from a list, so build it in the route
+* `x` and `y` are the names of the input and the output in the model. <<_model_metadata_api,The metadata>> tells them
+* The kind of numbers (`DT_FLOAT`) and their shape must be those that the model was trained with
+* XML and YAML use xref:languages:groovy-language.adoc[Groovy] to build it, so add the dependency `camel-groovy`
+* With the Camel CLI, the Java example needs `--dep=camel:tensorflow-serving`, because it uses classes of this component
+
+[summary="target host:port default localhost:8500; credentials for TLS; rpcDeadline; CamelTensorFlowServing headers",summary-hash=137dab80]
+== Connect
+
+[source,properties]
+----
+camel.component.tensorflow-serving.target = models.example.com:8500
+camel.component.tensorflow-serving.rpc-deadline = 5000
+----
+
+* `target` is the gRPC port of the server. The default is `localhost:8500`. The port 8501 is for REST, and does not work here
+* `rpcDeadline` is the longest time for a call, in milliseconds. Without it, Camel waits without an end
+* Camel uses no encryption by default. For TLS, bind a `ChannelCredentials` in the registry and set `credentials`
+* The headers `CamelTensorFlowServingModelName` and `CamelTensorFlowServingModelVersion` choose the model for one message, and `CamelTensorFlowServingSignatureName` the signature
+
+[discrete]
+== The exact rules
+
+The rest of the page is for looking up.
 
 [summary="rpcDeadline and DEADLINE_EXCEEDED; APIs model-status, model-metadata, classify, regress, predict with body types; InvalidPayloadException",summary-hash=85455fbb]
-== Usage
+== [[_usage]]Operations
 
 Set `rpcDeadline` in milliseconds to limit how long each gRPC call may run. For example,
 `rpcDeadline=5000` sets a five-second deadline starting with each call. The default, `0`, leaves
@@ -99,7 +210,7 @@ protobuf request before the endpoint. Without a body, or with an empty one (a bl
 the request is built from the options and headers only, which is all that `model-status` and `model-metadata` need.
 
 [summary="Examples for each API: model-status, model-metadata, classify, regress and predict",summary-hash=e3b0c442]
-== Examples
+== [[_examples]]Examples for Each Operation
 
 [summary="tensorflow-serving:model-status with modelName and modelVersion, or CamelTensorFlowServingModelName and ModelVersion headers; Java, XML, YAML",summary-hash=a5d4d17c]
 === Model status API
@@ -203,7 +314,7 @@ YAML::
 ----
 ====
 
-[summary="model-metadata asks for signature_def, the only metadata field; options or headers for model name and version; Java, XML and YAML",summary-hash=1f3e1c70]
+[summary="model-metadata asks for signature_def, the only metadata field; options or headers for model name and version; Java, XML and YAML",summary-hash=f3250540]
 === Model Metadata API
 
 Currently, TensorFlow Serving only supports `signature_def` as the metadata field.
@@ -254,64 +365,7 @@ YAML::
 ----
 ====
 
-.Specify the model name and version with headers
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:model-metadata-with-headers")
-    .setHeader("CamelTensorFlowServingModelName", constant("half_plus_two"))
-    .setHeader("CamelTensorFlowServingModelVersion", constant(123))
-    .to("tensorflow-serving:model-metadata")
-    .log("Metadata: ${body.getMetadataOrThrow('signature_def')}");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:model-metadata-with-headers"/>
-  <setHeader name="CamelTensorFlowServingModelName">
-    <constant>half_plus_two</constant>
-  </setHeader>
-  <setHeader name="CamelTensorFlowServingModelVersion">
-    <constant resultType="java.lang.Integer">123</constant>
-  </setHeader>
-  <to uri="tensorflow-serving:model-metadata"/>
-  <log message="Metadata: ${body.getMetadataOrThrow('signature_def')}"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:model-metadata-with-headers
-      steps:
-        - setHeader:
-            name: CamelTensorFlowServingModelName
-            expression:
-              constant:
-                expression: half_plus_two
-        - setHeader:
-            name: CamelTensorFlowServingModelVersion
-            expression:
-              constant:
-                expression: "123"
-        - to:
-            uri: tensorflow-serving:model-metadata
-        - log:
-            message: "Metadata: ${body.getMetadataOrThrow('signature_def')}"
-----
-====
-
-[summary="Java-only: a protobuf Input of examples sent to classify with signatureName, or CamelTensorFlowServingSignatureName and other headers",summary-hash=da6acd8f]
+[summary="Java-only: a protobuf Input of examples sent to classify with signatureName, or CamelTensorFlowServingSignatureName and other headers",summary-hash=905fc2e5]
 === Classify API
 
 The signature name should be resolved by looking up <<Model Metadata API,the model metadata>>.
@@ -334,28 +388,7 @@ from("direct:classify")
     .log("Result: ${body.result.getClassifications(0).getClasses(0).score}");
 ----
 
-._Java-only: requires TensorFlow protobuf Input builder with header overrides_
-
-.Specify the model and signature name with headers
-[source,java]
-----
-from("direct:classify-with-headers")
-    .setBody(constant(InputOuterClass.Input.newBuilder()
-        .setExampleList(InputOuterClass.ExampleList.newBuilder()
-            .addExamples(Example.newBuilder()
-                .setFeatures(Features.newBuilder()
-                    .putFeature("x", Feature.newBuilder()
-                        .setFloatList(FloatList.newBuilder().addValue(1.0f))
-                        .build()))))
-        .build()))
-    .setHeader("CamelTensorFlowServingModelName", constant("half_plus_two"))
-    .setHeader("CamelTensorFlowServingModelVersion", constant(123))
-    .setHeader("CamelTensorFlowServingSignatureName", constant("classify_x_to_y"))
-    .to("tensorflow-serving:classify")
-    .log("Result: ${body.result.getClassifications(0).getClasses(0).score}");
-----
-
-[summary="Java-only: a protobuf Input of examples sent to regress with signatureName, or CamelTensorFlowServingSignatureName and other headers",summary-hash=ea4112a3]
+[summary="Java-only: a protobuf Input of examples sent to regress with signatureName, or CamelTensorFlowServingSignatureName and other headers",summary-hash=d8d5d31f]
 === Regress API
 
 The signature name should be resolved by looking up <<Model Metadata API,the model metadata>>.
@@ -378,28 +411,7 @@ from("direct:regress")
     .log("Result: ${body.result.getRegressions(0).value}");
 ----
 
-._Java-only: requires TensorFlow protobuf Input builder with header overrides_
-
-.Specify the model and signature name with headers
-[source,java]
-----
-from("direct:regress-with-headers")
-    .setBody(constant(InputOuterClass.Input.newBuilder()
-        .setExampleList(InputOuterClass.ExampleList.newBuilder()
-            .addExamples(Example.newBuilder()
-                .setFeatures(Features.newBuilder()
-                    .putFeature("x", Feature.newBuilder()
-                        .setFloatList(FloatList.newBuilder().addValue(1.0f))
-                        .build()))))
-        .build()))
-    .setHeader("CamelTensorFlowServingModelName", constant("half_plus_two"))
-    .setHeader("CamelTensorFlowServingModelVersion", constant(123))
-    .setHeader("CamelTensorFlowServingSignatureName", constant("regress_x_to_y"))
-    .to("tensorflow-serving:regress")
-    .log("Result: ${body.result.getRegressions(0).value}");
-----
-
-[summary="Java-only: a protobuf PredictRequest with a TensorProto input x, reading output y; model name and version as options or headers",summary-hash=427fe76b]
+[summary="Java-only: a protobuf PredictRequest with a TensorProto input x, reading output y; model name and version as options or headers",summary-hash=7f48a750]
 === Predict API
 
 The labels of inputs (`x`) and outputs (`y`) should be resolved by looking up <<Model Metadata API,the model metadata>>.
@@ -426,29 +438,16 @@ from("direct:predict")
     .log("Result3: ${body.getOutputsOrThrow('y').getFloatVal(2)}");
 ----
 
-._Java-only: requires TensorFlow protobuf PredictRequest builder with header overrides_
+[summary="The tensorflow-serving:api URI, where api is a TensorFlow Serving gRPC Client API; REST API not supported; tables of options and headers",summary-hash=7ac2cd60]
+== URI format
 
-.Specify the model name and version with headers
-[source,java]
 ----
-from("direct:predict-with-headers")
-    .setBody(constant(Predict.PredictRequest.newBuilder()
-        .putInputs("x", TensorProto.newBuilder()
-            .setDtype(DataType.DT_FLOAT)
-            .setTensorShape(TensorShapeProto.newBuilder()
-                .addDim(TensorShapeProto.Dim.newBuilder().setSize(3)))
-            .addFloatVal(1.0f)
-            .addFloatVal(2.0f)
-            .addFloatVal(5.0f)
-            .build())
-        .build()))
-    .setHeader("CamelTensorFlowServingModelName", constant("half_plus_two"))
-    .setHeader("CamelTensorFlowServingModelVersion", constant(123))
-    .to("tensorflow-serving:predict")
-    .log("Result1: ${body.getOutputsOrThrow('y').getFloatVal(0)}")
-    .log("Result2: ${body.getOutputsOrThrow('y').getFloatVal(1)}")
-    .log("Result3: ${body.getOutputsOrThrow('y').getFloatVal(2)}");
+tensorflow-serving:api[?options]
 ----
+
+include::partial$component-options-links.adoc[]
+
+Where `api` represents one of the https://github.com/tensorflow/serving/blob/2.18.0/tensorflow_serving/apis/prediction_service.proto[TensorFlow Serving Client API (gRPC)]. While its RESTful Client API is not directly supported by the component, you can refer to the https://www.tensorflow.org/tfx/serving/api_rest[doc] to get an idea of each API that TensorFlow Serving provides.
 
 // component options: START
 include::partial$component-configure-options.adoc[]
