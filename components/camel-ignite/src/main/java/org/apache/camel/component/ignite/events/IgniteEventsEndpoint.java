@@ -16,11 +16,11 @@
  */
 package org.apache.camel.component.ignite.events;
 
-import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -56,8 +56,9 @@ import static org.apache.camel.component.ignite.IgniteConstants.SCHEME_EVENTS;
              consumerOnly = true)
 @BodyTypes(consumerOut = @BodyType(value = Carrier.POJO, javaType = "org.apache.ignite.events.Event",
                                    description = "The Ignite Event, such as a CacheEvent or a JobEvent, with its type in"
-                                                 + " type(); no headers are set. Ignite fires only the event types its"
-                                                 + " configuration includes (includeEventTypes)"))
+                                                 + " type(); no headers are set. Ignite always fires the discovery"
+                                                 + " events, and most others only when its configuration"
+                                                 + " includes them (includeEventTypes)"))
 public class IgniteEventsEndpoint extends AbstractIgniteEndpoint {
 
     private static final Logger LOG = LoggerFactory.getLogger(IgniteEventsEndpoint.class);
@@ -66,11 +67,12 @@ public class IgniteEventsEndpoint extends AbstractIgniteEndpoint {
     private String endpointId;
 
     @UriParam(label = "consumer", defaultValue = "EVTS_ALL",
-              description = "The event types to listen to: the names of EventType constants, separated by commas"
-                            + " without spaces, such as EVT_CACHE_OBJECT_PUT,EVT_CACHE_OBJECT_REMOVED. EVTS_ALL is"
-                            + " all event types; other EVTS_ groups are not supported, and unknown names are ignored."
-                            + " Ignite records only the event types that its IgniteConfiguration includes"
-                            + " (includeEventTypes).")
+              description = "The event types to listen to: the names of EventType constants, separated by commas,"
+                            + " such as EVT_CACHE_OBJECT_PUT,EVT_CACHE_OBJECT_REMOVED. An EVTS_ constant is a group of"
+                            + " event types, such as EVTS_CACHE, and EVTS_ALL is all event types. The consumer does not"
+                            + " start with an unknown name. Ignite always fires the discovery events, such as"
+                            + " EVT_NODE_JOINED, and a few others. It fires most event types, such as the cache events,"
+                            + " only when its IgniteConfiguration includes them (includeEventTypes).")
     private String events = "EVTS_ALL";
 
     @UriParam(label = "consumer",
@@ -126,38 +128,36 @@ public class IgniteEventsEndpoint extends AbstractIgniteEndpoint {
     }
 
     /**
-     * The event types to listen to: the names of EventType constants, separated by commas without spaces, such as
-     * EVT_CACHE_OBJECT_PUT,EVT_CACHE_OBJECT_REMOVED. EVTS_ALL is all event types; other EVTS_ groups are not supported,
-     * and unknown names are ignored. Ignite records only the event types that its IgniteConfiguration includes
-     * (includeEventTypes).
+     * The event types to listen to: the names of EventType constants, separated by commas, such as
+     * EVT_CACHE_OBJECT_PUT,EVT_CACHE_OBJECT_REMOVED. An EVTS_ constant is a group of event types, such as EVTS_CACHE,
+     * and EVTS_ALL is all event types. The consumer does not start with an unknown name. Ignite always fires the
+     * discovery events, such as EVT_NODE_JOINED, and a few others. It fires most event types, such as the cache events,
+     * only when its IgniteConfiguration includes them (includeEventTypes).
      */
     public void setEvents(String events) {
         this.events = events;
     }
 
     public List<Integer> getEventsAsIds() {
-        List<Integer> answer = new ArrayList<>();
-
-        if (events.equals("EVTS_ALL")) {
-            for (Integer eventType : EventType.EVTS_ALL) {
-                answer.add(eventType);
+        Set<Integer> answer = new LinkedHashSet<>();
+        for (String name : events.split(",")) {
+            Object value;
+            try {
+                value = EventType.class.getField(name.trim().toUpperCase(Locale.ENGLISH)).get(null);
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalArgumentException(
+                        "Unknown Ignite event type '" + name.trim() + "' in the events option: " + events
+                                                   + ". Use the names of the constants of " + EventType.class.getName()
+                                                   + ", such as EVT_CACHE_OBJECT_PUT or EVTS_CACHE",
+                        e);
             }
-        } else {
-            Set<String> requestedEvents = new HashSet<>(Arrays.asList(events.toUpperCase().split(",")));
-            Field[] fields = EventType.class.getDeclaredFields();
-            for (Field field : fields) {
-                if (!requestedEvents.contains(field.getName())) {
-                    continue;
-                }
-                try {
-                    answer.add(field.getInt(null));
-                } catch (Exception e) {
-                    throw new IllegalArgumentException("Problem while resolving event type. See stacktrace.", e);
-                }
+            if (value instanceof int[] group) {
+                Arrays.stream(group).forEach(answer::add);
+            } else {
+                answer.add((Integer) value);
             }
         }
-
-        return answer;
+        return new ArrayList<>(answer);
     }
 
     public ClusterGroupExpression getClusterGroupExpression() {

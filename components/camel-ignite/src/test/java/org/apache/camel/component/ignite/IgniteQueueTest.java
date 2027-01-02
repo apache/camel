@@ -30,6 +30,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import org.apache.camel.CamelExecutionException;
 import org.apache.camel.InvalidPayloadException;
+import org.apache.camel.ResolveEndpointFailedException;
 import org.apache.camel.component.ignite.queue.IgniteQueueComponent;
 import org.apache.camel.component.ignite.queue.IgniteQueueEndpoint;
 import org.apache.camel.component.ignite.queue.IgniteQueueOperation;
@@ -49,6 +50,19 @@ public class IgniteQueueTest extends AbstractIgniteTest {
     @Override
     protected AbstractIgniteComponent createComponent() {
         return IgniteQueueComponent.fromConfiguration(createConfiguration());
+    }
+
+    @Test
+    public void testPropertyOfTheConfiguration() {
+        IgniteQueueEndpoint endpoint = context.getEndpoint(
+                "ignite-queue:" + resourceUid + "?operation=ADD&configuration.backups=2", IgniteQueueEndpoint.class);
+        Assertions.assertThat(endpoint.getConfiguration().getBackups()).isEqualTo(2);
+        Assertions.assertThat(template.requestBody(endpoint, "hello", boolean.class)).isTrue();
+
+        // there is no other prefix
+        Assertions.assertThatThrownBy(() -> context.getEndpoint("ignite-queue:" + resourceUid + "?config.backups=2"))
+                .isInstanceOf(ResolveEndpointFailedException.class)
+                .hasMessageContaining("Unknown parameters=[{config.backups=2}]");
     }
 
     @Test

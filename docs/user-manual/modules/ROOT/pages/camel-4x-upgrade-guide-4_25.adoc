@@ -4580,6 +4580,21 @@ with `tlsCertificatePath` or the default trust store of the JVM. An endpoint wit
 use `tlsEnabled` and `tlsCertificatePath`. Without `tlsCertificatePath`, the server certificate is checked with the
 default trust store of the JVM, which the `+javax.net.ssl.*+` system properties configure.
 
+=== camel-ignite - an unknown name in the events option fails, and the config. prefix is removed
+
+[.upgrade-impact-breaking]#Breaking#
+
+An `ignite-events` consumer with a name in its `events` option that is not a constant of
+`org.apache.ignite.events.EventType` now fails to start, and the error names it. Before, the consumer ignored the name
+and did not receive these events. This includes a name after a comma and a space: it was ignored, and is now accepted, so
+`events=EVT_CACHE_OBJECT_PUT, EVT_CACHE_OBJECT_REMOVED` also receives the second event type. The groups of event types,
+such as `EVTS_CACHE`, are accepted too.
+
+The endpoints of `ignite-queue` and `ignite-set` no longer read options with the `config.` prefix. They never set the
+properties of the collection configuration, and failed for most names. Use `configuration.`, such as
+`configuration.backups=1`. An option of the endpoint itself worked with the prefix, such as `config.capacity=10`: remove
+the prefix.
+
 === camel-infinispan - a cache that the server does not have is named in the error
 
 [.upgrade-impact-behavior]#Behavior change#

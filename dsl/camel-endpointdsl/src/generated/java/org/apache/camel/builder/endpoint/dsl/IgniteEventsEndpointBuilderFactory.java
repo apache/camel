@@ -85,11 +85,13 @@ public interface IgniteEventsEndpointBuilderFactory {
         }
         /**
          * The event types to listen to: the names of EventType constants,
-         * separated by commas without spaces, such as
-         * EVT_CACHE_OBJECT_PUT,EVT_CACHE_OBJECT_REMOVED. EVTS_ALL is all event
-         * types; other EVTS_ groups are not supported, and unknown names are
-         * ignored. Ignite records only the event types that its
-         * IgniteConfiguration includes (includeEventTypes).
+         * separated by commas, such as
+         * EVT_CACHE_OBJECT_PUT,EVT_CACHE_OBJECT_REMOVED. An EVTS_ constant is a
+         * group of event types, such as EVTS_CACHE, and EVTS_ALL is all event
+         * types. The consumer does not start with an unknown name. Ignite
+         * always fires the discovery events, such as EVT_NODE_JOINED, and a few
+         * others. It fires most event types, such as the cache events, only
+         * when its IgniteConfiguration includes them (includeEventTypes).
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
