@@ -14,7 +14,7 @@ xref:first-integration.adoc[Your First Integration]. It takes you from an empty 
 | Draw routes in a visual designer | <<_using_ui_tooling_with_visual_designers>>
 |===
 
-[summary="Install the Camel CLI with install.sh or install.ps1 (Java 21+), then camel init hello.yaml, camel run, --dev live coding, --example, camel tui",summary-hash=ea798956]
+[summary="Install the Camel CLI with install.sh or install.ps1 (Java 21+), then camel init hello.yaml, camel run, --dev live coding, --example, camel tui",summary-hash=5f5ce019]
 == Getting Started from the command line (CLI)
 
 The Camel CLI is the quickest way to try Camel: no project, no build file and no IDE are needed.
@@ -59,6 +59,7 @@ This creates the file `hello.yaml`, with a route that makes a message every seco
 [source,yaml]
 ----
 - route:
+    id: "hello"
     from:
       uri: timer:yaml
       parameters:
@@ -83,7 +84,7 @@ Run the Camel integration
 $ camel run hello.yaml
 ----
 
-The Camel integration is now running, and logs `Hello Camel from route1` every second.
+The Camel integration is now running, and logs a message such as `Hello Camel from hello` every second.
 You can use `ctrl` + `c` to stop the integration.
 
 *Step 4*

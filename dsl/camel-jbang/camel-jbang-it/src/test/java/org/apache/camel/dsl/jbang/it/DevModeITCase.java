@@ -64,7 +64,7 @@ public class DevModeITCase extends JBangTestSupport {
         Assertions.assertThat(health.body()).as("health status is UP").contains("UP");
         final HttpResponse<String> top = getDevRequest("/top");
         Assertions.assertThat(top.statusCode()).as("dev console top status code").isEqualTo(200);
-        Assertions.assertThat(top.body()).as("top contains route").contains("Route Id: route1");
+        Assertions.assertThat(top.body()).as("top contains route").contains("Route Id: hello");
         //check all endpoints status code
         SoftAssertions.assertSoftly(softly -> res.body().lines()
                 .map(line -> "/" + line.split(":")[0])

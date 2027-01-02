@@ -17,6 +17,7 @@
 
 -->
 - route:
+    id: "[=Name]"
     from:
       uri: timer:yaml
       parameters:

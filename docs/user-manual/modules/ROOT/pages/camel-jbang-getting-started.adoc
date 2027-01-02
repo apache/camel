@@ -64,7 +64,7 @@ see xref:camel-jbang-installation.adoc[Installation Options].
 
 `camel init` creates a new route file. The file extension selects the DSL: `.yaml`, `.java` or `.xml`.
 
-[summary="camel init hello.yaml and camel run: the generated timer and log route, the startup log output, Ctrl+C, camel init --list templates",summary-hash=f578dd25]
+[summary="camel init hello.yaml and camel run: the generated timer and log route, the startup log output, Ctrl+C, camel init --list templates",summary-hash=e6803c60]
 === YAML
 
 [source,bash]
@@ -78,6 +78,7 @@ camel run hello.yaml
 [source,yaml]
 ----
 - route:
+    id: "hello"
     from:
       uri: timer:yaml
       parameters:
@@ -97,10 +98,10 @@ Camel starts and logs the message (shortened):
 ----
 INFO ... Apache Camel 4.25.0 (hello) is starting
 INFO ... Routes startup (total:1)
-INFO ...     Started route1 (timer://yaml)
+INFO ...     Started hello (timer://yaml)
 INFO ... Apache Camel 4.25.0 (hello) started in 70ms (build:0ms init:0ms start:70ms boot:519ms)
-INFO ... hello.yaml:11 : Hello Camel from route1
-INFO ... hello.yaml:11 : Hello Camel from route1
+INFO ... hello.yaml:12 : Hello Camel from hello
+INFO ... hello.yaml:12 : Hello Camel from hello
 ----
 
 Press `Ctrl+C` to stop.

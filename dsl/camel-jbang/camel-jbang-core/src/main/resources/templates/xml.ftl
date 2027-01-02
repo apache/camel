@@ -23,7 +23,7 @@
             http://camel.apache.org/schema/xml-io
             https://camel.apache.org/schema/xml-io/camel-xml-io.xsd">
 
-    <route>
+    <route id="[=Name]">
         <from uri="timer:xml?period=1000"/>
         <setBody>
             <simple>Hello Camel from ${routeId}</simple>
