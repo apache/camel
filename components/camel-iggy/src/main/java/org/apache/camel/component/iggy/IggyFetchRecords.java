@@ -18,6 +18,7 @@ package org.apache.camel.component.iggy;
 
 import java.math.BigInteger;
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -51,6 +52,9 @@ public class IggyFetchRecords implements Runnable {
 
     private static final Logger LOG = LoggerFactory.getLogger(IggyFetchRecords.class);
 
+    // as often as the Iggy client reads the partitions of a member of a consumer group
+    private static final Duration PARTITIONS_REFRESH = Duration.ofSeconds(5);
+
     private final IggyConsumer iggyConsumer;
     private final IggyEndpoint endpoint;
     private final IggyConfiguration configuration;
@@ -59,7 +63,12 @@ public class IggyFetchRecords implements Runnable {
 
     private volatile boolean running;
     private final AtomicBoolean polling = new AtomicBoolean(false);
-    private BigInteger offset;
+    private final BigInteger startingOffset;
+    // autoCommit=false: the offset of the next message of each partition
+    private final Map<Long, BigInteger> nextOffsets = new HashMap<>();
+    // autoCommit=false: the partitions that the group has given to this consumer
+    private List<Long> ownPartitions = List.of();
+    private long ownPartitionsReadAt;
     // pollingStrategy=last: the partitions that are polled from the stored offset from now on
     private final Set<Long> startedPartitions = new HashSet<>();
     private Long partitionsCount;
@@ -74,7 +83,8 @@ public class IggyFetchRecords implements Runnable {
         this.configuration = configuration;
         this.iggyClientConnectionPool = iggyClientConnectionPool;
         this.bridgeExceptionHandlerToErrorHandler = bridgeExceptionHandlerToErrorHandler;
-        this.offset = configuration.getStartingOffset() == null ? null : BigInteger.valueOf(configuration.getStartingOffset());
+        this.startingOffset = configuration.getStartingOffset() == null
+                ? BigInteger.ZERO : BigInteger.valueOf(configuration.getStartingOffset());
     }
 
     @Override
@@ -126,7 +136,7 @@ public class IggyFetchRecords implements Runnable {
             LOG.debug("Fetched {} messages from partition {}, current offset {}",
                     polledMessages.count(),
                     polledMessages.partitionId(),
-                    configuration.isAutoCommit() ? polledMessages.currentOffset() : offset);
+                    polledMessages.currentOffset());
 
             for (Message message : polledMessages.messages()) {
                 Exchange exchange = createExchange(message);
@@ -175,17 +185,41 @@ public class IggyFetchRecords implements Runnable {
                             configuration.getPollBatchSize(),
                             true);
         } else {
-            polledMessages = client.messages()
-                    .pollMessages(streamId,
-                            topicId,
-                            Optional.ofNullable(configuration.getPartitionId()),
-                            group,
-                            PollingStrategy.offset(offset),
-                            configuration.getPollBatchSize(),
-                            false);
+            polledMessages = pollFromOwnOffset(client, streamId, topicId, consumerId, group);
+        }
+        return polledMessages;
+    }
 
-            // Update offset
-            offset = offset.add(BigInteger.valueOf(polledMessages.count()));
+    /**
+     * Polls the next partition of this consumer from the offset that this consumer keeps in memory. Each partition has
+     * offsets of its own, so the partition must be known before the poll.
+     */
+    private PolledMessages pollFromOwnOffset(
+            IggyBaseClient client, StreamId streamId, TopicId topicId, ConsumerId consumerId, Consumer group) {
+        Long partition = configuration.getPartitionId();
+        if (partition == null) {
+            if (ownPartitions.isEmpty() || System.nanoTime() - ownPartitionsReadAt > PARTITIONS_REFRESH.toNanos()) {
+                ownPartitions = assignedPartitions(client, streamId, topicId, consumerId);
+                ownPartitionsReadAt = System.nanoTime();
+            }
+            if (ownPartitions.isEmpty()) {
+                // the group has more members than the topic has partitions
+                return new PolledMessages(0L, BigInteger.ZERO, 0L, List.of());
+            }
+            partitionIndex = (partitionIndex + 1) % ownPartitions.size();
+            partition = ownPartitions.get(partitionIndex);
+        }
+
+        PolledMessages polledMessages = client.messages().pollMessages(streamId, topicId, Optional.of(partition), group,
+                PollingStrategy.offset(nextOffsets.getOrDefault(partition, startingOffset)),
+                configuration.getPollBatchSize(), false);
+        List<Message> messages = polledMessages.messages();
+        if (!messages.isEmpty()) {
+            // not the number of messages: offsets are missing when the server has deleted old messages
+            nextOffsets.put(partition, messages.get(messages.size() - 1).header().offset().add(BigInteger.ONE));
+        } else if (!partition.equals(polledMessages.partitionId())) {
+            // the server has given the partition to another member of the group
+            ownPartitions = List.of();
         }
         return polledMessages;
     }

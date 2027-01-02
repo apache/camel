@@ -4552,6 +4552,18 @@ that read the model that answered from `CamelIBMWatsonxAiModelId` must read `Cam
 The `chat`, `chatStreaming` and `deploymentChat` operations set the model that answered in
 `CamelIBMWatsonxAiResponseModelId` too.
 
+=== camel-iggy - autoCommit=false keeps an offset for each partition
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With `autoCommit=false`, an `iggy` consumer kept one offset for all partitions of the topic, so it did not route all
+messages of a topic with several partitions. It now keeps an offset for each partition, and `startingOffset` applies to
+each of them. Such a route gets more messages than before.
+
+Each offset now follows the last message that was polled, and not the number of messages. This also applies to a topic
+with one partition and to `partitionId`: when the server had deleted the messages at `startingOffset`, the consumer
+routed some messages more than once.
+
 === camel-iggy - pollingStrategy first and last apply only without a stored offset
 
 [.upgrade-impact-behavior]#Behavior change#
@@ -4565,8 +4577,7 @@ starts when the server has no offset stored for it, and the consumer then routes
 
 A consumer group that has a stored offset continues after it. An earlier version has stored offsets too, so after the
 upgrade a group does not start from the first or last messages again. To read a topic again from its start, use a new
-`consumerGroupName`. To do so at each start of the route, for a topic with one partition, use `autoCommit=false` with
-`startingOffset=0`.
+`consumerGroupName`. To do so at each start of the route, use `autoCommit=false` with `startingOffset=0`.
 
 === camel-iggy - sslContextParameters fails the endpoint
 
