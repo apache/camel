@@ -186,7 +186,8 @@ public class CamelSendActionInfraTest extends CamelCommandBaseTestSupport {
                 createJson("host", "localhost", "port", 389,
                         "ldapUrl", "ldap://localhost:389",
                         "ldapContextFactory", "com.sun.jndi.ldap.LdapCtxFactory",
-                        "endpointUri", "ldap:ldapEnv"),
+                        "endpointUri", "ldap:ldapEnv",
+                        "beanProperties", createJson("camel.beans.ldapEnv", "#class:java.util.Hashtable")),
                 "ldap:ou=users",
                 "ldap", "ldapEnv"));
 
@@ -636,6 +637,33 @@ public class CamelSendActionInfraTest extends CamelCommandBaseTestSupport {
                 "sql:SELECT 1", "postgres", json);
 
         assertThat(result).isEqualTo("sql:SELECT 1?dataSource=#postgresDS");
+    }
+
+    @Test
+    void testGivenEndpointIsNotReplacedByTheOneOfTheService() {
+        JsonObject postgres = createJson("host", "localhost", "port", 5432,
+                "endpointUri", "sql:SELECT 1?dataSource=#postgresDS",
+                "beanProperties", createJson("camel.beans.postgresDS", "#class:org.postgresql.ds.PGSimpleDataSource"));
+
+        assertThat(sendAction.updateEndpointWithConnectionDetails("sql:SELECT * FROM orders", "postgres", postgres))
+                .isEqualTo("sql:SELECT * FROM orders?dataSource=#postgresDS");
+        assertThat(sendAction.updateEndpointWithConnectionDetails("jdbc:postgresDS", "postgres", postgres))
+                .isEqualTo("jdbc:postgresDS");
+        assertThat(sendAction.updateEndpointWithConnectionDetails(null, "postgres", postgres))
+                .isEqualTo("sql:SELECT 1?dataSource=#postgresDS");
+
+        JsonObject hazelcast = createJson("endpointUri", "hazelcast-map:default");
+        assertThat(sendAction.updateEndpointWithConnectionDetails("hazelcast-map:orders", "hazelcast", hazelcast))
+                .isEqualTo("hazelcast-map:orders");
+        assertThat(sendAction.updateEndpointWithConnectionDetails("hazelcast-queue:orders", "hazelcast", hazelcast))
+                .isEqualTo("hazelcast-queue:orders");
+
+        JsonObject ollama = createJson("host", "localhost", "port", 11434,
+                "endpointUri", "http:localhost:11434/api/generate");
+        assertThat(sendAction.updateEndpointWithConnectionDetails("langchain4j-chat:test", "ollama", ollama))
+                .startsWith("langchain4j-chat:test");
+        assertThat(sendAction.updateEndpointWithConnectionDetails("http:localhost:11434/api/tags", "ollama", ollama))
+                .isEqualTo("http:localhost:11434/api/tags");
     }
 
     @Test
