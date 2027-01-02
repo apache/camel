@@ -1159,10 +1159,10 @@ public interface ActiveMQ6EndpointBuilderFactory {
         /**
          * The text that replaces the message body when eagerLoadingOfProperties
          * is enabled and the body or the properties of the JMS message cannot
-         * be read (a poison message), so the message can be processed; the
-         * cause is stored as the exception of the exchange, which is not
-         * redelivered. It can be a simple language expression. Set it to false
-         * to turn this off.
+         * be read (a poison message), so that an onException or a dead letter
+         * channel can process the message; the cause is stored as the exception
+         * of the exchange, which is not redelivered. It can be a simple
+         * language expression. Set it to false to turn this off.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

@@ -850,6 +850,39 @@ with `+camel.mdc.customExchangeProperties=*+`.
 None of this applies when breadcrumbs are disabled, which is the default: the breadcrumb is then only the header, as
 before.
 
+=== camel-core - the next step is not called when stream caching of the message body fails
+
+[.upgrade-impact-behavior]#Behavior change#
+
+When stream caching of the message body fails, the exchange now fails with the `StreamCacheException` before the next
+step. This happens for example when the connection of an `InputStream` body is lost while it is read, or when a
+`SAXSource` body has XML that is not well-formed. Before, with the default error handler and no `onException` or
+redelivery, the next step was called with a body that may be partly read, and a failure of that step could replace the
+cause.
+
+* The default error handler now logs this failure at `ERROR` level (`Failed delivery for ...`) and calls
+`onExceptionOccurred`, as for other failures. Before, it did neither.
+* A route with its own dead letter channel, `onException` or redeliveries works as before.
+* The `onCompletion` of the route still runs. The exception is when the first step of the route fails, such as when a
+route policy replaces the body that the route received: then an `onCompletion` only runs when it is that first step, and
+not after an `interceptFrom` or another `onCompletion`.
+* A `wireTap` is not called either, so the tapped route no longer gets the failed message. To audit failed messages, use
+`onCompletion` or `onException`.
+* A dead letter channel, an `onException` or a circuit breaker fallback of another route that the route calls (such as
+with `direct`) no longer handles this failure, as that route is not called. Add the error handling to the route where the
+failure happens. The same applies to the fallback of a circuit breaker with `inheritErrorHandler(true)`.
+* When the failure happens after the first step of the route, a step without an error handler of its own is still called,
+such as a `circuitBreaker` itself, a step inside a `doTry` or a `circuitBreaker`, a step with
+`inheritErrorHandler(false)`, or a step in a route with `noErrorHandler()`. The branches of a `multicast` are not called.
+When the body that the route receives cannot be cached, no step is called, see _a failure before the first step does not
+run any step_.
+
+The same applies to a poison message of the `jms`, `activemq`, `activemq6`, `amqp`, `sjms` and `sjms2` consumers with
+`eagerLoadingOfProperties=true`: with the default error handler, the first step no longer gets the text of
+`eagerPoisonBody`, and the exchange fails with the cause. It already worked this way in Camel 4.23 and older. To process
+a poison message, use an `onException` or a dead letter channel in the route of the consumer. With `batching=true`
+nothing changes, as the exception is on the exchange in the list.
+
 === camel-core - the startup error of a second consumer can name both routes and their source locations
 
 [.upgrade-impact-behavior]#Behavior change#

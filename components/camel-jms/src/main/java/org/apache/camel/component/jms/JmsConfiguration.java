@@ -410,9 +410,9 @@ public class JmsConfiguration implements Cloneable {
     private boolean disableReplyTo;
     @UriParam(label = "consumer,advanced", defaultValue = "Poison JMS message payload: ${exception.message}",
               description = "The text that replaces the message body when eagerLoadingOfProperties is enabled and the body or the"
-                            + " properties of the JMS message cannot be read (a poison message), so the message can be processed; "
-                            + "the cause is stored as the exception of the exchange, which is not redelivered. It can be a simple "
-                            + "language expression. Set it to false to turn this off.")
+                            + " properties of the JMS message cannot be read (a poison message), so that an onException or a dead "
+                            + "letter channel can process the message; the cause is stored as the exception of the exchange, which "
+                            + "is not redelivered. It can be a simple language expression. Set it to false to turn this off.")
     private String eagerPoisonBody = "Poison JMS message payload: ${exception.message}";
     @UriParam(label = "consumer,advanced",
               description = "Whether the consumer reads the body and the properties of a JMS message as soon as it receives it, "
@@ -1807,9 +1807,9 @@ public class JmsConfiguration implements Cloneable {
 
     /**
      * The text that replaces the message body when eagerLoadingOfProperties is enabled and the body or the properties
-     * of the JMS message cannot be read (a poison message), so the message can be processed; the cause is stored as the
-     * exception of the exchange, which is not redelivered. It can be a simple language expression. Set it to false to
-     * turn this off.
+     * of the JMS message cannot be read (a poison message), so that an onException or a dead letter channel can process
+     * the message; the cause is stored as the exception of the exchange, which is not redelivered. It can be a simple
+     * language expression. Set it to false to turn this off.
      */
     public void setEagerPoisonBody(String eagerPoisonBody) {
         this.eagerPoisonBody = eagerPoisonBody;
