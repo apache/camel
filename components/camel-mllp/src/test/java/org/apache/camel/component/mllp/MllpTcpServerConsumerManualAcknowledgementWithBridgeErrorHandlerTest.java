@@ -40,6 +40,7 @@ public class MllpTcpServerConsumerManualAcknowledgementWithBridgeErrorHandlerTes
         result.expectedBodiesReceived(TEST_MESSAGE);
         complete.expectedBodiesReceived(TEST_MESSAGE);
         invalidAckEx.expectedMessageCount(1);
+        failure.expectedMessageCount(1);
 
         receiveSingleMessage();
 
@@ -73,6 +74,7 @@ public class MllpTcpServerConsumerManualAcknowledgementWithBridgeErrorHandlerTes
         result.expectedBodiesReceived(testMessage);
         complete.expectedMessageCount(1);
         invalidAckEx.expectedMessageCount(1);
+        failure.expectedMessageCount(1);
 
         unparsableMessage(testMessage);
 
@@ -89,6 +91,7 @@ public class MllpTcpServerConsumerManualAcknowledgementWithBridgeErrorHandlerTes
         result.expectedBodiesReceived(testMessage);
         complete.expectedMessageCount(1);
         invalidAckEx.expectedMessageCount(1);
+        failure.expectedMessageCount(1);
 
         unparsableMessage(testMessage);
 
@@ -105,6 +108,7 @@ public class MllpTcpServerConsumerManualAcknowledgementWithBridgeErrorHandlerTes
         result.expectedBodiesReceived(testMessage);
         complete.expectedMessageCount(1);
         invalidAckEx.expectedMessageCount(1);
+        failure.expectedMessageCount(1);
 
         unparsableMessage(testMessage);
 

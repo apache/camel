@@ -69,8 +69,8 @@ public abstract class TcpServerConsumerEndOfDataAndValidationTestSupport extends
     MockEndpoint invalid;
 
     int expectedCompleteCount;
-    int expectedFailedCount;
     int expectedInvalidCount;
+    int expectedAckGenerationFailedCount;
 
     @SuppressWarnings("deprecation")
     @Override
@@ -115,7 +115,9 @@ public abstract class TcpServerConsumerEndOfDataAndValidationTestSupport extends
 
     protected void setExpectedCounts() {
         complete.expectedMessageCount(expectedCompleteCount);
-        failed.expectedMessageCount(expectedFailedCount);
+        // the onCompletion of the route also runs for an error that the consumer reports with bridgeErrorHandler, which is an
+        // invalid message, or an acknowledgement that cannot be generated
+        failed.expectedMessageCount(expectedInvalidCount + expectedAckGenerationFailedCount);
         invalid.expectedMessageCount(expectedInvalidCount);
     }
 
@@ -273,6 +275,9 @@ public abstract class TcpServerConsumerEndOfDataAndValidationTestSupport extends
     public abstract void testInvalidMessage() throws Exception;
 
     protected void runInvalidMessage() {
+        // the payload has no MSH segment to generate the acknowledgement from
+        expectedAckGenerationFailedCount = 1;
+
         setExpectedCounts();
 
         mllpClient.sendFramedData("INVALID PAYLOAD");
@@ -285,6 +290,8 @@ public abstract class TcpServerConsumerEndOfDataAndValidationTestSupport extends
         int messageCount = 10;
 
         expectedCompleteCount = messageCount - expectedInvalidCount;
+        // the payload has no MSH segment to generate the acknowledgement from
+        expectedAckGenerationFailedCount = 1;
 
         setExpectedCounts();
 
