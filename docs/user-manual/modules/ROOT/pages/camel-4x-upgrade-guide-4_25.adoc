@@ -3500,6 +3500,21 @@ To migrate:
 * Set `contentInBody=true` to get the converted content directly in the exchange body, or
 * Set the `CamelDoclingOutputFilePath` header to an explicit output directory where the file is kept after the exchange completes.
 
+=== camel-docling - the CamelFileName header names a document sent as bytes, a stream or text
+
+[.upgrade-impact-behavior]#Behavior change#
+
+A document that is the message body as a `byte[]`, a stream or a `String` is written to a temporary file for Docling. The
+file now has the name of the `CamelFileName` header, if it is set, without its directories. Before, the name was always
+`docling-<number>.tmp`, so Docling refused Markdown, AsciiDoc and plain text documents. The name that Docling reports,
+such as the `CamelDoclingMetadataFileName` header and the `filename` of the chunks, is now the name of the document.
+
+The `CamelDoclingMetadataDocumentType` header is no longer `TMP` for a document without a name: it is taken from the MIME
+type that Docling found, such as `PDF`.
+
+When the docling CLI writes to the directory of the `CamelDoclingOutputFilePath` header, the output file still has a
+unique name.
+
 === camel-docling - the JSON operations of the docling CLI read its output, and unused headers are deprecated
 
 [.upgrade-impact-behavior]#Behavior change#
