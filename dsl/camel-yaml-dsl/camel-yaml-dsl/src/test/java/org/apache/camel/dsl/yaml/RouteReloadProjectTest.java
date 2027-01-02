@@ -20,6 +20,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.ServiceStatus;
 import org.apache.camel.builder.RouteBuilder;
@@ -39,6 +40,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.awaitility.Awaitility.await;
 
 /**
  * CAMEL-29107: route reload in a Maven or Gradle project, which loads the routes at startup from the output folder of
@@ -200,10 +202,13 @@ class RouteReloadProjectTest extends YamlTestSupport {
         loadRoutes(ResourceHelper.resolveResource(context, "file:" + output.resolve("a.yaml")),
                 ResourceHelper.resolveResource(context, "file:" + output.resolve("b.yaml")));
 
+        // other test classes run at the same time and log too: this test only reloads on its own thread
+        long testThread = Thread.currentThread().threadId();
         appender = new AbstractAppender("reload-project", null, null, true, Property.EMPTY_ARRAY) {
             @Override
             public void append(LogEvent event) {
-                if (RouteWatcherReloadStrategy.class.getName().equals(event.getLoggerName())
+                if (event.getThreadId() == testThread
+                        && RouteWatcherReloadStrategy.class.getName().equals(event.getLoggerName())
                         && event.getLevel() == Level.WARN) {
                     warnings.add(event.getMessage().getFormattedMessage());
                 }
@@ -211,6 +216,8 @@ class RouteReloadProjectTest extends YamlTestSupport {
         };
         appender.start();
         LoggerContext logging = (LoggerContext) LogManager.getContext(false);
+        // another test class can still be starting log4j, which then drops the appender
+        await().atMost(30, TimeUnit.SECONDS).until(logging::isStarted);
         logging.getConfiguration().getRootLogger().addAppender(appender, Level.ALL, null);
         logging.updateLoggers();
 
