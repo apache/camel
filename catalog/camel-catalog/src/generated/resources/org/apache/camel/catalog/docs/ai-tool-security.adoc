@@ -1,0 +1,182 @@
+= AI Tool - Security
+:tabs-sync-option:
+
+xref:ROOT:ai-tool-component.adoc[Back to AI Tool]
+
+The model decides which tool it calls, and with which values. These are the means to keep it in its limits. They are checked before the route of the tool starts, and the model cannot change them.
+
+[summary="allowedRoles=finance on the tool; the calling route sets the property CamelAiToolSecurityPrincipalRoles from the login; over MCP from the token",summary-hash=a71e262d]
+== [[_authorizing_by_role]]Roles
+
+Only callers with the role `finance` can use this tool. The calling route sets the roles, as a `List` or `Set` of texts:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:assistant")
+    .setProperty("CamelAiToolSecurityPrincipalRoles", simple("${bean:login?method=roles}"))
+    .to("openai:chat-completion?tags=erp");
+
+from("ai-tool:orderCosts?tags=erp"
+    + "&description=Gives the costs of an order"
+    + "&parameter.orderId=integer&allowedRoles=finance,controlling")
+    .setBody(simple("Order ${header.orderId} costs 120 euro"));
+----
+
+XML::
++
+[source,xml]
+----
+<routes>
+  <route>
+    <from uri="direct:assistant"/>
+    <setProperty name="CamelAiToolSecurityPrincipalRoles">
+      <simple>${bean:login?method=roles}</simple>
+    </setProperty>
+    <to uri="openai:chat-completion?tags=erp"/>
+  </route>
+  <route>
+    <from uri="ai-tool:orderCosts?tags=erp&amp;
+               description=Gives the costs of an order&amp;
+               parameter.orderId=integer&amp;
+               allowedRoles=finance,controlling"/>
+    <setBody>
+      <simple>Order ${header.orderId} costs 120 euro</simple>
+    </setBody>
+  </route>
+</routes>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:assistant
+      steps:
+        - setProperty:
+            name: CamelAiToolSecurityPrincipalRoles
+            expression:
+              simple:
+                expression: "${bean:login?method=roles}"
+        - to:
+            uri: openai:chat-completion
+            parameters:
+              tags: erp
+
+- route:
+    from:
+      uri: ai-tool:orderCosts
+      parameters:
+        tags: erp
+        description: Gives the costs of an order
+        parameter.orderId: integer
+        allowedRoles: finance,controlling
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "Order ${header.orderId} costs 120 euro"
+----
+====
+
+The bean `login` is yours. It gives the roles of the user who is logged in. When the role is missing, the model gets `Access denied: not authorized to call tool 'orderCosts'`, and tells it to the user.
+
+* One of the roles is enough. With `allRolesRequired=true`, all are needed. The names must be exactly the same
+* *Without the property, every call is refused.* A role in a header or a parameter does not count
+* Over MCP, Camel sets the property from the token of the caller, see xref:others:mcp-server-security.adoc[MCP Server Security]. A caller with basic authentication or over stdio has no roles, so the tool refuses it
+
+To have the same rule for all tools, set it on the component. A tool can set other roles, but it cannot turn off the check:
+
+[source,properties]
+----
+camel.component.ai-tool.allowed-roles = staff
+----
+
+[summary="authorizationPolicy bean with Cedar, OPA, Keycloak or own code on the component or a tool; read exchange properties, never headers",summary-hash=44f0f870]
+== [[_authorizing_tool_calls]]A Policy for Other Rules
+
+For rules such as "only orders below 1,000 euro", use an `authorizationPolicy`. This can be xref:ROOT:cedar-component.adoc[Cedar], xref:ROOT:opa-component.adoc[OPA], or a class of your own:
+
+._Java-only: a policy that refuses high sums_
+[source,java]
+----
+public class LimitPolicy implements AuthorizationPolicy {
+
+    public void beforeWrap(Route route, NamedNode definition) {
+        // nothing to prepare
+    }
+
+    public Processor wrap(Route route, Processor processor) {
+        return exchange -> {
+            Integer sum = exchange.getMessage().getHeader("sum", Integer.class);
+            if (sum == null || sum > 1000) {
+                throw new CamelAuthorizationException("Too much", exchange);
+            }
+            processor.process(exchange);
+        };
+    }
+}
+----
+
+Name the bean on one tool with `authorizationPolicy=#limitPolicy`, or for all tools:
+
+[source,properties]
+----
+camel.component.ai-tool.authorization-policy = #limitPolicy
+----
+
+* Who the caller is must come from an exchange property or a checked token. *The headers are the values of the model*
+* OPA sends all headers to its server by default. Set `includeHeaders`, so that a rule cannot take a value of the model for the user
+* With `allowedRoles` and a policy, both must agree. The roles are checked first
+* The model only gets the general text from above, and not the text of your exception. That one is in the log
+
+[summary="CamelAiToolSecurityPrincipalName, PrincipalRoles and CamelMcpSecurityPrincipal properties over MCP, and which servers set them",summary-hash=5c964abb]
+== Who Calls over MCP
+
+When a client calls the tool over xref:others:mcp-server.adoc[MCP] with a token, Camel sets these exchange properties:
+
+[cols="3,4",options="header"]
+|===
+| Property | Value
+
+| `CamelAiToolSecurityPrincipalName`
+| The name of the user
+
+| `CamelAiToolSecurityPrincipalRoles`
+| The roles. Camel takes the first of the claims `roles`, `realm_access.roles` and `groups` that is a list
+
+| `CamelMcpSecurityPrincipal`
+| The user object of the server, for your own code
+|===
+
+* Only the HTTP server of Camel Main and the Camel CLI sets them in this version
+* A property is missing when the server does not know the value. Treat this as not allowed
+* The policies for Keycloak, Spring Security and Shiro do not read them yet
+
+[summary="Denials at WARN in the log and as AiEvent.ToolCallDeniedEvent for an EventNotifier; no route span or exchange event",summary-hash=91d94dd7]
+== [[_observing_denials]]See Refused Calls
+
+The route of the tool does not start, so it has no trace and no event. Each refused call is in the log as a `WARN`, and is sent as an event. With this, you can count them:
+
+._Java-only: count the refused calls_
+[source,java]
+----
+getContext().getManagementStrategy().addEventNotifier(new EventNotifierSupport() {
+    @Override
+    public void notify(CamelEvent event) {
+        if (event instanceof AiEvent.ToolCallDeniedEvent denied) {
+            log.warn("Refused: {}", denied.getToolName());
+        }
+    }
+});
+----
+
+[summary="AiToolConfiguration bean with configuration=#toolDefaults: endpoint option wins over the bean, the bean over the component",summary-hash=4cc42827]
+== [[_with_a_configuration_bean]]Settings from a Bean
+
+An `AiToolConfiguration` bean can hold the settings, and is named with `configuration=#toolDefaults`. An option on the same place wins over the bean. What a tool and its bean do not set comes from the component, so the rules of the component stay.

@@ -1,0 +1,235 @@
+= MCP Server - Protocol, Sessions and Several Instances
+:tabs-sync-option:
+
+xref:others:mcp-server.adoc[Back to MCP Server]
+
+This is how the xref:others:mcp-server.adoc[MCP server] of Camel Main and the Camel CLI talks to its clients. On Spring Boot and Quarkus, their own servers do this, and this page does not apply, besides the last section.
+
+[summary="Which settings for one instance, several instances or Kubernetes: sessions, affinity, mcp-stateless=true, mcp-protocol-era",summary-hash=a60b3ac1]
+== Several Instances
+
+There are two kinds of MCP clients. Older ones log on with `initialize`, and get a _session_, which one instance keeps in memory. Newer ones, since version 2026-07-28 of MCP, have no session.
+
+[cols="3,4",options="header"]
+|===
+| You run | Do this
+
+| One instance
+| Nothing. After a restart, older clients must connect again
+
+| Several instances, or it restarts often
+| Set `camel.server.mcp-stateless = true`. Then each instance can answer each call. The price: older clients do not hear about new tools by themselves
+
+| Several instances, and older clients must hear about new tools
+| Send each client always to the same instance (_session affinity_)
+|===
+
+[summary="Sessions for initialize clients vs sessionless 2026-07-28; MCP-Protocol-Version, Mcp-Method, Mcp-Name headers; mcp-protocol-era dual, legacy, modern",summary-hash=d25bba29]
+== Protocol Versions
+
+The Vert.x engine serves two kinds of MCP clients on the same endpoint, and
+chooses for each request from the protocol version it carries:
+
+* Clients of the protocol versions that open with an `initialize` handshake
+  (2025-11-25 and earlier) get a session, kept in memory by the application, as
+  described above. The session ends when the application restarts (for example
+  when the Camel CLI reloads it), and a request that reaches another instance finds
+  no session, so several instances need session affinity in front of them.
+* Clients of protocol version 2026-07-28 have no session: every request carries
+  its protocol version and the client capabilities, and is served on its own. A
+  restart, or a request reaching another instance, is invisible to such a client,
+  and several instances need no session affinity. It is told about changed lists
+  of tools, resources or prompts through a `subscriptions/listen` request, whose
+  answer is a stream that stays open. A request of 2026-07-28 must also carry the
+  `MCP-Protocol-Version`, `Mcp-Method` and, for `tools/call`, `resources/read` and
+  `prompts/get`, `Mcp-Name` headers; when they disagree with the body, it is
+  answered with HTTP 400 and error `-32020`. A gateway in front of several
+  instances may route on these headers, but the server compares them with the
+  body only for protocol version 2026-07-28: the `Mcp-Method` and `Mcp-Name`
+  headers of a request of an older version, or without `MCP-Protocol-Version`,
+  may name another method or tool than its body. A gateway that routes or
+  authorizes on these headers must therefore reject the requests without
+  `MCP-Protocol-Version: 2026-07-28`, or the instances must run with
+  `mcp-protocol-era = modern`.
+
+Which protocol a client uses is up to the client. Many clients still open with
+`initialize`, and some (for example the client of the MCP Python SDK) first try
+protocol version 2026-07-28 and fall back to `initialize` when the server does
+not serve it.
+
+`camel.server.mcp-protocol-era` restricts the protocol versions served:
+
+[cols="1,3"]
+|===
+| `mcp-protocol-era` | Served
+
+| `dual` (default)
+| Both, as described above.
+
+| `legacy`
+| Only the protocol versions that open with `initialize`, with sessions, as
+  before Camel 4.24. A request of protocol version 2026-07-28 is answered as
+  any request without a session.
+
+| `modern`
+| Only protocol version 2026-07-28: no session at all, so any instance can answer
+  any request. An `initialize` request is answered with HTTP 400 and an error that
+  names the supported versions, and `GET` or `DELETE` on the endpoint with
+  HTTP 405.
+|===
+
+NOTE: Serving protocol version 2026-07-28 is a preview: it is built on the
+`io.modelcontextprotocol.modern` API of the MCP Java SDK, which may still
+change in minor releases. Set `camel.server.mcp-protocol-era = legacy` to serve
+only the protocol versions that open with `initialize`.
+
+[summary="camel.server.mcp-stateless=true: no Mcp-Session-Id, no list_changed or sampling, GET and DELETE get 405; legacy era interplay",summary-hash=669c7f59]
+== Serving without Sessions
+
+Several instances without session affinity, autoscaling, rolling restarts or a
+reloading the Camel CLI all end the sessions of the clients that open with
+`initialize`. Clients of protocol version 2026-07-28 are not affected, but many
+clients still open with `initialize`. For them, the MCP streamable HTTP transport
+lets a server keep no session at all, and `camel.server.mcp-stateless = true`
+does so:
+
+* the answer to `initialize` carries no `Mcp-Session-Id`, and every request is
+  served on its own, so any instance can answer it and a restart is invisible to
+  the client;
+* the server cannot send such a client anything outside the answer to a request:
+  the client is not notified when tools, resources or prompts change (it sees the
+  change at its next list request, and the lists do not advertise
+  `listChanged`), and features that need a server-initiated request, such as
+  sampling or elicitation, are not available;
+* a `GET` or `DELETE` on the endpoint is answered with HTTP 405, and the session
+  keep-alive and idle TTL options do not apply.
+
+[source,properties]
+----
+camel.server.mcp-enabled = true
+camel.server.mcp-tags = crm
+# no session for any client: any instance can answer any request
+camel.server.mcp-stateless = true
+----
+
+With `mcp-protocol-era = legacy` and `mcp-stateless = true`, a request of
+protocol version 2026-07-28 is answered with HTTP 400 and an `Invalid Request`
+error (`-32600`) that names the supported versions, as with sessions, so a
+client that also speaks an older version falls back to `initialize`.
+
+Origin, `Host` and OAuth checks apply to every request whatever its protocol
+version. A request without a session, of 2026-07-28 or with `mcp-stateless`, is
+authenticated on its own, so its OAuth token does not need the subject claim a
+session requires to know its owner.
+
+[summary="POST and SSE GET /mcp, Last-Event-ID replay, Mcp-Session-Id, DELETE, keep-alive and idle TTL eviction; list_changed notifications",summary-hash=b3cdc53a]
+== Streamable HTTP
+
+The Vert.x engine implements the MCP streamable HTTP transport:
+
+* `POST /mcp` answering `application/json` or `text/event-stream` depending on
+  the request,
+* a long-lived `GET /mcp` SSE channel for server notifications, with
+  `Last-Event-ID` replay,
+* session management via the `Mcp-Session-Id` header and `DELETE /mcp` for
+  session termination.
+* active session eviction: keep-alive pings (default every 30 seconds) remove
+  sessions whose ping fails repeatedly, and an idle TTL (default 5 minutes)
+  removes sessions with no traffic. Configure with
+  `camel.server.mcp-session-keep-alive-interval` and
+  `camel.server.mcp-session-idle-ttl` (set either to `0` to disable).
+* an `Origin` header check on every method (`POST`, `GET` and `DELETE`), see
+  xref:others:mcp-server-security.adoc#_origins_and_binding[Origins and Hosts].
+
+Tools, resources and prompts appearing or disappearing (routes starting and stopping)
+emit `notifications/tools/list_changed`, `notifications/resources/list_changed`
+and `notifications/prompts/list_changed` to connected clients. Per-resource
+subscriptions (`resources/subscribe`) are not offered: the server advertises
+`resources` with `listChanged` only.
+
+The sessions, the `GET` channel and the session options above belong to the
+protocol versions that open with an `initialize` handshake; see <<_protocol_versions>>
+for protocol version 2026-07-28.
+
+[summary="StdioServerTransportProvider: JSON-RPC on stdin and stdout, logs to stderr, stops on stdin end; initialize answered after routes warm up",summary-hash=80ca3f4f]
+== Stdio
+
+The stdio engine uses the MCP Java SDK `StdioServerTransportProvider`. MCP
+JSON-RPC is read from stdin and written to stdout. Logging and startup banners
+must not appear on stdout — Camel Main and the Camel CLI configure Log4j2 to write logs to
+stderr in stdio mode. While the engine runs, `System.out` points at stderr, and the
+transport writes to the original stdout. When stdin reaches its end (the client went
+away), the engine stops the CamelContext. No HTTP port is opened and no session
+management headers apply.
+
+The engine reads stdin, and so answers `initialize`, only once the routes are
+warmed up and the tools, resources and prompts of the `ai-tool`, `ai-resource` and
+`ai-prompt` routes are registered. A client that writes its requests right after
+it launches the process gets the full lists. With the supervising route
+controller, this is after that controller has started its routes.
+
+[summary="camel-mcp-server-api bridge and McpServerEngine SPI vs the MCP Java SDK engine; engine resolution, McpServerRefusedException",summary-hash=8cf5a050]
+== How It Is Built
+
+The module is split in two artifacts:
+
+* `camel-mcp-server-api` — the runtime-agnostic _bridge_ and the small
+  `McpServerEngine` SPI. The bridge owns selection (tags), execution via the
+  shared `AiToolExecutor` and `AiResourceExecutor` (per-call timeout, error
+  sanitization) and reacts to `AiToolRegistry` and `AiResourceRegistry` changes
+  when routes start and stop. It has no dependency on the MCP Java SDK.
+* `camel-mcp-server` — the serving engine for Camel Main and the Camel CLI,
+  built on the official MCP Java SDK. Streamable HTTP uses a Vert.x transport
+  registered on the Camel main HTTP server's router (port `camel.server.port`,
+  lifecycle, authentication and CORS). Stdio uses the MCP Java SDK
+  `StdioServerTransportProvider` so a local IDE or agent can launch the Camel
+  process as a subprocess with MCP JSON-RPC on stdin/stdout.
+
+Engine resolution mirrors the platform-http engine: a bean of type
+`McpServerEngine` in the Camel registry wins; otherwise the engine is
+discovered on the classpath. Other runtimes plug native engines through the
+same SPI: on Quarkus the `camel-quarkus-mcp-server` extension serves through
+the Quarkiverse `quarkus-mcp-server` (configured via `+quarkus.mcp.server.*+`),
+and on Spring Boot the starter serves through the Spring AI MCP server
+(configured via `+spring.ai.mcp.server.*+`). Bridge behavior — tag selection,
+timeout, sanitization — is identical on every runtime and verified by a shared
+conformance test kit.
+
+Resource support is opt-in on the SPI: `resourceAdded` and `resourceRemoved`
+default to no-ops and an engine declares `supportsResources()` when it serves
+fixed resources. Resource-template support is independently opt-in through
+`resourceTemplateAdded`, `resourceTemplateRemoved` and
+`supportsResourceTemplates()`. Engines that do not implement either capability
+remain source-compatible because the SPI methods have defaults; the bridge logs
+a WARN when a matching route cannot be served by the selected engine.
+Resource and template behaviour is covered by the MCP resource conformance tests.
+
+An engine refuses a tool, resource or prompt it cannot serve, for example a name its
+runtime already serves, by throwing `McpServerRefusedException` from
+`toolAdded`, `resourceAdded` or `promptAdded`. The bridge logs an ERROR, as for
+its own name clashes, and does not track the refused item as published.
+The engines of `camel-mcp-server` (HTTP and stdio) refuse that way, in every protocol
+era, a tool whose input or output schema fails the JSON Schema 2020-12 check of the MCP
+Java SDK (a schema that declares another `$schema` dialect is not checked); its route
+keeps running. Over stdio, which does not serve output schemas, only the input schema
+is checked.
+
+[summary="McpServerConfiguration and McpServerBridge added as a service to the CamelContext in Java",summary-hash=68d28140]
+== Start It in Java
+
+When you do not use `+camel.server.*+` properties, add the
+`McpServerBridge` service to the CamelContext:
+
+[source,java]
+----
+McpServerConfiguration configuration = new McpServerConfiguration();
+configuration.setTags("crm,notify");
+configuration.setServerName("my-integration-app");
+configuration.setServerTitle("My Integration MCP");
+configuration.setServerDescription("Tools for customer operations");
+configuration.setServerWebsiteUrl("https://example.com/docs");
+configuration.setInstructions("Use these tools to operate the integration.");
+configuration.setServerIcons(List.of(new McpServerIcon(
+        "https://example.com/icon.png", "image/png", List.of("48x48"), "light")));
+camelContext.addService(new McpServerBridge(configuration));
+----
