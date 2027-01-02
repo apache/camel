@@ -83,11 +83,18 @@ public class AgentCardLoader {
             return loadFromClasspath(source.substring(CLASSPATH_PREFIX.length()));
         } else if (source.startsWith(FILE_PREFIX)) {
             return loadFromFile(source.substring(FILE_PREFIX.length()));
-        } else if (source.startsWith(HTTP_PREFIX) || source.startsWith(HTTPS_PREFIX)) {
+        } else if (isUrl(source)) {
             return loadFromUrl(source, onTlsSession);
         } else {
             return AgentCard.builder().build();
         }
+    }
+
+    /**
+     * Whether the source is an http:// or https:// URL, which the card is downloaded from.
+     */
+    public static boolean isUrl(String source) {
+        return source != null && (source.startsWith(HTTP_PREFIX) || source.startsWith(HTTPS_PREFIX));
     }
 
     /**

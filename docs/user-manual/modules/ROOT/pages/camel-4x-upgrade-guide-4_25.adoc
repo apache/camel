@@ -1586,6 +1586,18 @@ The A2A consumer now leaves connection persistence to the HTTP transport. When a
 includes `Connection: close`. If a custom HTTP binding relied on A2A setting `Cache-Control: no-cache`
 for streams, configure that directive at the HTTP server or proxy.
 
+=== camel-a2a - lazyStartProducer also delays the download of the agent card
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With `lazyStartProducer=true` and an `http://` or `https://` URL as `agentCardSource`, the producer downloads the agent
+card with the first message. Before, the card was downloaded when the route started, so the route did not start when the
+remote agent was down. Now the route starts, the message fails, and the next message tries again.
+
+Until the card is downloaded, the Simple functions such as `${a2a:card.skills}` return an empty text for this agent. If
+a route uses them before it calls the agent, then do not set `lazyStartProducer`. Nothing changes without
+`lazyStartProducer`, and a consumer downloads the card when it starts, as before.
+
 === camel-a2a - SendMessage task history
 
 [.upgrade-impact-behavior]#Behavior change#
