@@ -237,10 +237,12 @@ xref:first-maven-project.adoc[Your First Maven Project] is a guide that creates 
 There are tons of Camel examples hosted on GitHub that you can clone and modify,
 such as https://github.com/apache/camel-spring-boot-examples[Camel Spring Boot examples].
 
-[summary="Links to Your First Maven Project and Core Concepts",summary-hash=aa9f2b7a]
+[summary="Links to Your First Maven Project and Core Concepts",summary-hash=bf215129]
 == See Also
 
 * xref:first-integration.adoc[Your First Integration]: a tutorial, from an empty folder to a tested service.
+* xref:kafka-to-database.adoc[From Kafka to a Database]: save the messages of a Kafka topic in PostgreSQL, both on your own
+  computer.
 * xref:first-maven-project.adoc[Your First Maven Project]: a longer guide, which explains the concepts from the code.
 * xref:architecture.adoc[Core Concepts]: the main concepts of Camel, and how they fit together.
 

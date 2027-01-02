@@ -474,12 +474,13 @@ XML::
 ----
 ====
 
-[summary="Links by goal: components, EIPs, REST, core concepts, Maven project, AI assistant, TUI",summary-hash=d1c4fc8b]
+[summary="Links by goal: components, EIPs, REST, core concepts, Maven project, AI assistant, TUI",summary-hash=690604bb]
 == Where to go next
 
 [cols="1,2",options="header"]
 |===
 | You want to | Go to
+| Save the messages of Kafka in a database | xref:kafka-to-database.adoc[From Kafka to a Database]
 | Connect to another system | The list of xref:components:ROOT:index.adoc[components]. Each page has examples.
 | Split, combine, filter or retry messages | xref:components:eips:enterprise-integration-patterns.adoc[Enterprise Integration Patterns]
 | Describe a complete API | xref:rest-dsl.adoc[REST APIs]
