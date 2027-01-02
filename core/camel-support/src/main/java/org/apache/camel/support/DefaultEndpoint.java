@@ -502,7 +502,7 @@ public abstract class DefaultEndpoint extends ServiceSupport implements Endpoint
                         if (value == null) {
                             Class<?> type = getter.getOptionType(name, true);
                             if (type != null) {
-                                value = camelContext.getRegistry().findSingleByType(type);
+                                value = PropertyConfigurerHelper.findAutowiredValue(camelContext, getter, this, name, type);
                             }
                             if (value != null) {
                                 boolean hit = configurer.configure(camelContext, this, name, value, true);

@@ -16,10 +16,13 @@
  */
 package org.apache.camel.support;
 
+import java.util.Collection;
+
 import org.apache.camel.CamelContext;
 import org.apache.camel.Component;
 import org.apache.camel.spi.GeneratedPropertyConfigurer;
 import org.apache.camel.spi.PropertyConfigurer;
+import org.apache.camel.spi.PropertyConfigurerGetter;
 import org.apache.camel.support.service.ServiceHelper;
 import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.util.StringHelper;
@@ -195,5 +198,27 @@ public final class PropertyConfigurerHelper {
         }
 
         return null;
+    }
+
+    /**
+     * Finds the value for an autowired option: the only bean of the type of the option in the registry.
+     * <p>
+     * The type of a collection option, such as a list, does not say what its elements are. So a collection is only used
+     * when it has elements, and all of them are of the type the option is for. Any other collection belongs to
+     * something else.
+     *
+     * @return the value, or <code>null</code> if there is none, or more than one bean of the type
+     */
+    static Object findAutowiredValue(
+            CamelContext context, PropertyConfigurerGetter getter, Object target, String option, Class<?> type) {
+        Object value = context.getRegistry().findSingleByType(type);
+        if (value instanceof Collection<?> collection
+                && getter.getCollectionValueType(target, option, true) instanceof Class<?> elementType
+                && (collection.isEmpty() || !collection.stream().allMatch(elementType::isInstance))) {
+            LOG.debug("Option: {} is not autowired with the {} in the registry, as it is not a collection of: {}", option,
+                    value.getClass().getName(), elementType.getName());
+            return null;
+        }
+        return value;
     }
 }
