@@ -57,6 +57,7 @@ import org.apache.camel.util.UnsafeUriCharactersEncoder;
 import org.apache.camel.util.UnwrapHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.task.SyncTaskExecutor;
 import org.springframework.core.task.TaskExecutor;
 import org.springframework.jms.core.JmsOperations;
 import org.springframework.jms.listener.AbstractMessageListenerContainer;
@@ -282,12 +283,21 @@ public class JmsEndpoint extends DefaultEndpoint
                         listenerContainer);
             }
             setContainerTaskExecutor(listenerContainer, configuration.getTaskExecutor());
+            if (listenerContainer instanceof SimpleMessageListenerContainer
+                    && configuration.getTaskExecutor() instanceof SyncTaskExecutor) {
+                acceptMessagesWhileStopping(listenerContainer);
+            }
             // we are using a shared thread pool that this listener container is using.
             // store a reference to the consumer, but we should not shutdown the thread pool when the consumer stops
             // as the lifecycle of the shared thread pool is handled elsewhere
             if (configuration.getTaskExecutor() instanceof ExecutorService executorService) {
                 consumer.setListenerContainerExecutorService(executorService, false);
             }
+        } else if (listenerContainer instanceof SimpleMessageListenerContainer) {
+            // no task executor: with one, Spring hands over each message to it, so a session has several messages in
+            // progress, and to acknowledge or commit one of them includes the others
+            LOG.debug("Using no TaskExecutor on listener container: {}", listenerContainer);
+            acceptMessagesWhileStopping(listenerContainer);
         } else if (!(listenerContainer instanceof DefaultJmsMessageListenerContainer)
                 || configuration.getDefaultTaskExecutorType() == null) {
             // preserve backwards compatibility if an explicit Default TaskExecutor Type was not set;
@@ -350,6 +360,15 @@ public class JmsEndpoint extends DefaultEndpoint
                         destination, e);
             }
         });
+    }
+
+    /**
+     * When the JMS client calls the route itself, it stops the connection only once the messages in progress are
+     * processed, and delivers messages to the other consumers of the listener container meanwhile. Spring would reject
+     * them without an error for the JMS client, which then acknowledges them, so they would be lost.
+     */
+    private static void acceptMessagesWhileStopping(AbstractMessageListenerContainer listenerContainer) {
+        listenerContainer.setAcceptMessagesWhileStopping(true);
     }
 
     private void setContainerTaskExecutor(AbstractMessageListenerContainer listenerContainer, Executor executor) {

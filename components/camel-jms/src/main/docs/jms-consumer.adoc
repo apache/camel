@@ -5,7 +5,7 @@ xref:ROOT:jms-component.adoc[Back to JMS Component]
 
 What happens to a message that you receive, how to process several at a time, and how not to miss one.
 
-[summary="transacted=true, CLIENT_ACKNOWLEDGE, AUTO_ACKNOWLEDGE, DUPS_OK_ACKNOWLEDGE: when the message leaves the queue, and what happens when the route fails",summary-hash=0aa71a22]
+[summary="transacted=true, CLIENT_ACKNOWLEDGE, AUTO_ACKNOWLEDGE, DUPS_OK_ACKNOWLEDGE: when the message leaves the queue, and what happens when the route fails",summary-hash=ff522ffe]
 == [[_acknowledgement_modes]]When a Message Leaves the Queue
 
 [cols="2,2,3",options="header"]
@@ -21,7 +21,7 @@ For messages that matter, use `transacted=true`.
 
 A route fails when an exception is left at the end. When your error handler has handled it, the message is done, and leaves the queue.
 
-Be careful with two options: with `asyncConsumer=true` or `consumerType=Simple`, a message can leave the queue before your route is done, also with `CLIENT_ACKNOWLEDGE`.
+Be careful with two options: with `asyncConsumer=true`, or with `consumerType=Simple` and a thread pool as `taskExecutor`, a message can leave the queue before your route is done, also with `CLIENT_ACKNOWLEDGE`.
 
 [summary="transacted=true alone is enough; producers join with the same connection factory; lazyCreateTransactionManager=false and cacheLevelName=CACHE_CONSUMER are faster",summary-hash=356c9df2]
 == [[_enabling_transacted_consumption]]Transactions
@@ -495,7 +495,7 @@ Your route stays started. It logs the error, and tries to connect again every 5 
 
 `bridgeErrorHandler` does not work with JMS.
 
-[summary="Stopping waits up to 10 seconds for a broker that does not answer, then goes on in the background; asyncStopListener=true",summary-hash=c87d388c]
+[summary="Stopping waits up to 10 seconds for a broker that does not answer, then goes on in the background; asyncStopListener=true",summary-hash=a690b9e1]
 === [[_suspending_or_stopping_a_consumer_when_the_broker_does_not_answer]]Stopping While the Broker Does Not Answer
 
 When you stop or suspend a route, Camel closes its connection. A broker that does not answer can hold this up, for Artemis up to 30 seconds (`callTimeout` in its address). Camel waits for 10 seconds, logs a warning, and then goes on. The connection is closed in the background.
@@ -504,4 +504,4 @@ A subscription of a topic that is not durable ends with it. The messages until t
 
 With `asyncStopListener=true`, a stop does not wait at all. But stopping your application first suspends the route, and that waits as above.
 
-With `consumerType=Simple` and a `SyncTaskExecutor` of Spring, a stop also waits until your route is done with its message.
+With `consumerType=Simple`, and no thread pool as `taskExecutor`, a stop also waits until your route is done with its message.

@@ -374,7 +374,8 @@ public interface JmsComponentBuilderFactory {
          * Whether the consumer sends its replies of request/reply with
          * persistent delivery (PERSISTENT) or not (NON_PERSISTENT). Takes
          * effect only when the QoS options of the endpoint of the consumer are
-         * used (see explicitQosEnabled), not with preserveMessageQos.
+         * used (see explicitQosEnabled). With preserveMessageQos, a
+         * JMSDeliveryMode header of the reply overrides it.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -479,7 +480,9 @@ public interface JmsComponentBuilderFactory {
          * messages may be rejected. In this case, the JMS broker would have to
          * attempt redeliveries, which yet again may be rejected, and eventually
          * the message may be moved to a dead letter queue on the JMS broker. To
-         * avoid this, it's recommended to enable this option.
+         * avoid this, it's recommended to enable this option. A
+         * SimpleMessageListenerContainer without a thread pool always accepts
+         * them.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -682,7 +685,10 @@ public interface JmsComponentBuilderFactory {
         /**
          * A custom Spring TaskExecutor that the listener container of the
          * consumer (and of the reply consumer of request/reply) runs its
-         * consumers with. When not set, see defaultTaskExecutorType.
+         * consumers with. When not set, see defaultTaskExecutorType. Without
+         * it, a SimpleMessageListenerContainer runs the route on the thread of
+         * the JMS session; with a thread pool, a message can be acknowledged or
+         * committed before the route is done.
          * 
          * The option is a:
          * &lt;code&gt;org.springframework.core.task.TaskExecutor&lt;/code&gt;
@@ -831,11 +837,11 @@ public interface JmsComponentBuilderFactory {
          * message expires, which is turned into the time to live. Without a
          * JMSExpiration header the timeToLive of the endpoint (or the
          * requestTimeout of request/reply) is used. Without a JMSDeliveryMode
-         * or JMSPriority header the values of the JMS message are used:
-         * PERSISTENT and the default priority of the JMS provider, or those of
-         * a received JMS message that is sent on. Also keeps the JMSReplyTo of
-         * a message sent as InOnly. In contrast, explicitQosEnabled uses the
-         * options of the endpoint.
+         * or JMSPriority header the deliveryMode (or deliveryPersistent) and
+         * priority of the endpoint are used, or those of a received JMS message
+         * that is sent on. Also keeps the JMSReplyTo of a message sent as
+         * InOnly. In contrast, explicitQosEnabled uses the options of the
+         * endpoint.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 

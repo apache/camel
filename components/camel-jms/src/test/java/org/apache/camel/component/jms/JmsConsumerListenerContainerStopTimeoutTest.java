@@ -469,20 +469,21 @@ public class JmsConsumerListenerContainerStopTimeoutTest {
     }
 
     /**
-     * A suspend from another thread while the route processes a message, with a simple listener container and a
-     * synchronous task executor: the JMS client calls the route, and stops the connection once the route returns. The
-     * suspend waits as long as the message is processed, and the bound after that.
+     * A suspend from another thread while the route processes a message, with a simple listener container and no task
+     * executor or a synchronous one: the JMS client calls the route, and stops the connection once the route returns.
+     * The suspend waits as long as the message is processed, and the bound after that.
      */
-    @Test
-    public void testSuspendWaitsForTheMessageThatTheJmsClientProcesses() throws Exception {
+    @ParameterizedTest
+    @ValueSource(strings = { "", "&taskExecutor=#syncTaskExecutor" })
+    public void testSuspendWaitsForTheMessageThatTheJmsClientProcesses(String options) throws Exception {
         context.getRegistry().bind("syncTaskExecutor", new SyncTaskExecutor());
-        String slowQueue = queue + ".slow";
+        String slowQueue = queue + ".slow" + options.length();
         CountDownLatch processing = new CountDownLatch(1);
         CountDownLatch done = new CountDownLatch(1);
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
-                from("jms:queue:" + slowQueue + "?consumerType=Simple&taskExecutor=#syncTaskExecutor").routeId("slow")
+                from("jms:queue:" + slowQueue + "?consumerType=Simple" + options).routeId("slow")
                         .process(exchange -> {
                             processing.countDown();
                             done.await(20, TimeUnit.SECONDS);

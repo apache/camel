@@ -40,6 +40,7 @@ import org.apache.camel.support.DefaultConsumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.task.SyncTaskExecutor;
+import org.springframework.core.task.TaskExecutor;
 import org.springframework.jms.listener.AbstractMessageListenerContainer;
 import org.springframework.jms.listener.DefaultMessageListenerContainer;
 import org.springframework.jms.listener.SimpleMessageListenerContainer;
@@ -478,12 +479,11 @@ public class JmsConsumer extends DefaultConsumer implements Suspendable {
      * the background, and it is destroyed once it stopped.
      * <p/>
      * A JMS client also stops a connection only once the message listeners it is calling return: with a simple listener
-     * container and a {@link SyncTaskExecutor}, that is the route. So the consumer then waits as long as the listener
-     * container processes messages, and the time above after the last one. A suspend or stop from a thread that
-     * processes a message of the listener container (such as a route policy that suspends the consumer when an exchange
-     * is done) stops the listener container on that thread, as before: a JMS client does not wait for its own message
-     * listener there (ActiveMQ Artemis refuses the call, which the listener container ignores), but waits for that
-     * message listener from another thread.
+     * container and no thread pool, that is the route. So the consumer then waits as long as the listener container
+     * processes messages, and the time above after the last one.
+     * <p/>
+     * A suspend or stop from a thread that processes a message of the listener container stops it on that thread,
+     * unless {@link #stopAfterMessageListener} applies.
      *
      * @param operation the operation of this consumer that stops the listener container, for the log
      * @param container the listener container
@@ -493,9 +493,9 @@ public class JmsConsumer extends DefaultConsumer implements Suspendable {
     private void stopWithinBound(
             String operation, AbstractMessageListenerContainer container, DetachedListenerContainer detached) {
         Runnable stop = detached != null ? () -> stopAndDestroyListenerContainer(detached) : container::stop;
-        if (EndpointMessageListener.isProcessingOnCurrentThread(container.getMessageListener())
-                || getEndpoint().getComponent() == null) {
-            // from the message listener, or no thread pool to run the stop on: stop the listener container on this thread
+        if (getEndpoint().getComponent() == null
+                || EndpointMessageListener.isProcessingOnCurrentThread(container.getMessageListener())) {
+            // no thread pool to run the stop on, or from the message listener: stop the listener container on this thread
             stop.run();
             return;
         }
@@ -541,6 +541,81 @@ public class JmsConsumer extends DefaultConsumer implements Suspendable {
                  + " answer. The listener container is stopped and destroyed in the background, and the consumer creates a"
                  + " new one when it is resumed or started again.",
                 operation, getDestinationName(container), reason);
+    }
+
+    /**
+     * Stops the listener container on a thread of the component without waiting for it, when the JMS client called the
+     * current thread to process a message (such as for a route policy that suspends the consumer when an exchange is
+     * done). The JMS client stops the connection once this thread returns from the message listener. On this thread, it
+     * does not stop it (ActiveMQ Artemis refuses the call, which the listener container ignores), and the messages that
+     * it then still delivers would be lost.
+     *
+     * @param  detached for a stop of this consumer: the listener container it detached, to stop and destroy (null for a
+     *                  suspend)
+     * @return          whether the listener container is stopped this way. A stop then also stops the processor at its
+     *                  end, as the processor would fail the messages that the JMS client still delivers.
+     */
+    private boolean stopAfterMessageListener(
+            AbstractMessageListenerContainer container, DetachedListenerContainer detached) {
+        if (getEndpoint().getComponent() == null || getListenerCalledByTheJmsClient(container) == null
+                || !EndpointMessageListener.isProcessingOnCurrentThread(container.getMessageListener())) {
+            return false;
+        }
+        try {
+            getEndpoint().getComponent().getStopListenerContainerExecutorService().execute(() -> {
+                try {
+                    if (detached != null) {
+                        stopAndDestroyListenerContainer(detached);
+                    } else {
+                        container.stop();
+                    }
+                } catch (RuntimeException | Error e) {
+                    // nobody waits for it
+                    LOG.warn("Error stopping listener container on destination: {}. This exception will be ignored.",
+                            getDestinationName(container), e);
+                }
+                if (detached != null) {
+                    stopProcessorIfStopped();
+                } else {
+                    // a resume may have started the listener container before this stop: start it again
+                    startIfResumed(container);
+                }
+            });
+            return true;
+        } catch (RejectedExecutionException e) {
+            // the component stopped meanwhile
+            return false;
+        }
+    }
+
+    /**
+     * Stops the processor, unless the consumer was started again.
+     */
+    private void stopProcessorIfStopped() {
+        lock.lock();
+        try {
+            if (isStopped()) {
+                super.doStop();
+            }
+        } catch (Exception e) {
+            LOG.warn("Error stopping the processor of the consumer of {}. This exception will be ignored.", getEndpoint(), e);
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /**
+     * Starts the listener container, unless the consumer is suspended again, or was stopped (which detached it).
+     */
+    private void startIfResumed(AbstractMessageListenerContainer container) {
+        containerLock.lock();
+        try {
+            if (listenerContainer == container && initialized && isStartingOrStarted()) {
+                startListenerContainer(container);
+            }
+        } finally {
+            containerLock.unlock();
+        }
     }
 
     /**
@@ -595,13 +670,14 @@ public class JmsConsumer extends DefaultConsumer implements Suspendable {
 
     /**
      * The message listener of the listener container when the JMS client calls the route itself, and so stops the
-     * connection only once the route returns: a simple listener container with a synchronous task executor. With a
-     * thread pool (the one that Camel creates by default, or one of the application), the route runs on its threads,
-     * which the JMS client does not wait for.
+     * connection only once the route returns: a simple listener container without a task executor (the default) or with
+     * a synchronous one. With a thread pool of the application, the route runs on its threads, which the JMS client
+     * does not wait for.
      */
     private EndpointMessageListener getListenerCalledByTheJmsClient(AbstractMessageListenerContainer container) {
+        TaskExecutor taskExecutor = getEndpoint().getConfiguration().getTaskExecutor();
         if (container instanceof SimpleMessageListenerContainer
-                && getEndpoint().getConfiguration().getTaskExecutor() instanceof SyncTaskExecutor
+                && (taskExecutor == null || taskExecutor instanceof SyncTaskExecutor)
                 && container.getMessageListener() instanceof EndpointMessageListener listener) {
             return listener;
         }
@@ -683,6 +759,8 @@ public class JmsConsumer extends DefaultConsumer implements Suspendable {
                         return "AsyncStopListenerTask[" + getDestinationName(detached.container()) + "]";
                     }
                 });
+            } else if (stopAfterMessageListener(detached.container(), detached)) {
+                return;
             } else {
                 stopWithinBound("stop", detached.container(), detached);
             }
@@ -694,7 +772,7 @@ public class JmsConsumer extends DefaultConsumer implements Suspendable {
     @Override
     protected void doSuspend() throws Exception {
         AbstractMessageListenerContainer container = listenerContainer;
-        if (container != null) {
+        if (container != null && !stopAfterMessageListener(container, null)) {
             stopWithinBound("suspend", container, null);
         }
     }
@@ -741,7 +819,14 @@ public class JmsConsumer extends DefaultConsumer implements Suspendable {
         } else if (container != null) {
             // also when an asynchronous start task is still starting the container: a suspend meanwhile may have
             // stopped it after the task's start()
-            startListenerContainer(container);
+            if (EndpointMessageListener.isProcessingOnCurrentThread(container.getMessageListener())
+                    && getListenerCalledByTheJmsClient(container) != null && getEndpoint().getComponent() != null) {
+                // a suspend by the same message listener may not have ended, as it waits for this thread: do not wait for it
+                getEndpoint().getComponent().getStopListenerContainerExecutorService()
+                        .execute(() -> startIfResumed(container));
+            } else {
+                startListenerContainer(container);
+            }
         } else {
             LOG.warn("The listener container of the consumer of {} is not instantiated: restart the route", getEndpoint());
         }

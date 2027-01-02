@@ -76,7 +76,7 @@ public class EndpointMessageListener implements SessionAwareMessageListener {
     @Override
     public void onMessage(Message message, Session session) throws JMSException {
         // a suspend or stop of the consumer from this thread (such as by a route policy when the exchange is done)
-        // stops the listener container of this message listener on this thread
+        // must not wait for the listener container of this message listener to stop
         EndpointMessageListener previous = CURRENT.get();
         CURRENT.set(this);
         processing.incrementAndGet();
@@ -489,6 +489,7 @@ public class EndpointMessageListener implements SessionAwareMessageListener {
             Message message, Exchange exchange, org.apache.camel.Message out, Exception cause, Session session)
             throws JMSException {
         Message reply = endpoint.getBinding().makeJmsMessage(exchange, out, session, cause);
+        endpoint.getBinding().setReplyDeliveryMode(reply, out);
         final String correlationID = determineCorrelationId(message);
         reply.setJMSCorrelationID(correlationID);
 
