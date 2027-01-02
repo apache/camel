@@ -75,6 +75,7 @@ class IggyPollingStrategyTest {
     private final List<List<String>> partitions = new ArrayList<>();
     private final Map<Long, Integer> storedOffsets = new ConcurrentHashMap<>();
     private volatile List<Long> assigned = List.of(0L);
+    private volatile List<Long> assignedLater;
     private volatile int notOwnedAnswers;
     private int nextPartition;
 
@@ -135,11 +136,9 @@ class IggyPollingStrategyTest {
         partition("a0", "a1", "a2");
         partition("b0", "b1", "b2");
 
-        consume("last", () -> {
-            awaitReceived("a1", "a2");
-            assigned = List.of(0L, 1L);
-            awaitReceived("a1", "a2", "b1", "b2");
-        });
+        assignedLater = List.of(0L, 1L);
+
+        consume("last", () -> awaitReceived("a1", "a2", "b1", "b2"));
     }
 
     @Test
@@ -182,7 +181,14 @@ class IggyPollingStrategyTest {
         when(groups.getConsumerGroup(any(StreamId.class), any(TopicId.class), any(ConsumerId.class)))
                 .thenReturn(Optional.of(group));
         when(groups.syncConsumerGroup(any(StreamId.class), any(TopicId.class), any(ConsumerId.class)))
-                .thenAnswer(invocation -> Optional.of(new ConsumerGroupAssignment(1, assigned)));
+                .thenAnswer(invocation -> {
+                    List<Long> answer = assigned;
+                    if (assignedLater != null && !received.isEmpty()) {
+                        // right after the answer, so the consumer does not know it at its next poll
+                        assigned = assignedLater;
+                    }
+                    return Optional.of(new ConsumerGroupAssignment(1, answer));
+                });
         when(client.consumerOffsets().getConsumerOffset(any(StreamId.class), any(TopicId.class), any(), any()))
                 .thenAnswer(invocation -> {
                     Optional<Long> partition = invocation.getArgument(2);
@@ -205,8 +211,8 @@ class IggyPollingStrategyTest {
             notOwnedAnswers--;
             return new PolledMessages(NOT_OWNED, BigInteger.ZERO, 0L, List.of());
         }
-        // without a partition id, the client polls the assigned partitions in turn
-        List<Long> mine = assigned;
+        // without a partition id, the client polls the assigned partitions in turn, here with the newest one first
+        List<Long> mine = assigned.reversed();
         long partition = requested.orElseGet(() -> mine.get(nextPartition++ % mine.size()));
         List<String> all = List.copyOf(partitions.get((int) partition));
         int from = switch (strategy) {
