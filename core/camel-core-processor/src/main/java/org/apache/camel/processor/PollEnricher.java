@@ -295,7 +295,7 @@ public class PollEnricher extends BaseProcessorSupport implements IdAware, Route
             }
             if (dynamicAware != null) {
                 // if its the same scheme as the pre-resolved dynamic aware then we can optimise to use it
-                String originalUri = uri;
+                String originalUri = uriTemplate != null ? uriTemplate.getResolvedUri() : uri;
                 String uri = resolveUri(exchange, recipient);
                 String scheme = resolveScheme(exchange, uri);
                 if (dynamicAware.getScheme().equals(scheme)) {
