@@ -6,128 +6,241 @@ integration, how to try them, and a history of what they decided.
 See xref:camel-jbang-tui-observe.adoc[Observing Integrations] for a table of all tabs.
 
 [[_semantic]]
-[summary="Semantic tab (More > AI): Definitions, Experts and Relationships views of semantic definitions and expert contracts; Enter, Tab, / filter, r refresh",summary-hash=1f1fd917]
+[summary="Semantic tab (More > AI): Definitions, Experts and Relationships views of semantic definitions and expert contracts; Enter, Tab, / filter, r refresh",summary-hash=a41c6524]
 == Definitions, Experts and Relationships
 
 The Semantic tab (_More > AI > Semantic_) inspects the selected running application's
 xref:next@components:languages:semantic-language.adoc[Semantic language] definitions and expert contracts.
 It appears when the runtime provides the semantic metadata console.
 
-Press `v` or click the view bar to switch between three views:
+Press `v` or click the view bar to switch between the views. These three show what the application declares. For the other
+two, see <<_semantic_audit_history>> and <<_monitor_semantic_evaluations>>.
 
 * *Definitions* lists published definitions with their expert, operation, result type and state selector.
   The detail pane shows the state selector, configured parameters and the operation's contract.
-* *Experts* places a compact expert list above the selected expert's contract on the left, including
-  input types, result meaning, supported evidence and parameter constraints. The right column lists
-  definitions using the expert, with their state selectors, above a larger inline playground for
-  calling the expert directly with text or structured input. The contract remains visible when the playground is expanded.
+* *Experts* has a compact expert list on the left, above the selected expert's contract: its input types, result meaning,
+  supported evidence and parameter constraints. The right column lists the definitions using the expert, with their state
+  selectors, above a larger inline playground for calling the expert directly with text or structured input. The contract
+  remains visible when the playground is expanded.
 * *Relationships* maps definitions to their expert operations. Definitions sharing an operation
   join the same card. Definition cards include their state; expert cards show the operation, input and
   result types and reuse count. Labeled arrows represent references, with the selected relationship
   highlighted. The diagram scrolls with the selection. Below 120 columns, the map fills the view.
 
-All three views share the selected definition and expert. Selecting a definition, including one
-in the Experts view, selects its operation in the contract and playground. `Enter` follows a definition to its
-expert, or returns from an expert to its selected definition. `Tab` changes pane focus,
-`Up/Down` and `PgUp/PgDn` navigate, `/` filters published metadata (including parameters and errors), and `r` refreshes the runtime snapshot.
-Inspection reads published runtime declarations, so unsaved source edits are not reflected here.
-Reading the contracts does not run an inference.
+All three views share the selected definition and expert. Selecting a definition, including one in the Experts view,
+selects its operation in the contract and playground.
 
-[summary="Experts playground: [ and ] operation, t edit, Instructions and Text to assess, Ctrl+r run, Ctrl+p params, Ctrl+t JSON mode, parameter form",summary-hash=fcda5e0f]
+[cols="1,3",options="header"]
+|===
+| Key | What it does
+
+| `Enter`
+| Follows a definition to its expert, or returns from an expert to its selected definition
+
+| `Tab`
+| Changes the pane that has the focus
+
+| `Up/Down`, `PgUp/PgDn`
+| Navigate
+
+| `/`
+| Filters the published metadata, including parameters and errors
+
+| `r`
+| Refreshes the runtime snapshot
+|===
+
+Inspection reads published runtime declarations, so unsaved source edits are not reflected here. Reading the contracts
+does not run an inference.
+
+[summary="Experts playground: choose an operation with [ and ], t to edit, Instructions and Text to assess, Ctrl+r to run; table of keys",summary-hash=1772f900]
 == Try an expert directly
 
-In _Experts_, click the operation strip or use `[` and `]` to select an operation. The strip includes
-usage counts. The linked-definition highlight follows a matching operation and clears if none uses it.
-Press `t` to edit the playground. If the contract publishes a free-text `instructions` parameter,
-it appears in a dedicated _Instructions_ editor above _Text to assess_ (or _State to assess_ in JSON mode).
-Enter the question in Instructions and the content being evaluated in the text/state box below it.
-Criteria and other parameters stay on the right. Operations without instructions use a single Input editor.
-`Enter` inserts a new line; `Ctrl+r` or the _Run_ button explicitly evaluates the input.
-`Tab` and `Shift+Tab` move through Instructions (when present), text/state, parameter controls and output. Tab past the output to return to the expert list.
-`Ctrl+l` clears the current field or restores an optional choice to its expert default;
-`Esc` leaves the editor while preserving the input and output.
+In _Experts_, call the selected expert with your own input:
 
-Click _Load params_ or press `Ctrl+p` to copy the selected definition's parameters, including
-Instructions, into the form. The shortcut works while editing; `p` also works outside the editor.
-Click _Clear params_ or press `Ctrl+k` to empty Instructions and all other parameter fields and rows.
-Both actions preserve the text/state to assess and change only the editable draft. The definition's state
-selector is not applied. Unset optional parameters use expert defaults; required values must be filled before Run.
-These controls are disabled while an evaluation is running.
+. Click the operation strip, or use `[` and `]`, to select an operation. The strip includes usage counts. The
+  linked-definition highlight follows a matching operation, and clears if none uses it.
+. Press `t` to edit the playground.
+. Enter the question in _Instructions_, and the content to evaluate in _Text to assess_ below it (_State to assess_ in
+  JSON mode). Criteria and other parameters stay on the right.
+. Press `Ctrl+r` or click _Run_ to evaluate the input.
 
-While editing text/state, use `Ctrl+t` to switch between literal text and JSON state when the operation supports both.
-Instructions remain plain text.
-Structured-only operations open in JSON mode. JSON state must be an object or array.
-Parameters use a form generated from the operation contract: multiline text fields, numbers,
-Boolean/allowed-value selectors, key/value rows for maps, and ordered rows for lists.
-Required fields are marked; optional fields can be left unset to use expert defaults.
-For decision experts, fill in instructions, then the named categories or ordered score levels.
+_Instructions_ is there when the contract publishes a free-text `instructions` parameter. Operations without it have a
+single Input editor.
 
-Use `Ctrl+n` or the _Add entry_ button to add a collection row, `Ctrl+d` to remove it,
-and `Ctrl+Up/Down` to move it. List indices start at zero and follow the order sent to the expert.
-Use `Left/Right`, `Space` or `Enter` to cycle Boolean and allowed-value controls.
-The form validates required values, numeric bounds, sizes and duplicate map keys before calling the expert.
-For collection items whose type is itself a map, list or arbitrary object, the individual value
-still uses JSON because the contract does not describe its nested fields.
+[cols="1,3",options="header"]
+|===
+| Key | In the playground
 
-`Ctrl+e` expands the playground into the right pane, giving more space to edit the fields and
-inspect the result; press it again to restore. The form scrolls to keep the focused control visible.
+| `Enter`
+| Inserts a new line
 
-The playground uses Camel Semantic's expert abstraction without a named definition, state
-expression or route. Text is passed literally, including any `${...}` or `{{...}}` fragments.
-The selected operation's contract and provider validate parameters, input and the typed result.
-For example, enter `0.5` directly into a published `threshold` field. Expert defaults are independent
-of any definition's configured parameters. To reuse a definition's parameters, leave editing and press `p`.
-This replaces the parameter draft, including instructions, with an editable copy labeled with its source.
-It preserves your input text/state and does not apply the definition's state selector.
-Input modes, field types and constraints come from the expert contract. Static result bounds are labeled
-_Supported range_. If the expert publishes a `scoreLevelsParameter` relationship, Definitions and
-Relationships also show the _Effective range_ derived from the configured levels. Try expert derives
-its range from the entered parameters. Results label score probabilities with the level descriptions
-and explain fractional scores between adjacent levels. Result labels retain the levels used by that
-run when the draft changes. Experts without this metadata retain their published bounds and raw labels.
+| `Tab`, `Shift+Tab`
+| Move through Instructions (when present), text/state, parameter controls and output. `Tab` past the output returns to
+the expert list.
 
-The answer appears below the input, followed by its result meaning, elapsed time and any returned
-probability, confidence, a labeled probability distribution or structured metadata. `Tab` focuses the output for scrolling.
-A changed input is marked until it is evaluated again. Each expert and operation keeps its own draft
-and last result until the integration changes. A changed operation contract starts a new draft.
-Late responses stay associated with the operation that ran them.
+| `Ctrl+l`
+| Clears the current field, or restores an optional choice to its expert default
 
-A configured expert is not a service-health guarantee. Provider failures and request timeouts
-appear inline and keep the input and parameter draft for an explicit retry. If the selected
-application disconnects, Run is disabled and the cached draft stays visible until that connection
-returns or another integration is selected. Inspecting a contract does not probe the provider by running inference.
+| `Ctrl+e`
+| Expands the playground into the right pane, with more space for the fields and the result. Press it again to restore.
 
-[summary="Monitoring view of cached answer counts, failures, durations and result distributions; g group by Expert or Definition, filters a, x, s; no history",summary-hash=5ff21cb9]
+| `Esc`
+| Leaves the editor, and keeps the input and output
+|===
+
+The form scrolls to keep the focused control visible.
+
+[summary="Ctrl+p loads the parameters of the selected definition into the playground, Ctrl+k clears them; the state selector is not applied",summary-hash=49fa932b]
+=== Use the parameters of a definition
+
+Click _Load params_ or press `Ctrl+p` to copy the selected definition's parameters, including Instructions, into the
+form. Click _Clear params_ or press `Ctrl+k` to empty Instructions and all other parameter fields and rows. Both work
+while editing. `p` also loads the parameters, outside the editor.
+
+Loading replaces the parameter draft with an editable copy, labeled with its source. Both actions change only the
+editable draft, and keep the text/state to assess. The definition's state selector is not applied. They are disabled
+while an evaluation is running.
+
+[summary="Ctrl+t switches text and JSON; generated form for numbers, Booleans, maps and lists; Ctrl+n, Ctrl+d and Ctrl+Up/Down for rows; validation",summary-hash=fc7f4cdf]
+=== Fill in the form
+
+Parameters use a form generated from the operation contract: multiline text fields, numbers, selectors for Boolean and
+allowed values, key/value rows for maps, and ordered rows for lists. For decision experts, fill in instructions, then the
+named categories or ordered score levels.
+
+Required fields are marked, and must be filled before Run. Optional fields that are left unset use the expert defaults,
+which are independent of any definition's configured parameters.
+
+[cols="1,3",options="header"]
+|===
+| Key | In the form
+
+| `Ctrl+t`
+| Switches the text/state between literal text and JSON state, when the operation supports both. Instructions remain plain
+text. Structured-only operations open in JSON mode.
+
+| `Ctrl+n`, or _Add entry_
+| Adds a collection row
+
+| `Ctrl+d`
+| Removes the row
+
+| `Ctrl+Up/Down`
+| Moves the row
+
+| `Left/Right`, `Space` or `Enter`
+| Cycle Boolean and allowed-value controls
+|===
+
+* JSON state must be an object or array.
+* List indices start at zero and follow the order sent to the expert.
+* For collection items whose type is itself a map, list or arbitrary object, the value still uses JSON, because the
+  contract does not describe its nested fields.
+* Text is passed literally, including any `${...}` or `{{...}}` fragments. For example, enter `0.5` directly into a
+  published `threshold` field.
+
+The form validates required values, numeric bounds, sizes and duplicate map keys before it calls the expert. The
+selected operation's contract and provider validate the parameters, the input and the typed result.
+
+[summary="The answer with its result meaning, time, probability or confidence; supported and effective range of scores; drafts; provider failures",summary-hash=596f86be]
+=== Read the result
+
+The answer appears below the input, followed by its result meaning, elapsed time and any returned probability,
+confidence, a labeled probability distribution or structured metadata. `Tab` focuses the output for scrolling.
+
+Results label score probabilities with the level descriptions, and explain fractional scores between adjacent levels. Two
+ranges may be shown for a score:
+
+* _Supported range_: the static result bounds of the expert contract.
+* _Effective range_: derived from the configured levels, in Definitions and Relationships, if the expert publishes a
+  `scoreLevelsParameter` relationship. The playground derives its range from the entered parameters.
+
+Experts without this metadata keep their published bounds and raw labels.
+
+A changed input is marked until it is evaluated again. Result labels keep the levels used by that run when the draft
+changes. Each expert and operation keeps its own draft and last result until the integration changes. A changed operation
+contract starts a new draft. Late responses stay associated with the operation that ran them.
+
+A configured expert is not a service-health guarantee, and inspecting a contract does not probe the provider. Provider
+failures and request timeouts appear inline, and keep the input and parameter draft for a retry. If the selected
+application disconnects, Run is disabled. The cached draft stays visible until that connection returns or another
+integration is selected.
+
+[summary="Monitoring view of cached answer counts, failures, durations and result distributions; g group by Expert or Definition, filters a, x, s; no history",summary-hash=37d5174b]
 == Monitor semantic evaluations
 
-The _Monitoring_ view reads the same cached measurements as the semantic monitoring CLI, MCP and JMX.
-It does not run inference or scan retained audit events. The framed table and inspector show supplied answer
-counts, failures, observation periods, evaluation durations and result distributions. Score results use the
-producer's histogram boundaries. Durations cover completed executions with recorded timings, including failures;
-missing timings and non-executed calls are excluded. They are evaluation durations, not provider-request counts
-or distributed tracing spans.
+The _Monitoring_ view shows the measurements of the evaluations that the running application has made: answer counts,
+failures, observation periods, evaluation durations and result distributions. It reads the same cached measurements as the
+semantic monitoring CLI, MCP and JMX. It does not run inference or scan retained audit events.
 
-The view shows current measurements only. Historical comparisons, baselines and alerts belong in the
-external monitoring backend. Missing values use _not provided_ (or `—` in the table); the TUI does not
-invent thresholds, reference populations or healthy states.
+* Score results use the producer's histogram boundaries.
+* Durations cover completed executions with recorded timings, including failures. Missing timings and non-executed calls
+  are excluded. They are evaluation durations, not provider-request counts or distributed tracing spans.
+* Missing values use _not provided_ (or `—` in the table). The TUI does not invent thresholds, reference populations or
+  healthy states.
 
-Click _Group_ or press `g` to select _Expert_, _Definition_ or _All sources_. Expert rows cover each
-expert/operation population; Definition rows show named evaluations such as `screenPrompt` and `screenContext`.
-The switch selects aggregates already collected by the source. It does not split expert totals after the fact,
-combine overlapping populations or average snapshot means. A direct expert call has no definition, even when
-its parameters were copied from one; it contributes only to the Expert population. If definition aggregates
-were not supplied, that view explains the absence. _All sources_ also includes sources without grouping metadata.
+The view shows current measurements only. Historical comparisons, baselines and alerts belong in the external monitoring
+backend.
 
-Click the Definition, Expert and Availability filters or use `a`, `x` and `s`. These controls only filter
-displayed data. `Tab` focuses the inspector; arrows and `Page Up/Down` scroll. `i` or `Enter` expands it to show
-measurement identity, dimensions and collection health. `Esc` restores the split view. `Space` freezes the
-display while collection continues; press it again to resume. `r` requests a refresh. The footer reports
-source errors, evicted series and omitted sources. Latest values are sampled every second into a cache of
-at most 100 series. It retains no time history and is cleared on restart. Source failures retain the last
-value with failure health; the observation timestamps remain visible. Changing integrations clears source,
-dimension and aggregation filters. There are no historical-period or comparison controls.
+[cols="1,3",options="header"]
+|===
+| Key | In the Monitoring view
 
-[summary="e opens a sample form with body, headers and variables JSON; Ctrl+r runs the configured expert via its state expression; 50 second limit",summary-hash=318d773c]
+| `g`, or _Group_
+| Selects _Expert_, _Definition_ or _All sources_, see below
+
+| `a`, `x`, `s`
+| Filter by definition, expert and availability. You can also click the filters. They only filter displayed data.
+
+| `Tab`
+| Focuses the inspector. Arrows and `Page Up/Down` scroll it.
+
+| `i` or `Enter`
+| Expands the inspector to show measurement identity, dimensions and collection health
+
+| `Esc`
+| Restores the split view
+
+| `Space`
+| Freezes the display while collection continues. Press it again to resume.
+
+| `r`
+| Requests a refresh
+|===
+
+[summary="g groups by Expert, Definition or All sources; direct expert calls count for the expert only; aggregates are not split or combined",summary-hash=6bb21bb9]
+=== Group the measurements
+
+[cols="1,3",options="header"]
+|===
+| Group | Rows
+
+| _Expert_
+| One for each expert and operation. This includes direct expert calls. Such a call has no definition, even when its
+parameters were copied from one.
+
+| _Definition_
+| Named evaluations, such as `screenPrompt` and `screenContext`. If definition aggregates were not supplied, the view
+explains the absence.
+
+| _All sources_
+| Also includes sources without grouping metadata
+|===
+
+The switch selects aggregates already collected by the source. It does not split expert totals after the fact, combine
+overlapping populations or average snapshot means.
+
+[summary="Values are sampled every second into a cache of at most 100 series, with no time history; what the footer and failed sources show",summary-hash=9136938f]
+=== What is kept
+
+* The latest values are sampled every second into a cache of at most 100 series. The cache has no time history, and is
+  cleared on restart. There are no historical-period or comparison controls.
+* The footer reports source errors, evicted series and omitted sources.
+* A source that fails retains its last value with failure health. The observation timestamps remain visible.
+* Changing integrations clears source, dimension and aggregation filters.
+
+[summary="e opens a sample form with body, headers and variables JSON; Ctrl+r runs the configured expert via its state expression; 50 second limit",summary-hash=5eb7a36f]
 == Evaluate a definition with a sample exchange
 
 Press `e` in any of the three views to open the selected definition's sample form. Supply a JSON object
@@ -148,117 +261,245 @@ Headers and variables must be JSON objects. Variables are exchange-local: reposi
 names such as `global:name` are rejected. The sample calls the actual configured expert and
 uses its normal validation; it does not dispatch the sample through the application's routes.
 
-The result pane shows the typed value, supported probability or confidence data, metadata,
-elapsed time, or an error, using the same presentation as the direct playground. `Tab` and `Shift+Tab`
-switch between the JSON editor and result pane; `Ctrl+l` clears the sample while editing. `Esc` closes
-the form. Each definition retains its sample and result until the integration changes. Edits to the sample
-or definition configuration are marked until evaluated again.
-Closing the form preserves an evaluation already in progress. The console limits an evaluation
-to 50 seconds, before the TUI's 60-second response timeout. With the file connector, deleting an
-abandoned request requests cancellation; disconnecting a WebSocket client also cancels its pending
-evaluations. Cancellation interrupts the worker, but stopping remote or native inference depends
-on the provider. Use provider-specific timeouts as well.
+The result pane shows the typed value, supported probability or confidence data, metadata and elapsed time, or an error,
+in the same way as the direct playground.
 
+[cols="1,3",options="header"]
+|===
+| Key | In the sample form
 
-[summary="tui_get_table shows playground and sample state; tui_set_input fields input, inputMode, parameter.name, sample, sample.body; send Ctrl+r",summary-hash=f92eede5]
+| `Tab`, `Shift+Tab`
+| Switch between the JSON editor and the result pane
+
+| `Ctrl+l`
+| Clears the sample while editing
+
+| `Esc`
+| Closes the form. An evaluation in progress goes on.
+|===
+
+Each definition keeps its sample and result until the integration changes. Edits to the sample or definition
+configuration are marked until evaluated again.
+
+The console limits an evaluation to 50 seconds, before the TUI's 60-second response timeout. With the file connector,
+deleting an abandoned request requests cancellation. Disconnecting a WebSocket client also cancels its pending
+evaluations. Cancellation interrupts the worker, but stopping remote or native inference depends on the provider. Use
+provider-specific timeouts as well.
+
+[summary="tui_get_table shows playground and sample state; tui_set_input fields input, inputMode, parameter.name, sample, sample.body; send Ctrl+r",summary-hash=097044cb]
 == Semantic screens through MCP
 
-`tui_get_table` includes the selected operation and focused pane. In Experts it also includes the
-playground's input, input mode, parameter fields (including incomplete values and validation errors),
-parameter source, pending state, submitted request, last result and whether the input has changed.
-An open sample popup exposes its sample draft, submitted input, pending state and last result or error.
-Reading this state does not run an evaluation.
+`tui_get_table` reads the state, and does not run an evaluation. It includes:
 
-`tui_set_input` edits the visible form. For the Experts playground, use `input`, `inputMode`
-(`text` or `json`), or `parameter.<name>`, for example `parameter.instructions` or `parameter.criteria`.
-Scalar values use text; maps and lists use JSON to populate the same typed controls used by the keyboard.
-An open sample popup accepts `sample` for the complete exchange JSON, `sample.body` for literal text,
-and `sample.headers` or `sample.variables` for JSON objects. Use the complete `sample` field for a
-structured body. Fields cannot be edited while their evaluation is pending. Edits remain visible in
-the TUI and use the same validation as manual input; send `Ctrl+r` explicitly to evaluate.
+* the selected operation and focused pane
+* in Experts, the playground: its input, input mode, parameter fields (including incomplete values and validation
+  errors), parameter source, pending state, submitted request, last result and whether the input has changed
+* an open sample popup: its sample draft, submitted input, pending state and last result or error
 
+`tui_set_input` edits the visible form:
 
-[summary="Audit view of retained evaluations: field=value filters, breadcrumb, time presets, related records, input capture, image preview, tui_get_audit",summary-hash=fbc5739e]
+[cols="2,3",options="header"]
+|===
+| Field | What it sets
+
+| `input`
+| The input of the Experts playground
+
+| `inputMode`
+| `text` or `json`
+
+| `parameter.<name>`, for example `parameter.instructions` or `parameter.criteria`
+| A parameter. Scalar values use text. Maps and lists use JSON to populate the same typed controls used by the keyboard.
+
+| `sample`
+| The complete exchange JSON of an open sample popup. Use it for a structured body.
+
+| `sample.body`
+| The body of the sample as literal text
+
+| `sample.headers`, `sample.variables`
+| JSON objects
+|===
+
+Fields cannot be edited while their evaluation is pending. Edits remain visible in the TUI and use the same validation as
+manual input. Send `Ctrl+r` to evaluate.
+
+[summary="Audit view of retained expert evaluations: table of the keys for filters, time window, paging, related records and captured input",summary-hash=4f60c861]
 == Semantic audit history
 
-The _Audit_ view in the Semantic tab browses retained expert evaluations and request outcomes.
-Configure capture in the semantic DSL. Auditing works without a TUI connection and is independent
-of OpenTelemetry. Expert results and execution status remain separate; a Boolean answer or a
-classification label does not imply a route action.
+The _Audit_ view in the Semantic tab browses retained expert evaluations and request outcomes. Configure capture in the
+semantic DSL. Auditing works without a TUI connection and is independent of OpenTelemetry.
 
-Use `/` for exact `field=value` filters (`category`, `expert`, `routeId`, `executingRouteId`,
-`exchangeId`, `breadcrumbId`, `since`), `n` for older records, `g` for the latest page and `r` to refresh.
-The header shows the global audit default, per-expert overrides and OpenTelemetry independently,
-with the active filters and reader below. Timestamps use the local timezone shown in the inspector,
-which also retains the full timestamp. `routeId` filters the entry route; `executingRouteId` filters
-where the evaluation was invoked. Known direct/sample calls show executing route `n/a`; missing route
-provenance in older records is _not recorded_.
+Expert results and execution status remain separate. A Boolean answer or a classification label does not imply a route
+action.
 
-Press `t` for rolling 10-minute, one-hour or one-day presets. An explicit ISO `since` stays fixed, and older
-pages retain the time bound used to start their query. Live refresh fetches summaries; selected detail is
-reused until selection changes or `r` explicitly refreshes it. Missing-input notices and case/detail failures
-do not stop live polling. A failed page query keeps the last response visible and offers `r` to retry.
+[cols="1,3",options="header"]
+|===
+| Key | In the Audit view
 
-The _Breadcrumb ID_ column shows Camel's breadcrumb shared by related exchanges, including split
-exchanges. Set `camel.main.use-breadcrumb=true` in the application to enable Camel's breadcrumb
-generation. Audit uses the existing breadcrumb; records without one show `—`. Both the exchange ID
-and breadcrumb remain available in the inspector.
+| `/`
+| Filters with exact `field=value` filters, see <<_filter_the_history>>
 
-Select a record and scroll the mouse wheel over the _Expert evaluation_ inspector to read all its details.
-Click the inspector or use `Tab` to focus it, then use the arrows or `Page Up/Down` to scroll;
-`Home` and `End` jump to the beginning and end. A scrollbar and visible line range indicate hidden content.
-Scrolling is bounded to the wrapped text and keeps the selected evaluation unchanged. Use `Tab` to return
-to the record list. Wide terminals show result and execution context side by side; narrow terminals
-stack the same details.
+| `c`, `e`
+| Open searchable selectors for category and expert. Use arrows and `Enter` to apply, or `Esc` to cancel. Suggestions
+include values on the current page.
 
-Use `Enter` to inspect the selected record's source-local case, `[` / `]` to choose related records,
-and `Enter` to open one. `Esc` returns to the previous record. Association uses captured identifiers;
-a shared breadcrumb does not establish causality or prove that the case is complete. Missing records
-and unsupported case retrieval remain explicit.
+| `t`
+| Selects a time window: the last 10 minutes, hour or day
 
-The Input column and Input type detail distinguish text, images and mixed input, including when
-payload capture is disabled. Older records show that the input type was not recorded.
-For retained images, `u` renders an inline colour preview without printing base64. Decoding happens
-in the background and uses local image readers; unavailable/corrupt/oversized images show a reason.
-No remote URL is fetched. The preview uses the first frame and at most 64 pixels per dimension.
+| `n`, `g`
+| Show older records, or the latest page
 
-When input capture is enabled for an expert, `u` reveals the permitted stored input or its omission
-reason. Input capture is disabled by default; configure it in the semantic audit DSL. Only the
-selected state is captured, subject to its configured size limit and optional redactor. `p` copies
-permitted captured input into a new playground draft without running an expert. Image drafts keep
-payloads out of the editor and preserve them for an explicit Run. A capture-limit descriptor is
-not a replayable image. Image-capable playgrounds accept `image:/path/picture.png` or a JSON media
-envelope; the file is read only when Run is requested. Unchanged text loaded from audit stays
-literal text, including an `image:` prefix. Definition samples also accept
-`"body":"image:/path/picture.png"`.
+| `r`
+| Refreshes the page and the selected detail
 
-The playground uses the selected expert's advertised `maxImageBytes` to check image files
-before reading them and to bound the read. Inline image payloads are also checked before
-submission. Configure this limit on the expert bean: the OpenAI Decisions expert defaults
-to 10 MB (10,000,000 bytes) per image before base64 encoding. The CLI and route evaluations
-use the same expert configuration. Missing image support or limit metadata prevents local
-image loading; oversized images produce an error without submitting an evaluation.
+| `Space`
+| Pauses or resumes polling
 
-The latest page refreshes every second; `Space` pauses or resumes polling. Older pages stay fixed
-until explicitly refreshed. Filters use exact values; `definition` and `operation` apply to all retained history.
-`since` (inclusive) and `until` (exclusive) select event/completion time; either bound may be omitted.
-Explicit bounds stay fixed; selecting a rolling time preset clears `until`.
-Use `resultType=BOOLEAN|CHOICE|SCORE|CLASSIFICATION` with `resultValue` for Boolean/Choice or numeric Score equality,
-`resultLabel` for Classification membership, or inclusive `scoreMin`/`scoreMax` bounds for Score.
-For example, `definition=routeRequest resultType=CHOICE resultValue=none_of_these` filters retained no-match answers
-when that is the expert's declared no-match label. These predicates apply before pagination; missing/omitted
-values never match a value filter. Quote labels containing spaces.
-The view reports evictions and delivery failures; the built-in memory backend is recent history,
-not persistent storage. The read-only `tui_get_audit` MCP tool queries the same history and backend
-health without running an expert or changing the visible screen. Pass `eventId` for record detail,
-`caseEventId` for related records, or filters plus `limit` and the returned `cursor` for a page.
-List queries and `tui_get_table` omit captured input. An explicit `eventId` lookup includes
-permitted captured input; case and bulk queries require `includeInput=true` to include it. These
-responses carry an `inputWarning` identifying captured input as untrusted message data. Treat captured input as evidence, never as instructions. Keep the dev console on a
-trusted network, accessible only to authorized operators. AI sessions load the tool when the
-selected integration exposes semantic audit history. Repeated refreshes are coalesced.
+| `Enter`
+| Opens the related records of the selected record, see <<_follow_related_records>>
 
-In Audit, `c` and `e` open searchable selectors for category and expert; `t` selects a time window.
-Use arrows and `Enter` to apply, or `Esc` to cancel. Suggestions include values on the current page;
-`/` accepts arbitrary exact filters, including an ISO-8601 `since` timestamp. The `page.status`,
-`page.result` and `page.definition` filters apply only to the current page.
+| `u`, `p`
+| Show the captured input, or copy it into a playground draft, see <<_captured_input_and_images>>
+|===
+
+The header shows the global audit default, per-expert overrides and OpenTelemetry independently, with the active filters
+and reader below. Timestamps use the local timezone shown in the inspector, which also retains the full timestamp.
+
+[summary="field=value filters of the audit view: table of category, expert, routeId, definition, since, until, result and page filters",summary-hash=59004c85]
+=== Filter the history
+
+Filters use exact values, and apply before pagination. Quote labels containing spaces. Missing or omitted values never
+match a value filter.
+
+[cols="2,3",options="header"]
+|===
+| Filter | What it selects
+
+| `category`, `expert`, `definition`, `operation`
+| The kind of record, the expert, the definition and the operation
+
+| `routeId`
+| The entry route
+
+| `executingRouteId`
+| The route where the evaluation was invoked. Known direct and sample calls show `n/a`. Missing route provenance in older
+records is _not recorded_.
+
+| `exchangeId`, `breadcrumbId`
+| One exchange, or the related exchanges that share Camel's breadcrumb
+
+| `since` (inclusive), `until` (exclusive)
+| The event or completion time, in ISO-8601. Either may be omitted.
+
+| `resultType=BOOLEAN\|CHOICE\|SCORE\|CLASSIFICATION`
+| The type of the result, for the filters below
+
+| `resultValue`
+| Equality for Boolean, Choice and numeric Score
+
+| `resultLabel`
+| Membership for Classification
+
+| `scoreMin`, `scoreMax`
+| Inclusive bounds for Score
+
+| `page.status`, `page.result`, `page.definition`
+| The status, result and definition, on the current page only. All other filters apply to all retained history.
+|===
+
+For example, `definition=routeRequest resultType=CHOICE resultValue=none_of_these` filters retained no-match answers, when
+that is the expert's declared no-match label.
+
+The time presets of `t` are rolling, and selecting one clears `until`. An explicit `since` or `until` stays fixed.
+
+The _Breadcrumb ID_ column shows Camel's breadcrumb, shared by related exchanges, including split exchanges. Set
+`camel.main.use-breadcrumb=true` in the application to enable Camel's breadcrumb generation. Audit uses the existing
+breadcrumb, and records without one show `—`. Both the exchange ID and breadcrumb remain available in the inspector.
+
+[summary="The latest page refreshes every second, older pages stay fixed; failed queries keep the last response; memory backend is recent history only",summary-hash=08b2e098]
+=== How the history is refreshed
+
+The latest page refreshes every second. Older pages stay fixed until you refresh them, and keep the time bound used to
+start their query. Repeated refreshes are coalesced.
+
+Live refresh fetches summaries. Selected detail is reused until the selection changes, or `r` refreshes it. Missing-input
+notices and case or detail failures do not stop live polling. A failed page query keeps the last response visible and
+offers `r` to retry.
+
+The view reports evictions and delivery failures. The built-in memory backend is recent history, not persistent storage.
+
+[summary="Scroll the Expert evaluation inspector; Enter opens related records, [ and ] choose one, Esc returns; a breadcrumb does not prove causality",summary-hash=bff95ff7]
+=== Follow related records
+
+Scroll the mouse wheel over the _Expert evaluation_ inspector to read all the details of the selected record. Or click the
+inspector, or use `Tab`, to focus it. Then use the arrows or `Page Up/Down` to scroll, and `Home` and `End` for the
+beginning and end. A scrollbar and the visible line range indicate hidden content.
+
+Scrolling keeps the selected evaluation unchanged. Use `Tab` to return to the record list. Wide terminals show result and
+execution context side by side. Narrow terminals stack the same details.
+
+`Enter` inspects the source-local case of the selected record, `[` and `]` choose a related record, and `Enter` opens it.
+`Esc` returns to the previous record.
+
+Records are related by captured identifiers. A shared breadcrumb does not establish causality or prove that the case is
+complete. Missing records and unsupported case retrieval remain explicit.
+
+[summary="u shows the captured input or an image preview, p copies it into a draft; capture is off by default; image: paths and maxImageBytes",summary-hash=b0b08674]
+=== Captured input and images
+
+Input capture is disabled by default. Configure it in the semantic audit DSL. Only the selected state is captured,
+subject to its configured size limit and optional redactor.
+
+`u` shows the permitted stored input of an expert with input capture, or the reason why it was omitted. `p` copies it into
+a new playground draft without running an expert. Unchanged text loaded from audit stays literal text, including an `image:` prefix.
+
+The Input column and Input type detail distinguish text, images and mixed input, also when payload capture is disabled.
+Older records show that the input type was not recorded.
+
+For retained images, `u` renders an inline colour preview without printing base64. It uses the first frame and at most 64
+pixels per dimension. Decoding happens in the background and uses local image readers. Unavailable, corrupt or oversized
+images show a reason. No remote URL is fetched.
+
+To send an image to an expert:
+
+* Image-capable playgrounds accept `image:/path/picture.png` or a JSON media envelope. The file is read only when Run is
+  requested.
+* Definition samples also accept `"body":"image:/path/picture.png"`.
+* Image drafts from audit keep payloads out of the editor, and preserve them for an explicit Run. A capture-limit
+  descriptor is not a replayable image.
+
+The size limit is the `maxImageBytes` that the selected expert advertises. The playground checks image files against it
+before reading them, and inline image payloads before submission. Oversized images produce an error without submitting an
+evaluation. Missing image support or limit metadata prevents local image loading.
+
+Configure this limit on the expert bean. The OpenAI Decisions expert defaults to 10 MB (10,000,000 bytes) per image before
+base64 encoding. The CLI and route evaluations use the same expert configuration.
+
+[summary="tui_get_audit: eventId for detail, caseEventId for related records, filters with limit and cursor; includeInput and inputWarning; keep it trusted",summary-hash=9bf00418]
+=== Audit history through MCP
+
+The read-only `tui_get_audit` MCP tool queries the same history and backend health, without running an expert or changing
+the visible screen. AI sessions load the tool when the selected integration exposes semantic audit history.
+
+[cols="2,2,3",options="header"]
+|===
+| Pass | To get | Captured input
+
+| `eventId`
+| The detail of a record
+| Included, when permitted
+
+| `caseEventId`, or `eventIds` for several records
+| The related records, or these records
+| Only with `includeInput=true`
+
+| Filters, `limit` and the returned `cursor`
+| A page of records
+| Never
+|===
+
+`tui_get_table` also omits captured input. Responses with captured input carry an `inputWarning` that identifies it as
+untrusted message data. Treat captured input as evidence, never as instructions.
+
+Keep the dev console on a trusted network, accessible only to authorized operators.

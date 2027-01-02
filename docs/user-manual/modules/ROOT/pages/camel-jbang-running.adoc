@@ -87,7 +87,7 @@ xref:jbang-commands/camel-jbang-run.adoc[camel run reference].
 TIP: Most of these options can be set in `application.properties` too (see <<_using_properties,Properties>>), or
 as a default of your own with `camel config set` (see xref:camel-jbang-configuration.adoc[Configuration]).
 
-[summary="--dev and camel dev reload on save; camel.main.routesReloadInterval; camel cmd reload --wait --json; symlinks on Windows; YAML load error report",summary-hash=49c5d06f]
+[summary="--dev and camel dev reload on save; camel.main.routesReloadInterval; camel cmd reload --wait --json; symlinks on Windows; YAML load error report",summary-hash=d4d03e26]
 == Dev mode with live reload
 
 Run with `--dev` to get automatic reload when you edit and save your source files:
@@ -133,11 +133,13 @@ camel dev foo.yaml
 NOTE: Live reload is for development purposes. If you encounter JVM class loading issues,
 restart the integration. Java files are not live-reloadable in Spring Boot runtime.
 
-NOTE: With the Spring Boot and Quarkus runtimes, dev mode links the exported project to your source files. Windows only
-allows such symbolic links with Developer Mode turned on, or with administrator rights. Without them, `camel run` prints
-a warning and runs a copy of the files: restart it to pick up a change.
-The `application.properties` of the exported project is not a link: `camel run` writes it from your
-`application.properties` and its own settings, so restart the integration to pick up a change to that file.
+With the Spring Boot and Quarkus runtimes, dev mode links the exported project to your source files. There are two
+exceptions:
+
+* Windows only allows such symbolic links with Developer Mode turned on, or with administrator rights. Without them,
+  `camel run` prints a warning and runs a copy of the files. Restart it to pick up a change.
+* The `application.properties` of the exported project is not a link: `camel run` writes it from your
+  `application.properties` and its own settings. Restart the integration to pick up a change to that file.
 
 When a YAML route file does not load, at start or after a save in dev mode, `camel run` prints the report of
 `camel validate yaml` for the file before the loader's error, so the message says what to write:
@@ -817,7 +819,7 @@ mapping, with an optional Maven Central search for the rest.
 A library that is missing from the mapping can be added in `known-third-party-libraries.properties` of
 `camel-kamelet-main` in the Camel source; the file explains the format.
 
-[summary="In-process jbang runtime vs --runtime=main, spring-boot or quarkus in a separate JVM via export and Maven; passed options, log files and limitations",summary-hash=6ee54eb2]
+[summary="In-process jbang runtime vs --runtime=main, spring-boot or quarkus in a separate JVM via export and Maven; passed options, log files and limitations",summary-hash=e4878c16]
 == Runtimes
 
 By default `camel run` runs the integration in-process, inside the JVM of the Camel CLI itself.
@@ -850,24 +852,47 @@ file in `~/.camel` so `camel log` and the TUI can read the logs: `<pid>.log` for
 `<name>.log` for Quarkus and Camel Main (`<name>` is the name the application reports, from `--name` or
 else the first route file).
 
-Limitations compared to the `jbang` runtime:
+These things are different from the `jbang` runtime:
 
-- With Quarkus, `--jvm-args` and `--jfr` are only supported in dev mode (`--dev`), as the `quarkus:run` goal has no
-  option for JVM arguments. They are ignored with a warning otherwise. Use `--prop` to set a property.
-- Startup is slower, as the project must be built with Maven first (the first run also downloads
-  the Maven wrapper and plugins).
-- New components cannot be auto-detected while running (stop and run again to update dependencies).
-- The deprecated `--health` and `--metrics` options are not supported in a separate JVM; use `--observe` instead.
-- Options that only work in-process are not supported: `--background`, `--code`, `--empty` and `--mcp-stdio`.
-- `--chaos` (and `--chaos=<scenario file>`, `--chaos-report`) adds `camel-chaos`; with Spring Boot and Quarkus it is
-  switched on with `-Dcamel.chaos.enabled=true` unless the profile is `prod`. With Quarkus it needs a Camel Quarkus
-  release on Camel 4.24 or newer.
-- `--sanitizer` adds `camel-sanitizer`; with Spring Boot it is switched on with `-Dcamel.sanitizer.enabled=true` unless
-  the profile is `prod`. It is not supported with Quarkus yet.
-- Dev mode reloads YAML and XML route files from the original source directory; Java sources cannot
-  be live-reloaded (Spring Boot uses dev-tools and Quarkus its dev mode instead). With Camel Main, a reload also removes
-  the routes of Java `RouteBuilder` classes (stop and run again to get them back), and it does not work for a route file
-  whose path contains a character such as `+`, `,`, `+*+`, `?`, `{{` or a URL escape like `%20`.
+[cols="1,3",options="header"]
+|===
+| What | In a separate JVM
+
+| Startup
+| It is slower, as the project must be built with Maven first. The first run also downloads the Maven wrapper and
+plugins.
+
+| New components
+| They cannot be auto-detected while running. Stop and run again to update dependencies.
+
+| `--jvm-args`, `--jfr`
+| With Quarkus, they are only supported in dev mode (`--dev`), as the `quarkus:run` goal has no option for JVM arguments.
+Otherwise, they are ignored with a warning. Use `--prop` to set a property.
+
+| `--health`, `--metrics`
+| These deprecated options are not supported. Use `--observe` instead.
+
+| `--background`, `--code`, `--empty`, `--mcp-stdio`
+| Not supported, as they only work in-process.
+
+| `--chaos`, also with a scenario file, and `--chaos-report`
+| They add `camel-chaos`. With Spring Boot and Quarkus, it is switched on with `-Dcamel.chaos.enabled=true` unless the
+profile is `prod`. Quarkus needs a Camel Quarkus release on Camel 4.24 or newer.
+
+| `--sanitizer`
+| It adds `camel-sanitizer`. With Spring Boot, it is switched on with `-Dcamel.sanitizer.enabled=true` unless the
+profile is `prod`. Not supported with Quarkus yet.
+|===
+
+Dev mode reloads YAML and XML route files from the original source directory. Java sources cannot be live-reloaded:
+Spring Boot uses dev-tools and Quarkus its dev mode instead. With Camel Main, there are two more limits:
+
+* A reload also removes the routes of Java `RouteBuilder` classes. Stop and run again to get them back.
+* A reload does not work for a route file whose path contains a character such as `+`, `,`, `+*+`, `?`, `{{` or a URL
+  escape like `%20`.
+
+You can choose the version of the runtime:
+
 - Quarkus versions are locked to a specific Camel version (`camel version list --runtime=quarkus`)
 - Spring Boot is more flexible — you can choose different versions:
 
@@ -881,7 +906,7 @@ When running an existing Maven project (`camel run pom.xml`) the runtime is dete
 `pom.xml`, as such a project cannot run in-process. The application logs to a file in `~/.camel`
 so `camel log` and the TUI can read the logs; see <<_running_a_maven_based_project>>.
 
-[summary="camel run pom.xml detects Spring Boot, Quarkus or Camel Main, injects camel-cli-connector in a temporary POM; passed options, log files",summary-hash=502a8945]
+[summary="camel run pom.xml detects Spring Boot, Quarkus or Camel Main, injects camel-cli-connector in a temporary POM; passed options, log files",summary-hash=b8721de8]
 == Running a Maven based project
 
 Camel CLI can run an existing Maven-based project:
@@ -891,20 +916,36 @@ Camel CLI can run an existing Maven-based project:
 camel run pom.xml
 ----
 
-The runtime is detected from the `pom.xml` (Spring Boot, Quarkus, or Camel Main), and the project is
-built and run with Maven (`spring-boot:run`, `quarkus:dev` with `--dev` or `quarkus:run`, and `camel:run`).
-The project itself is not modified: the `camel-cli-connector` dependency is injected into a temporary
-`camel-jbang-run-pom.xml`, so the application shows up in `camel ps`, and the application logs to a file
-in `~/.camel` so `camel log`, the TUI and the MCP server can read the logs the same as for any other
-`camel run`: `<pid>.log` for Spring Boot, and `<name>.log` for Quarkus and Camel Main, whose logging is
-configured before the process id is known (`<name>` is `camel.main.name` from the project's
-`application.properties`, or else the Maven artifactId, and is passed to the application as its name).
-The temporary files are removed when the application stops.
+The runtime is detected from the `pom.xml`, and the project is built and run with Maven:
 
-The options `--profile`, `--port`, `--prop`, `--max-seconds`, `--max-messages`, `--max-idle-seconds`,
-`--jvm-args` and `--jfr` are passed to the application (Camel Main runs inside the Maven JVM, so
-`--jvm-args` and `--jfr` are set via `MAVEN_OPTS`). A Camel Main project is expected to use log4j2
-for logging (the same as `camel export --runtime=main` generates).
+[cols="1,2,2",options="header"]
+|===
+| Runtime | Maven goal | Log file in `~/.camel`
+
+| Spring Boot
+| `spring-boot:run`
+| `<pid>.log`
+
+| Quarkus
+| `quarkus:dev` with `--dev`, or `quarkus:run`
+| `<name>.log`
+
+| Camel Main
+| `camel:run`
+| `<name>.log`
+|===
+
+`<name>` is `camel.main.name` from the project's `application.properties`, or else the Maven artifactId. It is passed to
+the application as its name. Quarkus and Camel Main use it because their logging is configured before the process id is
+known. So `camel log`, the TUI and the MCP server can read the logs, the same as for any other `camel run`.
+
+The project itself is not modified. The `camel-cli-connector` dependency is added to a temporary
+`camel-jbang-run-pom.xml`, so the application shows up in `camel ps`. The temporary files are removed when the
+application stops.
+
+The options `--profile`, `--port`, `--prop`, `--max-seconds`, `--max-messages`, `--max-idle-seconds`, `--jvm-args` and
+`--jfr` are passed to the application. Camel Main runs inside the Maven JVM, so `--jvm-args` and `--jfr` are set via
+`MAVEN_OPTS`. A Camel Main project is expected to use log4j2 for logging, as `camel export --runtime=main` generates.
 
 [summary="--local-kamelet-dir runs Kamelets from a local folder, with live reload in dev mode, or a GitHub folder without live reload",summary-hash=f396fbdc]
 == Running local Kamelets

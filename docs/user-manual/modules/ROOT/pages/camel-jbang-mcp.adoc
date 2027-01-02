@@ -124,7 +124,7 @@ java -Dquarkus.http.host-enabled=true \
 
 IMPORTANT: The MCP server does **not** expose REST endpoints — all communication uses JSON-RPC over the MCP protocol.
 
-[summary="The initialize instructions: version summary, rules (URI schemes, top-level onException, ports, mail headers), which tool answers what; override it",summary-hash=752eca08]
+[summary="The initialize instructions: version summary, rules (URI schemes, top-level onException, ports, mail headers), which tool answers what; override it",summary-hash=33a8f577]
 == Server instructions
 
 The `initialize` response carries `instructions`: a short plain-text guide (under 4096 characters) that the agent
@@ -135,21 +135,26 @@ questions that no tool answers and that agents otherwise go hunting for:
   `camel_validate_source` before finishing.
 * The Camel version of the catalog of the server, and that a project can use another one: the agent reads it from the
   project or asks the user, and does not guess it.
-* The rules: components by URI scheme (`smtp`, not `mail`; `platform-http` for an HTTP server); `onException`,
-  `errorHandler`, `routeConfiguration`, `intercept` and `onCompletion` are top-level entries, not steps, and
-  `handled`/`continued` are expressions; under `camel run`, `camel.server.port` (or `--port`) sets the HTTP port, and
-  extra jars go in `camel.jbang.dependencies` in `application.properties`, or `--dep` (the `camel_run` tool has no
-  dependencies argument, and `//DEPS` lines in source files are deprecated); the mail Subject, From and To headers
-  are ignored unless `useHeaderSubject`, `useHeaderFrom` and `useHeaderRecipients` are `true`; remove the `+Camel*+`
-  headers you did not set yourself before an http or mail producer; `xslt` gets the headers and variables as
-  stylesheet parameters; a source that passes the schema can still fail at runtime, so run it and read the log.
-* Which tool answers which question, by tool name: `camel_catalog_doc`, `camel_catalog_find`,
-  `camel_catalog_sample`, `camel_catalog_examples`,
-  `camel_dependency_for_class`, `camel_validate_source`,
-  `camel_run`, `camel_test_run`, `camel_get_log`, `camel_get_errors`, `camel_project_overview`, `camel_cve_check` and
-  `camel_migration_check`; that the
-  `optionsFilter` of `camel_catalog_doc` checks several options in one call; and that a Citrus test runs with
+* The rules, see the list below.
+* Which tool answers which question, by tool name: `camel_catalog_doc`, `camel_catalog_find`, `camel_catalog_sample`,
+  `camel_catalog_examples`, `camel_dependency_for_class`, `camel_validate_source`, `camel_run`, `camel_test_run`,
+  `camel_get_log`, `camel_get_errors`, `camel_project_overview`, `camel_cve_check` and `camel_migration_check`.
+* That the `optionsFilter` of `camel_catalog_doc` checks several options in one call, and that a Citrus test runs with
   `camel_test_run`, not with `camel_run`.
+
+The rules are:
+
+* Use components by their URI scheme: `smtp`, not `mail`, and `platform-http` for an HTTP server.
+* `onException`, `errorHandler`, `routeConfiguration`, `intercept` and `onCompletion` are top-level entries, not steps.
+  `handled` and `continued` are expressions.
+* Under `camel run`, `camel.server.port` (or `--port`) sets the HTTP port.
+* Extra jars go in `camel.jbang.dependencies` in `application.properties`, or `--dep`. The `camel_run` tool has no
+  dependencies argument, and `//DEPS` lines in source files are deprecated.
+* The mail Subject, From and To headers are ignored unless `useHeaderSubject`, `useHeaderFrom` and `useHeaderRecipients`
+  are `true`.
+* Remove the `+Camel*+` headers you did not set yourself before an http or mail producer.
+* `xslt` gets the headers and variables as stylesheet parameters.
+* A source that passes the schema can still fail at runtime, so run it and read the log.
 
 The first line is self-contained, as some hosts show only that line.
 
@@ -481,7 +486,7 @@ again. The other tools that change something do not set it: `camel_runtime_send`
 
 |===
 
-[summary="Tools shared with camel tui --mcp: directory and MCP roots, paths kept inside it; table of catalog, validate, file, run, test, log and eval tools",summary-hash=db809893]
+[summary="Tools shared with camel tui --mcp: directory and MCP roots, paths kept inside it; table of catalog, validate, file, run, test, log and eval tools",summary-hash=b9d8a680]
 === Authoring (shared with the Camel TUI)
 
 The tools an agent needs to build and edit an integration are defined once, in the Camel CLI, and exposed
@@ -489,12 +494,24 @@ under the same `camel_` names by this server and by `camel tui --mcp` (see xref:
 so an agent gets the same Camel through either door. The tools are self-contained: the file tools take the
 project `directory` as an argument, the runtime tools take the integration `name` (or use the only one running).
 
-The curated pattern catalog is part of `camel_catalog_sample`: omit `name` for a compact Markdown index of
-problem-level recipes, then pass `name=recipe:<id>` (for example `recipe:idempotent-consumer`) to get one
-complete recipe with its YAML route, recommended options and pitfalls. For a named building block such as an EIP
-or component, pass its name to get a validated documentation sample and where it belongs. Full recipes point to
-`camel_catalog_doc` for option checks and `camel_validate_source` for route validation. The same shared tool is
-available from `camel ask`, `camel mcp` and `camel tui --mcp`.
+The curated pattern catalog is part of `camel_catalog_sample`:
+
+[cols="1,2",options="header"]
+|===
+| Call it with | To get
+
+| No `name`
+| A compact Markdown index of problem-level recipes
+
+| `name=recipe:<id>`, for example `recipe:idempotent-consumer`
+| One complete recipe with its YAML route, recommended options and pitfalls
+
+| The name of an EIP or component
+| A validated documentation sample, and where it belongs
+|===
+
+Full recipes point to `camel_catalog_doc` for option checks and `camel_validate_source` for route validation. The same
+shared tool is available from `camel ask`, `camel mcp` and `camel tui --mcp`.
 
 The file tools (`camel_validate_source`, `camel_get_files`, `camel_edit_file` and `camel_write_file`) work in the
 project `directory` the call passes. A call without `directory` works in the client's root when the client
@@ -825,45 +842,85 @@ passed as the file name, is answered with the argument the source goes in.
   See xref:camel-jbang-ai.adoc#_project_overview[Project overview].
 |===
 
-[summary="Deterministic catalog lookups (camel.apache.org/deterministic): a note from the third identical call, then refused on camel mcp; which calls count",summary-hash=262ee93a]
+[summary="Deterministic catalog lookups: a note at the third identical call, then refused on camel mcp; table of the next steps and of which calls count",summary-hash=28e659f3]
 ==== Repeated calls
 
 The catalog lookups `camel_catalog_doc`, `camel_catalog_find` and `camel_catalog_sample`
 are deterministic: the same arguments always give the same answer. Both servers mark them in the tool listing
 with `"_meta": {"camel.apache.org/deterministic": true}`, so a client can notice repeats itself.
 
-An agent asking one of them the same question again and again gets nothing new, and a small local model can get
-stuck doing that until its tool call budget is spent. So the first two identical calls of a session are answered
-in full, and from the third the answer is a short note instead. The note starts with what to do next. Then it says
-how many times the call was asked, and that the answer is the same each time and is in the earlier tool result.
-The changed answer helps the agent break the loop, and the context is not filled with copies.
-The next step depends on the tool. For `camel_catalog_sample`, a named building-block sample is used while
-writing the route; omit `name` to browse the compact recipe index, then use `name=recipe:<id>` for the complete
-problem-level route. Write the result with `camel_write_file`, which checks the file and says what to change.
-For `camel_catalog_find` it is to use a match, or to ask with
-another term, and then write the file. For `camel_catalog_doc` it is to go on with the options it gave; when a page
-was cut, `docPage=<section title>` returns a section it left out.
-`camel_validate_source` counts the same way when it is given `content` and no `directory`: the same source gets
-the same answer, and the note says to change the line the error names. Validating a file on disk, or
-`content` with a `directory` (the checks then read the other files of the project, which a fix can change), is
-always answered in full.
-`camel_eval_expression` and `camel_eval_dataformat` count the same way: the same expression or data format on the same
-message gives the same answer, unless the expression reads what changes from one call to the next (the clock, a random
-value, an id, a property, a bean or a file). Their note says to change the expression or the message. An evaluation
-that fails counts too, also when it fails in the running integration: the note then says what the error was.
+An agent that asks the same question again gets nothing new, and a small local model can go on with that until its
+tool call budget is spent. So the servers stop it, in each session:
 
-On `camel mcp`, an identical catalog lookup or evaluation after the note is refused: the answer is a tool error that
-says what to do instead, which looks different from every answer before it. A note that is the same text each time
-did not stop a small model.
+[cols="1,3",options="header"]
+|===
+| Identical call | Answer
 
-A call that fails for another reason (the file argument is missing, the integration does not answer, or on
-`camel tui --mcp` a catalog version that cannot be downloaded) does not count: the model can try again without the
-note getting in the way.
-On `camel mcp`, a catalog version that cannot be downloaded silently falls back to the built-in catalog; the
-answer is counted as successful.
+| The first two
+| The full answer
 
-Calls with other arguments, and the tools that read files, logs or the running integration, are always answered
-in full, so re-reading a file after an edit or polling a log keeps working.
+| The third
+| A short note: what to do next, how many times the call was asked, and that the answer is the same each time and is in
+the earlier tool result. So the context is not filled with copies.
+
+| After the note, on `camel mcp`
+| A catalog lookup or an evaluation is refused, with a tool error that says what to do instead. This looks different from
+every answer before it, as a note with the same text each time did not stop a small model.
+|===
+
+The next step in the note depends on the tool:
+
+[cols="2,3",options="header"]
+|===
+| Tool | What the note says to do
+
+| `camel_catalog_sample`
+| Use the sample of the named building block to write the route. Omit `name` for the index of recipes, then use
+`name=recipe:<id>` for a complete route. Write the result with `camel_write_file`, which checks the file and says what to
+change.
+
+| `camel_catalog_find`
+| Use a match, or ask with another term, and then write the file.
+
+| `camel_catalog_doc`
+| Go on with the options it gave. When a page was cut, `docPage=<section title>` returns a section it left out.
+
+| `camel_validate_source`
+| Change the line that the error names.
+
+| `camel_eval_expression`, `camel_eval_dataformat`
+| Change the expression or the message. When the evaluation failed, the note says what the error was.
+|===
+
+===== Which calls count
+
+[cols="2,3",options="header"]
+|===
+| Call | Does it count?
+
+| A catalog lookup
+| Yes. A lookup with other arguments that gives the same answer counts as the earlier call.
+
+| `camel_validate_source` with `content` and no `directory`
+| Yes, as the same source gets the same answer.
+
+| `camel_validate_source` of a file on disk, or of `content` with a `directory`
+| No. The checks then read the other files of the project, which a fix can change.
+
+| An evaluation: the same expression or data format on the same message
+| Yes, also when it fails, and when it fails in the running integration. It does not count when the expression reads what
+changes from one call to the next: the clock, a random value, an id, a property, a bean or a file.
+
+| A tool that reads files, logs or the running integration
+| No. So reading a file again after an edit, or polling a log, keeps working.
+
+| A call that fails for another reason, such as a missing file argument or an integration that does not answer
+| No, so the model can try again.
+
+| A lookup with a catalog version that cannot be downloaded
+| Not on `camel tui --mcp`, where the call fails. On `camel mcp` it counts, as the server silently uses the built-in
+catalog instead.
+|===
 
 A session is an MCP connection of `camel mcp`, and for `camel tui --mcp` the time from one `initialize` of the
 client to the next.
@@ -1020,18 +1077,21 @@ Besides the tools, the server has MCP resources for writing tests of routes and 
 
 |===
 
-[summary="Advisories bundled in the catalog at build time: offline, as fresh as the release, unavailable not empty; camel://security/advisories resources",summary-hash=ca75ed8b]
+[summary="Advisories bundled in the catalog at build time: offline, as fresh as the release, unavailable not empty; camel://security/advisories resources",summary-hash=03159888]
 ==== Security advisory data
 
-The advisory data ships with the Camel catalog bundled in the MCP server, where it is synced from the official
-published Apache Camel security advisories (the sources of
-link:/security/[camel.apache.org/security]) when Camel is built — the same way the known
-releases are synced. Lookups are therefore fully offline, only published advisories are included, and the data
-is as fresh as the Camel version of the MCP server: advisories published after that release are not included,
-so check the web page for the very latest. When the catalog carries no advisory data the tools report it as
-unavailable rather than returning an empty list, so a missing data set is never mistaken for "no known CVEs".
-The advisories are also browseable as MCP resources: `camel://security/advisories` (full list) and
-`camel://security/advisory/\{cve}` (detail for one CVE).
+The advisory data ships with the Camel catalog that is bundled in the MCP server, so lookups are fully offline. It comes
+from the published Apache Camel security advisories (the sources of link:/security/[camel.apache.org/security]), and is
+updated when Camel is built.
+
+So the data is as fresh as the Camel version of the MCP server. Advisories published after that release are not included:
+check the web page for the very latest. Only published advisories are included.
+
+When the catalog has no advisory data, the tools report it as unavailable. They do not return an empty list, which could
+be mistaken for "no known CVEs".
+
+The advisories are also MCP resources: `camel://security/advisories` (full list) and `camel://security/advisory/\{cve}`
+(detail for one CVE).
 
 [summary="camel_dependency_check on a pom.xml: projectInfo, outdated and missing dependencies, BOM conflicts, security section with upgradeTo and reachable",summary-hash=94d2bacc]
 === Dependency Check
@@ -1232,18 +1292,32 @@ followed but listed as a warning, and the samples of the elements in a schema th
 | Lists available Camel versions for a given runtime, including release dates, JDK requirements, and LTS status.
 |===
 
-[summary="Runtime tools need camel run, file IPC in ~/.camel; nameOrPid or the only running process; name, pid or integration accepted; MCP server excluded",summary-hash=7ac59f92]
+[summary="Runtime tools need camel run, file IPC in ~/.camel; nameOrPid or the only running process; name, pid or integration accepted; MCP server excluded",summary-hash=7ef2bc5c]
 === Runtime Introspection
 
 NOTE: Runtime tools require a running Camel application started via `camel run`. They communicate with the
-application through the file-based IPC protocol in `~/.camel/`. All tools accept an optional `nameOrPid`
-parameter; when omitted, the server auto-discovers the running Camel process (this works when exactly one
-process is running). The MCP server itself is never one of them: it is not listed, not selected when no name is
-given, and a call that names its pid is refused. A call may also give the integration as `name`, `pid` or
-`integration` (and `camel_get_log`, `camel_get_errors`, `camel_control`, `camel_eval_expression` and
-`camel_eval_dataformat`, which take `name`,
-accept `nameOrPid`). A call that names the integration with another argument the tool does not take, such as
-`process` or `app`, is refused rather than run against the one integration that runs.
+application through the file-based IPC protocol in `~/.camel/`.
+
+To choose the application, give `nameOrPid`. When you leave it out and exactly one Camel process is running, the server
+finds it by itself.
+
+[cols="2,3",options="header"]
+|===
+| The call | What happens
+
+| Gives the integration as `name`, `pid` or `integration`
+| It is accepted, too.
+
+| Gives `nameOrPid` to `camel_get_log`, `camel_get_errors`, `camel_control`, `camel_eval_expression` or
+`camel_eval_dataformat`, which take `name`
+| It is accepted, too.
+
+| Names the integration with another argument that the tool does not take, such as `process` or `app`
+| It is refused, and not run against the one integration that runs.
+
+| Names the pid of the MCP server itself
+| It is refused. The MCP server is not listed, and is not selected when no name is given.
+|===
 
 [summary="camel_runtime_processes lists the running Camel processes with PID, name and context name",summary-hash=c4505590]
 ==== Process Discovery
@@ -1442,16 +1516,21 @@ accept `nameOrPid`). A call that names the integration with another argument the
 | Startup recorder steps with duration, level and type (requires `camel.main.startup-recorder=backlog`).
 |===
 
-[summary="camel run --chaos tools: list, report, suggest, check, add, change, remove, clear, load, explore, experiment; rule syntax; destructive hints",summary-hash=3077a674]
+[summary="camel run --chaos tools: list, report, suggest, check, add, change, remove, clear, load, explore, experiment; rule syntax; destructive hints",summary-hash=30d3acae]
 ==== Chaos
 
-With `camel-chaos` in the application (`camel run --chaos`) and chaos switched on (profile `dev`, the default of
-`camel run`, or `camel.chaos.enabled=true`; never profile `prod`), these tools add faults while it runs and read what
-they did, the same as `camel cmd chaos-add`, `chaos-change`, `chaos-remove`, `chaos-clear` and `camel get chaos`. A
-rule is one line in the form of `camel.chaos.rules`, such as `+endpoint=kafka:orders* error rate=0.1 until=5m+`; see
-xref:next@components:others:chaos.adoc[Chaos]. Adding, changing, removing and clearing go through the `chaos` action of the
-CLI connector: a rule that is not valid is refused with the reason of the rule parser, and with chaos off every tool
-that changes rules is refused. The list and the report read the chaos console from the status of the application.
+These tools add faults to an application while it runs, and read what the faults did. They do the same as
+`camel cmd chaos-add`, `chaos-change`, `chaos-remove`, `chaos-clear` and `camel get chaos`.
+
+The application needs `camel-chaos` (`camel run --chaos`), and chaos must be switched on: with the profile `dev`, the
+default of `camel run`, or with `camel.chaos.enabled=true`, but never with the profile `prod`.
+
+A rule is one line in the form of `camel.chaos.rules`, such as `+endpoint=kafka:orders* error rate=0.1 until=5m+`. See
+xref:next@components:others:chaos.adoc[Chaos].
+
+Adding, changing, removing and clearing go through the `chaos` action of the CLI connector. A rule that is not valid is
+refused with the reason of the rule parser. With chaos off, every tool that changes rules is refused. The list and the
+report read the chaos console from the status of the application.
 
 [cols="2,1,1,3",options="header"]
 |===
@@ -1526,18 +1605,36 @@ that changes rules is refused. The list and the report read the chaos console fr
   rules tried and the experiments with their verdicts.
 |===
 
-Adding and changing a rule, loading a scenario, and an experiment are marked destructive: a rule makes messages fail, wait or get lost, and its
-`exception=` can name any exception class. So a client that honours `destructiveHint` asks before it runs them, and
-the `read-write` access level of the security layer (`camel.mcp.security.access-level`) does not offer them, as it does
-not offer `camel_runtime_route_control`, `camel_runtime_sql`, `camel_runtime_send` or `camel_write_file`; `read-only` offers the list, the report, what to try and the check. Removing
-and clearing only take faults away, and the report keeps the removed rules, so they are not destructive. `camel ask`
-has the same tools (`chaos_add` and the others), and asks the user before it adds or changes a rule or loads a scenario (showing the rules of the scenario). It asks
-once for an exploration (`chaos_explore_start`), and not again for the experiments in it, as camel-chaos removes their
-rules at its deadline; the messages of an experiment are asked as `send_message` asks them. The
-development MCP tools that `camel run --mcp` serves over HTTP have only the list and the report: a rule is never added,
-changed, removed, checked, suggested or loaded over the HTTP server of the application.
+Who asks before a rule is added, and where the tools are not offered:
 
-[summary="Groups sql, tracing, resilience, http and chaos from camel_runtime_tool_groups by app status; core tools, guidance lines, signals, fingerprint",summary-hash=5db14aae]
+[cols="1,3",options="header"]
+|===
+| Where | What happens
+
+| A client that honours `destructiveHint`
+| It asks before it adds or changes a rule, loads a scenario, or runs an experiment. These are marked destructive, as a
+rule makes messages fail, wait or get lost, and its `exception=` can name any exception class. Removing and clearing are
+not, as they only take faults away, and the report keeps the removed rules.
+
+| The `read-write` access level (`camel.mcp.security.access-level`)
+| It does not offer the destructive tools. The same is so for `camel_runtime_route_control`, `camel_runtime_sql`,
+`camel_runtime_send` and `camel_write_file`.
+
+| The `read-only` access level
+| It offers the list, the report, what to try, and the check.
+
+| `camel ask`
+| It has the same tools (`chaos_add` and the others). It asks you before it adds or changes a rule, or loads a scenario,
+and shows the rules of the scenario. It asks once for an exploration (`chaos_explore_start`), and not for each
+experiment in it, as camel-chaos removes their rules at its deadline. It asks for the messages of an experiment as
+`send_message` does.
+
+| `camel run --mcp`, the development MCP tools over HTTP
+| Only the list and the report. A rule is never added, changed, removed, checked, suggested or loaded over the HTTP
+server of the application.
+|===
+
+[summary="Groups sql, tracing, resilience, http and chaos from camel_runtime_tool_groups by app status; core tools, guidance lines, signals, fingerprint",summary-hash=02cf8f69]
 ==== Tool groups for local models
 
 A client that drives a small local model pays for every tool schema on every request. Rather than listing every
@@ -1566,18 +1663,25 @@ runtime tool, it can offer the core tools plus the groups the selected applicati
 
 | `chaos`
 | `camel-chaos` (its console in the status), switched on or off; the guidance line says which
-| the six tools of <<_chaos>>; with chaos off only the list and the report
+| the tools of <<_chaos>>; with chaos off only the list and the report
 |===
 
-The answer names the application and its pid, lists the `core` tools (the shared `+camel_*+` tools a small model
-should always get), each loaded group with its tools and one line of guidance for the system prompt (for example
-`SQL: datasource(s) orders (HikariCP), used by sql endpoints. Table names come from the SQL trace
-(camel_runtime_sql_trace); don't guess a schema.`), and the `signals` in the status that loaded each group. Its
-`fingerprint` stays the same as long as the groups, the datasources, the HTTP base URL and chaos on or off do,
-so a client calls the tool when the user selects an application or the application reloads, and rebuilds its
-tool list and prompt only when the fingerprint changes; the prompt then stays the same and a local model keeps
-its prompt cache. A status written by an older Camel version may lack some of the keys, which just loads fewer
-groups. The Camel TUI does the same for its AI panel, see
+The answer has:
+
+* the name of the application and its pid;
+* `core`: the shared `+camel_*+` tools that a small model should always get;
+* each loaded group, with its tools and one line of guidance for the system prompt, for example `SQL: datasource(s)
+  orders (HikariCP), used by sql endpoints. Table names come from the SQL trace (camel_runtime_sql_trace); don't guess a
+  schema.`;
+* `signals`: what in the status loaded each group;
+* `fingerprint`: it stays the same as long as the groups, the datasources, the HTTP base URL, and chaos on or off do.
+
+Call the tool when the user selects an application, or when the application reloads. Rebuild the tool list and the prompt
+only when the fingerprint changes. The prompt then stays the same, and a local model keeps its prompt cache.
+
+A status written by an older Camel version may lack some of the keys, which just loads fewer groups.
+
+The Camel TUI does the same for its AI panel, see
 xref:camel-jbang-tui-local-models.adoc#_tool_groups_from_the_selected_integration[Tool groups from the selected integration].
 
 [summary="camel_runtime_variables, consumers, properties and services of the running application",summary-hash=5edd56c5]
