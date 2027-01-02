@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.file.remote;
 
+import java.io.BufferedInputStream;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -29,14 +30,19 @@ import org.apache.commons.net.ftp.FTPClient;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -107,13 +113,11 @@ class FtpOperationsStreamDownloadTest {
     }
 
     @Test
-    void testReleaseResourcesThrowsOnFailedCompletion() throws IOException {
+    void testReleaseResourcesThrowsOnFailedCompletionOfAnotherStream() throws IOException {
+        // the route has replaced the header, so it is not known how much was read
         InputStream stream = new ByteArrayInputStream("content".getBytes());
         when(message.getHeader(FtpConstants.REMOTE_FILE_INPUT_STREAM, InputStream.class)).thenReturn(stream);
-        when(ftpClient.isConnected()).thenReturn(true);
-        when(ftpClient.completePendingCommand()).thenReturn(false);
-        when(ftpClient.getReplyCode()).thenReturn(426);
-        when(ftpClient.getReplyString()).thenReturn("426 Transfer aborted");
+        failCompletion();
 
         assertThrows(GenericFileOperationFailedException.class,
                 () -> ftpOperations.releaseRetrievedFileResources(exchange));
@@ -127,6 +131,104 @@ class FtpOperationsStreamDownloadTest {
         when(ftpClient.completePendingCommand()).thenReturn(true);
 
         ftpOperations.releaseRetrievedFileResources(exchange);
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { true, false })
+    void testReleaseResourcesThrowsOnFailedCompletionAfterTheEndOfTheStream(boolean bulk) throws IOException {
+        // the server cut the download short: the route has read all there was, so it must not look like a whole file
+        InputStream body = retrieveStream(new ByteArrayInputStream("content".getBytes()));
+        if (bulk) {
+            body.readAllBytes();
+        } else {
+            while (body.read() != -1) {
+                // read to the end
+            }
+        }
+        failCompletion();
+
+        GenericFileOperationFailedException e = assertThrows(GenericFileOperationFailedException.class,
+                () -> ftpOperations.releaseRetrievedFileResources(exchange));
+        assertEquals(426, e.getCode());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "read", "bulk", "skip" })
+    void testReleaseResourcesThrowsOnFailedCompletionAfterAFailedRead(String how) throws IOException {
+        // the route can ignore the failure, but the file was not read
+        InputStream body = retrieveStream(new InputStream() {
+            @Override
+            public int read() throws IOException {
+                throw new IOException("Connection reset");
+            }
+
+            @Override
+            public long skip(long n) throws IOException {
+                throw new IOException("Connection reset");
+            }
+        });
+        assertThrows(IOException.class, () -> {
+            switch (how) {
+                case "read" -> body.read();
+                case "bulk" -> body.readAllBytes();
+                default -> body.skip(1);
+            }
+        });
+        failCompletion();
+
+        assertThrows(GenericFileOperationFailedException.class,
+                () -> ftpOperations.releaseRetrievedFileResources(exchange));
+    }
+
+    @Test
+    void testReleaseResourcesIgnoresFailedCompletionWhenClosedEarly() throws IOException {
+        InputStream stream = spy(new ByteArrayInputStream("content".getBytes()));
+        InputStream body = retrieveStream(stream);
+        assertEquals('c', body.read());
+        when(ftpClient.isConnected()).thenReturn(true);
+        when(ftpClient.completePendingCommand()).thenReturn(false);
+
+        assertDoesNotThrow(() -> ftpOperations.releaseRetrievedFileResources(exchange));
+
+        verify(stream).close();
+        // the reply must be read, otherwise it is taken for the reply to the next command
+        verify(ftpClient).completePendingCommand();
+    }
+
+    @Test
+    void testReleaseResourcesIgnoresFailedCompletionWhenReadAfterClose() throws IOException {
+        // the read fails as the route has closed the stream, not as the server cut the download short
+        InputStream body = retrieveStream(new BufferedInputStream(new ByteArrayInputStream("content".getBytes())));
+        assertEquals('c', body.read());
+        body.close();
+        assertThrows(IOException.class, () -> body.read());
+        when(ftpClient.isConnected()).thenReturn(true);
+        when(ftpClient.completePendingCommand()).thenReturn(false);
+
+        assertDoesNotThrow(() -> ftpOperations.releaseRetrievedFileResources(exchange));
+    }
+
+    /**
+     * Retrieves the file, and returns the body, which is also the stream of the header.
+     */
+    private InputStream retrieveStream(InputStream stream) throws IOException {
+        GenericFile<Object> file = new GenericFile<>();
+        when(configuration.isStreamDownload()).thenReturn(true);
+        when(exchange.getProperty(FileComponent.FILE_EXCHANGE_FILE)).thenReturn(file);
+        when(ftpClient.retrieveFileStream(anyString())).thenReturn(stream);
+        assertTrue(ftpOperations.retrieveFile("test.txt", exchange, -1));
+
+        InputStream body = (InputStream) file.getBody();
+        verify(message).setHeader(FtpConstants.REMOTE_FILE_INPUT_STREAM, body);
+        when(message.getHeader(FtpConstants.REMOTE_FILE_INPUT_STREAM, InputStream.class)).thenReturn(body);
+        return body;
+    }
+
+    private void failCompletion() throws IOException {
+        when(ftpClient.isConnected()).thenReturn(true);
+        when(ftpClient.completePendingCommand()).thenReturn(false);
+        when(ftpClient.getReplyCode()).thenReturn(426);
+        when(ftpClient.getReplyString()).thenReturn("426 Transfer aborted");
     }
 
     @Test
