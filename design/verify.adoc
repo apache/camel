@@ -486,7 +486,8 @@ before the lookup, so `camel run` applies them; a 4.25 Camel Main given an XML D
 `InterceptSendToEndpointCallback` with `skip` set skipped a failing send and moved the file to `.camel`. It binds the
 `@BindToRegistry` methods of a Java route builder when it loads the routes, after that lookup. It looks most of the types
 up again after the routes are loaded (`DefaultConfigurationConfigurer.configureBoundServices`), so these apply too, apart
-from those that can no longer change, such as a `RouteController`. `verify` does not know the runtime, so its rule holds however the bean is declared.
+from those that can no longer change, such as a `RouteController`, and a `MainListener`, which is not looked up again.
+`verify` does not know the runtime, so its rule holds however the bean is declared.
 
 The rule is an allow-list, as the list of such types is long and grows. A bean of the route files leaves the routes
 checked only when `verify` can tell its class (from `return new X(...)`, a field `= new X(...)`, or the `type` of a bean
