@@ -1,5 +1,5 @@
-= weaviate Component
-:doctitle: weaviate
+= Weaviate Component
+:doctitle: Weaviate
 :shortname: weaviate
 :artifactid: camel-weaviate
 :description: Create and delete collections, and create, update, delete, fetch, search and count objects in a Weaviate vector database.
@@ -12,24 +12,209 @@
 :group: AI
 :infra: weaviate
 
-The Weaviate Component provides support for interacting with the https://weaviate.io/[weaviate Vector Database].
+Store texts and other data in the https://weaviate.io[Weaviate] vector database. Find them by their meaning, by their words, or both.
 
 include::partial$component-facts.adoc[]
 
-[summary="weaviate:collection names a Weaviate collection of objects with properties and a vector; the tables of options and headers",summary-hash=82e3bfc7]
-== URI format
+include::partial$component-options-links.adoc[]
+
+[summary="Store texts with langchain4j-embeddings, weaviate:embeddings and CREATE; find them with QUERY; the action header is needed by the transformer",summary-hash=b44f9740]
+== [[_usage]]Example
+
+The first route stores a text, and the second one finds the three texts that are closest to a question:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:store")
+    .to("langchain4j-embeddings:docs")
+    .setHeader("CamelWeaviateAction", constant("CREATE"))
+    .transformDataType("weaviate:embeddings")
+    .to("weaviate:Article");
+
+from("direct:search")
+    .to("langchain4j-embeddings:docs")
+    .setHeader("CamelWeaviateAction", constant("QUERY"))
+    .setHeader("CamelWeaviateQueryTopK", constant("3"))
+    .transformDataType("weaviate:embeddings")
+    .to("weaviate:Article")
+    .split(simple("${body.objects}"))
+        .log("${body.properties[text]}")
+    .end();
+----
+
+XML::
++
+[source,xml]
+----
+<routes>
+  <route>
+    <from uri="direct:store"/>
+    <to uri="langchain4j-embeddings:docs"/>
+    <setHeader name="CamelWeaviateAction">
+      <constant>CREATE</constant>
+    </setHeader>
+    <transformDataType toType="weaviate:embeddings"/>
+    <to uri="weaviate:Article"/>
+  </route>
+  <route>
+    <from uri="direct:search"/>
+    <to uri="langchain4j-embeddings:docs"/>
+    <setHeader name="CamelWeaviateAction">
+      <constant>QUERY</constant>
+    </setHeader>
+    <setHeader name="CamelWeaviateQueryTopK">
+      <constant>3</constant>
+    </setHeader>
+    <transformDataType toType="weaviate:embeddings"/>
+    <to uri="weaviate:Article"/>
+    <split>
+      <simple>${body.objects}</simple>
+      <log message="${body.properties[text]}"/>
+    </split>
+  </route>
+</routes>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:store
+      steps:
+        - to:
+            uri: langchain4j-embeddings:docs
+        - setHeader:
+            name: CamelWeaviateAction
+            expression:
+              constant:
+                expression: CREATE
+        - transformDataType:
+            toType: weaviate:embeddings
+        - to:
+            uri: weaviate:Article
+
+- route:
+    from:
+      uri: direct:search
+      steps:
+        - to:
+            uri: langchain4j-embeddings:docs
+        - setHeader:
+            name: CamelWeaviateAction
+            expression:
+              constant:
+                expression: QUERY
+        - setHeader:
+            name: CamelWeaviateQueryTopK
+            expression:
+              constant:
+                expression: "3"
+        - transformDataType:
+            toType: weaviate:embeddings
+        - to:
+            uri: weaviate:Article
+        - split:
+            expression:
+              simple:
+                expression: "${body.objects}"
+            steps:
+              - log:
+                  message: "${body.properties[text]}"
+----
+====
+
+Send _"Parcels are delivered within three days"_ to the first route. Then _"How long does shipping take?"_ finds it, although the two have no word in common.
+
+The xref:langchain4j-embeddings-component.adoc[LangChain4j Embeddings] component turns a text into numbers, its _vector_. Texts that mean the same have vectors that are close to each other, and this is what the database searches for.
+
+Set the database and the embedding model in `application.properties`. This uses a free model on your own machine, after `ollama pull all-minilm`:
+
+[source,properties]
+----
+camel.component.langchain4j-embeddings.provider = ollama
+camel.component.langchain4j-embeddings.model-name = all-minilm
+camel.component.langchain4j-embeddings.base-url = http://localhost:11434
+camel.component.weaviate.host = localhost:8080
+----
+
+`camel infra run weaviate` starts the database. The transformer `weaviate:embeddings` puts the text into the property `text`, and the vector into the body. It needs the action in the *header* `CamelWeaviateAction`, as it does not see the option `action`.
+
+IMPORTANT: Store and search with the same embedding model. The vectors of two models do not fit together. When you change the model, store all texts again.
+
+[summary="weaviate:collection, and a table of the eleven actions with message body, headers and result; the header wins and stays",summary-hash=74fc1fc0]
+== [[_uri_format]]Actions
 
 ----
 weaviate:collection[?options]
 ----
 
-include::partial$component-options-links.adoc[]
+A _collection_ is a set of objects, like a table. An _object_ has an ID, a vector and properties, such as the text. 
 
-Where *collection* is the name of a Weaviate collection: a set of objects, each with properties and a vector.
+CAUTION: Begin the name of the collection with a capital letter. Weaviate stores `article` as `Article`. So `CREATE` works with both, but a search in `article` fails with `could not find class article`.
 
+[cols="2,3,3",options="header"]
+|===
+| Action | Message | What you get
 
-[summary="host, grpcPort, scheme and apiKey in application.properties; HTTP 401 invalid api key, anonymous access not enabled",summary-hash=4fbddb37]
-== Connect and log in
+| `CREATE_COLLECTION`
+| Not used. Optional, as Weaviate creates it with the first object
+| `true`
+
+| `CREATE`
+| The body is the vector. The header `CamelWeaviateProperties` is a `Map` with the data
+| The object. `${body.uuid}` is its ID
+
+| `BATCH_CREATE`
+| The body is a list of `WeaviateObject`
+| An `InsertManyResponse`
+
+| `QUERY`
+| The body is the vector
+| The objects that are closest, in `${body.objects}`
+
+| `BM25_QUERY`
+| The body is the text with the words
+| The objects with these words, in `${body.objects}`
+
+| `HYBRID_QUERY`
+| The body is the text. The header `CamelWeaviateQueryVector` is its vector
+| Both together, in `${body.objects}`
+
+| `QUERY_BY_ID`
+| The header `CamelWeaviateIndexId`
+| An `Optional`, which is empty when there is none
+
+| `UPDATE_BY_ID`
+| As `CREATE`, and the header `CamelWeaviateIndexId`
+| `true`
+
+| `DELETE_BY_ID`
+| The header `CamelWeaviateIndexId`
+| `true`, also when there was none
+
+| `AGGREGATE`
+| Not used
+| The number of objects, in `${body.totalCount}`
+
+| `DELETE_COLLECTION`
+| Not used
+| `true`
+|===
+
+A vector is a list of numbers, a `float[]` or a `double[]`.
+
+Set the action with the option `action`, or with the header `CamelWeaviateAction`.
+
+CAUTION: The header wins over the option, and it stays on the message. So it also changes the next call to Weaviate in the route.
+
+[summary="host, grpcPort, scheme and apiKey in application.properties; HTTP 401 invalid api key, anonymous access not enabled",summary-hash=394e062f]
+== Connect and Log In
 
 Set the server and the key once, in `application.properties`. All endpoints use them:
 
@@ -37,79 +222,203 @@ Set the server and the key once, in `application.properties`. All endpoints use 
 ----
 camel.component.weaviate.scheme = https
 camel.component.weaviate.host = weaviate.example.com
-camel.component.weaviate.apiKey = {{env:WEAVIATE_API_KEY}}
+camel.component.weaviate.api-key = {{env:WEAVIATE_API_KEY}}
 ----
 
-The client uses two connections, HTTP and gRPC. When gRPC has another host or port, set `grpcHost` and `grpcPort`. With `scheme = http`, the key goes over the
-network in clear text.
+* The client uses two connections, HTTP and gRPC. When gRPC has another host or port, set `grpcHost` and `grpcPort`
+* With `scheme = http`, the key goes over the network in clear text
+* With a wrong key, or without one, the route does not start: `HTTP 401 ... unauthorized: invalid api key`, or `anonymous access not enabled`
+* The route also does not start when the server cannot be reached
 
-With a wrong key, or without one, the route does not start: `HTTP 401 ... unauthorized: invalid api key`, or `anonymous access not enabled`.
+[summary="More fields in CamelWeaviateProperties; the UUID of the object; UPDATE_BY_ID so that a text is not stored twice",summary-hash=2a8254af]
+== Store Texts and Data
 
-[summary="action option or CamelWeaviateAction header; YAML for CREATE_COLLECTION, CREATE with CamelWeaviateProperties, BM25_QUERY; vector body types",summary-hash=098b8a90]
-== Usage
+Set the header `CamelWeaviateProperties` to store more than the text. The transformer adds the text to it:
 
-The `action` option of the endpoint, such as `weaviate:myCollection?action=BM25_QUERY`, or the `CamelWeaviateAction` header selects the operation; the header, when set, wins over the option. Without either, the producer fails. The weaviate:embeddings data type transformer runs before the endpoint, so it reads the header only. The routes below create a collection, add an object with its vector (the message body) and its properties (the `CamelWeaviateProperties` header), and run a keyword (BM25) search for the text in the message body:
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:storeProduct")
+    .setHeader("CamelWeaviateProperties",
+        constant(Map.of("category", "lamps", "price", 20)))
+    .to("langchain4j-embeddings:docs")
+    .setHeader("CamelWeaviateAction", constant("CREATE"))
+    .transformDataType("weaviate:embeddings")
+    .to("weaviate:Article")
+    .log("Stored with the ID ${body.uuid}");
+----
 
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:storeProduct"/>
+  <setHeader name="CamelWeaviateProperties">
+    <groovy>[category: 'lamps', price: 20]</groovy>
+  </setHeader>
+  <to uri="langchain4j-embeddings:docs"/>
+  <setHeader name="CamelWeaviateAction">
+    <constant>CREATE</constant>
+  </setHeader>
+  <transformDataType toType="weaviate:embeddings"/>
+  <to uri="weaviate:Article"/>
+  <log message="Stored with the ID ${body.uuid}"/>
+</route>
+----
+
+YAML::
++
 [source,yaml]
 ----
 - route:
     from:
-      uri: direct:createCollection
+      uri: direct:storeProduct
       steps:
         - setHeader:
-            name: CamelWeaviateAction
+            name: CamelWeaviateProperties
             expression:
-              constant:
-                expression: CREATE_COLLECTION
+              groovy:
+                expression: "[category: 'lamps', price: 20]"
         - to:
-            uri: weaviate:Articles
-            parameters:
-              host: localhost:8080
-- route:
-    from:
-      uri: direct:addArticle
-      steps:
+            uri: langchain4j-embeddings:docs
         - setHeader:
             name: CamelWeaviateAction
             expression:
               constant:
                 expression: CREATE
-        - setHeader:
-            name: CamelWeaviateProperties
-            expression:
-              groovy:
-                expression: "[title: 'Camel in Action', category: 'books']"
-        - setBody:
-            expression:
-              groovy:
-                expression: "[0.1f, 0.2f, 0.3f]"
+        - transformDataType:
+            toType: weaviate:embeddings
         - to:
-            uri: weaviate:Articles
-            parameters:
-              host: localhost:8080
-- route:
-    from:
-      uri: direct:search
-      steps:
-        - setHeader:
-            name: CamelWeaviateAction
-            expression:
-              constant:
-                expression: BM25_QUERY
-        - setHeader:
-            name: CamelWeaviateQueryTopK
-            expression:
-              constant:
-                expression: "5"
-        - to:
-            uri: weaviate:Articles
-            parameters:
-              host: localhost:8080
+            uri: weaviate:Article
         - log:
-            message: "${body}"
+            message: "Stored with the ID ${body.uuid}"
+----
+====
+
+Each `CREATE` adds an object with a new ID. So when you store the same text again, you have it twice. Keep the ID, and use `UPDATE_BY_ID` with the header `CamelWeaviateIndexId` to change the object. It changes only the properties that you give. To replace all of them, set the header `CamelWeaviateUpdateWithMerge` to `false`.
+
+[summary="BM25_QUERY finds words without an embedding model; HYBRID_QUERY with CamelWeaviateQueryVector and CamelWeaviateHybridAlpha finds words and meaning",summary-hash=b82895d7]
+== Search by Words
+
+A search by meaning is not good at names, numbers and codes. `BM25_QUERY` looks for the words, and needs no embedding model:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:searchWords")
+    .to("weaviate:Article?action=BM25_QUERY")
+    .log("Found ${body.objects.size}");
 ----
 
-The vector of CREATE, UPDATE_BY_ID and QUERY is the message body, and the optional vector of HYBRID_QUERY is the `CamelWeaviateQueryVector` header. Either is a List of numbers, such as the List of Double a JSON array unmarshals to, or a `float[]` or a `double[]`; each number is converted to a float. Another body fails, and so does a List with an element that is not a number.
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:searchWords"/>
+  <to uri="weaviate:Article?action=BM25_QUERY"/>
+  <log message="Found ${body.objects.size}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:searchWords
+      steps:
+        - to:
+            uri: weaviate:Article
+            parameters:
+              action: BM25_QUERY
+        - log:
+            message: "Found ${body.objects.size}"
+----
+====
+
+`HYBRID_QUERY` does both, and is often the best choice:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:searchBoth")
+    .to("langchain4j-embeddings:docs")
+    .setHeader("CamelWeaviateQueryVector",
+        simple("${header.CamelLangChain4jEmbeddingsVector}"))
+    .to("weaviate:Article?action=HYBRID_QUERY")
+    .split(simple("${body.objects}"))
+        .log("${body.properties[text]}")
+    .end();
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:searchBoth"/>
+  <to uri="langchain4j-embeddings:docs"/>
+  <setHeader name="CamelWeaviateQueryVector">
+    <simple>${header.CamelLangChain4jEmbeddingsVector}</simple>
+  </setHeader>
+  <to uri="weaviate:Article?action=HYBRID_QUERY"/>
+  <split>
+    <simple>${body.objects}</simple>
+    <log message="${body.properties[text]}"/>
+  </split>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:searchBoth
+      steps:
+        - to:
+            uri: langchain4j-embeddings:docs
+        - setHeader:
+            name: CamelWeaviateQueryVector
+            expression:
+              simple:
+                expression: "${header.CamelLangChain4jEmbeddingsVector}"
+        - to:
+            uri: weaviate:Article
+            parameters:
+              action: HYBRID_QUERY
+        - split:
+            expression:
+              simple:
+                expression: "${body.objects}"
+            steps:
+              - log:
+                  message: "${body.properties[text]}"
+----
+====
+
+The header `CamelWeaviateHybridAlpha` says what counts more, from 0 (only the words) to 1 (only the meaning).
+
+[summary="topK default 10, CamelWeaviateFields, no distance or score in the results, so that a QUERY always returns objects",summary-hash=9e4692fe]
+== What You Get Back
+
+* **`QUERY` always gives you the closest objects**, also when nothing fits to the question. The results have no distance or score, so your route cannot see this. When you need it, use the xref:langchain4j-embeddingstore-component.adoc[LangChain4j Embedding Store] component, which has the option `minScore`
+* You get up to 10 objects. Set the header `CamelWeaviateQueryTopK` to change this
+* You get all properties. To get only some, set the header `CamelWeaviateFields` to a `Map` with their names as the keys
+* A collection that does not exist fails a search with a `WeaviateApiException`: `could not find class`
 
 // component options: START
 include::partial$component-configure-options.adoc[]

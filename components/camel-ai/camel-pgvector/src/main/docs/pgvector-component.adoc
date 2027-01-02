@@ -12,145 +12,16 @@
 :group: AI
 :infra: pgvector
 
-The PGVector Component provides support for interacting with https://github.com/pgvector/pgvector[pgvector],
-the open-source vector similarity search extension for PostgreSQL.
+Store texts and other data in a PostgreSQL table, and find them by their meaning. It uses the https://github.com/pgvector/pgvector[pgvector] extension, so you need no other database when you already have PostgreSQL.
 
 include::partial$component-facts.adoc[]
 
-[summary="pgvector:collection URI, where the collection is the name of the PostgreSQL table that stores the vectors",summary-hash=adb92948]
-== URI format
-
-----
-pgvector:collection[?options]
-----
-
 include::partial$component-options-links.adoc[]
 
-Where *collection* represents the table name used to store vectors in the PostgreSQL database.
+[summary="CREATE_TABLE at the start; store texts with langchain4j-embeddings, pgvector:embeddings and UPSERT; find them with SIMILARITY_SEARCH and pgvector:rag",summary-hash=61172362]
+== [[_langchain4j_integration]]Example
 
-[summary="A javax.sql.DataSource is required, preferably pooled such as HikariCP; set on component or endpoint, or autowired from the registry",summary-hash=adbbb980]
-== Configuring the DataSource
-
-A `javax.sql.DataSource` must be provided. It is recommended to use a connection pooling DataSource
-(such as HikariCP) for production deployments. The DataSource can be set on the component or endpoint
-configuration, or autowired from the registry.
-
-[summary="CamelPgVectorAction header or action option: CREATE_TABLE, CREATE_INDEX, DROP_TABLE, UPSERT, DELETE, DELETE_BY_FILTER, SIMILARITY_SEARCH",summary-hash=68c3d604]
-== Actions
-
-The `action` option of the endpoint, such as `pgvector:myTable?action=SIMILARITY_SEARCH`, or the `CamelPgVectorAction` header selects the action; the header, when set, wins over the option. Without either, the producer fails. The following actions are supported:
-
-- `CREATE_TABLE` - Creates the pgvector extension and a table with columns: id, text_content, metadata, embedding
-- `CREATE_INDEX` - Creates an HNSW index on the embedding column for faster approximate nearest neighbor search. The index uses the distance type configured on the endpoint (default: COSINE)
-- `DROP_TABLE` - Drops the table
-- `UPSERT` - Inserts or updates a vector record. The body is the vector: a List of numbers, such as a `List<Float>` or the `List<Double>` a JSON array unmarshals to, or a `float[]` or `double[]`; each number is converted to a float, and another body fails. Set `CamelPgVectorRecordId` for the ID (auto-generated UUID if not set), `CamelPgVectorTextContent` for text, and `CamelPgVectorMetadata` for metadata. Returns the ID as a `String`. A `List` of vectors is a batch, which stores several records in one transaction, see <<_batch_upsert,Batch UPSERT>>
-- `DELETE` - Deletes a record by `CamelPgVectorRecordId`. Returns a `Boolean`, `false` when no record had the ID
-- `DELETE_BY_FILTER` - Deletes the records that the SQL predicate of the `deleteFilter` endpoint option matches, with the values of `CamelPgVectorFilterParams` bound to its `?` placeholders. Returns the number of deleted records as an `Integer`. A missing or blank predicate fails rather than deleting every record, and so does the `CamelPgVectorFilter` header, see <<_delete_by_filter,Delete by filter>>
-- `SIMILARITY_SEARCH` - Searches for similar vectors. The body is the query vector, of the same types as the single vector of `UPSERT`: a batch fails. Set `CamelPgVectorQueryTopK` for max results (default 3). Optionally set `CamelPgVectorFilter` with a SQL WHERE clause to filter results (e.g., `text_content LIKE '%hello%'`). Returns a `List<Map<String, Object>>` with keys: id, text_content, metadata, distance
-
-[summary="Default dimension 384 (all-MiniLM-L6-v2) and distanceType COSINE; EUCLIDEAN and INNER_PRODUCT as alternatives",summary-hash=be3ba416]
-== Defaults
-
-- *dimension*: `384` (matches common embedding models like `all-MiniLM-L6-v2`)
-- *distanceType*: `COSINE` (other options: `EUCLIDEAN`, `INNER_PRODUCT`)
-
-[summary="SIMILARITY_SEARCH WHERE clause in CamelPgVectorFilter with ? placeholders bound from CamelPgVectorFilterParams; Java example",summary-hash=34bd243c]
-== Parameterized Filters
-
-When using the `SIMILARITY_SEARCH` action, you can filter results using a SQL WHERE clause via the
-`CamelPgVectorFilter` header. For safe handling of dynamic values, use parameterized queries with `?`
-placeholders and provide values via the `CamelPgVectorFilterParams` header:
-
-._Java-only: setting parameterized filter headers programmatically_
-[source,java]
-----
-from("direct:search")
-    .setHeader(PgVectorHeaders.ACTION).constant(PgVectorAction.SIMILARITY_SEARCH)
-    .setHeader(PgVectorHeaders.FILTER).constant("text_content LIKE ? AND metadata::jsonb->>'category' = ?")
-    .setHeader(PgVectorHeaders.FILTER_PARAMS).constant(List.of("%hello%", "science"))
-    .to("pgvector:documents");
-----
-
-[summary="A List of vectors in one JDBC transaction; CamelPgVectorRecordIds, TextContents, Metadatas headers; returned IDs, redelivery, JTA, batch vs single",summary-hash=50430ff6]
-== Batch UPSERT
-
-`UPSERT` also takes the vectors of several records in one message, such as the embeddings of all the chunks of a
-document, and writes them as one JDBC batch in one transaction: either every record is stored, or none. The body is
-then a batch: a `List` of vectors, each a `List` of numbers, a `float[]` or a `double[]`, such as the
-`List<List<Float>>` that the xref:openai-component.adoc[OpenAI] component returns for several texts, or the
-`List<float[]>` of xref:spring-ai-embeddings-component.adoc[Spring AI Embeddings]. The ID, text and metadata of each
-record are at the same index of `List` headers:
-
-[cols="1,3",options="header"]
-|===
-| Header | Value
-
-| `CamelPgVectorRecordIds`
-| The IDs of the records, of at most 36 characters. A missing header, or a `null` element, gets a random UUID. The IDs
-must be distinct.
-
-| `CamelPgVectorTextContents`
-| The texts of the records, such as the chunks that were embedded. A `null` element stores no text.
-
-| `CamelPgVectorMetadatas`
-| The metadata of the records. A record whose element is `null` takes the `CamelPgVectorMetadata` header, if set.
-|===
-
-Each of these headers that is set must have one element per vector: otherwise `UPSERT` fails before it takes a
-connection. The `CamelPgVectorMetadata` header is the metadata of every record that has none of its own, such as the
-source of all the chunks of a document. A batch with the `CamelPgVectorRecordId` or the `CamelPgVectorTextContent`
-header of a single record fails, also a batch of one: otherwise the ID of that header would not be used, and each
-ingest of the record would add one with a new ID. Set `CamelPgVectorRecordIds` and `CamelPgVectorTextContents`
-instead.
-
-After the commit, the body is the `List<String>` of the IDs of the records, in the order of the vectors.
-
-The generated IDs are new on each call. When the connection to the database is lost during the commit, the exchange
-fails even if the database committed, and a redelivery stores the records again with other IDs. A route that redelivers
-can set IDs that it can compute again, such as the name of the document and the index of the chunk, so that a
-redelivery updates the same records.
-
-When the connection of the `DataSource` is not in auto-commit mode, such as in a JTA or Spring transaction, the batch
-joins that transaction and does not commit it, as the other actions do: the owner of the transaction commits it. So,
-unless a transaction manager commits them, the `DataSource` must give connections in auto-commit mode, which is the
-default of JDBC and of the connection pools.
-
-The shape of the body tells a batch from a single vector, never a header:
-
-- a `List` of numbers, a `float[]` and a `double[]` are a single vector, whatever their size, and `UPSERT` returns its
-ID as a `String`;
-- a `List` that holds a vector is a batch, also when it holds only one: `UPSERT` returns a `List` of one ID;
-- an empty `List` is a vector without dimensions, which PostgreSQL rejects, not an empty batch.
-
-A single vector with one of the `List` headers fails, rather than storing the record without the ID, text or metadata
-of that header. This happens with the xref:openai-component.adoc[OpenAI] component, which returns a single vector, not
-a `List` of one, for a `List` of one text: use the `pgvector:batch-embeddings` transformer, which makes it a batch of
-one, as the example of <<_ingesting_the_chunks_of_a_document,Ingesting the chunks of a document>> does, or put the
-vector in a `List`.
-
-[summary="DELETE_BY_FILTER with the deleteFilter option as RAW(...) and CamelPgVectorFilterParams; fails on blank predicate or CamelPgVectorFilter; Java, YAML",summary-hash=fe03d4d5]
-== Delete by filter
-
-`DELETE_BY_FILTER` deletes the records that a SQL predicate matches, such as the chunks of the version of a document
-that was ingested before. An `UPSERT` with stable IDs per chunk replaces the chunks that the new version still has, but
-leaves the others behind, so delete them first. The predicate is the `deleteFilter` option of the endpoint, with the
-values of its `?` placeholders in the `CamelPgVectorFilterParams` header, a `List` or an array. The body becomes the
-number of deleted records as an `Integer`, `0` when none matched.
-
-The predicate is part of the route, as no header can set an endpoint option: only the values of its placeholders come
-from the message. In an endpoint URI, write it on one line as `RAW(...)`, which keeps its spaces, quotes and `?` as
-they are. Camel joins the lines of a URI written on several lines without a separator, so a predicate on several lines
-would change.
-
-`DELETE_BY_FILTER` fails before it takes a connection, and deletes nothing:
-
-- when the `deleteFilter` option is missing or blank, rather than deleting every record of the table. An endpoint with
-`action=DELETE_BY_FILTER` and no `deleteFilter` fails to start;
-- when the `CamelPgVectorFilter` header is set, also to `null`, such as for a `SIMILARITY_SEARCH` before it in the
-route: remove the header. `DELETE_BY_FILTER` never takes its predicate from a header.
-
-Any other predicate deletes every record it matches, which can be every record of the table. `DELETE` still deletes
-one record by its `CamelPgVectorRecordId`, and returns a `Boolean`.
+The first route creates the table `docs`. The second one stores a text, and the third one finds the three texts that are closest to a question:
 
 [tabs]
 ====
@@ -158,268 +29,180 @@ Java::
 +
 [source,java]
 ----
-from("direct:delete-document")
-    .setHeader(PgVectorHeaders.ACTION).constant(PgVectorAction.DELETE_BY_FILTER)
-    .setHeader(PgVectorHeaders.FILTER_PARAMS).simple("${list(${header.CamelFileName})}")
-    .to("pgvector:documents?deleteFilter=RAW(metadata::jsonb->>'source' = ?)")
-    .log("Deleted ${body} chunks");
-----
+from("timer:create?repeatCount=1")
+    .to("pgvector:docs?action=CREATE_TABLE&dimension=384");
 
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:delete-document
-      steps:
-        - setHeader:
-            name: CamelPgVectorAction
-            expression:
-              constant:
-                expression: DELETE_BY_FILTER
-        - setHeader:
-            name: CamelPgVectorFilterParams
-            expression:
-              simple:
-                expression: "${list(${header.CamelFileName})}"
-        - to:
-            uri: pgvector:documents
-            parameters:
-              deleteFilter: "RAW(metadata::jsonb->>'source' = ?)"
-        - log:
-            message: "Deleted ${body} chunks"
-----
-====
-
-[summary="SQL injection risk of CamelPgVectorFilter and deleteFilter; bind message values via CamelPgVectorFilterParams; no toD predicates; Camel header filter",summary-hash=fc8dc095]
-== Security
-
-A SQL predicate is SQL: `SIMILARITY_SEARCH` appends the `CamelPgVectorFilter` header as the `WHERE` clause of its query,
-and `DELETE_BY_FILTER` the `deleteFilter` option as the `WHERE` clause of its `DELETE`, as they are. When using static,
-developer-controlled predicates this is safe. However, *never pass untrusted user input directly as a predicate*: set
-it in the route, and pass a value from a message only in `CamelPgVectorFilterParams`, whose values are bound to the `?`
-placeholders. Otherwise this could lead to SQL injection.
-
-`DELETE_BY_FILTER` takes its predicate only from the `deleteFilter` endpoint option, which no header can set, and fails
-when the `CamelPgVectorFilter` header is set, so a route cannot delete by a predicate that it copied from a message into
-a header. Do not build the `deleteFilter` option out of data of the message either, such as with `toD` and
-`${header.name}`: this could lead to the deletion of any record of the table.
-
-The default header filter strategy of Camel stops the sender of a message from setting `Camel*` headers, such as
-`CamelPgVectorFilter` and `CamelPgVectorAction`, on a consumer that uses it. A route that copies data of the message into
-these headers, such as with `setHeader` and an expression of a message header, gives their control to the sender. See
-the xref:manual::security-model.adoc[security model].
-
-[summary="Index and similarity search with openai:embeddings, whose List of Float body fits UPSERT and SIMILARITY_SEARCH, in Java and YAML",summary-hash=93e341a1]
-== OpenAI Integration
-
-The component works directly with the xref:openai-component.adoc[OpenAI] component for embedding generation.
-For one text, the OpenAI embeddings endpoint returns a `List<Float>`, which is exactly the body format expected by the pgvector UPSERT and SIMILARITY_SEARCH actions.
-To store the embeddings of a `List` of texts in one <<_batch_upsert,batch UPSERT>>, use the `pgvector:batch-embeddings` transformer, as in <<_ingesting_the_chunks_of_a_document,Ingesting the chunks of a document>>.
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-// Index a document
-from("direct:index")
-    .setVariable("text", body())
-    .to("openai:embeddings?embeddingModel=nomic-embed-text")
-    .setHeader(PgVectorHeaders.ACTION).constant(PgVectorAction.UPSERT)
-    .setHeader(PgVectorHeaders.TEXT_CONTENT).variable("text")
-    .to("pgvector:documents");
-
-// Similarity search
-from("direct:search")
-    .to("openai:embeddings?embeddingModel=nomic-embed-text")
-    .setHeader(PgVectorHeaders.ACTION).constant(PgVectorAction.SIMILARITY_SEARCH)
-    .setHeader(PgVectorHeaders.QUERY_TOP_K).constant(5)
-    .to("pgvector:documents");
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:index
-      steps:
-        - setVariable:
-            name: text
-            expression:
-              simple:
-                expression: "${body}"
-        - to:
-            uri: openai:embeddings
-            parameters:
-              embeddingModel: nomic-embed-text
-        - setHeader:
-            name: CamelPgVectorAction
-            expression:
-              constant:
-                expression: UPSERT
-        - setHeader:
-            name: CamelPgVectorTextContent
-            expression:
-              simple:
-                expression: "${variable.text}"
-        - to:
-            uri: pgvector:documents
-
-- route:
-    from:
-      uri: direct:search
-      steps:
-        - to:
-            uri: openai:embeddings
-            parameters:
-              embeddingModel: nomic-embed-text
-        - setHeader:
-            name: CamelPgVectorAction
-            expression:
-              constant:
-                expression: SIMILARITY_SEARCH
-        - setHeader:
-            name: CamelPgVectorQueryTopK
-            expression:
-              constant:
-                expression: "5"
-        - to:
-            uri: pgvector:documents
-----
-====
-
-[summary="pgvector:embeddings, pgvector:batch-embeddings and pgvector:rag transformers for langchain4j-embeddings; store, batch, RAG search in Java and YAML",summary-hash=17acc8fb]
-== LangChain4j Integration
-
-This component provides data type transformers for xref:langchain4j-embeddings-component.adoc[LangChain4j Embeddings] integration:
-
-- `pgvector:embeddings` - Transforms LangChain4j embedding output into a format suitable for the PGVector UPSERT action
-- `pgvector:batch-embeddings` - Transforms the LangChain4j embeddings of a `List` of texts, in the `CamelLangChain4jEmbeddingsEmbeddings` and `CamelLangChain4jEmbeddingsTextSegments` headers, into a <<_batch_upsert,batch UPSERT>>: the vectors become the body, as a `List<float[]>`, and the texts and the metadata of the text segments, as JSON objects, the `CamelPgVectorTextContents` and `CamelPgVectorMetadatas` headers. The IDs are the `CamelPgVectorRecordIds` header when the route sets it, otherwise random UUIDs. It also takes the embeddings of the xref:openai-component.adoc[OpenAI] component, see <<_ingesting_the_chunks_of_a_document,Ingesting the chunks of a document>>
-- `pgvector:rag` - Transforms similarity search results into a `List<String>` for RAG pipelines
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-// Store embeddings
 from("direct:store")
-    .to("langchain4j-embeddings:embed")
-    .setHeader(PgVectorHeaders.ACTION).constant(PgVectorAction.UPSERT)
-    .transformDataType(new DataType("pgvector:embeddings"))
-    .to("pgvector:myCollection");
+    .to("langchain4j-embeddings:docs")
+    .transformDataType("pgvector:embeddings")
+    .to("pgvector:docs?action=UPSERT");
 
-// Store the embeddings of a List of texts in one batch
-from("direct:store-batch")
-    .to("langchain4j-embeddings:embed")
-    .setHeader(PgVectorHeaders.ACTION).constant(PgVectorAction.UPSERT)
-    .transformDataType(new DataType("pgvector:batch-embeddings"))
-    .to("pgvector:myCollection");
-
-// Similarity search for RAG
 from("direct:search")
-    .to("langchain4j-embeddings:embed")
-    .transformDataType(new DataType("pgvector:embeddings"))
-    .setHeader(PgVectorHeaders.ACTION, constant(PgVectorAction.SIMILARITY_SEARCH))
-    .to("pgvector:myCollection")
-    .transformDataType(new DataType("pgvector:rag"));
+    .to("langchain4j-embeddings:docs")
+    .transformDataType("pgvector:embeddings")
+    .to("pgvector:docs?action=SIMILARITY_SEARCH")
+    .transformDataType("pgvector:rag")
+    .log("${body}");
+----
+
+XML::
++
+[source,xml]
+----
+<routes>
+  <route>
+    <from uri="timer:create?repeatCount=1"/>
+    <to uri="pgvector:docs?action=CREATE_TABLE&amp;dimension=384"/>
+  </route>
+  <route>
+    <from uri="direct:store"/>
+    <to uri="langchain4j-embeddings:docs"/>
+    <transformDataType toType="pgvector:embeddings"/>
+    <to uri="pgvector:docs?action=UPSERT"/>
+  </route>
+  <route>
+    <from uri="direct:search"/>
+    <to uri="langchain4j-embeddings:docs"/>
+    <transformDataType toType="pgvector:embeddings"/>
+    <to uri="pgvector:docs?action=SIMILARITY_SEARCH"/>
+    <transformDataType toType="pgvector:rag"/>
+    <log message="${body}"/>
+  </route>
+</routes>
 ----
 
 YAML::
 +
 [source,yaml]
 ----
+- route:
+    from:
+      uri: timer:create?repeatCount=1
+      steps:
+        - to:
+            uri: pgvector:docs
+            parameters:
+              action: CREATE_TABLE
+              dimension: 384
+
 - route:
     from:
       uri: direct:store
       steps:
         - to:
-            uri: langchain4j-embeddings:embed
-        - setHeader:
-            name: CamelPgVectorAction
-            expression:
-              constant:
-                expression: UPSERT
+            uri: langchain4j-embeddings:docs
         - transformDataType:
-            toType: "pgvector:embeddings"
+            toType: pgvector:embeddings
         - to:
-            uri: pgvector:myCollection
-
-- route:
-    from:
-      uri: direct:store-batch
-      steps:
-        - to:
-            uri: langchain4j-embeddings:embed
-        - setHeader:
-            name: CamelPgVectorAction
-            expression:
-              constant:
-                expression: UPSERT
-        - transformDataType:
-            toType: "pgvector:batch-embeddings"
-        - to:
-            uri: pgvector:myCollection
+            uri: pgvector:docs
+            parameters:
+              action: UPSERT
 
 - route:
     from:
       uri: direct:search
       steps:
         - to:
-            uri: langchain4j-embeddings:embed
+            uri: langchain4j-embeddings:docs
         - transformDataType:
-            toType: "pgvector:embeddings"
-        - setHeader:
-            name: CamelPgVectorAction
-            expression:
-              constant:
-                expression: SIMILARITY_SEARCH
+            toType: pgvector:embeddings
         - to:
-            uri: pgvector:myCollection
+            uri: pgvector:docs
+            parameters:
+              action: SIMILARITY_SEARCH
         - transformDataType:
-            toType: "pgvector:rag"
+            toType: pgvector:rag
+        - log:
+            message: "${body}"
 ----
 ====
 
-[summary="RAG ingest route: DELETE_BY_FILTER by source, openai:embeddings, pgvector:batch-embeddings, batch UPSERT with CamelPgVectorMetadata; Java and YAML",summary-hash=53c171c2]
-== Ingesting the chunks of a document
+Send _"Parcels are delivered within three days"_ to the second route. Then _"How long does shipping take?"_ finds it, although the two have no word in common.
 
-A retrieval-augmented generation (RAG) pipeline splits each document into chunks, embeds them, and stores them. The
-route below embeds all the chunks of a document in one call to the xref:openai-component.adoc[OpenAI] component, and
-stores them in one <<_batch_upsert,batch UPSERT>>, with the name of the document in the metadata of every chunk. Before
-that, it deletes the chunks of the version of the document that was ingested before, by that name, so a shorter
-version leaves no chunk behind. The body is the `List` of the text chunks of one document, such as the output of a
-chunking step, and the `CamelFileName` header names the document.
+The xref:langchain4j-embeddings-component.adoc[LangChain4j Embeddings] component turns a text into numbers, its _vector_. Texts that mean the same have vectors that are close to each other, and this is what the database searches for.
 
-The `pgvector:batch-embeddings` transformer turns the output of OpenAI into the message of the batch UPSERT:
+Set the database and the embedding model in `application.properties`. This uses a free model on your own machine, after `ollama pull all-minilm`:
 
-- the vectors of the body, a `List<List<Float>>`, become the body, as a `List<float[]>`. For a document of one chunk,
-OpenAI returns a single vector, a `List<Float>`, which becomes a batch of one;
-- the texts of the `CamelOpenAIOriginalText` header, a `List<String>`, or the `String` of a single chunk, become the
-`CamelPgVectorTextContents` header, in the same order. A number of texts other than the number of vectors fails;
-- OpenAI gives no metadata per text: the transformer removes the `CamelPgVectorMetadatas` header, so the
-`CamelPgVectorMetadata` header is the metadata of every chunk. A route with metadata per chunk sets
-`CamelPgVectorMetadatas` after the transformer.
+[source,properties]
+----
+camel.component.langchain4j-embeddings.provider = ollama
+camel.component.langchain4j-embeddings.model-name = all-minilm
+camel.component.langchain4j-embeddings.base-url = http://localhost:11434
 
-The transformer reads the headers of LangChain4j first: a route that embeds with both
-xref:langchain4j-embeddings-component.adoc[LangChain4j Embeddings] and OpenAI removes the
-`CamelLangChain4jEmbeddingsEmbeddings` and `CamelLangChain4jEmbeddingsTextSegments` headers before it calls OpenAI.
+camel.beans.postgresDS = #class:org.postgresql.ds.PGSimpleDataSource
+camel.beans.postgresDS.url = jdbc:postgresql://localhost:5432/postgres
+camel.beans.postgresDS.user = postgres
+camel.beans.postgresDS.password = secret
+----
 
-The `DELETE_BY_FILTER` and the `UPSERT` are two transactions: when the embedding, the transformer or the `UPSERT`
-fails, the document has no chunks until it is ingested again. Ingest the versions of a document one at a time: when two
-exchanges ingest the same file name at the same time, both can delete before either stores its chunks, and the chunks
-of both versions are kept.
+This command starts a database for it:
 
-The example uses the `nomic-embed-text` model of Ollama, as the <<_openai_integration,OpenAI Integration>> above: set
-the `baseUrl` of the OpenAI component to the Ollama server, such as `http://127.0.0.1:11434/v1`, and create the table
-with `dimension=768`, the number of dimensions of the vectors of this model. With another model, use the number of
-dimensions of its vectors.
+[source,bash]
+----
+docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=secret pgvector/pgvector:pg18
+----
+
+IMPORTANT: Store and search with the same embedding model. The vectors of two models do not fit together. When you change the model, store all texts again.
+
+[summary="DataSource from camel.beans, spring.datasource or quarkus.datasource; dataSource=#name; connection pool",summary-hash=9bc54768]
+== [[_configuring_the_datasource]]The Database
+
+Camel needs a `DataSource`, which is the connection to the database. When your application has only one, Camel finds it by itself. With more than one, name it in the option `dataSource=#postgresDS`.
+
+The `DataSource` of the example makes a new connection for each call, which is slow. Use a connection pool in production. Spring Boot and Quarkus have one already. See xref:sql-component.adoc#_datasource[The Database] on the page of the SQL component for the settings of each runtime.
+
+[summary="pgvector:table, and a table of the seven actions with the body and headers they need and the result; the header wins and stays",summary-hash=776b6164]
+== [[_uri_format]]Actions
+
+----
+pgvector:table[?options]
+----
+
+[cols="3,4,3",options="header"]
+|===
+| Action | Message | What you get
+
+| `CREATE_TABLE`
+| Not used. The option `dimension` is the size of the vectors, 384 if you do not set it
+| `true`, also when the table is there already
+
+| `CREATE_INDEX`
+| Not used
+| `true`. Searching gets faster with many rows
+
+| `UPSERT`
+| The body is the vector. See <<_store_texts_and_data,Store Texts and Data>>
+| The ID. A row with the same ID is replaced
+
+| `SIMILARITY_SEARCH`
+| The body is the vector
+| A list of `Map`, the closest one first
+
+| `DELETE`
+| The header `CamelPgVectorRecordId`
+| `true`, or `false` when there was none
+
+| `DELETE_BY_FILTER`
+| See <<_delete_by_filter,Delete Many Rows>>
+| The number of rows
+
+| `DROP_TABLE`
+| Not used
+| `true`
+|===
+
+A vector is a list of numbers, a `float[]` or a `double[]`. The table has the columns `id`, `text_content`, `metadata` and `embedding`.
+
+Set the action with the option `action`, or with the header `CamelPgVectorAction`. The header wins over the option, and it stays on the message. So it also changes the next call to PGVector in the route.
+
+[[_defaults]]The sizes are 384 for `all-minilm`, 768 for `nomic-embed-text` and 1536 for `text-embedding-3-small`. An index can have at most 2,000 dimensions.
+
+NOTE: `CREATE_TABLE` does not change a table that exists. When you change to a model with another size, drop the table first. Otherwise each `UPSERT` fails with `expected 384 dimensions, not 768`.
+
+[summary="CamelPgVectorRecordId so that a text is replaced; JSON in CamelPgVectorMetadata; the headers of a single UPSERT",summary-hash=ca62744c]
+== Store Texts and Data
+
+Without an ID, each text gets a new random one. So when you store the same text again, you have it twice. Set the header `CamelPgVectorRecordId` to replace it. The header `CamelPgVectorMetadata` takes more data, best as JSON, because then you can search in it:
 
 [tabs]
 ====
@@ -427,22 +210,30 @@ Java::
 +
 [source,java]
 ----
-from("direct:ingest")
-    .setVariable("chunks", body())
-    // delete the chunks of the version of the document that was ingested before: the predicate is fixed, and only
-    // the name of the document comes from the message, as a bound value
-    .setHeader(PgVectorHeaders.ACTION).constant(PgVectorAction.DELETE_BY_FILTER)
-    .setHeader(PgVectorHeaders.FILTER_PARAMS).simple("${list(${header.CamelFileName})}")
-    .to("pgvector:documents?deleteFilter=RAW(metadata::jsonb->>'source' = ?)")
-    // embed all the chunks in one call
-    .setBody().variable("chunks")
-    .to("openai:embeddings?embeddingModel=nomic-embed-text")
-    // the vectors and the texts of the chunks, also of a document of one chunk, become a batch
-    .transformDataType(new DataType("pgvector:batch-embeddings"))
-    // store all the chunks in one batch, with the name of the document as the metadata of each
-    .setHeader(PgVectorHeaders.ACTION).constant(PgVectorAction.UPSERT)
-    .setHeader(PgVectorHeaders.METADATA).simple("{\"source\":\"${escape(json,${header.CamelFileName})}\"}")
-    .to("pgvector:documents");
+from("direct:storeProduct")
+    .setHeader("CamelPgVectorRecordId", simple("${header.productId}"))
+    .setHeader("CamelPgVectorMetadata", constant("{\"category\": \"lamps\"}"))
+    .to("langchain4j-embeddings:docs")
+    .transformDataType("pgvector:embeddings")
+    .to("pgvector:docs?action=UPSERT");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:storeProduct"/>
+  <setHeader name="CamelPgVectorRecordId">
+    <simple>${header.productId}</simple>
+  </setHeader>
+  <setHeader name="CamelPgVectorMetadata">
+    <constant>{"category": "lamps"}</constant>
+  </setHeader>
+  <to uri="langchain4j-embeddings:docs"/>
+  <transformDataType toType="pgvector:embeddings"/>
+  <to uri="pgvector:docs?action=UPSERT"/>
+</route>
 ----
 
 YAML::
@@ -451,63 +242,360 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:ingest
+      uri: direct:storeProduct
       steps:
-        - setVariable:
-            name: chunks
+        - setHeader:
+            name: CamelPgVectorRecordId
+            expression:
+              simple:
+                expression: "${header.productId}"
+        - setHeader:
+            name: CamelPgVectorMetadata
+            expression:
+              constant:
+                expression: "{\"category\": \"lamps\"}"
+        - to:
+            uri: langchain4j-embeddings:docs
+        - transformDataType:
+            toType: pgvector:embeddings
+        - to:
+            uri: pgvector:docs
+            parameters:
+              action: UPSERT
+----
+====
+
+The ID has at most 36 characters. The transformer `pgvector:embeddings` puts the text into the header `CamelPgVectorTextContent`. Without this transformer, set the header yourself.
+
+[summary="Rows as Maps with id, text_content, metadata, distance; CamelPgVectorQueryTopK; distanceType COSINE, EUCLIDEAN, INNER_PRODUCT",summary-hash=d5a341b6]
+== Search
+
+`pgvector:rag` keeps only the texts. Leave it out to see how close each row is:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:searchDistance")
+    .to("langchain4j-embeddings:docs")
+    .transformDataType("pgvector:embeddings")
+    .to("pgvector:docs?action=SIMILARITY_SEARCH")
+    .split(body())
+        .log("${body[distance]}: ${body[text_content]}")
+    .end();
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:searchDistance"/>
+  <to uri="langchain4j-embeddings:docs"/>
+  <transformDataType toType="pgvector:embeddings"/>
+  <to uri="pgvector:docs?action=SIMILARITY_SEARCH"/>
+  <split>
+    <simple>${body}</simple>
+    <log message="${body[distance]}: ${body[text_content]}"/>
+  </split>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:searchDistance
+      steps:
+        - to:
+            uri: langchain4j-embeddings:docs
+        - transformDataType:
+            toType: pgvector:embeddings
+        - to:
+            uri: pgvector:docs
+            parameters:
+              action: SIMILARITY_SEARCH
+        - split:
             expression:
               simple:
                 expression: "${body}"
+            steps:
+              - log:
+                  message: "${body[distance]}: ${body[text_content]}"
+----
+====
+
+* **You always get the closest rows**, also when nothing fits to the question. The distance is 0 when two texts are the same, and bigger when they are not alike. Try some questions to find a good limit, and filter on it: `${body[distance]} < 0.6`
+* You get 3 rows. Set the header `CamelPgVectorQueryTopK` to get more
+* The option `distanceType` changes how the distance is counted: `COSINE`, `EUCLIDEAN` or `INNER_PRODUCT`. Use the same one for the search and for `CREATE_INDEX`
+
+[summary="CamelPgVectorFilter SQL condition with ? placeholders and values in CamelPgVectorFilterParams; metadata::jsonb; SQL injection",summary-hash=6086ff06]
+=== [[_parameterized_filters]]Search in a Part of the Table
+
+The header `CamelPgVectorFilter` takes an SQL condition. Put a `?` for each value, and the values in `CamelPgVectorFilterParams`:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:searchCategory")
+    .to("langchain4j-embeddings:docs")
+    .transformDataType("pgvector:embeddings")
+    .setHeader("CamelPgVectorFilter",
+        constant("metadata::jsonb->>'category' = ?"))
+    .setHeader("CamelPgVectorFilterParams",
+        simple("${list(${header.category})}"))
+    .to("pgvector:docs?action=SIMILARITY_SEARCH")
+    .transformDataType("pgvector:rag")
+    .log("${body}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:searchCategory"/>
+  <to uri="langchain4j-embeddings:docs"/>
+  <transformDataType toType="pgvector:embeddings"/>
+  <setHeader name="CamelPgVectorFilter">
+    <constant>metadata::jsonb->>'category' = ?</constant>
+  </setHeader>
+  <setHeader name="CamelPgVectorFilterParams">
+    <simple>${list(${header.category})}</simple>
+  </setHeader>
+  <to uri="pgvector:docs?action=SIMILARITY_SEARCH"/>
+  <transformDataType toType="pgvector:rag"/>
+  <log message="${body}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:searchCategory
+      steps:
+        - to:
+            uri: langchain4j-embeddings:docs
+        - transformDataType:
+            toType: pgvector:embeddings
         - setHeader:
-            name: CamelPgVectorAction
+            name: CamelPgVectorFilter
             expression:
               constant:
-                expression: DELETE_BY_FILTER
+                expression: "metadata::jsonb->>'category' = ?"
+        - setHeader:
+            name: CamelPgVectorFilterParams
+            expression:
+              simple:
+                expression: "${list(${header.category})}"
+        - to:
+            uri: pgvector:docs
+            parameters:
+              action: SIMILARITY_SEARCH
+        - transformDataType:
+            toType: pgvector:rag
+        - log:
+            message: "${body}"
+----
+====
+
+[[_security]]
+WARNING: The condition becomes a part of the SQL. Never put a value from a message into it, as a user could then read or delete other rows (SQL injection). Values belong in `CamelPgVectorFilterParams` only. See xref:manual::security-model.adoc[Security Model].
+
+[summary="langchain4j-embeddings and openai:embeddings with a List body, pgvector:batch-embeddings and one UPSERT in one transaction; List headers; redelivery",summary-hash=f9298d5c]
+== [[_batch_upsert]]Store Many Texts at Once
+
+When the body is a list of texts, the model makes all vectors in one call, and one `UPSERT` stores all rows. This is much faster. The transformer is `pgvector:batch-embeddings`:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:storeMany")
+    .to("langchain4j-embeddings:docs")
+    .transformDataType("pgvector:batch-embeddings")
+    .to("pgvector:docs?action=UPSERT")
+    .log("Stored ${body.size} texts");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:storeMany"/>
+  <to uri="langchain4j-embeddings:docs"/>
+  <transformDataType toType="pgvector:batch-embeddings"/>
+  <to uri="pgvector:docs?action=UPSERT"/>
+  <log message="Stored ${body.size} texts"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:storeMany
+      steps:
+        - to:
+            uri: langchain4j-embeddings:docs
+        - transformDataType:
+            toType: pgvector:batch-embeddings
+        - to:
+            uri: pgvector:docs
+            parameters:
+              action: UPSERT
+        - log:
+            message: "Stored ${body.size} texts"
+----
+====
+
+It is one transaction: either all rows are stored, or none. You get the list of the IDs.
+
+The headers for many rows are lists too, with one entry for each text, in the same order:
+
+[cols="3,4",options="header"]
+|===
+| Header | Value
+
+| `CamelPgVectorRecordIds`
+| The IDs. Without the header, or with `null` in it, a row gets a random ID
+
+| `CamelPgVectorTextContents`
+| The texts. The transformer sets it
+
+| `CamelPgVectorMetadatas`
+| The data of each row. The transformer sets it from the metadata of a LangChain4j `TextSegment`
+
+| `CamelPgVectorMetadata`
+| The data of all rows that have none of their own
+|===
+
+* A list with another number of entries fails, before anything is stored
+* The headers for one row, `CamelPgVectorRecordId` and `CamelPgVectorTextContent`, fail together with a list
+* A list with one vector is still a list, and you get a list with one ID
+* When Camel repeats the call after an error, the random IDs are new ones, and you can have rows twice. Set IDs that stay the same, such as the name of the file and the number of the piece
+* When your route has a transaction, such as with JTA or Spring, the rows become a part of it. Otherwise the `DataSource` must use auto-commit, which is the default
+
+[summary="DELETE_BY_FILTER with the deleteFilter option as RAW and CamelPgVectorFilterParams, then batch UPSERT, so that the old pieces of a file go away",summary-hash=deac28a9]
+== [[_ingesting_the_chunks_of_a_document]][[_delete_by_filter]]Replace a Document
+
+A long document is cut into pieces, and each piece is a row. When the document changes, delete its old pieces first. `DELETE_BY_FILTER` does this, with the SQL condition in the option `deleteFilter`. In this route the body is the list of the new pieces, and the header `CamelFileName` has the name of the document:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:replaceDocument")
+    .setVariable("pieces", body())
+    .setHeader("CamelPgVectorFilterParams",
+        simple("${list(${header.CamelFileName})}"))
+    .to("pgvector:docs?action=DELETE_BY_FILTER"
+        + "&deleteFilter=RAW(metadata::jsonb->>'source' = ?)")
+    .setBody(variable("pieces"))
+    .to("langchain4j-embeddings:docs")
+    .transformDataType("pgvector:batch-embeddings")
+    .setHeader("CamelPgVectorMetadata",
+        simple("{\"source\": \"${escape(json,${header.CamelFileName})}\"}"))
+    .to("pgvector:docs?action=UPSERT");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:replaceDocument"/>
+  <setVariable name="pieces">
+    <simple>${body}</simple>
+  </setVariable>
+  <setHeader name="CamelPgVectorFilterParams">
+    <simple>${list(${header.CamelFileName})}</simple>
+  </setHeader>
+  <to uri="pgvector:docs?action=DELETE_BY_FILTER&amp;
+           deleteFilter=RAW(metadata::jsonb->>'source' = ?)"/>
+  <setBody>
+    <variable>pieces</variable>
+  </setBody>
+  <to uri="langchain4j-embeddings:docs"/>
+  <transformDataType toType="pgvector:batch-embeddings"/>
+  <setHeader name="CamelPgVectorMetadata">
+    <simple>{"source": "${escape(json,${header.CamelFileName})}"}</simple>
+  </setHeader>
+  <to uri="pgvector:docs?action=UPSERT"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:replaceDocument
+      steps:
+        - setVariable:
+            name: pieces
+            expression:
+              simple:
+                expression: "${body}"
         - setHeader:
             name: CamelPgVectorFilterParams
             expression:
               simple:
                 expression: "${list(${header.CamelFileName})}"
         - to:
-            uri: pgvector:documents
+            uri: pgvector:docs
             parameters:
-              deleteFilter: "RAW(metadata::jsonb->>'source' = ?)"
+              action: DELETE_BY_FILTER
+              deleteFilter: RAW(metadata::jsonb->>'source' = ?)
         - setBody:
             expression:
-              simple:
-                expression: "${variable.chunks}"
+              variable:
+                expression: pieces
         - to:
-            uri: openai:embeddings
-            parameters:
-              embeddingModel: nomic-embed-text
+            uri: langchain4j-embeddings:docs
         - transformDataType:
-            toType: "pgvector:batch-embeddings"
-        - setHeader:
-            name: CamelPgVectorAction
-            expression:
-              constant:
-                expression: UPSERT
+            toType: pgvector:batch-embeddings
         - setHeader:
             name: CamelPgVectorMetadata
             expression:
               simple:
-                expression: '{"source":"${escape(json,${header.CamelFileName})}"}'
+                expression: "{\"source\": \"${escape(json,${header.CamelFileName})}\"}"
         - to:
-            uri: pgvector:documents
+            uri: pgvector:docs
+            parameters:
+              action: UPSERT
 ----
 ====
 
-[summary="docling:chunk-texts, CamelDoclingChunkMetadatas copied to CamelPgVectorMetadatas, maxEmbeddingInputsPerRequest; delete by filename, stable IDs",summary-hash=97458da0]
-=== The chunks of Docling, with their metadata
+* Write the condition on one line, inside `RAW(...)`, so that Camel does not change it
+* The condition is an option and not a header, so that no message can change what is deleted. `DELETE_BY_FILTER` fails without it, and when the header `CamelPgVectorFilter` is there from a search before
+* Do not use `toD` with a value of the message in the condition
+* These are two transactions. When the second one fails, the document is gone until you store it again. Do not store the same document twice at the same time
 
-The xref:docling-component.adoc[Docling] component chunks a document along its structure, and its
-`docling:chunk-texts` transformer turns the chunks into the `List` of their texts, with their metadata in the
-`CamelDoclingChunkMetadatas` header: one JSON object per chunk, in the same order, with the `filename`, the
-`chunk_index`, the `page_numbers` and the `headings` of the chunk (see
-xref:docling-component.adoc#_chunking_for_rag_pipelines[Chunking for RAG Pipelines]). As the `pgvector:batch-embeddings`
-transformer removes the `CamelPgVectorMetadatas` header after OpenAI, the route copies the metadata of the chunks to it
-after the transformer. The `maxEmbeddingInputsPerRequest` option of OpenAI sends the texts of a large document in
-several requests, and keeps one vector per text, in the order of the texts.
+The xref:langchain4j-ingest-component.adoc[LangChain4j Ingest] component cuts documents into pieces for you.
+
+[summary="openai:embeddings returns the vector in the body; text in CamelPgVectorTextContent; pgvector:batch-embeddings reads CamelOpenAIOriginalText",summary-hash=3b94a009]
+== [[_openai_integration]]With the OpenAI Component
+
+The xref:others:openai-operations.adoc#_embeddings_operation[embeddings operation] of the OpenAI component works with OpenAI, and with the servers that have the same API. It puts the vector into the body, so you need no transformer, but you set the text yourself:
 
 [tabs]
 ====
@@ -515,73 +603,79 @@ Java::
 +
 [source,java]
 ----
-from("direct:ingest-chunks")
-    // the List<Chunk> of docling:CHUNK_HYBRID with contentInBody=true
-    .transformDataType(new DataType("docling:chunk-texts"))
-    .filter(simple("${size()} > 0"))
-        .to("openai:embeddings?embeddingModel=nomic-embed-text&maxEmbeddingInputsPerRequest=256")
-        .transformDataType(new DataType("pgvector:batch-embeddings"))
-        // the metadata of each chunk, after the transformer
-        .setHeader(PgVectorHeaders.METADATAS).header("CamelDoclingChunkMetadatas")
-        .setHeader(PgVectorHeaders.ACTION).constant(PgVectorAction.UPSERT)
-        .to("pgvector:documents")
-    .end();
+from("direct:storeOpenAI")
+    .setHeader("CamelPgVectorTextContent", body())
+    .to("openai:embeddings?embeddingModel={{embedding.model}}")
+    .to("pgvector:docs?action=UPSERT");
+
+from("direct:searchOpenAI")
+    .to("openai:embeddings?embeddingModel={{embedding.model}}")
+    .to("pgvector:docs?action=SIMILARITY_SEARCH")
+    .log("${body[0][text_content]}");
+----
+
+XML::
++
+[source,xml]
+----
+<routes>
+  <route>
+    <from uri="direct:storeOpenAI"/>
+    <setHeader name="CamelPgVectorTextContent">
+      <simple>${body}</simple>
+    </setHeader>
+    <to uri="openai:embeddings?embeddingModel={{embedding.model}}"/>
+    <to uri="pgvector:docs?action=UPSERT"/>
+  </route>
+  <route>
+    <from uri="direct:searchOpenAI"/>
+    <to uri="openai:embeddings?embeddingModel={{embedding.model}}"/>
+    <to uri="pgvector:docs?action=SIMILARITY_SEARCH"/>
+    <log message="${body[0][text_content]}"/>
+  </route>
+</routes>
 ----
 
 YAML::
-// yaml-validator: skip
 +
 [source,yaml]
 ----
 - route:
     from:
-      uri: direct:ingest-chunks
+      uri: direct:storeOpenAI
       steps:
-        - transformDataType:
-            toType: "docling:chunk-texts"
-        - filter:
+        - setHeader:
+            name: CamelPgVectorTextContent
             expression:
               simple:
-                expression: "${size()} > 0"
-            steps:
-              - to:
-                  uri: openai:embeddings
-                  parameters:
-                    embeddingModel: nomic-embed-text
-                    maxEmbeddingInputsPerRequest: 256
-              - transformDataType:
-                  toType: "pgvector:batch-embeddings"
-              - setHeader:
-                  name: CamelPgVectorMetadatas
-                  expression:
-                    simple:
-                      expression: "${header.CamelDoclingChunkMetadatas}"
-              - setHeader:
-                  name: CamelPgVectorAction
-                  expression:
-                    constant:
-                      expression: UPSERT
-              - to:
-                  uri: pgvector:documents
+                expression: "${body}"
+        - to:
+            uri: openai:embeddings
+            parameters:
+              embeddingModel: "{{embedding.model}}"
+        - to:
+            uri: pgvector:docs
+            parameters:
+              action: UPSERT
+
+- route:
+    from:
+      uri: direct:searchOpenAI
+      steps:
+        - to:
+            uri: openai:embeddings
+            parameters:
+              embeddingModel: "{{embedding.model}}"
+        - to:
+            uri: pgvector:docs
+            parameters:
+              action: SIMILARITY_SEARCH
+        - log:
+            message: "${body[0][text_content]}"
 ----
 ====
 
-The metadata of each chunk is stored as it is. The `CamelPgVectorMetadata` header is only the metadata of a record whose
-element of `CamelPgVectorMetadatas` is `null`, and it is not merged into the metadata of the chunks: the rows have no
-`source` key. To delete the chunks of the version of a document that was ingested before, as the `direct:ingest` route
-above does with the `source` key, filter on the `filename` key, with
-`deleteFilter=RAW(metadata::jsonb->>'filename' = ?)` and the file name in the `CamelPgVectorFilterParams` header.
-
-The `filename` is the name that docling-serve got for the document: the name of the file without its directory, or a
-generated name when the body of the docling step is the content of the document rather than a file. Delete by it only
-when it names one document, and the same document every time, such as the files of one directory: otherwise the delete
-removes the chunks of another document with the same name, or none.
-
-Each UPSERT stores the chunks as new records, with new IDs. A route that ingests the same document again can also set
-the `CamelPgVectorRecordIds` header to IDs that it computes again, of at most 36 characters, such as a name-based UUID
-of an identifier of the document that the route knows, such as the absolute path of the file, and of the `chunk_index`
-of each chunk: an UPSERT then updates the records of the chunks that are still there, but keeps those of a longer
-earlier version.
+With a list of texts, use the transformer `pgvector:batch-embeddings` between the two, as above.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

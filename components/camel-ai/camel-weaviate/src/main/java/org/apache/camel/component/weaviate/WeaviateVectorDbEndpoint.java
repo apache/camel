@@ -41,7 +41,7 @@ import org.apache.camel.support.DefaultEndpoint;
 @UriEndpoint(
              firstVersion = "4.12.0",
              scheme = WeaviateVectorDb.SCHEME,
-             title = "weaviate",
+             title = "Weaviate",
              syntax = "weaviate:collection",
              producerOnly = true,
              category = {

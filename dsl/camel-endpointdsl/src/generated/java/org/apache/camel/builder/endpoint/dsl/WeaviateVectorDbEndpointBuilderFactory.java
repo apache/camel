@@ -36,7 +36,7 @@ import org.apache.camel.builder.endpoint.AbstractEndpointBuilder;
 public interface WeaviateVectorDbEndpointBuilderFactory {
 
     /**
-     * Builder for endpoint for the weaviate component.
+     * Builder for endpoint for the Weaviate component.
      */
     public interface WeaviateVectorDbEndpointBuilder
             extends
@@ -182,7 +182,7 @@ public interface WeaviateVectorDbEndpointBuilderFactory {
     }
 
     /**
-     * Advanced builder for endpoint for the weaviate component.
+     * Advanced builder for endpoint for the Weaviate component.
      */
     public interface AdvancedWeaviateVectorDbEndpointBuilder
             extends
@@ -277,7 +277,7 @@ public interface WeaviateVectorDbEndpointBuilderFactory {
 
     public interface WeaviateVectorDbBuilders {
         /**
-         * weaviate (camel-weaviate)
+         * Weaviate (camel-weaviate)
          * Create and delete collections, and create, update, delete, fetch,
          * search and count objects in a Weaviate vector database.
          * 
@@ -291,7 +291,7 @@ public interface WeaviateVectorDbEndpointBuilderFactory {
             return WeaviateVectorDbHeaderNameBuilder.INSTANCE;
         }
         /**
-         * weaviate (camel-weaviate)
+         * Weaviate (camel-weaviate)
          * Create and delete collections, and create, update, delete, fetch,
          * search and count objects in a Weaviate vector database.
          * 
@@ -312,7 +312,7 @@ public interface WeaviateVectorDbEndpointBuilderFactory {
             return WeaviateVectorDbEndpointBuilderFactory.endpointBuilder("weaviate", path);
         }
         /**
-         * weaviate (camel-weaviate)
+         * Weaviate (camel-weaviate)
          * Create and delete collections, and create, update, delete, fetch,
          * search and count objects in a Weaviate vector database.
          * 
@@ -337,7 +337,7 @@ public interface WeaviateVectorDbEndpointBuilderFactory {
 
     }
     /**
-     * The builder of headers' name for the weaviate component.
+     * The builder of headers' name for the Weaviate component.
      */
     public static class WeaviateVectorDbHeaderNameBuilder {
         /**

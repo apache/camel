@@ -33,7 +33,7 @@ import org.apache.camel.component.weaviate.WeaviateVectorDbComponent;
 public interface WeaviateComponentBuilderFactory {
 
     /**
-     * weaviate (camel-weaviate)
+     * Weaviate (camel-weaviate)
      * Create and delete collections, and create, update, delete, fetch, search
      * and count objects in a Weaviate vector database.
      * 
@@ -48,7 +48,7 @@ public interface WeaviateComponentBuilderFactory {
     }
 
     /**
-     * Builder for the weaviate component.
+     * Builder for the Weaviate component.
      */
     interface WeaviateComponentBuilder extends ComponentBuilder<WeaviateVectorDbComponent> {
     
