@@ -430,8 +430,8 @@ public class SalesforceEndpointConfig implements Cloneable {
 
     // Salesforce Jetty9 HttpClient, set using reference
     @UriParam(description = "Custom SalesforceHttpClient (a Jetty HTTP client) to use. Set on the component, it"
-                            + " replaces the client the component creates; set on an endpoint, only the Bulk, Bulk 2.0,"
-                            + " Analytics, Composite and SObject Collections operations use it.")
+                            + " replaces the client the component creates; set on an endpoint, all operations use it,"
+                            + " except subscribe and the Pub/Sub API operations.")
     private SalesforceHttpClient httpClient;
 
     // To allow custom ObjectMapper (for registering extra datatype modules)
@@ -1018,8 +1018,7 @@ public class SalesforceEndpointConfig implements Cloneable {
 
     /**
      * Custom SalesforceHttpClient (a Jetty HTTP client) to use. Set on the component, it replaces the client the
-     * component creates; set on an endpoint, only the Bulk, Bulk 2.0, Analytics, Composite and SObject Collections
-     * operations use it.
+     * component creates; set on an endpoint, all operations use it, except subscribe and the Pub/Sub API operations.
      */
     public void setHttpClient(SalesforceHttpClient httpClient) {
         this.httpClient = httpClient;

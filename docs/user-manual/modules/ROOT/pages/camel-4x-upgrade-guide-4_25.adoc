@@ -6760,6 +6760,24 @@ The `rss` data format now writes the XML in the encoding of the feed (`SyndFeed.
 feed has no encoding. Before, it used the default charset of the JVM, so a feed with another encoding got an XML prolog
 that did not match its bytes.
 
+=== camel-salesforce - HTTP client options that had no effect, and options checked earlier
+
+[.upgrade-impact-behavior]#Behavior change#
+
+* An `httpClient` set on an endpoint is now also used by the REST and `raw` operations. Before, they used the client of
+  the component. Like for the Bulk API operations, the client needs the session of the component (`setSession`).
+* The client properties `idleTimeout`, `connectTimeout`, `timeout` and `requestBufferSize` in `httpClientProperties`
+  are now used. Before, the component options, or their defaults, replaced them. The component no longer adds its own
+  options to the map that is set as `httpClientProperties`.
+* The HTTP client that the component creates is no longer stored in the configuration of the component and of its
+  endpoints, so `getHttpClient()` of `SalesforceEndpointConfig` returns `null` unless a custom client is set. Use
+  `SalesforceComponent.getHttpClient()` instead. The component now destroys this client when it stops, and creates a
+  new client and a new session when it starts again.
+* The `raw` operation fails with a `SalesforceException` that names the header when a header listed in `rawHttpHeaders`
+  is missing. Before, it failed with a `NullPointerException`.
+* A `pubSubSubscribe` consumer with `pubSubDeserializeType=POJO` and no `pubSubPojoClass` now fails at startup. Before,
+  each event failed.
+
 === camel-salesforce - id segments of the Bulk, Bulk V2 and Analytics clients are URL-encoded
 
 [.upgrade-impact-behavior]#Behavior change#

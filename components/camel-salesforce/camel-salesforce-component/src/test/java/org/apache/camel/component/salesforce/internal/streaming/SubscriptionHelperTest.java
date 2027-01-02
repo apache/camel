@@ -142,6 +142,7 @@ public class SubscriptionHelperTest {
         final SalesforceComponent component = mock(SalesforceComponent.class);
         when(component.getLoginConfig()).thenReturn(loginConfig);
         when(component.getConfig()).thenReturn(endpointConfig);
+        when(component.getHttpClient()).thenReturn(httpClient);
         when(component.getSession()).thenReturn(session);
         final SubscriptionHelper subscriptionHelper = new SubscriptionHelper(component);
         when(component.getSubscriptionHelper()).thenReturn(subscriptionHelper);
@@ -167,6 +168,7 @@ public class SubscriptionHelperTest {
         final SalesforceComponent component = mock(SalesforceComponent.class);
         when(component.getLoginConfig()).thenReturn(loginConfig);
         when(component.getConfig()).thenReturn(endpointConfig);
+        when(component.getHttpClient()).thenReturn(httpClient);
         when(component.getSession()).thenReturn(session);
         final SubscriptionHelper subscriptionHelper = new SubscriptionHelper(component);
         when(component.getSubscriptionHelper()).thenReturn(subscriptionHelper);
@@ -185,6 +187,7 @@ public class SubscriptionHelperTest {
         var component = mock(SalesforceComponent.class);
         when(component.getLoginConfig()).thenReturn(new SalesforceLoginConfig());
         when(component.getConfig()).thenReturn(endpointConfig);
+        when(component.getHttpClient()).thenReturn(endpointConfig.getHttpClient());
         when(component.getSession()).thenReturn(session);
         final SubscriptionHelper subscriptionHelper = new SubscriptionHelper(component);
         when(component.getSubscriptionHelper()).thenReturn(subscriptionHelper);

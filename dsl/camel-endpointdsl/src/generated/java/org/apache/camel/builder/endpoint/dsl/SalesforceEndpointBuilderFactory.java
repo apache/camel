@@ -316,8 +316,8 @@ public interface SalesforceEndpointBuilderFactory {
         /**
          * Custom SalesforceHttpClient (a Jetty HTTP client) to use. Set on the
          * component, it replaces the client the component creates; set on an
-         * endpoint, only the Bulk, Bulk 2.0, Analytics, Composite and SObject
-         * Collections operations use it.
+         * endpoint, all operations use it, except subscribe and the Pub/Sub API
+         * operations.
          * 
          * The option is a:
          * <code>org.apache.camel.component.salesforce.SalesforceHttpClient</code> type.
@@ -334,8 +334,8 @@ public interface SalesforceEndpointBuilderFactory {
         /**
          * Custom SalesforceHttpClient (a Jetty HTTP client) to use. Set on the
          * component, it replaces the client the component creates; set on an
-         * endpoint, only the Bulk, Bulk 2.0, Analytics, Composite and SObject
-         * Collections operations use it.
+         * endpoint, all operations use it, except subscribe and the Pub/Sub API
+         * operations.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.salesforce.SalesforceHttpClient</code> type.
@@ -2120,8 +2120,8 @@ public interface SalesforceEndpointBuilderFactory {
         /**
          * Custom SalesforceHttpClient (a Jetty HTTP client) to use. Set on the
          * component, it replaces the client the component creates; set on an
-         * endpoint, only the Bulk, Bulk 2.0, Analytics, Composite and SObject
-         * Collections operations use it.
+         * endpoint, all operations use it, except subscribe and the Pub/Sub API
+         * operations.
          * 
          * The option is a:
          * <code>org.apache.camel.component.salesforce.SalesforceHttpClient</code> type.
@@ -2138,8 +2138,8 @@ public interface SalesforceEndpointBuilderFactory {
         /**
          * Custom SalesforceHttpClient (a Jetty HTTP client) to use. Set on the
          * component, it replaces the client the component creates; set on an
-         * endpoint, only the Bulk, Bulk 2.0, Analytics, Composite and SObject
-         * Collections operations use it.
+         * endpoint, all operations use it, except subscribe and the Pub/Sub API
+         * operations.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.salesforce.SalesforceHttpClient</code> type.
@@ -3740,8 +3740,8 @@ public interface SalesforceEndpointBuilderFactory {
         /**
          * Custom SalesforceHttpClient (a Jetty HTTP client) to use. Set on the
          * component, it replaces the client the component creates; set on an
-         * endpoint, only the Bulk, Bulk 2.0, Analytics, Composite and SObject
-         * Collections operations use it.
+         * endpoint, all operations use it, except subscribe and the Pub/Sub API
+         * operations.
          * 
          * The option is a:
          * <code>org.apache.camel.component.salesforce.SalesforceHttpClient</code> type.
@@ -3758,8 +3758,8 @@ public interface SalesforceEndpointBuilderFactory {
         /**
          * Custom SalesforceHttpClient (a Jetty HTTP client) to use. Set on the
          * component, it replaces the client the component creates; set on an
-         * endpoint, only the Bulk, Bulk 2.0, Analytics, Composite and SObject
-         * Collections operations use it.
+         * endpoint, all operations use it, except subscribe and the Pub/Sub API
+         * operations.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.salesforce.SalesforceHttpClient</code> type.

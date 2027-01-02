@@ -76,20 +76,14 @@ public class RawProcessor extends AbstractSalesforceProcessor {
                     if (!path.toString().endsWith("?")) {
                         path.append("&");
                     }
-                    path.append(p).append("=");
-
-                    if (exchange.getIn().getHeader(p) == null) {
-                        throw new SalesforceException(
-                                String.format("Missing header with key: %s", p));
-                    }
-                    path.append(urlEncode(exchange.getIn().getHeader(p).toString()));
+                    path.append(p).append("=").append(urlEncode(getMandatoryHeader(exchange, p)));
                 }
             }
 
             // a body that cannot be converted to a stream (such as a Map) fails instead of sending an empty request
             InputStream body = exchange.getIn().getBody() != null
                     ? exchange.getIn().getMandatoryBody(InputStream.class) : null;
-            rawClient.makeRequest(method, path.toString(), format, body, determineHeaders(exchange),
+            rawClient.makeRequest(method, path.toString(), format, body, determineRawHeaders(exchange),
                     (response, headers, exception) -> {
                         Message in = exchange.getIn();
                         in.getHeaders().putAll(headers);
@@ -107,21 +101,24 @@ public class RawProcessor extends AbstractSalesforceProcessor {
         return false;
     }
 
-    @Override
-    public Map<String, List<String>> determineHeaders(Exchange exchange) {
-        try {
-            final Map<String, List<String>> headers = super.determineHeaders(exchange);
-            String params = getParameter(
-                    SalesforceEndpointConfig.RAW_HTTP_HEADERS, exchange, IGNORE_BODY, IS_OPTIONAL);
-            if (params != null) {
-                for (String p : params.split(",")) {
-                    headers.put(p, Collections.singletonList(exchange.getIn().getHeader(p).toString()));
-                }
+    private Map<String, List<String>> determineRawHeaders(Exchange exchange) throws SalesforceException {
+        final Map<String, List<String>> headers = determineHeaders(exchange);
+        String params = getParameter(
+                SalesforceEndpointConfig.RAW_HTTP_HEADERS, exchange, IGNORE_BODY, IS_OPTIONAL);
+        if (params != null) {
+            for (String p : params.split(",")) {
+                headers.put(p, Collections.singletonList(getMandatoryHeader(exchange, p)));
             }
-            return headers;
-        } catch (SalesforceException e) {
-            throw new RuntimeException(e);
         }
+        return headers;
+    }
+
+    private static String getMandatoryHeader(Exchange exchange, String name) throws SalesforceException {
+        final Object value = exchange.getIn().getHeader(name);
+        if (value == null) {
+            throw new SalesforceException(String.format("Missing header with key: %s", name));
+        }
+        return value.toString();
     }
 
     private String urlEncode(String query) throws UnsupportedEncodingException {
