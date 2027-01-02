@@ -86,6 +86,14 @@ public abstract class ExpressionOptionsSendDynamicAware extends SendDynamicAware
         return t != null && uri != null ? t.apply(uri) : uri;
     }
 
+    /**
+     * The original uri with its property placeholders resolved, or as it is if there is no template for it.
+     */
+    protected String resolvePropertyPlaceholders(String originalUri) {
+        DynamicUriTemplate t = template(originalUri);
+        return t != null ? t.getResolvedUri() : originalUri;
+    }
+
     private DynamicUriTemplate template(String originalUri) {
         if (originalUri == null) {
             return null;

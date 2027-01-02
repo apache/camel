@@ -56,7 +56,7 @@ public abstract class GenericFileSendDynamicAware extends ExpressionOptionsSendD
         // the options that are evaluated as an expression keep the text of the original uri
         uri = restoreExpressionOptions(uri, originalUri);
         Map<String, Object> properties = endpointProperties(exchange, uri);
-        return new DynamicAwareEntry(uri, originalUri, properties, null);
+        return new DynamicAwareEntry(uri, resolvePropertyPlaceholders(originalUri), properties, null);
     }
 
     @Override
