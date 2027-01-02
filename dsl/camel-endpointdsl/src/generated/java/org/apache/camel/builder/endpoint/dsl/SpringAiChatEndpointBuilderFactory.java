@@ -848,7 +848,10 @@ public interface SpringAiChatEndpointBuilderFactory {
          * the URL of the endpoint of the server, path included, such as
          * http://localhost:8080/sse for sse),
          * mcpServer.myServer.oauthProfile=myProfile (OAuth profile for HTTP
-         * auth, requires camel-oauth). Avoid using MCP with this component and
+         * auth, requires camel-oauth),
+         * mcpServer.myServer.protocolVersion=2025-06-18 (streamableHttp, the
+         * newest MCP protocol version to use, for an older server that refuses
+         * the version of the client). Avoid using MCP with this component and
          * with camel-openai in the same application: the MCP SDK version of
          * this component comes from Spring AI, and that of camel-openai from
          * Camel, which can conflict. This is a multi-value option with prefix:
@@ -880,7 +883,10 @@ public interface SpringAiChatEndpointBuilderFactory {
          * the URL of the endpoint of the server, path included, such as
          * http://localhost:8080/sse for sse),
          * mcpServer.myServer.oauthProfile=myProfile (OAuth profile for HTTP
-         * auth, requires camel-oauth). Avoid using MCP with this component and
+         * auth, requires camel-oauth),
+         * mcpServer.myServer.protocolVersion=2025-06-18 (streamableHttp, the
+         * newest MCP protocol version to use, for an older server that refuses
+         * the version of the client). Avoid using MCP with this component and
          * with camel-openai in the same application: the MCP SDK version of
          * this component comes from Spring AI, and that of camel-openai from
          * Camel, which can conflict. This is a multi-value option with prefix:

@@ -33,6 +33,7 @@ import io.modelcontextprotocol.client.transport.StdioClientTransport;
 import io.modelcontextprotocol.client.transport.customizer.McpSyncHttpClientRequestCustomizer;
 import io.modelcontextprotocol.json.McpJsonDefaults;
 import io.modelcontextprotocol.spec.McpClientTransport;
+import io.modelcontextprotocol.spec.ProtocolVersions;
 import org.apache.camel.CamelContext;
 import org.apache.camel.support.OAuthHelper;
 import org.apache.camel.util.ObjectHelper;
@@ -61,6 +62,13 @@ public class SpringAiChatMcpManager {
      */
     private static final String DEFAULT_SSE_ENDPOINT = "/sse";
 
+    /**
+     * The protocol versions that the client of the MCP SDK knows, oldest first.
+     */
+    private static final List<String> PROTOCOL_VERSIONS = List.of(
+            ProtocolVersions.MCP_2024_11_05, ProtocolVersions.MCP_2025_03_26, ProtocolVersions.MCP_2025_06_18,
+            ProtocolVersions.MCP_2025_11_25);
+
     private final List<McpSyncClient> mcpClients = new ArrayList<>();
     private SyncMcpToolCallbackProvider toolCallbackProvider;
 
@@ -75,6 +83,8 @@ public class SpringAiChatMcpManager {
      * <li>{@code url} - Required for streamableHttp and sse. The URL of the endpoint of the server, path included</li>
      * <li>{@code oauthProfile} - Optional for streamableHttp and sse. OAuth profile name for obtaining a Bearer token
      * (requires camel-oauth)</li>
+     * <li>{@code protocolVersion} - Optional for streamableHttp. The newest MCP protocol version to use with the
+     * server</li>
      * </ul>
      *
      * @param  mcpServerConfig flat configuration map with dotted keys
@@ -106,6 +116,10 @@ public class SpringAiChatMcpManager {
             String transportType = props.get("transportType");
             if (transportType == null) {
                 throw new IllegalArgumentException("mcpServer." + serverName + ".transportType is required");
+            }
+
+            if (props.containsKey("protocolVersion") && !"streamableHttp".equals(transportType)) {
+                LOG.warn("mcpServer.{}.protocolVersion is ignored, as it is only for the streamableHttp transport", serverName);
             }
 
             LOG.debug("Creating MCP transport for server '{}' with type '{}'", serverName, transportType);
@@ -201,7 +215,7 @@ public class SpringAiChatMcpManager {
                     throw new IllegalArgumentException(
                             "mcpServer." + serverName + ".url is required for streamableHttp transport");
                 }
-                yield createStreamableHttpTransport(serverName, url, oauthCustomizer);
+                yield createStreamableHttpTransport(serverName, url, props.get("protocolVersion"), oauthCustomizer);
             }
             case "sse" -> {
                 String url = props.get("url");
@@ -229,15 +243,33 @@ public class SpringAiChatMcpManager {
      * Creates the Streamable HTTP transport for the MCP endpoint at the given URL.
      */
     private static McpClientTransport createStreamableHttpTransport(
-            String serverName, String url, McpSyncHttpClientRequestCustomizer oauthCustomizer) {
+            String serverName, String url, String protocolVersion, McpSyncHttpClientRequestCustomizer oauthCustomizer) {
         McpServerUrl serverUrl = splitUrl(serverName, url, DEFAULT_STREAMABLE_HTTP_ENDPOINT);
         HttpClientStreamableHttpTransport.Builder builder
                 = HttpClientStreamableHttpTransport.builder(serverUrl.baseUri())
                         .endpoint(serverUrl.endpoint());
+        if (ObjectHelper.isNotEmpty(protocolVersion)) {
+            builder.supportedProtocolVersions(protocolVersionsUpTo(protocolVersion));
+        }
         if (oauthCustomizer != null) {
             builder.addHttpRequestCustomizer(oauthCustomizer);
         }
         return builder.build();
+    }
+
+    /**
+     * The given version and the older ones, oldest first: the client asks for the last one, and the server can answer
+     * with an older one. The versions are dates, so they sort as text. Package-private for tests.
+     */
+    static List<String> protocolVersionsUpTo(String protocolVersion) {
+        List<String> versions = new ArrayList<>();
+        for (String version : PROTOCOL_VERSIONS) {
+            if (version.compareTo(protocolVersion) < 0) {
+                versions.add(version);
+            }
+        }
+        versions.add(protocolVersion);
+        return versions;
     }
 
     /**
