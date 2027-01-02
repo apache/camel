@@ -19,8 +19,10 @@ package org.apache.camel.component.rest;
 import java.net.URISyntaxException;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.StringJoiner;
@@ -499,6 +501,16 @@ public class RestProducer extends DefaultAsyncProducer {
                             // value is null and parameter is not optional
                             params.put(entry.getKey(), entry.getValue());
                         }
+                    } else if (v instanceof String s) {
+                        params.put(entry.getKey(), decodeQueryValue(s));
+                    } else if (v instanceof List<?> list) {
+                        // a repeated query key is parsed into a List, so decode each of its String elements the
+                        // same way as a single value; non-String elements are kept as-is
+                        List<Object> values = new ArrayList<>(list.size());
+                        for (Object element : list) {
+                            values.add(element instanceof String s ? decodeQueryValue(s) : element);
+                        }
+                        params.put(entry.getKey(), values);
                     } else {
                         params.put(entry.getKey(), entry.getValue());
                     }
@@ -512,5 +524,18 @@ public class RestProducer extends DefaultAsyncProducer {
         }
 
         return query;
+    }
+
+    /**
+     * Decodes a plain value parsed from the endpoint query so it is percent-encoded exactly once when the query is
+     * rebuilt. A value parsed from the query is already percent-encoded, so re-encoding it without decoding first would
+     * percent-encode its {@code %} signs a second time (for example a comma {@code %2C} would become {@code %252C}). A
+     * {@code RAW(...)} or {@code RAW{...}} value is returned unchanged so it stays raw.
+     */
+    private static String decodeQueryValue(String value) {
+        if (value.startsWith("RAW(") || value.startsWith("RAW{")) {
+            return value;
+        }
+        return URLDecoder.decode(value, StandardCharsets.UTF_8);
     }
 }

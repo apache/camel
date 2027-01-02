@@ -289,7 +289,7 @@ from("direct:login")
 a| * Do not set the headers `CamelHttpPath` and `CamelHttpQuery` yourself. `toD` uses them. To set them, use `to`.
 * The exchange property `CamelToEndpoint` has only the server, `myloginserver:8080`. To log the whole URL, set `logHttpActivity=true` on the
 xref:ROOT:http-component.adoc[HTTP] endpoint.
-* An encoded character in the path, such as `%2F`, is sent as it is. With `to`, or with `camel-undertow`, it can become a `/`.
+* An encoded character in the path, such as `%2F`, is sent as it is. With `to`, it can become a `/`.
 
 | Kafka, JMS and other messaging
 a| * The endpoint has the text of the expression as its name, such as `+kafka:${header.topic}+`. The real name is in a header, such as

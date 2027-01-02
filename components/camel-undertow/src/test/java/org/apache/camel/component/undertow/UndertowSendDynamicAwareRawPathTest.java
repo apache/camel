@@ -24,19 +24,19 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * The producer of camel-undertow builds the target of an HTTP request from the decoded path. So parseUri of
- * camel-undertow still decodes the path, also with another scheme.
+ * The producer of camel-undertow builds the target of an HTTP request from the raw path. So parseUri of camel-undertow
+ * keeps each percent-encoded character of the path, such as {@code %2F}, as it is, also with another scheme.
  */
-class UndertowSendDynamicAwareDecodedPathTest {
+class UndertowSendDynamicAwareRawPathTest {
 
     @Test
-    void testPathIsDecoded() {
-        assertEquals("/repos/camel/core/files", pathOf("undertow"));
+    void testPathIsRaw() {
+        assertEquals("/repos/camel%2Fcore/files", pathOf("undertow"));
     }
 
     @Test
-    void testPathIsDecodedWithAnotherScheme() {
-        assertEquals("/repos/camel/core/files", pathOf("my-undertow"));
+    void testPathIsRawWithAnotherScheme() {
+        assertEquals("/repos/camel%2Fcore/files", pathOf("my-undertow"));
     }
 
     private static String pathOf(String scheme) {
