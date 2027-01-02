@@ -432,18 +432,46 @@ public class KameletMain extends MainCommandLineSupport {
     }
 
     @Override
+    protected void postProcessCamelContext(CamelContext camelContext) throws Exception {
+        ClassLoader tccl = useApplicationContextClassLoader(camelContext);
+        try {
+            super.postProcessCamelContext(camelContext);
+        } finally {
+            Thread.currentThread().setContextClassLoader(tccl);
+        }
+    }
+
+    @Override
     protected void doStart() throws Exception {
         super.doStart();
         if (getCamelContext() != null) {
+            ClassLoader tccl = useApplicationContextClassLoader(getCamelContext());
             try {
                 // if we were vetoed started then mark as completed
                 getCamelContext().start();
             } finally {
+                Thread.currentThread().setContextClassLoader(tccl);
                 if (getCamelContext().isVetoStarted()) {
                     completed();
                 }
             }
         }
+    }
+
+    /**
+     * The beans and components are created by the thread that configures and starts Camel. A library in a downloaded
+     * JAR can load its own files with the context class loader of the thread, so that must be the one that has these
+     * JARs, as it is for a reload.
+     *
+     * @return the class loader of the thread to restore afterwards
+     */
+    private static ClassLoader useApplicationContextClassLoader(CamelContext camelContext) {
+        ClassLoader answer = Thread.currentThread().getContextClassLoader();
+        ClassLoader acl = camelContext.getApplicationContextClassLoader();
+        if (acl != null) {
+            Thread.currentThread().setContextClassLoader(acl);
+        }
+        return answer;
     }
 
     @Override
