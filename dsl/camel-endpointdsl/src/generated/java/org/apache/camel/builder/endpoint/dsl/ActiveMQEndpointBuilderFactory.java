@@ -543,7 +543,8 @@ public interface ActiveMQEndpointBuilderFactory {
          * Whether the consumer sends its replies of request/reply with
          * persistent delivery (PERSISTENT) or not (NON_PERSISTENT). Takes
          * effect only when the QoS options of the endpoint of the consumer are
-         * used (see explicitQosEnabled), not with preserveMessageQos.
+         * used (see explicitQosEnabled). With preserveMessageQos, a
+         * JMSDeliveryMode header of the reply overrides it.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -561,7 +562,8 @@ public interface ActiveMQEndpointBuilderFactory {
          * Whether the consumer sends its replies of request/reply with
          * persistent delivery (PERSISTENT) or not (NON_PERSISTENT). Takes
          * effect only when the QoS options of the endpoint of the consumer are
-         * used (see explicitQosEnabled), not with preserveMessageQos.
+         * used (see explicitQosEnabled). With preserveMessageQos, a
+         * JMSDeliveryMode header of the reply overrides it.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -895,7 +897,9 @@ public interface ActiveMQEndpointBuilderFactory {
          * messages may be rejected. In this case, the JMS broker would have to
          * attempt redeliveries, which yet again may be rejected, and eventually
          * the message may be moved to a dead letter queue on the JMS broker. To
-         * avoid this, it's recommended to enable this option.
+         * avoid this, it's recommended to enable this option. A
+         * SimpleMessageListenerContainer without a thread pool always accepts
+         * them.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -917,7 +921,9 @@ public interface ActiveMQEndpointBuilderFactory {
          * messages may be rejected. In this case, the JMS broker would have to
          * attempt redeliveries, which yet again may be rejected, and eventually
          * the message may be moved to a dead letter queue on the JMS broker. To
-         * avoid this, it's recommended to enable this option.
+         * avoid this, it's recommended to enable this option. A
+         * SimpleMessageListenerContainer without a thread pool always accepts
+         * them.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 

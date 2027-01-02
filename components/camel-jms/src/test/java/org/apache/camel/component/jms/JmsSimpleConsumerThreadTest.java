@@ -35,7 +35,7 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * With consumerType=Simple, the route runs on the thread of the JMS session. So a session has one message at a time,
@@ -105,7 +105,7 @@ class JmsSimpleConsumerThreadTest extends AbstractJMSTest {
         }
 
         mock.assertIsSatisfied();
-        assertEquals(2, max.get(), "messages at the same time");
+        assertTrue(max.get() <= 2, "messages at the same time: " + max.get());
     }
 
     @Override

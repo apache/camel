@@ -160,7 +160,8 @@ public class JmsConfiguration implements Cloneable {
                             + "route, then messages may be rejected. In this case, the JMS broker would have to "
                             + "attempt redeliveries, which yet again may be rejected, and eventually the message may "
                             + "be moved to a dead letter queue on the JMS broker. To avoid this, it's recommended to "
-                            + "enable this option.")
+                            + "enable this option. A SimpleMessageListenerContainer without a thread pool always accepts "
+                            + "them.")
     private boolean acceptMessagesWhileStopping;
     @UriParam(description = "Sets the JMS client ID to use. Note that this value, if specified, must be unique and can only be used by a single JMS connection instance."
                             + " It is typically only required for durable topic subscriptions with JMS 1.1.")
@@ -320,7 +321,7 @@ public class JmsConfiguration implements Cloneable {
     @UriParam(defaultValue = "true", label = "consumer",
               description = "Whether the consumer sends its replies of request/reply with persistent delivery (PERSISTENT) or not"
                             + " (NON_PERSISTENT). Takes effect only when the QoS options of the endpoint of the consumer are used "
-                            + "(see explicitQosEnabled), not with preserveMessageQos.")
+                            + "(see explicitQosEnabled). With preserveMessageQos, a JMSDeliveryMode header of the reply overrides it.")
     private boolean replyToDeliveryPersistent = true;
     @UriParam(label = "consumer",
               description = "The JMS message selector (an SQL-92 conditional expression on the JMS headers and properties of the "
@@ -1189,7 +1190,8 @@ public class JmsConfiguration implements Cloneable {
      * you start and stop JMS routes at runtime, while there are still messages enqueued in the queue. If this option is
      * false, and you stop the JMS route, then messages may be rejected. In this case, the JMS broker would have to
      * attempt redeliveries, which yet again may be rejected, and eventually the message may be moved to a dead letter
-     * queue on the JMS broker. To avoid this, it's recommended to enable this option.
+     * queue on the JMS broker. To avoid this, it's recommended to enable this option. A SimpleMessageListenerContainer
+     * without a thread pool always accepts them.
      */
     public void setAcceptMessagesWhileStopping(boolean acceptMessagesWhileStopping) {
         this.acceptMessagesWhileStopping = acceptMessagesWhileStopping;
@@ -1667,7 +1669,7 @@ public class JmsConfiguration implements Cloneable {
     /**
      * Whether the consumer sends its replies of request/reply with persistent delivery (PERSISTENT) or not
      * (NON_PERSISTENT). Takes effect only when the QoS options of the endpoint of the consumer are used (see
-     * explicitQosEnabled), not with preserveMessageQos.
+     * explicitQosEnabled). With preserveMessageQos, a JMSDeliveryMode header of the reply overrides it.
      */
     public void setReplyToDeliveryPersistent(boolean replyToDeliveryPersistent) {
         this.replyToDeliveryPersistent = replyToDeliveryPersistent;

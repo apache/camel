@@ -715,6 +715,24 @@ public class JmsBinding {
     }
 
     /**
+     * Sets the delivery mode of a reply that Camel created, when no header sets it. Without preserveMessageQos, the
+     * template that sends the reply has this delivery mode.
+     */
+    void setReplyDeliveryMode(Message reply, org.apache.camel.Message camelMessage) throws JMSException {
+        if (endpoint == null || !endpoint.isPreserveMessageQos() || !endpoint.isExplicitQosEnabled()
+                || camelMessage instanceof JmsMessage jmsMessage && jmsMessage.getJmsMessage() == reply) {
+            return;
+        }
+        // the reply of transferException is the exception, and has no message
+        if (camelMessage != null && (endpoint.getMessageConverter() != null
+                || camelMessage.getHeader(JmsConstants.JMS_HEADER_DELIVERY_MODE) != null)) {
+            return;
+        }
+        reply.setJMSDeliveryMode(endpoint.getConfiguration().isReplyToDeliveryPersistent()
+                ? DeliveryMode.PERSISTENT : DeliveryMode.NON_PERSISTENT);
+    }
+
+    /**
      * Return the {@link JmsMessageType}
      *
      * @return type or null if no mapping was possible

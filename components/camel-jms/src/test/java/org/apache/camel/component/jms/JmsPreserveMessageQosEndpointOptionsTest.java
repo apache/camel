@@ -39,6 +39,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -99,13 +100,27 @@ class JmsPreserveMessageQosEndpointOptionsTest extends AbstractJMSTest {
         assertReceived(QUEUE + ".out", 1, 8);
     }
 
-    @Test
-    void replyWithoutHeaders() {
-        Exchange reply = template.request("activemq:queue:" + QUEUE + ".reply", e -> e.getMessage().setBody("hello"));
+    @ParameterizedTest
+    @CsvSource({
+            // the persistence of a reply is an option of its own, also with preserveMessageQos
+            "persistent,    2",
+            "nonPersistent, 1",
+            "header,        1" })
+    void replyWithoutHeaders(String route, int deliveryMode) {
+        Exchange reply = template.request("activemq:queue:" + QUEUE + "." + route, e -> e.getMessage().setBody("hello"));
 
         assertEquals("bye", reply.getMessage().getBody());
-        assertEquals(1, reply.getMessage().getHeader("JMSDeliveryMode"), "delivery mode");
+        assertEquals(deliveryMode, reply.getMessage().getHeader("JMSDeliveryMode"), "delivery mode");
         assertEquals(7, reply.getMessage().getHeader("JMSPriority"), "priority");
+    }
+
+    @Test
+    void exceptionReply() {
+        Exchange reply = template.request(
+                "activemq:queue:" + QUEUE + ".exception?transferException=true&objectMessageEnabled=true",
+                e -> e.getMessage().setBody("hello"));
+
+        assertEquals("Forced", assertInstanceOf(IllegalStateException.class, reply.getException()).getMessage());
     }
 
     @Test
@@ -163,8 +178,19 @@ class JmsPreserveMessageQosEndpointOptionsTest extends AbstractJMSTest {
                 from("activemq:queue:" + QUEUE + ".in")
                         .to("activemq:queue:" + QUEUE + ".out?preserveMessageQos=true&priority=3&deliveryPersistent=true");
 
-                from("activemq:queue:" + QUEUE + ".reply?preserveMessageQos=true&priority=7&deliveryPersistent=false")
+                String options = "?preserveMessageQos=true&priority=7";
+                from("activemq:queue:" + QUEUE + ".persistent" + options + "&deliveryPersistent=false")
                         .removeHeaders("*")
+                        .setBody(constant("bye"));
+                from("activemq:queue:" + QUEUE + ".nonPersistent" + options + "&replyToDeliveryPersistent=false")
+                        .removeHeaders("*")
+                        .setBody(constant("bye"));
+                from("activemq:queue:" + QUEUE + ".exception" + options
+                     + "&transferException=true&objectMessageEnabled=true")
+                        .throwException(new IllegalStateException("Forced"));
+                from("activemq:queue:" + QUEUE + ".header" + options)
+                        .removeHeaders("*")
+                        .setHeader("JMSDeliveryMode", constant("NON_PERSISTENT"))
                         .setBody(constant("bye"));
             }
         };
