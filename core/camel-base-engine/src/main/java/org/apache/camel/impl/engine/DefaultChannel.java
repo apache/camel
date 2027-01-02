@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.apache.camel.AsyncCallback;
 import org.apache.camel.AsyncProcessor;
@@ -67,6 +68,12 @@ public class DefaultChannel extends CamelInternalProcessor implements Channel {
 
     private static final Logger LOG = LoggerFactory.getLogger(DefaultChannel.class);
 
+    // the EIPs that are called when stream caching has failed, also without an error handler: they handle the failure
+    // (or their blocks do), an onCompletion registers itself to run when the exchange is done, and a multicast fails
+    // the exchange without calling its branches
+    private static final Set<String> CALLED_WHEN_FAILED
+            = Set.of("doTry", "doCatch", "doFinally", "circuitBreaker", "multicast", "onCompletion");
+
     private Processor errorHandler;
     // the next processor (non wrapped)
     private Processor nextProcessor;
@@ -74,6 +81,7 @@ public class DefaultChannel extends CamelInternalProcessor implements Channel {
     private Processor output;
     private ManagementInterceptStrategy.InstrumentationProcessor<?> instrumentationProcessor;
     private Route route;
+    private boolean calledWhenFailed;
 
     public DefaultChannel(CamelContext camelContext) {
         super(camelContext);
@@ -136,6 +144,8 @@ public class DefaultChannel extends CamelInternalProcessor implements Channel {
         // a step with no error handler (such as in a doTry or an onException) is called directly, so this channel
         // catches what its processor throws instead of calling the callback
         catchProcessorThrows = errorHandler == null;
+        // and there is no error handler either that stops before the step when stream caching has failed
+        skipWhenStreamCachingFailed = errorHandler == null && !calledWhenFailed;
         ServiceHelper.startService(errorHandler, output);
     }
 
@@ -174,6 +184,7 @@ public class DefaultChannel extends CamelInternalProcessor implements Channel {
         // so if a child is set then use it, if not then its the original output used
         NamedNode targetOutputDef = childDefinition != null ? childDefinition : definition;
         LOG.trace("Initialize channel for target: {}", targetOutputDef);
+        calledWhenFailed = CALLED_WHEN_FAILED.contains(targetOutputDef.getShortName());
 
         // setup instrumentation processor for management (jmx)
         // this is later used in postInitChannel as we need to setup the error handler later as well

@@ -23,9 +23,12 @@ import java.util.Set;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
+import org.apache.camel.processor.OnCompletionProcessor;
 import org.apache.camel.spi.ErrorHandler;
+import org.apache.camel.spi.WrapAwareProcessor;
 import org.apache.camel.support.ChildServiceSupport;
 import org.apache.camel.support.processor.DefaultExchangeFormatter;
+import org.apache.camel.support.processor.DelegateAsyncProcessor;
 import org.apache.camel.util.ObjectHelper;
 
 /**
@@ -44,6 +47,23 @@ public abstract class ErrorHandlerSupport extends ChildServiceSupport implements
     // optimize to use a shared instance
     protected ExceptionPolicyStrategy exceptionPolicy = DefaultExceptionPolicyStrategy.INSTANCE;
     protected Map<ExceptionPolicyKey, ExceptionPolicy> exceptionPolicies;
+
+    /**
+     * The onCompletion that the output is, also when it is wrapped (such as by an interceptor), or null.
+     */
+    protected static OnCompletionProcessor findOnCompletion(Processor output) {
+        Processor target = output;
+        while (target != null && !(target instanceof OnCompletionProcessor)) {
+            if (target instanceof WrapAwareProcessor wrap) {
+                target = wrap.getWrapped();
+            } else if (target instanceof DelegateAsyncProcessor delegate) {
+                target = delegate.getProcessor();
+            } else {
+                target = null;
+            }
+        }
+        return (OnCompletionProcessor) target;
+    }
 
     public void addErrorHandler(Processor errorHandler) {
         addChildService(errorHandler);

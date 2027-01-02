@@ -901,11 +901,12 @@ not after an `interceptFrom` or another `onCompletion`.
 * A dead letter channel, an `onException` or a circuit breaker fallback of another route that the route calls (such as
 with `direct`) no longer handles this failure, as that route is not called. Add the error handling to the route where the
 failure happens. The same applies to the fallback of a circuit breaker with `inheritErrorHandler(true)`.
-* When the failure happens after the first step of the route, a step without an error handler of its own is still called,
-such as a `circuitBreaker` itself, a step inside a `doTry` or a `circuitBreaker`, a step with
-`inheritErrorHandler(false)`, or a step in a route with `noErrorHandler()`. The branches of a `multicast` are not called.
-When the body that the route receives cannot be cached, no step is called, see _a failure before the first step does not
-run any step_.
+* A step without an error handler of its own is not called either, such as a step inside a `doTry` or a
+`circuitBreaker`, a step with `inheritErrorHandler(false)`, or a step in a route with `noErrorHandler()`. In a
+`doTry`, only the matching `doCatch` and the `doFinally` run, and in a `circuitBreaker` only the `onFallback`. The
+branches of a `multicast` are not called.
+* When the body that the route receives cannot be cached, no step is called, not even a `doTry` or a `circuitBreaker`,
+see _a failure before the first step does not run any step_.
 
 The same applies to a poison message of the `jms`, `activemq`, `activemq6`, `amqp`, `sjms` and `sjms2` consumers with
 `eagerLoadingOfProperties=true`: with the default error handler, the first step no longer gets the text of

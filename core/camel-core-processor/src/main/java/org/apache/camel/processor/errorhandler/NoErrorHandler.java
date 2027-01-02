@@ -23,11 +23,14 @@ import org.apache.camel.AsyncCallback;
 import org.apache.camel.AsyncProcessor;
 import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
+import org.apache.camel.StreamCacheException;
+import org.apache.camel.processor.OnCompletionProcessor;
 import org.apache.camel.spi.ErrorHandler;
 import org.apache.camel.support.AsyncCallbackToCompletableFutureAdapter;
 import org.apache.camel.support.AsyncProcessorConverterHelper;
 import org.apache.camel.support.AsyncProcessorHelper;
 import org.apache.camel.support.service.ServiceHelper;
+import org.apache.camel.util.ObjectHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -48,6 +51,19 @@ public class NoErrorHandler extends ErrorHandlerSupport implements AsyncProcesso
 
     @Override
     public boolean process(Exchange exchange, final AsyncCallback callback) {
+        if (exchange.getException() != null
+                && ObjectHelper.getException(StreamCacheException.class, exchange.getException()) != null) {
+            // stream caching of the message body failed before this step, so the body may be partly read: the step does
+            // not run, but an onCompletion must still run when the exchange is done
+            OnCompletionProcessor onCompletion = findOnCompletion(output);
+            if (onCompletion != null) {
+                onCompletion.register(exchange);
+            }
+            exchange.getExchangeExtension().setRedeliveryExhausted(false);
+            callback.done(true);
+            return true;
+        }
+
         final Continuation continuation = new Continuation(output, exchange, callback);
         try {
             return output.process(exchange, continuation);

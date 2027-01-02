@@ -41,6 +41,7 @@ import org.apache.camel.Processor;
 import org.apache.camel.Route;
 import org.apache.camel.RouteStoppingException;
 import org.apache.camel.StatefulService;
+import org.apache.camel.StreamCacheException;
 import org.apache.camel.impl.debugger.BacklogTracer;
 import org.apache.camel.impl.debugger.BacklogTracerCalls;
 import org.apache.camel.impl.debugger.DefaultBacklogTracerEventMessage;
@@ -138,6 +139,10 @@ public class CamelInternalProcessor extends DelegateAsyncProcessor implements In
     // such as the steps of a doTry or an onException, or through setCatchProcessorThrows): this then catches an exception that the processor throws instead of
     // calling the callback, which would otherwise be dropped by the reactive executor and leave the exchange hanging
     boolean catchProcessorThrows;
+    // whether to not call the processor when stream caching of the message body has failed before it, as the body may be
+    // partly read (set by DefaultChannel for a step without an error handler, which would stop it otherwise). Not for
+    // other failures: a circuit breaker can start a call late, when its exchange already failed with the timeout
+    boolean skipWhenStreamCachingFailed;
 
     public CamelInternalProcessor(CamelContext camelContext) {
         this.camelContext = camelContext;
@@ -480,6 +485,13 @@ public class CamelInternalProcessor extends DelegateAsyncProcessor implements In
             }
             // skip because the processor is specially disabled (such as from debugger)
             // the before advices have been executed, so the after advices must be executed as well
+            afterTask.done(true);
+            return true;
+        }
+
+        if (skipWhenStreamCachingFailed && exchange.getException() != null
+                && ObjectHelper.getException(StreamCacheException.class, exchange.getException()) != null) {
+            // the step must not run, but the before advices have been executed, so the after advices must be as well
             afterTask.done(true);
             return true;
         }
