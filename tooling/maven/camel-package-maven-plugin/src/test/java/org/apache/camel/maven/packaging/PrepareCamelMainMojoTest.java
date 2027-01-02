@@ -153,5 +153,12 @@ public class PrepareCamelMainMojoTest {
         assertEquals(enumConstants("../../../core/camel-api/src/main/java/org/apache/camel/spi/RestConfiguration.java",
                 "RestHostNameResolver"),
                 option(model.getOptions(), "camel.rest.hostNameResolver").getEnums());
+        assertEquals(enumConstants(
+                "../../../core/camel-util/src/main/java/org/apache/camel/util/concurrent/ThreadPoolRejectedPolicy.java",
+                "ThreadPoolRejectedPolicy"),
+                option(model.getOptions(), "camel.threadpool.rejectedPolicy").getEnums());
+        assertEquals(true, option(model.getOptions(), "camel.threadpool.allowCoreThreadTimeOut").getDefaultValue());
+        assertEquals(List.of("xml", "yaml", "java", "json", "png"),
+                option(model.getOptions(), "camel.main.dumpRoutes").getEnums());
     }
 }

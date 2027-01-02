@@ -54,7 +54,8 @@ public class ThreadPoolConfigurationProperties implements BootstrapCloseable {
                             + " means the queue is not limited.")
     private Integer maxQueueSize;
 
-    @Metadata(description = "Whether the core threads of the default thread pool profile also stop when they are idle longer"
+    @Metadata(defaultValue = "true",
+              description = "Whether the core threads of the default thread pool profile also stop when they are idle longer"
                             + " than keepAliveTime. The default is true.")
     private Boolean allowCoreThreadTimeOut;
 

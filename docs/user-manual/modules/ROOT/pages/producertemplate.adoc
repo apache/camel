@@ -181,15 +181,19 @@ The threads come from a pool that the template creates at the first such call. I
 
 For another pool, call `setExecutorService` before the first call. The template also shuts down this pool when it is stopped.
 
-[summary="camel.main.producerTemplateCacheSize sets how many producers are kept, 1000 by default; withTemplateCustomizer for the fluent template",summary-hash=258c4016]
+[summary="Global option CamelMaximumCachePoolSize sets how many producers are kept, 1000 by default; camel.main.producerTemplateCacheSize on Spring Boot; withTemplateCustomizer for the fluent template",summary-hash=72aa1fe9]
 == [[_configuring_default_cache_size]][[_advanced_with_a_template_customizer]]The Cache
 
-A template keeps up to 1,000 producers, so it does not have to create one for each message. To change this for all templates:
+A template keeps up to 1,000 producers, so it does not have to create one for each message. To change this for all templates, set a global
+option:
 
 [source,properties]
 ----
-camel.main.producerTemplateCacheSize = 50
+camel.main.globalOptions[CamelMaximumCachePoolSize] = 50
 ----
+
+This is also the default for the consumers of a `ConsumerTemplate`, and for EIPs that keep producers, such as `recipientList`. On Spring
+Boot, the template beans have their own option instead, `camel.main.producerTemplateCacheSize`.
 
 For a single one, call `setMaximumCacheSize` before you use it. A `FluentProducerTemplate` has `withTemplateCustomizer` for this, which gives you the template in it.
 

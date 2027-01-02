@@ -165,8 +165,8 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
     private String secureRandomAlgorithm;
 
     @Metadata(label = "advanced", description = "The name of the security provider used to create the SecureRandom, one of"
-                                                + " java.security.Security.getProviders(), used together with secureRandomAlgorithm. When not set,"
-                                                + " the highest-priority provider that supports the algorithm is used.")
+                                                + " java.security.Security.getProviders(), used together with secureRandomAlgorithm, which must be"
+                                                + " set too. When not set, the highest-priority provider that supports the algorithm is used.")
     private String secureRandomProvider;
 
     @Metadata(defaultValue = "NONE", enums = "NONE,WANT,REQUIRE",
@@ -518,8 +518,8 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
 
     /**
      * The name of the security provider used to create the SecureRandom, one of java.security.Security.getProviders(),
-     * used together with secureRandomAlgorithm. When not set, the highest-priority provider that supports the algorithm
-     * is used.
+     * used together with secureRandomAlgorithm, which must be set too. When not set, the highest-priority provider that
+     * supports the algorithm is used.
      */
     public void setSecureRandomProvider(String secureRandomProvider) {
         this.secureRandomProvider = secureRandomProvider;
@@ -792,8 +792,8 @@ public class SSLConfigurationProperties implements BootstrapCloseable {
 
     /**
      * The name of the security provider used to create the SecureRandom, one of java.security.Security.getProviders(),
-     * used together with secureRandomAlgorithm. When not set, the highest-priority provider that supports the algorithm
-     * is used.
+     * used together with secureRandomAlgorithm, which must be set too. When not set, the highest-priority provider that
+     * supports the algorithm is used.
      */
     public SSLConfigurationProperties withSecureRandomProvider(String secureRandomProvider) {
         this.secureRandomProvider = secureRandomProvider;

@@ -47,6 +47,18 @@ public class DefaultDumpRoutesStrategyOutputTest extends ContextTestSupport {
         assertThat(folder.list()).containsExactly("dump1.xml");
     }
 
+    @Test
+    public void testFormatIgnoresCase() {
+        DumpRoutesStrategy drs = context.getCamelContextExtension().getContextPlugin(DumpRoutesStrategy.class);
+        drs.setLog(false);
+
+        File folder = testDirectory().resolve("json").toFile();
+        drs.setOutput(folder.getPath());
+        drs.dumpRoutes("JSON");
+
+        assertThat(folder.list()).contains("dump1.json");
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
