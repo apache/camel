@@ -4349,6 +4349,19 @@ Hazelcast server when your application is a Hazelcast client. This is only neede
 A conflict between two threads or nodes is normal with optimistic locking, so it is now logged at `DEBUG` and not at
 `ERROR`.
 
+=== camel-hivemq - a consumer keeps its subscription when the broker keeps its session
+
+[.upgrade-impact-behavior]#Behavior change#
+
+A consumer with `cleanStart=false`, a `clientId` and a `sessionExpiryInterval` (not needed with MQTT 3.1.1) no longer
+unsubscribes when it stops. So the broker stores the QoS 1 and QoS 2 messages that arrive in the meantime, and the
+consumer gets them when it starts again. Before, these messages were lost. They were also lost after the application was
+killed, when the broker sent them before the consumer had subscribed again.
+
+The broker now keeps the subscription until the session expires, which is never with MQTT 3.1.1. To remove it, such as
+before you remove the route or change its `clientId`, connect once with the same `clientId` and `cleanStart=true`. When the
+topic of the route changes, the messages of the old subscription are ignored with a WARN in the log.
+
 === camel-hivemq - the consumer routes messages in arrival order
 
 [.upgrade-impact-behavior]#Behavior change#

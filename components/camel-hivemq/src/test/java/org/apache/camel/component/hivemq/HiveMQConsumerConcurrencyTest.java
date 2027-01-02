@@ -196,6 +196,16 @@ class HiveMQConsumerConcurrencyTest {
         }
 
         @Override
+        public void receive(String topicFilter, Consumer<HiveMQMessage> callback, Executor executor) {
+            // noop
+        }
+
+        @Override
+        public CompletableFuture<?> subscribe(String topicFilter, MqttQos qos) {
+            return CompletableFuture.completedFuture(null);
+        }
+
+        @Override
         public CompletableFuture<?> unsubscribe(String topicFilter) {
             return CompletableFuture.completedFuture(null);
         }

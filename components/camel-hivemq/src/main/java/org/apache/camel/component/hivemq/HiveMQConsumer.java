@@ -17,11 +17,13 @@
 package org.apache.camel.component.hivemq;
 
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import com.hivemq.client.mqtt.datatypes.MqttQos;
 import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
 import org.apache.camel.spi.ExecutorServiceManager;
@@ -65,16 +67,25 @@ public class HiveMQConsumer extends DefaultConsumer {
             parallel = true;
         }
         client = endpoint.createClient();
-        endpoint.connect(client);
-
-        client.subscribe(endpoint.getTopic(), endpoint.getConfiguration().getQos(), this::onMessage, callbackExecutor)
-                .orTimeout(HiveMQConstants.DEFAULT_CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
-                .join();
+        String topic = endpoint.getTopic();
+        MqttQos qos = endpoint.getConfiguration().getQos();
+        CompletableFuture<?> subscribed;
+        if (endpoint.isSessionKept()) {
+            // the broker sends the messages that arrived while this consumer was stopped as soon as it is connected
+            client.receive(topic, this::onMessage, callbackExecutor);
+            endpoint.connect(client);
+            subscribed = client.subscribe(topic, qos);
+        } else {
+            endpoint.connect(client);
+            subscribed = client.subscribe(topic, qos, this::onMessage, callbackExecutor);
+        }
+        subscribed.orTimeout(HiveMQConstants.DEFAULT_CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS).join();
     }
 
     @Override
     protected void doStop() throws Exception {
-        if (client != null && client.isConnected()) {
+        // without the subscription, the broker stores no messages for the session that it keeps
+        if (client != null && client.isConnected() && !endpoint.isSessionKept()) {
             try {
                 client.unsubscribe(endpoint.getTopic())
                         .orTimeout(5, TimeUnit.SECONDS).join();
