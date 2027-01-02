@@ -3,13 +3,10 @@
 
 xref:ROOT:kafka-component.adoc[Back to Kafka Component]
 
-[summary="transacted=true or transactionalId on the producer; commit or abort at end of routing, ProducerFencedException, camel-jta caveats, unique IDs",summary-hash=7f5d7c66]
+[summary="transacted=true or transactionalId on the producer; the transaction commits at the end of routing, or aborts on an exception or RollbackOnly",summary-hash=75e144c6]
 == Kafka Transaction
 
-You need to add `transactionalId=<tx-id>` or `transacted=true` to enable Kafka transactions with the producer.
-The generated ID used by `transacted=true` is based on the endpoint and route IDs; it is not unique across replicas
-of the same application. For read-process-write exactly-once processing, configure an explicit `transactionalId`
-that is unique per producer instance and stable across restarts of that instance.
+To send to Kafka in a transaction, add `transacted=true` or `transactionalId=<tx-id>` to the producer:
 
 [tabs]
 ====
@@ -46,43 +43,73 @@ YAML::
 ----
 ====
 
-At the end of exchange routing, the kafka producer would commit the transaction or abort it if there is an Exception throwing or the exchange is `RollbackOnly`. Since Kafka does not support transactions in multi threads, it will throw `ProducerFencedException` if there is another producer with the same `transaction.id` to make the transactional request.
+Camel ends the transaction when the message has been routed:
 
-It would work with JTA `camel-jta` by using `transacted()` and if it involves some resources (SQL or JMS), which supports XA, then they would work in tandem, where they both will either commit or rollback at the end of the exchange routing. In some cases, if the JTA transaction manager fails to commit (during the 2PC processing), but kafka transaction has been committed before and there is no chance to roll back the changes since the kafka transaction does not support JTA/XA spec. There is still a risk with the data consistency.
+* It commits, when the routing worked.
+* It aborts, when the exchange ends with an exception or is marked as `RollbackOnly`.
 
-When you use the `transacted=true` parameter, the `transactionalId` is made from the endpoint ID and route ID.
-If you want finer control, set the `transactionalId` parameter; use a different ID for each producer endpoint.
-The old style of using `additionalProperties[transactional.id]` is still valid. For exactly-once read-process-write,
-the ID must be unique across application replicas and stable across restarts of the same producer instance; the
-generated endpoint/route ID alone does not meet that requirement.
+To read from Kafka and write to Kafka, so that each record counts exactly once, see
+<<_kafka_exactly_once_read_process_write,Kafka exactly-once>> below.
 
-If both `transacted=true` and `transactionalId` are present, the latter takes precedence.
+[summary="transacted=true makes an ID from endpoint and route, not unique across replicas; transactionalId wins; ProducerFencedException with a shared ID",summary-hash=ca5b24e1]
+=== The transactional ID
 
-[summary="exactlyOnce=true on source and destination, sendOffsetsToTransaction, read_committed; restrictions on batching, split, wireTap, seda; failure handlers",summary-hash=65e32e98]
+Kafka allows only one producer at a time for a transactional ID. When another producer uses the same `transaction.id`,
+the send fails with a `ProducerFencedException`.
+
+[cols="1m,3",options="header"]
+|===
+| Option | The ID
+
+| transacted=true
+| Camel makes it from the endpoint ID and the route ID. It is the same in all replicas of your application.
+
+| transactionalId
+| The ID that you choose. Use a different one for each producer endpoint. When both options are set, this one is used.
+
+| additionalProperties[transactional.id]
+| The older way to set the ID. It still works.
+|===
+
+For exactly-once, you need your own ID, which must be:
+
+* unique for each producer instance, so also different in each replica of the application
+* the same again after a restart of this instance
+
+[summary="camel-jta with transacted(): Kafka and XA resources commit or roll back together, but Kafka has no XA, so data can differ if JTA fails to commit",summary-hash=58f7e715]
+=== Together with a JTA transaction
+
+You can use a Kafka transaction in a route with `transacted()` and `camel-jta`, for example with a database or a JMS
+broker that supports XA. At the end of the routing, both transactions commit, or both roll back.
+
+WARNING: This is not fully safe, as Kafka transactions do not support JTA/XA. Kafka can have committed already when the
+JTA transaction manager fails to commit, in its two-phase commit (2PC). The Kafka transaction can then not be rolled back,
+and the data in the two systems is not consistent.
+
+[summary="exactlyOnce=true on source and destination: options of the source, the destination producer and the readers, with an example",summary-hash=323a891a]
 == Kafka exactly-once (read-process-write)
 
-The Kafka component can atomically commit records produced by a route and the source consumer offsets. This is an
-opt-in feature for Kafka-to-Kafka routes.
+A route can read from one topic and write to another one, and commit both together: the records that it wrote, and the
+offset of the record that it read. This is for routes from Kafka to Kafka, and you must turn it on.
 
 image::ROOT:kafka-transactions.svg["A route with exactlyOnce=true reads a record from topic in and writes to topic out. The Kafka transaction holds two things: write the record to topic out, and commit the offset of topic in. When all steps work, both are committed. When a step fails and no error handler handles it, the transaction is aborted, neither is committed, and the record is read again",760]
 
-Configure `exactlyOnce=true` on both Kafka endpoints:
+Set `exactlyOnce=true` on both Kafka endpoints, and these options:
 
-* Source consumer: `exactlyOnce=true`, `allowManualCommit=true`, `autoCommitEnable=false` and
-  `breakOnFirstError=true`. Automatic commits are disabled. A transactional destination producer commits the source
-  offsets with its output records; when a successful route branch does not use a Kafka producer (for example, a filter
-  drops the record), Camel commits the source offset directly on the polling consumer thread.
-* Destination producer: `exactlyOnce=true` and an explicit `transactionalId`
-  (or `additionalProperties[transactional.id]`).
-  `transacted=true` alone is not sufficient in this mode. Treat the configured `transactionalId` as a base ID: Camel
-  appends the owning route ID when it creates the producer (`<base>-<routeId>`). This gives separate producer instances
-  created for the same sink URI in different routes distinct Kafka transactional IDs. Configure an explicit, stable
-  `routeId` for each route, and choose a base `transactionalId` that is unique to this Camel runtime instance and
-  stable across restarts. The base ID must still differ across application replicas; the route suffix does not make two
-  different Camel instances globally unique. The producers of the same sink URI that end up with the same transactional
-  ID, such as two steps of a route that send to it, share one Kafka producer, because a second Kafka producer with the
-  same ID would fence the first one.
-* Consumers reading the destination topic: `isolation.level=read_committed`.
+[cols="1,3",options="header"]
+|===
+| Where | Options
+
+| The consumer of the route
+| `exactlyOnce=true`, `groupId`, `allowManualCommit=true`, `autoCommitEnable=false` and `breakOnFirstError=true`
+
+| The producer in the route
+| `exactlyOnce=true` and `transactionalId` (or `additionalProperties[transactional.id]`). `transacted=true` alone is not
+enough
+
+| Every consumer that reads the destination topic
+| `isolation.level=read_committed`. In Camel, this is the option `isolationLevel`
+|===
 
 [source,java]
 ----
@@ -90,47 +117,94 @@ from("kafka:in?groupId=my-group&exactlyOnce=true&allowManualCommit=true&autoComm
     .to("kafka:out?exactlyOnce=true&transactionalId={{orders.kafka.transactional-id}}");
 ----
 
-The manual-commit token is used by Camel to capture source offset metadata; do not call its `commit()` method in
-this mode. The consumer group metadata is captured on the Kafka polling thread and retained in an exchange property,
-so `removeHeaders("*")` or replacing the message does not discard the source offsets. The producer sends the offsets
-to the transaction with `sendOffsetsToTransaction` immediately before `commitTransaction`. The metadata must belong
-to one consumer group generation; a rebalance before the transaction commits causes Kafka to reject the stale
-generation and the transaction is recovered as a failure. Kafka brokers must be version 2.5 or later to support the
-full `ConsumerGroupMetadata` fencing information.
+If another application writes the source topic in transactions, also set `isolation.level=read_committed` on the consumer
+of the route.
 
-The source endpoint must use an explicit, non-blank `groupId`, must not configure `offsetRepository`, and must use
-`consumersCount=1`. The built-in synchronous and asynchronous manual-commit factories are supported. A custom
-`KafkaManualCommitFactory` is not supported because Camel needs the record offset, leader epoch and poll-thread-captured
-group metadata. `batching=true`, `consumersCount` greater than one, `seekTo`, and a `ResumeStrategy` are rejected on the
-source: batching can span consumer group generations, while seek/resume policies can reposition the consumer past
-uncommitted records. Configure the source and destination endpoints against the *same Kafka cluster*; cross-cluster
-offset commits are not supported. Streaming mode currently runs one source record per transaction.
-For throughput, tune the Kafka producer's `batch.size` and `linger.ms` options; do not enable consumer `batching`
-with exactly-once mode. To publish to several output topics in one transaction, use one exactly-once producer endpoint
-and set the `CamelKafkaOverrideTopic` header for each output record rather than routing to multiple Kafka producer
-endpoints.
+Each record has its own transaction:
 
-`breakOnFirstError=true` is required so a failed record is replayed from the last committed offset. If the input topic
-is itself written transactionally, configure `isolation.level=read_committed` on the source consumer as well.
+* When the route sends to Kafka, the producer commits the offset together with the records that it wrote.
+* When the route works and sends nothing to Kafka, for example because a filter drops the record, Camel commits the offset
+alone.
+* When the route fails and nothing handles this, the transaction is aborted. The consumer reads the record again from the
+last committed offset. This is why `breakOnFirstError=true` is required. For failures that are handled, see
+<<_when_a_record_fails,When a record fails>>.
 
-Exactly-once mode supports one Kafka source and one exactly-once producer transaction for the normal source route.
-A Kafka producer used by the normal route must set `exactlyOnce=true`; a non-transactional or ordinary transactional
-destination is rejected as a source-claim failure when the exchange is processed, not during route startup. This is
-not a Kafka send failure: even if an error handler consumes the rejection, the source transaction is aborted and the
-source record is replayed rather than skipped. A Kafka producer used as the destination of the selected
-failure handler is supported as a separate case. This includes a `deadLetterChannel` destination and
-an `onException(...).handled(true)` destination. Sends inside a `doCatch` body are local recovery and remain in the normal source-output transaction; they
-may use the source producer, including when it is the first Kafka producer to claim the source offsets. Sends after
-the `doCatch` block are also normal route sends. Sends made by an `onException(...).continued(true)` failure
-processor are classified as failure-handler deliveries. Sends in the original route after the `continued(true)`
-handler returns are normal route sends. If a source-output transaction is already open, a failure-handler Kafka
-destination, including one used by `onException(...).continued(true)`, must use a separate producer; an exactly-once
-failure-handler destination must have a different `transactionalId` from the source-output producer.
-Split/wireTap child copies cannot claim source metadata: a split that sends from each child without aggregating back to
-the parent is rejected and the source record is replayed. A split or multicast can be used when it aggregates back to
-the original parent exchange and the Kafka destination is invoked only after aggregation completes. For example, the
-split children can be aggregated into a list and the parent exchange can publish each list item as a Kafka record in
-one transaction:
+WARNING: Only Kafka is in the transaction. When the route also writes to a database or calls another system, this is not
+rolled back, and it can happen again when the record is read again.
+
+[summary="Camel appends the route ID to transactionalId (base-routeId); set a fixed routeId, a base ID per instance, and another ID per endpoint URI",summary-hash=cfdaac8c]
+=== The transactional ID for exactly-once
+
+Camel adds the route ID to the `transactionalId` that you set: `<base>-<routeId>`. So two routes that send to the same
+URI have different IDs.
+
+* Set a `routeId` on each route, so that it does not change.
+* Choose a `transactionalId` that is unique for this running instance of your application, and the same after a restart.
+The route ID does not make it different between replicas.
+* Steps that send to the same URI with the same resulting ID, such as two steps of one route, share one Kafka producer. A
+second Kafka producer with this ID would fence the first one.
+
+[summary="What the exactly-once consumer requires or rejects: groupId, consumersCount=1, batching, seekTo, ResumeStrategy, offsetRepository; broker 2.5",summary-hash=3c45d55b]
+=== Requirements
+
+The route does not start when the consumer has one of these:
+
+[cols="2,3",options="header"]
+|===
+| On the consumer | Why
+
+| No `groupId`, or a blank one
+| The offsets belong to a consumer group that stays the same.
+
+| `batching=true`
+| A batch can have records from before and after a rebalance.
+
+| `consumersCount` greater than 1
+| Only one consumer is supported.
+
+| `seekTo`, or a `ResumeStrategy`
+| They can move the consumer past records that are not committed.
+
+| `offsetRepository`
+| The offsets are committed in Kafka.
+
+| Your own `KafkaManualCommitFactory`
+| Camel needs data from its own ones. The built-in synchronous and asynchronous factories both work.
+|===
+
+Also:
+
+* The consumer and the producer must use the *same Kafka cluster*. Offsets cannot be committed in another cluster.
+* The Kafka brokers must be version 2.5 or later.
+* Do not call `commit()` of the `CamelKafkaManualCommit` header. Camel commits the offset, and the header is only there
+because Camel needs the data of the record.
+* You can use `removeHeaders("*")` or replace the message. Camel keeps the offset outside the message.
+* When a rebalance happens before the commit, Kafka rejects the commit. This counts as a failure, and the record is read
+again.
+
+[summary="All sends of an exactly-once route use one producer; CamelKafkaOverrideTopic for several topics; one transaction at a time; batch.size, linger.ms",summary-hash=61b23c27]
+=== Send to several topics, and throughput
+
+All Kafka sends of the route must be in one transaction, so they must use the same exactly-once producer. To write to
+several topics, use one Kafka endpoint, and set the header `CamelKafkaOverrideTopic` for each record. Do not use several
+Kafka endpoints.
+
+A producer without `exactlyOnce=true` is rejected, also when it has transactions of its own. This is checked when a
+record comes to it, and not at startup. The transaction is then aborted and the record is read again, even if an error
+handler handles the exception. The only exception to this rule is an endpoint for failures, see
+<<_send_failed_records_to_kafka,Send failed records to Kafka>>.
+
+An exactly-once producer can have only one transaction at a time. When a second message comes to it during a transaction,
+the send fails. So let only one message at a time go to a producer that is shared.
+
+For more throughput, tune the options `batch.size` and `linger.ms` of the Kafka producer. Do not turn on `batching` on the
+consumer.
+
+[summary="Exactly-once with Splitter or Multicast: aggregate the parts and send from the parent exchange; example with groupedBody",summary-hash=2005df0f]
+=== Split and Multicast
+
+Send to Kafka after the parts have been aggregated, and not from each part. In this example, the parts become a list. The
+route then sends each item of the list as one Kafka record, all in one transaction:
 
 [source,java]
 ----
@@ -141,85 +215,156 @@ from("kafka:in?groupId=orders&exactlyOnce=true&allowManualCommit=true&autoCommit
     .to("kafka:out?exactlyOnce=true&transactionalId=orders-out");
 ----
 
-Do not place an asynchronous hand-off between the Kafka source and the exactly-once producer. The component
-tracks sends made by the original source exchange to the following asynchronous endpoint schemes: `seda`, `vm`,
-`disruptor`, `disruptor-vm`, and `reactive-streams`, but marks a hand-off only when the target route can reach Kafka.
-If one of these endpoints is reached before an exactly-once Kafka producer claims the source offsets and its target
-route can reach Kafka, the source record is replayed instead of committing its offset directly. A statically non-Kafka
-target, such as a SEDA route to a local audit processor, does not mark the source exchange and does not by itself
-prevent an offset-only commit. Unresolved `direct` or asynchronous targets, Kamelet targets, and target route graphs
-containing `RecipientList`, `RoutingSlip`, `DynamicRouter`, or `toD` are conservatively treated as potentially
-Kafka-directed. A filtered record handed to one of these targets is replayed rather than directly committed, because
-Camel cannot prove that the target avoids Kafka. The hand-off marker is stored on the shared source metadata, so a
-copied exchange cannot hide a Kafka-directed hand-off from the original source exchange. Dynamic EIPs in the source
-route are not rejected merely because they appear in the route; the component records the endpoint actually reached
-by the exchange.
+A part of a Splitter or a Wire Tap is a copy of the message, and cannot commit the offset. When each part sends to Kafka
+and the parts are not aggregated, the sends are rejected, and the record is read again.
 
-The event notifier is registered at CamelContext scope while at least one exactly-once source consumer is active.
-Registration is reference-counted and removed when the final such consumer stops. Because Camel dispatches sending
-events at context scope, sends on unrelated routes still incur per-send event-notification dispatch overhead. The
-notifier returns immediately for exchanges without exactly-once Kafka metadata, avoiding endpoint URI inspection
-and Kafka-specific hand-off bookkeeping for those exchanges, but it cannot avoid the underlying event dispatch.
+[summary="seda, vm, disruptor, reactive-streams and wireTap in an exactly-once route: allowed when the target cannot reach Kafka, else replay or no start",summary-hash=02575a0a]
+=== Other threads and Wire Tap
 
-A `wireTap` that can reach a Kafka producer is not supported for exactly-once sources. A WireTap runs on a copied
-exchange and cannot join the source producer transaction. The component validates WireTap targets before source
-polling begins, follows direct and asynchronous route endpoints (including sub-routes reached from the source route),
-and rejects targets that can reach Kafka. `RecipientList`, `RoutingSlip`, `DynamicRouter`, `toD`, and
-dynamic WireTap URIs inside a WireTap target are rejected conservatively because their destinations cannot be
-established safely at startup. Kamelet targets and unresolved `direct` or asynchronous targets are also treated as
-potentially Kafka-directed rather than assumed safe. A WireTap whose complete, resolvable target graph is statically
-non-Kafka is allowed. Use a synchronous Kafka destination on the original source exchange instead. Only one
-exactly-once transaction may be active on a destination producer at a time; serialize processing before a shared
-producer. The feature does not make unrelated external resources transactional.
+Do not put an asynchronous endpoint between the Kafka consumer and the exactly-once producer. These are `seda`, `vm`,
+`disruptor`, `disruptor-vm` and `reactive-streams`. Send to Kafka from the route that reads the record, or from a route
+that it calls with `direct`.
 
+You can use an asynchronous endpoint or a Wire Tap for other work, such as a `seda` route that writes an audit log. Its
+routes must then not be able to reach Kafka:
 
-A Kafka send failure is not retried inside the already-open exactly-once unit of work. If Camel's error handler
-attempts redelivery before that transaction completes, the destination producer rejects the retry and marks the
-exchange rollback-only. The whole output transaction is aborted. Without a handler that completes the failure,
-`breakOnFirstError=true` replays the source record in a new unit of work and transaction. This avoids restarting the
-transaction in place: Camel resumes at the failed route step, which would otherwise discard output from earlier route
-steps without replaying those steps. `maximumRedeliveries` may cause Camel to invoke the failed route step again, but
-each in-transaction retry is rejected; the Kafka send is not retried in a fresh transaction. After those rejected attempts,
-a failure handler such as a `deadLetterChannel` or an `onException(...).handled(true)` clause can handle the original
-failure. When a supported non-Kafka failure-handler delivery succeeds, Camel skips the source record using the offset-only
-transaction described below. With `maximumRedeliveries(2)`, for example, the first retry is rejected, which marks the
-exchange rollback-only and ends the redeliveries, and the failure-handler destination is invoked once; there is no new
-Kafka send attempt.
+[cols="1,3",options="header"]
+|===
+| In the route | What happens when the target can reach Kafka
 
-Any later send through the source producer in that transaction is rejected the same way, also one that is not a
-redelivery, such as a second send in a `loop` or in another `doTry` block. When a `doCatch` catches such a rejected
-send, in the route of the send or in a route that called it from a `doTry` (for example with `direct`), the failure is
-handled too, and Camel skips the source record using the offset-only transaction. To replay the record instead, throw
-the exception again in the `doCatch` block, or end it with `rollback()`: `markRollbackOnly()` is not told apart from
-the rejected send.
+| Asynchronous endpoint
+| If no exactly-once producer has started its transaction for the record before, Camel does not commit the offset, and
+reads the record again. This is also so when a copy of the message goes to the endpoint.
 
-When a Kafka send failure, or another route failure, is handled successfully while the source-output transaction is
-already open, Camel aborts the source-output transaction and commits only the source offsets in a new transaction. This
-intentionally skips the source record only after the failure-handler delivery completes successfully. A Kafka destination
-invoked by the selected failure handler, including an `onException(...).handled(true)` output, is supported: a
-non-transactional Kafka producer must complete its send successfully, or an exactly-once Kafka producer must commit
-its own transaction, before the source offset-only transaction can commit. If the source-output producer is already
-active, the failure-handler Kafka destination must use a different producer transaction; an exactly-once
-failure-handler destination must have a different `transactionalId` from the source-output producer. Reusing the
-source producer would put the failure-handler record in the transaction that is aborted.
+| Wire Tap
+| The route does not start. A Wire Tap uses a copy of the message, which cannot be in the transaction.
+|===
 
-If a Kafka failure-handler destination is the first exactly-once producer to claim the source offsets (no
-source-output producer has started yet), its transaction commits the failure-handler record and source offsets
-together. If a non-transactional Kafka failure-handler destination is used before any source producer transaction has
-started, the source offset is committed directly only after the failure-handler send succeeds. A failed Kafka
-failure-handler send or failed failure-handler transaction is always treated as a failure that requires source replay,
-even when the selected failure handler handles its own delivery exception. With a `deadLetterChannel`, consider
-setting `deadLetterHandleNewException=false` so a failure while delivering to the DLQ is propagated rather than
-handled by the DLC's default behavior.
+[summary="Which targets count as able to reach Kafka: kafka, kamelet, unknown direct or seda targets, and routes with toD, recipientList, routingSlip",summary-hash=2b9df8cc]
+==== When a target counts as Kafka
 
-The producer of the dead letter URI of a `deadLetterChannel` does not belong to a route, so Camel does not append a
-route ID to its `transactionalId`. The dead letter channels of the steps of a route, and of the routes that use the
-same error handler, share one Kafka producer with that ID, and a Kafka producer runs one transaction at a time. When
-routes that run at the same time send to the same DLQ, give each route a dead letter URI with its own `transactionalId`.
+Camel follows the `direct` and the asynchronous endpoints from route to route. For a Wire Tap, it also checks the routes
+that your route calls. When Camel cannot know where a message goes, it takes the target as one that can reach Kafka:
 
-When a Kafka failure-handler destination is a secondary send after the source-output transaction has started,
-the failure-handler Kafka delivery and the source offset-only commit are separate transactions, not one atomic
-transaction. If the failure-handler delivery succeeds but the source offset-only transaction cannot commit (for
-example, because of a rebalance, broker failure, or process crash), the source record is replayed and the failure
-handler may run again. Use an idempotent DLQ consumer or deduplication key when duplicate dead-letter deliveries
-are not acceptable.
+* a Kamelet
+* a `direct` or asynchronous endpoint for which Camel finds no route
+* a route that has a `RecipientList`, `RoutingSlip`, `DynamicRouter` or `toD`
+* a Wire Tap with a dynamic URI
+
+So a record that a filter drops is read again, and not committed, when it was given to such a target before.
+
+In the route that reads from Kafka, you can use these dynamic EIPs. Camel looks at the endpoint that the message really
+goes to.
+
+[summary="While an exactly-once consumer runs, each send in the whole CamelContext has a small extra cost, as Camel sends an event for it",summary-hash=35fcc07c]
+==== Cost for other routes
+
+While an exactly-once consumer is running, Camel creates an event for each send to an endpoint, in all routes of the
+CamelContext. This takes a little time for each send, also in routes without Kafka. It ends when the last exactly-once
+consumer stops.
+
+[summary="Table of what happens to output and offset when an exactly-once record fails: not handled, handled, doCatch, continued",summary-hash=fc3931cf]
+=== When a record fails
+
+What happens depends on who handles the failure. _Open_ means that the route has sent to Kafka before, so that there is a
+transaction.
+
+[cols="2,1,3",options="header"]
+|===
+| The failure | Transaction | What happens to the record
+
+| Nothing handles it
+| Open or not
+| The output is aborted, and the offset is not committed. The record is read again.
+
+| A `deadLetterChannel` or `onException(...).handled(true)` handles it, and its steps work
+| Open
+| The output is aborted. Then Camel commits only the offset, in a new transaction. *The record is skipped.*
+
+| The same
+| Not open
+| Camel commits only the offset. *The record is skipped.*
+
+| A `doCatch` or `continued(true)` handles a failed send to Kafka
+| Open
+| The output is aborted, and the record is skipped, as above.
+
+| A `doCatch` or `continued(true)` handles another failure, such as one of a bean
+| Open or not
+| The route goes on as usual. At the end, the output and the offset are committed.
+|===
+
+[summary="No redelivery of a failed Kafka send inside the transaction: maximumRedeliveries is rejected; the record is read again or the handler gets it",summary-hash=c78aa351]
+=== When a send to Kafka fails
+
+Camel does not repeat a failed send in the same transaction, and also not in a new one. The output of the earlier steps
+would be lost, as Camel repeats only the step that failed. So `maximumRedeliveries` does not help here:
+
+. The send fails.
+. With redelivery, Camel calls the step again. The producer rejects this, without a new send to Kafka, and marks the exchange as rollback
+only. This ends the redeliveries, also with `maximumRedeliveries(2)`.
+. The whole output transaction is aborted.
+. When a `deadLetterChannel` or an `onException(...).handled(true)` handles the failure, it is called once, and the record
+is skipped. Otherwise the record is read again, and the route starts from the beginning with a new transaction.
+
+Every later send with this producer in the same transaction is rejected too, for example a second send in a `loop` or in
+another `doTry` block.
+
+[summary="Exactly-once and doTry/doCatch: sends in doCatch are normal sends; catching a failed or rejected send skips the record; how to replay it",summary-hash=5c3acb9c]
+=== doTry and doCatch
+
+Sends in a `doCatch` block, and after it, are normal sends of the route. They are in the same transaction, and use the
+same producer. They can also be the first ones of the transaction.
+
+WARNING: When a `doCatch` catches a send that failed or was rejected, the failure counts as handled, and *Camel skips the
+record*. This is so in the route of the send, and in a route that called it from a `doTry`, for example with `direct`.
+
+To read the record again instead, throw the exception again in the `doCatch` block, or end the block with `rollback()`. Do
+not use `markRollbackOnly()` for this: after a rejected send, Camel cannot tell it apart, and skips the record.
+
+[summary="Dead letter topic with exactly-once: own transactionalId, one or two transactions, duplicates; a failed delivery always replays the record",summary-hash=63f1c8f6]
+=== Send failed records to Kafka
+
+The `deadLetterChannel`, and the steps of `onException` with `handled(true)` or `continued(true)`, may send to Kafka with
+a producer of their own. It can be exactly-once, or a producer without transactions:
+
+[cols="1,2,2",options="header"]
+|===
+| Transaction of the route | Exactly-once producer for failures | Producer without transactions
+
+| Not open
+| One transaction has the failed record and the offset.
+| The offset is committed after the send has worked.
+
+| Open
+| The producer commits its own transaction. Then the offset is committed in another one.
+| The offset is committed in its own transaction, after the send has worked.
+|===
+
+* *Use another `transactionalId` than the route.* With the same producer, the failed record would be in the transaction
+that is aborted. Camel rejects this, and the record is read again.
+* *When the send of the failed record fails, the record is always read again*, even if the error handler handles this
+exception too.
+* With `continued(true)`, the sends after the `onException` steps are normal sends of the route again.
+
+[summary="A failed record can be in the dead letter topic twice, when the offset is not committed in the same transaction; use an idempotent consumer",summary-hash=c12064bb]
+==== Duplicates in the dead letter topic
+
+When the failed record and the offset are not in one transaction, Camel can send the record and then fail to commit the
+offset. This can be because of a rebalance, a broker failure or a crash. The record is then read again, and the error
+handler may run again.
+
+If duplicates are a problem, let the consumer of the dead letter topic find them by a key, such as with an
+xref:eips:idempotentConsumer-eip.adoc[Idempotent Consumer].
+
+[summary="deadLetterHandleNewException=false so that a record is not lost when the dead letter endpoint fails; one transactionalId per route for a shared DLQ",summary-hash=df0ebb85]
+==== Settings of the Dead Letter Channel
+
+Set `deadLetterHandleNewException=false`. By default, the Dead Letter Channel also handles a failure of its own endpoint.
+When this endpoint is not Kafka, such as a JMS queue, *the record is then lost*. See
+xref:eips:dead-letter-channel.adoc[Dead Letter Channel].
+
+The producer of the dead letter URI does not belong to a route. So Camel does not add a route ID to its
+`transactionalId`. All steps of a route, and all routes with the same error handler, share one Kafka producer for it, which
+can have only one transaction at a time. When several routes run at the same time, give each route a dead letter URI with
+its own `transactionalId`.
