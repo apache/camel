@@ -19,6 +19,8 @@ package org.apache.camel.component.iggy;
 import java.io.Closeable;
 import java.math.BigInteger;
 import java.time.Duration;
+import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -32,6 +34,8 @@ import org.apache.camel.Producer;
 import org.apache.camel.component.iggy.client.IggyClientFactory;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.iggy.client.blocking.IggyBaseClient;
+import org.apache.iggy.consumergroup.ConsumerGroupAssignment;
+import org.apache.iggy.identifier.ConsumerId;
 import org.apache.iggy.identifier.StreamId;
 import org.apache.iggy.identifier.TopicId;
 import org.apache.iggy.message.Partitioning;
@@ -146,6 +150,8 @@ public class IggyMockClientTest {
     @Test
     void testManualCommitStartsAtOffsetZeroByDefault() throws Exception {
         IggyBaseClient client = newClient();
+        when(client.consumerGroups().syncConsumerGroup(any(StreamId.class), any(TopicId.class), any(ConsumerId.class)))
+                .thenReturn(Optional.of(new ConsumerGroupAssignment(1, List.of(0L))));
         AtomicReference<PollingStrategy> strategy = new AtomicReference<>();
         CountDownLatch polled = new CountDownLatch(1);
         when(client.messages().pollMessages(any(StreamId.class), any(TopicId.class), any(), any(), any(), any(),

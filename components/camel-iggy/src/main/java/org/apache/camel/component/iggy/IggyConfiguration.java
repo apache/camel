@@ -118,12 +118,13 @@ public class IggyConfiguration implements Cloneable {
     private String clientTransport = "TCP"; // There may be QUIC in the future
     @UriParam(label = "consumer", defaultValue = "true",
               description = "Whether the server stores the offset of the consumer group when it returns the polled messages,"
-                            + " before the route processes them. If false, the consumer polls from startingOffset and keeps"
-                            + " the offset in memory only, so it starts again from startingOffset after a restart.")
+                            + " before the route processes them. If false, the consumer polls each partition from"
+                            + " startingOffset and keeps the offsets in memory only, so it starts again from startingOffset"
+                            + " after a restart.")
     private boolean autoCommit = true;
     @UriParam(label = "consumer", defaultValue = "0",
-              description = "The offset of the first message that the consumer polls when autoCommit is false. 0 is the first"
-                            + " message of the partition.")
+              description = "The offset of the first message that the consumer polls from each partition when autoCommit is"
+                            + " false. 0 is the first message of the partition.")
     private Long startingOffset = 0L;
     @UriParam(label = "security", defaultValue = "false",
               description = "Whether the client connects to the Iggy server over TLS.")
@@ -396,8 +397,8 @@ public class IggyConfiguration implements Cloneable {
 
     /**
      * Whether the server stores the offset of the consumer group when it returns the polled messages, before the route
-     * processes them. If false, the consumer polls from startingOffset and keeps the offset in memory only, so it
-     * starts again from startingOffset after a restart.
+     * processes them. If false, the consumer polls each partition from startingOffset and keeps the offsets in memory
+     * only, so it starts again from startingOffset after a restart.
      */
     public void setAutoCommit(boolean autoCommit) {
         this.autoCommit = autoCommit;
@@ -408,8 +409,8 @@ public class IggyConfiguration implements Cloneable {
     }
 
     /**
-     * The offset of the first message that the consumer polls when autoCommit is false. 0 is the first message of the
-     * partition.
+     * The offset of the first message that the consumer polls from each partition when autoCommit is false. 0 is the
+     * first message of the partition.
      */
     public void setStartingOffset(Long startingOffset) {
         this.startingOffset = startingOffset;

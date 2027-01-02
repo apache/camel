@@ -397,8 +397,9 @@ public interface IggyEndpointBuilderFactory {
         /**
          * Whether the server stores the offset of the consumer group when it
          * returns the polled messages, before the route processes them. If
-         * false, the consumer polls from startingOffset and keeps the offset in
-         * memory only, so it starts again from startingOffset after a restart.
+         * false, the consumer polls each partition from startingOffset and
+         * keeps the offsets in memory only, so it starts again from
+         * startingOffset after a restart.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -415,8 +416,9 @@ public interface IggyEndpointBuilderFactory {
         /**
          * Whether the server stores the offset of the consumer group when it
          * returns the polled messages, before the route processes them. If
-         * false, the consumer polls from startingOffset and keeps the offset in
-         * memory only, so it starts again from startingOffset after a restart.
+         * false, the consumer polls each partition from startingOffset and
+         * keeps the offsets in memory only, so it starts again from
+         * startingOffset after a restart.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -598,8 +600,9 @@ public interface IggyEndpointBuilderFactory {
             return this;
         }
         /**
-         * The offset of the first message that the consumer polls when
-         * autoCommit is false. 0 is the first message of the partition.
+         * The offset of the first message that the consumer polls from each
+         * partition when autoCommit is false. 0 is the first message of the
+         * partition.
          * 
          * The option is a: <code>java.lang.Long</code> type.
          * 
@@ -614,8 +617,9 @@ public interface IggyEndpointBuilderFactory {
             return this;
         }
         /**
-         * The offset of the first message that the consumer polls when
-         * autoCommit is false. 0 is the first message of the partition.
+         * The offset of the first message that the consumer polls from each
+         * partition when autoCommit is false. 0 is the first message of the
+         * partition.
          * 
          * The option will be converted to a <code>java.lang.Long</code> type.
          * 
