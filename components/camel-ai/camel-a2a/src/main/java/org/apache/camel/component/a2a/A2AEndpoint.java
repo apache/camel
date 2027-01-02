@@ -29,6 +29,8 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Supplier;
 
 import javax.net.ssl.SSLContext;
@@ -165,7 +167,8 @@ public class A2AEndpoint extends DefaultEndpoint {
     @Metadata(required = true,
               description = "Where the agent card comes from: a JSON file on the classpath (classpath:) or in the file"
                             + " system (file:), an http:// or https:// URL that the endpoint downloads the card from when"
-                            + " it starts, or a plain name, which is the agent name when no card gives one. A URL that"
+                            + " it starts (the producer with the first message when lazyStartProducer is true), or a plain"
+                            + " name, which is the agent name when no card gives one. A URL that"
                             + " does not end with .json gets the path /.well-known/agent-card.json. The consumer serves"
                             + " the card as its own. The producer calls the URL that the card gives for protocolBinding,"
                             + " or this URL without the well-known path when the card gives none or when apiKey,"
@@ -177,6 +180,8 @@ public class A2AEndpoint extends DefaultEndpoint {
 
     private volatile AgentCard resolvedCard;
     private volatile AgentCard consumerCard;
+    private volatile boolean cardPending;
+    private final Lock cardLock = new ReentrantLock();
     private A2AProtocol protocol;
     private A2ATaskStore taskStore;
     private boolean taskStoreOwned;
@@ -236,20 +241,16 @@ public class A2AEndpoint extends DefaultEndpoint {
             }
             clientKeyManagersConfigured = parameters != null && parameters.getKeyManagers() != null;
 
-            // 1. Load card from file/classpath/URL
+            // 1-2. Load and resolve the card, but do not call a remote agent yet when the producer is started lazy.
+            // The endpoint is started before its producer or consumer is created, so a consumer loads the card itself.
             discoveryClient = createHttpClient(HttpClient.Redirect.NEVER, sslContext);
-            AgentCardLoader loader = new AgentCardLoader(
-                    discoveryClient,
-                    Duration.ofMillis(configuration.getConnectTimeout()));
-            AgentCard fileCard = loader.load(agentCardSource,
-                    (uri, session) -> clientCertificateByOrigin.put(httpsOrigin(uri),
-                            Suppliers.constant(session.getLocalPrincipal() != null)));
-
-            // 2. Resolve card with layered precedence: file < bean < URI params
-            AgentCard declared = AgentCardResolver.merge(fileCard, configuration.getAgentCard(), agentCardSource,
-                    configuration.getName(), configuration.getDescription(), configuration.getVersion());
-            resolvedCard = AgentCardResolver.withDefaultInterface(declared, A2AConstants.PROTOCOL_REST);
-            consumerCard = AgentCardResolver.withDefaultInterface(declared, configuration.getProtocolBinding());
+            if (isLazyStartProducer() && AgentCardLoader.isUrl(agentCardSource)) {
+                resolvedCard = null;
+                consumerCard = null;
+                cardPending = true;
+            } else {
+                loadCard();
+            }
 
             // 3. Create protocol
             // TODO: Consider a registry-based ProtocolFactory when a third protocol binding is added.
@@ -318,6 +319,40 @@ public class A2AEndpoint extends DefaultEndpoint {
         super.doStop();
     }
 
+    /**
+     * Loads the card that was not loaded when the endpoint started, as lazyStartProducer is true. When it fails, the
+     * next call tries again.
+     */
+    void loadPendingCard() throws Exception {
+        if (cardPending) {
+            cardLock.lock();
+            try {
+                if (cardPending) {
+                    loadCard();
+                    cardPending = false;
+                }
+            } finally {
+                cardLock.unlock();
+            }
+        }
+    }
+
+    private void loadCard() throws Exception {
+        // 1. Load card from file/classpath/URL
+        AgentCardLoader loader = new AgentCardLoader(
+                discoveryClient,
+                Duration.ofMillis(configuration.getConnectTimeout()));
+        AgentCard fileCard = loader.load(agentCardSource,
+                (uri, session) -> clientCertificateByOrigin.put(httpsOrigin(uri),
+                        Suppliers.constant(session.getLocalPrincipal() != null)));
+
+        // 2. Resolve card with layered precedence: file < bean < URI params
+        AgentCard declared = AgentCardResolver.merge(fileCard, configuration.getAgentCard(), agentCardSource,
+                configuration.getName(), configuration.getDescription(), configuration.getVersion());
+        resolvedCard = AgentCardResolver.withDefaultInterface(declared, A2AConstants.PROTOCOL_REST);
+        consumerCard = AgentCardResolver.withDefaultInterface(declared, configuration.getProtocolBinding());
+    }
+
     HttpClient getHttpClient() {
         return httpClient;
     }
@@ -328,11 +363,11 @@ public class A2AEndpoint extends DefaultEndpoint {
 
     /**
      * Where the agent card comes from: a JSON file on the classpath (classpath:) or in the file system (file:), an
-     * http:// or https:// URL that the endpoint downloads the card from when it starts, or a plain name, which is the
-     * agent name when no card gives one. A URL that does not end with .json gets the path /.well-known/agent-card.json.
-     * The consumer serves the card as its own. The producer calls the URL that the card gives for protocolBinding, or
-     * this URL without the well-known path when the card gives none or when apiKey, bearerToken, oauthProfile or TLS
-     * key managers are configured.
+     * http:// or https:// URL that the endpoint downloads the card from when it starts (the producer with the first
+     * message when lazyStartProducer is true), or a plain name, which is the agent name when no card gives one. A URL
+     * that does not end with .json gets the path /.well-known/agent-card.json. The consumer serves the card as its own.
+     * The producer calls the URL that the card gives for protocolBinding, or this URL without the well-known path when
+     * the card gives none or when apiKey, bearerToken, oauthProfile or TLS key managers are configured.
      */
     public void setAgentCardSource(String agentCardSource) {
         this.agentCardSource = agentCardSource;
@@ -342,7 +377,10 @@ public class A2AEndpoint extends DefaultEndpoint {
         return configuration;
     }
 
-    /** The resolved card used by producers, including the REST fallback for a legacy URL. */
+    /**
+     * The resolved card used by producers, including the REST fallback for a legacy URL. It is <tt>null</tt> until the
+     * first message when the card is downloaded from a URL and lazyStartProducer is true.
+     */
     public AgentCard getResolvedCard() {
         return resolvedCard;
     }
@@ -468,6 +506,7 @@ public class A2AEndpoint extends DefaultEndpoint {
             httpClientExecutor = null;
         }
         clientCertificateByOrigin.clear();
+        cardPending = false;
         protocol = null;
         authHandler = null;
         extensionHandlers = Map.of();

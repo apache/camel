@@ -84,6 +84,8 @@ public class A2AProducer extends DefaultProducer {
 
     @Override
     public void process(Exchange exchange) throws Exception {
+        endpoint.loadPendingCard();
+
         A2AOperations operationType = resolveOperation(exchange);
         LOG.debug("Resolved operationType={}, header={}", operationType,
                 exchange.getMessage().getHeader(A2AConstants.OPERATION));

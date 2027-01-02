@@ -75,13 +75,15 @@ class A2AProducerTlsTest extends CamelTestSupport {
         servers.forEach(server -> server.stop(0));
     }
 
-    @Test
-    void endpointClientKeyAuthenticatesDiscoveryAndOperation() throws Exception {
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    void endpointClientKeyAuthenticatesDiscoveryAndOperation(boolean lazyStartProducer) throws Exception {
         URI agent = startAgent(true);
         SSLContextParameters client = tls("client");
         client.setCertAlias("client");
         context.getRegistry().bind("client", client);
-        String result = template.requestBody("a2a:" + agent + "?sslContextParameters=#client", "hello", String.class);
+        String result = template.requestBody(
+                "a2a:" + agent + "?sslContextParameters=#client&lazyStartProducer=" + lazyStartProducer, "hello", String.class);
 
         assertThat(result).isEqualTo("authenticated");
         assertThat(peers).containsExactly("CN=camel-client", "CN=camel-client");

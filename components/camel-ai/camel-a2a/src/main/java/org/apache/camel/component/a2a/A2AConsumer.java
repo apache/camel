@@ -136,6 +136,7 @@ public class A2AConsumer extends DefaultConsumer {
     protected void doStart() throws Exception {
         super.doStart();
 
+        getEndpoint().loadPendingCard();
         AgentCard card = getEndpoint().getConsumerCard();
         String agentName = card != null ? card.getName() : "unknown";
         LOG.debug("A2A Consumer starting for agent: {}", agentName);

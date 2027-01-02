@@ -2205,7 +2205,8 @@ public interface A2AEndpointBuilderFactory {
          * Path parameter: agentCardSource (required)
          * Where the agent card comes from: a JSON file on the classpath
          * (classpath:) or in the file system (file:), an http:// or https://
-         * URL that the endpoint downloads the card from when it starts, or a
+         * URL that the endpoint downloads the card from when it starts (the
+         * producer with the first message when lazyStartProducer is true), or a
          * plain name, which is the agent name when no card gives one. A URL
          * that does not end with .json gets the path
          * /.well-known/agent-card.json. The consumer serves the card as its
@@ -2234,7 +2235,8 @@ public interface A2AEndpointBuilderFactory {
          * Path parameter: agentCardSource (required)
          * Where the agent card comes from: a JSON file on the classpath
          * (classpath:) or in the file system (file:), an http:// or https://
-         * URL that the endpoint downloads the card from when it starts, or a
+         * URL that the endpoint downloads the card from when it starts (the
+         * producer with the first message when lazyStartProducer is true), or a
          * plain name, which is the agent name when no card gives one. A URL
          * that does not end with .json gets the path
          * /.well-known/agent-card.json. The consumer serves the card as its
