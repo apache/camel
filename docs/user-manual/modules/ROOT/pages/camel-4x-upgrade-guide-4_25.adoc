@@ -7836,7 +7836,8 @@ headers or a `Map` body, is now always the key of an entry. Before, the name of 
 method, so `$body.size`, `$body.keySet`, `$body.values` and `$body.entrySet` worked as `$body.size()` and so on. Now
 they give the entry with that key, or nothing when there is no such entry, and the template does not fail: a `#foreach`
 over `$body.entrySet` has no iterations, and `#if($body.size > 0)` is false. Add the parentheses to call the method,
-for example `$body.entrySet()`. A `List` is not affected: `$body.size` still gives its size.
+for example `$body.entrySet()`. A `List` is not affected: `$body.size` still gives its size. Velocity changed this back
+(VELOCITY-986): with Velocity 2.3, used up to Camel 4.8, such a name was also always a key.
 
 `#parse` and `#include` no longer load a file with a path that goes above the directory of the file resource loader (by
 default the working directory), such as `#parse("../shared/header.vm")`: the exchange fails with a
