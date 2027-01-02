@@ -1,57 +1,104 @@
 = AI Components
 :doctitle: AI
 
-The Camel AI components are a group of components for applying Apache Camel to
-various AI-related technologies.
+With these components, a route can ask a model, let a model call your routes, and search your own texts by their meaning. The xref:ai-llm-integration-guide.adoc[LLM Integration Guide] shows the steps with examples. This page helps you to choose.
 
-[summary="Points to the LLM Integration Guide: OpenAI-compatible LLM vs LangChain4j Chat, JSON extraction, streaming, dynamic prompts, prompt management",summary-hash=1507de7e]
-== Getting started with LLMs
+[summary="Which component talks to OpenAI, Ollama, Anthropic, Gemini, Bedrock, watsonx.ai or Spring AI models",summary-hash=e894e39a]
+== [[_getting_started_with_llms]][[_choosing_the_right_ai_component]]Ask a Model
 
-New to Camel AI? Start with the xref:ai-llm-integration-guide.adoc[LLM Integration Guide] — it explains when to use xref:openai-component.adoc[LLM (OpenAI-compatible)] vs xref:langchain4j-chat-component.adoc[LangChain4j Chat], structured JSON extraction, streaming to browsers, dynamic prompts, and prompt management patterns.
-
-[summary="camel-openai (llm: scheme) vs camel-langchain4j-chat: providers, streaming, structured output, prompt templates, RAG, embeddings compared in a table",summary-hash=849f3055]
-== Choosing the Right AI Component
-
-Camel offers two main paths for integrating Large Language Models (LLMs) into routes:
-
-* **xref:openai-component.adoc[LLM (OpenAI-compatible)]** — uses the `llm:` URI scheme (with `openai:` as a backward-compatible alias) to talk to OpenAI and any OpenAI-compatible API (OpenRouter, Ollama, vLLM, LM Studio). Native support for streaming, structured output (`outputClass` / `jsonSchema`), MCP tool calling, conversation memory, and the Responses API. Best when you are committed to the OpenAI ecosystem or using an OpenAI-compatible gateway.
-
-* **xref:langchain4j-chat-component.adoc[LangChain4j Chat]** — abstracts through https://github.com/langchain4j/langchain4j[LangChain4j] so you can switch LLM providers (OpenAI, Anthropic, Google Gemini, Mistral, Ollama, and others) by swapping a dependency. Also provides prompt templates with variables, RAG integration via the Content Enricher pattern, and multi-message conversation history.
-
-[cols="2,1,1"]
+[cols="3,4",options="header"]
 |===
-| Need | camel-openai | camel-langchain4j-chat
+| You have | Use
 
-| OpenAI or compatible API (OpenRouter, Ollama, vLLM)
-| Yes
-| Via LangChain4j provider
+| OpenAI, or a server with the same API, such as Ollama, vLLM or OpenRouter
+| xref:openai-component.adoc[OpenAI]. It has streaming, JSON, tools, memory, pictures and audio
 
-| Switch providers without code changes
-| No (OpenAI-compatible only)
-| Yes
+| Another provider, such as Anthropic or Gemini
+| xref:langchain4j-agent-component.adoc[LangChain4j Agent] with tools and memory, or xref:langchain4j-chat-component.adoc[LangChain4j Chat] for single questions
 
-| Streaming responses
-| Yes
-| Manual (via `StreamingChatModel`)
+| A Spring Boot application with Spring AI
+| xref:spring-ai-chat-component.adoc[Spring AI Chat]
 
-| Structured output (JSON schema)
-| Yes (`outputClass`, `jsonSchema`)
-| Yes (`jsonSchema`, `responseFormat`)
+| Amazon Bedrock
+| xref:aws-bedrock-component.adoc[AWS Bedrock]
 
-| Prompt templates with variables
-| No (use Simple expressions)
-| Yes (built-in pass:c[`{{variable}}`] syntax)
+| Google Cloud
+| xref:google-vertexai-component.adoc[Google Vertex AI]
 
-| RAG pipelines
-| Manual
-| Yes (with `LangChain4jRagAggregatorStrategy`)
+| IBM watsonx.ai
+| xref:ibm-watsonx-ai-component.adoc[IBM watsonx.ai]
 
-| Embeddings
-| Yes
-| Via xref:langchain4j-embeddingstore-component.adoc[langchain4j-embeddingstore]
+| A model that runs inside your application
+| xref:djl-component.adoc[Deep Java Library], or xref:huggingface-component.adoc[Hugging Face] with Python
 |===
 
-TIP: If you already use an OpenAI-compatible API and want the richest feature set (streaming, MCP, structured output), start with `camel-openai`. If multi-provider flexibility is a hard requirement, use `camel-langchain4j-chat`. Both can coexist in the same project. For end-to-end pipeline examples, see the xref:ai-llm-integration-guide.adoc[LLM Integration Guide].
+TIP: When more than one fits, begin with OpenAI. Many providers have an address with the same API, so you can change the model later.
+
+[summary="Tools, MCP server, A2A agents, guardrails, traces: ai-tool, mcp-server, a2a, ai-guardrail, ai-observability",summary-hash=64d52771]
+== Let a Model Use Camel
+
+[cols="3,4",options="header"]
+|===
+| You want | Use
+
+| The model calls your routes
+| xref:ai-tool-component.adoc[AI Tool], together with OpenAI, LangChain4j Agent or Spring AI Chat
+
+| Claude, an IDE or another AI application calls your routes
+| xref:others:mcp-server.adoc[MCP Server], also with xref:ai-resource-component.adoc[AI Resource] and xref:ai-prompt-component.adoc[AI Prompt]
+
+| Your route is an agent for other agents, or calls one
+| xref:a2a-component.adoc[A2A]
+
+| Check what goes to the model, and what comes back
+| xref:ai-guardrail-component.adoc[AI Guardrail]
+
+| See the calls, tokens and costs
+| xref:others:ai-observability.adoc[AI Observability]
+|===
+
+[summary="Read files with Docling, store and search vectors: LangChain4j ingest, Spring AI vector store, pgvector, Qdrant, Pinecone, Milvus, Weaviate, Neo4j",summary-hash=eb79271f]
+== Search Your Own Texts
+
+[cols="3,4",options="header"]
+|===
+| You want | Use
+
+| Get the text out of PDF and Word files
+| xref:docling-component.adoc[Docling]
+
+| Store texts, and search them by their meaning
+| With LangChain4j: xref:langchain4j-ingest-component.adoc[Ingest] and xref:langchain4j-embeddingstore-component.adoc[Embedding Store]. With Spring AI: xref:spring-ai-vector-store-component.adoc[Vector Store]
+
+| Work with a vector database directly
+| xref:pgvector-component.adoc[PgVector], xref:qdrant-component.adoc[Qdrant], xref:pinecone-component.adoc[Pinecone], xref:milvus-component.adoc[Milvus], xref:weaviate-component.adoc[Weaviate], xref:neo4j-component.adoc[Neo4j]
+
+| Only compute the vectors
+| xref:openai-component.adoc[OpenAI], xref:langchain4j-embeddings-component.adoc[LangChain4j Embeddings] or xref:spring-ai-embeddings-component.adoc[Spring AI Embeddings]
+
+| Search the web
+| xref:langchain4j-web-search-component.adoc[LangChain4j Web Search]
+|===
+
+[summary="Route by meaning with the semantic language, TypeSafe AI, TensorFlow Serving, KServe, ChatScript",summary-hash=3fe8d6b5]
+== Decide and Predict
+
+[cols="3,4",options="header"]
+|===
+| You want | Use
+
+| A condition in a route that asks for the meaning, such as "is this a complaint"
+| xref:languages:semantic-language.adoc[Semantic]
+
+| A yes or no, a choice or a score from a model
+| xref:typesafe-ai-component.adoc[TypeSafe AI]
+
+| Ask a model on a model server
+| xref:tensorflow-serving-component.adoc[TensorFlow Serving] or xref:kserve-component.adoc[KServe]
+
+| A chat bot with fixed rules
+| xref:chatscript-component.adoc[ChatScript]
+|===
 
 [summary="Generated list of all the AI components with their descriptions",summary-hash=eb1d40f9]
 == {doctitle} components

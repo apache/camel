@@ -763,7 +763,7 @@ public class PrepareDocSymlinksMojo extends AbstractMojo {
                         "components/{*,*/*}/src/main/docs/*-guide.adoc"),
                 null, "docs/components/modules/ROOT/pages", null, null, null);
         components.image = new KindSpec(
-                List.of("components/{*,*/*}/src/main/docs/*.{png,svg}"),
+                List.of("components/{*,*/*,*/*/*}/src/main/docs/*.{png,svg}"),
                 null, "docs/components/modules/ROOT/images", null, null, null);
         components.example = new KindSpec(
                 componentDocAdoc, null,
@@ -798,12 +798,13 @@ public class PrepareDocSymlinksMojo extends AbstractMojo {
 
         DocGroup others = new DocGroup("others");
         others.asciidoc = new KindSpec(
-                // gulpfile.js — `components/{*,*/*}` (depth 1 or 2) and dsl at depths 0, 1 and 2
+                // components at depths 1, 2 and 3 (camel-spring-parent/camel-spring-ai/camel-spring-ai-chat), and dsl
+                // at depths 0, 1 and 2
                 // (`dsl/src/main/docs`, `dsl/*/src/main/docs`, `dsl/*/*/src/main/docs`). target/.camel-jbang
                 // subtrees are pruned by the walker.
                 List.of("core/camel-base/src/main/docs/*.adoc",
                         "core/camel-main/src/main/docs/*.adoc",
-                        "components/{*,*/*}/src/main/docs/*.adoc",
+                        "components/{*,*/*,*/*/*}/src/main/docs/*.adoc",
                         "dsl/src/main/docs/*.adoc",
                         "dsl/*/src/main/docs/*.adoc",
                         "dsl/*/*/src/main/docs/*.adoc"),
