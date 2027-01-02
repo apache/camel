@@ -445,6 +445,18 @@ execution context side by side. Narrow terminals stack the same details.
 Records are related by captured identifiers. A shared breadcrumb does not establish causality or prove that the case is
 complete. Missing records and unsupported case retrieval remain explicit.
 
+[summary="Probabilities in the inspector: gap between the first two, ties, highest other answer, no-match answer; not a measure of how correct it is",summary-hash=df1f39b3]
+=== Probabilities of an answer
+
+When the expert gave probabilities, the inspector also shows:
+
+* the gap between the two most probable answers, or that they are equal
+* the most probable answer besides the selected one
+* the answer that means no match, when the expert declares it
+* for a score, the labels of the levels next to it, when the expert declares them
+
+These values come from the recorded answer. They do not tell how correct or how certain the answer is.
+
 [summary="u shows the captured input or an image preview, p copies it into a draft; capture is off by default; image: paths and maxImageBytes",summary-hash=b0b08674]
 === Captured input and images
 
