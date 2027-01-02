@@ -31,6 +31,12 @@ import static java.time.Duration.ofSeconds;
 
 public class OllamaTestSupport extends CamelTestSupport {
 
+    /**
+     * The longest answer, in tokens, that a test lets a model on Ollama write. Without a limit a small model that
+     * repeats itself goes on for hours, as Ollama does not always stop when the test times out.
+     */
+    protected static final int MAX_ANSWER_TOKENS = 2048;
+
     protected ChatModel chatModel;
 
     @RegisterExtension
@@ -60,6 +66,7 @@ public class OllamaTestSupport extends CamelTestSupport {
                 .baseUrl(OLLAMA.baseUrl())
                 .modelName(OLLAMA.modelName())
                 .temperature(0.0)
+                .numPredict(MAX_ANSWER_TOKENS)
                 .timeout(ofSeconds(60))
                 .build();
     }

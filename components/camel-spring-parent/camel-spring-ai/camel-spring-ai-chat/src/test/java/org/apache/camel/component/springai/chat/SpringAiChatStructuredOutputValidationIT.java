@@ -37,7 +37,7 @@ public class SpringAiChatStructuredOutputValidationIT extends OllamaTestSupport 
     @Test
     public void testValidationWithBeanOutput() {
         var exchange = template().request("direct:validatedChat", e -> {
-            e.getIn().setBody("Generate filmography for Tom Hanks. Include at least 3 movies.");
+            e.getIn().setBody("Generate filmography for Tom Hanks. Include exactly 3 movies.");
         });
 
         assertThat(exchange).isNotNull();
@@ -54,7 +54,7 @@ public class SpringAiChatStructuredOutputValidationIT extends OllamaTestSupport 
     @Test
     public void testValidationWithEntityClass() {
         var exchange = template().request("direct:entityValidatedChat", e -> {
-            e.getIn().setBody("Generate filmography for Meryl Streep. Include at least 3 movies.");
+            e.getIn().setBody("Generate filmography for Meryl Streep. Include exactly 3 movies.");
         });
 
         assertThat(exchange).isNotNull();

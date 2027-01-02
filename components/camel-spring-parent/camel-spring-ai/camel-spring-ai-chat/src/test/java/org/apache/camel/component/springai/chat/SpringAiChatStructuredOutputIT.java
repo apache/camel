@@ -41,7 +41,7 @@ public class SpringAiChatStructuredOutputIT extends OllamaTestSupport {
 
     @Test
     public void testBeanStructuredOutputWithHeaders() {
-        String userMessage = "Generate filmography for Tom Hanks";
+        String userMessage = "Generate filmography for Tom Hanks. Include exactly 3 movies.";
 
         var exchange = template().request("direct:chat", e -> {
             e.getIn().setBody(userMessage);
@@ -60,7 +60,7 @@ public class SpringAiChatStructuredOutputIT extends OllamaTestSupport {
 
     @Test
     public void testBeanStructuredOutputWithConverter() {
-        String userMessage = "Generate filmography for Steven Spielberg";
+        String userMessage = "Generate filmography for Steven Spielberg. Include exactly 3 movies.";
 
         ActorFilms result = template().requestBody("direct:bean-output", userMessage, ActorFilms.class);
 
@@ -71,7 +71,7 @@ public class SpringAiChatStructuredOutputIT extends OllamaTestSupport {
 
     @Test
     public void testMapStructuredOutputWithHeaders() {
-        String userMessage = "Tell me about the weather in San Francisco";
+        String userMessage = "Provide the country, the state and the population of San Francisco";
 
         var exchange = template().request("direct:chat", e -> {
             e.getIn().setBody(userMessage);
@@ -89,7 +89,7 @@ public class SpringAiChatStructuredOutputIT extends OllamaTestSupport {
 
     @Test
     public void testMapStructuredOutputWithConverter() {
-        String userMessage = "Provide information about Paris";
+        String userMessage = "Provide the country, the river and the population of Paris";
 
         @SuppressWarnings("unchecked")
         Map<String, Object> result = template().requestBody("direct:map-output", userMessage, Map.class);
@@ -127,7 +127,7 @@ public class SpringAiChatStructuredOutputIT extends OllamaTestSupport {
 
     @Test
     public void testStructuredOutputAccessRawResponse() {
-        String userMessage = "Generate filmography for Meryl Streep";
+        String userMessage = "Generate filmography for Meryl Streep. Include exactly 3 movies.";
 
         var exchange = template().request("direct:bean-output", e -> {
             e.getIn().setBody(userMessage);
@@ -153,7 +153,7 @@ public class SpringAiChatStructuredOutputIT extends OllamaTestSupport {
 
     @Test
     public void testBeanOutputWithEndpointConfiguration() {
-        String userMessage = "Generate filmography for Christopher Nolan";
+        String userMessage = "Generate filmography for Christopher Nolan. Include exactly 3 movies.";
 
         ActorFilms result = template().requestBody("direct:bean-output-via-config", userMessage, ActorFilms.class);
 
@@ -164,7 +164,7 @@ public class SpringAiChatStructuredOutputIT extends OllamaTestSupport {
 
     @Test
     public void testMapOutputWithEndpointConfiguration() {
-        String userMessage = "Tell me about Rome";
+        String userMessage = "Provide the country, the river and the population of Rome";
 
         @SuppressWarnings("unchecked")
         Map<String, Object> result = template().requestBody("direct:map-output-via-config", userMessage, Map.class);
