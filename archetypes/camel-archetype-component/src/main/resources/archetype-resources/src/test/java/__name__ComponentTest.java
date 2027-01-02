@@ -26,6 +26,8 @@ import org.apache.camel.test.junit6.CamelTestSupport;
 
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 public class ${name}ComponentTest extends CamelTestSupport {
 
     private final EventBusHelper eventBusHelper = EventBusHelper.getInstance();
@@ -39,6 +41,8 @@ public class ${name}ComponentTest extends CamelTestSupport {
         simulateEventTrigger();
 
         MockEndpoint.assertIsSatisfied(context);
+        assertEquals("foo", context.getEndpoint("${scheme}://foo", ${name}Endpoint.class).getName());
+        assertEquals("bar", context.getEndpoint("${scheme}://bar", ${name}Endpoint.class).getName());
     }
 
     @Override

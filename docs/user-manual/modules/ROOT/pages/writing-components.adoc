@@ -344,7 +344,7 @@ The component gets the bean in one of these ways:
 * With Spring and Spring Boot, Camel creates the component from its `META-INF/services` file through the Spring bean
   factory. So `@Autowired` works on a field of the component, but still not on the endpoint or the producer.
 
-[summary="Query parameters set via setters or generated configurers; createEndpoint, getAndRemoveParameter, setProperties; ResolveEndpointFailedException",summary-hash=22a688a4]
+[summary="remaining mapped to @UriPath, query params via setters or generated configurers; createEndpoint, getAndRemoveParameter, setProperties",summary-hash=56523538]
 == Setting the options of an endpoint
 
 Camel sets the query parameters of the URI as options of the endpoint, through their setters, when it creates the
@@ -353,7 +353,8 @@ endpoint. A component with the generated configurers sets them without reflectio
 To handle a parameter yourself, remove it from the parameter map. Camel checks that every parameter is used, and
 throws a `ResolveEndpointFailedException` that names the unknown ones.
 
-Camel passes the parameters to the `createEndpoint` method of `DefaultComponent`:
+Camel passes the URI, the remaining path part after the scheme (which maps to the `@UriPath` field or fields), and the
+query parameters (`@UriParam`) to the `createEndpoint` method of `DefaultComponent`:
 
 [source,java]
 ----
@@ -361,19 +362,22 @@ protected abstract Endpoint createEndpoint(String uri, String remaining, Map<Str
         throws Exception;
 ----
 
-The following example removes a `size` parameter, as the xref:components::seda-component.adoc[SEDA] component does.
-`getAndRemoveParameter` also converts the value to the given type:
+Set the `@UriPath` field(s) from `remaining` before calling `setProperties`. The following example sets the `name` path
+option from `remaining` and removes a `size` parameter, as the xref:components::seda-component.adoc[SEDA] component
+does. `getAndRemoveParameter` also converts the value to the given type:
 
 [source,java]
 ----
 @Override
 protected Endpoint createEndpoint(String uri, String remaining, Map<String, Object> parameters) throws Exception {
     MyEndpoint answer = new MyEndpoint(uri, this);
+    // map the remaining part of the URI to the @UriPath field
+    answer.setName(remaining);
     Integer size = getAndRemoveParameter(parameters, "size", Integer.class);
     if (size != null) {
         answer.setSize(size);
     }
-    // the remaining parameters are set as endpoint options
+    // the remaining query parameters are set as @UriParam endpoint options
     setProperties(answer, parameters);
     return answer;
 }

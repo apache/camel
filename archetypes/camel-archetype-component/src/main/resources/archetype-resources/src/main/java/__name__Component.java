@@ -25,8 +25,10 @@ import org.apache.camel.support.DefaultComponent;
 @org.apache.camel.spi.annotations.Component("${scheme}")
 public class ${name}Component extends DefaultComponent {
     
+    @Override
     protected Endpoint createEndpoint(String uri, String remaining, Map<String, Object> parameters) throws Exception {
-        Endpoint endpoint = new ${name}Endpoint(uri, this);
+        ${name}Endpoint endpoint = new ${name}Endpoint(uri, this);
+        endpoint.setName(remaining);
         setProperties(endpoint, parameters);
         return endpoint;
     }
