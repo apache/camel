@@ -23,9 +23,14 @@ import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
+import java.util.ServiceLoader;
 import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
+import java.util.stream.Stream;
+
+import javax.tools.ToolProvider;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.impl.DefaultCamelContext;
@@ -35,6 +40,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * CAMEL-27476: the launcher bundles a camel-kamelets jar; the one downloaded for --kamelets-version must win.
@@ -83,6 +90,113 @@ class DependencyDownloaderClassLoaderTest {
              DependencyDownloaderClassLoader cl = new DependencyDownloaderClassLoader(launcher)) {
             assertEquals("4.22", read(cl.getResource("kamelets/postgresql-sink.kamelet.yaml")));
         }
+    }
+
+    @Test
+    void springClassFromDownloadedJarWins() throws Exception {
+        Path bundled = springCore("spring-core-7.1.0.jar", "7.1.0");
+        try (URLClassLoader launcher = new URLClassLoader(new URL[] { bundled.toUri().toURL() }, null);
+             DependencyDownloaderClassLoader cl = new DependencyDownloaderClassLoader(launcher)) {
+            cl.addFile(springCore("spring-core-7.1.1.jar", "7.1.1").toFile());
+            cl.addFile(library().toFile());
+
+            Class<?> encoder = cl.loadClass("org.springframework.core.Encoder");
+            assertSame(cl, encoder.getClassLoader());
+            assertSame(encoder, cl.loadClass("org.springframework.core.Encoder"));
+            // links to the library, which only the downloaded jars have
+            assertEquals("org.example.Publisher", encoder.getMethod("publisher").getReturnType().getName());
+            assertEquals("7.1.1", read(cl.getResource("org/springframework/core/version.txt")));
+            assertEquals(List.of("spring-core-7.1.1.jar", "library.jar"), cl.getDownloaded());
+        }
+    }
+
+    @Test
+    void springJarOfLauncherSeesDownloadedJars() throws Exception {
+        // the launcher has spring-core in the version asked for, so it is not downloaded
+        Path bundled = springCore("spring-core-7.1.0.jar", "7.1.0");
+        try (URLClassLoader launcher = new URLClassLoader(new URL[] { bundled.toUri().toURL() }, null);
+             DependencyDownloaderClassLoader cl = new DependencyDownloaderClassLoader(launcher)) {
+            cl.addFile(jar("spring-web-7.1.0.jar", Map.of("org/springframework/web/web.txt", "7.1.0")).toFile());
+            cl.addFile(library().toFile());
+
+            Class<?> encoder = cl.loadClass("org.springframework.core.Encoder");
+            assertSame(cl, encoder.getClassLoader());
+            assertEquals("org.example.Publisher", encoder.getMethod("publisher").getReturnType().getName());
+            // not a downloaded jar
+            assertEquals(List.of("spring-web-7.1.0.jar", "library.jar"), cl.getDownloaded());
+            assertThrows(ClassNotFoundException.class, () -> cl.loadClass("org.springframework.core.Unknown"));
+        }
+    }
+
+    @Test
+    void springClassOfLauncherWhenNoSpringDownloaded() throws Exception {
+        Path bundled = springCore("spring-core-7.1.0.jar", "7.1.0");
+        try (URLClassLoader launcher = new URLClassLoader(new URL[] { bundled.toUri().toURL() }, null);
+             DependencyDownloaderClassLoader cl = new DependencyDownloaderClassLoader(launcher)) {
+            cl.addFile(library().toFile());
+
+            assertSame(launcher, cl.loadClass("org.springframework.core.Encoder").getClassLoader());
+            assertEquals("7.1.0", read(cl.getResource("org/springframework/core/version.txt")));
+        }
+    }
+
+    @Test
+    void micrometerServiceOfLauncherSeesDownloadedJars() throws Exception {
+        // the launcher has the provider of a service, and the interface of the service is only downloaded
+        Path bundled = classesJar("micrometer-observation-1.18.1.jar", "io/micrometer/observation/", Map.of(
+                "META-INF/services/io.micrometer.context.Accessor", "io.micrometer.observation.ObservationAccessor"));
+        try (URLClassLoader launcher = new URLClassLoader(new URL[] { bundled.toUri().toURL() }, null);
+             DependencyDownloaderClassLoader cl = new DependencyDownloaderClassLoader(launcher)) {
+            Path folder = Files.createDirectories(dir.resolve("io/micrometer/context-propagation/1.2.0"));
+            cl.addFile(Files.move(classesJar("context-propagation-1.2.0.jar", "io/micrometer/context/", Map.of()),
+                    folder.resolve("context-propagation-1.2.0.jar")).toFile());
+
+            List<?> providers = ServiceLoader.load(cl.loadClass("io.micrometer.context.Accessor"), cl).stream()
+                    .map(ServiceLoader.Provider::type).toList();
+            assertEquals(List.of(cl.loadClass("io.micrometer.observation.ObservationAccessor")), providers);
+        }
+    }
+
+    /** A jar with a Spring class that uses a class of the library, and a file with the version. */
+    private Path springCore(String name, String version) throws Exception {
+        return classesJar(name, "org/springframework/core/", Map.of("org/springframework/core/version.txt", version));
+    }
+
+    private Path library() throws Exception {
+        return classesJar("library.jar", "org/example/", Map.of());
+    }
+
+    private Path classesJar(String name, String folder, Map<String, String> files) throws Exception {
+        Path src = Files.createDirectories(dir.resolve("src"));
+        Path classes = Files.createDirectories(dir.resolve("classes"));
+        Path encoder = Files.writeString(src.resolve("Encoder.java"),
+                "package org.springframework.core; public interface Encoder { org.example.Publisher publisher(); }");
+        Path publisher = Files.writeString(src.resolve("Publisher.java"),
+                "package org.example; public interface Publisher { }");
+        Path accessor = Files.writeString(src.resolve("Accessor.java"),
+                "package io.micrometer.context; public interface Accessor { }");
+        Path provider = Files.writeString(src.resolve("ObservationAccessor.java"),
+                "package io.micrometer.observation;"
+                                                                                   + " public class ObservationAccessor implements io.micrometer.context.Accessor { }");
+        assertEquals(0, ToolProvider.getSystemJavaCompiler().run(null, null, null, "-d", classes.toString(),
+                encoder.toString(), publisher.toString(), accessor.toString(), provider.toString()));
+
+        Path jar = dir.resolve(name);
+        try (OutputStream os = Files.newOutputStream(jar);
+             JarOutputStream jos = new JarOutputStream(os);
+             Stream<Path> found = Files.list(classes.resolve(folder))) {
+            for (Path file : found.toList()) {
+                jos.putNextEntry(new JarEntry(folder + file.getFileName()));
+                jos.write(Files.readAllBytes(file));
+                jos.closeEntry();
+            }
+            for (Map.Entry<String, String> e : files.entrySet()) {
+                jos.putNextEntry(new JarEntry(e.getKey()));
+                jos.write(e.getValue().getBytes(StandardCharsets.UTF_8));
+                jos.closeEntry();
+            }
+        }
+        return jar;
     }
 
     private URLClassLoader launcher() throws Exception {
