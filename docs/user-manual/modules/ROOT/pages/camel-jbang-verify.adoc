@@ -1,5 +1,7 @@
 = Camel CLI - Verify (Preview)
 
+*Since Camel 4.25*
+
 `camel verify` checks routes against crashes, graceful stops, restarts and failed calls, without running them. It
 reads the Java and XML DSL route files that `camel validate` reads, builds a model of each route from what Camel does
 for its endpoints and EIPs, and searches every order of events within small bounds: a few messages, at most one crash,
@@ -39,8 +41,12 @@ stop and a restart.
 A property that a route cannot break is not printed: GroupCompletes only for a route with an aggregator, NoDeadlock
 only for a route with a `seda` send that waits.
 
-[summary="Example report with a counterexample; the Route, Models, Assumed, Limits, Other settings lines; which files of a directory are read",summary-hash=e791eab2]
+[summary="Example report with a counterexample; the Route, Models, Assumed, Limits, Other settings lines; which files of a directory are read",summary-hash=b656794d]
 == Checking routes
+
+In this example, `camel verify` finds how a crash can lose a message:
+
+image::camel-jbang-verify-lost-message.svg["How a message is lost in the example. Before the crash: the file f3 with body B is read, key B is stored, and the JVM crashes before http:costly-api-call is called. After the restart: f3 is read again, key B is stored already, so f3 is skipped as a duplicate, and it is moved to .camel. http:costly-api-call never gets B, and no error is logged."]
 
 [source,bash]
 ----
@@ -144,7 +150,8 @@ settings the routes use with `--properties`:
 
 [source,bash]
 ----
-camel verify src/main/java/org/acme/routes --properties=src/main/resources/application.properties
+camel verify src/main/java/org/acme/routes \
+    --properties=src/main/resources/application.properties
 ----
 
 [summary="Models of file, idempotentConsumer, aggregate, seda, split, filter, direct, local steps; limits: other EIPs, error handlers, builder code, beans",summary-hash=ece081b2]

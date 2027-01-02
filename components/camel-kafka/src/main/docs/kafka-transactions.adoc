@@ -58,11 +58,15 @@ generated endpoint/route ID alone does not meet that requirement.
 
 If both `transacted=true` and `transactionalId` are present, the latter takes precedence.
 
-[summary="exactlyOnce=true on source and destination, sendOffsetsToTransaction, read_committed; restrictions on batching, split, wireTap, seda; failure handlers",summary-hash=f90e1702]
+[summary="exactlyOnce=true on source and destination, sendOffsetsToTransaction, read_committed; restrictions on batching, split, wireTap, seda; failure handlers",summary-hash=65e32e98]
 == Kafka exactly-once (read-process-write)
 
 The Kafka component can atomically commit records produced by a route and the source consumer offsets. This is an
-opt-in feature for Kafka-to-Kafka routes. Configure `exactlyOnce=true` on both Kafka endpoints:
+opt-in feature for Kafka-to-Kafka routes.
+
+image::ROOT:kafka-transactions.svg["A route with exactlyOnce=true reads a record from topic in and writes to topic out. The Kafka transaction holds two things: write the record to topic out, and commit the offset of topic in. When all steps work, both are committed. When a step fails and no error handler handles it, the transaction is aborted, neither is committed, and the record is read again",760]
+
+Configure `exactlyOnce=true` on both Kafka endpoints:
 
 * Source consumer: `exactlyOnce=true`, `allowManualCommit=true`, `autoCommitEnable=false` and
   `breakOnFirstError=true`. Automatic commits are disabled. A transactional destination producer commits the source

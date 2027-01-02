@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="572" viewBox="0 0 760 572" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>Two flows. Authorization code: the browser asks Camel for a page, Camel sends the browser to the identity provider, the user logs in there, the browser comes back to Camel with a code, Camel exchanges the code and its client secret for an ID token and an access token, and sends the browser back to the page. Client credentials: Camel sends its client id and secret to the identity provider, gets an access token, and calls the API with it</title>
+  <defs>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0066cc"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#3e8635"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- canvas -->
+  <rect x="0" y="0" width="760" height="572" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="760" height="40" rx="8" fill="#ffffff"/>
+  <rect x="0" y="32" width="760" height="8" fill="#ffffff"/>
+  <line x1="0" y1="40" x2="760" y2="40" stroke="#d2d2d2"/>
+  <text x="16" y="26" font-size="15" font-weight="600" fill="#151515">Two ways to get a token</text>
+  <text x="16" y="66" font-size="14.5" font-weight="600" fill="#151515">Authorization code: a user logs in with a browser</text>
+  <line x1="90" y1="112" x2="90" y2="366" stroke="#8a8d90" stroke-dasharray="3 3"/>
+  <line x1="380" y1="112" x2="380" y2="366" stroke="#8a8d90" stroke-dasharray="3 3"/>
+  <line x1="670" y1="112" x2="670" y2="366" stroke="#8a8d90" stroke-dasharray="3 3"/>
+  <rect x="16" y="78" width="148" height="34" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="90" y="100" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">Browser</text>
+  <rect x="306" y="78" width="148" height="34" rx="8" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="380" y="100" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">Camel</text>
+  <rect x="596" y="78" width="148" height="34" rx="8" fill="#f2f0fc" stroke="#5e40be" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="670" y="100" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">Identity provider</text>
+  <path d="M 90 148 L 379 148" fill="none" stroke="#0066cc" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <circle cx="112" cy="134" r="11" fill="#0066cc"/>
+  <text x="112" y="139" font-size="14.2" font-weight="600" fill="#ffffff" text-anchor="middle">1</text>
+  <text x="129" y="139" font-size="14.5" fill="#151515">asks for a page</text>
+  <path d="M 380 190 L 91 190" fill="none" stroke="#0066cc" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <circle cx="112" cy="176" r="11" fill="#0066cc"/>
+  <text x="112" y="181" font-size="14.2" font-weight="600" fill="#ffffff" text-anchor="middle">2</text>
+  <text x="129" y="181" font-size="14.5" fill="#151515">go to the login page</text>
+  <path d="M 90 232 L 669 232" fill="none" stroke="#0066cc" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <circle cx="112" cy="218" r="11" fill="#0066cc"/>
+  <text x="112" y="223" font-size="14.2" font-weight="600" fill="#ffffff" text-anchor="middle">3</text>
+  <text x="129" y="223" font-size="14.5" fill="#151515">the user logs in</text>
+  <path d="M 670 274 L 91 274" fill="none" stroke="#0066cc" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <circle cx="112" cy="260" r="11" fill="#0066cc"/>
+  <text x="112" y="265" font-size="14.2" font-weight="600" fill="#ffffff" text-anchor="middle">4</text>
+  <text x="129" y="265" font-size="14.5" fill="#151515">go back to Camel with a code</text>
+  <path d="M 90 316 L 379 316" fill="none" stroke="#0066cc" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <circle cx="112" cy="302" r="11" fill="#0066cc"/>
+  <text x="112" y="307" font-size="14.2" font-weight="600" fill="#ffffff" text-anchor="middle">5</text>
+  <text x="129" y="307" font-size="14.5" fill="#151515">the code</text>
+  <path d="M 380 316 L 669 316" fill="none" stroke="#0066cc" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <circle cx="402" cy="302" r="11" fill="#0066cc"/>
+  <text x="402" y="307" font-size="14.2" font-weight="600" fill="#ffffff" text-anchor="middle">6</text>
+  <text x="419" y="307" font-size="14.5" fill="#151515">the code and client secret</text>
+  <path d="M 670 358 L 381 358" fill="none" stroke="#0066cc" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <circle cx="402" cy="344" r="11" fill="#0066cc"/>
+  <text x="402" y="349" font-size="14.2" font-weight="600" fill="#ffffff" text-anchor="middle">7</text>
+  <text x="419" y="349" font-size="14.5" fill="#151515">ID token and access token</text>
+  <path d="M 380 358 L 91 358" fill="none" stroke="#0066cc" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <circle cx="112" cy="344" r="11" fill="#0066cc"/>
+  <text x="112" y="349" font-size="14.2" font-weight="600" fill="#ffffff" text-anchor="middle">8</text>
+  <text x="129" y="349" font-size="14.5" fill="#151515">go to the page</text>
+  <line x1="16" y1="386" x2="744" y2="386" stroke="#d2d2d2"/>
+  <text x="16" y="412" font-size="14.5" font-weight="600" fill="#151515">Client credentials: Camel calls an API, without a user</text>
+  <line x1="90" y1="458" x2="90" y2="554" stroke="#8a8d90" stroke-dasharray="3 3"/>
+  <line x1="380" y1="458" x2="380" y2="554" stroke="#8a8d90" stroke-dasharray="3 3"/>
+  <line x1="670" y1="458" x2="670" y2="554" stroke="#8a8d90" stroke-dasharray="3 3"/>
+  <rect x="16" y="424" width="148" height="34" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="90" y="446" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">API</text>
+  <rect x="306" y="424" width="148" height="34" rx="8" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="380" y="446" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">Camel</text>
+  <rect x="596" y="424" width="148" height="34" rx="8" fill="#f2f0fc" stroke="#5e40be" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="670" y="446" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">Identity provider</text>
+  <path d="M 380 494 L 669 494" fill="none" stroke="#3e8635" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+  <circle cx="402" cy="480" r="11" fill="#3e8635"/>
+  <text x="402" y="485" font-size="14.2" font-weight="600" fill="#ffffff" text-anchor="middle">1</text>
+  <text x="419" y="485" font-size="14.5" fill="#151515">client id and secret</text>
+  <path d="M 670 536 L 381 536" fill="none" stroke="#3e8635" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+  <circle cx="402" cy="522" r="11" fill="#3e8635"/>
+  <text x="402" y="527" font-size="14.2" font-weight="600" fill="#ffffff" text-anchor="middle">2</text>
+  <text x="419" y="527" font-size="14.5" fill="#151515">access token</text>
+  <path d="M 380 536 L 91 536" fill="none" stroke="#3e8635" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+  <circle cx="112" cy="522" r="11" fill="#3e8635"/>
+  <text x="112" y="527" font-size="14.2" font-weight="600" fill="#ffffff" text-anchor="middle">3</text>
+  <text x="129" y="527" font-size="14.5" fill="#151515">request with the token</text>
+</svg>

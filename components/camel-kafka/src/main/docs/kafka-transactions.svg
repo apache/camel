@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="346" viewBox="0 0 760 346" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>A route with exactlyOnce=true reads a record from topic in and writes to topic out. The Kafka transaction holds two things: write the record to topic out, and commit the offset of topic in. When all steps work, both are committed. When a step fails and no error handler handles it, the transaction is aborted, neither is committed, and the record is read again</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- canvas -->
+  <rect x="0" y="0" width="760" height="346" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="760" height="40" rx="8" fill="#ffffff"/>
+  <rect x="0" y="32" width="760" height="8" fill="#ffffff"/>
+  <line x1="0" y1="40" x2="760" y2="40" stroke="#d2d2d2"/>
+  <text x="16" y="26" font-size="15" font-weight="600" fill="#151515">With exactlyOnce=true: one transaction for the record and the offset</text>
+  <!-- All steps work -->
+  <text x="16" y="66" font-size="14.5" font-weight="600" fill="#151515">All steps work</text>
+  <rect x="16" y="100" width="112" height="56" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="72" y="123" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">Read a record</text>
+  <text x="72" y="143" font-size="14.5" fill="#6a6e73" text-anchor="middle">from topic in</text>
+  <path d="M 128 128 L 151 128" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="152" y="78" width="396" height="98" rx="8" fill="#f3faf2" stroke="#3e8635" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="166" y="99" font-size="14.5" font-weight="600" fill="#1e4f18">Kafka transaction</text>
+  <rect x="166" y="110" width="172" height="54" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="252" y="132" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">Write the record</text>
+  <text x="252" y="152" font-size="14.5" fill="#6a6e73" text-anchor="middle">to topic out</text>
+  <path d="M 338 137 L 361 137" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="362" y="110" width="172" height="54" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="448" y="132" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">Commit the offset</text>
+  <text x="448" y="152" font-size="14.5" fill="#6a6e73" text-anchor="middle">of topic in</text>
+  <path d="M 548 128 L 571 128" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="572" y="100" width="172" height="56" rx="8" fill="#f3faf2" stroke="#3e8635" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="658" y="123" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">Commit</text>
+  <text x="658" y="143" font-size="14.5" fill="#6a6e73" text-anchor="middle">both are committed</text>
+  <!-- A step fails, and no error handler handles it -->
+  <text x="16" y="202" font-size="14.5" font-weight="600" fill="#151515">A step fails, and no error handler handles it</text>
+  <rect x="16" y="236" width="112" height="56" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="72" y="259" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">Read a record</text>
+  <text x="72" y="279" font-size="14.5" fill="#6a6e73" text-anchor="middle">from topic in</text>
+  <path d="M 128 264 L 151 264" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="152" y="214" width="396" height="98" rx="8" fill="#fdf0ed" stroke="#c9190b" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="166" y="235" font-size="14.5" font-weight="600" fill="#7d1007">Kafka transaction</text>
+  <rect x="166" y="246" width="172" height="54" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="252" y="268" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">Write the record</text>
+  <text x="252" y="288" font-size="14.5" fill="#6a6e73" text-anchor="middle">to topic out</text>
+  <path d="M 338 273 L 361 273" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="362" y="246" width="172" height="54" rx="8" fill="#fdf0ed" stroke="#c9190b" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="448" y="268" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">A step fails</text>
+  <text x="448" y="288" font-size="14.5" fill="#6a6e73" text-anchor="middle">before the commit</text>
+  <path d="M 548 264 L 571 264" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="572" y="236" width="172" height="56" rx="8" fill="#fff4e5" stroke="#f0ab00" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="658" y="259" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">Abort</text>
+  <text x="658" y="279" font-size="14.5" fill="#6a6e73" text-anchor="middle">neither is committed</text>
+  <path d="M 658 292 L 658 326 L 72 326 L 72 293" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="290" y="316" width="150" height="20" fill="#f5f6f7"/>
+  <text x="365" y="331" font-size="14.5" fill="#151515" text-anchor="middle">read the record again</text>
+</svg>

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="322" viewBox="0 0 760 322" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>Two route configurations and two routes. The configuration without an id is the default: the route cheese does not select a configuration, so it gets the default one and logs the error. The configuration with the id retryError is for the routes that select it: the route beer has routeConfigurationId retryError, so it tries five more times and then fails</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- canvas -->
+  <rect x="0" y="0" width="760" height="322" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="760" height="40" rx="8" fill="#ffffff"/>
+  <rect x="0" y="32" width="760" height="8" fill="#ffffff"/>
+  <line x1="0" y1="40" x2="760" y2="40" stroke="#d2d2d2"/>
+  <text x="16" y="26" font-size="15" font-weight="600" fill="#151515">Which route gets which configuration</text>
+  <text x="16" y="66" font-size="14.5" font-weight="600" fill="#6a6e73">Route configurations</text>
+  <text x="424" y="66" font-size="14.5" font-weight="600" fill="#6a6e73">Routes</text>
+  <rect x="16" y="78" width="290" height="88" rx="8" fill="#f3faf2" stroke="#3e8635" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="32" y="106" font-size="14.5" font-weight="600" fill="#151515">No id: the default</text>
+  <text x="32" y="128" font-size="14.5" fill="#151515">when a route fails,</text>
+  <text x="32" y="148" font-size="14.5" fill="#151515">logs the error</text>
+  <path d="M 306 122 L 423 122" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="364" y="112" font-size="14.5" fill="#6a6e73" text-anchor="middle">applies to</text>
+  <rect x="424" y="78" width="320" height="88" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="440" y="106" font-size="14.5" font-weight="600" fill="#151515" font-family="'Red Hat Mono', Menlo, monospace">cheese</text>
+  <text x="440" y="128" font-size="14.5" fill="#004080" font-family="'Red Hat Mono', Menlo, monospace">file:cheese to kafka:cheese</text>
+  <text x="440" y="148" font-size="14.5" fill="#151515">selects no configuration</text>
+  <rect x="16" y="182" width="290" height="88" rx="8" fill="#f2f0fc" stroke="#5e40be" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="32" y="210" font-size="14.5" font-weight="600" fill="#151515" font-family="'Red Hat Mono', Menlo, monospace">retryError</text>
+  <text x="32" y="232" font-size="14.5" fill="#151515">tries five more times,</text>
+  <text x="32" y="252" font-size="14.5" fill="#151515">then fails</text>
+  <path d="M 306 226 L 423 226" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="364" y="216" font-size="14.5" fill="#6a6e73" text-anchor="middle">applies to</text>
+  <rect x="424" y="182" width="320" height="88" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="440" y="210" font-size="14.5" font-weight="600" fill="#151515" font-family="'Red Hat Mono', Menlo, monospace">beer</text>
+  <text x="440" y="232" font-size="14.5" fill="#004080" font-family="'Red Hat Mono', Menlo, monospace">file:beer to jms:beer</text>
+  <text x="440" y="252" font-size="14.5" fill="#004080" font-family="'Red Hat Mono', Menlo, monospace">routeConfigurationId = retryError</text>
+  <text x="380" y="304" font-size="14.5" fill="#6a6e73" text-anchor="middle">A route that selects a configuration does not get the default one.</text>
+</svg>

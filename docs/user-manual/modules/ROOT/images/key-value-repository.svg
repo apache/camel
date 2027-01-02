@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="334" viewBox="0 0 760 334" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>The Idempotent Consumer, the Aggregator, the Cache EIP and the State Store component all use the KeyValueRepository. The repository keeps the entries in one of twelve stores: memory, Caffeine, Ehcache, JCache, Hazelcast, Redis, Infinispan, JDBC, JPA, Cassandra, MongoDB or Kafka</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- canvas -->
+  <rect x="0" y="0" width="760" height="334" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="760" height="40" rx="8" fill="#ffffff"/>
+  <rect x="0" y="32" width="760" height="8" fill="#ffffff"/>
+  <line x1="0" y1="40" x2="760" y2="40" stroke="#d2d2d2"/>
+  <text x="16" y="26" font-size="15" font-weight="600" fill="#151515">One store for four uses</text>
+  <!-- what uses it -->
+  <rect x="16" y="58" width="176" height="42" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="104" y="84" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">Idempotent Consumer</text>
+  <path d="M 104 100 L 104 137" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="229.333" y="58" width="128" height="42" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="293.333" y="84" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">Aggregator</text>
+  <path d="M 293.333 100 L 293.333 137" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="394.667" y="58" width="128" height="42" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="458.667" y="84" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">Cache EIP</text>
+  <path d="M 458.667 100 L 458.667 137" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="560" y="58" width="184" height="42" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="652" y="84" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">State Store component</text>
+  <path d="M 652 100 L 652 137" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="16" y="138" width="728" height="46" rx="8" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="380" y="166" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle" font-family="'Red Hat Mono', Menlo, monospace">KeyValueRepository</text>
+  <path d="M 380 184 L 380 221" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="394" y="208" font-size="14.5" fill="#151515">you choose one</text>
+  <!-- the stores -->
+  <rect x="16" y="222" width="728" height="94" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="30" y="234" width="108" height="30" rx="15" fill="#f2f0fc" stroke="#b2a3e6"/>
+  <text x="84" y="254" font-size="14.5" font-weight="600" fill="#3c2a7a" text-anchor="middle">Memory</text>
+  <rect x="148.4" y="234" width="108" height="30" rx="15" fill="#f2f0fc" stroke="#b2a3e6"/>
+  <text x="202.4" y="254" font-size="14.5" font-weight="600" fill="#3c2a7a" text-anchor="middle">Caffeine</text>
+  <rect x="266.8" y="234" width="108" height="30" rx="15" fill="#f2f0fc" stroke="#b2a3e6"/>
+  <text x="320.8" y="254" font-size="14.5" font-weight="600" fill="#3c2a7a" text-anchor="middle">Ehcache</text>
+  <rect x="385.2" y="234" width="108" height="30" rx="15" fill="#f2f0fc" stroke="#b2a3e6"/>
+  <text x="439.2" y="254" font-size="14.5" font-weight="600" fill="#3c2a7a" text-anchor="middle">JCache</text>
+  <rect x="503.6" y="234" width="108" height="30" rx="15" fill="#f2f0fc" stroke="#b2a3e6"/>
+  <text x="557.6" y="254" font-size="14.5" font-weight="600" fill="#3c2a7a" text-anchor="middle">Hazelcast</text>
+  <rect x="622" y="234" width="108" height="30" rx="15" fill="#f2f0fc" stroke="#b2a3e6"/>
+  <text x="676" y="254" font-size="14.5" font-weight="600" fill="#3c2a7a" text-anchor="middle">Redis</text>
+  <rect x="30" y="274" width="108" height="30" rx="15" fill="#f2f0fc" stroke="#b2a3e6"/>
+  <text x="84" y="294" font-size="14.5" font-weight="600" fill="#3c2a7a" text-anchor="middle">Infinispan</text>
+  <rect x="148.4" y="274" width="108" height="30" rx="15" fill="#f2f0fc" stroke="#b2a3e6"/>
+  <text x="202.4" y="294" font-size="14.5" font-weight="600" fill="#3c2a7a" text-anchor="middle">JDBC</text>
+  <rect x="266.8" y="274" width="108" height="30" rx="15" fill="#f2f0fc" stroke="#b2a3e6"/>
+  <text x="320.8" y="294" font-size="14.5" font-weight="600" fill="#3c2a7a" text-anchor="middle">JPA</text>
+  <rect x="385.2" y="274" width="108" height="30" rx="15" fill="#f2f0fc" stroke="#b2a3e6"/>
+  <text x="439.2" y="294" font-size="14.5" font-weight="600" fill="#3c2a7a" text-anchor="middle">Cassandra</text>
+  <rect x="503.6" y="274" width="108" height="30" rx="15" fill="#f2f0fc" stroke="#b2a3e6"/>
+  <text x="557.6" y="294" font-size="14.5" font-weight="600" fill="#3c2a7a" text-anchor="middle">MongoDB</text>
+  <rect x="622" y="274" width="108" height="30" rx="15" fill="#f2f0fc" stroke="#b2a3e6"/>
+  <text x="676" y="294" font-size="14.5" font-weight="600" fill="#3c2a7a" text-anchor="middle">Kafka</text>
+</svg>

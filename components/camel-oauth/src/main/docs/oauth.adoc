@@ -31,8 +31,10 @@ for this component:
 ----
 
 
-[summary="The two flows: OIDC authorization code for browser logins, and client credentials grant for automated REST calls",summary-hash=e3b0c442]
+[summary="The two flows: OIDC authorization code for browser logins, and client credentials grant for automated REST calls",summary-hash=50e02446]
 == Authentication/Authorization Flow Types
+
+image::ROOT:oauth-flows.svg["Two flows. Authorization code: the browser asks Camel for a page, Camel sends the browser to the identity provider, the user logs in there, the browser comes back to Camel with a code, Camel exchanges the code and its client secret for an ID token and an access token, and sends the browser back to the page. Client credentials: Camel sends its client id and secret to the identity provider, gets an access token, and calls the API with it",760]
 
 [summary="The authorization code is exchanged for ID and access tokens; needs browser interaction and a client secret, not for automated REST calls",summary-hash=744c55a7]
 === OIDC Authorization Code Flow
