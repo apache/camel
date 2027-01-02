@@ -62,6 +62,8 @@ public class DebeziumMySqlComponentConfigurer extends PropertyConfigurerSupport 
         case "connectTimeoutMs": getOrCreateConfiguration(target).setConnectTimeoutMs(property(camelContext, int.class, value)); return true;
         case "connectionvalidationtimeoutms":
         case "connectionValidationTimeoutMs": getOrCreateConfiguration(target).setConnectionValidationTimeoutMs(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
+        case "convertstructstomaps":
+        case "convertStructsToMaps": getOrCreateConfiguration(target).setConvertStructsToMaps(property(camelContext, boolean.class, value)); return true;
         case "converters": getOrCreateConfiguration(target).setConverters(property(camelContext, java.lang.String.class, value)); return true;
         case "custommetrictags":
         case "customMetricTags": getOrCreateConfiguration(target).setCustomMetricTags(property(camelContext, java.lang.String.class, value)); return true;
@@ -371,6 +373,8 @@ public class DebeziumMySqlComponentConfigurer extends PropertyConfigurerSupport 
         case "connectTimeoutMs": return int.class;
         case "connectionvalidationtimeoutms":
         case "connectionValidationTimeoutMs": return long.class;
+        case "convertstructstomaps":
+        case "convertStructsToMaps": return boolean.class;
         case "converters": return java.lang.String.class;
         case "custommetrictags":
         case "customMetricTags": return java.lang.String.class;
@@ -681,6 +685,8 @@ public class DebeziumMySqlComponentConfigurer extends PropertyConfigurerSupport 
         case "connectTimeoutMs": return getOrCreateConfiguration(target).getConnectTimeoutMs();
         case "connectionvalidationtimeoutms":
         case "connectionValidationTimeoutMs": return getOrCreateConfiguration(target).getConnectionValidationTimeoutMs();
+        case "convertstructstomaps":
+        case "convertStructsToMaps": return getOrCreateConfiguration(target).isConvertStructsToMaps();
         case "converters": return getOrCreateConfiguration(target).getConverters();
         case "custommetrictags":
         case "customMetricTags": return getOrCreateConfiguration(target).getCustomMetricTags();

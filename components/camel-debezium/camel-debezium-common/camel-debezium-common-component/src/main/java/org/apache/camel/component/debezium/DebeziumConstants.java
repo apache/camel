@@ -50,7 +50,7 @@ public final class DebeziumConstants {
     @Metadata(description = "The key of the event as a Kafka Connect Struct by default, usually the primary key"
                             + " columns of the row, or as a Map when the endpoint option convertStructsToMaps is"
                             + " enabled. Null for a table without a primary key.",
-              javaType = "Object")
+              javaType = "Struct")
     public static final String HEADER_KEY = HEADER_PREFIX + "Key";
     /**
      * The operation of the change event: c for create (insert), u for update, d for delete, r for a read of a snapshot,
@@ -72,14 +72,14 @@ public final class DebeziumConstants {
               javaType = "Long")
     public static final String HEADER_TIMESTAMP = HEADER_PREFIX + "Timestamp";
     /**
-     * The row before the change as a Kafka Connect Struct by default, or a Map when the endpoint option
-     * convertStructsToMaps is enabled. It is set for an update or a delete when the connector provides it, and is null
-     * for an insert and a snapshot read.
+     * The row before the change as a Kafka Connect Struct by default, or a Map when the convertStructsToMaps is
+     * enabled. It is set for an update or a delete when the connector provides it, and is null for an insert and a
+     * snapshot read.
      */
     @Metadata(description = "The row before the change as a Kafka Connect Struct by default, or a Map when the"
-                            + " endpoint option convertStructsToMaps is enabled. It is set for an update or a delete"
+                            + " convertStructsToMaps is enabled. It is set for an update or a delete"
                             + " when the connector provides it, and is null for an insert and a snapshot read.",
-              javaType = "Object")
+              javaType = "Struct")
     public static final String HEADER_BEFORE = HEADER_PREFIX + "Before";
     /**
      * The DDL statement of a schema change event. Not set for a row change.

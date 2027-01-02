@@ -45,7 +45,7 @@ public class DebeziumMongodbEndpointConfigurer extends PropertyConfigurerSupport
         case "connectionvalidationtimeoutms":
         case "connectionValidationTimeoutMs": target.getConfiguration().setConnectionValidationTimeoutMs(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
         case "convertstructstomaps":
-        case "convertStructsToMaps": target.setConvertStructsToMaps(property(camelContext, boolean.class, value)); return true;
+        case "convertStructsToMaps": target.getConfiguration().setConvertStructsToMaps(property(camelContext, boolean.class, value)); return true;
         case "converters": target.getConfiguration().setConverters(property(camelContext, java.lang.String.class, value)); return true;
         case "cursorbuffermaxbytes":
         case "cursorBufferMaxBytes": target.getConfiguration().setCursorBufferMaxBytes(property(camelContext, long.class, value)); return true;
@@ -566,7 +566,7 @@ public class DebeziumMongodbEndpointConfigurer extends PropertyConfigurerSupport
         case "connectionvalidationtimeoutms":
         case "connectionValidationTimeoutMs": return target.getConfiguration().getConnectionValidationTimeoutMs();
         case "convertstructstomaps":
-        case "convertStructsToMaps": return target.isConvertStructsToMaps();
+        case "convertStructsToMaps": return target.getConfiguration().isConvertStructsToMaps();
         case "converters": return target.getConfiguration().getConverters();
         case "cursorbuffermaxbytes":
         case "cursorBufferMaxBytes": return target.getConfiguration().getCursorBufferMaxBytes();

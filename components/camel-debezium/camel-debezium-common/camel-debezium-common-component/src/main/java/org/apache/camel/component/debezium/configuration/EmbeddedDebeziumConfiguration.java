@@ -129,6 +129,13 @@ public abstract class EmbeddedDebeziumConfiguration implements Cloneable {
                             + " health check is DOWN until the new engine polls. When false, the consumer receives no more"
                             + " events after such a failure until the route is restarted.")
     private boolean restartOnFailure;
+    @UriParam(label = LABEL_NAME, defaultValue = "false",
+              description = "Whether Kafka Connect Struct values in the message body and the "
+                            + "CamelDebeziumKey and CamelDebeziumBefore headers are converted to ordered Maps. "
+                            + "Conversion is recursive for nested Struct values in maps and lists. This is "
+                            + "useful when marshalling change events to JSON. The default is false, preserving "
+                            + "Struct values.")
+    private boolean convertStructsToMaps;
     @UriParam(label = LABEL_NAME, defaultValue = "10000",
               description = "How long to wait before a failed engine is restarted, when restartOnFailure is true. The"
                             + " default is 10 seconds.",
@@ -538,6 +545,19 @@ public abstract class EmbeddedDebeziumConfiguration implements Cloneable {
      */
     public void setRestartOnFailure(boolean restartOnFailure) {
         this.restartOnFailure = restartOnFailure;
+    }
+
+    public boolean isConvertStructsToMaps() {
+        return convertStructsToMaps;
+    }
+
+    /**
+     * Whether Kafka Connect Struct values in the message body and the CamelDebeziumKey and CamelDebeziumBefore headers
+     * are converted to ordered Maps. Conversion is recursive for nested Struct values in maps and lists. This is useful
+     * when marshalling change events to JSON. The default is false, preserving Struct values.
+     */
+    public void setConvertStructsToMaps(boolean convertStructsToMaps) {
+        this.convertStructsToMaps = convertStructsToMaps;
     }
 
     public long getRestartDelay() {

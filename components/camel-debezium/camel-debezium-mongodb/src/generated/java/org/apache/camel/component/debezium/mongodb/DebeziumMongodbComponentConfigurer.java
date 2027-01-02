@@ -54,6 +54,8 @@ public class DebeziumMongodbComponentConfigurer extends PropertyConfigurerSuppor
         case "configuration": target.setConfiguration(property(camelContext, org.apache.camel.component.debezium.mongodb.configuration.MongoDbConnectorEmbeddedDebeziumConfiguration.class, value)); return true;
         case "connectionvalidationtimeoutms":
         case "connectionValidationTimeoutMs": getOrCreateConfiguration(target).setConnectionValidationTimeoutMs(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
+        case "convertstructstomaps":
+        case "convertStructsToMaps": getOrCreateConfiguration(target).setConvertStructsToMaps(property(camelContext, boolean.class, value)); return true;
         case "converters": getOrCreateConfiguration(target).setConverters(property(camelContext, java.lang.String.class, value)); return true;
         case "cursorbuffermaxbytes":
         case "cursorBufferMaxBytes": getOrCreateConfiguration(target).setCursorBufferMaxBytes(property(camelContext, long.class, value)); return true;
@@ -311,6 +313,8 @@ public class DebeziumMongodbComponentConfigurer extends PropertyConfigurerSuppor
         case "configuration": return org.apache.camel.component.debezium.mongodb.configuration.MongoDbConnectorEmbeddedDebeziumConfiguration.class;
         case "connectionvalidationtimeoutms":
         case "connectionValidationTimeoutMs": return long.class;
+        case "convertstructstomaps":
+        case "convertStructsToMaps": return boolean.class;
         case "converters": return java.lang.String.class;
         case "cursorbuffermaxbytes":
         case "cursorBufferMaxBytes": return long.class;
@@ -569,6 +573,8 @@ public class DebeziumMongodbComponentConfigurer extends PropertyConfigurerSuppor
         case "configuration": return target.getConfiguration();
         case "connectionvalidationtimeoutms":
         case "connectionValidationTimeoutMs": return getOrCreateConfiguration(target).getConnectionValidationTimeoutMs();
+        case "convertstructstomaps":
+        case "convertStructsToMaps": return getOrCreateConfiguration(target).isConvertStructsToMaps();
         case "converters": return getOrCreateConfiguration(target).getConverters();
         case "cursorbuffermaxbytes":
         case "cursorBufferMaxBytes": return getOrCreateConfiguration(target).getCursorBufferMaxBytes();

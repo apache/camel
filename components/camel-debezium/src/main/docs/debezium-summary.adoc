@@ -158,7 +158,7 @@ These headers help you too:
 | Header | What is in it
 
 | `CamelDebeziumKey`
-| The primary key of the row, also for a deleted row. Read one column with `${header.CamelDebeziumKey.getInt32('id')}`, or with `getInt64` or `getString` when the column has another type
+| The primary key of the row, also for a deleted row. By default it is a `Struct`: read one column with `${header.CamelDebeziumKey.getInt32('id')}`, or with `getInt64` or `getString` for another type. With `convertStructsToMaps=true`, it is a `Map`; read the column with `${header.CamelDebeziumKey[id]}`
 
 | `CamelDebeziumSourceMetadata`
 | A `Map` with the place of the change, such as `${header.CamelDebeziumSourceMetadata[table]}`
@@ -175,7 +175,7 @@ MySQL, SQL Server, Oracle and Db2 also send a message when a table is created or
 [summary="Body is a Struct: convertBodyTo Map before marshal json, otherwise the JSON is empty; choice for deletes; decimalHandlingMode=string, timePrecisionMode=isostring; the Schema in Java",summary-hash=1144f97b]
 == Use the Row
 
-The body is a `Struct`, a class of Kafka Connect. Convert it to a `Map` first. Then you can read a column with `${body[product]}`, or make JSON from it. This route sends each row to Kafka, and handles deleted rows on their own, as they have no body:
+The body is a `Struct`, a class of Kafka Connect. To read its columns as a `Map` or marshal it to JSON, enable `convertStructsToMaps=true`. Camel then converts the body and the `CamelDebeziumKey` and `CamelDebeziumBefore` headers to ordered Maps. You can read a column with `${body[product]}`. Set the option on one endpoint URI, or globally for a component in `application.properties` with `camel.component.debezium-postgres.convert-structs-to-maps=true`. When the option is disabled, convert the body to a `Map` explicitly before marshalling. This route sends each row to Kafka and handles deleted rows on their own, as they have no body:
 
 [tabs]
 ====
@@ -184,12 +184,11 @@ Java::
 [source,java]
 ----
 from("debezium-postgres:orders?tableIncludeList=public.orders"
-    + "&offsetStorageFileName=data/orders.dat")
+    + "&offsetStorageFileName=data/orders.dat&convertStructsToMaps=true")
     .choice()
         .when(header("CamelDebeziumOperation").isEqualTo("d"))
-            .log("Deleted: ${header.CamelDebeziumKey.getInt32('id')}")
+            .log("Deleted: ${header.CamelDebeziumKey[id]}")
         .otherwise()
-            .convertBodyTo(Map.class)
             .marshal().json()
             .to("kafka:orders");
 ----
@@ -200,14 +199,13 @@ XML::
 ----
 <route>
   <from uri="debezium-postgres:orders?tableIncludeList=public.orders&amp;
-             offsetStorageFileName=data/orders.dat"/>
+             offsetStorageFileName=data/orders.dat&amp;convertStructsToMaps=true"/>
   <choice>
     <when>
       <simple>${header.CamelDebeziumOperation} == 'd'</simple>
-      <log message="Deleted: ${header.CamelDebeziumKey.getInt32('id')}"/>
+      <log message="Deleted: ${header.CamelDebeziumKey[id]}"/>
     </when>
     <otherwise>
-      <convertBodyTo type="java.util.Map"/>
       <marshal>
         <json/>
       </marshal>
@@ -227,6 +225,7 @@ YAML::
       parameters:
         tableIncludeList: public.orders
         offsetStorageFileName: data/orders.dat
+        convertStructsToMaps: true
       steps:
         - choice:
             when:
@@ -235,11 +234,9 @@ YAML::
                     expression: "${header.CamelDebeziumOperation} == 'd'"
                 steps:
                   - log:
-                      message: "Deleted: ${header.CamelDebeziumKey.getInt32('id')}"
+                      message: "Deleted: ${header.CamelDebeziumKey[id]}"
             otherwise:
               steps:
-                - convertBodyTo:
-                    type: java.util.Map
                 - marshal:
                     json: {}
                 - to:
@@ -247,7 +244,7 @@ YAML::
 ----
 ====
 
-CAUTION: Do not leave out the `Map`. JSON made directly from the `Struct` is `{}` for each row, and there is no error.
+CAUTION: Do not marshal a `Struct` directly. JSON made directly from the `Struct` is `{}` for each row, and there is no error. Set `convertStructsToMaps=true` to convert the body and both Debezium row headers, or use `convertBodyTo(Map.class)` when you only need to convert the body. With conversion enabled, the key header is a `Map`; use `${header.CamelDebeziumKey[id]}` instead of the `Struct` getter.
 
 MongoDB is different: there, the body is JSON text already.
 
@@ -278,6 +275,8 @@ from("debezium-postgres:orders")
         }
     });
 ----
+
+NOTE: The example above requires `convertStructsToMaps=false` (the default). When the option is enabled, the body is a `Map`, so `getBody(Struct.class)` returns `null`.
 
 [summary="tableIncludeList and tableExcludeList with schema or database name and regular expressions; columnExcludeList; skippedOperations c, u, d, t",summary-hash=46eb4f26]
 == Choose Tables and Columns

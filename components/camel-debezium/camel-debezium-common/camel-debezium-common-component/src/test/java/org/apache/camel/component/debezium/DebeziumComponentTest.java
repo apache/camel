@@ -25,8 +25,30 @@ import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class DebeziumComponentTest extends CamelTestSupport {
+
+    @Test
+    void testConvertStructsToMapsCanBeConfiguredOnComponentAndEndpoint() throws Exception {
+        final DebeziumTestComponent component = new DebeziumTestComponent(context);
+        final FileConnectorEmbeddedDebeziumConfiguration configuration = new FileConnectorEmbeddedDebeziumConfiguration();
+        configuration.setName("test_name");
+        configuration.setOffsetStorageFileName("target/offset-test");
+        configuration.setTestFilePath(Paths.get("."));
+        configuration.setTopicConfig("test_conf");
+        configuration.setConvertStructsToMaps(true);
+        component.setConfiguration(configuration);
+
+        final DebeziumTestEndpoint inherited = (DebeziumTestEndpoint) component.createEndpoint("debezium-dummy:test_name");
+        assertTrue(inherited.getConfiguration().isConvertStructsToMaps());
+
+        final DebeziumTestEndpoint overridden
+                = (DebeziumTestEndpoint) component.createEndpoint("debezium-dummy:test_name?convertStructsToMaps=false");
+        assertFalse(overridden.getConfiguration().isConvertStructsToMaps());
+        assertTrue(component.getConfiguration().isConvertStructsToMaps());
+    }
 
     @Test
     void testIfSetsAdditionalProperties() throws Exception {

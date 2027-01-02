@@ -49,6 +49,18 @@ public class EmbeddedDebeziumConfigurationTest {
     }
 
     @Test
+    void testConvertStructsToMapsIsCopiedWithTheConfiguration() {
+        final TestEmbeddedDebeziumConfiguration configuration = new TestEmbeddedDebeziumConfiguration();
+        assertFalse(configuration.isConvertStructsToMaps());
+
+        configuration.setConvertStructsToMaps(true);
+        final TestEmbeddedDebeziumConfiguration copy
+                = (TestEmbeddedDebeziumConfiguration) configuration.copy();
+
+        assertTrue(copy.isConvertStructsToMaps());
+    }
+
+    @Test
     void testIfValidatesConfigurationCorrectly() {
         final TestEmbeddedDebeziumConfiguration configuration = new TestEmbeddedDebeziumConfiguration();
         configuration.setName("test_config");

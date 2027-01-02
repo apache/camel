@@ -285,7 +285,7 @@ public class DebeziumEndpointTest {
 
     @Test
     void testIfCreatesExchangeFromSourceUpdateRecordWithMaps() {
-        debeziumEndpoint.setConvertStructsToMaps(true);
+        debeziumEndpoint.getConfiguration().setConvertStructsToMaps(true);
         final SourceRecord sourceRecord = createUpdateRecord();
 
         final Exchange exchange = debeziumEndpoint.createDbzExchange(null, sourceRecord);
@@ -302,7 +302,7 @@ public class DebeziumEndpointTest {
 
     @Test
     void testMapConversionPreservesNullBeforeAndDeleteBody() {
-        debeziumEndpoint.setConvertStructsToMaps(true);
+        debeziumEndpoint.getConfiguration().setConvertStructsToMaps(true);
 
         final Exchange insertExchange = debeziumEndpoint.createDbzExchange(null, createCreateRecord());
         assertNull(insertExchange.getIn().getHeader(DebeziumConstants.HEADER_BEFORE));
@@ -317,7 +317,7 @@ public class DebeziumEndpointTest {
 
     @Test
     void testMapConversionHandlesFlattenedAndNonStructValues() {
-        debeziumEndpoint.setConvertStructsToMaps(true);
+        debeziumEndpoint.getConfiguration().setConvertStructsToMaps(true);
 
         final Exchange flattenedExchange
                 = debeziumEndpoint.createDbzExchange(null, createFlattenedRecord(false, null));
@@ -331,7 +331,7 @@ public class DebeziumEndpointTest {
 
     @Test
     void testMapConversionAllowsJacksonJsonMarshallingWithoutLosingColumns() throws Exception {
-        debeziumEndpoint.setConvertStructsToMaps(true);
+        debeziumEndpoint.getConfiguration().setConvertStructsToMaps(true);
         final Exchange exchange = debeziumEndpoint.createDbzExchange(null, createJsonRecord());
         final JacksonDataFormat dataFormat = new JacksonDataFormat();
         dataFormat.setCamelContext(exchange.getContext());
