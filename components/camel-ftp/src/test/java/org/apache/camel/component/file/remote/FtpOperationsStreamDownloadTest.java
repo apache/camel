@@ -110,6 +110,7 @@ class FtpOperationsStreamDownloadTest {
     void testReleaseResourcesThrowsOnFailedCompletion() throws IOException {
         InputStream stream = new ByteArrayInputStream("content".getBytes());
         when(message.getHeader(FtpConstants.REMOTE_FILE_INPUT_STREAM, InputStream.class)).thenReturn(stream);
+        when(ftpClient.isConnected()).thenReturn(true);
         when(ftpClient.completePendingCommand()).thenReturn(false);
         when(ftpClient.getReplyCode()).thenReturn(426);
         when(ftpClient.getReplyString()).thenReturn("426 Transfer aborted");
@@ -122,6 +123,7 @@ class FtpOperationsStreamDownloadTest {
     void testReleaseResourcesSucceedsOnCompletedTransfer() throws IOException {
         InputStream stream = new ByteArrayInputStream("content".getBytes());
         when(message.getHeader(FtpConstants.REMOTE_FILE_INPUT_STREAM, InputStream.class)).thenReturn(stream);
+        when(ftpClient.isConnected()).thenReturn(true);
         when(ftpClient.completePendingCommand()).thenReturn(true);
 
         ftpOperations.releaseRetrievedFileResources(exchange);
