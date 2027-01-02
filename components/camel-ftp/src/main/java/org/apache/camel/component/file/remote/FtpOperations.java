@@ -20,6 +20,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -657,8 +658,15 @@ public class FtpOperations implements RemoteFileOperations<FTPFile> {
                     }
                     boolean ok = client.completePendingCommand();
                     if (!ok) {
-                        throw new GenericFileOperationFailedException(
-                                client.getReplyCode(), client.getReplyString());
+                        if (is instanceof DownloadStream download && download.isClosedEarly()) {
+                            // the stream was closed before its end, so a negative reply (such as 426) is expected, and is
+                            // not a failure of the file
+                            log.debug("File: {} was not read to the end, and is completed although the server replied: {}",
+                                    download.name, client.getReplyString());
+                        } else {
+                            throw new GenericFileOperationFailedException(
+                                    client.getReplyCode(), client.getReplyString());
+                        }
                     }
                 } catch (SocketTimeoutException e) {
                     // the server did not answer in time at the end of the streamed transfer: a reply that comes late would be
@@ -699,6 +707,7 @@ public class FtpOperations implements RemoteFileOperations<FTPFile> {
             if (endpoint.getConfiguration().isStreamDownload()) {
                 InputStream is = client.retrieveFileStream(remoteName);
                 if (is != null) {
+                    is = new DownloadStream(is, name);
                     target.setBody(is);
                     exchange.getIn().setHeader(FtpConstants.REMOTE_FILE_INPUT_STREAM, is);
                 }
@@ -1627,6 +1636,78 @@ public class FtpOperations implements RemoteFileOperations<FTPFile> {
         if (reconnectRequired) {
             log.trace("Client is not connected anymore, try to reconnect");
             connect(endpoint.getConfiguration(), exchange);
+        }
+    }
+
+    /**
+     * The stream of a file that the route reads from the server (streamDownload=true). It knows whether it was closed
+     * before the end, and then a negative reply to the download is expected. After the end of the stream, or a failed
+     * read, such a reply is a failure, as the route may not have got the whole file.
+     */
+    private static final class DownloadStream extends FilterInputStream {
+
+        private final String name;
+        // the route can read the stream in another thread than the one that completes the file
+        private volatile boolean endedOrFailed;
+        private volatile boolean closed;
+
+        private DownloadStream(InputStream in, String name) {
+            super(in);
+            this.name = name;
+        }
+
+        @Override
+        public int read() throws IOException {
+            try {
+                return ended(super.read());
+            } catch (IOException e) {
+                endedOrFailed();
+                throw e;
+            }
+        }
+
+        @Override
+        public int read(byte[] b, int off, int len) throws IOException {
+            try {
+                return ended(super.read(b, off, len));
+            } catch (IOException e) {
+                endedOrFailed();
+                throw e;
+            }
+        }
+
+        @Override
+        public long skip(long n) throws IOException {
+            try {
+                return super.skip(n);
+            } catch (IOException e) {
+                endedOrFailed();
+                throw e;
+            }
+        }
+
+        @Override
+        public void close() throws IOException {
+            closed = true;
+            super.close();
+        }
+
+        private int ended(int read) {
+            if (read == -1) {
+                endedOrFailed();
+            }
+            return read;
+        }
+
+        private void endedOrFailed() {
+            // a read fails after the stream is closed, which says nothing about the download
+            if (!closed) {
+                endedOrFailed = true;
+            }
+        }
+
+        private boolean isClosedEarly() {
+            return !endedOrFailed;
         }
     }
 

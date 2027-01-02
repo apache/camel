@@ -28,6 +28,7 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -76,6 +77,7 @@ final class FakeFtpServer implements Closeable {
     private final AtomicInteger connectionIds = new AtomicInteger();
     private volatile Predicate<String> trigger;
     private volatile Stall stall = Stall.BEFORE_REPLY;
+    private volatile boolean cutDownloadsShort;
     private volatile boolean closed;
 
     FakeFtpServer() throws IOException {
@@ -121,6 +123,14 @@ final class FakeFtpServer implements Closeable {
     void stallOn(Predicate<String> command, Stall how) {
         this.stall = how;
         this.trigger = command;
+    }
+
+    /**
+     * Each RETR gets half of the file, then the end of the data connection and a 426 reply, as from a server that fails
+     * in the middle of the transfer.
+     */
+    void cutDownloadsShort() {
+        cutDownloadsShort = true;
     }
 
     /** Every open connection stops answering from now on. New connections are served. */
@@ -329,17 +339,25 @@ final class FakeFtpServer implements Closeable {
                 reply("550 No such file");
                 return;
             }
-            transfer(data);
+            if (cutDownloadsShort) {
+                transfer(Arrays.copyOf(data, data.length / 2), "426 Connection closed, transfer aborted");
+            } else {
+                transfer(data);
+            }
         }
 
         private void transfer(byte[] data) throws IOException {
+            transfer(data, "226 Transfer complete");
+        }
+
+        private void transfer(byte[] data, String reply) throws IOException {
             reply("150 Opening data connection");
             try (Socket d = passive.accept(); OutputStream o = d.getOutputStream()) {
                 o.write(data);
             } finally {
                 closePassive();
             }
-            reply("226 Transfer complete");
+            reply(reply);
         }
 
         private void startTransferThenStall(String arg) throws IOException {
