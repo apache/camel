@@ -589,7 +589,7 @@ public interface LangChain4jAgentEndpointBuilderFactory {
             return this;
         }
         /**
-         * The name of the model at the provider (qwen2.5, gpt-4o-mini, ...),
+         * The name of the model at the provider (qwen2.5, gpt-6-luna, ...),
          * when the model is created from the provider.
          * 
          * The option is a: <code>java.lang.String</code> type.

@@ -11,230 +11,16 @@
 //Manually maintained attributes
 :group: Azure
 
-This component provides access to Azure Files.
-
-[CAUTION]
-====
-This is preview component, therefore, anything can change in future releases
-(features and behavior can be changed, modified or even dropped without notice). At the same time it is consolidated
-enough, sparingly documented, a few users reported it was working
-in their environment, and it is ready for wider feedback. 
-====
-
-When consuming from remote files server, make sure you read the section titled _Consuming Files_
-further below for details related to consuming files.
+Read and write files in a file share of Azure Files. A file share is a network drive that other computers can open too. When only programs use the files, xref:ROOT:azure-storage-blob-component.adoc[Storage Blob] is the better and cheaper place.
 
 include::partial$component-facts.adoc[]
 
-[summary="URI with account, port, share and directory; autoCreate for the directory; credentialType AZURE_IDENTITY, SHARED_ACCOUNT_KEY or AZURE_SAS",summary-hash=f578d4d9]
-== Endpoint URI Format
-
-----
-azure-files://account[.file.core.windows.net][:port]/share[/directory]
-----
-
 include::partial$component-options-links.adoc[]
 
-Where *directory* represents the underlying directory. The directory
-is a relative path and does not include the share name. The relative path
-can contain nested folders, such as `inbox/spam`. It defaults to
-the share root directory.
+[summary="Read with move, moveFailed and delay, and write with CamelFileName; the share must exist, folders are created; Java, XML and YAML",summary-hash=dd2be88f]
+== [[_endpoint_uri_format]][[_endpoint_uri_examples]][[_usage]]Example
 
-The `autoCreate` option is supported for the directory (default `true`).
-The consumer creates its starting directory when the route starts, while the
-producer connects and creates missing directories lazily when it writes a file.
-On the contrary, the share must exist; it is not automatically created.
-
-When the consumer cannot create the directory as the route starts, for example
-because the identity is not allowed to create directories in the share, or the
-share refuses the credentials, the route still starts: the consumer logs a WARN
-and tries again on each poll. A route with a producer also starts when the
-share is unreachable or refuses credentials, and fails on the exchange when it
-tries to write.
-
-If no *port* number is provided, Camel will provide default values
-according to the protocol (https 443).
-
-To use this component, you have multiple options to provide the required Azure authentication information:
-
-- Via Azure Identity, when specifying `credentialType=AZURE_IDENTITY` and providing required https://github.com/Azure/azure-sdk-for-java/tree/main/sdk/identity/azure-identity#environment-variables[environment variables]. This enables service principal (e.g. app registration) authentication with secret/certificate as well as username password. 
-- Via shared storage account key, when specifying `credentialType=SHARED_ACCOUNT_KEY` and providing `sharedKey` for your Azure account, this is the simplest way to get started. The sharedKey can be generated through your Azure portal.
-- Via Azure SAS, when specifying `credentialType=AZURE_SAS` and providing the parts of the SAS token as the options `sv`, `ss`, `srt`, `sp`, `se`, `st`, `spr`, `sig`, `si`, `sr`, `sdd` and `sip`. A SAS token copied from the Azure portal can be appended to the endpoint URI as it is, after `credentialType=AZURE_SAS`.
-
-[summary="Two example URIs: credentialType=AZURE_SAS with the SAS token parts, and sharedKey with delete=true on a nested directory",summary-hash=fa1822c5]
-=== Endpoint URI Examples
-
-----
-azure-files://camelazurefiles.file.core.windows.net/samples?credentialType=AZURE_SAS&sv=2022-11-02&ss=f&srt=sco&sp=rwdlc&se=2023-06-18T22:29:13Z&st=2023-06-05T14:29:13Z&spr=https&sig=MPsMh8zci0v3To7IT9SKdaFGZV8ezno63m9C8s9bdVQ%3D
-----
-
-----
-azure-files://camelazurefiles/samples/inbox/spam?sharedKey=FAKE502UyuBD...3Z%2BASt9dCmJg%3D%3D&delete=true
-----
-
-[summary="Usage details: paths, concurrency, consuming and producing files, timeouts, local work directory, filtering, proxy, logging",summary-hash=e3b0c442]
-== Usage
-
-[summary="The path separator is a slash; absolute paths are relative to the share root, not the endpoint directory, and exclude the share name",summary-hash=cd7e3e4f]
-=== Paths
-
-The path separator is `/`. The absolute paths start with the path separator.
-The absolute paths do not include the share name, and they are relative
-to the share root rather than to the endpoint starting directory.
- 
-*NOTE:* At some places, namely logs of used libraries, OS-specific path separator
-appears, and the relative paths are relative to the share root (rather than
-to the current working directory or to the endpoint starting directory)
-so interpret them with a grain of salt.
-
-[summary="The component does not support concurrency on its endpoints",summary-hash=99908038]
-=== Concurrency
-
-This component does not support concurrency on its endpoints.
-
-[summary="The component mimics the FTP component, whose page has more samples; it uses the Azure Java SDK libraries",summary-hash=a569da1c]
-=== More Information
-
-This component mimics the FTP component.
-So, there are more samples and details on the FTP
-component page.
-
-This component uses the Azure Java SDK libraries for the actual work.
-
-[summary="The consumer leaves files untouched by default; delete=true or move=.done; dot-prefixed folders are skipped in recursive polling",summary-hash=e974f8f6]
-=== Consuming Files
-
-The remote consumer will by default leave the consumed
-files untouched on the remote cloud files server. You have to configure it
-explicitly if you want it to delete the files or move them to another
-location. For example, you can use `delete=true` to delete the files, or
-use `move=.done` to move the files into `.done` sub directory.
-
-In Camel, the `.`-prefixed folders are excluded from
-recursive polling.
-
-The regular File consumer is different as it will by
-default move files to a `.camel` sub directory. The reason Camel does
-*not* do this by default for the remote consumer is that it may lack
-permissions by default to be able to move or delete files.
-
-[summary="Consumed body type: byte[] by default, InputStream with streamDownload=true, java.io.File with localWorkDirectory",summary-hash=2d65d63a]
-==== Body Type Options
-
-For each matching file, the consumer sends to the Camel exchange
-a message with a selected body type:
-
-  - `byte[]` by default
-  - `java.io.InputStream` if `streamDownload=true` is configured
-  - `java.io.File` if `localWorkDirectory` is configured
-
-The body type configuration should be tuned to fit available resources,
-performance targets, route processors, caching, resuming, etc.
-
-[summary="Read locks none, rename and changed (last modified, 5 s precision); other readLock values fail with ReadLock invalid; move stays in the share",summary-hash=cb7188fe]
-==== Limitations
-
-The option *readLock* can be used to force Camel *not* to consume files
-that are currently in the progress of being written. However, this option
-is turned off by default, as it requires that the user has write access.
-See the endpoint options table for more details about
-read locks. +
- There are other solutions to avoid consuming files that are currently
-being written; for instance, you can write to a temporary
-destination and move the file after it has been written.
-
-For the `readLock=changed`, it relies only on the last modified;
-furthermore a precision finer than 5 seconds might be problematic.
-
-The azure-files consumer supports the read locks `none`, `rename` and `changed`.
-`readLock=false` and `readLock=off` mean `none`.
-Any other `readLock` value, such as the `markerFile`, `fileLock`, `idempotent`, `idempotent-changed`
-and `idempotent-rename` read locks of the xref:file-component.adoc[File] component, fails when the
-consumer is created, also with `poll` and `pollEnrich`, with `IllegalArgumentException: ReadLock invalid`.
-The `readLock` option is not checked when a custom `exclusiveReadLockStrategy` or `processStrategy`
-is set, as it does not apply then.
-
-When moving files using `move` or `preMove` option, the files are
-restricted to the share. That prevents consumer from moving files
-outside the endpoint share.
-
-[summary="Exchange properties set by the consumer: CamelBatchIndex, CamelBatchSize and CamelBatchComplete",summary-hash=960d585e]
-=== Exchange Properties
-
-The consumer sets the following exchange properties
-
-[width="100%",cols="50%,50%",options="header",]
-|=======================================================================
-|Header |Description
-
-|`CamelBatchIndex` | The current index out of total number of files being consumed in this batch.
-
-|`CamelBatchSize` |The total number of files being consumed in this batch.
-
-|`CamelBatchComplete` | True if there are no more files in this batch.
-|=======================================================================
-
-[summary="Producer body types InputStream with CamelFileLength, or byte[]; how the file size is taken, and corrupted files on a length mismatch",summary-hash=913af0c6]
-=== Producing Files
-
-The Files producer is optimized for two body types:
-
-  - `java.io.InputStream` if `CamelFileLength` header is set
-  - `byte[]`
-
-In either case, the remote file size is allocated
-and then rewritten with body content. Any inconsistency between
-declared file length and stream length results in a corrupted
-remote file.
-
-The size is the length of the body when it is known without reading the
-body (a file, a `byte[]`, a cached stream). The `CamelFileLength` header is
-only used for a stream whose length is not known otherwise: a file consumer
-sets this header, and it is not updated when the route changes the body.
-Any other body is converted to `byte[]`.
-
-[summary="Azure Files cannot grow files: the length must be known at creation, so CamelFileLength matters and append mode is not supported",summary-hash=2257b6c5]
-==== Limitations
-
-The underlying Azure Files service does not allow growing files. The file
-length must be known at its creation time, consequently:
-
-  - `CamelFileLength` header has an important
-    meaning even for producers.
-  - No appending mode is supported.
-
-
-[summary="connectTimeout for connect and disconnect, timeout as data timeout, the meta-data operations timeout; uploads have no timeout",summary-hash=946503fa]
-=== About Timeouts
-
-You can use the `connectTimeout` option to set
-a timeout in millis to connect or disconnect. 
-
-The `timeout` option only applies as the data timeout in millis.
-
-The meta-data operations timeout is minimum of:
-`readLockCheckInterval`, `timeout` and 20_000 millis.
-
-For now, the file upload has no timeout. During the upload,
-the underlying library could log timeout warnings. They are
-recoverable and upload could continue.   
-
-[summary="localWorkDirectory downloads to a local .inprogress file instead of memory, then routes the java.io.File; examples in Java, XML and YAML",summary-hash=d6e36f1e]
-=== Using Local Work Directory
-
-Camel supports consuming from remote files servers and downloading the
-files directly into a local work directory. This avoids reading the
-entire remote file content into memory as it is streamed directly into
-the local file using `FileOutputStream`.
-
-Camel will store to a local file with the same name as the remote file,
-though with `.inprogress` as an extension while the file is being
-downloaded. Afterward, the file is renamed to remove the `.inprogress`
-suffix. And finally, when the Exchange is complete,
-the local file is deleted.
-
-So if you want to download files from a remote files server and store it
-as local files, then you need to route to a file endpoint such as:
+The first route reads the files of a folder, and the second one writes a file:
 
 [tabs]
 ====
@@ -242,17 +28,35 @@ Java::
 +
 [source,java]
 ----
-from("azure-files://...&localWorkDirectory=/tmp").to("file://inbox");
+from("azure-files:myaccount/office/orders?credentialType=AZURE_IDENTITY"
+        + "&move=done&moveFailed=error&delay=60000")
+    .log("${header.CamelFileName} has ${header.CamelFileLength} bytes")
+    .to("file:inbox");
+
+from("direct:report")
+    .setHeader("CamelFileName", simple("report-${date:now:yyyy-MM-dd}.txt"))
+    .to("azure-files:myaccount/office/reports?credentialType=AZURE_IDENTITY"
+        + "&tempPrefix=.up-");
 ----
 
 XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="azure-files://...&amp;localWorkDirectory=/tmp"/>
-  <to uri="file://inbox"/>
-</route>
+<routes>
+  <route>
+    <from uri="azure-files:myaccount/office/orders?credentialType=AZURE_IDENTITY&amp;move=done&amp;moveFailed=error&amp;delay=60000"/>
+    <log message="${header.CamelFileName} has ${header.CamelFileLength} bytes"/>
+    <to uri="file:inbox"/>
+  </route>
+  <route>
+    <from uri="direct:report"/>
+    <setHeader name="CamelFileName">
+      <simple>report-${date:now:yyyy-MM-dd}.txt</simple>
+    </setHeader>
+    <to uri="azure-files:myaccount/office/reports?credentialType=AZURE_IDENTITY&amp;tempPrefix=.up-"/>
+  </route>
+</routes>
 ----
 
 YAML::
@@ -261,120 +65,127 @@ YAML::
 ----
 - route:
     from:
-      uri: azure-files://...
+      uri: azure-files:myaccount/office/orders
       parameters:
-        localWorkDirectory: /tmp
+        credentialType: AZURE_IDENTITY
+        move: done
+        moveFailed: error
+        delay: 60000
       steps:
+        - log:
+            message: "${header.CamelFileName} has ${header.CamelFileLength} bytes"
         - to:
-            uri: file://inbox
-----
-====
-
-[TIP]
-====
-The route above is ultra efficient as it avoids reading the entire file content into memory.
-It will download the remote file directly to a local file stream.
-The `java.io.File` handle is then used as the Exchange body. The file producer leverages this fact and can work directly on the work file `java.io.File` handle and perform a `java.io.File.rename` to the target filename.
-As Camel knows it's a local work file, it can optimize and use a rename instead of a file copy, as the work file is meant to be deleted anyway.
-====
-
-[summary="A GenericFileFilter set with the filter option; the properties of the file passed to accept: endpoint path, relative path, directory, length",summary-hash=373cb175]
-=== Custom Filtering
-
-Camel supports pluggable filtering strategies. This strategy it to use
-the build in `org.apache.camel.component.file.GenericFileFilter` in
-Java. You can then configure the endpoint with such a filter to skip
-certain filters before being processed.
-
-In the sample, we have built our own filter that only accepts files
-starting with the report in the filename.
-
-And then we can configure our route using the *filter* attribute to
-reference our filter (using `#` notation) that we have defined in the
-spring XML file:
-
-The accept(file) file argument has properties:
-
-  - endpoint path: the share name such as `/samples`
-  - relative path: a path to the file such as `subdir/a file`
-  - directory: `true` if a directory
-  - file length: if not a directory, then a length of the file in bytes
-
-
-[summary="antInclude and antExclude wildcards (?, *, **) versus fileName, include and exclude; example in Java, XML and YAML",summary-hash=4afc838d]
-=== Filtering using ANT path matcher
-
-The ANT path matcher is a filter shipped out-of-the-box with the file component: the `antInclude` and `antExclude`
-options need no other dependency. Use them for wildcards such as `+*.txt+`: the `fileName` option is a file name, not
-a pattern, and the `include` and `exclude` options are regular expressions.
-
-The file paths are matched with the following rules:
-
-* `?` matches one character
-* `*` matches zero or more characters
-* `**` matches zero or more directories in a path
-
-The sample below demonstrates how to use it:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("azure-files://...&antInclude=**/*.txt").to("...");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="azure-files://...&amp;antInclude=**/*.txt"/>
-  <to uri="..."/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
+            uri: file:inbox
 - route:
     from:
-      uri: azure-files://...
-      parameters:
-        antInclude: "**/*.txt"
+      uri: direct:report
       steps:
+        - setHeader:
+            name: CamelFileName
+            expression:
+              simple:
+                expression: "report-${date:now:yyyy-MM-dd}.txt"
         - to:
-            uri: "..."
+            uri: azure-files:myaccount/office/reports
+            parameters:
+              credentialType: AZURE_IDENTITY
+              tempPrefix: .up-
 ----
 ====
 
-[summary="Proxy configuration is left to the Azure SDK library documentation, linked",summary-hash=789543f7]
-=== Using a Proxy
+After the colon, you have the name of your storage account, of the file share, and of a folder in it. The share must exist. Camel creates folders that are missing, also to read from them.
 
-Consult the https://learn.microsoft.com/en-us/azure/developer/java/sdk/proxying[underlying library]
-documentation.
+With `credentialType=AZURE_IDENTITY`, Camel logs in the same way as the Azure command line. Write it into each endpoint, as you cannot set it once for all. See <<_login,Login>> for the role that you need.
 
+This component works like the xref:ROOT:file-component.adoc[File] component. It has the same headers, and most of the same options. What is different is on this page.
 
-[summary="The FTP combination useList=false, fileName and ignoreFileNotFoundOrPermissionError is not available; use regular filters with list permission",summary-hash=3d317922]
-=== Consuming a single file using a fixed name
+[summary="Table of move, delete, noop and none; the file stays when the route fails; byte array body by default, streamDownload or localWorkDirectory for large files; read locks",summary-hash=6fac2c94]
+== [[_consuming_files]][[_body_type_options]][[_exchange_properties]]Read Files
 
-Unlike FTP component that features a special combination of options:
-  
-  - `useList=false`
-  - `fileName=myFileName.txt`
-  - `ignoreFileNotFoundOrPermissionError=true`
+Unlike the File component, this one leaves a file where it is when your route is done. So tell Camel what to do with it, or it reads the same file again at each poll, by default twice a second:
 
-to optimize _the single file using a fixed name_ use case,
-it is necessary to fall back to regular filters (i.e. the list
-permission is needed). 
+[cols="1,2,2",options="header"]
+|===
+| Option | When your route is done | When your route fails
 
-[summary="The component logs at TRACE level to help troubleshooting",summary-hash=0c1b24f3]
-=== Debug logging
+| None
+| It stays, and is read again
+| It stays, and is read again
 
-This component has log level *TRACE* that can be helpful if you have
-problems.
+| `move=done`
+| It moves to the folder `done`, below the folder that you read
+| It stays, and is read again
+
+| `delete=true`
+| It is deleted
+| It stays, and is read again
+
+| `noop=true`
+| It stays. Camel remembers it, until your application stops
+| It stays, and is read again
+|===
+
+With `moveFailed=error`, a file moves to the folder `error` when your route fails.
+
+*For large files*, choose what the body is:
+
+[cols="2,1,3",options="header"]
+|===
+| Option | Body | So
+
+| None
+| `byte[]`
+| The whole file is in memory
+
+| `streamDownload=true`
+| A stream
+| Camel reads the file while your route works
+
+| [[_using_local_work_directory]]`localWorkDirectory=/tmp/orders`
+| `java.io.File`
+| Camel downloads the file to this folder first, and deletes this copy at the end
+|===
+
+[[_limitations]]*When another program is still writing the file*, set `readLock=changed`. Camel then waits until the file no longer changes. It only looks at the time of the last change, which Azure does not always give to the second, so keep the time between two checks at 5 seconds or more, with `readLockCheckInterval=5000`. The only other read lock is `rename`. Or let the other program write a second, empty file at the end, and use xref:others:file-locks.adoc#_done_files[`doneFileName`].
+
+[[_filtering_using_ant_path_matcher]][[_custom_filtering]]*To read only some files*, use `+antInclude=*.csv+`, or xref:others:file-reading.adoc#_only_some_files[another filter]. With `recursive=true`, Camel also reads the folders below. It leaves out files and folders whose name starts with a dot.
+
+[[_consuming_a_single_file_using_a_fixed_name]]*To read one file by its name*, set `fileName=orders.csv`. Camel still lists the folder first, so your login must be allowed to do that.
+
+[summary="CamelFileName, folders in the name, tempPrefix; no append; the length of a stream must be known; fileExist",summary-hash=4860da07]
+== [[_producing_files]][[_limitations_2]]Write Files
+
+The name of the file is in the header `CamelFileName`, or in the option `fileName`. It can have folders. With `tempPrefix`, the file has another name while it is written, so nobody reads half of it.
+
+By default, a file with the same name is replaced. xref:others:file-writing.adoc#_when_the_file_exists_already[Other ways] are `fileExist=Fail`, `Ignore` and `TryRename`. You cannot add to a file, or rename the old one: with `fileExist=Append` or `Move`, the route does not start.
+
+WARNING: Azure must know the length of a file before the first byte. Camel knows it for text, bytes and files. For a stream, it takes the length from the header `CamelFileLength`. When your route has changed the body, this header is wrong, and *the file is damaged*. So turn the body into bytes first, with `convertBodyTo` and the type `byte[]`.
+
+[summary="Paths start at the share, slash as separator; move cannot leave the share; one consumer at a time without an idempotent repository; connectTimeout and timeout",summary-hash=abf3415b]
+== [[_paths]][[_concurrency]][[_about_timeouts]][[_more_information]]Good to Know
+
+* *Folders* are separated by `/`, on all systems. A name that starts with `/` begins at the file share. You cannot move a file to another share.
+* *Only one instance* of your application should read a folder. The read locks for several instances, such as `readLock=idempotent`, do not work here.
+* *When Azure does not answer*, `connectTimeout` is the time for a connection, and `timeout` the one for reading, both in milliseconds. Writing a file has no time limit.
+* *When Camel cannot log in*, a route that reads starts anyway. It logs a `WARN`, and tries again at each poll. A route that writes starts too, and fails when it writes a file.
+* [[_debug_logging]]*To see each step*, set the log level of `org.apache.camel.component.file.azure` to `TRACE`.
+* [[_using_a_proxy]]*For a proxy*, see https://learn.microsoft.com/azure/developer/java/sdk/proxying[the page of the Azure library].
+
+[summary="credential-type=AZURE_IDENTITY with the role Storage File Data Privileged Contributor or Reader; sharedKey is the default; AZURE_SAS token appended to the endpoint",summary-hash=c0f4d61e]
+== Login
+
+`credentialType=AZURE_IDENTITY` works on your own machine after `az login`, and in Azure with the managed identity of the place where it runs. Your user or the identity needs the role _Storage File Data Privileged Contributor_, or _Storage File Data Privileged Reader_ when you only read. The roles with almost the same name, but without _Privileged_, are not enough. To read with `move` or `delete`, you need the first one.
+
+Without this option, Camel wants the key of the storage account, in the option `sharedKey`, such as `+sharedKey=RAW({{env:STORAGE_KEY}})+`.
+
+With a SAS token, set `credentialType=AZURE_SAS`, and add the token to the endpoint as you got it from the portal:
+
+[source,text]
+----
+azure-files:myaccount/office?credentialType=AZURE_SAS&sv=2022-11-02&ss=f&srt=sco&sp=rwdlc&se=2027-06-18T22:29:13Z&spr=https&sig=MPsMh8zci0v3To7IT9SK
+----
+
+See xref:ROOT:azure-summary.adoc#_login[Login] on the Azure page for the details.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

@@ -19,7 +19,9 @@ package org.apache.camel.language.simple.ast;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
@@ -183,6 +185,10 @@ public class BinaryExpression extends BaseSimpleNode {
     private Expression createIsExpression(
             final CamelContext camelContext, final String expression, final Expression leftExp, final Expression rightExp) {
         return new Expression() {
+            // the java.util types found by their short name, as the lookup of the short name itself fails each time and
+            // that is expensive. Names that are not found are not kept, as the right side can come from the message
+            private final Map<String, Class<?>> javaUtilTypes = new ConcurrentHashMap<>();
+
             @Override
             public <T> T evaluate(Exchange exchange, Class<T> type) {
 
@@ -190,7 +196,20 @@ public class BinaryExpression extends BaseSimpleNode {
                 if (name == null || "null".equals(name)) {
                     throwMissingClass();
                 }
-                Class<?> rightType = camelContext.getClassResolver().resolveClass(name);
+                Class<?> rightType = javaUtilTypes.get(name);
+                if (rightType == null) {
+                    rightType = camelContext.getClassResolver().resolveClass(name);
+                    if (rightType == null && name.indexOf('.') == -1) {
+                        // the short name of a java.util type, such as List or Map (CAMEL-28713)
+                        String javaUtilName = "java.util." + name;
+                        rightType = camelContext.getClassResolver().resolveClass(javaUtilName);
+                        // the class resolver ignores characters that are not valid in a class name, so only keep the
+                        // exact name, otherwise List! and List!! would be kept as well
+                        if (rightType != null && javaUtilName.equals(rightType.getTypeName())) {
+                            javaUtilTypes.put(name, rightType);
+                        }
+                    }
+                }
                 if (rightType == null) {
                     throwClassNotFound(name);
                 }
@@ -205,9 +224,10 @@ public class BinaryExpression extends BaseSimpleNode {
             }
 
             private void throwClassNotFound(String name) {
+                String hint = name.indexOf('.') == -1 ? " (use the fully qualified class name, e.g. java.lang.Number)" : "";
                 throw new SimpleIllegalSyntaxException(
                         expression, right.getToken().getIndex(),
-                        operator + " operator cannot find class with name: " + name);
+                        operator + " operator cannot find class with name: " + name + hint);
             }
 
             private void throwMissingClass() {

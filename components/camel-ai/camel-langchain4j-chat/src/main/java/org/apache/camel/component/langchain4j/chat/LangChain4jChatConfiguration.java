@@ -78,7 +78,7 @@ public class LangChain4jChatConfiguration implements Cloneable {
                             + " or customProvider; setting both fails.")
     private String customProvider;
     @UriParam(label = "model",
-              description = "The name of the model at the provider (qwen2.5, gpt-4o-mini, ...), when the model is"
+              description = "The name of the model at the provider (qwen2.5, gpt-6-luna, ...), when the model is"
                             + " created from the provider. It is set under the name that the builder of the provider"
                             + " uses for it, such as modelId on Hugging Face.")
     private String modelName;
@@ -199,8 +199,8 @@ public class LangChain4jChatConfiguration implements Cloneable {
     }
 
     /**
-     * The name of the model at the provider (qwen2.5, gpt-4o-mini, ...), when the model is created from the provider.
-     * It is set under the name that the builder of the provider uses for it, such as modelId on Hugging Face.
+     * The name of the model at the provider (qwen2.5, gpt-6-luna, ...), when the model is created from the provider. It
+     * is set under the name that the builder of the provider uses for it, such as modelId on Hugging Face.
      */
     public void setModelName(String modelName) {
         this.modelName = modelName;

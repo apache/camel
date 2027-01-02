@@ -16,7 +16,11 @@
  */
 package org.apache.camel.component.aws2.bedrock.runtime;
 
+import org.apache.camel.component.aws2.bedrock.BedrockModels;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -40,6 +44,35 @@ class BedrockProducerModelIdTest {
         assertEquals(CLAUDE, BedrockProducer.resolveFoundationModelId("eu." + CLAUDE));
         assertEquals(CLAUDE, BedrockProducer.resolveFoundationModelId("apac." + CLAUDE));
         assertEquals(CLAUDE, BedrockProducer.resolveFoundationModelId("us-gov." + CLAUDE));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "global", "jp", "ca", "au", "in", "mars", "mars-gov" })
+    void newerAndUnknownPrefixesResolveToTheFoundationModel(String prefix) {
+        assertEquals(CLAUDE, BedrockProducer.resolveFoundationModelId(prefix + "." + CLAUDE));
+        assertEquals(CLAUDE, BedrockProducer.resolveFoundationModelId(
+                "arn:aws:bedrock:eu-west-1:123456789012:inference-profile/" + prefix + "." + CLAUDE));
+    }
+
+    @ParameterizedTest
+    @EnumSource(BedrockModels.class)
+    void eachModelIdIsUnchangedAndKnownWithAPrefix(BedrockModels model) {
+        assertEquals(model.model, BedrockProducer.resolveFoundationModelId(model.model));
+        assertEquals(model.model, BedrockProducer.resolveFoundationModelId("global." + model.model));
+    }
+
+    @Test
+    void prefixOfAModelThatCamelCannotReadIsDropped() {
+        // as before, so the error names the same model
+        assertEquals("deepseek.r1-v1:0", BedrockProducer.resolveFoundationModelId("us.deepseek.r1-v1:0"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "deepseek.v3.2", "openai.gpt-oss-120b-1:0", "acme.model-v1:0", "acme.model.v1", "us.acme.model-v1:0", "abc123",
+            "", "." })
+    void idWithoutAPrefixOrWithAnUnknownVendorIsUnchanged(String modelId) {
+        assertEquals(modelId, BedrockProducer.resolveFoundationModelId(modelId));
     }
 
     @Test

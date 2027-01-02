@@ -68,12 +68,13 @@ public class BedrockConfiguration implements Cloneable, AwsCommonConfiguration {
                             + " client fails.",
               label = "security", security = "secret")
     private String sessionToken;
-    @UriParam(description = "The ID of the model to invoke, for example anthropic.claude-3-5-sonnet-20241022-v2:0, or of a"
-                            + " cross-region inference profile, such as us.anthropic.claude-3-5-sonnet-20241022-v2:0, or its"
-                            + " ARN. invokeTextModel and the streaming operations read the response in the format of the model"
-                            + " family that the ID names. applyGuardrail does not use it, and with pojoRequest the model of the"
-                            + " request is used instead.",
-              enums = "amazon.titan-text-express-v1,amazon.titan-text-lite-v1,amazon.titan-image-generator-v1,amazon.titan-embed-text-v1,amazon.titan-embed-image-v1,amazon.titan-text-premier-v1:0,amazon.titan-embed-text-v2:0,amazon.titan-image-generator-v2:0,amazon.nova-canvas-v1:0,amazon.nova-lite-v1:0,amazon.nova-micro-v1:0,amazon.nova-premier-v1:0,amazon.nova-pro-v1:0,amazon.nova-reel-v1:0,amazon.nova-reel-v1:1,amazon.nova-sonic-v1:0,amazon.rerank-v1:0,ai21.jamba-1-5-large-v1:0,ai21.jamba-1-5-mini-v1:0,anthropic.claude-3-sonnet-20240229-v1:0,anthropic.claude-3-5-sonnet-20240620-v1:0,anthropic.claude-3-5-sonnet-20241022-v2:0,anthropic.claude-3-haiku-20240307-v1:0,anthropic.claude-3-5-haiku-20241022-v1:0,anthropic.claude-3-opus-20240229-v1:0,anthropic.claude-3-7-sonnet-20250219-v1:0,anthropic.claude-opus-4-20250514-v1:0,anthropic.claude-sonnet-4-20250514-v1:0,cohere.command-r-plus-v1:0,cohere.command-r-v1:0,cohere.embed-english-v3,cohere.embed-multilingual-v3,cohere.rerank-v3-5:0,meta.llama3-8b-instruct-v1:0,meta.llama3-70b-instruct-v1:0,meta.llama3-1-8b-instruct-v1:0,meta.llama3-1-70b-instruct-v1:0,meta.llama3-1-405b-instruct-v1:0,meta.llama3-2-1b-instruct-v1:0,meta.llama3-2-3b-instruct-v1:0,meta.llama3-2-11b-instruct-v1:0,meta.llama3-2-90b-instruct-v1:0,meta.llama3-3-70b-instruct-v1:0,meta.llama4-maverick-17b-instruct-v1:0,meta.llama4-scout-17b-instruct-v1:0,mistral.mistral-7b-instruct-v0:2,mistral.mixtral-8x7b-instruct-v0:1,mistral.mistral-large-2402-v1:0,mistral.mistral-large-2407-v1:0,mistral.mistral-small-2402-v1:0,mistral.pixtral-large-2502-v1:0,stability.sd3-5-large-v1:0,stability.stable-image-control-sketch-v1:0,stability.stable-image-control-structure-v1:0,stability.stable-image-core-v1:1")
+    @UriParam(description = "The ID of the model to invoke, for example amazon.titan-embed-text-v2:0, or the ID of an"
+                            + " inference profile, such as eu.amazon.nova-2-lite-v1:0 or"
+                            + " global.anthropic.claude-haiku-5-5, or its ARN. Most new models need an inference profile."
+                            + " Camel sends any value to AWS, which knows the models that exist. invokeTextModel and the"
+                            + " streaming operations read the response in the format of the model family that the ID names."
+                            + " applyGuardrail does not use it, and with pojoRequest the model of the request is used"
+                            + " instead.")
     @Metadata(required = true)
     private String modelId;
     @UriParam(description = "The operation that the producer performs. The CamelAwsBedrockOperation header replaces this"
@@ -411,10 +412,11 @@ public class BedrockConfiguration implements Cloneable, AwsCommonConfiguration {
     }
 
     /**
-     * The ID of the model to invoke, for example anthropic.claude-3-5-sonnet-20241022-v2:0, or of a cross-region
-     * inference profile, such as us.anthropic.claude-3-5-sonnet-20241022-v2:0, or its ARN. invokeTextModel and the
-     * streaming operations read the response in the format of the model family that the ID names. applyGuardrail does
-     * not use it, and with pojoRequest the model of the request is used instead.
+     * The ID of the model to invoke, for example amazon.titan-embed-text-v2:0, or the ID of an inference profile, such
+     * as eu.amazon.nova-2-lite-v1:0 or global.anthropic.claude-haiku-5-5, or its ARN. Most new models need an inference
+     * profile. Camel sends any value to AWS, which knows the models that exist. invokeTextModel and the streaming
+     * operations read the response in the format of the model family that the ID names. applyGuardrail does not use it,
+     * and with pojoRequest the model of the request is used instead.
      */
     public void setModelId(String modelId) {
         this.modelId = modelId;

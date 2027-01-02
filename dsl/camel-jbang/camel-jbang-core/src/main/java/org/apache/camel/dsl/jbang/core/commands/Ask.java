@@ -51,7 +51,7 @@ import org.jline.terminal.TerminalBuilder;
                            "  camel ask \"what routes are running?\"",
                            "  camel ask \"why is my route failing?\" --name=myApp",
                            "  camel ask \"show me the route structure\" --api-type=anthropic",
-                           "  camel ask \"are there any blocked exchanges?\" --model=gpt-4",
+                           "  camel ask \"are there any blocked exchanges?\" --model=gpt-6-luna",
                            "  camel ask                                   (interactive chat)" })
 public class Ask extends CamelCommand {
 

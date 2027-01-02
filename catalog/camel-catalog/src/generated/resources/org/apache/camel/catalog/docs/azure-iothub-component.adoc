@@ -11,116 +11,208 @@
 //Manually maintained attributes
 :group: Azure
 
-The Azure IoT Hub component provides the capability to send device-to-cloud
-telemetry and to update device-twin reported properties on
-https://azure.microsoft.com/services/iot-hub/[Azure IoT Hub], using the
-Azure IoT device SDK. Device connections are pooled and reused per
-connection string: a message only gets a pooled connection that was opened
-with the same connection string, including its key, so connection strings of
-the same device with different keys get their own connections.
-
-*Prerequisites*
-
-You must have a valid Microsoft Azure IoT Hub and a per-device connection string.
-More information is available at the
-https://learn.microsoft.com/azure/iot-hub/[Azure IoT Hub Documentation].
+Send what a device measures to Azure IoT Hub, and tell it the state of the device.
 
 include::partial$component-facts.adoc[]
 
-[summary="azure-iothub:deviceId URI; tables of options and headers",summary-hash=7023cf74]
-== URI Format
-
-[source]
-------------------------------------------------------------
-azure-iothub:deviceId[?options]
-------------------------------------------------------------
-
 include::partial$component-options-links.adoc[]
 
-[summary="deliveryMode TELEMETRY, TWIN (Map of reported properties) or BOTH with CamelAzureIoTHubTwinProperties; twin needs MQTT or AMQPS, not protocol=HTTPS",summary-hash=d7c6c3e3]
-== Usage
+[summary="azure-iothub:device with the connection string of the device; JSON telemetry; Java, XML and YAML",summary-hash=b022ae78]
+== [[_uri_format]][[_usage]]Example
 
-The producer sends the message body to Azure IoT Hub. The delivery mode selects
-how the body is interpreted:
+This route sends the temperature every 10 seconds, in the name of the device `sensor1`:
 
-* `TELEMETRY` - the body is sent as a device-to-cloud message, using the payload as a `byte[]`/`String`-compatible value.
-* `TWIN` - the body (a `java.util.Map`) is applied as device-twin reported properties
-  using a delta update (only changed properties are sent).
-* `BOTH` - sends the message body as telemetry and applies twin reported properties from the
-  `CamelAzureIoTHubTwinProperties` header.
-
-`TWIN` and `BOTH` update the device twin, which the Azure IoT SDK supports only over `MQTT`, `MQTT_WS`, `AMQPS` and
-`AMQPS_WS`. With `protocol=HTTPS` only `TELEMETRY` works: a producer with `deliveryMode` `TWIN` or `BOTH` fails to
-start, and a message whose `CamelAzureIoTHubDeliveryMode` header asks for a twin update fails. An HTTPS endpoint and an
-MQTT or AMQPS endpoint of the same device each open their own device client.
-
-Any payload decoding (for example Protobuf or CloudEvent to `Map`) must be done by a
-preceding processor in the route; this component is payload-agnostic.
-
-[summary="Data plane only: connection string on the endpoint or CamelAzureIoTHubConnectionString header; no DPS provisioning, registry, credentials or decoding",summary-hash=b25b05d5]
-=== Scope and non-goals
-
-This component deliberately covers only the *data plane* - the per-message act of
-connecting as an already-provisioned device and sending telemetry or twin updates.
-It is credential- and payload-agnostic: it expects a ready-to-use per-device
-connection string (supplied on the endpoint or via the
-`CamelAzureIoTHubConnectionString` header) and a payload already in the shape it
-expects.
-
-[WARNING]
+[tabs]
 ====
-Passing the IoT Hub connection string in a message header is sensitive because it may
-travel through tracing, logging, or downstream endpoints. Use it only when needed and
-avoid persisting it in a message body or route metadata.
-====
-
-The following *control plane* and application-specific concerns are intentionally
-*out of scope* and must be handled by the application or dedicated tooling before a
-message reaches this component:
-
-* *Device provisioning* via the Azure Device Provisioning Service (DPS) - enrollment
-  groups, id scopes, attestation and the registration handshake.
-* *Device registry lifecycle* - creating, disabling or deleting device identities in
-  IoT Hub.
-* *Credential resolution and storage* - deriving or retrieving SAS keys, integrating
-  with a secret store such as Azure Key Vault, caching and refresh policies.
-* *Payload decoding* - converting application formats (for example Protobuf or
-  CloudEvents) into the `byte[]`/`String` telemetry body or the `Map` of twin
-  reported properties.
-
-This mirrors the other Azure Camel components (for example `azure-eventhubs` and
-`azure-servicebus`), which likewise accept a connection string or token credential
-and leave resource provisioning to the application. Keeping provisioning out of the
-component makes it reusable across tenants, avoids coupling a hot data path to a slow
-one-time control path, and keeps environment-specific security details out of the
-component.
-
-[summary="Java: telemetry to a fixed device with a RAW connectionString; TWIN to dynamic devices via CamelAzureIoTHubDeviceId and connection string headers",summary-hash=241cc931]
-=== Example
-
-Send telemetry to a fixed device:
-
+Java::
++
 [source,java]
-------------------------------------------------------------
-from("direct:telemetry")
-    .to("azure-iothub:myDevice?deliveryMode=TELEMETRY&connectionString=RAW(HostName=...;DeviceId=myDevice;SharedAccessKey=...)");
-------------------------------------------------------------
+----
+from("timer:measure?period=10s")
+    .setBody(simple("{ \"temperature\": ${random(18,25)} }"))
+    .to("azure-iothub:sensor1?connectionString=RAW({{sensor1}})");
+----
 
-Route messages to different devices dynamically using headers:
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="timer:measure?period=10s"/>
+  <setBody>
+    <simple>{ "temperature": ${random(18,25)} }</simple>
+  </setBody>
+  <to uri="azure-iothub:sensor1?connectionString=RAW({{sensor1}})"/>
+</route>
+----
 
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: timer:measure
+      parameters:
+        period: 10s
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: '{ "temperature": ${random(18,25)} }'
+        - to:
+            uri: azure-iothub:sensor1
+            parameters:
+              connectionString: "RAW({{sensor1}})"
+----
+====
+
+After the colon, you have the name of the device. It must exist in your IoT Hub. Each device has its own connection string, and you get it with `az iot hub device-identity connection-string show`. Here, it is in an environment variable, and `application.properties` has this:
+
+[source,properties]
+----
+sensor1 = {{env:SENSOR1_CONNECTION}}
+----
+
+NOTE: The connection string of the _hub_ does not work here. It must be the one of the device, with `DeviceId=` in it.
+
+IoT Hub gets the message as JSON in UTF-8. For other data, set `contentType`. For binary data, also set `contentEncoding` to an empty value.
+
+[summary="deliveryMode=TWIN with a Map body updates the reported properties; BOTH with the CamelAzureIoTHubTwinProperties header; not over HTTPS; Java, XML and YAML",summary-hash=1b0e9e0b]
+== Tell the State of the Device
+
+IoT Hub keeps a document for each device, the _device twin_. With `deliveryMode=TWIN`, the device tells its own state (the _reported properties_). The body is a `Map` with what has changed:
+
+[tabs]
+====
+Java::
++
 [source,java]
-------------------------------------------------------------
-from("direct:dynamic")
-    .setHeader("CamelAzureIoTHubDeviceId", simple("${header.deviceId}"))
-    .setHeader("CamelAzureIoTHubConnectionString", simple("${header.deviceConnectionString}"))
-    .to("azure-iothub:placeholder?deliveryMode=TWIN");
-------------------------------------------------------------
+----
+from("direct:state")
+    .setBody(constant(Map.of("firmware", "2.1", "battery", 80)))
+    .to("azure-iothub:sensor1?deliveryMode=TWIN&connectionString=RAW({{sensor1}})");
+----
 
-[IMPORTANT]
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:state"/>
+  <setBody>
+    <groovy>[firmware: '2.1', battery: 80]</groovy>
+  </setBody>
+  <to uri="azure-iothub:sensor1?deliveryMode=TWIN&amp;connectionString=RAW({{sensor1}})"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:state
+      steps:
+        - setBody:
+            expression:
+              groovy:
+                expression: "[firmware: '2.1', battery: 80]"
+        - to:
+            uri: azure-iothub:sensor1
+            parameters:
+              deliveryMode: TWIN
+              connectionString: "RAW({{sensor1}})"
+----
 ====
-The connection string is secret and should not be logged or propagated downstream unless
-it is strictly required. Prefer configuring it on the endpoint when possible.
+
+[cols="1,4",options="header"]
+|===
+| `deliveryMode` | What Camel sends
+
+| `TELEMETRY`
+| The body, as a message. This is the default
+
+| `TWIN`
+| The body, as the state of the device. It must be a `Map`
+
+| `BOTH`
+| The body as a message, and the `Map` in the header `CamelAzureIoTHubTwinProperties` as the state
+|===
+
+The state does not work with `protocol=HTTPS`. The default is `MQTT`. When a firewall allows only the port 443, use `MQTT_WS`.
+
+[summary="Headers CamelAzureIoTHubDeviceId and CamelAzureIoTHubConnectionString for a gateway; a pooled connection per connection string; Java, XML and YAML",summary-hash=d20e2a50]
+== Many Devices
+
+One route can send for many devices, for example as a gateway for devices that do not speak to Azure. The headers say which device it is:
+
+[tabs]
 ====
+Java::
++
+[source,java]
+----
+from("direct:measure")
+    .setHeader("CamelAzureIoTHubDeviceId", simple("${header.device}"))
+    .setHeader("CamelAzureIoTHubConnectionString", simple("${header.connection}"))
+    .to("azure-iothub:gateway");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:measure"/>
+  <setHeader name="CamelAzureIoTHubDeviceId">
+    <simple>${header.device}</simple>
+  </setHeader>
+  <setHeader name="CamelAzureIoTHubConnectionString">
+    <simple>${header.connection}</simple>
+  </setHeader>
+  <to uri="azure-iothub:gateway"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:measure
+      steps:
+        - setHeader:
+            name: CamelAzureIoTHubDeviceId
+            expression:
+              simple:
+                expression: "${header.device}"
+        - setHeader:
+            name: CamelAzureIoTHubConnectionString
+            expression:
+              simple:
+                expression: "${header.connection}"
+        - to:
+            uri: azure-iothub:gateway
+----
+====
+
+The name `gateway` in the endpoint is not used here. Camel keeps one connection open for each device.
+
+WARNING: The connection string is a secret, and headers can end up in logs and go to other systems. Remove the header after this step, when the route goes on.
+
+[summary="Sends only, as a device that exists: no provisioning with DPS, no device registry, no commands from the cloud; read the messages with Event Hubs",summary-hash=32995cba]
+== [[_scope_and_non_goals]]What It Does Not Do
+
+The component sends as a device that is there already. It does not do these things:
+
+* create, change or delete devices, also not with the Device Provisioning Service
+* get commands or the wanted state (_desired properties_) from Azure
+* read the messages of the devices. Use xref:ROOT:azure-eventhubs-component.adoc[Event Hubs] for this, as each IoT Hub has an endpoint that works like an event hub
+
+There is no login with `AZURE_IDENTITY`, and no local server to try it.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

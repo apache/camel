@@ -120,7 +120,7 @@ YAML::
 ----
 ====
 
-[summary="OAuthHelper.resolveOAuthToken in customHeaders of a programmatic ChatModel bean, for OAuth providers such as Azure OpenAI",summary-hash=6d705977]
+[summary="OAuthHelper.resolveOAuthToken in customHeaders of a programmatic ChatModel bean, for OAuth providers such as Azure OpenAI",summary-hash=5db76ded]
 === LLM Provider Authentication
 
 The langchain4j-agent component accepts a pre-built `Agent` or `ChatModel` bean — it does not create the LLM client itself. For LLM providers that require OAuth authentication (e.g., Azure OpenAI), use `OAuthHelper` when building the bean programmatically:
@@ -140,7 +140,7 @@ ChatModel chatModel = OpenAiChatModel.builder()
                 throw new RuntimeException("Failed to resolve OAuth token for profile: " + profile, e);
             }
         })
-        .modelName("gpt-4")
+        .modelName("gpt-6-luna")
         .build();
 
 getContext().getRegistry().bind("myChatModel", chatModel);
@@ -155,7 +155,7 @@ NOTE: In Quarkus or Spring Boot, configure the ChatModel via the framework's own
 [summary="Agent usage: provider config, custom agents, AgentConfiguration, chat, tools, custom and mixed tools, RAG, memory, structured outputs",summary-hash=e3b0c442]
 == Usage
 
-[summary="provider, modelName, baseUrl, apiKey, temperature, timeout and model. options without a model bean; providers list, customProvider",summary-hash=1ea02a83]
+[summary="provider, modelName, baseUrl, apiKey, temperature, timeout and model. options without a model bean; providers list, customProvider",summary-hash=847fbea8]
 === Configuring the model by provider
 
 The chat model that drives the agent can be declared by its provider and the options every provider has, without a bean of the
@@ -181,10 +181,13 @@ Or on the endpoint, where `model.` prefixes a provider-specific option of the mo
             parameters:
               provider: openai
               apiKey: "{{openai.api.key}}"
-              modelName: gpt-4o-mini
+              modelName: gpt-6-luna
+              model.reasoningEffort: none
               timeout: 30s
               tags: support
 ----
+
+NOTE: LangChain4j uses the Chat Completions API of OpenAI. There, `gpt-6-luna` only calls tools with `reasoningEffort` set to `none`, as in this example. The reasoning models of OpenAI also refuse a `temperature` other than their default.
 
 The provider is one of `ollama`, `openai`, `anthropic`, `azure-openai`, `mistral`, `gemini`, `vertex-ai`, `github`,
 `hugging-face`, `bedrock`; a provider not in the list is set as `customProvider`, the fully qualified class name of
@@ -489,7 +492,7 @@ Enabling tool search does not skip MCP `tools/list`. It only reduces the definit
               toolSearchMaxResults: 5
 ----
 
-[summary="Java setup of an AgentWithoutMemory bean from AgentConfiguration, and the route using agent=#simpleAgent in Java, XML, YAML",summary-hash=1f1359de]
+[summary="Java setup of an AgentWithoutMemory bean from AgentConfiguration, and the route using agent=#simpleAgent in Java, XML, YAML",summary-hash=5574a998]
 ==== Creating an Agent without Memory
 
 ._Java-only: LangChain4j `AgentConfiguration` and programmatic bean registration_
@@ -498,8 +501,7 @@ Enabling tool search does not skip MCP `tools/list`. It only reduces the definit
 // Create and configure the chat model
 ChatModel chatModel = OpenAiChatModel.builder()
     .apiKey(openApiKey)
-    .modelName(GPT_3_5_TURBO)
-    .temperature(0.3)
+    .modelName("gpt-6-luna")
     .timeout(ofSeconds(3000))
     .build();
 

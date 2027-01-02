@@ -400,7 +400,7 @@ YAML::
 ----
 ====
 
-[summary="systemMetadata.key nested endpoint options such as systemMetadata.version and promptVersion in Java, XML and YAML",summary-hash=06d54f54]
+[summary="systemMetadata.key nested endpoint options such as systemMetadata.version and promptVersion in Java, XML and YAML",summary-hash=74dc6a7b]
 ==== System Message Metadata
 
 Similarly, you can attach metadata to system messages:
@@ -415,7 +415,7 @@ Java::
 from("direct:chat")
     .to("spring-ai-chat:test?chatModel=#chatModel"
         + "&systemMetadata.version=1.0"
-        + "&systemMetadata.model=gpt-4"
+        + "&systemMetadata.model=gpt-6-luna"
         + "&systemMetadata.promptVersion=2024-01");
 ----
 
@@ -425,7 +425,7 @@ XML::
 ----
 <route>
   <from uri="direct:chat"/>
-  <to uri="spring-ai-chat:test?chatModel=#chatModel&amp;systemMetadata.version=1.0&amp;systemMetadata.model=gpt-4&amp;systemMetadata.promptVersion=2024-01"/>
+  <to uri="spring-ai-chat:test?chatModel=#chatModel&amp;systemMetadata.version=1.0&amp;systemMetadata.model=gpt-6-luna&amp;systemMetadata.promptVersion=2024-01"/>
 </route>
 ----
 
@@ -442,7 +442,7 @@ YAML::
             parameters:
               chatModel: "#chatModel"
               systemMetadata.version: "1.0"
-              systemMetadata.model: gpt-4
+              systemMetadata.model: gpt-6-luna
               systemMetadata.promptVersion: "2024-01"
 ----
 ====
