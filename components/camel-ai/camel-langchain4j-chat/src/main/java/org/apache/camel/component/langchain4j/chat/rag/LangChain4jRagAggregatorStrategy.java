@@ -17,17 +17,28 @@
 package org.apache.camel.component.langchain4j.chat.rag;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Iterator;
 import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
 
+import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.rag.content.Content;
 import dev.langchain4j.rag.content.DefaultContent;
+import dev.langchain4j.store.embedding.EmbeddingMatch;
 import org.apache.camel.AggregationStrategy;
 import org.apache.camel.Exchange;
+import org.apache.camel.NoTypeConversionAvailableException;
+import org.apache.camel.RuntimeCamelException;
 
 import static org.apache.camel.component.langchain4j.chat.LangChain4jChatHeaders.AUGMENTED_DATA;
 
+/**
+ * Adds what the enrich EIP retrieves to the contents that langchain4j-chat appends to the prompt (RAG).
+ * <p>
+ * The elements of a collection, an array or an iterator are one content each, and any other body is one content. A
+ * {@link Content}, a {@link TextSegment} and the text of an {@link EmbeddingMatch} are used as they are, and everything
+ * else is converted to a String. What is null or blank adds nothing.
+ */
 public class LangChain4jRagAggregatorStrategy implements AggregationStrategy {
     @Override
     public Exchange aggregate(Exchange oldExchange, Exchange newExchange) {
@@ -35,26 +46,76 @@ public class LangChain4jRagAggregatorStrategy implements AggregationStrategy {
         if (oldExchange == null) {
             return newExchange;
         }
-
-        // check that we got new Augmented Data
-        Optional<List<String>> newAugmentedData = Optional.ofNullable(newExchange.getIn().getBody(List.class));
-        if (newAugmentedData.isEmpty()) {
+        // pollEnrich gives no exchange when there was nothing to poll
+        if (newExchange == null) {
             return oldExchange;
         }
 
-        // create a list of contents from the retrieved Strings
-        List<Content> newContents = newAugmentedData.get().stream()
-                .map(DefaultContent::new)
-                .collect(Collectors.toList());
+        List<Content> newContents = new ArrayList<>();
+        for (Object value : retrievedValues(newExchange)) {
+            Content content = toContent(newExchange, value);
+            if (content != null) {
+                newContents.add(content);
+            }
+        }
+        if (newContents.isEmpty()) {
+            return oldExchange;
+        }
 
-        // Get or create the augmented data list from the old exchange
-        List<Content> augmentedData = Optional.ofNullable(oldExchange.getIn().getHeader(AUGMENTED_DATA, List.class))
-                .orElse(new ArrayList<Content>());
+        // copy, as the list of the header can be immutable, or shared with another exchange
+        List<Content> augmentedData = new ArrayList<>();
+        List<Content> existing = oldExchange.getIn().getHeader(AUGMENTED_DATA, List.class);
+        if (existing != null) {
+            augmentedData.addAll(existing);
+        }
         augmentedData.addAll(newContents);
 
-        // add the retrieved data in the body, langchain4j-chat will know it has to add inside the body
+        // add the retrieved data in the header, langchain4j-chat will know it has to add inside the body
         oldExchange.getIn().setHeader(AUGMENTED_DATA, augmentedData);
 
         return oldExchange;
+    }
+
+    private static Collection<?> retrievedValues(Exchange exchange) {
+        Object body = exchange.getMessage().getBody();
+        if (body == null) {
+            return List.of();
+        }
+        if (body instanceof Collection<?> collection) {
+            return collection;
+        }
+        if (body instanceof Object[] || body instanceof Iterator) {
+            return exchange.getMessage().getBody(List.class);
+        }
+        if (body instanceof Iterable<?> iterable) {
+            // many objects that are one value are iterable too, such as the tree of a JSON object
+            List<Object> values = new ArrayList<>();
+            iterable.forEach(values::add);
+            if (values.stream().allMatch(String.class::isInstance)) {
+                return values;
+            }
+        }
+        return List.of(body);
+    }
+
+    private static Content toContent(Exchange exchange, Object value) {
+        if (value instanceof EmbeddingMatch<?> match) {
+            value = match.embedded();
+        }
+        if (value == null) {
+            return null;
+        }
+        if (value instanceof Content content) {
+            return content;
+        }
+        if (value instanceof TextSegment segment) {
+            return new DefaultContent(segment);
+        }
+        try {
+            String text = exchange.getContext().getTypeConverter().mandatoryConvertTo(String.class, exchange, value);
+            return text.isBlank() ? null : new DefaultContent(text);
+        } catch (NoTypeConversionAvailableException e) {
+            throw new RuntimeCamelException("Cannot use the retrieved data as text for the prompt", e);
+        }
     }
 }

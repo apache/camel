@@ -5002,6 +5002,19 @@ count. `getHeader(...)` still returns `null`; only code that checks that the hea
 producer now also removes these headers before each call, so a count from an earlier chat call on the same message no
 longer remains when the response reports no token usage or not that count.
 
+=== camel-langchain4j-chat - the RAG aggregation strategy also adds a text that is not in a List
+
+[.upgrade-impact-behavior]#Behavior change#
+
+`LangChain4jRagAggregatorStrategy` now adds a body that is not a list, such as one `String`, to the prompt as one text.
+Before, it ignored such a body without a message in the log, and the model answered without the retrieved text. A route
+that relied on this must return an empty body when there is nothing to add.
+
+The elements of a list no longer have to be `String`: other types, such as the rows of a SQL query, are converted to
+`String`, and a `Content`, a `TextSegment` and the text of an `EmbeddingMatch` are used as they are. Before, they failed
+with a `ClassCastException`. Elements that are `null` or blank are left out. The strategy no longer changes the list in
+the `CamelLangChain4jChatAugmentedData` header but sets a new one, so an immutable list works too.
+
 === camel-langchain4j-embeddings - a Docling chunk is embedded with its metadata
 
 [.upgrade-impact-behavior]#Behavior change#
