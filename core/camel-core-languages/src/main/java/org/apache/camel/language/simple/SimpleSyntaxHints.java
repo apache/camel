@@ -106,6 +106,8 @@ public final class SimpleSyntaxHints {
      * (CAMEL-28474).
      */
     private static final String[] OPERATOR_WORDS = {
+            // the operators of two words first, as some end with another operator: not contains ends with contains
+            "not contains", "not regex", "not in", "not is", "not range", "starts with", "ends with",
             "==", "!=", ">=", "<=", ">", "<", "=~", "!=~", "!~", "==~", "~~", "!~~", "contains",
             "!contains", "containsIgnoreCase", "!containsIgnoreCase", "regex", "!regex", "in", "!in", "is", "!is",
             "range", "!range", "startsWith", "!startsWith", "endsWith", "!endsWith", "equals", "!equals",
@@ -716,12 +718,10 @@ public final class SimpleSyntaxHints {
     }
 
     /** The comparison operators, with the spaces they must be surrounded by. */
-    private static final String[] SPACED_OPERATORS = {
-            " >= ", " <= ", " > ", " < ", " == ", " != ", " =~ ", " !=~ ", " !~ ", " ==~ ",
-            " contains ", " !contains ", " containsIgnoreCase ", " !containsIgnoreCase ", " ~~ ", " !~~ ", " regex ",
-            " !regex ", " in ", " !in ", " not in ", " is ", " !is ", " range ", " !range ",
-            " startsWith ", " !startsWith ", " endsWith ", " !endsWith ", " equals ", " !equals ",
-            " equalsIgnoreCase ", " !equalsIgnoreCase " };
+    private static final String[] SPACED_OPERATORS = Stream.of(OPERATOR_WORDS)
+            .filter(op -> !"&&".equals(op) && !"||".equals(op))
+            .map(op -> " " + op + " ")
+            .toArray(String[]::new);
 
     /**
      * Wraps the function references of a predicate written inside {@code ${ }} so that it can be parsed as one:

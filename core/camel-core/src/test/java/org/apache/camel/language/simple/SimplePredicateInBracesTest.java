@@ -22,6 +22,8 @@ import java.util.Map;
 import org.apache.camel.LanguageTestSupport;
 import org.junit.jupiter.api.Test;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 /**
  * CAMEL-24921: {@code ${ }} may hold a predicate, the way the braces do in Jakarta EL, Groovy and a JavaScript
  * template, instead of refusing the shape.
@@ -107,6 +109,45 @@ public class SimplePredicateInBracesTest extends LanguageTestSupport {
         // the same answers as outside the braces
         assertPredicate("${header.type} !startsWith 'si'", true);
         assertPredicate("${header.type} !endsWith 'ld'", false);
+    }
+
+    @Test
+    void testOperatorsOfTwoWordsInsideTheBraces() {
+        // CAMEL-29176: not was taken as a part of the name on the left, and starts with as a part of the name of one header, so the
+        // answer was wrong without an error
+        exchange.getIn().setHeader("type", "gold");
+        exchange.getIn().setHeader("n", 5);
+        for (String[] predicate : new String[][] {
+                { "type", "not contains 'silver'", "true" }, { "type", "not contains 'old'", "false" },
+                { "type", "not regex 's.*'", "true" }, { "type", "not regex 'g.*'", "false" },
+                { "n", "not range '6..9'", "true" }, { "n", "not range '1..9'", "false" },
+                { "type", "not is 'Integer'", "true" }, { "type", "not is 'String'", "false" },
+                { "type", "not in 'silver,bronze'", "true" }, { "type", "not in 'silver,gold'", "false" },
+                { "type", "starts with 'go'", "true" }, { "type", "starts with 'si'", "false" },
+                { "type", "ends with 'ld'", "true" }, { "type", "ends with 'er'", "false" } }) {
+            boolean expected = Boolean.parseBoolean(predicate[2]);
+            String inside = "${header." + predicate[0] + " " + predicate[1] + "}";
+            assertPredicate(inside, expected);
+            assertExpression(inside, expected);
+            // the same answer as outside the braces
+            assertPredicate("${header." + predicate[0] + "} " + predicate[1], expected);
+        }
+
+        // in each part of a longer predicate, in a group, and in the condition of a ternary
+        assertPredicate("${header.n > 1 && header.type not contains 'silver'}", true);
+        assertPredicate("${(header.type starts with 'si' || header.type ends with 'ld') && header.n > 1}", true);
+        assertExpression("${header.type not contains 'silver' ? 'yes' : 'no'}", "yes");
+        assertExpression("${header.type starts with 'si' ? 'yes' : 'no'}", "no");
+    }
+
+    @Test
+    void testOperatorsOfTwoWordsInANameAreText() {
+        assertExpression("${properties:msg:it starts with a}", "it starts with a");
+        exchange.getIn().setHeader("what it ends with now", "yes");
+        assertExpression("${header[what it ends with now]}", "yes");
+        // an operator with nothing after it: not is a part of the operator in the error too, and not of the name
+        assertThatThrownBy(() -> evaluateExpression("${header.n > 1 && header.type not contains}", null))
+                .hasMessageContaining("${header.type} not contains");
     }
 
     @Test

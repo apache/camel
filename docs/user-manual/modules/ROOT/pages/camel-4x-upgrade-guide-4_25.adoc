@@ -787,6 +787,22 @@ A name in brackets is also no longer cut at a bracket in the name: `+${header['l
 start of a name in brackets is now part of the name: `+${header['.order'].size}+` uses the header `.order`. Before, it
 used the header `order`.
 
+=== camel-core - simple language: not contains, starts with and others work inside the braces
+
+[.upgrade-impact-breaking]#Breaking#
+
+The operators `not contains`, `not regex`, `not range`, `not is`, `starts with` and `ends with` now give the same answer
+inside `${ }` as outside it. Before, there was no error, but the answer was wrong:
+
+* `${header.foo not contains 'x'}` compared a header named `foo not`, which gave `false` when there is no such header.
+  The same goes for `not regex`, `not range` and `not is`.
+* `${header.foo starts with 'x'}` and `ends with` read a header with this whole text as its name, which gave `null`, or
+  `false` in a predicate.
+
+A route with such a predicate, for example in a `when` or a `filter`, can now take another branch. These
+operators are deprecated: use `!contains`, `!regex`, `!range`, `!is`, `startsWith` and `endsWith`, which already worked
+in both places.
+
 === camel-core - simple language: arithmetic inside a function fails
 
 [.upgrade-impact-breaking]#Breaking#
