@@ -18,18 +18,20 @@ package org.apache.camel.test.infra.rocketmq.services;
 
 import java.util.Collections;
 
+import org.apache.camel.test.infra.common.services.ContainerEnvironmentUtil;
 import org.apache.camel.test.infra.rocketmq.common.RocketMQProperties;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.Network;
 import org.testcontainers.containers.wait.strategy.Wait;
 
 public class RocketMQNameserverContainer extends GenericContainer<RocketMQNameserverContainer> {
-    public RocketMQNameserverContainer(Network network) {
+    public RocketMQNameserverContainer(Network network, boolean fixedPort) {
         super(RocketMQContainerInfraService.ROCKETMQ_IMAGE);
 
         withNetwork(network);
         withNetworkAliases("nameserver");
-        addExposedPort(RocketMQProperties.ROCKETMQ_NAMESRV_PORT);
+        ContainerEnvironmentUtil.configurePorts(this, fixedPort,
+                ContainerEnvironmentUtil.PortConfig.primary(RocketMQProperties.ROCKETMQ_NAMESRV_PORT));
         withTmpFs(Collections.singletonMap("/home/rocketmq/logs", "rw"));
         withCommand("sh", "mqnamesrv");
 

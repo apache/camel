@@ -26,7 +26,6 @@ import java.util.Collections;
 
 import org.apache.camel.test.infra.common.services.ContainerEnvironmentUtil;
 import org.apache.camel.test.infra.rocketmq.common.RocketMQProperties;
-import org.testcontainers.containers.BindMode;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.Network;
 import org.testcontainers.containers.wait.strategy.Wait;
@@ -45,15 +44,14 @@ public class RocketMQBrokerContainer extends GenericContainer<RocketMQBrokerCont
         this.confName = confName;
         this.fixedPort = fixedPort;
 
+        withNetwork(network);
         withEnv("NAMESRV_ADDR", "nameserver:9876");
         if (fixedPort) {
+            // the clients connect to the name server, so that one has the configured port
             ContainerEnvironmentUtil.configurePorts(this, fixedPort,
-                    ContainerEnvironmentUtil.PortConfig.primary(RocketMQProperties.ROCKETMQ_BROKER1_PORT),
+                    ContainerEnvironmentUtil.PortConfig.secondary(RocketMQProperties.ROCKETMQ_BROKER1_PORT),
                     ContainerEnvironmentUtil.PortConfig.secondary(RocketMQProperties.ROCKETMQ_BROKER2_PORT),
                     ContainerEnvironmentUtil.PortConfig.secondary(RocketMQProperties.ROCKETMQ_BROKER3_PORT));
-            withClasspathResourceMapping(confName + "/" + confName + ".conf", BROKER_CONF, BindMode.READ_WRITE);
-        } else {
-            withNetwork(network);
         }
 
         withTmpFs(Collections.singletonMap("/home/rocketmq/store", "rw"));
@@ -65,16 +63,17 @@ public class RocketMQBrokerContainer extends GenericContainer<RocketMQBrokerCont
 
     @Override
     public void start() {
+        // the broker registers its address with the name server, and the clients connect to that address: by default it
+        // is the container IP, which a Docker Desktop host cannot reach. So the broker registers the docker host as its
+        // address, and listens on a port that is bound to the same port of the host
+        int port = RocketMQProperties.ROCKETMQ_BROKER2_PORT;
         if (!fixedPort) {
-            // the broker registers its address with the name server, and the clients connect to that address: by default
-            // it is the container IP, which a Docker Desktop host cannot reach. So the broker listens on a free host port,
-            // bound to the same port in the container, and registers the docker host as its address.
-            int port = findFreePort();
+            port = findFreePort();
             withExposedPorts(port);
             addFixedExposedPort(port, port);
-            String conf = readConf() + "\nlistenPort = " + port + "\nbrokerIP1 = " + getHost() + "\n";
-            withCopyToContainer(Transferable.of(conf), BROKER_CONF);
         }
+        String conf = readConf() + "\nlistenPort = " + port + "\nbrokerIP1 = " + getHost() + "\n";
+        withCopyToContainer(Transferable.of(conf), BROKER_CONF);
         super.start();
     }
 
