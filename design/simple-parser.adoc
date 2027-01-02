@@ -19,18 +19,20 @@ superseded-by: []
 
 == Summary
 
-The parser of the Simple language reads the text by trying a list of 70 tokens at each position, and then builds the
-tree with one pass over all nodes per level of operators. It has no written grammar. The language has grown a lot in the
-last year, and the parser has become hard to change: the order of the tokens, the order of the passes and the checks
-of each operator together decide what an expression means.
+The Simple language has two parsers of operators, both written by hand. Outside the braces, the parser tries a list of
+70 tokens at each position, and then builds the tree with one pass over all nodes per level of operators. Inside `${
+}`, the operators are found by scanning the text, in the classes of the AST nodes, and the text is rewritten and given
+to the first parser again. Neither has a written grammar, and they do not agree: `${header.a} not contains 'x'` and
+`${header.a not contains 'x'}` give different answers.
 
-This proposal replaces it with a parser that has a written grammar, reads the text once by position, and takes the
-precedence of the operators from one table. The functions, the AST nodes and the evaluation stay as they are. The
-replacement is done in steps: first a parser that behaves exactly as today, errors and known bugs included, then the
-switch, then the removal of the current parser, and only then the fixes of the behaviors that look like bugs.
+This proposal replaces both with one parser that has a written grammar, reads the text once by position, and takes the
+precedence of the operators from tables. The functions, their arguments and the evaluation of the operators stay as
+they are. The replacement is done in steps: first a parser that behaves exactly as today, errors and known bugs
+included, then the switch, then the removal of the current code, and only then the fixes of the behaviors that look
+like bugs.
 
-An experimental parser exists (https://github.com/apache/camel/pull/33276[#33276]). It gives the same answer as the
-current one in 1,717,242 comparisons.
+An experimental parser exists for the part outside the braces (https://github.com/apache/camel/pull/33276[#33276]). It
+gives the same answer as the current one in 1,717,242 comparisons. Nothing is built yet for the part inside the braces.
 
 *The decision to make:* whether the project wants to replace the parser. Two parsers side by side are only acceptable on
 the way from one to the other. If the answer is no, the experiment is closed, and CAMEL-29157 is worked on in the
@@ -55,6 +57,50 @@ that was read as a ternary operator (CAMEL-23035), variable names of an init blo
   ternary, other (elvis) and logical operators. Each walks the whole list of nodes and replaces nodes with trees.
 * *Init blocks have a parser of their own*, with other rules for the same operators. In the value of a statement a chain
   binds tighter than `{plus}{plus}`, and outside a block it is the other way around.
+
+=== The operators inside the braces are parsed by other code
+
+A condition, a ternary or an elvis operator inside `${ }` is the form that the documentation shows first. It is not read
+by the tokenizer and the passes, but by code that scans the text:
+
+* `SimpleFunctionStart` looks for `?` and `:`, and cuts the text in three.
+* `SimpleSyntaxHints` has the methods that find comparisons, logical operators, groups and the elvis operator
+  (`operatorsOutside`, `wrapFunctions`, `isGroup`, `elvisOutside`). Each has its own tracking of quotes and nesting, and
+  there is a second list of operators, `SPACED_OPERATORS`.
+* What is found is rewritten, such as `header.a > 1` to `${header.a} > 1`, and given to a new parser.
+
+The two have drifted apart. This was measured on `main` on 2027-01-02, with the header `a` set to `xyz`:
+
+[cols="3,2,3"]
+|===
+|Inside the braces |Result |The same outside
+
+|`${header.a not contains 'q'}`
+|`false`
+|`true`, which is right
+
+|`${header.a not regex 'q'}`, and `not range`, `not is`
+|`false`
+|`true`, which is right
+
+|`${header.a starts with 'x'}`, and `ends with`
+|`null`: a header with this whole name
+|`true`, which is right
+
+|`${header.n` and `> 1}` on the next line
+|`null`, in the same way
+|Not compared
+|===
+
+There is no error in any of them, so a condition is wrong and nobody is told.
+
+A function that holds another function, such as `${header.n > ${header.x}}`, is also put together and parsed again *for
+each message*. This has two effects:
+
+* A mistake in it fails on the first message and not when the route starts. `${nosuch()}` is refused at the start, and
+  `${nosuch(${header.x})}` is not.
+* It is slow. In a simple loop, `${header.n > ${header.x}}` took about 35 µs for each evaluation, and
+  `${header.n > 1 ? 'a' : 'b'}`, which is parsed once, less than 0.1 µs.
 
 === Behaviors nobody chose
 
@@ -84,23 +130,28 @@ set. There is no error.
 These can be fixed in the current parser, one by one. The case for a new one is that each fix is then a change of a rule
 in the grammar, or of a line in a table, and that it is clear what else it touches.
 
-=== What is not a reason
+=== Speed
 
-Speed is not a reason on its own. Parsing got cheaper in the experiment (see <<Parse cost>>), but the result is
-cached, so a route pays for it once per expression.
+For most expressions speed is not a reason. The result of the parser is cached, so a route pays for it once. Functions
+inside functions are the exception, as described above: there the parser runs for each message.
 
 == Goals
 
-* A written grammar that the code follows, next to the code.
-* One table with the precedence of all operators.
-* The same rules in an init block and outside it, once the project decides so.
-* No change for users from the switch itself: same results, same side effects, same error messages and positions.
+* A written grammar that the code follows, next to the code, for the text outside and inside the braces.
+* The precedence of the operators in tables, and no list of operators anywhere else.
+* An operator that works outside the braces works inside them, and in an init block, once the project decides so.
+* An expression is parsed once, when it is created, also when it has functions inside functions.
+* No change for users from the switch itself: same results, same side effects, same error messages and positions, and
+  errors at the same moment.
 * At the end, one parser in the code base.
 
 == Non-goals
 
 * New syntax.
-* Changes to the functions, the OGNL evaluation, the AST nodes or the type conversions of the operators.
+* The arguments of a function. What is between the parentheses, as in `${replace('a','b')}`, is split by the function,
+  and so is the rest of a name, such as `header.a[0].b`. To the grammar it is text, in which quotes, brackets and
+  nested functions are balanced.
+* Changes to the functions, the OGNL evaluation, or how the operators compare and convert values.
 * A parser generator, such as ANTLR. See <<Alternatives considered>>.
 * Deciding the findings of CAMEL-29157 here. Each is decided in its own ticket.
 * Choosing a parser as a permanent feature. The option that selects it exists for the transition.
@@ -118,45 +169,104 @@ cached, so a route pays for it once per expression.
 . Ask each node for its Camel `Expression` or `Predicate`.
 
 `SimpleInitBlockParser` does the same for the init block, and then replaces the names of the variables in the text after
-the block. A predicate or a ternary operator inside `${ }` is taken out as text and given to a new parser when its
-expression is created.
+the block.
+
+To these parsers the content of `${ }` is text. When the expression of the function is created, `SimpleFunctionStart`
+and `SimpleFunctionExpression` look at the text in this order, and the first that matches wins:
+
+. A ternary operator. The condition is rewritten and parsed as a predicate, and the two values as expressions.
+. A comparison or a group. The text is rewritten and parsed as a predicate.
+. An elvis operator. The text is rewritten and parsed as an expression.
+. A `!` in front of one function.
+. The function itself, which the function factories read by its prefix.
+
+When the function holds another function, all this is done at each evaluation, with the text that it then has.
 
 == Proposal
 
 === The parser
 
-The new parser changes the first four steps and keeps the last one.
-
 * *A lexer that reads by position.* It walks the text once, and looks at the current character to decide what can
   start there. It does not copy the rest of the text. It knows where it is (in text, in a function, in quotes, in an
   init block), so each place has its own rules.
 * *A fold by precedence climbing* (a Pratt parser). It reads the nodes once, from left to right, and uses a table to
-  decide whether the next operator takes the operand or leaves it to the operator before:
-+
-[cols="1,2,1"]
+  decide whether the next operator takes the operand or leaves it to the operator before.
+* *The content of the braces is part of the grammar.* It is read in the same pass, into the same tree. Nothing is
+  rewritten and parsed a second time.
+* *The function factories stay.* They get the text of one function, without operators, as today.
+
+The grammar for the part outside the braces is written as EBNF in the `package.html` of the experiment, with the rules
+for whitespace and the order in which errors are reported. The content of the braces is added to it. In short:
+
+[source,text]
+----
+function   = ( "${" | "$simple{" ) content "}"
+content    = ternary | [ type ":" ] ( predicate | elvis | [ "!" ] call )
+ternary    = predicate " ? " value " : " value          (a value can be a ternary)
+predicate  = and { ( " || " | " or " ) and }
+and        = comparison { ( " && " | " and " ) comparison }
+comparison = operand [ comparison-op operand ]
+operand    = elvis | [ "!" ] call | literal | [ "!" ] "(" predicate ")"
+elvis      = call { " ?: " ( call | literal ) }
+call       = the name and the arguments of a function, as text, with nested functions in it
+type       = "int" | "integer" | "long" | "boolean" | "string"
+----
+
+This is a sketch. The grammar that counts is the one that passes the comparison with the current code.
+
+=== The precedence
+
+The precedence is not the same in all places today. As the new parser must first behave the same, it has one mechanism
+and three tables:
+
+[cols="1,3,3,3"]
 |===
-|Level |Operators |Kind
+|Level |Outside the braces |Inside the braces |Value of an init block
 
-|loosest |`\|\|` `or` |left
-| |`&&` `and` |left
-| |`?:` |left
-| |`? :` |left
-| |comparisons, such as `==` and `contains` |left
-| |`~>` `?~>` |left
-| |`{plus}{plus}` `--` |postfix
-|tightest |`!` `not` |prefix
+|loosest |`\|\|` `or` |`? :` |`?:`
+| |`&&` `and` |`\|\|` `or` |`{plus}{plus}` `--`
+| |`?:` |`&&` `and` |`~>` `?~>`
+| |`? :` |comparisons |
+| |comparisons |`?:` |
+| |`~>` `?~>` |`!` |
+| |`{plus}{plus}` `--` | |
+|tightest |`!` `not` | |
 |===
-+
-Parentheses make one operand of what is in them.
 
-* *The same AST nodes.* The function factories, the expression builders and the nodes do not know which parser was used.
+The differences are real. The ternary operator is the loosest inside the braces, which is what users expect and what the
+documentation shows. Outside, it binds tighter than `&&`. The elvis operator moves in the other direction. Whether the
+tables become one is a decision for step 6, and then it is a change of a table.
 
-The grammar is written as EBNF in the `package.html` of the experiment, with the rules for whitespace and the order in
-which errors are reported.
+=== The AST nodes
+
+The nodes of the operators and the literals are used as they are. Two nodes change:
+
+* `SimpleFunctionStart` and `SimpleFunctionExpression` create a parser for the text inside `${ }`, in five places. In
+  step 2 these places go through `SimpleParserFactory`, so that no part of an expression is read by the other parser.
+  The experiment does this already.
+* In step 3 they no longer look for operators when the new parser is used. `SimpleFunctionStart` holds the tree of its
+  content, and `SimpleFunctionExpression` only creates one function.
+
+After step 5, `SimpleSyntaxHints` has only what its name says: the texts that tell an author what to write.
+
+=== Functions inside functions
+
+The operators around a nested function are known when the expression is created, so the tree is made once. What is
+left for each message is to evaluate it.
+
+There is one case where the text of a function depends on the message:
+`${exchangeProperty.${type:org.apache.camel.Exchange.${header.name}}}`, where the nested function gives a part of the
+name. Here the function is still created for each message, but without looking for operators in it. The values of a
+message are never read as Simple syntax. This is so today, and tests must keep it so.
+
+*Errors stay where they are, at first.* With the tree made at the start, a mistake next to a nested function could be
+reported when the route starts, which is better. But a route that starts today, and never gets to the faulty part, would
+then not start. So in steps 3 to 5 the new parser keeps such an error and throws it at the evaluation, as today. To fail
+at the start is a fix for step 6, with an upgrade guide entry.
 
 === The steps
 
-Each step is one or more pull requests, and the work can stop after any of the first three without harm to users.
+Each step is one or more pull requests.
 
 [cols="1,4,4"]
 |===
@@ -164,38 +274,51 @@ Each step is one or more pull requests, and the work can stop after any of the f
 
 |1. Tests
 |Tests of the documented examples and of the known issues
-(https://github.com/apache/camel/pull/33321[#33321]). Useful with either parser.
+(https://github.com/apache/camel/pull/33321[#33321]), and tests of each operator inside and outside the braces. Useful
+with either parser.
 |Merged.
 
-|2. Opt-in
-|The new parser is merged beside the current one, which stays the default. The differential test runs in CI when a file
-of the Simple language changes.
-|The gates in <<How we know it is the same>> are met.
+|2. Outside the braces
+|The new parser is merged beside the current one, which stays the default. It reads the text outside the braces and the
+init block. The differential test runs in CI when a file of the Simple language changes.
+|The gates 1 to 4 in <<How we know it is the same>> are met.
 
-|3. Switch
+|3. Inside the braces
+|The new parser also reads the content of `${ }`, with the same option.
+|All gates are met.
+
+|4. Switch
 |The new parser becomes the default. The current one can be selected with an option for one minor release. An upgrade
 guide entry says so.
 |One minor release without an open regression.
 
-|4. Removal
-|The current parser, the option, the differential test and its corpus are removed.
+|5. Removal
+|The current parser, the code that scans for operators, the option, the differential test and its corpus are removed.
 |One parser is left.
 
-|5. Fixes
-|The findings of CAMEL-29157 that the project wants to fix, each with its own ticket, test and upgrade guide entry.
+|6. Fixes
+|The findings of CAMEL-29157 and the differences between inside and outside the braces that the project wants to fix,
+each with its own ticket, test and upgrade guide entry.
 |Each on its own.
 |===
+
+The work can stop for good after step 1. After steps 2, 3 and 4 it can pause, but not stop, as there are two parsers
+in the code base.
 
 The order matters. While both parsers must agree, any difference is a mistake. If bugs were fixed in the new
 parser at the same time, a difference could be either, and someone would have to judge each one.
 
-A fix that cannot wait for step 5 goes into both parsers.
+A fix that cannot wait for step 6 goes into both parsers. The operators that give a wrong answer inside the braces can
+be such a fix: for the current code it is a few words in a list.
 
-*A limit on step 2:* if step 3 has not been reached two minor releases after step 2, the new parser is removed.
+*The limits:*
+
+* If step 4 has not been reached three minor releases after step 2, the new parser is removed.
+* The current parser is removed at the latest two minor releases after step 4, or the switch is taken back.
 
 === Selecting the parser
 
-In steps 2 and 3, `SimpleParserFactory` selects the parser per `CamelContext` with the global option
+In steps 2 to 4, `SimpleParserFactory` selects the parser per `CamelContext` with the global option
 `CamelSimpleParser` (`classic` or `pratt`), or for the JVM with the system property `camel.simple.parser`. The names are
 those of the experiment. They are documented as temporary.
 
@@ -203,6 +326,7 @@ those of the experiment. They are documented as temporary.
 
 === How we know it is the same
 
+*Outside the braces.*
 `SimplePrattDifferentialTest` runs both parsers, each in its own `CamelContext`, and compares the error with its message
 and position, or the value with its type, and the exchange afterwards.
 
@@ -217,19 +341,27 @@ and position, or the value with its type, and the exchange afterwards.
 
 What this does not show:
 
+* It says nothing about the operators inside the braces. Both sides run the same code there, and only the text that this
+  code rewrites goes to the parser under test.
 * It proves nothing about inputs that are not in the set. Expressions in real projects may have shapes that the
   repository does not have.
 * The tests of the Simple language pass with the new parser selected, but 11 of the test classes create the current
   parser (or its tokenizer) directly, so there the new one is not tested.
 * The rest of `camel-core` and the other modules have not been run with the new parser.
 
-*Gates for the end of step 2:*
+*The gates:*
 
 . The differential test gives 0 differences on a corpus collected again from current `main`.
 . The 11 test classes go through `SimpleParserFactory`, or have a counterpart for the new parser.
 . All of `camel-core`, and the modules that use Simple the most, pass with the new parser as the default.
 . Generated inputs from a fuzzer, and the expressions of `camel-examples`, `camel-kamelets` and the Camel Spring Boot
   and Camel Quarkus examples, are added to the differential test.
+. For step 3, the generated inputs have every operator inside the braces too, with every kind of operand, with nested
+  functions, and cut short at every position. The test also compares *when* an error is reported: when the expression is
+  created, or when it is evaluated.
+. For step 3, a test fails if an object of the current parser is created while the new one is selected, or if the text
+  of an operator is searched for when a message is evaluated.
+. For step 3, a test puts Simple syntax in headers and bodies, and checks that it stays data.
 
 === Parse cost
 
@@ -247,43 +379,57 @@ Measured with JMH on an Apple M5 Max with Temurin 25 and 3 forks, per parsed tex
 
 The gain comes from the lexer. With only the fold replaced, both measured the same.
 
+The cost of functions inside functions, which are parsed for each message, was only measured in a simple loop so far
+(about 35 µs for `${header.n > ${header.x}}`). It needs a benchmark before step 3, and again after it.
+
 These are numbers of a warm JVM. An application with 1,000 expressions would save about 30 ms at startup at this rate.
 In a cold JVM the numbers are different, and they were not measured. Applications that create many different
 expressions at runtime gain more, as the cache does not help them.
 
 === Size
 
-The files of the current parser have 3,041 lines and those of the new one 2,051, both with license headers and comments.
-The new parser still uses a few constants of the current one, which move in step 4.
+The files of the current parser have 3,041 lines and those of the new one 2,051, both with license headers and
+comments. The new parser still uses a few constants of the current one, which move in step 5. The code for the inside
+of the braces is not in these numbers: today it is spread over `SimpleFunctionStart`, `SimpleFunctionExpression` and
+`SimpleSyntaxHints`, and the new parser does not have it yet.
 
 == Compatibility
 
-* *Routes:* no change in steps 1 to 4. In step 5 each fix can change a route, and has its entry in the upgrade guide.
-* *Java API:* `SimpleExpressionParser`, `SimplePredicateParser`, `SimpleInitBlockParser`, `BaseSimpleParser`,
-  `SimpleTokenizer` and `SimpleInitBlockTokenizer` are public classes. In this repository no main code outside
-  the package of the Simple language uses them. Code outside it may, so they are deprecated in step 3, before they are
-  removed in step 4.
+* *Routes:* no change in steps 1 to 5. In step 6 each fix can change a route, and has its entry in the upgrade guide.
+* *Java API:* `SimpleExpressionParser`, `SimplePredicateParser`, `BaseSimpleParser`, `SimpleTokenizer` and
+  `SimpleInitBlockTokenizer` are public classes (`SimpleInitBlockParser` is package-private). In this repository the
+  only main code that uses them is the Simple language itself, including its `ast` package. Code outside the
+  repository may use them, so they are deprecated in step 4, before they are removed in step 5. The same goes for the
+  public methods of `SimpleSyntaxHints` that find and rewrite operators.
 * *Documentation and catalog:* no change, apart from the upgrade guide.
-* *Backports:* none of this is backported. After step 4, a fix in the parser for an LTS branch is written for the
+* *Backports:* none of this is backported. After step 5, a fix in the parser for an LTS branch is written for the
   current parser, as that is what the branch has.
 
 == Risks
 
 * *A difference that no test found.* The option to go back exists for one minor release. A report becomes an input of
   the differential test first, and is then fixed.
-* *Two parsers that drift apart.* During steps 2 and 3 a change must be made in both. The differential test must run
+* *Two parsers that drift apart.* During steps 2 to 4 a change must be made in both. The differential test must run
   in CI for changes to the language, or nobody notices. It takes about two minutes, without the build.
-* *The transition never ends.* This is what the limit on step 2 is for.
+* *The transition never ends.* This is what the two limits are for. Step 3 is the largest part and is not built, so it
+  is the most likely place to get stuck. If it does, the limit removes the new parser, and the work on step 2 is lost.
+* *The inside of the braces has more special cases than we know.* The rules there come from many fixes, and some are
+  about text that only looks like an operator, such as the default value in `${properties:msg:value is not set}`. The
+  comments and tests of these fixes are the input for the grammar, next to the differential test.
 * *Fewer people know the new code.* The grammar and the table are written down, and at least one more committer should
-  review the parser in depth before step 3.
+  review the parser in depth before step 4.
 * *More test code.* The benchmark adds JMH to the test dependencies of `camel-core`, and the corpus is a file of 673 KB.
-  The corpus goes in step 4. The benchmark can stay out of the repository.
+  The corpus goes in step 5. The benchmark can stay out of the repository.
 
 == Alternatives considered
 
 *Keep the current parser and fix the findings in it.*::
 The least work now, and the right choice if the language will not grow much more. The findings can be fixed there. What
 stays is a language without a grammar, and a parser where the effect of a change is hard to see.
+
+*Replace only the parser outside the braces.*::
+Much less work, and the experiment is there already. But the form that the documentation shows first would still be
+read by code that scans text, with its own list of operators, and no fix of a precedence table would reach it.
 
 *Refactor the current parser in place.*::
 Replacing only the passes with a fold by precedence is a smaller change, and gives the one table of precedence. The
@@ -304,11 +450,14 @@ whether a difference is a mistake.
 
 == Open questions
 
-* Does the project want this, given that the gain for users is indirect?
-* Which release gets step 3? It should be a release that is not an LTS, so that the option to go back has been used
+* Does the project want this? Users gain the same operators inside and outside the braces, errors at the start, and
+  faster nested functions, but most of this only comes with step 6.
+* Should the operators that give a wrong answer inside the braces be fixed in the current code now? This proposal does
+  not have to wait for it, and users do not have to wait for the proposal.
+* Which release gets step 4? It should be a release that is not an LTS, so that the option to go back has been used
   before an LTS has the new parser.
 * Should the differential test run for each pull request that touches Simple, or once a day?
-* Which findings of CAMEL-29157 are bugs, and which are the language as intended? This decides how much step 5 is worth,
+* Which findings of CAMEL-29157 are bugs, and which are the language as intended? This decides how much step 6 is worth,
   and so how much of the case for the new parser holds.
 * Should the grammar be part of the user documentation?
 
@@ -316,6 +465,8 @@ whether a difference is a mistake.
 
 * CAMEL-29157: the 32 findings.
 * CAMEL-28468, CAMEL-28474: precedence of `&&`, groups, lists, and the operators of Groovy, Perl and Python.
+* CAMEL-24920, CAMEL-24921, CAMEL-24984, CAMEL-26401: conditions, predicates, `!` and the elvis operator inside the
+  braces.
 * CAMEL-22882, CAMEL-22899: init blocks, the chain operator and custom functions.
 * CAMEL-29130, CAMEL-29139: the null-safe operator, and a key in brackets. Both are about the evaluation, which this
   design does not change.
