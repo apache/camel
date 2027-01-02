@@ -682,10 +682,11 @@ public interface DynamicRouterEndpointBuilderFactory {
             return this;
         }
         /**
-         * Sets an optional comma-separated allow-list of component schemes that
-         * a subscription destination may resolve to (e.g. http,https). When
-         * set, a subscription whose destination URI uses a scheme that is not
-         * in the list is rejected. By default (unset) any scheme is allowed.
+         * Comma-separated list of the component schemes that the destination
+         * URIs of the subscriptions may use (such as kafka,jms). It is checked
+         * when an exchange is sent: an exchange that matches a subscription
+         * with another scheme fails, also when ignoreInvalidEndpoints is
+         * enabled. By default (unset) any scheme is allowed.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
