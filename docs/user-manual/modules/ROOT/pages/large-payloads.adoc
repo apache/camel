@@ -4,12 +4,12 @@ Camel can move files of many gigabytes with little memory. But with the default 
 
 image::large-payloads-ways.svg["Three ways to download a file of 600 MB with HTTP and write it to a file, with a Java heap of 160 MB. With the defaults, the whole body is kept in memory, and the application stops with an OutOfMemoryError. With spooling, the body is copied to a temporary file on disk: it works, and the body can be read many times. With stream caching off and disableStreamCache=true, the body goes straight through without a copy: it works, and the body can be read only once."]
 
-[summary="Checklist: spooling or streamCache false, streaming options of the component, no String of the body, the prod profile, and a table of a 600 MB test",summary-hash=2c13b9b4]
+[summary="Checklist: spooling or streamCache false, streaming options of the component, no String of the body, the prod profile, and a table of a 600 MB test",summary-hash=6aa55653]
 == In Short
 
 . Use the streaming option of the component, such as `streamDownload=true` for SFTP. See the <<_components,table of the components>>.
 . Turn on <<_stream_caching,spooling to disk>>. Or turn stream caching off for the route.
-. Do not make a `String` of the body, such as with `+log("${body}")+`. See <<_route_steps_that_load_the_whole_body>>.
+. Do not make a `String` of the body, such as with `+log("${body}")+`. See <<_route_steps_that_load_the_whole_body,Steps That Load the Whole Body>>.
 . Run with the `prod` xref:profiles.adoc[profile]. See <<_the_dev_profile>>.
 
 This is what we got with a file of 600 MB, and a Java heap of 160 MB:
