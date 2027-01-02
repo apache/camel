@@ -1,0 +1,65 @@
+= OpenAI - Decisions
+:tabs-sync-option:
+
+xref:ROOT:openai-component.adoc[Back to OpenAI Component]
+
+Ask questions about a text or an image, and get a probability or a choice for each in place of a text. For example: is this message urgent?
+
+[summary="DecisionCreateParams as the body of openai:decisions and a Decision as the answer; questions as predicate, choice and score; the model is in the body; Java",summary-hash=1bd460c1]
+== Example
+
+The body is a `DecisionCreateParams` of the OpenAI library, and afterwards it is a `Decision`:
+
+._Java-only: the request is an object of the OpenAI library_
+[source,java]
+----
+from("direct:message")
+    .process(e -> e.getMessage().setBody(DecisionCreateParams.builder()
+        .model("gpt-6-luna")
+        .input(e.getMessage().getBody(String.class))
+        .addQuestion(DecisionCreateParams.Question.Predicate.builder()
+            .name("urgent")
+            .instructions("Does this message need an answer today?")
+            .build())
+        .build()))
+    .to("openai:decisions")
+    .process(e -> {
+        Decision decision = e.getMessage().getBody(Decision.class);
+        double urgent = decision.answers().get(0).asPredicate().probability();
+        e.getMessage().setHeader("urgent", urgent > 0.8);
+    })
+    .to("direct:sort");
+----
+
+You get a probability, and decide yourself which value is high enough.
+
+TIP: To do this in XML and YAML, and without the classes of OpenAI, use the xref:languages:semantic-language.adoc[Semantic] language with xref:others:semantic-openai.adoc[camel-semantic-openai].
+
+See the https://developers.openai.com/api/docs/guides/decisions[Decisions guide] of OpenAI for what you can ask.
+
+[summary="1 to 200 questions and at most 128 images per request; PNG, JPEG, GIF and WebP as data URLs; model from the body and not from the option; no tools",summary-hash=1d1aff05]
+== Limits
+
+* The model is the one in the request. The option `model` is not used.
+* A request has 1 to 200 questions, and at most 128 images.
+* The input is text, or messages of the user with text and images. An image must be in the request as a data URL (PNG, JPEG, GIF or WebP). The address of an image does not work.
+* Tools and MCP servers are not used.
+
+[summary="OpenAIDecisionRefusalException, OpenAIDecisionResponseException and OpenAIDecisionServiceException, and what to do for each",summary-hash=a13ca31c]
+== When Something Goes Wrong
+
+An error never turns into a decision. You get one of these exceptions, from the package `org.apache.camel.component.openai`:
+
+[cols="3,4",options="header"]
+|===
+| Exception | Why
+
+| `OpenAIDecisionRefusalException`
+| The model does not want to answer
+
+| `OpenAIDecisionResponseException`
+| The answer does not fit the questions. Camel checks all answers before you get them
+
+| `OpenAIDecisionServiceException`
+| The call itself failed, for example with HTTP 429, or there is no connection
+|===
