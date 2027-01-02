@@ -45,8 +45,8 @@ public abstract class HazelcastDefaultEndpoint extends DefaultEndpoint implement
     protected HazelcastInstance hazelcastInstance;
     @UriParam(description = "The name of a Hazelcast instance that is already running in this JVM: a member, or a client"
                             + " when hazelcastMode is client. It takes precedence over hazelcastConfig and"
-                            + " hazelcastConfigUri. When no instance has this name, the endpoint gets its instance as if"
-                            + " this option was not set.")
+                            + " hazelcastConfigUri. When no instance has this name, Camel starts one from"
+                            + " hazelcastConfig or hazelcastConfigUri, and the endpoint fails when neither is set.")
     protected String hazelcastInstanceName;
     @UriParam(description = "The operation to perform when the message has no CamelHazelcastOperationType header."
                             + " Each data structure supports only some of the operations, and another one fails."
@@ -138,8 +138,8 @@ public abstract class HazelcastDefaultEndpoint extends DefaultEndpoint implement
 
     /**
      * The name of a Hazelcast instance that is already running in this JVM: a member, or a client when hazelcastMode is
-     * client. It takes precedence over hazelcastConfig and hazelcastConfigUri. When no instance has this name, the
-     * endpoint gets its instance as if this option was not set.
+     * client. It takes precedence over hazelcastConfig and hazelcastConfigUri. When no instance has this name, Camel
+     * starts one from hazelcastConfig or hazelcastConfigUri, and the endpoint fails when neither is set.
      */
     public void setHazelcastInstanceName(String hazelcastInstanceName) {
         this.hazelcastInstanceName = hazelcastInstanceName;

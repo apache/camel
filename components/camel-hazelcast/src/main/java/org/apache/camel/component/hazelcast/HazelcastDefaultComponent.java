@@ -154,8 +154,9 @@ public abstract class HazelcastDefaultComponent extends DefaultComponent {
         hzInstance = resolveAndRemoveReferenceParameter(parameters, HAZELCAST_INSTANCE_PARAM, HazelcastInstance.class);
 
         // Check if an already created instance is given then just get instance by its name.
-        if (hzInstance == null && parameters.get(HAZELCAST_INSTANCE_NAME_PARAM) != null) {
-            hzInstance = Hazelcast.getHazelcastInstanceByName((String) parameters.get(HAZELCAST_INSTANCE_NAME_PARAM));
+        String instanceName = (String) parameters.get(HAZELCAST_INSTANCE_NAME_PARAM);
+        if (hzInstance == null && ObjectHelper.isNotEmpty(instanceName)) {
+            hzInstance = Hazelcast.getHazelcastInstanceByName(instanceName);
         }
 
         // If instance neither supplied nor found by name, try to lookup its config
@@ -171,6 +172,13 @@ public abstract class HazelcastDefaultComponent extends DefaultComponent {
                     InputStream is = ResourceHelper.resolveMandatoryResourceAsInputStream(context, configUri);
                     config = new XmlConfigBuilder(is).build();
                 }
+            }
+
+            if (config == null && ObjectHelper.isNotEmpty(instanceName)) {
+                // do not use another instance instead
+                throw new IllegalArgumentException(
+                        "No Hazelcast member with the name '" + instanceName
+                                                   + "' is running in this JVM: check the hazelcastInstanceName option");
             }
 
             if (hazelcastInstance == null && config == null) {
@@ -213,8 +221,9 @@ public abstract class HazelcastDefaultComponent extends DefaultComponent {
         hzInstance = resolveAndRemoveReferenceParameter(parameters, HAZELCAST_INSTANCE_PARAM, HazelcastInstance.class);
 
         // Check if an already created instance is given then just get instance by its name.
-        if (hzInstance == null && parameters.get(HAZELCAST_INSTANCE_NAME_PARAM) != null) {
-            hzInstance = HazelcastClient.getHazelcastClientByName((String) parameters.get(HAZELCAST_INSTANCE_NAME_PARAM));
+        String instanceName = (String) parameters.get(HAZELCAST_INSTANCE_NAME_PARAM);
+        if (hzInstance == null && ObjectHelper.isNotEmpty(instanceName)) {
+            hzInstance = HazelcastClient.getHazelcastClientByName(instanceName);
         }
 
         // If instance neither supplied nor found by name, try to lookup its config
@@ -230,6 +239,13 @@ public abstract class HazelcastDefaultComponent extends DefaultComponent {
                     InputStream is = ResourceHelper.resolveMandatoryResourceAsInputStream(context, configUri);
                     config = new XmlClientConfigBuilder(is).build();
                 }
+            }
+
+            if (config == null && ObjectHelper.isNotEmpty(instanceName)) {
+                // do not use another instance instead
+                throw new IllegalArgumentException(
+                        "No Hazelcast client with the name '" + instanceName
+                                                   + "' is running in this JVM: check the hazelcastInstanceName option");
             }
 
             if (hazelcastInstance == null && config == null) {

@@ -18,8 +18,10 @@ package org.apache.camel.component.hazelcast;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
 
 import com.hazelcast.collection.IList;
@@ -35,6 +37,8 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -82,6 +86,48 @@ class HazelcastProducerChecksTest extends CamelTestSupport {
         IllegalArgumentException e = failure(() -> template.sendBody("hazelcast-" + type + ":no-operation", "a"));
         assertTrue(e.getMessage().contains(HazelcastConstants.OPERATION), e.getMessage());
         assertTrue(e.getMessage().contains("defaultOperation"), e.getMessage());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "map,PUT", "map,PUT_IF_ABSENT", "map,GET", "map,CONTAINS_KEY", "map,DELETE", "map,UPDATE",
+            "map,EVICT",
+            "multimap,PUT", "multimap,GET", "multimap,DELETE", "multimap,REMOVE_VALUE", "multimap,CONTAINS_KEY",
+            "multimap,VALUE_COUNT",
+            "replicatedmap,PUT", "replicatedmap,GET", "replicatedmap,DELETE", "replicatedmap,CONTAINS_KEY" })
+    void keyOperationWithoutKeyNamesTheHeader(String type, HazelcastOperation operation) {
+        IllegalArgumentException e = failure(() -> template.sendBodyAndHeader("hazelcast-" + type + ":no-key", "a",
+                HazelcastConstants.OPERATION, operation));
+        assertTrue(e.getMessage().contains(HazelcastConstants.OBJECT_ID), e.getMessage());
+    }
+
+    @ParameterizedTest
+    @EnumSource(names = { "PUT", "PUT_IF_ABSENT" })
+    void mapTtlOfAnyNumberType(HazelcastOperation operation) {
+        // an Integer and a String are what a constant in the DSL gives
+        for (Object ttl : List.of(2, 2L, "2")) {
+            for (Object unit : List.of(TimeUnit.MINUTES, "MINUTES", "minutes")) {
+                String key = operation + "-" + ttl.getClass() + "-" + unit.getClass() + "-" + unit;
+                template.sendBodyAndHeaders("hazelcast-map:ttl", "a", Map.of(
+                        HazelcastConstants.OPERATION, operation, HazelcastConstants.OBJECT_ID, key,
+                        HazelcastConstants.TTL_VALUE, ttl, HazelcastConstants.TTL_UNIT, unit));
+                assertEquals(TimeUnit.MINUTES.toMillis(2), member.getMap("ttl").getEntryView(key).getTtl(), key);
+            }
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "PUT,CamelHazelcastObjectTtlValue,2,CamelHazelcastObjectTtlUnit",
+            "PUT_IF_ABSENT,CamelHazelcastObjectTtlValue,2,CamelHazelcastObjectTtlUnit",
+            "PUT,CamelHazelcastObjectTtlUnit,MINUTES,CamelHazelcastObjectTtlValue",
+            "PUT_IF_ABSENT,CamelHazelcastObjectTtlUnit,MINUTES,CamelHazelcastObjectTtlValue" })
+    void mapTtlWithOneHeaderNamesTheOther(HazelcastOperation operation, String header, String value, String missing) {
+        Object typed = HazelcastConstants.TTL_VALUE.equals(header) ? Long.valueOf(value) : TimeUnit.valueOf(value);
+        IllegalArgumentException e = failure(() -> template.sendBodyAndHeaders("hazelcast-map:ttl-one-header", "a", Map.of(
+                HazelcastConstants.OPERATION, operation, HazelcastConstants.OBJECT_ID, "key", header, typed)));
+        assertTrue(e.getMessage().contains(missing), e.getMessage());
+        assertEquals(0, member.getMap("ttl-one-header").size());
     }
 
     @Test

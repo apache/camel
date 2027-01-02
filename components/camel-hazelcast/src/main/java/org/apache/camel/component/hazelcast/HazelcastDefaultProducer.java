@@ -39,4 +39,17 @@ public abstract class HazelcastDefaultProducer extends DefaultProducer {
         }
         return operation;
     }
+
+    /**
+     * The key of the entry that an operation works on: fails when the message does not have it, as Hazelcast does not
+     * allow a null key.
+     */
+    protected static Object requireKey(Object key, HazelcastOperation operation) {
+        if (key == null) {
+            throw new IllegalArgumentException(
+                    "The " + operation + " operation needs the key of the entry in the " + HazelcastConstants.OBJECT_ID
+                                               + " header");
+        }
+        return key;
+    }
 }

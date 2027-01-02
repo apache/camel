@@ -583,7 +583,7 @@ YAML::
 ----
 ====
 
-[summary="queueConsumerMode=Poll returns the head of the queue or null; Listen mode with CamelHazelcastListenerAction added or removed; Java, XML, YAML",summary-hash=5e21b81f]
+[summary="queueConsumerMode=Poll returns the head of the queue or null; Listen mode with CamelHazelcastListenerAction added or removed; Java, XML, YAML",summary-hash=7b55b5ec]
 == Queue consumer – from(“hazelcast-queue:foo”)
 
 The queue consumer provides two different modes:
@@ -629,6 +629,9 @@ YAML::
 ====
 
 In this way, the consumer will poll the queue and return the head of the queue or null after a timeout.
+
+By default, one thread polls the queue, so the items are routed one at a time, in the order of the queue. Set `poolSize`
+to a higher value to poll with that many threads: the items are then routed concurrently, and the order is not kept.
 
 
 In Listen mode instead, the consumer will listen for events on queue.
