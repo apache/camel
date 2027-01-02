@@ -10,43 +10,307 @@
 :core:
 :category: messaging,core
 
-The Dynamic Router Component is an implementation of the Dynamic Router EIP.  Participants may send subscription
-messages over a special control channel, at runtime, to specify the conditions under which messages are routed to their
-endpoint (also provided in the control channel message).  In this way, the Dynamic Router is an extension of the
-content-based router EIP.  When a recipient wishes to remove itself, it can also send a message to unsubscribe.
+Send a message to the receivers that asked for it. A receiver subscribes to a channel with a condition, and it can come and go while your application runs. The route that sends does not change.
 
-Note that, while Camel Core contains an implementation of the Dynamic Router EIP, this component is a completely
-separate implementation that aims to be a closer reflection of the EIP description.  The main differences between the
-Core implementation and this component implementation are as follows:
+[cols="2,4",options="header"]
+|===
+| Component | What it does
 
-_Control Channel_:: A reserved communication channel by which routing participants can subscribe or unsubscribe to
-receiving messages that meet their criteria.
- * *core*: does not have a communication channel for control messages.  Perhaps the "re-circulation" behavior, discussed
-below, is the core Dynamic Router's control channel interpretation.
- * *component*: provides a control channel for participants to subscribe and unsubscribe with control messages that
-contain a `Predicate` to determine `Exchange` suitability, and the `Endpoint` URI that a matching `Exchange` will be
-sent to.
- _Dynamic Rule Base_:: The Dynamic Router should have a list of routing recipients' criteria that define the terms under
-which an exchange is suitable for them to receive.
- * *core*: implements a dynamic version of a `Routing Slip` for this purpose, but that is not inherently dynamic in
-terms of its content. If the content of this slip is dynamic, it will be up to the user to define and implement
-that capability.
- * *component*: builds the rule base at runtime, and maintains it as participants subscribe or unsubscribe via the
-control channel.
- _Message Re-Circulation_:: The Dynamic Router EIP description does not specify any message re-circulation behavior.
- * *core*: provides a feature that continuously routes the exchange to a recipient, then back through the dynamic
-router, until a recipient returns `null` to signify routing termination.  This may be an interpretation of the control
-channel feature.
- * *component*: does not provide a re-circulation feature.  If this is the desired behavior, the user will have to
-define and implement this behavior.  E.g., create a simple route to send a response back through the Dynamic Router
-under some condition(s).
+| `dynamic-router`
+| Sends each message of a channel to the receivers whose condition is true. This page
 
-For some use cases, the core Dynamic Router will be more appropriate.  In other cases, the Dynamic Router Component will
-be a better fit.
+| xref:dynamic-router-control-component.adoc[`dynamic-router-control`]
+| Adds, changes and removes the receivers
+|===
 
 include::partial$component-facts.adoc[]
 
-[summary="dynamic-router:channel URI; channels keep messaging apart, each with participant subscriptions; the reserved control channel; options tables",summary-hash=7b35c0b7]
+[summary="Two subscriptions on the channel orders with a predicate on the country header and a default one; platform-http route sends to dynamic-router:orders",summary-hash=6aed6fa4]
+== [[_usage]][[_examples]][[_dynamic_router_within_a_single_jvm_or_application]]Example
+
+Orders from Denmark have a receiver of their own, and all others go to `direct:world`:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("platform-http:/orders?httpMethodRestrict=POST")
+    .to("dynamic-router:orders");
+
+from("timer:subscribe?repeatCount=1")
+    .to("dynamic-router-control:subscribe?subscribeChannel=orders"
+        + "&subscriptionId=denmark&destinationUri=direct:denmark"
+        + "&priority=10&predicate=${header.country} == 'DK'")
+    .to("dynamic-router-control:subscribe?subscribeChannel=orders"
+        + "&subscriptionId=world&destinationUri=direct:world"
+        + "&priority=100&predicate=true");
+
+from("direct:denmark")
+    .setBody(simple("Denmark sends ${body}"));
+
+from("direct:world")
+    .setBody(simple("We ship ${body}"));
+----
+
+XML::
++
+[source,xml]
+----
+<routes>
+  <route>
+    <from uri="platform-http:/orders?httpMethodRestrict=POST"/>
+    <to uri="dynamic-router:orders"/>
+  </route>
+  <route>
+    <from uri="timer:subscribe?repeatCount=1"/>
+    <to uri="dynamic-router-control:subscribe?subscribeChannel=orders&amp;
+             subscriptionId=denmark&amp;destinationUri=direct:denmark&amp;
+             priority=10&amp;predicate=${header.country} == 'DK'"/>
+    <to uri="dynamic-router-control:subscribe?subscribeChannel=orders&amp;
+             subscriptionId=world&amp;destinationUri=direct:world&amp;
+             priority=100&amp;predicate=true"/>
+  </route>
+  <route>
+    <from uri="direct:denmark"/>
+    <setBody>
+      <simple>Denmark sends ${body}</simple>
+    </setBody>
+  </route>
+  <route>
+    <from uri="direct:world"/>
+    <setBody>
+      <simple>We ship ${body}</simple>
+    </setBody>
+  </route>
+</routes>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: platform-http:/orders
+      parameters:
+        httpMethodRestrict: POST
+      steps:
+        - to:
+            uri: dynamic-router:orders
+
+- route:
+    from:
+      uri: timer:subscribe
+      parameters:
+        repeatCount: 1
+      steps:
+        - to:
+            uri: dynamic-router-control:subscribe
+            parameters:
+              subscribeChannel: orders
+              subscriptionId: denmark
+              destinationUri: direct:denmark
+              priority: 10
+              predicate: "${header.country} == 'DK'"
+        - to:
+            uri: dynamic-router-control:subscribe
+            parameters:
+              subscribeChannel: orders
+              subscriptionId: world
+              destinationUri: direct:world
+              priority: 100
+              predicate: true
+
+- route:
+    from:
+      uri: direct:denmark
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "Denmark sends ${body}"
+
+- route:
+    from:
+      uri: direct:world
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "We ship ${body}"
+----
+====
+
+[source,bash]
+----
+curl -H 'Content-Type: text/plain' -H 'country: DK' -d '1 mug' http://localhost:8080/orders
+----
+
+The answer is `Denmark sends 1 mug`. Without the header, it is `We ship 1 mug`.
+
+* The first route only knows the channel `orders`. It does not know who receives
+* The second route runs once at the start and adds two receivers. Here they are in the same application, but the subscriptions can also come xref:dynamic-router-control-component.adoc#_let_other_applications_subscribe[from other applications]
+* `predicate` is the condition, in the xref:languages:simple-language.adoc[Simple] language. `true` takes everything
+
+[summary="recipientMode firstMatch sends to the matching subscription with the lowest priority number; allMatch sends to all, the last reply is the result",summary-hash=2135137b]
+== Who Gets the Message
+
+[cols="2,4",options="header"]
+|===
+| recipientMode | The message goes to
+
+| `firstMatch` (default)
+| One receiver: the one with the lowest `priority` number whose condition is true
+
+| `allMatch`
+| Every receiver whose condition is true, one after the other, in the order of `priority`
+|===
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:order")
+    .to("dynamic-router:orders?recipientMode=allMatch");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:order"/>
+  <to uri="dynamic-router:orders?recipientMode=allMatch"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:order
+      steps:
+        - to:
+            uri: dynamic-router:orders
+            parameters:
+              recipientMode: allMatch
+----
+====
+
+* The route waits for the receivers, and goes on with the answer of the last one. An `aggregationStrategy` can combine all answers
+* `parallelProcessing=true` sends to all receivers at the same time
+* When a receiver fails, the route fails too. With `seda:` or a message broker as the destination, each receiver works, and fails, on its own
+
+[summary="A message that matches no subscription: body replaced by a text, original body in the header originalBody; warnDroppedMessage=true logs WARN; predicate true as a default",summary-hash=b0a1608a]
+== When Nobody Wants the Message
+
+CAUTION: The message is dropped, and the route goes on without an error. The body is then a text that says `no filters matched`, and the header `originalBody` has the old body.
+
+By default, the log does not show it. There are two ways to notice it:
+
+* Add a last receiver with `predicate=true` and a high `priority` number, as in the first example
+* Set `warnDroppedMessage=true`, which writes a warning for each dropped message
+
+[summary="One dynamic-router URI per channel; subscriptions are in memory and lost at a restart; messages before the first subscription are dropped",summary-hash=516f4488]
+== Good to Know
+
+[cols="3,4",options="header"]
+|===
+| What | What it means for you
+
+| One channel, one address
+| All routes that send to a channel must use exactly the same address, with the same options. Otherwise, the application does not start: `can have only one processor per channel`
+
+| Subscriptions are in memory
+| After a restart, there are none. Each receiver must subscribe again
+
+| Each copy of the application has its own ones
+| When several copies run, a receiver must subscribe to all of them
+
+| The start
+| A message that comes before the first subscription is dropped
+|===
+
+[summary="Destination must be reachable from the router application, such as kafka:orders-denmark; allowedSchemes limits the components, checked when a message is sent",summary-hash=3abe9b4f]
+== [[_dynamic_router_across_multiple_jvms_or_applications]][[_further_learning_a_complete_spring_boot_example]][[_further_learning_a_complete_spring_boot_example_2]]Receivers in Other Applications
+
+The router sends to an endpoint of its *own* application. So a receiver in another one needs an address that both can reach, such as `kafka:orders-denmark` or `jms:queue:orders.denmark`. An address like `direct:denmark` only works inside one application.
+
+When others can choose the destination, allow only the components that you expect:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("kafka:orders")
+    .to("dynamic-router:orders?allowedSchemes=kafka");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="kafka:orders"/>
+  <to uri="dynamic-router:orders?allowedSchemes=kafka"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: kafka:orders
+      steps:
+        - to:
+            uri: dynamic-router:orders
+            parameters:
+              allowedSchemes: kafka
+----
+====
+
+Camel checks this when it sends a message: when one of its receivers has an address with another component, the message fails with `Scheme file is not in the allowed schemes`. Remove such a subscription, as it stops the messages for the other receivers too.
+
+See xref:dynamic-router-control-component.adoc#_let_other_applications_subscribe[Let Other Applications Subscribe] for the other half. Two complete Spring Boot examples are `dynamic-router-eip` and `dynamic-router-eip-multimodule` in https://github.com/apache/camel-spring-boot-examples[camel-spring-boot-examples].
+
+[summary="Component: receivers subscribe themselves; EIP dynamicRouter: a bean or expression returns the next step until null; recipient list; choice",summary-hash=a6b41b1f]
+== Component or EIP
+
+Camel also has an EIP with the name Dynamic Router, and it does something else:
+
+[cols="3,4",options="header"]
+|===
+| Use | When
+
+| This component
+| The receivers decide themselves what they get, and they come and go
+
+| xref:eips:dynamicRouter-eip.adoc[Dynamic Router EIP]
+| Your code decides, after each step, where the message goes next, until it is done
+
+| xref:eips:recipientList-eip.adoc[Recipient List EIP]
+| The message, or your code, has the list of receivers
+
+| xref:eips:choice-eip.adoc[Choice EIP]
+| The receivers are fixed in the route
+|===
+
+[summary="JMX operations to subscribe, unsubscribe and read statistics are on the dynamic-router-control page",summary-hash=642cdcf9]
+== [[_jmx_control_and_monitoring_operations]]JMX
+
+The xref:dynamic-router-control-component.adoc#_jmx_control_and_monitoring_operations[control component] has JMX operations to add and remove receivers, and to see how many messages each one got.
+
+[summary="dynamic-router:channel with options; the tables of component and endpoint options and headers",summary-hash=51165fbf]
 == URI format
 
 ----
@@ -54,482 +318,6 @@ dynamic-router:channel[?options]
 ----
 
 include::partial$component-options-links.adoc[]
-
-The `channel` is the routing channel that allows messaging to be logically separate from other channels.  Any string that can be included in a URI is a valid channel name.  Each channel can have a set of participant subscriptions, and can consume messages to be routed to appropriate recipients.  The only reserved channel is the `control` channel.  This is a single channel that handles control messages for participants to subscribe or unsubscribe for messaging over a desired channel.
-
-These messages will be described in greater detail below, with examples.
-
-[summary="Sending to a dynamic-router:orders channel in Java, XML and YAML",summary-hash=bbc3049d]
-== Usage
-
-The Dynamic Router component is used in the same way that other components are used. Include the dynamic-router
-URI as a consumer in a route, along with the channel name.
-
-
-[tabs]
-====
-Java::
-+
-.Example Java DSL Route Definition
-[source,java]
-----
-// Send a message to the Dynamic Router channel named "orders"
-from("direct:start").to("dynamic-router:orders");
-----
-
-XML::
-+
-.Example XML Route Definition
-[source,xml]
-----
-<route>
-   <from uri="direct:start"/>
-   <to uri="dynamic-router:orders"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: dynamic-router:orders
-----
-====
-
-[summary="Use cases of routing within a single JVM and across JVMs over a transport, plus the JMX control and monitoring operations",summary-hash=1a3161bb]
-== Examples
-
-The benefit of the Dynamic Router EIP Component can best be seen, perhaps, through looking at some use cases.  These
-examples are not the only possibilities with this component, but they show the basics of two main usages -- message
-routing within a single JVM, and message routing across multiple JVMs.
-
-[summary="Point-of-sale services subscribe with DynamicRouterControlMessage, predicates on the command header; recipientMode=allMatch routes in Java, XML, YAML",summary-hash=932c9c43]
-=== Dynamic Router within a single JVM or Application
-
-The Dynamic Router EIP component can receive messages from a single source and dispatch them to interested recipients.
-If we have a simple point-of-sale application, we might have services that:
-
- 1. Process orders
- 2. Adjust inventory counts
- 3. Process returns
-
-For the purpose of this example, the exact steps that each service carries out are not as important as the fact that
-each service needs to be notified that it needs to do something under the right condition(s).  So, each service will
-subscribe to participate in routing:
-
-._Java-only: DynamicRouterControlMessage builder API_
-
-.Orders processing service subscription
-[source,java]
-----
-DynamicRouterControlMessage controlMessage = DynamicRouterControlMessage.newBuilder()
-    .subscribeChannel("orders")
-    .subscriptionId("orderProcessing")
-    .destinationUri("direct:orders")
-    .priority(5)
-    .predicate("${header.command} == 'processOrder'")
-    .expressionLanguage("simple")
-    .build();
-producerTemplate.sendBody("dynamic-router-control:subscribe?allowPredicateFromMessage=true", controlMessage);
-----
-
-._Java-only: DynamicRouterControlMessage builder API_
-
-.Inventory service subscription
-[source,java]
-----
-DynamicRouterControlMessage controlMessage = DynamicRouterControlMessage.newBuilder()
-    .subscribeChannel("orders")
-    .subscriptionId("inventoryProcessing")
-    .destinationUri("direct:orders")
-    .priority(5)
-    .predicate("${header.command} == 'processOrder' || ${header.command} == 'processReturn'")
-    .expressionLanguage("simple")
-    .build();
-producerTemplate.sendBody("dynamic-router-control:subscribe?allowPredicateFromMessage=true", controlMessage);
-----
-
-._Java-only: DynamicRouterControlMessage builder API_
-
-.Returns processing service subscription
-[source,java]
-----
-DynamicRouterControlMessage controlMessage = DynamicRouterControlMessage.newBuilder()
-    .subscribeChannel("orders")
-    .subscriptionId("returnsProcessing")
-    .destinationUri("direct:orders")
-    .priority(5)
-    .predicate("${header.command} == 'processReturn'")
-    .expressionLanguage("simple")
-    .build();
-producerTemplate.sendBody("dynamic-router-control:subscribe?allowPredicateFromMessage=true", controlMessage);
-----
-
-Above, we have the Orders service subscribing for all messages where the `command` header is "processOrder", and the
-Returns service subscribing for all messages where the `command` header is "processReturn".  The Inventory service is
-interested in *both* types of messages, since it must deduct from the inventory when an order request comes through,
-and it must add to inventory counts when a return request comes through.  So, for either type of message, two services
-will be notified.
-
-The order messages get sent to the dynamic router:
-
-.Routing order/return request messages
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .process(myOrderProcessor)
-    .to("dynamic-router:orders?recipientMode=allMatch");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <to uri="bean:myOrderProcessor"/>
-  <to uri="dynamic-router:orders?recipientMode=allMatch"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: bean:myOrderProcessor
-        - to:
-            uri: dynamic-router:orders
-            parameters:
-              recipientMode: allMatch
-----
-====
-
-Note the `.process(myOrderProcessor)` step.  If incoming messages need to be validated, enriched, transformed, or
-otherwise augmented, that can be done before the Dynamic Router receives the message.  Then, when the Dynamic Router
-receives a message, it checks the `Exchange` against all subscriptions for the _orders_ channel to determine if it is
-suitable for any of the recipients.  Orders should have a header (`command` -> `processOrder`), so the message will be
-routed to the _orders_ service, and the inventory service.  The system will process the order details, and then the
-inventory service will deduct from merchandize counts.  Likewise, returns should have a header
-(`command` -> `processReturn`), so the message will be routed to the returns service, where the return details will be
-processed, and the inventory service will increase the relevant merchandise counts.
-
-[summary="The dynamic-router-eip module of camel-spring-boot-examples as a runnable single-JVM example",summary-hash=ed6d3ac0]
-==== Further learning: a complete Spring Boot example
-
-In the `camel-spring-boot-examples` project, the `dynamic-router-eip` module serves as a complete example in this
-category that you can run and/or experiment with to get a practical feel for how you might use this in your own
-single-JVM application.
-
-[summary="Subscriptions sent as JSON over Kafka, a bridge to dynamic-router-control with allowPredicateFromMessage (trusted only, else predicateBean)",summary-hash=7fae37a0]
-=== Dynamic Router across multiple JVMs or Applications
-
-The Dynamic Router EIP component is particularly well-suited to serve as the primary orchestration mechanism between
-various applications and services that comprise an application stack.  Note that the Dynamic Router cannot achieve this
-by itself, and that some other transport is required to allow messages to pass between services that exist in separate
-JVMs.  For example, a message transport implementation like Kafka, Artemis, or Protocol Buffers, could be used.
-
-Let's look at the point-of-sale example in a different context.  In a microservice architecture, this system would have
-several separate application modules, with the orders service, inventory service, and returns service, contained within
-their own microservice (application).  Similar to the single-JVM example, all services will subscribe, but they will
-need to send their subscriptions through a transport that can communicate to another JVM.  Their subscriptions might
-look like:
-
-._Java-only: DynamicRouterControlMessage builder with ProducerTemplate/Kafka_
-
-.Orders processing service subscription
-[source,java]
-----
-DynamicRouterControlMessage controlMessage = DynamicRouterControlMessage.newBuilder()
-    .subscribeChannel("orders")
-    .subscriptionId("orderProcessing")
-    .destinationUri("direct:orders")
-    .priority(5)
-    .predicate("${header.command} == 'processOrder'")
-    .expressionLanguage("simple")
-    .build();
-ObjectMapper mapper = new ObjectMapper(new JsonFactory());
-producerTemplate.sendBody("kafka://subscriptions", mapper.writeValueAsString(controlMessage));
-----
-
-._Java-only: DynamicRouterControlMessage builder with ProducerTemplate/Kafka_
-
-.Inventory service subscription
-[source,java]
-----
-DynamicRouterControlMessage controlMessage = DynamicRouterControlMessage.newBuilder()
-    .subscribeChannel("orders")
-    .subscriptionId("inventoryProcessing")
-    .destinationUri("direct:orders")
-    .priority(5)
-    .predicate("${header.command} == 'processOrder' || ${header.command} == 'processReturn'")
-    .expressionLanguage("simple")
-    .build();
-ObjectMapper mapper = new ObjectMapper(new JsonFactory());
-producerTemplate.sendBody("kafka://subscriptions", mapper.writeValueAsString(controlMessage));
-----
-
-._Java-only: DynamicRouterControlMessage builder with ProducerTemplate/Kafka_
-
-.Returns processing service subscription
-[source,java]
-----
-DynamicRouterControlMessage controlMessage = DynamicRouterControlMessage.newBuilder()
-    .subscribeChannel("orders")
-    .subscriptionId("returnsProcessing")
-    .destinationUri("direct:orders")
-    .priority(5)
-    .predicate("${header.command} == 'processReturn'")
-    .expressionLanguage("simple")
-    .build();
-ObjectMapper mapper = new ObjectMapper(new JsonFactory());
-producerTemplate.sendBody("kafka://subscriptions", mapper.writeValueAsString(controlMessage));
-----
-
-In another module, additional routing will serve as a bridge to get the message from Kafka to the control channel of the
-Dynamic Router.  The subscriptions above carry their predicate in the control message, so the bridge has to opt in with
-`allowPredicateFromMessage=true`.
-
-[WARNING]
-====
-`allowPredicateFromMessage` lets whoever puts a message on the bridged transport choose both the expression language and
-the expression that the Dynamic Router compiles and evaluates, which means it decides what runs inside the Camel
-process.  Only enable it when the transport that feeds the control channel is trusted.  When it is not, have the
-participants subscribe with `predicateBean`, which selects a `Predicate` that the route author bound in the registry,
-and leave the flag at its default of `false`.  See
-xref:dynamic-router-control-component.adoc[the control component documentation] for the alternatives.
-====
-
-.Bridge from Kafka to the Dynamic Router control channel
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("kafka:subscriptions")
-    .unmarshal().json(DynamicRouterControlMessage.class)
-    .to("dynamic-router-control:subscribe?allowPredicateFromMessage=true");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="kafka:subscriptions"/>
-  <unmarshal>
-    <json library="Jackson" unmarshalType="org.apache.camel.component.dynamicrouter.control.DynamicRouterControlMessage"/>
-  </unmarshal>
-  <to uri="dynamic-router-control:subscribe?allowPredicateFromMessage=true"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: kafka:subscriptions
-      steps:
-        - unmarshal:
-            json:
-              library: Jackson
-              unmarshalType: org.apache.camel.component.dynamicrouter.control.DynamicRouterControlMessage
-        - to:
-            uri: dynamic-router-control:subscribe
-            parameters:
-              allowPredicateFromMessage: true
-----
-====
-
-Order requests or return requests might also arrive via Kafka.  The route is essentially the same as the route in the
-single-JVM example.  Instead of forwarding the incoming message, as-is, from the "direct" component to the router,
-the messages are deserialized from a String, and converted to an instance of the "order" object.  Then, it can be sent
-to the Dynamic Router for evaluation and distribution to the appropriate subscribing recipients:
-
-.Routing order/return request messages from Kafka to the Dynamic Router
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("kafka://orders")
-    .unmarshal().json(MyOrderMessage.class)
-    .process(myOrderProcessor)
-    .to("dynamic-router:orders?recipientMode=allMatch");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="kafka://orders"/>
-  <unmarshal>
-    <json library="Jackson" unmarshalType="com.example.MyOrderMessage"/>
-  </unmarshal>
-  <to uri="bean:myOrderProcessor"/>
-  <to uri="dynamic-router:orders?recipientMode=allMatch"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: kafka://orders
-      steps:
-        - unmarshal:
-            json:
-              library: Jackson
-              unmarshalType: com.example.MyOrderMessage
-        - to:
-            uri: bean:myOrderProcessor
-        - to:
-            uri: dynamic-router:orders
-            parameters:
-              recipientMode: allMatch
-----
-====
-
-Note the `.process(myOrderProcessor)` step.  If incoming messages need to be validated, enriched, transformed, or
-otherwise augmented, that can be done before the Dynamic Router receives the message.  Then, when the Dynamic Router
-receives a message, it checks the `Exchange` against all subscriptions for the "orders" channel to determine if it is
-suitable for any of the recipients.  Orders should have a header (`command` -> `processOrder`), so the message will be
-routed to the orders service, and the inventory service.  The system will process the order details, and then the
-inventory service will deduct from merchandise counts.  Likewise, returns should have a header
-(`command` -> `processReturn`), so the message will be routed to the returns service, where the return details will be
-processed, and the inventory service will increase the relevant merchandise counts.
-
-[summary="The dynamic-router-eip-multimodule module of camel-spring-boot-examples as a runnable multi-JVM example",summary-hash=26448bea]
-==== Further learning: a complete Spring Boot example
-
-In the `camel-spring-boot-examples` project, the `dynamic-router-eip-multimodule` module serves as a complete example
-in this category that you can run and/or experiment with to get a practical feel for how you might use this in your own
-multi-JVM application stack.
-
-[summary="JMX subscribeWithPredicateExpression, Bean and Instance, removeSubscription, getSubscriptionsMap, getSubscriptionsStatisticsMap; their errors",summary-hash=9497829f]
-=== JMX Control and Monitoring Operations
-
-The Dynamic Router Control component supports some JMX operations that allow you to control and monitor the component.
-It is beyond the scope of this document to go into detail about JMX, so this is a list of the operations that are
-supported.  For more information about JMX, see the xref:manual::jmx.adoc[JMX] documentation.
-
-._Java-only: JMX operation_
-
-.Subscribing with a predicate expression
-[source,java]
-----
-String subscribeWithPredicateExpression(
-        String subscribeChannel, String subscriptionId, String destinationUri, int priority,
-        String predicate, String expressionLanguage, boolean update)
-----
-This operation provides the ability to subscribe to a channel with a predicate expression. The parameters, in order, are
-as follows:
-
-- channel name
-- subscription ID
-- destination URI
-- priority
-- predicate expression
-- expression language
-- update the subscription (true), or add a new one (false)
-
-._Java-only: JMX operation_
-
-.Subscribing with a predicate bean
-[source,java]
-----
-String subscribeWithPredicateBean(
-        String subscribeChannel, String subscriptionId, String destinationUri, int priority,
-        String predicateBean, boolean update)
-----
-This operation provides the ability to subscribe to a channel with the name of a Predicate that has been bound in the
-registry. The parameters, in order, are as follows:
-
-- channel name
-- subscription ID
-- destination URI
-- priority
-- predicate bean name
-- update the subscription (true), or add a new one (false)
-
-._Java-only: JMX operation_
-
-.Subscribing with a predicate instance
-[source,java]
-----
-String subscribeWithPredicateInstance(
-        String subscribeChannel, String subscriptionId, String destinationUri, int priority,
-        Object predicate, boolean update)
-----
-This operation provides the ability to subscribe to a channel with an instance of a Predicate. The parameters, in order,
-are as follows:
-
-- channel name
-- subscription ID
-- destination URI
-- priority
-- predicate instance
-- update the subscription (true), or add a new one (false)
-
-._Java-only: JMX operation_
-
-.Unsubscribing
-[source,java]
-----
-boolean removeSubscription(String subscribeChannel, String subscriptionId)
-----
-This operation provides the ability to unsubscribe from a channel. The parameters, in order, are as follows:
-
-- channel name
-- subscription ID
-
-The subscribe operations fail with an `IllegalArgumentException` when a subscription with the same ID already exists
-on the channel (use `update=true` to change it), or when `update` is `true` and no subscription with the ID exists.
-`removeSubscription` fails with an `IllegalArgumentException` when no subscription with the ID exists on the channel.
-
-._Java-only: JMX operation_
-
-.Getting the subscriptions map
-[source,java]
-----
-Map<String, ConcurrentSkipListSet<PrioritizedFilter>> getSubscriptionsMap()
-----
-This operation provides the ability to get the subscriptions map.  The map is keyed by channel name, and the values are
-a set of prioritized filters.
-
-._Java-only: JMX operation_
-
-.Getting the subscriptions statistics map
-[source,java]
-----
-Map<String, List<PrioritizedFilterStatistics>> getSubscriptionsStatisticsMap()
-----
-This operation provides the ability to get the subscriptions statistics map.  The map is keyed by channel name, and the
-values are a list of prioritized filter statistics, including the number of messages that have matched the filter, and
-had the exchange sent to the destination URI.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

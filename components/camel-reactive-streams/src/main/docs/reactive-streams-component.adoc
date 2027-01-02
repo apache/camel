@@ -9,49 +9,14 @@
 :component-header: Both producer and consumer are supported
 :category: messaging
 
-The Reactive Streams component allows you to exchange messages with reactive
-stream processing libraries compatible with the
-http://www.reactive-streams.org/[reactive streams] standard.
-
-The component supports backpressure and has been tested using the https://github.com/reactive-streams/reactive-streams-jvm/tree/master/tck[reactive streams technology
-compatibility kit (TCK)].
-
-The Camel module provides a *reactive-streams* component that allows users to define incoming and
-outgoing streams within Camel routes, and a direct client API that allows using Camel endpoints
- directly into any external reactive framework.
-
-Camel uses an internal implementation of the reactive streams
- _Publisher_ and _Subscriber_, so it's not tied to any specific framework.
-The following reactive frameworks have been used in the integration tests: https://github.com/reactor/reactor-core[Reactor Core 3], https://github.com/ReactiveX/RxJava[RxJava 2].
+Connect Camel routes with reactive code, such as https://projectreactor.io/[Reactor] or https://github.com/ReactiveX/RxJava[RxJava]. Camel reads from more than 300 systems, and your reactive code works on the values. When one side is slow, the other side waits (backpressure).
 
 include::partial$component-facts.adoc[]
 
-[summary="reactive-streams://stream, a logical stream name binding routes to external stream processing; the tables of options and headers",summary-hash=e0b0f786]
-== URI format
+[summary="Route sends temperatures to reactive-streams:temperatures, Reactor Flux calculates the average of 10 values, reactive-streams:averages route receives it",summary-hash=7fa1ddfc]
+== [[_usage]]Example
 
-----
-reactive-streams://stream?[options]
-----
-
-include::partial$component-options-links.adoc[]
-
-Where *stream* is a logical stream name used to bind Camel routes to the
-external stream processing systems.
-
-[summary="The four modes: get data from routes, send data to routes, request a transformation, process route data in a reactive step",summary-hash=e0268fda]
-== Usage
-
-The library is aimed to support all the communication modes needed by an application to interact with Camel data:
-
-* *Get* data from Camel routes (In-Only from Camel)
-* *Send* data to Camel routes (In-Only towards Camel)
-* *Request* a transformation to a Camel route (In-Out towards Camel)
-* *Process* data flowing from a Camel route using a reactive processing step (In-Out from Camel)
-
-[summary="Route sends to reactive-streams:numbers; fromStream gives a Publisher for RxJava; ReactiveStreamsNoActiveSubscriptionsException without subscriber",summary-hash=fd392d3d]
-=== Getting data from Camel
-To subscribe to data flowing from a Camel route, exchanges should be redirected to
-a named stream, like in the following snippet:
+A route reads the temperature from a sensor. Reactor makes the average of ten values, and a second route sends it on:
 
 [tabs]
 ====
@@ -59,22 +24,27 @@ Java::
 +
 [source,java]
 ----
-from("timer:clock")
-    .setBody().header(Exchange.TIMER_COUNTER)
-    .to("reactive-streams:numbers");
+from("paho-mqtt5:sensors/kitchen/temperature")
+    .to("reactive-streams:temperatures");
+
+from("reactive-streams:averages")
+    .log("Average: ${body}");
 ----
 
 XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="timer:clock"/>
-  <setBody>
-    <header>CamelTimerCounter</header>
-  </setBody>
-  <to uri="reactive-streams:numbers"/>
-</route>
+<routes>
+  <route>
+    <from uri="paho-mqtt5:sensors/kitchen/temperature"/>
+    <to uri="reactive-streams:temperatures"/>
+  </route>
+  <route>
+    <from uri="reactive-streams:averages"/>
+    <log message="Average: ${body}"/>
+  </route>
+</routes>
 ----
 
 YAML::
@@ -83,369 +53,308 @@ YAML::
 ----
 - route:
     from:
-      uri: timer:clock
-      steps:
-        - setBody:
-            expression:
-              header:
-                expression: CamelTimerCounter
-        - to:
-            uri: reactive-streams:numbers
-----
-====
-
-In the example, an unbounded stream of numbers is associated to the name `numbers`.
-The stream can be accessed using the `CamelReactiveStreams` utility class.
-
-._Java-only: `CamelReactiveStreamsService` API to obtain a Publisher from a named stream_
-[source,java]
-----
-CamelReactiveStreamsService camel = CamelReactiveStreams.get(context);
-
-// Getting a stream of exchanges
-Publisher<Exchange> exchanges = camel.fromStream("numbers");
-
-// Getting a stream of Integers (using Camel standard conversion system)
-Publisher<Integer> numbers = camel.fromStream("numbers", Integer.class);
-----
-
-The stream can be used easily with any reactive streams compatible library.
-Here is an example of how to use it with https://github.com/ReactiveX/RxJava[RxJava 2]
-(although any reactive framework can be used to process events).
-
-._Java-only: RxJava `Flowable` consuming Camel stream_
-[source,java]
-----
-Flowable.fromPublisher(numbers)
-    .doOnNext(System.out::println)
-    .subscribe();
-----
-
-The example prints all numbers generated by Camel into `System.out`.
-
-When the stream has no subscriber, an exchange that the route sends to it fails with a
-`ReactiveStreamsNoActiveSubscriptionsException`. Subscribe to the stream before the route sends to it, or handle the
-exception in the route.
-
-[summary="camel.from with an endpoint URI such as file:folder gives a Publisher without a Camel route; RxJava example",summary-hash=c55bcd46]
-==== Getting data from Camel using the direct API
-
-For short Camel routes and for users that prefer defining the whole processing flow
-using functional constructs of the reactive framework (without using the Camel DSL at all),
-streams can also be defined using Camel URIs.
-
-._Java-only: direct API to create a reactive Publisher from a Camel endpoint URI_
-[source,java]
-----
-CamelReactiveStreamsService camel = CamelReactiveStreams.get(context);
-
-// Get a stream from all the files in a directory
-Publisher<String> files = camel.from("file:folder", String.class);
-
-// Use the stream in RxJava
-Flowable.fromPublisher(files)
-    .doOnNext(System.out::println)
-    .subscribe();
-----
-
-[summary="Route consuming reactive-streams:elements; streamSubscriber gives a Subscriber that RxJava Flowable publishes into",summary-hash=8b130a5a]
-=== Sending data to Camel
-When an external library needs to push events into a Camel route, the Reactive Streams
-endpoint must be set as consumer.
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("reactive-streams:elements")
-  .to("log:INFO");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="reactive-streams:elements"/>
-  <to uri="log:INFO"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: reactive-streams:elements
+      uri: paho-mqtt5:sensors/kitchen/temperature
       steps:
         - to:
-            uri: log:INFO
-----
-====
+            uri: reactive-streams:temperatures
 
-A handle to the `elements` stream can be obtained from the `CamelReactiveStreams` utility class.
-
-._Java-only: obtaining a reactive `Subscriber` handle to push events into a Camel route_
-[source,java]
-----
-CamelReactiveStreamsService camel = CamelReactiveStreams.get(context);
-
-Subscriber<String> elements = camel.streamSubscriber("elements", String.class);
-----
-
-The subscriber can be used to push events to the Camel route that consumes from the `elements` stream.
-
-Here is an example of how to use it with https://github.com/ReactiveX/RxJava[RxJava 2]
-(although any reactive framework can be used to publish events).
-
-._Java-only: RxJava `Flowable` publishing events into a Camel subscriber_
-[source,java]
-----
-Flowable.interval(1, TimeUnit.SECONDS)
-    .map(i -> "Item " + i)
-    .subscribe(elements);
-----
-
-String items are generated every second by RxJava in the example, and they are pushed into the Camel route defined above.
-
-[summary="camel.subscriber with an endpoint URI such as seda:queue to push items from RxJava into Camel",summary-hash=77873810]
-==== Sending data to Camel using the direct API
-
-Also in this case, the direct API can be used to obtain a Camel subscriber from an endpoint URI.
-
-._Java-only: direct API to push data into a Camel endpoint using RxJava_
-[source,java]
-----
-CamelReactiveStreamsService camel = CamelReactiveStreams.get(context);
-
-// Send two strings to the "seda:queue" endpoint
-Flowable.just("hello", "world")
-    .subscribe(camel.subscriber("seda:queue", String.class));
-----
-
-[summary="toStream from RxJava flatMap with a reactive-streams:readAndMarshal route that marshals to base64; Java, XML and YAML routes",summary-hash=e428ca8f]
-=== Request a transformation to Camel
-
-Routes defined in some Camel DSL can be used within a reactive stream framework to perform a
-specific transformation.
-The same mechanism can be also used to e.g., send data to an _http_ endpoint and continue.
-
-The following snippet shows how RxJava functional code can request the task of loading and marshalling files to Camel.
-
-._Java-only: RxJava requesting a transformation from a Camel reactive stream_
-[source,java]
-----
-CamelReactiveStreamsService camel = CamelReactiveStreams.get(context);
-
-// Process files starting from their names
-Flowable.just(new File("file1.txt"), new File("file2.txt"))
-    .flatMap(file -> camel.toStream("readAndMarshal", file, String.class))
-    // Camel output will be converted to String
-    // other steps
-    .subscribe();
-----
-
-In order this to work, a route like the following should be defined in the Camel context:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("reactive-streams:readAndMarshal")
-    .marshal().base64();
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="reactive-streams:readAndMarshal"/>
-  <marshal>
-    <base64/>
-  </marshal>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
 - route:
     from:
-      uri: reactive-streams:readAndMarshal
+      uri: reactive-streams:averages
       steps:
-        - marshal:
-            base64: {}
-----
-====
-
-[summary="camel.to with an endpoint URI such as direct:process instead of toStream, no reactive-streams route needed",summary-hash=3aae1040]
-==== Request a transformation to Camel using the direct API
-
-An alternative approach consists of using the URI endpoints directly in the reactive flow:
-
-._Java-only: direct API using `to()` to invoke a Camel endpoint from RxJava_
-[source,java]
-----
-CamelReactiveStreamsService camel = CamelReactiveStreams.get(context);
-
-// Process files starting from their names
-Flowable.just(new File("file1.txt"), new File("file2.txt"))
-    .flatMap(file -> camel.to("direct:process", file, String.class))
-    // Camel output will be converted to String
-    // other steps
-    .subscribe();
-----
-
-When using the `to()` method instead of the `toStream`, there is no need to define the
-route using `reactive-streams:` endpoints (although they are used under the hood).
-
-In this case, the Camel transformation can be just:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:process")
-    .marshal().base64();
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:process"/>
-  <marshal>
-    <base64/>
-  </marshal>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:process
-      steps:
-        - marshal:
-            base64: {}
-----
-====
-
-
-[summary="camel.process on direct:reactive for an In-Out reactive step; works on an exchange copy, emitted items become the body; rest:get example",summary-hash=f125ff52]
-=== Process Camel data into the reactive framework
-
-While a reactive streams _Publisher_ allows exchanging data in a unidirectional way,
-Camel routes often use an in-out exchange pattern (e.g., to define REST endpoints and, in general,
-where a reply is needed for each request).
-
-In these circumstances, users can add a reactive processing step to the flow, to enhance a Camel route or to
-define the entire transformation using the reactive framework.
-
-For example, given the following route:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("timer:clock")
-    .setBody().header(Exchange.TIMER_COUNTER)
-    .to("direct:reactive")
-    .log("Continue with Camel route... n=${body}");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="timer:clock"/>
-  <setBody>
-    <header>CamelTimerCounter</header>
-  </setBody>
-  <to uri="direct:reactive"/>
-  <log message="Continue with Camel route... n=${body}"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: timer:clock
-      steps:
-        - setBody:
-            expression:
-              header:
-                expression: CamelTimerCounter
-        - to:
-            uri: direct:reactive
         - log:
-            message: "Continue with Camel route... n=${body}"
+            message: "Average: ${body}"
 ----
 ====
 
-A reactive processing step can be associated with the "direct:reactive" endpoint:
-
-._Java-only: reactive processing step using `CamelReactiveStreamsService.process()`_
+._Java-only: the code between the two routes_
 [source,java]
 ----
 CamelReactiveStreamsService camel = CamelReactiveStreams.get(context);
 
-camel.process("direct:reactive", Integer.class, items ->
-    Flowable.fromPublisher(items) // RxJava
-        .map(n -> -n)); // make every number negative
+Flux.from(camel.fromStream("temperatures", Double.class))
+    .buffer(10)
+    .map(list -> list.stream().mapToDouble(d -> d).average().orElse(0))
+    .subscribe(camel.streamSubscriber("averages", Double.class));
 ----
 
-Data flowing in the Camel route will be processed by the external reactive
-framework then continue the processing flow inside Camel.
+* `temperatures` and `averages` are names that you choose. A route and the code find each other by the name
+* Camel converts the body to the type that you give, here from the bytes of the message to a `Double`
+* Run this code once, before the routes start, such as in the `configure` method of a `RouteBuilder`, with `getContext()`
+
+Add the reactive library to your project, as Camel does not bring one:
+
+[source,xml]
+----
+<dependency>
+    <groupId>io.projectreactor</groupId>
+    <artifactId>reactor-core</artifactId>
+</dependency>
+----
+
+[summary="Table of the service methods: fromStream, streamSubscriber, toStream, process and the variants from, subscriber, to with an endpoint URI",summary-hash=cce05380]
+== Four Ways to Connect
+
+`CamelReactiveStreamsService` has a method for each direction. With a name, it connects to a `reactive-streams` route. With the address of an endpoint, you need no route at all:
+
+[cols="3,3,3",options="header"]
+|===
+| You want to | With a route | With an endpoint
+
+| <<_get_values_from_camel,Get values>> from Camel
+| `fromStream("orders")`
+| `from("file:orders")`
+
+| <<_send_values_to_camel,Send values>> to Camel
+| `streamSubscriber("orders")`
+| `subscriber("jms:orders")`
+
+| <<_ask_camel_for_each_value,Ask Camel>> for each value, and get the answer
+| `toStream("price", item)`
+| `to("direct:price", item)`
+
+| <<_a_reactive_step_in_a_route,Do a step>> of a route in reactive code
+| -
+| `process("direct:enrich", ...)`
+|===
+
+All of them take a class as the last parameter, such as `String.class`, to get the body in this type. Without it, you get the whole `Exchange`, with the headers.
+
+[summary="Flux.from(camel.from(file:orders, String.class)) without a route; a stream without a subscriber fails with ReactiveStreamsNoActiveSubscriptionsException",summary-hash=add5edcd]
+== [[_getting_data_from_camel]][[_getting_data_from_camel_using_the_direct_api]]Get Values from Camel
+
+This reads files without a route:
+
+._Java-only: files as a stream_
+[source,java]
+----
+Flux.from(camel.from("file:orders", String.class))
+    .filter(text -> text.contains("mug"))
+    .subscribe(System.out::println);
+----
+
+* Several subscribers of a stream all get each value
+* When nobody has subscribed, the message fails with a `ReactiveStreamsNoActiveSubscriptionsException`. So subscribe before the routes start
+* A message is done as soon as the subscribers have received it. An error in the reactive code after this does not go back to the route
+* A body that Camel cannot convert to your type ends the stream with a `ClassCastException`. Convert it in the route, where you can handle the error
+
+[summary="Flux.interval or any Publisher into camel.subscriber(seda:orders); forwardOnComplete and forwardOnError give the end of the stream to the route",summary-hash=df0594e8]
+== [[_sending_data_to_camel]][[_sending_data_to_camel_using_the_direct_api]]Send Values to Camel
+
+._Java-only: send to an endpoint_
+[source,java]
+----
+Flux.just("1 mug", "2 cups")
+    .subscribe(camel.subscriber("seda:orders", String.class));
+----
+
+By default, a route does not hear about the end of a stream, and an error is only logged. With these options, both come as a message:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("reactive-streams:orders?forwardOnComplete=true&forwardOnError=true")
+    .choice()
+        .when(simple("${header.CamelReactiveStreamsEventType} == 'onError'"))
+            .log("The stream is broken: ${body}")
+        .when(simple("${header.CamelReactiveStreamsEventType} == 'onComplete'"))
+            .log("That was all")
+        .otherwise()
+            .log("Order: ${body}")
+    .end();
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="reactive-streams:orders?forwardOnComplete=true&amp;
+             forwardOnError=true"/>
+  <choice>
+    <when>
+      <simple>${header.CamelReactiveStreamsEventType} == 'onError'</simple>
+      <log message="The stream is broken: ${body}"/>
+    </when>
+    <when>
+      <simple>${header.CamelReactiveStreamsEventType} == 'onComplete'</simple>
+      <log message="That was all"/>
+    </when>
+    <otherwise>
+      <log message="Order: ${body}"/>
+    </otherwise>
+  </choice>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: reactive-streams:orders
+      parameters:
+        forwardOnComplete: true
+        forwardOnError: true
+      steps:
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${header.CamelReactiveStreamsEventType} == 'onError'"
+                steps:
+                  - log:
+                      message: "The stream is broken: ${body}"
+              - expression:
+                  simple:
+                    expression: "${header.CamelReactiveStreamsEventType} == 'onComplete'"
+                steps:
+                  - log:
+                      message: "That was all"
+            otherwise:
+              steps:
+                - log:
+                    message: "Order: ${body}"
+----
+====
+
+[summary="camel.toStream(price, item, Double.class) or camel.to(direct:price, item, Double.class) in flatMap: a route calculates the answer for each item",summary-hash=5789d2e7]
+== [[_request_a_transformation_to_camel]][[_request_a_transformation_to_camel_using_the_direct_api]]Ask Camel for Each Value
+
+The reactive code sends each article to a route, and goes on with the answer:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:price")
+    .to("sql:select price from articles where name = :#${body}"
+        + "?outputType=SelectOne");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:price"/>
+  <to uri="sql:select price from articles where name = :#${body}?outputType=SelectOne"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:price
+      steps:
+        - to:
+            uri: sql:select price from articles where name = :#${body}
+            parameters:
+              outputType: SelectOne
+----
+====
+
+._Java-only: ask the route for each article_
+[source,java]
+----
+Flux.just("mug", "cup")
+    .flatMap(name -> camel.to("direct:price", name, Double.class))
+    .reduce(Double::sum)
+    .subscribe(total -> System.out.println("Total: " + total));
+----
+
+When the route fails, the stream ends with this error. To go on with the other values, handle the error inside of `flatMap`, such as with `onErrorResume`. `flatMap` asks for many values at the same time, and the answers can come in another order. `concatMap` keeps the order.
+
+[summary="camel.process(direct:enrich, String.class, items -> Publisher): result becomes the body, a List for several values, null for none; headers of the route are kept",summary-hash=ea08ef36]
+== [[_process_camel_data_into_the_reactive_framework]]A Reactive Step in a Route
+
+The route calls an endpoint, and reactive code gives the answer:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("platform-http:/hello")
+    .setBody(simple("${header.name}"))
+    .to("direct:greet");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="platform-http:/hello"/>
+  <setBody>
+    <simple>${header.name}</simple>
+  </setBody>
+  <to uri="direct:greet"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: platform-http:/hello
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "${header.name}"
+        - to:
+            uri: direct:greet
+----
+====
+
+._Java-only: the step direct:greet_
+[source,java]
+----
+camel.process("direct:greet", String.class, names -> Flux.from(names)
+    .flatMap(name -> customers.findByName(name))
+    .map(customer -> "Hello " + customer.getFullName()));
+----
+
+Here, `customers` is a reactive repository, such as one of Spring Data.
+
+[cols="3,4",options="header"]
+|===
+| The code gives | The route goes on with
+
+| One value
+| This value as the body
+
+| Several values
+| A `List` as the body
+
+| Nothing
+| An empty body
+
+| An error
+| The error, which `onException` or `doCatch` can handle
+|===
 
 The function works on a copy of the exchange. The items that it emits become the message body (a `List` when it emits
 more than one). Changes that the function makes to the headers or properties of the copy are lost, unless it emits the
 `Exchange` itself: then the message and the properties of the emitted exchange replace those of the route.
 
-This mechanism can also be used to define a In-Out exchange in a completely
-reactive way.
+[summary="Producer buffers without limit: ThrottlingInflightRoutePolicy or backpressureStrategy LATEST, OLDEST; consumer: maxInflightExchanges 128, concurrentConsumers",summary-hash=26484d12]
+== [[_advanced_topics]][[_controlling_backpressure_producer_side]][[_controlling_backpressure_consumer_side]]When One Side Is Slow
 
-._Java-only: defining a REST endpoint entirely via reactive processing_
-[source,java]
-----
-CamelReactiveStreamsService camel = CamelReactiveStreams.get(context);
-
-// requires a rest-capable Camel component
-camel.process("rest:get:orders", exchange ->
-        Flowable.fromPublisher(exchange)
-                .flatMap(ex -> allOrders())); // retrieve orders asynchronously
-----
-
-See Camel examples (*camel-example-reactive-streams*) for details.
-
-[summary="Backpressure on the producer and consumer side, and suspending the consumer",summary-hash=e3b0c442]
-=== Advanced Topics
-[summary="Internal buffer for slow subscribers; ThrottlingInflightRoutePolicy with maxInflightExchanges; backpressureStrategy=LATEST instead of BUFFER",summary-hash=8df2769a]
-==== Controlling Backpressure (producer side)
-
-When routing Camel exchanges to an external subscriber, backpressure is handled by an internal buffer that caches exchanges
-before delivering them.
-If the subscriber is slower than the exchange rate, the buffer may become too big. In many circumstances, this must be avoided.
-
-Considering the following route:
+*Camel is slow:* a route never asks for more than 128 values at once. This is the option `maxInflightExchanges`. One thread works on them, so the order is kept. With `concurrentConsumers`, more threads work, and the order is lost:
 
 [tabs]
 ====
@@ -453,8 +362,8 @@ Java::
 +
 [source,java]
 ----
-from("jms:queue")
-    .to("reactive-streams:flow");
+from("reactive-streams:orders?maxInflightExchanges=20&concurrentConsumers=5")
+    .to("direct:order");
 ----
 
 XML::
@@ -462,8 +371,9 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="jms:queue"/>
-  <to uri="reactive-streams:flow"/>
+  <from uri="reactive-streams:orders?maxInflightExchanges=20&amp;
+             concurrentConsumers=5"/>
+  <to uri="direct:order"/>
 </route>
 ----
 
@@ -473,41 +383,31 @@ YAML::
 ----
 - route:
     from:
-      uri: jms:queue
+      uri: reactive-streams:orders
+      parameters:
+        maxInflightExchanges: 20
+        concurrentConsumers: 5
       steps:
         - to:
-            uri: reactive-streams:flow
+            uri: direct:order
 ----
 ====
 
-If the JMS queue contains a high number of messages and the Subscriber associated with the `flow` stream is too slow,
-messages are dequeued from JMS and appended to the buffer, possibly causing an _"out of memory"_ error.
-To avoid such problems, a `ThrottlingInflightRoutePolicy` can be set in the route.
+*Your code is slow:* Camel keeps the waiting messages in memory, without a limit. You can change this with `backpressureStrategy`:
 
-._Java-only: programmatic `ThrottlingInflightRoutePolicy` to limit in-flight exchanges_
-[source,java]
-----
-ThrottlingInflightRoutePolicy policy = new ThrottlingInflightRoutePolicy();
-policy.setMaxInflightExchanges(10);
+[cols="2,4",options="header"]
+|===
+| Strategy | What happens to the waiting messages
 
-from("jms:queue")
-    .routePolicy(policy)
-    .to("reactive-streams:flow");
-----
+| `BUFFER` (default)
+| All are kept. This can use all the memory
 
-The policy limits the maximum number of active exchanges (and so the maximum size of the buffer),
-keeping it lower than the threshold (`10` in the example).
-When more than `10` messages are in flight, the route is suspended, waiting for the subscriber to process them.
+| `LATEST`
+| Only the newest one is kept. Good for values such as a temperature
 
-With this mechanism, the subscriber controls the route suspension/resume automatically, through backpressure.
-When multiple subscribers are consuming items from the same stream, the slowest one controls the route status automatically.
-
-In other circumstances, e.g., when using a `http` consumer, the route suspension makes the http service unavailable, so
-using the default configuration (no policy, unbounded buffer) should be preferable. Users should try to avoid memory issues
-by limiting the number of requests to the http service (e.g., scaling out).
-
-In contexts where a certain amount of data loss is acceptable, setting a backpressure strategy other than `BUFFER` can
- be a solution for dealing with fast sources.
+| `OLDEST`
+| Only the oldest one is kept
+|===
 
 [tabs]
 ====
@@ -515,8 +415,8 @@ Java::
 +
 [source,java]
 ----
-from("direct:thermostat")
-    .to("reactive-streams:flow?backpressureStrategy=LATEST");
+from("paho-mqtt5:sensors/kitchen/temperature")
+    .to("reactive-streams:temperatures?backpressureStrategy=LATEST");
 ----
 
 XML::
@@ -524,8 +424,8 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="direct:thermostat"/>
-  <to uri="reactive-streams:flow?backpressureStrategy=LATEST"/>
+  <from uri="paho-mqtt5:sensors/kitchen/temperature"/>
+  <to uri="reactive-streams:temperatures?backpressureStrategy=LATEST"/>
 </route>
 ----
 
@@ -535,25 +435,18 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:thermostat
+      uri: paho-mqtt5:sensors/kitchen/temperature
       steps:
         - to:
-            uri: reactive-streams:flow
+            uri: reactive-streams:temperatures
             parameters:
               backpressureStrategy: LATEST
 ----
 ====
 
-When the `LATEST` backpressure strategy is used, the publisher keeps only the last exchange received from the route, while older data is discarded (other options are available).
+A message that is not kept fails with a `ReactiveStreamsDiscardedException`. Handle it with `onException`, or the log fills up.
 
-[summary="maxInflightExchanges limits items requested from the publisher; concurrentConsumers, order kept only with one consumer",summary-hash=5e049953]
-==== Controlling Backpressure (consumer side)
-
-When Camel consumes items from a reactive-streams publisher, the maximum number of in-flight exchanges can be set as an endpoint option.
-
-The subscriber associated with the consumer interacts with the publisher to keep the number of messages in the route lower than the threshold.
-
-An example of backpressure-aware route:
+When no message may be lost, stop the route while too many messages wait:
 
 [tabs]
 ====
@@ -561,44 +454,60 @@ Java::
 +
 [source,java]
 ----
-from("reactive-streams:numbers?maxInflightExchanges=10")
-    .to("direct:endpoint");
+ThrottlingInflightRoutePolicy policy = new ThrottlingInflightRoutePolicy();
+policy.setMaxInflightExchanges(10);
+
+from("jms:queue:orders")
+    .routePolicy(policy)
+    .to("reactive-streams:orders");
 ----
 
 XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="reactive-streams:numbers?maxInflightExchanges=10"/>
-  <to uri="direct:endpoint"/>
-</route>
+<camel>
+  <bean name="tenAtOnce"
+        type="org.apache.camel.throttling.ThrottlingInflightRoutePolicy">
+    <properties>
+      <property key="maxInflightExchanges" value="10"/>
+    </properties>
+  </bean>
+  <route routePolicyRef="tenAtOnce">
+    <from uri="jms:queue:orders"/>
+    <to uri="reactive-streams:orders"/>
+  </route>
+</camel>
 ----
 
 YAML::
 +
 [source,yaml]
 ----
-- route:
-    from:
-      uri: reactive-streams:numbers
-      parameters:
+- beans:
+    - name: tenAtOnce
+      type: org.apache.camel.throttling.ThrottlingInflightRoutePolicy
+      properties:
         maxInflightExchanges: 10
+- route:
+    routePolicyRef: tenAtOnce
+    from:
+      uri: jms:queue:orders
       steps:
         - to:
-            uri: direct:endpoint
+            uri: reactive-streams:orders
 ----
 ====
 
-The number of items that Camel requests to the source publisher (through the reactive streams backpressure mechanism)
-is never more than `10`. Messages are processed by a single thread in the Camel side.
+The route stops reading from the queue when more than 10 messages wait, and starts again when your code has caught up. With several subscribers, the slowest one counts. Do not use this for an HTTP route, as it would not answer in this time.
 
-The number of concurrent consumers (threads) can also be set as endpoint option (`concurrentConsumers`).
-When using 1 consumer (the default), the order of items in the source stream is maintained.
-When this value is increased, items will be processed concurrently by multiple threads (so not preserving the order).
+[discrete]
+== The exact rules
 
-[summary="Suspend via route controller, JMX, ThrottlingInflightRoutePolicy or graceful shutdown; queued items routed on resume or stop; backpressure off",summary-hash=abff755f]
-==== Suspending the consumer
+The rest of the page is for looking up.
+
+[summary="Suspend via route controller, JMX, ThrottlingInflightRoutePolicy or graceful shutdown; queued items routed on resume or stop; backpressure off",summary-hash=6355829f]
+== Suspending the consumer
 
 The consumer can be suspended: by suspending its route (route controller, JMX), by a route policy such as
 `ThrottlingInflightRoutePolicy`, and during a graceful shutdown. A suspended consumer requests no more items from the
@@ -613,6 +522,15 @@ as a `direct` or `seda` route. No more items are requested from the publisher.
 
 When backpressure is disabled (`maxInflightExchanges` not positive), a suspended consumer cannot limit what the
 publisher sends: the items it receives while suspended are kept in memory until it is resumed or stopped.
+
+[summary="reactive-streams:stream with options; the tables of component and endpoint options and headers",summary-hash=4516c388]
+== URI format
+
+----
+reactive-streams:stream[?options]
+----
+
+include::partial$component-options-links.adoc[]
 
 // component options: START
 include::partial$component-configure-options.adoc[]
