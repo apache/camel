@@ -75,6 +75,15 @@ public class AtomEndpoint extends FeedEndpoint implements EndpointServiceLocatio
     }
 
     @Override
+    protected void doStart() throws Exception {
+        // the repository may be used by others, so add it as a service, so it is stopped when CamelContext stops
+        if (idempotent && idempotentRepository != null && idempotentStrategy instanceof RepositoryGuidIdempotentStrategy) {
+            getCamelContext().addService(idempotentRepository, true);
+        }
+        super.doStart();
+    }
+
+    @Override
     public String getServiceUrl() {
         return feedUri;
     }
