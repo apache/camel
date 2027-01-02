@@ -190,7 +190,7 @@ camel run https://gist.github.com/davsclaus/477ddff5cdeb1ae03619aa544ce47e92
 
 A gist can contain multiple files (routes, properties, Java beans) — the CLI gathers them all.
 
-[summary="camel init a GitHub folder, file or gist URL to copy it locally for editing; --directory for the target folder",summary-hash=219c3b2a]
+[summary="camel init a GitHub folder, file or gist URL to copy it locally for editing; --directory for the target folder",summary-hash=06dfde04]
 == Download from GitHub
 
 Download examples from GitHub to local disk for editing:
@@ -205,7 +205,8 @@ Use `--directory` to download into a specific folder:
 
 [source,bash]
 ----
-camel init https://github.com/apache/camel-kamelets-examples/tree/main/jbang/dependency-injection --directory=myproject
+camel init https://github.com/apache/camel-kamelets-examples/tree/main/jbang/dependency-injection \
+    --directory=myproject
 ----
 
 Single files and gists work the same way:

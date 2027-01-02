@@ -322,14 +322,15 @@ On OpenShift, use a Route instead (see <<_deploy_to_openshift>>).
 All Service, Ingress and Route settings are listed in
 xref:camel-jbang-kubernetes-advanced.adoc[Kubernetes Plugin Advanced Options].
 
-[summary="Container resource requests and limits with --trait container.request-memory, limit-memory and request-cpu",summary-hash=6cf0c1c0]
+[summary="Container resource requests and limits with --trait container.request-memory, limit-memory and request-cpu",summary-hash=8811d813]
 == CPU and memory
 
 Set the resource requests and limits of the container:
 
 [source,bash]
 ----
-camel kubernetes run * --trait container.request-memory=256Mi --trait container.limit-memory=512Mi --trait container.request-cpu=0.5
+camel kubernetes run * --trait container.request-memory=256Mi \
+    --trait container.limit-memory=512Mi --trait container.request-cpu=0.5
 ----
 
 [summary="The app.kubernetes.io/name label; adding --label and --annotation",summary-hash=0b327eb4]

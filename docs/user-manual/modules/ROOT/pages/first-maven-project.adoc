@@ -11,7 +11,7 @@ the Camel CLI, without a Maven project.
 You need a https://adoptium.net/temurin/[JDK] version 21 or newer and https://maven.apache.org/[Apache Maven] 3.9.12 or
 newer. Use an LTS version of Java (21 or 25): these are the versions that Camel is tested with.
 
-[summary="mvn archetype:generate with camel-archetype-java; what archetypeVersion, package, groupId, artifactId and version mean",summary-hash=3d6ea0d0]
+[summary="mvn archetype:generate with camel-archetype-java; what archetypeVersion, package, groupId, artifactId and version mean",summary-hash=00a269c3]
 == Generate the project
 
 Use one of the various https://maven.apache.org/guides/introduction/introduction-to-archetypes.html[Maven archetypes] of Camel to create the project. An archetype is a template for a project.
@@ -20,7 +20,10 @@ Run this command to create your first Camel project:
 
 [source,bash]
 ----
-mvn archetype:generate -B -DarchetypeGroupId=org.apache.camel.archetypes -DarchetypeArtifactId=camel-archetype-java -DarchetypeVersion=4.24.0 -Dpackage=org.apache.camel.learn -DgroupId=org.apache.camel.learn -DartifactId=first-camel-integration -Dversion=1.0.0-SNAPSHOT
+mvn archetype:generate -B -DarchetypeGroupId=org.apache.camel.archetypes \
+    -DarchetypeArtifactId=camel-archetype-java -DarchetypeVersion=4.24.0 \
+    -Dpackage=org.apache.camel.learn -DgroupId=org.apache.camel.learn \
+    -DartifactId=first-camel-integration -Dversion=1.0.0-SNAPSHOT
 ----
 
 If you have never used archetypes before, the command looks lengthy. These are the relevant arguments:

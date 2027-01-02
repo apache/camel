@@ -218,7 +218,7 @@ camel run *
 
 TIP: The CLI picks up the `application.properties` file of the current directory by itself.
 
-[summary="camel catalog component, dataformat, language, kamelet, transformer, other, dev-console, recipe; --filter, --json, --sort, --since-after",summary-hash=c1250b7f]
+[summary="camel catalog component, dataformat, language, kamelet, transformer, other, dev-console, recipe; --filter, --json, --sort, --since-after",summary-hash=51a24448]
 == Browse the catalog
 
 `camel catalog` lists what Camel offers. Each kind has a command of its own:
@@ -249,7 +249,7 @@ TIP: The CLI picks up the `application.properties` file of the current directory
 | Developer consoles, which show the state of a running integration.
 
 | `camel catalog recipe`
-| Curated integration-pattern recipes, with recommended options, pitfalls and a YAML example.
+| Since Camel 4.25: curated integration-pattern recipes, with recommended options, pitfalls and a YAML example.
 |===
 
 Filter by name or description with `--filter`, and get JSON with `--json`:

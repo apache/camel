@@ -148,7 +148,7 @@ It saves what it found in the project: the report and the journal in `test/chaos
 files cannot be fed by an experiment yet. MCP clients have the same playbook as the prompt `camel_chaos_explore`. See
 xref:next@components:others:chaos.adoc#_an_exploration[An exploration] in the camel-chaos documentation.
 
-[summary=".chaos files with one rule per line, seed=, from= and until= phases; camel run --chaos=file, chaos-load, --chaos-report; exit code 1 on FAIL",summary-hash=c7db9995]
+[summary=".chaos files with one rule per line, seed=, from= and until= phases; camel run --chaos=file, chaos-load, --chaos-report; exit code 1 on FAIL",summary-hash=569015b4]
 == Chaos scenarios
 
 A scenario keeps the rules of an experiment in a file of the project, such as `test/chaos/outage.chaos`: one rule per line,
@@ -177,7 +177,8 @@ FAIL, so a scenario can gate a pipeline; `--chaos-report` writes the report as J
 
 [source,bash]
 ----
-camel run * --chaos=test/chaos/outage.chaos --max-seconds=240 --chaos-report=target/chaos-report.json
+camel run * --chaos=test/chaos/outage.chaos \
+    --max-seconds=240 --chaos-report=target/chaos-report.json
 ----
 
 Without an expectation (`expect=`) there is no verdict, and the run ends with exit code 0 and a line that says so. See

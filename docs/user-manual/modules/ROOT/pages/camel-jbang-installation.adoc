@@ -113,7 +113,7 @@ The installer script is the recommended way, as it needs no other tool than Java
 jbang app install camel@apache/camel
 ----
 
-[summary="-Dcamel.jbang.version and -Dcamel-kamelets.version with --force --fresh; a version-tagged jbang-catalog.json; offline CamelJBang.java",summary-hash=c2c57477]
+[summary="-Dcamel.jbang.version and -Dcamel-kamelets.version with --force --fresh; a version-tagged jbang-catalog.json; offline CamelJBang.java",summary-hash=d5fdf1dc]
 === Pinning a version with JBang
 
 By default, `jbang app install` installs the latest Camel release.
@@ -121,7 +121,8 @@ To pin a specific version (for example 4.22.2):
 
 [source,bash]
 ----
-jbang app install --force --fresh -Dcamel.jbang.version=4.22.2 -Dcamel-kamelets.version=4.22.2 camel@apache/camel
+jbang app install --force --fresh -Dcamel.jbang.version=4.22.2 \
+    -Dcamel-kamelets.version=4.22.2 camel@apache/camel
 ----
 
 The `--force` and `--fresh` flags ensure JBang bypasses its download cache.

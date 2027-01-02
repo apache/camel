@@ -228,7 +228,7 @@ standard output keeps only the YAML, so it can be redirected to a file):
 WARN: the top-level onException of b.yaml applies to the routes of a.yaml too, as the routes of all the files are written together: use --output with a directory to write one file per input file
 ----
 
-[summary="--camel-version, --runtime=quarkus or spring-boot, --quarkus-version; that version catalog and camel-yaml-dsl schema, caching, --fresh",summary-hash=2abf8b0f]
+[summary="--camel-version, --runtime=quarkus or spring-boot, --quarkus-version; that version catalog and camel-yaml-dsl schema, caching, --fresh",summary-hash=a2791248]
 == Validating against another Camel version or runtime
 
 `camel validate yaml` and `camel validate source` validate against the CLI's own Camel version. A project that runs another version, or Camel
@@ -238,7 +238,8 @@ Spring Boot or Camel Quarkus, is validated against the catalog and the YAML DSL 
 [source,bash]
 ----
 $ camel validate yaml --camel-version=4.18.0 orders.yaml
-$ camel validate source --runtime=quarkus --quarkus-version=3.40.1 orders.yaml application.properties
+$ camel validate source \
+    --runtime=quarkus --quarkus-version=3.40.1 orders.yaml application.properties
 Validation error detected (errors:1)
 
 	File: orders.yaml

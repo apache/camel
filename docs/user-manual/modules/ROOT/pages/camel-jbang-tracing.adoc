@@ -157,14 +157,15 @@ camel cmd logger --logging-level=DEBUG foo
 
 TIP: Omit the integration name to change levels for all running integrations.
 
-[summary="camel run --logging-category=org.apache.kafka=DEBUG, or logging.level.* and quarkus.log.category keys in application.properties",summary-hash=60d6c8cd]
+[summary="camel run --logging-category=org.apache.kafka=DEBUG, or logging.level.* and quarkus.log.category keys in application.properties",summary-hash=2be51a4f]
 === Per-category logging
 
 Set category-specific levels from the CLI (repeatable):
 
 [source,bash]
 ----
-$ camel run myapp.yaml --logging-category=org.apache.kafka=DEBUG --logging-category=com.foo.something=TRACE
+$ camel run myapp.yaml --logging-category=org.apache.kafka=DEBUG \
+    --logging-category=com.foo.something=TRACE
 ----
 
 Or in `application.properties` (both Camel/Spring Boot and Quarkus styles are supported):
