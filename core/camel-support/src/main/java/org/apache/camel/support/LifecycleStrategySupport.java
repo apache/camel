@@ -256,7 +256,7 @@ public abstract class LifecycleStrategySupport implements LifecycleStrategy {
                     if (value == null) {
                         Class<?> type = getter.getOptionType(option, true);
                         if (type != null) {
-                            value = camelContext.getRegistry().findSingleByType(type);
+                            value = PropertyConfigurerHelper.findAutowiredValue(camelContext, getter, target, option, type);
                         }
                         if (value != null) {
                             boolean hit = pc.configure(camelContext, target, option, value, true);
