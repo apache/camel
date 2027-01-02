@@ -25,7 +25,6 @@ import org.apache.camel.AsyncCallback;
 import org.apache.camel.CamelContext;
 import org.apache.camel.CamelContextAware;
 import org.apache.camel.CamelExchangeException;
-import org.apache.camel.Component;
 import org.apache.camel.Consumer;
 import org.apache.camel.DynamicPollingConsumer;
 import org.apache.camel.Endpoint;
@@ -98,6 +97,7 @@ public class PollEnricher extends BaseProcessorSupport implements IdAware, Route
     private boolean autoStartupComponents = true;
     private boolean allowOptimisedComponents = true;
     private DynamicUriTemplate uriTemplate;
+    private String originalUri;
 
     /**
      * Creates a new {@link PollEnricher}.
@@ -295,7 +295,6 @@ public class PollEnricher extends BaseProcessorSupport implements IdAware, Route
             }
             if (dynamicAware != null) {
                 // if its the same scheme as the pre-resolved dynamic aware then we can optimise to use it
-                String originalUri = uriTemplate != null ? uriTemplate.getResolvedUri() : uri;
                 String uri = resolveUri(exchange, recipient);
                 String scheme = resolveScheme(exchange, uri);
                 if (dynamicAware.getScheme().equals(scheme)) {
@@ -642,6 +641,7 @@ public class PollEnricher extends BaseProcessorSupport implements IdAware, Route
             expression.init(camelContext);
             uriTemplate = DynamicUriTemplate.create(camelContext, uri, false);
         }
+        originalUri = uriTemplate != null ? uriTemplate.getResolvedUri() : uri;
 
         if (isAutoStartupComponents() && uri != null) {
             // in case path has property placeholders then try to let property component resolve those
@@ -656,17 +656,6 @@ public class PollEnricher extends BaseProcessorSupport implements IdAware, Route
                     // find out if the component can be optimised for send-dynamic
                     PollDynamicAwareResolver resolver = new PollDynamicAwareResolver();
                     dynamicAware = resolver.resolve(camelContext, scheme);
-                    if (dynamicAware == null) {
-                        // okay fallback and try with default component name
-                        Component comp = camelContext.getComponent(scheme, false, isAutoStartupComponents());
-                        if (comp != null) {
-                            String defaultScheme = comp.getDefaultName();
-                            if (!scheme.equals(defaultScheme)) {
-                                dynamicAware = resolver.resolve(camelContext, defaultScheme);
-                                dynamicAware.setScheme(scheme);
-                            }
-                        }
-                    }
                     if (dynamicAware != null) {
                         if (LOG.isDebugEnabled()) {
                             LOG.debug("Detected PollDynamicAware component: {} optimising poll: {}", scheme,

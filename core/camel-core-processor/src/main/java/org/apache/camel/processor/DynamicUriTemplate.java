@@ -74,7 +74,8 @@ final class DynamicUriTemplate {
      *                  options that are evaluated for each message are producer options, so the path is only kept for a
      *                  producer, and so are the options that only the producer evaluates
      * @return          the template, or <tt>null</tt> if the endpoint has no option that its producer (or consumer)
-     *                  evaluates as an expression, or the scheme of the uri is not known before it is computed
+     *                  evaluates as an expression, or the scheme of the uri is not known before it is computed, or it
+     *                  has no uri factory, such as the name of a second component that Camel has not created yet
      */
     static DynamicUriTemplate create(CamelContext context, String uri, boolean producer) {
         if (uri == null || uri.startsWith("language:")) {
@@ -86,7 +87,8 @@ final class DynamicUriTemplate {
             if (scheme == null || scheme.isEmpty() || !isPlainScheme(scheme)) {
                 return null;
             }
-            EndpointUriFactory factory = context.getCamelContextExtension().getEndpointUriFactory(scheme);
+            EndpointUriFactory factory = ProcessorHelper.findByComponentName(context, scheme,
+                    context.getCamelContextExtension()::getEndpointUriFactory);
             if (factory == null) {
                 return null;
             }

@@ -70,11 +70,15 @@ public class DynamicRouterControlChannelSendDynamicAware extends SendDynamicAwar
      * @param  exchange    the exchange
      * @param  uri         the resolved uri which is intended to be used
      * @param  originalUri the original uri of the endpoint before any dynamic evaluation
-     * @return             prepared information about the dynamic endpoint to use
+     * @return             prepared information about the dynamic endpoint to use, or <tt>null</tt> to not let toD use
+     *                     this optimization, when the component is registered under another name
      * @throws Exception   is thrown if error parsing the uri
      */
     @Override
     public DynamicAwareEntry prepare(Exchange exchange, String uri, String originalUri) throws Exception {
+        if (!DynamicRouterControlConstants.SHOULD_OPTIMIZE.test(uri)) {
+            return null;
+        }
         Map<String, Object> properties = endpointProperties(exchange, uri);
         URI normalizedUri = URISupport.normalizeUriAsURI(uri);
         String controlAction = URISupport.extractRemainderPath(normalizedUri, false);
@@ -88,22 +92,17 @@ public class DynamicRouterControlChannelSendDynamicAware extends SendDynamicAwar
      *
      * @param  exchange the exchange
      * @param  entry    prepared information about the dynamic endpoint to use
-     * @return          the static uri, or <tt>null</tt> to not let toD use this optimization.
+     * @return          the static uri
      */
     @Override
     public String resolveStaticUri(Exchange exchange, DynamicAwareEntry entry) {
-        String optimizedUri = null;
-        String uri = entry.getUri();
-        if (DynamicRouterControlConstants.SHOULD_OPTIMIZE.test(uri)) {
-            optimizedUri = URISupport.stripQuery(uri);
-            // The subscription parameters are carried as headers, but "allowPredicateFromMessage" decides whether a
-            // control message may supply the predicate at all, so it has to stay on the endpoint, where only the
-            // route author can set it. Stripping it here would make the endpoint fall back to the default of false.
-            Object allowPredicateFromMessage = entry.getProperties().get(ALLOW_PREDICATE_FROM_MESSAGE_PROPERTY);
-            if (allowPredicateFromMessage != null) {
-                optimizedUri = optimizedUri + "?" + ALLOW_PREDICATE_FROM_MESSAGE_PROPERTY + "="
-                               + allowPredicateFromMessage;
-            }
+        String optimizedUri = URISupport.stripQuery(entry.getUri());
+        // The subscription parameters are carried as headers, but "allowPredicateFromMessage" decides whether a
+        // control message may supply the predicate at all, so it has to stay on the endpoint, where only the
+        // route author can set it. Stripping it here would make the endpoint fall back to the default of false.
+        Object allowPredicateFromMessage = entry.getProperties().get(ALLOW_PREDICATE_FROM_MESSAGE_PROPERTY);
+        if (allowPredicateFromMessage != null) {
+            optimizedUri = optimizedUri + "?" + ALLOW_PREDICATE_FROM_MESSAGE_PROPERTY + "=" + allowPredicateFromMessage;
         }
         return optimizedUri;
     }
@@ -114,15 +113,11 @@ public class DynamicRouterControlChannelSendDynamicAware extends SendDynamicAwar
      *
      * @param  exchange the exchange
      * @param  entry    prepared information about the dynamic endpoint to use
-     * @return          the processor, or <tt>null</tt> to not let toD use this optimization.
+     * @return          the processor
      */
     @Override
     public Processor createPreProcessor(Exchange exchange, DynamicAwareEntry entry) {
-        Processor preProcessor = null;
-        if (DynamicRouterControlConstants.SHOULD_OPTIMIZE.test(entry.getUri())) {
-            preProcessor = queryParamsHeadersProcessor.apply(entry);
-        }
-        return preProcessor;
+        return queryParamsHeadersProcessor.apply(entry);
     }
 
     /**
@@ -131,17 +126,13 @@ public class DynamicRouterControlChannelSendDynamicAware extends SendDynamicAwar
      *
      * @param  exchange the exchange
      * @param  entry    prepared information about the dynamic endpoint to use
-     * @return          the post processor, or <tt>null</tt> if no post processor is needed.
+     * @return          the post processor
      */
     @Override
     public Processor createPostProcessor(Exchange exchange, DynamicAwareEntry entry) {
-        Processor postProcessor = null;
-        if (DynamicRouterControlConstants.SHOULD_OPTIMIZE.test(entry.getUri())) {
-            postProcessor = ex -> {
-                Message message = exchange.getMessage();
-                DynamicRouterControlConstants.URI_PARAMS_TO_HEADER_NAMES.values().forEach(message::removeHeader);
-            };
-        }
-        return postProcessor;
+        return ex -> {
+            Message message = exchange.getMessage();
+            DynamicRouterControlConstants.URI_PARAMS_TO_HEADER_NAMES.values().forEach(message::removeHeader);
+        };
     }
 }

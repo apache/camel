@@ -35,17 +35,19 @@ public class SendDynamicAwareResolver {
         // use factory finder to find a custom implementations
         Class<?> type = null;
         try {
-            type = findFactory(scheme, context);
+            type = ProcessorHelper.findByComponentName(context, scheme, name -> findFactory(name, context));
         } catch (Exception e) {
             // ignore
         }
 
         if (type != null) {
-            if (LOG.isDebugEnabled()) {
-                LOG.debug("Found SendDynamicAware: {} via: {}{}", type.getName(), factoryFinder.getResourcePath(), scheme);
-            }
             if (SendDynamicAware.class.isAssignableFrom(type)) {
                 SendDynamicAware answer = (SendDynamicAware) context.getInjector().newInstance(type, false);
+                if (answer.isLenientProperties() && factoryFinder.findClass(scheme).isEmpty()) {
+                    // lenient is used as the heuristic for a class that reads the uri by the default name, as
+                    // HttpSendDynamicAware does, so a component registered under another name is not optimised
+                    return null;
+                }
                 answer.setScheme(scheme);
                 answer.setCamelContext(context);
                 return answer;
@@ -61,7 +63,11 @@ public class SendDynamicAwareResolver {
         if (factoryFinder == null) {
             factoryFinder = context.getCamelContextExtension().getFactoryFinder(RESOURCE_PATH);
         }
-        return factoryFinder.findClass(name).orElse(null);
+        Class<?> type = factoryFinder.findClass(name).orElse(null);
+        if (type != null && LOG.isDebugEnabled()) {
+            LOG.debug("Found SendDynamicAware: {} via: {}{}", type.getName(), factoryFinder.getResourcePath(), name);
+        }
+        return type;
     }
 
 }

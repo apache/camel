@@ -20,8 +20,10 @@ package org.apache.camel.processor;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 
 import org.apache.camel.CamelContext;
+import org.apache.camel.Component;
 import org.apache.camel.Endpoint;
 import org.apache.camel.Exchange;
 import org.apache.camel.ExtendedCamelContext;
@@ -101,6 +103,26 @@ final class ProcessorHelper {
                         uri, "Scheme " + scheme + " is not in the allowed schemes: " + allowedSchemes);
             }
         }
+    }
+
+    /**
+     * Finds a class or factory of a component by the name in the uri, and then by the default name of the component.
+     * These names differ for a component that is registered under another name, such as a FileComponent as myfile.
+     *
+     * @return what the lookup finds, or {@code null}. There is no second lookup when Camel has not created the
+     *         component yet, or when the component has no default name, such as a subclass without its own
+     *         {@code @Component}
+     */
+    static <T> T findByComponentName(CamelContext context, String name, Function<String, T> lookup) {
+        T answer = lookup.apply(name);
+        if (answer == null) {
+            Component component = context.hasComponent(name);
+            String defaultName = component != null ? component.getDefaultName() : null;
+            if (defaultName != null && !defaultName.equals(name)) {
+                answer = lookup.apply(defaultName);
+            }
+        }
+        return answer;
     }
 
     static Object prepareRecipient(Exchange exchange, Object recipient) throws NoTypeConversionAvailableException {

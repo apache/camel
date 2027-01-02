@@ -197,7 +197,7 @@ To call the xref:ROOT:language-component.adoc[Language] component with `toD`, na
 `+language:simple:language:groovy:resource:classpath:scripts/${header.type}.groovy+`.
 
 [[_using_static_endpoints_to_avoid_endless_dynamic_endpoints]]
-[summary="Each computed URI is an endpoint with a producer; cacheSize keeps the last 1000 producers; optimized components use one endpoint; others with to and headers",summary-hash=33683471]
+[summary="Each computed URI is an endpoint with a producer; cacheSize keeps the last 1000 producers; optimized components use one endpoint; others with to and headers",summary-hash=379fa708]
 == [[_avoid_creating_endless_dynamic_endpoints_that_take_up_resources]]Many Different URIs
 
 Each different URI is an endpoint of its own, with its own producer and maybe its own connection. For a few regions this is fine. For a URI with an
@@ -224,7 +224,10 @@ order number in it, it would be very slow. So the components that are used most 
 Nothing needs to be configured. The name of the component must be written in the route, or come from a
 xref:manual::using-propertyplaceholder.adoc[property placeholder], so Camel knows it when the route starts.
 
-For all other components, the best way is a fixed endpoint with xref:to-eip.adoc[To], and the values in headers, when the component has headers for them.
+Camel does not optimize an HTTP component or `camel-dynamic-router` with a name of its own, as in
+xref:manual::component.adoc#_two_connections_with_the_same_component[Two connections with the same component].
+
+For these and all other components, the best way is a fixed endpoint with xref:to-eip.adoc[To], and the values in headers, when the component has headers for them.
 Otherwise, `toD` keeps the last 1000 producers. Set another number with `cacheSize`, or `-1` for no cache.
 
 [[_using_optimized_components_with_tod]]

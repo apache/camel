@@ -32,6 +32,7 @@ import org.apache.camel.Processor;
 import org.apache.camel.Producer;
 import org.apache.camel.ResolveEndpointFailedException;
 import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.spi.annotations.Component;
 import org.apache.camel.support.DefaultComponent;
 import org.apache.camel.support.DefaultEndpoint;
 import org.apache.camel.support.DefaultProducer;
@@ -55,6 +56,7 @@ public class ToDynamicExpressionOptionTest extends ContextTestSupport {
     protected CamelContext createCamelContext() throws Exception {
         CamelContext context = super.createCamelContext();
         context.addComponent("greet", new GreetComponent());
+        context.addComponent("mygreet", new GreetComponent());
         context.getRegistry().bind("greetFactory", new GreetEndpointUriFactory());
         return context;
     }
@@ -123,6 +125,19 @@ public class ToDynamicExpressionOptionTest extends ContextTestSupport {
     }
 
     @Test
+    public void testAnotherComponentName() throws Exception {
+        getMockEndpoint("mock:result").expectedHeaderValuesReceivedInAnyOrder("greeting", "Hello World", "Hello Camel");
+
+        template.sendBodyAndHeader("direct:anotherName", "Hi", "greeting", "Hello World");
+        template.sendBodyAndHeader("direct:anotherName", "Hi", "greeting", "Hello Camel");
+
+        assertMockEndpointsSatisfied();
+
+        long count = context.getEndpoints().stream().filter(e -> e.getEndpointUri().startsWith("mygreet:")).count();
+        assertEquals(1, count);
+    }
+
+    @Test
     public void testNotOptimised() throws Exception {
         getMockEndpoint("mock:result").expectedHeaderReceived("greeting", "Hello ${header.name}");
 
@@ -163,6 +178,8 @@ public class ToDynamicExpressionOptionTest extends ContextTestSupport {
 
                 from("direct:pathKind").toD("greet:${header.kind}:hello-${header.name}").to("mock:result");
 
+                from("direct:anotherName").toD("mygreet:a:b?greeting=${header.greeting}").to("mock:result");
+
                 from("direct:notOptimised").toD("greet:a:b?greeting=${header.greeting}", false).to("mock:result");
 
                 from("direct:enrich").enrich().simple("greet:a:b?greeting=${header.greeting}").end().to("mock:result");
@@ -176,6 +193,7 @@ public class ToDynamicExpressionOptionTest extends ContextTestSupport {
      * A component with the path kind:path that evaluates the path property, its greeting option and its tags as Simple
      * expressions for each message (and not the kind).
      */
+    @Component("greet")
     private static final class GreetComponent extends DefaultComponent {
 
         private final List<String> greetings = new CopyOnWriteArrayList<>();

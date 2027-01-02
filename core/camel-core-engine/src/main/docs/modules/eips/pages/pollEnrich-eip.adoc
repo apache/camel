@@ -206,7 +206,7 @@ stays where it is, and can be read again.
 
 Until then, no other `pollEnrich` gets this file, also not a second one for the same message.
 
-[summary="fileName is evaluated on the current message; with file functions such as file:onlyname on each file found; before 4.24 the body was the file; allowOptimisedComponents",summary-hash=3831eb2a]
+[summary="fileName is evaluated on the current message; with file functions such as file:onlyname on each file found; before 4.24 the body was the file",summary-hash=1d117bd5]
 == [[_the_file_name_of_a_dynamic_uri]]Expressions in the File Name
 
 [cols="1,2",options="header"]
@@ -220,7 +220,7 @@ Until then, no other `pollEnrich` gets this file, also not a second one for the 
 | Each file that Camel finds, to see if it is the right one
 |===
 
-Camel uses one endpoint for all these files. To have one for each name, set `allowOptimisedComponents` to `false`.
+Camel uses one endpoint for all these files.
 
 NOTE: Before Camel 4.24, `+${body}+` was the file. With an older version, put the value in a header or a variable first.
 

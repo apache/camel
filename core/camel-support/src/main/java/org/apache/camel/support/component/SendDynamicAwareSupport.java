@@ -71,6 +71,10 @@ public abstract class SendDynamicAwareSupport extends ServiceSupport implements 
             // optimize to eager load the list of known properties/prefixes
             EndpointUriFactory factory = getCamelContext().getCamelContextExtension().getEndpointUriFactory(getScheme());
             if (factory == null) {
+                if (!isLenientProperties()) {
+                    // the known properties/prefixes are only needed for lenient properties
+                    return;
+                }
                 throw new IllegalStateException("Cannot find EndpointUriFactory for component: " + getScheme());
             }
             knownProperties = factory.propertyNames();
