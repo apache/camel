@@ -5,12 +5,50 @@ Use Change Data Capture when your route must know about each change in a databas
 
 image::ROOT:debezium-summary.svg["An application writes to the table orders in a database. The database writes each change into its log. Debezium, which runs inside Camel, reads this log, and the route gets one message for each change. Debezium saves its position in a file, so that it goes on from there after a restart.",900]
 
-[summary="Route from debezium-postgres that gets each insert, update and delete of a table; the operation in CamelDebeziumOperation; Java, XML and YAML",summary-hash=c10b8fb7]
+[summary="Route from debezium-postgres that gets each insert, update and delete of a table; the operation in CamelDebeziumOperation; Java, XML and YAML",summary-hash=004b161f]
 == Example
 
 Camel does this with https://debezium.io/[Debezium]. This route gets each change of the table `orders`:
 
 [tabs]
+====
+Java::
++
+[source,java]
+----
+from("debezium-postgres:orders?tableIncludeList=public.orders"
+    + "&slotName=orders"
+    + "&offsetStorageFileName=data/orders.dat")
+    .log("${header.CamelDebeziumOperation}: ${body}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="debezium-postgres:orders?tableIncludeList=public.orders&amp;
+             slotName=orders&amp;
+             offsetStorageFileName=data/orders.dat"/>
+  <log message="${header.CamelDebeziumOperation}: ${body}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: debezium-postgres:orders
+      parameters:
+        tableIncludeList: public.orders
+        slotName: orders
+        offsetStorageFileName: data/orders.dat
+      steps:
+        - log:
+            message: "${header.CamelDebeziumOperation}: ${body}"
+----
 ====
 
 The header `CamelDebeziumOperation` is `c` for a new row, `u` for a changed one, and `d` for a deleted one. The page xref:ROOT:debezium-summary.adoc[Debezium] explains how to connect, what is in the message, and what happens when something goes wrong.
