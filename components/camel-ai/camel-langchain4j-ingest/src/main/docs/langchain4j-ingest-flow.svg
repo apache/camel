@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="290" viewBox="0 0 900 290" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>Above: a document is cut into segments, the embedding model makes a vector of each one, and the store keeps them. Below: the model makes a vector of the question, the store finds the closest segments, and the chat model answers from them.</title>
+  <defs>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3e8635"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0066cc"/></marker>
+    <marker id="n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/></marker>
+    <marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c46100"/></marker>
+  </defs>
+  <rect x="0" y="0" width="900" height="290" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="900" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="900" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="900" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="14" font-weight="600" fill="#151515">Documents go in once, and questions find them by their meaning</text>
+  <rect x="20" y="70" width="140" height="64" rx="6" fill="#ffffff" stroke="#8a8d90" stroke-width="1.5"/>
+  <text x="90.0" y="98.0" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Document</text>
+  <text x="90.0" y="115.0" font-size="12" fill="#151515" text-anchor="middle">file, S3, Kafka …</text>
+  <rect x="240" y="70" width="150" height="64" rx="6" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5"/>
+  <text x="315.0" y="98.0" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Segments</text>
+  <text x="315.0" y="115.0" font-size="12" fill="#151515" text-anchor="middle">500 characters each</text>
+  <rect x="480" y="70" width="160" height="64" rx="6" fill="#fdf3e7" stroke="#c46100" stroke-width="1.5"/>
+  <text x="560.0" y="98.0" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Embedding model</text>
+  <text x="560.0" y="115.0" font-size="12" fill="#151515" text-anchor="middle">one vector for each</text>
+  <rect x="730" y="70" width="150" height="64" rx="6" fill="#eef7ea" stroke="#3e8635" stroke-width="1.5"/>
+  <text x="805.0" y="98.0" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Store</text>
+  <text x="805.0" y="115.0" font-size="12" fill="#151515" text-anchor="middle">vector database</text>
+  <line x1="160" y1="102" x2="236" y2="102" stroke="#0066cc" stroke-width="2" marker-end="url(#b)"/>
+  <text x="198" y="94" font-size="12" fill="#4d5258" text-anchor="middle">cut</text>
+  <line x1="390" y1="102" x2="476" y2="102" stroke="#0066cc" stroke-width="2" marker-end="url(#b)"/>
+  <line x1="640" y1="102" x2="726" y2="102" stroke="#0066cc" stroke-width="2" marker-end="url(#b)"/>
+  <text x="683" y="94" font-size="12" fill="#4d5258" text-anchor="middle">store</text>
+  <text x="20" y="58" font-size="12" font-weight="600" fill="#4d5258">langchain4j-ingest</text>
+  <line x1="20" y1="168" x2="880" y2="168" stroke="#d2d2d2" stroke-dasharray="4 4"/>
+  <text x="20" y="196" font-size="12" font-weight="600" fill="#4d5258">A question, later</text>
+  <rect x="20" y="206" width="140" height="64" rx="6" fill="#ffffff" stroke="#8a8d90" stroke-width="1.5"/>
+  <text x="90.0" y="242.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Question</text>
+  <rect x="240" y="206" width="150" height="64" rx="6" fill="#fdf3e7" stroke="#c46100" stroke-width="1.5"/>
+  <text x="315.0" y="234.0" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Embedding model</text>
+  <text x="315.0" y="251.0" font-size="12" fill="#151515" text-anchor="middle">the same one</text>
+  <rect x="480" y="206" width="160" height="64" rx="6" fill="#eef7ea" stroke="#3e8635" stroke-width="1.5"/>
+  <text x="560.0" y="234.0" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Store</text>
+  <text x="560.0" y="251.0" font-size="12" fill="#151515" text-anchor="middle">the closest segments</text>
+  <rect x="730" y="206" width="150" height="64" rx="6" fill="#fdf3e7" stroke="#c46100" stroke-width="1.5"/>
+  <text x="805.0" y="234.0" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Chat model</text>
+  <text x="805.0" y="251.0" font-size="12" fill="#151515" text-anchor="middle">writes the answer</text>
+  <line x1="160" y1="238" x2="236" y2="238" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <line x1="390" y1="238" x2="476" y2="238" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <text x="433" y="230" font-size="12" fill="#4d5258" text-anchor="middle">search</text>
+  <line x1="640" y1="238" x2="726" y2="238" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+</svg>

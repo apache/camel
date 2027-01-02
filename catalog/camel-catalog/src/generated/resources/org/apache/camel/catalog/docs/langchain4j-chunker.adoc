@@ -10,16 +10,11 @@
 
 *Since Camel {since}*
 
-This module provides the xref:eips:chunker-eip.adoc[Chunk EIP], which chunks a text, or a document such as a PDF or
-a Word file, into segments of bounded size for embedding and
-https://en.wikipedia.org/wiki/Retrieval-augmented_generation[retrieval-augmented generation (RAG)], with the
-https://docs.langchain4j.dev/tutorials/rag/#document-splitter[document splitters] and
-https://docs.langchain4j.dev/tutorials/rag/#document-parser[document parsers] of LangChain4j.
+This module contains the xref:eips:chunker-eip.adoc[Chunk EIP], which cuts a text, a PDF or an Office file into pieces (_segments_) for a vector database. It uses the https://docs.langchain4j.dev/tutorials/rag/#document-splitter[document splitters] and the https://docs.langchain4j.dev/tutorials/rag/#document-parser[document parsers] of LangChain4j.
 
-For the options and the behaviour, see the xref:eips:chunker-eip.adoc[Chunk EIP] documentation.
+Here you find the dependencies. See the xref:eips:chunker-eip.adoc[Chunk EIP] for all the ways to cut, and their options.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+Add this dependency to your project:
 
 [source,xml]
 ----
@@ -31,27 +26,46 @@ for this component:
 </dependency>
 ----
 
-[summary="Chunking PDF files into segments for LangChain4j Ingest, the LangChain4j parser and estimator dependencies, migrating from the tokenizer",summary-hash=e3b0c442]
-== Usage
+[summary="Read PDF files with a recursive chunker (maxSegmentSize, maxOverlap, apache-pdfbox parser, textSegments) into langchain4j-ingest",summary-hash=e2647113]
+== [[_usage]][[_from_files_to_segments]]Example
 
-[summary="Route reading PDFs with a recursive chunker (maxSegmentSize, maxOverlap, apache-pdfbox parser, textSegments) into langchain4j-ingest; Java, XML, YAML",summary-hash=92b62e53]
-=== From files to segments
-
-A route that reads the PDF files of a folder and stores their segments with the
-xref:ROOT:langchain4j-ingest-component.adoc[LangChain4j Ingest] component, which takes the `List<TextSegment>` of a
-document as it is, with no processor. The chunker needs no bean; the LangChain4j Ingest component needs an
-`EmbeddingModel` and an `EmbeddingStore` bean (see its page):
+This route reads PDF files, cuts them, and stores the segments with xref:ROOT:langchain4j-ingest-component.adoc[LangChain4j Ingest]. That page shows how to set up the model and the database:
 
 [tabs]
 ====
+Java::
++
+[source,java]
+----
+from("file:manuals?noop=true&include=.*\\.pdf")
+    .chunk(chunker().recursive().maxSegmentSize(1000).maxOverlap(200)
+        .parser("apache-pdfbox").textSegments().end())
+    .to("langchain4j-ingest:manuals?documentIdHeader=CamelFileName");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:manuals?noop=true&amp;include=.*\.pdf"/>
+  <chunker>
+    <recursive maxSegmentSize="1000" maxOverlap="200"
+               parser="apache-pdfbox" textSegments="true"/>
+  </chunker>
+  <to uri="langchain4j-ingest:manuals?documentIdHeader=CamelFileName"/>
+</route>
+----
+
 YAML::
 +
 [source,yaml]
 ----
 - route:
     from:
-      uri: file:/var/data/manuals
+      uri: file:manuals
       parameters:
+        noop: true
         include: ".*\\.pdf"
       steps:
         - chunker:
@@ -65,56 +79,39 @@ YAML::
             parameters:
               documentIdHeader: CamelFileName
 ----
-
-Java::
-+
-[source,java]
-----
-from("file:/var/data/manuals?include=.*\\.pdf")
-    .chunk(chunker().recursive().maxSegmentSize(1000).maxOverlap(200)
-            .parser("apache-pdfbox").textSegments().end())
-    .to("langchain4j-ingest:manuals?documentIdHeader=CamelFileName");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="file:/var/data/manuals?include=.*\.pdf"/>
-    <chunker>
-        <recursive maxSegmentSize="1000" maxOverlap="200" parser="apache-pdfbox" textSegments="true"/>
-    </chunker>
-    <to uri="langchain4j-ingest:manuals?documentIdHeader=CamelFileName"/>
-</route>
-----
 ====
 
-The same route reads the objects of an AWS S3 bucket with `from("aws2-s3:manuals")`, using the `CamelAwsS3Key` header
-as the document id, or the files of an FTP, SFTP or SMB server.
+The same works for other sources, such as S3 or SFTP. Only the header with the xref:ROOT:langchain4j-ingest-component.adoc#_the_id_of_a_document[ID of the document] is different.
 
-[summary="Maven modules per parser (apache-pdfbox, apache-poi, apache-tika) and tokenCountEstimator; langchain4j-bom; Tika 3 vs camel-tika 4 conflict",summary-hash=c196fc30]
-=== LangChain4j dependencies
+[summary="Maven modules per parser (apache-pdfbox, apache-poi, apache-tika) and tokenCountEstimator; langchain4j-bom; Tika 3 vs camel-tika 4 conflict",summary-hash=248a7e10]
+== [[_langchain4j_dependencies]]Dependencies for Parsers and Tokens
 
-The chunker depends on the core `dev.langchain4j:langchain4j` module only. The application adds the module of the
-parser and of the token count estimator it uses, if any:
+To cut a text by its characters, you need nothing else. To read files, or to count tokens, add one of these:
 
-[cols="1,2"]
+[cols="1,1",options="header"]
 |===
-| Option | Maven dependency
+| What for | Artifact, with the group `dev.langchain4j`
 
-| `parser` `apache-pdfbox` | `dev.langchain4j:langchain4j-document-parser-apache-pdfbox`
-| `parser` `apache-poi` | `dev.langchain4j:langchain4j-document-parser-apache-poi`
-| `parser` `apache-tika` | `dev.langchain4j:langchain4j-document-parser-apache-tika`
-| `tokenCountEstimator` `open-ai` | `dev.langchain4j:langchain4j-open-ai`
-| `tokenCountEstimator` `azure-open-ai` | `dev.langchain4j:langchain4j-azure-open-ai`
-| `tokenCountEstimator` `#name` of a `QwenTokenCountEstimator` | `dev.langchain4j:langchain4j-community-dashscope`
+| PDF: `parser=apache-pdfbox`
+| `langchain4j-document-parser-apache-pdfbox`
+
+| Word, Excel, PowerPoint: `parser=apache-poi`
+| `langchain4j-document-parser-apache-poi`
+
+| Many kinds of files: `parser=apache-tika`
+| `langchain4j-document-parser-apache-tika`
+
+| Count tokens for OpenAI: `tokenCountEstimator=open-ai`
+| `langchain4j-open-ai`
+
+| Count tokens for Azure: `tokenCountEstimator=azure-open-ai`
+| `langchain4j-azure-open-ai`
+
+| Count tokens for Qwen: a `QwenTokenCountEstimator` bean
+| `langchain4j-community-dashscope`
 |===
 
-Use the LangChain4j version of your Camel release. The document parsers are released with a `-beta` version suffix:
-importing the LangChain4j BOM gives the right version of each module. The BOM does not manage
-`langchain4j-community-dashscope`, which the LangChain4j community project releases: give its version, the one of the
-LangChain4j community modules of your Camel release, explicitly.
+The parsers have a version with `-beta`. With the BOM of LangChain4j, you do not have to look for it. Take the version that your Camel release uses:
 
 [source,xml]
 ----
@@ -138,23 +135,12 @@ LangChain4j community modules of your Camel release, explicitly.
 </dependencies>
 ----
 
-[WARNING]
-====
-The Apache Tika parser of LangChain4j uses Apache Tika 3, while the xref:ROOT:tika-component.adoc[Tika] component of
-Camel uses Apache Tika 4: the two cannot be on the same class path. To parse documents with Tika in a route that uses
-camel-tika, convert the document to text with the Tika component and chunk the text, without a `parser`.
+The BOM does not have `langchain4j-community-dashscope`, so give this one its version.
 
-The Apache POI parser and the Apache Tika parser change JVM-wide settings of Apache POI. See the Javadoc of
-`ApachePoiDocumentParser` and parse documents from untrusted sources in a separate process.
-====
+* *`apache-tika` does not work together with the xref:ROOT:tika-component.adoc[Tika] component*, as they use different versions of Tika. When you need both, let the component turn the file into text, and chunk the text without a `parser`
+* `apache-poi` and `apache-tika` change settings of Apache POI for the whole application. Read files from people that you do not trust in an application of its own
 
-[summary="The deprecated Tokenizer EIP moved here under the same class names, so routes keep working; link to migrating to the Chunk EIP",summary-hash=3ad2b571]
-=== Migrating from camel-langchain4j-tokenizer
+[summary="The deprecated Tokenizer EIP moved here under the same class names, so routes keep working; link to migrating to the Chunk EIP",summary-hash=4ad2fd53]
+== [[_migrating_from_camel_langchain4j_tokenizer]]Move from the Tokenizer
 
-The xref:others:langchain4j-tokenizer.adoc[LangChain4j Tokenizer] module and the xref:eips:tokenizer-eip.adoc[Tokenizer
-EIP] are deprecated. The implementation of the Tokenizer EIP moved to this module, under the same class names, so a
-route that uses the Tokenizer EIP keeps working with this dependency instead of camel-langchain4j-tokenizer. Use the
-same Camel version for both modules when you have both.
-
-To migrate the routes to the Chunk EIP, see
-xref:eips:chunker-eip.adoc#_migrating_from_the_tokenizer_eip[Migrating from the Tokenizer EIP].
+The module xref:others:langchain4j-tokenizer.adoc[camel-langchain4j-tokenizer] and the xref:eips:tokenizer-eip.adoc[Tokenizer EIP] are deprecated. Replace the dependency with this one, and your routes work as before. Then change them to the Chunk EIP: see xref:eips:chunker-eip.adoc#_migrating_from_the_tokenizer_eip[Migrating from the Tokenizer EIP].

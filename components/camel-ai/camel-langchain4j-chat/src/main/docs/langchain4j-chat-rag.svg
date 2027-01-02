@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="290" viewBox="0 0 900 290" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>The question goes to enrich, which calls a second route. That route searches your documents, and gives back a list of texts. Camel adds the texts to the question, and sends both to the model. The model answers.</title>
+  <defs>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3e8635"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0066cc"/></marker>
+    <marker id="n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/></marker>
+    <marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c46100"/></marker>
+  </defs>
+  <rect x="0" y="0" width="900" height="290" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="900" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="900" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="900" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="14" font-weight="600" fill="#151515">The route searches for texts that fit, and sends them with the question</text>
+  <rect x="20" y="90" width="150" height="64" rx="6" fill="#ffffff" stroke="#8a8d90" stroke-width="1.5"/>
+  <text x="95.0" y="118.0" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">direct:ask</text>
+  <text x="95.0" y="135.0" font-size="12" fill="#151515" text-anchor="middle">the question</text>
+  <rect x="290" y="90" width="150" height="64" rx="6" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5"/>
+  <text x="365.0" y="118.0" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">enrich</text>
+  <text x="365.0" y="135.0" font-size="12" fill="#151515" text-anchor="middle">adds the texts</text>
+  <rect x="560" y="90" width="150" height="64" rx="6" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5"/>
+  <text x="635.0" y="118.0" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">langchain4j-chat</text>
+  <text x="635.0" y="135.0" font-size="12" fill="#151515" text-anchor="middle">Camel</text>
+  <rect x="770" y="90" width="110" height="64" rx="6" fill="#fdf3e7" stroke="#c46100" stroke-width="1.5"/>
+  <text x="825.0" y="126.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Model</text>
+  <line x1="170" y1="122" x2="286" y2="122" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <text x="228" y="114" font-size="12" fill="#4d5258" text-anchor="middle">question</text>
+  <line x1="440" y1="122" x2="556" y2="122" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <text x="498" y="106" font-size="12" fill="#4d5258" text-anchor="middle">question</text>
+  <text x="498" y="140" font-size="12" fill="#4d5258" text-anchor="middle">and texts</text>
+  <line x1="710" y1="110" x2="766" y2="110" stroke="#c46100" stroke-width="2" marker-end="url(#o)"/>
+  <line x1="770" y1="134" x2="714" y2="134" stroke="#c46100" stroke-width="2" marker-end="url(#o)"/>
+  <text x="740" y="154" font-size="12" fill="#4d5258" text-anchor="middle">answer</text>
+  <rect x="200" y="220" width="150" height="50" rx="6" fill="#eef7ea" stroke="#3e8635" stroke-width="1.5"/>
+  <text x="275.0" y="241.0" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">direct:search</text>
+  <text x="275.0" y="258.0" font-size="12" fill="#151515" text-anchor="middle">a second route</text>
+  <rect x="470" y="220" width="190" height="50" rx="6" fill="#ffffff" stroke="#8a8d90" stroke-width="1.5"/>
+  <text x="565.0" y="241.0" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Your documents</text>
+  <text x="565.0" y="258.0" font-size="12" fill="#151515" text-anchor="middle">vector database, SQL …</text>
+  <line x1="330" y1="154" x2="300" y2="216" stroke="#0066cc" stroke-width="2" marker-end="url(#b)"/>
+  <text x="296" y="190" font-size="12" fill="#4d5258" text-anchor="end">question</text>
+  <line x1="350" y1="236" x2="466" y2="236" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <text x="408" y="228" font-size="12" fill="#4d5258" text-anchor="middle">search</text>
+  <line x1="470" y1="256" x2="354" y2="256" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <line x1="330" y1="220" x2="386" y2="158" stroke="#0066cc" stroke-width="2" marker-end="url(#b)"/>
+  <text x="378" y="192" font-size="12" fill="#4d5258" text-anchor="start">list of texts</text>
+</svg>
