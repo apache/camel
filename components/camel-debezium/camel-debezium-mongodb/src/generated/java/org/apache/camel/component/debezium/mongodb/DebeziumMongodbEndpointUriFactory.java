@@ -24,7 +24,7 @@ public class DebeziumMongodbEndpointUriFactory extends org.apache.camel.support.
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(127);
+        Set<String> props = new HashSet<>(128);
         props.add("additionalProperties");
         props.add("binaryHandlingMode");
         props.add("bridgeErrorHandler");
@@ -37,6 +37,7 @@ public class DebeziumMongodbEndpointUriFactory extends org.apache.camel.support.
         props.add("collectionExcludeList");
         props.add("collectionIncludeList");
         props.add("connectionValidationTimeoutMs");
+        props.add("convertStructsToMaps");
         props.add("converters");
         props.add("cursorBufferMaxBytes");
         props.add("cursorBufferMaxEvents");

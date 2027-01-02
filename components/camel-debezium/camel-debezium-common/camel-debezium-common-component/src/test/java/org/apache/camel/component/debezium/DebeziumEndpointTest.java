@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.debezium;
 
+import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
@@ -26,6 +28,7 @@ import org.apache.camel.Exchange;
 import org.apache.camel.Message;
 import org.apache.camel.Processor;
 import org.apache.camel.component.debezium.configuration.FileConnectorEmbeddedDebeziumConfiguration;
+import org.apache.camel.component.jackson.JacksonDataFormat;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.kafka.connect.data.Schema;
 import org.apache.kafka.connect.data.SchemaBuilder;
@@ -278,6 +281,87 @@ public class DebeziumEndpointTest {
         assertEquals("dummy", inMessage.getHeader(DebeziumConstants.HEADER_IDENTIFIER));
         assertEquals("SET character_set_server=utf8, collation_server=utf8_bin",
                 inMessage.getHeader(DebeziumConstants.HEADER_DDL_SQL));
+    }
+
+    @Test
+    void testIfCreatesExchangeFromSourceUpdateRecordWithMaps() {
+        debeziumEndpoint.setConvertStructsToMaps(true);
+        final SourceRecord sourceRecord = createUpdateRecord();
+
+        final Exchange exchange = debeziumEndpoint.createDbzExchange(null, sourceRecord);
+        final Message inMessage = exchange.getIn();
+
+        final Map<?, ?> key = (Map<?, ?>) inMessage.getHeader(DebeziumConstants.HEADER_KEY);
+        final Map<?, ?> before = (Map<?, ?>) inMessage.getHeader(DebeziumConstants.HEADER_BEFORE);
+        final Map<?, ?> after = (Map<?, ?>) inMessage.getBody();
+        assertEquals(12345, key.get("id"));
+        assertEquals((byte) 1, before.get("id"));
+        assertEquals((byte) 2, after.get("id"));
+        assertSourceMetadata(inMessage);
+    }
+
+    @Test
+    void testMapConversionPreservesNullBeforeAndDeleteBody() {
+        debeziumEndpoint.setConvertStructsToMaps(true);
+
+        final Exchange insertExchange = debeziumEndpoint.createDbzExchange(null, createCreateRecord());
+        assertNull(insertExchange.getIn().getHeader(DebeziumConstants.HEADER_BEFORE));
+        final Map<?, ?> inserted = (Map<?, ?>) insertExchange.getIn().getBody();
+        assertEquals((byte) 1, inserted.get("id"));
+
+        final Exchange deleteExchange = debeziumEndpoint.createDbzExchange(null, createDeleteRecord());
+        assertNull(deleteExchange.getIn().getBody());
+        final Map<?, ?> before = (Map<?, ?>) deleteExchange.getIn().getHeader(DebeziumConstants.HEADER_BEFORE);
+        assertEquals((byte) 1, before.get("id"));
+    }
+
+    @Test
+    void testMapConversionHandlesFlattenedAndNonStructValues() {
+        debeziumEndpoint.setConvertStructsToMaps(true);
+
+        final Exchange flattenedExchange
+                = debeziumEndpoint.createDbzExchange(null, createFlattenedRecord(false, null));
+        final Map<?, ?> flattened = (Map<?, ?>) flattenedExchange.getIn().getBody();
+        assertEquals((byte) 1, flattened.get("id"));
+        assertEquals("jane", flattened.get("name"));
+
+        final Exchange stringExchange = debeziumEndpoint.createDbzExchange(null, createStringRecord());
+        assertEquals("test_record", stringExchange.getIn().getBody());
+    }
+
+    @Test
+    void testMapConversionAllowsJacksonJsonMarshallingWithoutLosingColumns() throws Exception {
+        debeziumEndpoint.setConvertStructsToMaps(true);
+        final Exchange exchange = debeziumEndpoint.createDbzExchange(null, createJsonRecord());
+        final JacksonDataFormat dataFormat = new JacksonDataFormat();
+        dataFormat.setCamelContext(exchange.getContext());
+        dataFormat.start();
+        try {
+            final ByteArrayOutputStream output = new ByteArrayOutputStream();
+            dataFormat.marshal(exchange, exchange.getIn().getBody(), output);
+            assertEquals("{\"id\":42,\"name\":\"widget\",\"amount\":9.95}",
+                    output.toString(StandardCharsets.UTF_8));
+        } finally {
+            dataFormat.stop();
+        }
+    }
+
+    private SourceRecord createJsonRecord() {
+        final Schema recordSchema = SchemaBuilder.struct()
+                .field("id", SchemaBuilder.int32())
+                .field("name", SchemaBuilder.string())
+                .field("amount", SchemaBuilder.float64())
+                .build();
+        final Schema sourceSchema = SchemaBuilder.struct().field("lsn", SchemaBuilder.int32()).build();
+        final Envelope envelope = Envelope.defineSchema().withName("dummy.Envelope")
+                .withRecord(recordSchema).withSource(sourceSchema).build();
+        final Struct after = new Struct(recordSchema).put("id", 42).put("name", "widget")
+                .put("amount", 9.95d);
+        final Struct source = new Struct(sourceSchema).put("lsn", 1234);
+        final Struct payload = envelope.create(after, source, Instant.now());
+        return new SourceRecord(
+                new HashMap<>(), createSourceOffset(), "dummy", createKeySchema(),
+                createKeyRecord(), envelope.schema(), payload);
     }
 
     private SourceRecord createCreateRecord() {

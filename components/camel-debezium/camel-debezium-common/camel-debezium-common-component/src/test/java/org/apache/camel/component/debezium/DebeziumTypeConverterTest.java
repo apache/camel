@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.debezium;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -96,6 +97,25 @@ public class DebeziumTypeConverterTest {
         final Map<?, ?> byName = (Map<?, ?>) outputValue.get("byName");
         assertEquals("c3", ((Map<?, ?>) byName.get("first")).get("sku"));
         assertEquals(List.of("x", "y"), outputValue.get("tags"));
+    }
+
+    @Test
+    void testConvertValueRecursivelyForRootContainers() {
+        final Schema itemSchema = SchemaBuilder.struct().field("sku", SchemaBuilder.STRING_SCHEMA).build();
+        final Struct item = new Struct(itemSchema).put("sku", "nested-item");
+        final Map<String, Object> root = new LinkedHashMap<>();
+        root.put("items", List.of(item));
+        root.put("byName", Map.of("nested", item));
+        root.put("nullable", null);
+
+        final Map<?, ?> converted = (Map<?, ?>) DebeziumTypeConverter.convertValue(root);
+        final List<?> items = (List<?>) converted.get("items");
+        assertEquals("nested-item", ((Map<?, ?>) items.get(0)).get("sku"));
+        final Map<?, ?> byName = (Map<?, ?>) converted.get("byName");
+        assertEquals("nested-item", ((Map<?, ?>) byName.get("nested")).get("sku"));
+        assertNull(converted.get("nullable"));
+        assertNull(DebeziumTypeConverter.convertValue(null));
+        assertEquals("plain-value", DebeziumTypeConverter.convertValue("plain-value"));
     }
 
     private Struct createTestStruct(final int id, final String name, final boolean valid) {

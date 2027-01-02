@@ -48,7 +48,7 @@ public final class DebeziumTypeConverter {
         return fieldsToValues;
     }
 
-    private static Object convertValue(final Object value) {
+    static Object convertValue(final Object value) {
         // recursive call if we have nested structs
         if (value instanceof Struct struct) {
             return toMap(struct);

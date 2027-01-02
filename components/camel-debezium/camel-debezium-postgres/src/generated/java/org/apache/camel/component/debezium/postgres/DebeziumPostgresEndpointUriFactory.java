@@ -24,7 +24,7 @@ public class DebeziumPostgresEndpointUriFactory extends org.apache.camel.support
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(152);
+        Set<String> props = new HashSet<>(153);
         props.add("additionalProperties");
         props.add("binaryHandlingMode");
         props.add("bridgeErrorHandler");
@@ -32,6 +32,7 @@ public class DebeziumPostgresEndpointUriFactory extends org.apache.camel.support
         props.add("columnIncludeList");
         props.add("columnPropagateSourceType");
         props.add("connectionValidationTimeoutMs");
+        props.add("convertStructsToMaps");
         props.add("converters");
         props.add("customMetricTags");
         props.add("customSanitizePattern");
