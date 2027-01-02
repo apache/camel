@@ -171,7 +171,7 @@ public class NewIssuesConsumerTest extends CamelTestSupport {
             return Promises.promise(result);
         });
 
-        mockResult.expectedBodiesReceived(issue3, issue2, issue1);
+        mockResult.expectedBodiesReceived(issue1, issue2, issue3);
         mockResult.assertIsSatisfied();
     }
 
@@ -203,7 +203,7 @@ public class NewIssuesConsumerTest extends CamelTestSupport {
             return Promises.promise(result);
         });
 
-        mockResult.expectedBodiesReceived(issue5, issue4, issue3, issue2, issue1);
+        mockResult.expectedBodiesReceived(issue1, issue2, issue3, issue4, issue5);
         mockResult.assertIsSatisfied();
     }
 
@@ -226,7 +226,7 @@ public class NewIssuesConsumerTest extends CamelTestSupport {
             return Promises.promise(result);
         });
 
-        mockResult.expectedBodiesReceived(issue3, issue2, issue1);
+        mockResult.expectedBodiesReceived(issue1, issue2, issue3);
         mockResult.assertIsSatisfied();
     }
 
@@ -252,7 +252,7 @@ public class NewIssuesConsumerTest extends CamelTestSupport {
             return Promises.promise(result);
         });
 
-        mockResult.expectedBodiesReceived(issue3, issue2, issue1);
+        mockResult.expectedBodiesReceived(issue1, issue2, issue3);
         mockResult.assertIsSatisfied();
 
         mockResult.reset();

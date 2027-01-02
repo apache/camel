@@ -4752,6 +4752,17 @@ The values `APPLY`, `READ_CONTENT_FROM` and `WRITE_CONTENT_TO` of `org.apache.ca
 are deprecated. The consumer never sent them in the `CamelJGroupsRaftEventType` header: it sends only `LEADER` and
 `FOLLOWER` (with `enableRoleChangeEvents`). The values will be removed in a future release.
 
+=== camel-jira - newIssues and newComments send the oldest first, newComments sets CamelJiraIssueKey
+
+[.upgrade-impact-behavior]#Behavior change#
+
+When a poll finds several new issues or comments, the `newIssues` and `newComments` consumers now send the oldest one
+first. Before, `newIssues` sent the newest issue first, and `newComments` sent the newest comment of an issue first.
+The comments are now in the order of their ids, also when they are on different issues.
+
+The `newComments` consumer now sets the `CamelJiraIssueKey` header to the key of the issue of the comment. A Jira
+producer later in the route uses this header, unless the route sets another value.
+
 === camel-jira - the consumers require jql, watchedFields is checked at startup, delay is a consumer option, and ISSUE_COMMENT is deprecated
 
 [.upgrade-impact-breaking]#Breaking#

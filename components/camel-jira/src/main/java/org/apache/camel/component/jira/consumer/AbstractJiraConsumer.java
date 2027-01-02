@@ -88,7 +88,7 @@ public abstract class AbstractJiraConsumer extends ScheduledBatchPollingConsumer
             // only loop if we are started (allowed to run)
             Object body = objects.poll();
             final Exchange exchange = createExchange(true);
-            exchange.getIn().setBody(body);
+            populateExchange(exchange, body);
             // add current index and total as properties
             exchange.setProperty(ExchangePropertyKey.BATCH_INDEX, index);
             exchange.setProperty(ExchangePropertyKey.BATCH_SIZE, total);
@@ -100,6 +100,13 @@ public abstract class AbstractJiraConsumer extends ScheduledBatchPollingConsumer
             getAsyncProcessor().process(exchange, EmptyAsyncCallback.get());
         }
         return total;
+    }
+
+    /**
+     * Sets what was read from Jira on the message, by default as the body.
+     */
+    protected void populateExchange(Exchange exchange, Object item) {
+        exchange.getIn().setBody(item);
     }
 
     protected Queue<Issue> getIssues() {

@@ -17,7 +17,7 @@
 package org.apache.camel.component.jira.consumer;
 
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 import com.atlassian.jira.rest.client.api.IssueRestClient;
@@ -42,12 +42,15 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import static org.apache.camel.component.jira.JiraConstants.ISSUE_KEY;
 import static org.apache.camel.component.jira.JiraConstants.JIRA;
 import static org.apache.camel.component.jira.JiraConstants.JIRA_REST_CLIENT_FACTORY;
 import static org.apache.camel.component.jira.JiraTestConstants.JIRA_CREDENTIALS;
 import static org.apache.camel.component.jira.JiraTestConstants.PROJECT;
 import static org.apache.camel.component.jira.Utils.createIssue;
 import static org.apache.camel.component.jira.Utils.createIssueWithComments;
+import static org.apache.camel.component.jira.Utils.newComment;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
@@ -138,8 +141,8 @@ public class NewCommentsConsumerTest extends CamelTestSupport {
         //clearInvocations(issueRestClient);
         List<Comment> comments = new ArrayList<>();
         newIssues.forEach(issue -> issue.getComments().forEach(comments::add));
-        // reverse the order, from oldest comment to recent
-        Collections.reverse(comments);
+        // from oldest comment to recent
+        comments.sort(Comparator.comparing(Comment::getId));
         // expect 3000 comments
         mockResult.expectedBodiesReceived(comments);
         mockResult.assertIsSatisfied();
@@ -159,11 +162,34 @@ public class NewCommentsConsumerTest extends CamelTestSupport {
 
         List<Comment> comments = new ArrayList<>();
         newIssues.forEach(issue -> issue.getComments().forEach(comments::add));
-        // reverse the order, from oldest comment to recent
-        Collections.reverse(comments);
+        // from oldest comment to recent
+        comments.sort(Comparator.comparing(Comment::getId));
         // expect 6000 comments
         mockResult.expectedBodiesReceived(comments);
         mockResult.assertIsSatisfied();
+    }
+
+    @Test
+    public void oldestFirstWithTheKeyOfTheIssueTest() throws Exception {
+        // the comments of two issues, added in turns
+        Comment first = newComment(7, 1, "first");
+        Comment second = newComment(8, 1, "second");
+        Comment third = newComment(8, 2, "third");
+        Comment fourth = newComment(9, 1, "fourth");
+        Issue issue1 = createIssueWithComments(61L, List.of(first, third));
+        Issue issue2 = createIssueWithComments(62L, List.of(second, fourth));
+        List<Issue> newIssues = List.of(issue2, issue1);
+
+        SearchResult searchResult = new SearchResult(0, 50, 2, newIssues);
+        when(searchRestClient.searchJql(any(), any(), any(), any())).thenReturn(Promises.promise(searchResult));
+        newIssues.forEach(issue -> when(issueRestClient.getIssue(eq(issue.getKey())))
+                .then(inv -> Promises.promise(issue)));
+
+        mockResult.expectedBodiesReceived(first, second, third, fourth);
+        mockResult.assertIsSatisfied();
+        List<String> keys = mockResult.getExchanges().stream()
+                .map(e -> e.getMessage().getHeader(ISSUE_KEY, String.class)).toList();
+        assertEquals(List.of(issue1.getKey(), issue2.getKey(), issue1.getKey(), issue2.getKey()), keys);
     }
 
 }
