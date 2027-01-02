@@ -61,8 +61,7 @@ public final class HazelcastConstants {
     @Metadata(description = "The key of the entry: the producer of a map, multimap or replicated map uses it for the"
                             + " operations on a key (a Set of keys for the getAll operation of a map) and removes the"
                             + " header afterwards, and their consumers set it to the key of the entry of the event.",
-              javaType = "String", applicableFor = {
-                      SCHEME_MULTIMAP, SCHEME_REPLICATED_MAP, SCHEME_LIST, SCHEME_QUEUE, SCHEME_SET, SCHEME_MAP, SCHEME_TOPIC })
+              javaType = "String", applicableFor = { SCHEME_MULTIMAP, SCHEME_REPLICATED_MAP, SCHEME_MAP })
     public static final String OBJECT_ID = "CamelHazelcastObjectId";
     /**
      * The index in the list, an Integer, for the add, get, setValue, removeValue and addAll operations. get and
@@ -93,7 +92,7 @@ public final class HazelcastConstants {
               description = "The time to live of the entry for the put and putIfAbsent operations, as a Long, in the"
                             + " unit of the CamelHazelcastObjectTtlUnit header: set both headers. 0 means the entry"
                             + " does not expire, and a negative value means the time to live of the map configuration.",
-              javaType = "Integer", applicableFor = SCHEME_MAP)
+              javaType = "Long", applicableFor = SCHEME_MAP)
     public static final String TTL_VALUE = "CamelHazelcastObjectTtlValue";
     /**
      * The TimeUnit of the CamelHazelcastObjectTtlValue header, for the put and putIfAbsent operations.

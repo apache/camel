@@ -4218,6 +4218,25 @@ A route can convert the file of a `file` endpoint with `charset` to an `InputStr
 caching is on by default, and it can then replace the stream with a copy. The copy is no exception. So the unmarshal of
 this route can now give wrong characters. Remove the conversion, or convert the file to a `String` instead.
 
+=== camel-hazelcast - an unknown hazelcastInstanceName fails, poolSize of the queue consumer is used, and other option fixes
+
+[.upgrade-impact-breaking]#Breaking#
+
+* An endpoint with a `hazelcastInstanceName` that no running Hazelcast instance has now fails to be created. Before, it
+used the instance of the component, or started a new member or client with the default configuration. When the endpoint
+also has `hazelcastConfig` or `hazelcastConfigUri`, Camel still starts the instance from that configuration.
+* `pollingTimeout` of `hazelcast-queue` and `pollTimeout` of `hazelcast-seda` must be greater than 0. With 0 or less, the
+consumer polled the cluster without a pause.
+* The `hazelcast-queue` consumer in poll mode now polls with `poolSize` threads. Before, it used a single thread whatever
+the value was. With a `poolSize` above 1, the items are now routed concurrently, and not always in the order of the
+queue. Remove the option to route them one at a time as before.
+* The `put` and `putIfAbsent` operations of `hazelcast-map` now fail with an `IllegalArgumentException` when only one of
+the `CamelHazelcastObjectTtlValue` and `CamelHazelcastObjectTtlUnit` headers is set, and the operations on a key of
+`hazelcast-map`, `hazelcast-multimap` and `hazelcast-replicatedmap` when the `CamelHazelcastObjectId` header is missing.
+Before, both failed with a `NullPointerException`.
+* The Endpoint DSL header builders of `hazelcast-list`, `hazelcast-queue`, `hazelcast-set` and `hazelcast-topic` no longer
+have the `hazelcastObjectId` method, as these components do not use the `CamelHazelcastObjectId` header.
+
 === camel-hazelcast - upgraded Hazelcast from 5.4.0 to 5.7.0
 
 [.upgrade-impact-breaking]#Breaking#

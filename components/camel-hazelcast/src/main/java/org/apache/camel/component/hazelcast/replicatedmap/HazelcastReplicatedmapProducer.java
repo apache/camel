@@ -53,15 +53,15 @@ public class HazelcastReplicatedmapProducer extends HazelcastDefaultProducer {
 
         switch (operation) {
             case PUT:
-                this.put(oid, exchange);
+                this.put(requireKey(oid, operation), exchange);
                 break;
 
             case GET:
-                this.get(oid, exchange);
+                this.get(requireKey(oid, operation), exchange);
                 break;
 
             case DELETE:
-                this.delete(oid);
+                this.delete(requireKey(oid, operation));
                 break;
 
             case CLEAR:
@@ -69,7 +69,7 @@ public class HazelcastReplicatedmapProducer extends HazelcastDefaultProducer {
                 break;
 
             case CONTAINS_KEY:
-                this.containsKey(oid, exchange);
+                this.containsKey(requireKey(oid, operation), exchange);
                 break;
 
             case CONTAINS_VALUE:

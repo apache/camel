@@ -149,8 +149,8 @@ public interface HazelcastSedaEndpointBuilderFactory {
          * The name of a Hazelcast instance that is already running in this JVM:
          * a member, or a client when hazelcastMode is client. It takes
          * precedence over hazelcastConfig and hazelcastConfigUri. When no
-         * instance has this name, the endpoint gets its instance as if this
-         * option was not set.
+         * instance has this name, Camel starts one from hazelcastConfig or
+         * hazelcastConfigUri, and the endpoint fails when neither is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -233,7 +233,7 @@ public interface HazelcastSedaEndpointBuilderFactory {
          * Milliseconds that a poll of the consumer waits for a message, at most
          * 1000: a longer value has the effect of 1000. When it times out, the
          * consumer checks whether it is still running and polls again, so a
-         * lower value lets it stop sooner.
+         * lower value lets it stop sooner. The value must be greater than 0.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -251,7 +251,7 @@ public interface HazelcastSedaEndpointBuilderFactory {
          * Milliseconds that a poll of the consumer waits for a message, at most
          * 1000: a longer value has the effect of 1000. When it times out, the
          * consumer checks whether it is still running and polls again, so a
-         * lower value lets it stop sooner.
+         * lower value lets it stop sooner. The value must be greater than 0.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -594,8 +594,8 @@ public interface HazelcastSedaEndpointBuilderFactory {
          * The name of a Hazelcast instance that is already running in this JVM:
          * a member, or a client when hazelcastMode is client. It takes
          * precedence over hazelcastConfig and hazelcastConfigUri. When no
-         * instance has this name, the endpoint gets its instance as if this
-         * option was not set.
+         * instance has this name, Camel starts one from hazelcastConfig or
+         * hazelcastConfigUri, and the endpoint fails when neither is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -678,7 +678,7 @@ public interface HazelcastSedaEndpointBuilderFactory {
          * Milliseconds that a poll of the consumer waits for a message, at most
          * 1000: a longer value has the effect of 1000. When it times out, the
          * consumer checks whether it is still running and polls again, so a
-         * lower value lets it stop sooner.
+         * lower value lets it stop sooner. The value must be greater than 0.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -696,7 +696,7 @@ public interface HazelcastSedaEndpointBuilderFactory {
          * Milliseconds that a poll of the consumer waits for a message, at most
          * 1000: a longer value has the effect of 1000. When it times out, the
          * consumer checks whether it is still running and polls again, so a
-         * lower value lets it stop sooner.
+         * lower value lets it stop sooner. The value must be greater than 0.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -968,8 +968,8 @@ public interface HazelcastSedaEndpointBuilderFactory {
          * The name of a Hazelcast instance that is already running in this JVM:
          * a member, or a client when hazelcastMode is client. It takes
          * precedence over hazelcastConfig and hazelcastConfigUri. When no
-         * instance has this name, the endpoint gets its instance as if this
-         * option was not set.
+         * instance has this name, Camel starts one from hazelcastConfig or
+         * hazelcastConfigUri, and the endpoint fails when neither is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1052,7 +1052,7 @@ public interface HazelcastSedaEndpointBuilderFactory {
          * Milliseconds that a poll of the consumer waits for a message, at most
          * 1000: a longer value has the effect of 1000. When it times out, the
          * consumer checks whether it is still running and polls again, so a
-         * lower value lets it stop sooner.
+         * lower value lets it stop sooner. The value must be greater than 0.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -1070,7 +1070,7 @@ public interface HazelcastSedaEndpointBuilderFactory {
          * Milliseconds that a poll of the consumer waits for a message, at most
          * 1000: a longer value has the effect of 1000. When it times out, the
          * consumer checks whether it is still running and polls again, so a
-         * lower value lets it stop sooner.
+         * lower value lets it stop sooner. The value must be greater than 0.
          * 
          * The option will be converted to a <code>int</code> type.
          * 

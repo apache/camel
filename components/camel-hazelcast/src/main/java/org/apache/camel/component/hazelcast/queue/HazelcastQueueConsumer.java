@@ -35,7 +35,7 @@ public class HazelcastQueueConsumer extends HazelcastDefaultConsumer {
 
     private static final Logger LOG = LoggerFactory.getLogger(HazelcastQueueConsumer.class);
 
-    // the minimum delay before polling again after a poll error, so a pollingTimeout of 0 does not spin
+    // the minimum delay before polling again after a poll error, so a short pollingTimeout does not spin
     private static final long MIN_POLL_ERROR_DELAY = 1000L;
     // the longest a single IQueue.poll waits (or pollingTimeout when it is shorter): the consumer stops by letting its
     // poll end, not by interrupting it, so the thread sees a stop within this time
@@ -67,7 +67,9 @@ public class HazelcastQueueConsumer extends HazelcastDefaultConsumer {
         } else if (config.getQueueConsumerMode() == HazelcastQueueConsumerMode.POLL) {
             stopLatch = new CountDownLatch(1);
             executor = ((HazelcastQueueEndpoint) getEndpoint()).createExecutor(this);
-            executor.submit(new QueueConsumerTask(queue, stopLatch));
+            for (int i = 0; i < config.getPoolSize(); i++) {
+                executor.submit(new QueueConsumerTask(queue, stopLatch));
+            }
         }
     }
 

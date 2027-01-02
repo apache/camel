@@ -28,7 +28,8 @@ public class HazelcastQueueConfiguration {
     @UriParam(label = "consumer", defaultValue = "10000",
               description = "Milliseconds that a poll of the consumer in poll mode waits for an item, at most 1000: a"
                             + " longer value has the effect of 1000. When no item arrives, the consumer polls again. After"
-                            + " a poll fails, the consumer waits this long, and at least 1 second, before it polls again.")
+                            + " a poll fails, the consumer waits this long, and at least 1 second, before it polls again."
+                            + " The value must be greater than 0.")
     private long pollingTimeout = 10000L;
     @UriParam(label = "consumer", defaultValue = "listen",
               description = "How the consumer receives the items. listen registers an item listener: the consumer"
@@ -36,8 +37,9 @@ public class HazelcastQueueConfiguration {
                             + " the queue. poll takes the items off the queue, one at a time.")
     private HazelcastQueueConsumerMode queueConsumerMode = HazelcastQueueConsumerMode.LISTEN;
     @UriParam(label = "consumer", defaultValue = "1",
-              description = "The number of threads of the thread pool of the consumer in poll mode. The consumer polls"
-                            + " the queue with a single task, so it uses one thread.")
+              description = "The number of threads of the consumer in poll mode. Each thread polls the queue and routes"
+                            + " its items one at a time, so with more than 1 thread the items are routed concurrently, and"
+                            + " not always in the order of the queue.")
     private int poolSize = 1;
 
     public long getPollingTimeout() {
@@ -47,9 +49,12 @@ public class HazelcastQueueConfiguration {
     /**
      * Milliseconds that a poll of the consumer in poll mode waits for an item, at most 1000: a longer value has the
      * effect of 1000. When no item arrives, the consumer polls again. After a poll fails, the consumer waits this long,
-     * and at least 1 second, before it polls again.
+     * and at least 1 second, before it polls again. The value must be greater than 0.
      */
     public void setPollingTimeout(long pollingTimeout) {
+        if (pollingTimeout <= 0) {
+            throw new IllegalArgumentException("Property pollingTimeout must be a positive number, was " + pollingTimeout);
+        }
         this.pollingTimeout = pollingTimeout;
     }
 
@@ -71,8 +76,8 @@ public class HazelcastQueueConfiguration {
     }
 
     /**
-     * The number of threads of the thread pool of the consumer in poll mode. The consumer polls the queue with a single
-     * task, so it uses one thread.
+     * The number of threads of the consumer in poll mode. Each thread polls the queue and routes its items one at a
+     * time, so with more than 1 thread the items are routed concurrently, and not always in the order of the queue.
      */
     public void setPoolSize(int poolSize) {
         this.poolSize = poolSize;

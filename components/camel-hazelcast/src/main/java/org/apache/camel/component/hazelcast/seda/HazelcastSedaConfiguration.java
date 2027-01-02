@@ -34,7 +34,8 @@ public class HazelcastSedaConfiguration {
     @UriParam(label = "seda", defaultValue = "1000",
               description = "Milliseconds that a poll of the consumer waits for a message, at most 1000: a longer value"
                             + " has the effect of 1000. When it times out, the consumer checks whether it is still"
-                            + " running and polls again, so a lower value lets it stop sooner.")
+                            + " running and polls again, so a lower value lets it stop sooner. The value must be"
+                            + " greater than 0.")
     private int pollTimeout = 1000;
     @UriParam(label = "seda", defaultValue = "1000",
               description = "Milliseconds before the consumer continues polling after an error has occurred, or "
@@ -93,7 +94,7 @@ public class HazelcastSedaConfiguration {
      */
     @Deprecated
     public void setPollInterval(int pollInterval) {
-        this.pollTimeout = pollInterval;
+        setPollTimeout(pollInterval);
     }
 
     public int getPollTimeout() {
@@ -103,9 +104,12 @@ public class HazelcastSedaConfiguration {
     /**
      * Milliseconds that a poll of the consumer waits for a message, at most 1000: a longer value has the effect of
      * 1000. When it times out, the consumer checks whether it is still running and polls again, so a lower value lets
-     * it stop sooner.
+     * it stop sooner. The value must be greater than 0.
      */
     public void setPollTimeout(int pollTimeout) {
+        if (pollTimeout <= 0) {
+            throw new IllegalArgumentException("Property pollTimeout must be a positive number, was " + pollTimeout);
+        }
         this.pollTimeout = pollTimeout;
     }
 

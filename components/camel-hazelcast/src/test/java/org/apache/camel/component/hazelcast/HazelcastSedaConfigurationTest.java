@@ -21,6 +21,8 @@ import org.apache.camel.ResolveEndpointFailedException;
 import org.apache.camel.component.hazelcast.seda.HazelcastSedaEndpoint;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.apache.camel.test.junit6.TestSupport.assertIsInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -93,6 +95,15 @@ public class HazelcastSedaConfigurationTest extends CamelTestSupport {
     public void createEndpointWithIllegalOnErrorDelayParam() {
         ResolveEndpointFailedException e = assertThrows(ResolveEndpointFailedException.class, () -> {
             context.getEndpoint("hazelcast-seda:foo?onErrorDelay=-1");
+        });
+        assertIsInstanceOf(PropertyBindingException.class, e.getCause());
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = { 0, -1 })
+    public void createEndpointWithIllegalPollTimeoutParam(int pollTimeout) {
+        ResolveEndpointFailedException e = assertThrows(ResolveEndpointFailedException.class, () -> {
+            context.getEndpoint("hazelcast-seda:foo?pollTimeout=" + pollTimeout);
         });
         assertIsInstanceOf(PropertyBindingException.class, e.getCause());
     }

@@ -149,8 +149,8 @@ public interface HazelcastMapEndpointBuilderFactory {
          * The name of a Hazelcast instance that is already running in this JVM:
          * a member, or a client when hazelcastMode is client. It takes
          * precedence over hazelcastConfig and hazelcastConfigUri. When no
-         * instance has this name, the endpoint gets its instance as if this
-         * option was not set.
+         * instance has this name, Camel starts one from hazelcastConfig or
+         * hazelcastConfigUri, and the endpoint fails when neither is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -408,8 +408,8 @@ public interface HazelcastMapEndpointBuilderFactory {
          * The name of a Hazelcast instance that is already running in this JVM:
          * a member, or a client when hazelcastMode is client. It takes
          * precedence over hazelcastConfig and hazelcastConfigUri. When no
-         * instance has this name, the endpoint gets its instance as if this
-         * option was not set.
+         * instance has this name, Camel starts one from hazelcastConfig or
+         * hazelcastConfigUri, and the endpoint fails when neither is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -596,8 +596,8 @@ public interface HazelcastMapEndpointBuilderFactory {
          * The name of a Hazelcast instance that is already running in this JVM:
          * a member, or a client when hazelcastMode is client. It takes
          * precedence over hazelcastConfig and hazelcastConfigUri. When no
-         * instance has this name, the endpoint gets its instance as if this
-         * option was not set.
+         * instance has this name, Camel starts one from hazelcastConfig or
+         * hazelcastConfigUri, and the endpoint fails when neither is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -733,7 +733,7 @@ public interface HazelcastMapEndpointBuilderFactory {
          * both headers. 0 means the entry does not expire, and a negative value
          * means the time to live of the map configuration.
          * 
-         * The option is a: {@code Integer} type.
+         * The option is a: {@code Long} type.
          * 
          * Group: producer
          * 

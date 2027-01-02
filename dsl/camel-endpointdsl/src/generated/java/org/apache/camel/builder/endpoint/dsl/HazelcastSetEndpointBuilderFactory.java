@@ -149,8 +149,8 @@ public interface HazelcastSetEndpointBuilderFactory {
          * The name of a Hazelcast instance that is already running in this JVM:
          * a member, or a client when hazelcastMode is client. It takes
          * precedence over hazelcastConfig and hazelcastConfigUri. When no
-         * instance has this name, the endpoint gets its instance as if this
-         * option was not set.
+         * instance has this name, Camel starts one from hazelcastConfig or
+         * hazelcastConfigUri, and the endpoint fails when neither is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -408,8 +408,8 @@ public interface HazelcastSetEndpointBuilderFactory {
          * The name of a Hazelcast instance that is already running in this JVM:
          * a member, or a client when hazelcastMode is client. It takes
          * precedence over hazelcastConfig and hazelcastConfigUri. When no
-         * instance has this name, the endpoint gets its instance as if this
-         * option was not set.
+         * instance has this name, Camel starts one from hazelcastConfig or
+         * hazelcastConfigUri, and the endpoint fails when neither is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -596,8 +596,8 @@ public interface HazelcastSetEndpointBuilderFactory {
          * The name of a Hazelcast instance that is already running in this JVM:
          * a member, or a client when hazelcastMode is client. It takes
          * precedence over hazelcastConfig and hazelcastConfigUri. When no
-         * instance has this name, the endpoint gets its instance as if this
-         * option was not set.
+         * instance has this name, Camel starts one from hazelcastConfig or
+         * hazelcastConfigUri, and the endpoint fails when neither is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -698,21 +698,6 @@ public interface HazelcastSetEndpointBuilderFactory {
          */
         public static final HazelcastSetHeaderNameBuilder INSTANCE = new HazelcastSetHeaderNameBuilder();
 
-        /**
-         * The key of the entry: the producer of a map, multimap or replicated
-         * map uses it for the operations on a key (a Set of keys for the getAll
-         * operation of a map) and removes the header afterwards, and their
-         * consumers set it to the key of the entry of the event.
-         * 
-         * The option is a: {@code String} type.
-         * 
-         * Group: common
-         * 
-         * @return the name of the header {@code HazelcastObjectId}.
-         */
-        public String hazelcastObjectId() {
-            return "CamelHazelcastObjectId";
-        }
         /**
          * The kind of event: added, removed, updated, evicted or expired for an
          * entry of a map, multimap or replicated map, added or removed for an
