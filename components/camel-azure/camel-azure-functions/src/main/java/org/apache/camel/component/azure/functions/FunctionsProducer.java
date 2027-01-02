@@ -194,16 +194,19 @@ public class FunctionsProducer extends DefaultProducer {
 
     /**
      * The URI of the function: https://&lt;functionApp&gt;.azurewebsites.net/api/&lt;functionName&gt;. The function app
-     * must be an app name, and the function name a path relative to /api/ of one or more segments (a function with a
-     * custom route, such as products/42, has several). Characters that are not allowed in a path are encoded.
+     * must be an app name or a host name that ends with .azurewebsites.net, and the function name a path relative to
+     * /api/ of one or more segments (a function with a custom route, such as products/42, has several). Characters that
+     * are not allowed in a path are encoded.
      */
     static URI functionUri(String functionApp, String functionName) throws URISyntaxException {
         if (ObjectHelper.isEmpty(functionApp)) {
             throw new IllegalArgumentException("Function app is required for invokeFunction operation");
         }
-        if (!FunctionsEndpoint.isFunctionAppName(functionApp)) {
+        String host = FunctionsEndpoint.functionAppHost(functionApp);
+        if (host == null) {
             throw new IllegalArgumentException(
-                    "Function app must be an app name of letters, digits and hyphens, at most 60 characters, but was: "
+                    "Function app must be an app name of letters, digits and hyphens, at most 60 characters, or the host"
+                                               + " name of the app that ends with .azurewebsites.net, but was: "
                                                + functionApp);
         }
         if (ObjectHelper.isEmpty(functionName)) {
@@ -215,7 +218,6 @@ public class FunctionsProducer extends DefaultProducer {
                                                + " and without ?, #, \\ or %, but was: " + functionName);
         }
 
-        String host = functionApp + ".azurewebsites.net";
         URI uri = new URI("https", host, "/api/" + functionName, null);
         if (!host.equalsIgnoreCase(uri.getHost())) {
             throw new IllegalArgumentException("Function app " + functionApp + " does not give the host " + host);

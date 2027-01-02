@@ -32,7 +32,9 @@ import org.apache.camel.spi.UriPath;
 public class FunctionsConfiguration implements Cloneable {
 
     // URI Path parameters
-    @UriPath(description = "The Azure Function App name")
+    @UriPath(description = "The name of the function app. For invokeFunction, it can also be the full host name of the app, which"
+                           + " must end with .azurewebsites.net, such as myapp-a1b2c3d4e5.westeurope-01.azurewebsites.net: use"
+                           + " it for an app with a unique default host name.")
     @Metadata(required = true)
     private String functionApp;
 
@@ -159,7 +161,9 @@ public class FunctionsConfiguration implements Cloneable {
     }
 
     /**
-     * The Azure Function App name
+     * The name of the function app. For invokeFunction, it can also be the full host name of the app, which must end
+     * with .azurewebsites.net, such as myapp-a1b2c3d4e5.westeurope-01.azurewebsites.net: use it for an app with a
+     * unique default host name.
      */
     public void setFunctionApp(String functionApp) {
         this.functionApp = functionApp;

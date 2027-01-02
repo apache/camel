@@ -581,7 +581,10 @@ public interface FunctionsEndpointBuilderFactory {
          * Syntax: <code>azure-functions:functionApp/functionName</code>
          * 
          * Path parameter: functionApp (required)
-         * The Azure Function App name
+         * The name of the function app. For invokeFunction, it can also be the
+         * full host name of the app, which must end with .azurewebsites.net,
+         * such as myapp-a1b2c3d4e5.westeurope-01.azurewebsites.net: use it for
+         * an app with a unique default host name.
          * 
          * Path parameter: functionName
          * The function within the function app. Required for the invokeFunction
@@ -604,7 +607,10 @@ public interface FunctionsEndpointBuilderFactory {
          * Syntax: <code>azure-functions:functionApp/functionName</code>
          * 
          * Path parameter: functionApp (required)
-         * The Azure Function App name
+         * The name of the function app. For invokeFunction, it can also be the
+         * full host name of the app, which must end with .azurewebsites.net,
+         * such as myapp-a1b2c3d4e5.westeurope-01.azurewebsites.net: use it for
+         * an app with a unique default host name.
          * 
          * Path parameter: functionName
          * The function within the function app. Required for the invokeFunction
@@ -644,8 +650,9 @@ public interface FunctionsEndpointBuilderFactory {
             return "CamelAzureFunctionsOperation";
         }
         /**
-         * The name of the function app. Overrides the function app of the
-         * endpoint.
+         * The name of the function app, or for invokeFunction also its full
+         * host name that ends with .azurewebsites.net. Overrides the function
+         * app of the endpoint.
          * 
          * The option is a: {@code String} type.
          * 

@@ -136,6 +136,11 @@ import org.apache.camel.util.ObjectHelper;
 public class FunctionsEndpoint extends DefaultEndpoint implements EndpointServiceLocation {
 
     private static final Pattern FUNCTION_APP_NAME = Pattern.compile("[A-Za-z0-9](?:[A-Za-z0-9-]{0,58}[A-Za-z0-9])?");
+    private static final String HOST_SUFFIX = ".azurewebsites.net";
+    // one label before the suffix, or two when the app has a unique default host name: <name>-<hash>.<region>
+    private static final Pattern FUNCTION_APP_HOST = Pattern.compile(
+            "[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)?\\.azurewebsites\\.net",
+            Pattern.CASE_INSENSITIVE);
 
     @UriParam
     private FunctionsConfiguration configuration;
@@ -165,18 +170,26 @@ public class FunctionsEndpoint extends DefaultEndpoint implements EndpointServic
 
     @Override
     public String getServiceUrl() {
-        if (isFunctionAppName(configuration.getFunctionApp())) {
-            return "https://" + configuration.getFunctionApp() + ".azurewebsites.net";
-        }
-        return null;
+        String host = functionAppHost(configuration.getFunctionApp());
+        return host != null ? "https://" + host : null;
     }
 
     /**
-     * Whether the value is an Azure app name: letters, digits and hyphens, not starting or ending with a hyphen, at
-     * most 60 characters.
+     * The host of the function app, which is always a host of azurewebsites.net, as the function key is sent to it.
+     *
+     * @param  functionApp an Azure app name (letters, digits and hyphens, not starting or ending with a hyphen, at most
+     *                     60 characters), or the full host name of the app, such as
+     *                     <tt>myapp-a1b2c3d4e5.westeurope-01.azurewebsites.net</tt>
+     * @return             the host name, or <tt>null</tt> if the value is neither of them
      */
-    static boolean isFunctionAppName(String functionApp) {
-        return functionApp != null && FUNCTION_APP_NAME.matcher(functionApp).matches();
+    static String functionAppHost(String functionApp) {
+        if (functionApp == null) {
+            return null;
+        }
+        if (FUNCTION_APP_NAME.matcher(functionApp).matches()) {
+            return functionApp + HOST_SUFFIX;
+        }
+        return FUNCTION_APP_HOST.matcher(functionApp).matches() ? functionApp : null;
     }
 
     @Override

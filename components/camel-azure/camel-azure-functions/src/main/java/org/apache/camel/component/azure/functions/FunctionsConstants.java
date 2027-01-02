@@ -40,10 +40,12 @@ public final class FunctionsConstants {
 
     // Common headers
     /**
-     * The name of the function app. Overrides the function app of the endpoint.
+     * The name of the function app, or for invokeFunction also its full host name that ends with .azurewebsites.net.
+     * Overrides the function app of the endpoint.
      */
     @Metadata(label = "producer",
-              description = "The name of the function app. Overrides the function app of the endpoint.",
+              description = "The name of the function app, or for invokeFunction also its full host name that ends with"
+                            + " .azurewebsites.net. Overrides the function app of the endpoint.",
               javaType = "String")
     public static final String FUNCTION_APP = HEADER_PREFIX + "FunctionApp";
 
