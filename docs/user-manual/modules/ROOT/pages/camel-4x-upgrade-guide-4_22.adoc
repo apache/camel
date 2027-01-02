@@ -354,6 +354,21 @@ of an endpoint option, no endpoint is created for each value of the header, and 
 `file:` or `http:`, is read on each exchange instead of being cached. The public `findOrCreateEndpoint` method of
 `FreemarkerEndpoint` is deprecated and no longer used.
 
+=== camel-ftp - a streamed file is moved or deleted when the route does not read all of it
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With `streamDownload=true` and stream caching off for the route, the ftp and ftps consumer now moves or deletes a file
+when the route completes without reading it to the end. Since Camel 4.22, such a file stayed in the folder when it was
+large, as the server replies with an error (such as 426) when Camel closes the download early, and the file could be
+consumed again. When the route failed without reading the whole file, `moveFailed` was skipped for the same reason, and
+now takes effect. With stream caching on, which is the default, Camel reads the whole file before the first step, so
+nothing changes.
+
+A file whose download breaks off while the route reads it is still not moved or deleted, also not by `moveFailed`. Camel
+only knows this when the route reads to the end of the stream, or a read fails. A route that needs the whole file must
+therefore read until the end of the stream, and not stop when `InputStream.available()` returns 0.
+
 === camel-ftp, camel-mina-sftp - a stepwise recursive poll skips a listed directory whose name is not one name
 
 [.upgrade-impact-breaking]#Breaking#

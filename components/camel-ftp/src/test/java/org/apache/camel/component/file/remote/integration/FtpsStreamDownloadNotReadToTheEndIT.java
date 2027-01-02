@@ -58,7 +58,7 @@ class FtpsStreamDownloadNotReadToTheEndIT extends FtpsServerExplicitSSLWithoutCl
             public void configure() {
                 from("ftps://admin@localhost:" + service.getPort() + "/move?password=admin&stepwise=false"
                      + "&streamDownload=true&sortBy=file:name&initialDelay=0&delay=60000&move=done"
-                     + "&disableSecureDataChannelDefaults=true&securityProtocol=TLSv1.2&implicit=false"
+                     + "&securityProtocol=TLSv1.2&implicit=false"
                      + TRUST_STORE_OPTIONS)
                         .routeId("move").autoStartup(false).noStreamCaching()
                         .log("got ${file:name}");
