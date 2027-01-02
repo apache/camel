@@ -170,6 +170,9 @@ final class ChaosAdvisor {
 
     /** The kind of fault of a rule. */
     static Kind kindOf(ChaosRule rule) {
+        if (rule.target == ChaosRule.Target.SERVICE) {
+            return Kind.SERVICE;
+        }
         if (rule.lifecycle != null || rule.fault == ChaosRule.Fault.LIFECYCLE) {
             return Kind.LIFECYCLE;
         }
@@ -1016,6 +1019,42 @@ final class ChaosAdvisor {
         // per service the routes that send to it, and those that consume from it, in the order of the routes
         Map<String, Set<String>> senders = new LinkedHashMap<>();
         Map<String, Set<String>> consumers = new LinkedHashMap<>();
+        serviceUsers(routes, running, senders, consumers);
+        for (ChaosServices.Running service : running) {
+            List<String> list = users(service.service(), senders, consumers);
+            if (list.isEmpty()) {
+                continue;
+            }
+            // a route that sends to the service sees it go, in its failures; a consumer only takes no messages
+            String expect = list.get(0);
+            boolean sends = senders.containsKey(service.service());
+            boolean consumes = consumers.containsKey(service.service());
+            String what = sends && consumes
+                    ? "the sends retry and the consumers reconnect" : sends ? "the sends retry" : "the consumers reconnect";
+            String name = service.service();
+            String uses = (list.size() == 1 ? "route " : "routes ") + names(list) + (list.size() == 1 ? " uses" : " use")
+                          + " the " + name + " that camel infra runs on this machine";
+            addService(answer, recipes, "service-down", list, Map.of("service", name),
+                    uses + ": when it goes down and comes back, do " + what + ", and is nothing lost meanwhile?",
+                    expect, "1m", 72);
+            addService(answer, recipes, "service-hang", list, Map.of("service", name),
+                    uses + ": when it hangs, do the routes time out, and recover once it answers again?",
+                    expect, "1m", 58);
+        }
+    }
+
+    /** The routes that use the service of camel infra, which a fault of the service tries (as the suggestions say). */
+    static List<String> routesUsing(CamelContext camelContext, String service, ChaosServices services) {
+        Map<String, Set<String>> senders = new LinkedHashMap<>();
+        Map<String, Set<String>> consumers = new LinkedHashMap<>();
+        serviceUsers(camelContext.getRoutes(), services.running(), senders, consumers);
+        return users(service, senders, consumers);
+    }
+
+    // per service the routes that send to it, and those that consume from it
+    private static void serviceUsers(
+            List<Route> routes, List<ChaosServices.Running> running, Map<String, Set<String>> senders,
+            Map<String, Set<String>> consumers) {
         for (Route route : routes) {
             String id = route.getRouteId();
             try {
@@ -1035,29 +1074,14 @@ final class ChaosAdvisor {
                 LOG.debug("No camel infra services for route {}: {}", id, e.getMessage(), e);
             }
         }
-        for (ChaosServices.Running service : running) {
-            Set<String> users = new LinkedHashSet<>(senders.getOrDefault(service.service(), Set.of()));
-            users.addAll(consumers.getOrDefault(service.service(), Set.of()));
-            if (users.isEmpty()) {
-                continue;
-            }
-            List<String> list = List.copyOf(users);
-            // a route that sends to the service sees it go, in its failures; a consumer only takes no messages
-            String expect = list.get(0);
-            boolean sends = senders.containsKey(service.service());
-            boolean consumes = consumers.containsKey(service.service());
-            String what = sends && consumes
-                    ? "the sends retry and the consumers reconnect" : sends ? "the sends retry" : "the consumers reconnect";
-            String name = service.service();
-            String uses = (list.size() == 1 ? "route " : "routes ") + names(list) + (list.size() == 1 ? " uses" : " use")
-                          + " the " + name + " that camel infra runs on this machine";
-            addService(answer, recipes, "service-down", list, Map.of("service", name),
-                    uses + ": when it goes down and comes back, do " + what + ", and is nothing lost meanwhile?",
-                    expect, "1m", 72);
-            addService(answer, recipes, "service-hang", list, Map.of("service", name),
-                    uses + ": when it hangs, do the routes time out, and recover once it answers again?",
-                    expect, "1m", 58);
-        }
+    }
+
+    // the routes that use the service, those that send to it first
+    private static List<String> users(
+            String service, Map<String, Set<String>> senders, Map<String, Set<String>> consumers) {
+        Set<String> users = new LinkedHashSet<>(senders.getOrDefault(service, Set.of()));
+        users.addAll(consumers.getOrDefault(service, Set.of()));
+        return List.copyOf(users);
     }
 
     private static ChaosServices.Running serving(Endpoint endpoint, List<ChaosServices.Running> running) {

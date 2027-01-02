@@ -179,6 +179,8 @@ class ChaosTriedTest extends ChaosTestSupport {
         assertThat(kind("endpoint=x duplicate")).isEqualTo(ChaosAdvisor.Kind.DUPLICATE);
         assertThat(kind("endpoint=seda:dlq error at=dlq")).isEqualTo(ChaosAdvisor.Kind.DEAD_LETTER);
         assertThat(kind("route=orders stall duration=1s")).isEqualTo(ChaosAdvisor.Kind.LIFECYCLE);
+        assertThat(kind("service=kafka stall duration=1s")).isEqualTo(ChaosAdvisor.Kind.SERVICE);
+        assertThat(kind("service=kafka lifecycle action=stop duration=1s")).isEqualTo(ChaosAdvisor.Kind.SERVICE);
     }
 
     private ChaosAdvisor.Kind kind(String text) {
