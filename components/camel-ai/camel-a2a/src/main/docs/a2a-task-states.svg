@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="316" viewBox="0 0 900 316" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>The states of a task. It is first submitted, then working. From there it is completed, failed, canceled or rejected, which are final. Or it waits for input or a login of the caller, and then works again</title>
+  <defs>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3e8635"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c9190b"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0066cc"/></marker>
+    <marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#b86e00"/></marker>
+    <marker id="n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/></marker>
+  </defs>
+  <rect x="0" y="0" width="900" height="316" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="900" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="900" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="900" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="14" font-weight="600" fill="#151515">The states of a task</text>
+  <path d="M 176 104 L 262 104" fill="none" stroke="#0066cc" stroke-width="1.8" marker-end="url(#b)"/>
+  <rect x="16" y="76" width="160" height="56" rx="6" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5"/>
+  <text x="96" y="100" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">SUBMITTED</text>
+  <text x="96" y="118" font-size="11" fill="#6a6e73" text-anchor="middle">the agent has the message</text>
+  <rect x="264" y="76" width="180" height="56" rx="6" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5"/>
+  <text x="354" y="100" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">WORKING</text>
+  <text x="354" y="118" font-size="11" fill="#6a6e73" text-anchor="middle">your route runs</text>
+  <rect x="664" y="56" width="220" height="56" rx="6" fill="#eef7ed" stroke="#3e8635" stroke-width="1.5"/>
+  <text x="774" y="80" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">COMPLETED</text>
+  <text x="774" y="98" font-size="11" fill="#6a6e73" text-anchor="middle">your route is done</text>
+  <path d="M 444 92 C 560 92 560 84 662 84" fill="none" stroke="#3e8635" stroke-width="1.8" marker-end="url(#g)"/>
+  <rect x="664" y="120" width="220" height="56" rx="6" fill="#fdeeec" stroke="#c9190b" stroke-width="1.5"/>
+  <text x="774" y="144" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">FAILED</text>
+  <text x="774" y="162" font-size="11" fill="#6a6e73" text-anchor="middle">error, or too late</text>
+  <path d="M 444 100 C 560 100 560 148 662 148" fill="none" stroke="#c9190b" stroke-width="1.8" marker-end="url(#r)"/>
+  <rect x="664" y="184" width="220" height="56" rx="6" fill="#fdeeec" stroke="#c9190b" stroke-width="1.5"/>
+  <text x="774" y="208" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">CANCELED</text>
+  <text x="774" y="226" font-size="11" fill="#6a6e73" text-anchor="middle">the caller stopped it</text>
+  <path d="M 444 108 C 560 108 560 212 662 212" fill="none" stroke="#c9190b" stroke-width="1.8" marker-end="url(#r)"/>
+  <rect x="664" y="248" width="220" height="56" rx="6" fill="#fdeeec" stroke="#c9190b" stroke-width="1.5"/>
+  <text x="774" y="272" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">REJECTED</text>
+  <text x="774" y="290" font-size="11" fill="#6a6e73" text-anchor="middle">your route refused it</text>
+  <path d="M 444 116 C 560 116 560 276 662 276" fill="none" stroke="#c9190b" stroke-width="1.8" marker-end="url(#r)"/>
+  <rect x="60" y="216" width="220" height="56" rx="6" fill="#fff6e5" stroke="#b86e00" stroke-width="1.5"/>
+  <text x="170" y="240" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">INPUT_REQUIRED</text>
+  <text x="170" y="258" font-size="11" fill="#6a6e73" text-anchor="middle">your route asks back</text>
+  <rect x="300" y="216" width="220" height="56" rx="6" fill="#fff6e5" stroke="#b86e00" stroke-width="1.5"/>
+  <text x="410" y="240" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">AUTH_REQUIRED</text>
+  <text x="410" y="258" font-size="11" fill="#6a6e73" text-anchor="middle">the caller must log in</text>
+  <path d="M 310 132 C 300 170 250 180 210 214" fill="none" stroke="#b86e00" stroke-width="1.8" marker-end="url(#o)"/>
+  <path d="M 170 214 C 180 165 240 150 284 134" fill="none" stroke="#0066cc" stroke-width="1.8" marker-end="url(#b)"/>
+  <path d="M 372 132 C 378 170 410 180 424 214" fill="none" stroke="#b86e00" stroke-width="1.8" marker-end="url(#o)"/>
+  <path d="M 386 214 C 376 185 352 170 344 134" fill="none" stroke="#0066cc" stroke-width="1.8" marker-end="url(#b)"/>
+  <text x="60" y="296" font-size="11" fill="#6a6e73">The next message of the caller starts the work again</text>
+</svg>
