@@ -15,16 +15,16 @@ Once you have the project, other commands of the Camel CLI help you to keep it h
 | Add more commands to the Camel CLI | [[_managing_plugins]][[_custom_plugin_configuration]][[_plugin_versions]][[_updating_plugins]][[_building_custom_plugins]]xref:camel-jbang-plugins.adoc[Plugins]
 |===
 
-[summary="camel export --runtime=camel-main, spring-boot or quarkus with --gav and --dir; exported layout with mvnw, readme.md, AGENTS.md",summary-hash=92b15589]
+[summary="camel export --runtime=camel-main, spring-boot or quarkus with --gav and --dir; exported layout with mvnw, readme.md, AGENTS.md",summary-hash=a33b6fe0]
 == [[_creating_projects]]Export a Project
 
 Choose the runtime, and give your project a name, which is its Maven `groupId:artifactId:version`:
 
 [source,bash]
 ----
-camel export --runtime=camel-main --gav=com.foo:acme:1.0 --dir=../acme
-camel export --runtime=spring-boot --gav=com.foo:acme:1.0 --dir=../acme
-camel export --runtime=quarkus --gav=com.foo:acme:1.0 --dir=../acme
+camel export . --runtime=camel-main --gav=com.foo:acme:1.0 --dir=../acme
+camel export . --runtime=spring-boot --gav=com.foo:acme:1.0 --dir=../acme
+camel export . --runtime=quarkus --gav=com.foo:acme:1.0 --dir=../acme
 ----
 
 Then build and run it. The Maven Wrapper comes with the project, so you do not need Maven:
@@ -141,14 +141,14 @@ xref:jbang-commands/camel-jbang-export.adoc[camel export] command reference.
 
 To find the dependencies, the export starts your integration for a moment, without running the routes. It uses the profile of `--profile`, or else `dev`. When a component is only used in `application-prod.properties`, export with `--profile=prod`.
 
-[summary="--packaging=war with spring-boot for Tomcat 11, ROOT.war, camel run --packaging=war",summary-hash=97d3fecc]
+[summary="--packaging=war with spring-boot for Tomcat 11, ROOT.war, camel run --packaging=war",summary-hash=c9bc6649]
 == Packaging a Spring Boot application as a WAR
 
 To deploy to your own Tomcat 11, make a WAR file:
 
 [source,bash]
 ----
-camel export --runtime=spring-boot --packaging=war --gav=com.foo:acme:1.0-SNAPSHOT --dir=../acme
+camel export . --runtime=spring-boot --packaging=war --gav=com.foo:acme:1.0-SNAPSHOT --dir=../acme
 cd ../acme
 ./mvnw package
 cp target/acme-1.0-SNAPSHOT.war "$CATALINA_BASE/webapps/"
@@ -158,14 +158,14 @@ The name of the file is a part of the address of your application. Name it `ROOT
 
 To try it before, `camel run --runtime=spring-boot --packaging=war` runs it with a Tomcat of its own. WAR files are only for Spring Boot, and come without the files for Docker.
 
-[summary="--parent-pom=groupId:artifactId:version writes the parent block; replaces spring-boot-starter-parent, BOM kept; camel.jbang.parentPom property",summary-hash=31d18e50]
+[summary="--parent-pom=groupId:artifactId:version writes the parent block; replaces spring-boot-starter-parent, BOM kept; camel.jbang.parentPom property",summary-hash=aa9ea9a7]
 == Exporting with a parent POM
 
 When your company has a parent POM with its versions and plugins, use it in your project:
 
 [source,bash]
 ----
-camel export --runtime=quarkus --gav=com.foo:acme:1.0-SNAPSHOT --parent-pom=com.ourorg:camel-parent:1.0
+camel export . --runtime=quarkus --gav=com.foo:acme:1.0-SNAPSHOT --parent-pom=com.ourorg:camel-parent:1.0
 ----
 
 Or in `application.properties`:
@@ -177,14 +177,14 @@ camel.jbang.parentPom=com.ourorg:camel-parent:1.0
 
 For Spring Boot, it is used instead of `spring-boot-starter-parent`. The versions of Spring Boot are still managed, by its BOM.
 
-[summary="--camel-wrapper adds camel and camel.cmd scripts and .camel/camel-wrapper.properties; camel wrapper with --camel-version, --command-name, --repo-url",summary-hash=21fd2662]
+[summary="--camel-wrapper adds camel and camel.cmd scripts and .camel/camel-wrapper.properties; camel wrapper with --camel-version, --command-name, --repo-url",summary-hash=1a215c38]
 == Exporting with the Camel Wrapper
 
 With the Camel Wrapper, everybody uses the same version of the Camel CLI in this project, and nobody has to install it. It works like the Maven Wrapper:
 
 [source,bash]
 ----
-camel export --runtime=spring-boot --gav=com.foo:acme:1.0-SNAPSHOT --dir=../acme --camel-wrapper
+camel export . --runtime=spring-boot --gav=com.foo:acme:1.0-SNAPSHOT --dir=../acme --camel-wrapper
 ----
 
 Then use `./camel` in the project, and not `camel`. The version is in `.camel/camel-wrapper.properties`.
@@ -222,14 +222,14 @@ The export saves it in the folder `agent` of the project. Give it to Java when y
 java -javaagent:agent/opentelemetry-javaagent-2.34.0.jar -jar target/acme-1.0-SNAPSHOT.jar
 ----
 
-[summary="Not exported by default; add them with --dep=camel:management or --dep=camel:cli-connector",summary-hash=fb2596a5]
+[summary="Not exported by default; add them with --dep=camel:management or --dep=camel:cli-connector",summary-hash=e0140c25]
 == [[_including_jmx_management_or_cli_connector]]JMX and the Camel CLI
 
 Commands such as `camel ps` and `camel get` do not see an exported application, and it has no JMX. To have them, add these dependencies:
 
 [source,bash]
 ----
-camel export --runtime=quarkus --gav=com.foo:acme:1.0-SNAPSHOT --dep=camel:management,camel:cli-connector
+camel export . --runtime=quarkus --gav=com.foo:acme:1.0-SNAPSHOT --dep=camel:management,camel:cli-connector
 ----
 
 [summary="Preview since 4.24: ExportRequest with files, runtime and exportDir passed to ProjectExporter.export (camel-jbang-run), for IDEs and designers",summary-hash=f24f86a2]
