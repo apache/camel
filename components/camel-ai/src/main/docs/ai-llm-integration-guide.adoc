@@ -11,7 +11,7 @@ TIP: For a catalog of all AI components, start at xref:ai-summary.adoc[AI Compon
 
 Camel ships several AI components. Each documents itself well in isolation, but picking the wrong one early leads to provider lock-in or missing features you need later.
 
-[summary="Use case to component table: OpenAI, LangChain4j Chat, LangChain4j Agent, Spring AI Chat, embeddings with PGVector or Milvus, and why",summary-hash=7f9eb6c4]
+[summary="Use case to component table: OpenAI, LangChain4j Chat, LangChain4j Agent, Spring AI Chat, embeddings with PGVector or Milvus, and why",summary-hash=26a722f6]
 === Decision matrix
 
 [cols="2,3,3",options="header"]
@@ -35,7 +35,7 @@ Camel ships several AI components. Each documents itself well in isolation, but 
 | When the application already standardizes on Spring AI beans
 
 | Vector search / semantic retrieval only
-| xref:others:openai-operations.adoc[OpenAI embeddings] or xref:langchain4j-embeddings-component.adoc[LangChain4j Embeddings]
+| xref:others:openai-embeddings.adoc[OpenAI embeddings] or xref:langchain4j-embeddings-component.adoc[LangChain4j Embeddings]
 | Generate embeddings, then store/query via xref:pgvector-component.adoc[PGVector], xref:milvus-component.adoc[Milvus], etc.
 |===
 

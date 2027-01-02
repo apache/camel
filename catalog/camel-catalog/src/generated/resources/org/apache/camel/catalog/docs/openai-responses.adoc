@@ -1,32 +1,153 @@
-= OpenAI - Responses API Operation
+= OpenAI - Responses API
 :tabs-sync-option:
 
-xref:ROOT:openai-component.adoc[Back to OpenAI Component]
+xref:ROOT:openai-component.adoc[Back to OpenAI]
 
-The `responses` operation calls the OpenAI Responses API (non-streaming). It supports the same text and image
-input ergonomics as `chat-completion` and also accepts PDF bodies, which are sent as `input_file` content together
-with the `userMessage` prompt. A PDF is recognized by the `CamelOpenAIMediaType` header, a content-type header or the
-`.pdf` file name. The operation maps `systemMessage` to API `instructions`, sends `developerMessage` /
-`CamelOpenAIDeveloperMessage` as a developer message before the user input, and exposes
-`CamelOpenAIResponseId` plus token usage headers. Use `previousResponseId` / `CamelOpenAIPreviousResponseId` for
-server-side conversation state, or `conversationId` / `CamelOpenAIConversationId` to run the request in a
-conversation created with the OpenAI Conversations API, which keeps its items across exchanges. The API does not
-accept both at once.
+The Responses API is the newer API of OpenAI. Use it when you want one of these:
 
-With `conversationMemory=true`, the operation stores the id of each response in the exchange property named by
-`conversationHistoryProperty` and sends it as `previous_response_id` on the next `responses` call of the same exchange,
-unless a previous response id is set explicitly. The conversation itself stays on the server, so the server must store
-responses: OpenAI does by default, vLLM needs `VLLM_ENABLE_RESPONSES_API_STORE=1`, and Ollama does not support it.
+* *Thinking and tools together*, which the newer models only do here
+* *Search in the web*, run by OpenAI
+* *Conversations* that OpenAI keeps for you
+* *Long answers* that you fetch later
 
-With `background=true` the request runs in the background on the server: the exchange completes as soon as the
-response is queued, with an empty body and the `CamelOpenAIResponseStatus` header set to `queued`. The response is
-stored under its `CamelOpenAIResponseId`. Background mode needs a server that stores responses and cannot be combined
-with automatic tool execution.
+For a simple question and its answer, `chat-completion` is enough, and more servers have it. Only `chat-completion` can send the answer piece by piece.
 
-The `responses-retrieve` operation retrieves a stored response, and `responses-cancel` cancels one that is still
-running. Both read the response id from the `CamelOpenAIResponseId` header and set the same headers as `responses`,
-including `CamelOpenAIResponseStatus`, with the answer text as body once the status is `completed`. The route below
-starts a background response and polls it until it is done:
+[summary="openai:responses with builtinTools=web_search; the sources are in the CamelOpenAIResponseAnnotations header as a list of maps with url and title",summary-hash=c065c6ed]
+== Example: Search in the Web
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:news")
+    .to("openai:responses?builtinTools=web_search")
+    .log("${body}")
+    .split(header("CamelOpenAIResponseAnnotations"))
+        .log("Source: ${body[title]} ${body[url]}")
+    .end();
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:news"/>
+  <to uri="openai:responses?builtinTools=web_search"/>
+  <log message="${body}"/>
+  <split>
+    <header>CamelOpenAIResponseAnnotations</header>
+    <log message="Source: ${body[title]} ${body[url]}"/>
+  </split>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:news
+      steps:
+        - to:
+            uri: openai:responses
+            parameters:
+              builtinTools: web_search
+        - log:
+            message: "${body}"
+        - split:
+            expression:
+              header:
+                expression: CamelOpenAIResponseAnnotations
+            steps:
+              - log:
+                  message: "Source: ${body[title]} ${body[url]}"
+----
+====
+
+[source,properties]
+----
+camel.component.openai.model = gpt-6-luna
+----
+
+The body is the question, and then the answer. OpenAI searches, and the header has the pages that it used.
+
+You set the prompt as for `chat-completion`: see xref:ROOT:openai-component.adoc#_dynamic_prompts[Write the Prompt]. The body can also be a picture or a PDF, with the question in `userMessage`.
+
+[summary="Send CamelOpenAIResponseId of the last answer as CamelOpenAIPreviousResponseId; conversationId; OpenAI stores the texts",summary-hash=3a5b8d51]
+== A Conversation
+
+OpenAI keeps each answer, with all that was said before. To continue, send the ID of the last answer. Here the caller gets the ID in the header `chat`, and sends it with the next question:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("platform-http:/chat")
+    .setHeader("CamelOpenAIPreviousResponseId", header("chat"))
+    .to("openai:responses")
+    .setHeader("chat", header("CamelOpenAIResponseId"));
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="platform-http:/chat"/>
+  <setHeader name="CamelOpenAIPreviousResponseId">
+    <header>chat</header>
+  </setHeader>
+  <to uri="openai:responses"/>
+  <setHeader name="chat">
+    <header>CamelOpenAIResponseId</header>
+  </setHeader>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: platform-http:/chat
+      steps:
+        - setHeader:
+            name: CamelOpenAIPreviousResponseId
+            expression:
+              header:
+                expression: chat
+        - to:
+            uri: openai:responses
+        - setHeader:
+            name: chat
+            expression:
+              header:
+                expression: CamelOpenAIResponseId
+----
+====
+
+[source,bash]
+----
+curl -i -H 'Content-Type: text/plain' -d 'My name is Ann' http://localhost:8080/chat
+curl -H 'Content-Type: text/plain' -H 'chat: resp_...' -d 'What is my name?' http://localhost:8080/chat
+----
+
+* *Who has the ID can read on in the conversation.* When your users log in, keep the ID on your side, and give nobody the ID of another user
+* OpenAI stores the texts. With `additionalBodyProperty.store=false`, it does not, but then you cannot continue
+* Each call costs the tokens of the whole conversation
+* In place of the ID of the last answer, you can use `conversationId`, for a conversation that you made with the API of OpenAI
+
+[summary="background=true returns at once with CamelOpenAIResponseStatus queued; responses-retrieve in a loop until completed; responses-cancel",summary-hash=a5dc7093]
+== Long Answers
+
+A hard question can take minutes, longer than a connection stays open. With `background=true`, the call returns at once, and you ask until the answer is there:
 
 [tabs]
 ====
@@ -35,12 +156,30 @@ Java::
 [source,java]
 ----
 from("direct:report")
-    .to("openai:responses?model=gpt-6-luna&background=true")
+    .to("openai:responses?background=true")
     .loopDoWhile(simple("${header.CamelOpenAIResponseStatus} in 'queued,in_progress'"))
-        .delay(5000)
+        .delay(5000).end()
         .to("openai:responses-retrieve")
     .end()
-    .log("${body}");
+    .log("${header.CamelOpenAIResponseStatus}: ${body}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:report"/>
+  <to uri="openai:responses?background=true"/>
+  <loop doWhile="true">
+    <simple>${header.CamelOpenAIResponseStatus} in 'queued,in_progress'</simple>
+    <delay>
+      <constant>5000</constant>
+    </delay>
+    <to uri="openai:responses-retrieve"/>
+  </loop>
+  <log message="${header.CamelOpenAIResponseStatus}: ${body}"/>
+</route>
 ----
 
 YAML::
@@ -54,7 +193,6 @@ YAML::
         - to:
             uri: openai:responses
             parameters:
-              model: gpt-6-luna
               background: true
         - loop:
             doWhile: true
@@ -69,11 +207,152 @@ YAML::
               - to:
                   uri: openai:responses-retrieve
         - log:
-            message: "${body}"
+            message: "${header.CamelOpenAIResponseStatus}: ${body}"
 ----
 ====
 
-Hosted tools: set `builtinTools` to a comma-separated list (`web_search`, `file_search`, `code_interpreter`).
+The header `CamelOpenAIResponseId` tells which answer it is. Look at the status at the end: it can also be `failed`, `incomplete` or `cancelled`. To stop an answer, call `openai:responses-cancel`. You cannot use `background` together with your own tools.
+
+[summary="tags for ai-tool routes and mcpServer for MCP servers work as in chat-completion; builtinTools and hostedMcpTools run at OpenAI",summary-hash=4c2a1f92]
+== Tools
+
+[cols="3,2,4",options="header"]
+|===
+| Tool | Option | Who runs it
+
+| Your routes
+| `tags`
+| Camel. See xref:others:openai-mcp.adoc#_route_tools[Your Route as a Tool]
+
+| An MCP server
+| `mcpServer.*`
+| Camel calls the server
+
+| An MCP server in the internet
+| `hostedMcpTools`
+| OpenAI calls the server
+
+| Search in the web, search in your files, run code
+| `builtinTools`
+| OpenAI: `web_search`, `file_search`, `code_interpreter`
+|===
+
+Your routes as tools, and now the model can think as well:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:ask")
+    .to("openai:responses?tags=shop")
+    .log("${body}");
+
+from("ai-tool:stock?tags=shop"
+    + "&description=How many items of a product are in stock"
+    + "&parameter.sku=string")
+    .setBody(simple("12 items of ${header.sku} in stock"));
+----
+
+XML::
++
+[source,xml]
+----
+<routes>
+  <route>
+    <from uri="direct:ask"/>
+    <to uri="openai:responses?tags=shop"/>
+    <log message="${body}"/>
+  </route>
+  <route>
+    <from uri="ai-tool:stock?tags=shop&amp;
+               description=How many items of a product are in stock&amp;
+               parameter.sku=string"/>
+    <setBody>
+      <simple>12 items of ${header.sku} in stock</simple>
+    </setBody>
+  </route>
+</routes>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:ask
+      steps:
+        - to:
+            uri: openai:responses
+            parameters:
+              tags: shop
+        - log:
+            message: "${body}"
+
+- route:
+    from:
+      uri: ai-tool:stock
+      parameters:
+        tags: shop
+        description: How many items of a product are in stock
+        parameter.sku: string
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "12 items of ${header.sku} in stock"
+----
+====
+
+[summary="Ollama has the Responses API without stored answers; vLLM needs VLLM_ENABLE_RESPONSES_API_STORE=1; web_search and the other hosted tools are at OpenAI",summary-hash=41a0005d]
+== Other Servers
+
+Ollama and vLLM have this API too, but not all of it. Ollama keeps no answers, so conversations and `background` do not work. For vLLM, start the server with `VLLM_ENABLE_RESPONSES_API_STORE=1`. The tools that OpenAI runs are only at OpenAI.
+
+[discrete]
+== The exact rules
+
+The rest of the page is for looking up.
+
+[summary="How systemMessage, developerMessage, PDF bodies, previousResponseId and conversationId map to the Responses API",summary-hash=88137046]
+== What Is Sent
+
+The `responses` operation calls the OpenAI Responses API (non-streaming). It supports the same text and image
+input ergonomics as `chat-completion` and also accepts PDF bodies, which are sent as `input_file` content together
+with the `userMessage` prompt. A PDF is recognized by the `CamelOpenAIMediaType` header, a content-type header or the
+`.pdf` file name. The operation maps `systemMessage` to API `instructions`, sends `developerMessage` /
+`CamelOpenAIDeveloperMessage` as a developer message before the user input, and exposes
+`CamelOpenAIResponseId` plus token usage headers. Use `previousResponseId` / `CamelOpenAIPreviousResponseId` for
+server-side conversation state, or `conversationId` / `CamelOpenAIConversationId` to run the request in a
+conversation created with the OpenAI Conversations API, which keeps its items across exchanges. The API does not
+accept both at once.
+
+[summary="conversationMemory=true keeps the last response id in conversationHistoryProperty for the next call in the same exchange",summary-hash=3d6525b8]
+== Memory in One Exchange
+
+With `conversationMemory=true`, the operation stores the id of each response in the exchange property named by
+`conversationHistoryProperty` and sends it as `previous_response_id` on the next `responses` call of the same exchange,
+unless a previous response id is set explicitly. The conversation itself stays on the server, so the server must store
+responses: OpenAI does by default, vLLM needs `VLLM_ENABLE_RESPONSES_API_STORE=1`, and Ollama does not support it.
+
+[summary="background needs stored responses, no automatic tools; responses-retrieve and responses-cancel read CamelOpenAIResponseId",summary-hash=0feca897]
+== Background and Stored Answers
+
+With `background=true` the request runs in the background on the server: the exchange completes as soon as the
+response is queued, with an empty body and the `CamelOpenAIResponseStatus` header set to `queued`. The response is
+stored under its `CamelOpenAIResponseId`. Background mode needs a server that stores responses and cannot be combined
+with automatic tool execution.
+
+The `responses-retrieve` operation retrieves a stored response, and `responses-cancel` cancels one that is still
+running. Both read the response id from the `CamelOpenAIResponseId` header and set the same headers as `responses`,
+including `CamelOpenAIResponseStatus`, with the answer text as body once the status is `completed`.
+
+[summary="builtinTools, fileSearchVectorStoreIds, annotations header, hostedMcpTools as JSON array with require_approval never",summary-hash=0c579486]
+== Tools That OpenAI Runs
+
+Set `builtinTools` to a comma-separated list (`web_search`, `file_search`, `code_interpreter`).
 `file_search` requires `fileSearchVectorStoreIds`.
 
 The citations that `web_search` and `file_search` attach to the answer are exposed in the
@@ -91,65 +370,8 @@ marked secret because it can carry credentials.
 [{"server_label": "deepwiki", "server_url": "https://mcp.deepwiki.com/mcp", "require_approval": "never"}]
 ----
 
-When `storeFullResponse=true`, the SDK `Response` object is stored on exchange property `CamelOpenAIResponsesResponse`.
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:ask")
-    .to("openai:responses?model=gpt-6-luna&systemMessage=You are a support assistant")
-    .log("Answer: ${body} id: ${header.CamelOpenAIResponseId}");
-
-from("direct:continue")
-    .setHeader("CamelOpenAIPreviousResponseId", variable("lastId"))
-    .to("openai:responses?model=gpt-6-luna")
-    .setVariable("lastId", header("CamelOpenAIResponseId"));
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:ask
-      steps:
-        - to:
-            uri: openai:responses
-            parameters:
-              model: gpt-6-luna
-              systemMessage: You are a support assistant
-        - log:
-            message: "Answer: ${body} id: ${header.CamelOpenAIResponseId}"
-
-- route:
-    from:
-      uri: direct:continue
-      steps:
-        - setHeader:
-            name: CamelOpenAIPreviousResponseId
-            expression:
-              simple:
-                expression: "${variable.lastId}"
-        - to:
-            uri: openai:responses
-            parameters:
-              model: gpt-6-luna
-        - setVariable:
-            name: lastId
-            expression:
-              simple:
-                expression: "${header.CamelOpenAIResponseId}"
-----
-====
-
-Streaming is not supported on this operation; use `chat-completion` for streaming.
-
-[summary="MCP and route tools in the Responses tool loop: maxToolIterations, maxAgenticTokens, CamelOpenAIToolIterations; autoToolExecution=false",summary-hash=5945158f]
-== Tools
+[summary="MCP and route tools in the Responses tool loop: maxToolIterations, maxAgenticTokens, CamelOpenAIToolIterations; autoToolExecution=false",summary-hash=e8abc7c6]
+== The Loop of Your Own Tools
 
 Like `chat-completion`, the operation exposes the tools of the MCP servers configured with `mcpServer.*` and the route
 tools discovered with `tags` to the model as function tools. When the model calls them, the operation runs the tool
@@ -165,3 +387,5 @@ described in xref:others:openai-mcp.adoc[MCP Tool Calling]. The Responses API co
 
 With `autoToolExecution=false`, the model is not called again: the function calls it requested are returned as the
 message body, a `List` of `com.openai.models.responses.ResponseFunctionToolCall`, for the route to handle.
+
+When `storeFullResponse=true`, the SDK `Response` object is stored on exchange property `CamelOpenAIResponsesResponse`.

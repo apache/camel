@@ -1,351 +1,14 @@
-= OpenAI - MCP Tool Calling
+= OpenAI - Tools and MCP Servers
 :tabs-sync-option:
 
-xref:ROOT:openai-component.adoc[Back to OpenAI Component]
+xref:ROOT:openai-component.adoc[Back to OpenAI]
 
-NOTE: In the Chat Completions API of OpenAI, `gpt-6-luna` only calls tools when `reasoning_effort` is `none`, and GPT-6 Astra and GPT-6.1 Sol do not call them at all. So the examples set `additionalBodyProperty.reasoning_effort=none`. For tools and reasoning together, use the xref:others:openai-responses.adoc[responses operation], which has the same tool options. Leave the option out for a server that does not know it.
+A _tool_ is something that a model can ask for: look up an order, search a database, read a file. A tool is one of your routes, or it comes from a server that speaks MCP. Camel runs the tool, gives the result to the model, and goes on until the model has an answer.
 
-[summary="The component as MCP client: lists tools, converts them to OpenAI functions and loops until a final answer; ai-tool route tools via tags",summary-hash=3dcc751a]
-== MCP Tool Calling (Agentic Loop)
+NOTE: At OpenAI, `gpt-6-luna` only calls tools in `chat-completion` when `reasoning_effort` is `none`. So the examples set `additionalBodyProperty.reasoning_effort=none`. GPT-6 Astra and GPT-6.1 Sol do not call them there at all. For thinking and tools together, use the xref:others:openai-responses.adoc[responses] operation. It has the same options for tools. For another server that does not know this setting, leave it out.
 
-The component supports automatic tool calling via the https://modelcontextprotocol.io[Model Context Protocol (MCP)]. When MCP servers are configured, the component acts as an MCP client: it lists available tools, converts them to OpenAI function-calling format, and runs an agentic loop — the model requests tool calls, the component executes them via MCP, feeds results back, and repeats until the model produces a final text answer.
-
-The same loop runs route tools: Camel routes that start with the xref:components::ai-tool-component.adoc[ai-tool component] and are selected with the `tags` option. Route tools need no MCP server, and an endpoint can use both kinds of tools together. See <<_route_tools>>.
-
-[summary="MCP servers set inline with the mcpServer.name. prefix: transportType, url or command and args per named server",summary-hash=369a28b0]
-=== MCP Server Configuration
-
-MCP servers are configured inline on the endpoint URI using the `mcpServer.` prefix pattern. Each server is identified by a name, with sub-properties for transport type, command/URL, and arguments.
-
-[summary="transportType=streamableHttp with url of the MCP endpoint, path included; /mcp when the URL has no path; Java, XML, YAML",summary-hash=3376edf4]
-==== Streamable HTTP Transport
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:chat")
-    .to("openai:chat-completion?model=gpt-6-luna"
-        + "&additionalBodyProperty.reasoning_effort=none"
-        + "&mcpServer.api.transportType=streamableHttp"
-        + "&mcpServer.api.url=http://localhost:9090/mcp");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:chat"/>
-  <to uri="openai:chat-completion?model=gpt-6-luna&amp;additionalBodyProperty.reasoning_effort=none&amp;mcpServer.api.transportType=streamableHttp&amp;mcpServer.api.url=http://localhost:9090/mcp"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:chat
-      steps:
-        - to:
-            uri: openai:chat-completion
-            parameters:
-              model: gpt-6-luna
-              additionalBodyProperty.reasoning_effort: none
-              mcpServer.api.transportType: streamableHttp
-              mcpServer.api.url: http://localhost:9090/mcp
-----
-====
-
-The `url` is the URL of the MCP endpoint of the server, path included, for example
-`http://localhost:9090/mcp` or `https://example.com/api/mcp`. When the URL has no path, such as
-`http://localhost:9090`, the component uses `/mcp`.
-
-[summary="transportType=sse with url of the SSE endpoint, /sse by default; how the message endpoint path sent by the server is resolved",summary-hash=fb1e756d]
-==== SSE Transport (Deprecated)
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:chat")
-    .to("openai:chat-completion?model=gpt-6-luna"
-        + "&additionalBodyProperty.reasoning_effort=none"
-        + "&mcpServer.weather.transportType=sse"
-        + "&mcpServer.weather.url=http://localhost:8080");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:chat"/>
-  <to uri="openai:chat-completion?model=gpt-6-luna&amp;additionalBodyProperty.reasoning_effort=none&amp;mcpServer.weather.transportType=sse&amp;mcpServer.weather.url=http://localhost:8080"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:chat
-      steps:
-        - to:
-            uri: openai:chat-completion
-            parameters:
-              model: gpt-6-luna
-              additionalBodyProperty.reasoning_effort: none
-              mcpServer.weather.transportType: sse
-              mcpServer.weather.url: http://localhost:8080
-----
-====
-
-The `url` is the URL of the SSE endpoint of the server, path included, for example
-`http://localhost:8080/sse` or `https://example.com/api/sse`. When the URL has no path, such as
-`http://localhost:8080`, the component uses `/sse`. The messages go to the endpoint that the server sends on the
-stream, resolved against the scheme, host and port of the URL. An absolute path, as the MCP SDK servers and
-quarkus-mcp-server send, works; a path-relative one such as `message?sessionId=...` from a server on `/custom/sse` goes
-to `/message`, while some other clients resolve it against the SSE URL (`/custom/message`).
-
-[summary="transportType=stdio with command and comma-separated args, e.g. npx server-filesystem; examples in Java, XML and YAML",summary-hash=bf71255d]
-==== Stdio Transport
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:chat")
-    .to("openai:chat-completion?model=gpt-6-luna"
-        + "&additionalBodyProperty.reasoning_effort=none"
-        + "&mcpServer.fs.transportType=stdio"
-        + "&mcpServer.fs.command=npx"
-        + "&mcpServer.fs.args=-y,@modelcontextprotocol/server-filesystem,/tmp");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:chat"/>
-  <to uri="openai:chat-completion?model=gpt-6-luna&amp;additionalBodyProperty.reasoning_effort=none&amp;mcpServer.fs.transportType=stdio&amp;mcpServer.fs.command=npx&amp;mcpServer.fs.args=-y,@modelcontextprotocol/server-filesystem,/tmp"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:chat
-      steps:
-        - to:
-            uri: openai:chat-completion
-            parameters:
-              model: gpt-6-luna
-              additionalBodyProperty.reasoning_effort: none
-              mcpServer.fs.transportType: stdio
-              mcpServer.fs.command: npx
-              mcpServer.fs.args: "-y,@modelcontextprotocol/server-filesystem,/tmp"
-----
-====
-
-[summary="Several mcpServer entries on one endpoint, e.g. stdio and sse; tools of all servers are merged; Java and YAML",summary-hash=7cfe3dbc]
-==== Multiple MCP Servers
-
-Multiple servers can be configured on the same endpoint. Tools from all servers are merged and made available to the model:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:chat")
-    .to("openai:chat-completion?model=gpt-6-luna"
-        + "&additionalBodyProperty.reasoning_effort=none"
-        + "&mcpServer.fs.transportType=stdio"
-        + "&mcpServer.fs.command=npx"
-        + "&mcpServer.fs.args=-y,@modelcontextprotocol/server-filesystem,/tmp"
-        + "&mcpServer.weather.transportType=sse"
-        + "&mcpServer.weather.url=http://localhost:8080");
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:chat
-      steps:
-        - to:
-            uri: openai:chat-completion
-            parameters:
-              model: gpt-6-luna
-              additionalBodyProperty.reasoning_effort: none
-              mcpServer.fs.transportType: stdio
-              mcpServer.fs.command: npx
-              mcpServer.fs.args: "-y,@modelcontextprotocol/server-filesystem,/tmp"
-              mcpServer.weather.transportType: sse
-              mcpServer.weather.url: http://localhost:8080
-        - log:
-            message: "${body}"
-----
-====
-
-[summary="Per-server toolNames include list; unknown names logged as warning; empty means all tools; reapplied on mcpReconnect",summary-hash=a94325c0]
-==== Tool Filtering
-
-By default, all tools from every configured MCP server are registered and advertised to the model.
-Use the per-server `toolNames` property to restrict which tools are included. This is useful to
-reduce prompt size and cost, keep destructive tools away from the model, or avoid duplicate tool
-names across servers.
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:chat")
-    .to("openai:chat-completion?model=gpt-6-luna"
-        + "&additionalBodyProperty.reasoning_effort=none"
-        + "&mcpServer.fs.transportType=stdio"
-        + "&mcpServer.fs.command=npx"
-        + "&mcpServer.fs.args=-y,@modelcontextprotocol/server-filesystem,/tmp"
-        + "&mcpServer.fs.toolNames=read_file,list_directory");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:chat"/>
-  <to uri="openai:chat-completion?model=gpt-6-luna&amp;additionalBodyProperty.reasoning_effort=none&amp;mcpServer.fs.transportType=stdio&amp;mcpServer.fs.command=npx&amp;mcpServer.fs.args=-y,@modelcontextprotocol/server-filesystem,/tmp&amp;mcpServer.fs.toolNames=read_file,list_directory"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:chat
-      steps:
-        - to:
-            uri: openai:chat-completion
-            parameters:
-              model: gpt-6-luna
-              additionalBodyProperty.reasoning_effort: none
-              mcpServer.fs.transportType: stdio
-              mcpServer.fs.command: npx
-              mcpServer.fs.args: "-y,@modelcontextprotocol/server-filesystem,/tmp"
-              mcpServer.fs.toolNames: read_file,list_directory
-----
-====
-
-When `toolNames` is set, only tools whose names appear in the comma-separated list are registered.
-Tools not in the list are silently excluded. If a name in the list does not match any tool provided
-by the server, a warning is logged. When `toolNames` is not set or is empty, all tools from the
-server are registered (the default behavior).
-
-The filter is also applied consistently on MCP server reconnection (`mcpReconnect=true`), so the
-tool set remains stable across connection recovery.
-
-[summary="maxToolIterations (50), maxAgenticTokens budget, CamelOpenAIAgentic token headers vs per-call ones; autoToolExecution=false for raw tool calls",summary-hash=a72d4332]
-=== Agentic Loop Behavior
-
-When the model responds with tool calls, the component automatically:
-
-1. Executes each tool call via the corresponding MCP server, or the route of a route tool
-2. Sends the tool results back to the model
-3. Repeats until the model produces a final text response
-
-The `maxToolIterations` option (default: 50) prevents infinite loops. If exceeded, an `IllegalStateException` is thrown.
-
-The `maxAgenticTokens` option (default: `0`, unlimited) caps cumulative prompt plus completion tokens across the agentic loop.
-When the budget is exceeded after an API call that requests further tool execution, an `IllegalStateException` is thrown and no additional API calls are made.
-Enforcement is post-call, so actual spend may exceed the configured budget by up to one API call.
-A final text response is still returned when cumulative usage exceeds the budget, because no further spend occurs after that point.
-
-During the agentic loop, `CamelOpenAIAgenticPromptTokens`, `CamelOpenAIAgenticCompletionTokens`, and `CamelOpenAIAgenticTotalTokens` expose cumulative usage across all iterations.
-The per-call headers `CamelOpenAIPromptTokens`, `CamelOpenAICompletionTokens`, and `CamelOpenAITotalTokens` reflect only the latest API call.
-
-The xref:others:openai-responses.adoc[responses operation] runs the same loop over the Responses API, with the same budget, headers, trace and events.
-
-Set `autoToolExecution=false` to disable the agentic loop and receive raw tool calls in the message body instead:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:chat")
-    .to("openai:chat-completion?model=gpt-6-luna"
-        + "&additionalBodyProperty.reasoning_effort=none"
-        + "&autoToolExecution=false"
-        + "&mcpServer.api.transportType=streamableHttp"
-        + "&mcpServer.api.url=http://localhost:9090/mcp")
-    .log("Tool calls: ${body}"); // body is the raw tool calls list
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:chat"/>
-  <to uri="openai:chat-completion?model=gpt-6-luna&amp;additionalBodyProperty.reasoning_effort=none&amp;autoToolExecution=false&amp;mcpServer.api.transportType=streamableHttp&amp;mcpServer.api.url=http://localhost:9090/mcp"/>
-  <log message="Tool calls: ${body}"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:chat
-      steps:
-        - to:
-            uri: openai:chat-completion
-            parameters:
-              model: gpt-6-luna
-              additionalBodyProperty.reasoning_effort: none
-              autoToolExecution: false
-              mcpServer.api.transportType: streamableHttp
-              mcpServer.api.url: http://localhost:9090/mcp
-        - log:
-            message: "Tool calls: ${body}"
-----
-====
-
-[summary="ai-tool routes selected by tags: arguments arrive as headers, the body is the result; no mcpServer needed; Java, XML, YAML",summary-hash=25b99a57]
-=== Route Tools
-
-A route that starts with `ai-tool:` is a tool the model can call. Set `tags` on the OpenAI endpoint to the tags of
-the tools it may use: the component sends their definitions to the model, runs the route when the model calls the
-tool, and sends the result back to the model in the same loop as MCP tools. No `mcpServer.*` option is needed.
-
-The tool arguments of the model arrive on the tool route as headers. What the route sets as the body is the result
-the model gets.
+[summary="ai-tool route with description and parameter.sku, chosen with tags on openai:chat-completion; arguments come as headers, the body is the result",summary-hash=ce5ce832]
+== [[_mcp_tool_calling_agentic_loop]][[_route_tools]]Your Route as a Tool
 
 [tabs]
 ====
@@ -354,11 +17,15 @@ Java::
 [source,java]
 ----
 from("direct:ask")
-    .to("openai:chat-completion?model=gpt-6-luna&tags=shop"
-        + "&additionalBodyProperty.reasoning_effort=none");
+    .to("openai:chat-completion?tags=shop"
+        + "&additionalBodyProperty.reasoning_effort=none")
+    .log("${body}");
 
-from("ai-tool:stock?tags=shop&description=Get the number of items in stock for a product" +
-    "&parameter.sku=string&parameter.sku.description=The product SKU&parameter.sku.required=true")
+from("ai-tool:stock?tags=shop"
+    + "&description=How many items of a product are in stock"
+    + "&parameter.sku=string"
+    + "&parameter.sku.description=The number of the product"
+    + "&parameter.sku.required=true")
     .setBody(simple("12 items of ${header.sku} in stock"));
 ----
 
@@ -369,10 +36,16 @@ XML::
 <routes>
   <route>
     <from uri="direct:ask"/>
-    <to uri="openai:chat-completion?model=gpt-6-luna&amp;additionalBodyProperty.reasoning_effort=none&amp;tags=shop"/>
+    <to uri="openai:chat-completion?tags=shop&amp;
+             additionalBodyProperty.reasoning_effort=none"/>
+    <log message="${body}"/>
   </route>
   <route>
-    <from uri="ai-tool:stock?tags=shop&amp;description=Get the number of items in stock for a product&amp;parameter.sku=string&amp;parameter.sku.description=The product SKU&amp;parameter.sku.required=true"/>
+    <from uri="ai-tool:stock?tags=shop&amp;
+               description=How many items of a product are in stock&amp;
+               parameter.sku=string&amp;
+               parameter.sku.description=The number of the product&amp;
+               parameter.sku.required=true"/>
     <setBody>
       <simple>12 items of ${header.sku} in stock</simple>
     </setBody>
@@ -391,17 +64,19 @@ YAML::
         - to:
             uri: openai:chat-completion
             parameters:
-              model: gpt-6-luna
-              additionalBodyProperty.reasoning_effort: none
               tags: shop
+              additionalBodyProperty.reasoning_effort: none
+        - log:
+            message: "${body}"
+
 - route:
     from:
       uri: ai-tool:stock
       parameters:
         tags: shop
-        description: Get the number of items in stock for a product
+        description: How many items of a product are in stock
         parameter.sku: string
-        parameter.sku.description: The product SKU
+        parameter.sku.description: The number of the product
         parameter.sku.required: true
       steps:
         - setBody:
@@ -411,18 +86,23 @@ YAML::
 ----
 ====
 
-`maxToolIterations`, `maxAgenticTokens`, `parallelToolExecution`, `returnDirect` and `autoToolExecution=false` with
-the `tool-execution` operation work the same for route tools as for MCP tools. See the
-xref:components::ai-tool-component.adoc[ai-tool component] for the tool parameters, argument schemas and tag-based
-discovery.
+[source,properties]
+----
+camel.component.openai.model = gpt-6-luna
+----
 
-[summary="parallelToolExecution=true runs one batch of tool calls concurrently; parallelToolTimeout, result order, failExchange, thread pool, stdio limits",summary-hash=c2e459de]
-=== Parallel Tool Execution
+Ask `How many of LAMP-1 do you have?`. The model calls the route, and answers in its own words.
 
-A model can request several tool calls in a single response. By default, the component executes them one after another,
-so the batch takes as long as the sum of its tool calls. Because tool calls emitted in the same assistant message are
-independent by design, `parallelToolExecution=true` dispatches them concurrently instead, reducing the batch to the
-duration of its slowest tool:
+* `tags` on the OpenAI endpoint says which tools this model can use
+* What the model fills in comes as headers, and the body is the result
+* The model reads the `description` to decide, so write it well
+
+*The model decides what it fills in, and a user can talk it into something.* Check the values in the tool, as you do for a request from outside. The xref:ROOT:ai-tool-component.adoc[AI Tool] page tells how, and how to let only some users call a tool.
+
+[summary="mcpServer.NAME.transportType=streamableHttp with url, or stdio with command and args; toolNames picks tools; oauthProfile for login",summary-hash=43e65656]
+== [[_mcp_server_configuration]][[_streamable_http_transport]][[_stdio_transport]][[_multiple_mcp_servers]][[_tool_filtering]]Tools of an MCP Server
+
+Many products have an MCP server, which offers their tools to any model. Name the server on the endpoint, here `demo`:
 
 [tabs]
 ====
@@ -430,13 +110,12 @@ Java::
 +
 [source,java]
 ----
-from("direct:chat")
-    .to("openai:chat-completion?model=gpt-6-luna"
-        + "&additionalBodyProperty.reasoning_effort=none"
-        + "&parallelToolExecution=true"
-        + "&parallelToolTimeout=30000"
-        + "&mcpServer.api.transportType=streamableHttp"
-        + "&mcpServer.api.url=http://localhost:9090/mcp");
+from("direct:ask")
+    .to("openai:chat-completion?additionalBodyProperty.reasoning_effort=none"
+        + "&mcpServer.demo.transportType=streamableHttp"
+        + "&mcpServer.demo.url=http://localhost:3001/mcp"
+        + "&mcpServer.demo.toolNames=get-sum,echo")
+    .log("${body}");
 ----
 
 XML::
@@ -444,8 +123,12 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="direct:chat"/>
-  <to uri="openai:chat-completion?model=gpt-6-luna&amp;additionalBodyProperty.reasoning_effort=none&amp;parallelToolExecution=true&amp;parallelToolTimeout=30000&amp;mcpServer.api.transportType=streamableHttp&amp;mcpServer.api.url=http://localhost:9090/mcp"/>
+  <from uri="direct:ask"/>
+  <to uri="openai:chat-completion?additionalBodyProperty.reasoning_effort=none&amp;
+           mcpServer.demo.transportType=streamableHttp&amp;
+           mcpServer.demo.url=http://localhost:3001/mcp&amp;
+           mcpServer.demo.toolNames=get-sum,echo"/>
+  <log message="${body}"/>
 </route>
 ----
 
@@ -455,50 +138,28 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:chat
+      uri: direct:ask
       steps:
         - to:
             uri: openai:chat-completion
             parameters:
-              model: gpt-6-luna
               additionalBodyProperty.reasoning_effort: none
-              parallelToolExecution: true
-              parallelToolTimeout: 30000
-              mcpServer.api.transportType: streamableHttp
-              mcpServer.api.url: http://localhost:9090/mcp
+              mcpServer.demo.transportType: streamableHttp
+              mcpServer.demo.url: http://localhost:3001/mcp
+              mcpServer.demo.toolNames: get-sum,echo
+        - log:
+            message: "${body}"
 ----
 ====
 
-The option applies to both the agentic loop and the `openai:tool-execution` operation.
+To try it, start a server with some simple tools, and ask `How much is 1234 plus 4321?`:
 
-Notes:
+[source,bash]
+----
+npx -y @modelcontextprotocol/server-everything streamableHttp
+----
 
-* Results are always fed back to the model in the order the model requested the tools, as required by the OpenAI API,
-  regardless of the order in which the tool calls complete.
-* A batch containing a single tool call is executed inline, without a thread hand-off.
-* `parallelToolTimeout` (milliseconds, default `0` = disabled) bounds the batch as a whole, so that one slow tool cannot
-  block it. A tool call that exceeds it is cancelled and then handled according to `toolExecutionErrorStrategy`. Leaving
-  it disabled is reasonable, because `mcpTimeout` already bounds each individual MCP request.
-* With `toolExecutionErrorStrategy=failExchange`, the sibling tool calls that were already dispatched are allowed to
-  complete before the exchange fails. Sequential execution instead abandons the remaining calls at the first failure.
-* The thread pool comes from Camel's `ExecutorServiceManager` and follows the default thread pool profile, so it is
-  visible over JMX and shut down with the `CamelContext`. When virtual threads are enabled
-  (`camel.main.virtualThreadsEnabled=true`), the pool automatically becomes a thread-per-task virtual thread executor and
-  the profile's pool sizes no longer apply — concurrency is then bounded by the profile's `maxQueueSize` instead.
-* `stdio` MCP servers multiplex all calls over a single child process, so the achievable parallelism there depends on
-  the server implementation. HTTP-based transports (`streamableHttp`, `sse`) benefit the most.
-
-[summary="autoToolExecution=false with openai:tool-execution in loopDoWhile on CamelOpenAIFinishReason; storeFullResponse, originalPrompt; Java, YAML",summary-hash=e3d88451]
-=== Manual Tool Loop with `tool-execution` Operation
-
-When `autoToolExecution=false`, you can implement your own tool loop using the `openai:tool-execution` operation and Camel's `loopDoWhile` EIP. This gives you full control to add logging, filtering, retry logic, or custom routing between tool calls — without writing any Java code.
-
-The `tool-execution` operation:
-
-* Reads the stored `ChatCompletion` response (requires `storeFullResponse=true` on the chat-completion call)
-* Extracts tool calls and executes them via MCP
-* Rebuilds the conversation history with the proper message chain
-* Clears the body for the next chat-completion call
+A server can also be a program that Camel starts on the same machine:
 
 [tabs]
 ====
@@ -506,30 +167,26 @@ Java::
 +
 [source,java]
 ----
-from("direct:chat")
-    // Save the original prompt for the tool-execution operation
-    .setProperty("originalPrompt", body())
+from("direct:files")
+    .to("openai:chat-completion?additionalBodyProperty.reasoning_effort=none"
+        + "&mcpServer.fs.transportType=stdio&mcpServer.fs.command=npx"
+        + "&mcpServer.fs.args=-y,@modelcontextprotocol/server-filesystem,/tmp/shared"
+        + "&mcpServer.fs.toolNames=read_text_file,list_directory")
+    .log("${body}");
+----
 
-    // Initial call: tools are listed but not auto-executed
-    .to("openai:chat-completion?autoToolExecution=false"
-        + "&conversationMemory=true&storeFullResponse=true"
-        + "&mcpServer.api.transportType=streamableHttp"
-        + "&mcpServer.api.url=http://localhost:9090/mcp")
-
-    // Loop while the model requests tool calls
-    .loopDoWhile(header("CamelOpenAIFinishReason").isEqualTo("tool_calls"))
-        // Execute tool calls via MCP
-        .to("openai:tool-execution"
-            + "?mcpServer.api.transportType=streamableHttp"
-            + "&mcpServer.api.url=http://localhost:9090/mcp")
-        // Send updated conversation back to the model
-        .to("openai:chat-completion?autoToolExecution=false"
-            + "&conversationMemory=true&storeFullResponse=true"
-            + "&mcpServer.api.transportType=streamableHttp"
-            + "&mcpServer.api.url=http://localhost:9090/mcp")
-    .end()
-
-    .log("Final answer: ${body}");
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:files"/>
+  <to uri="openai:chat-completion?additionalBodyProperty.reasoning_effort=none&amp;
+           mcpServer.fs.transportType=stdio&amp;mcpServer.fs.command=npx&amp;
+           mcpServer.fs.args=-y,@modelcontextprotocol/server-filesystem,/tmp/shared&amp;
+           mcpServer.fs.toolNames=read_text_file,list_directory"/>
+  <log message="${body}"/>
+</route>
 ----
 
 YAML::
@@ -538,7 +195,148 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:chat
+      uri: direct:files
+      steps:
+        - to:
+            uri: openai:chat-completion
+            parameters:
+              additionalBodyProperty.reasoning_effort: none
+              mcpServer.fs.transportType: stdio
+              mcpServer.fs.command: npx
+              mcpServer.fs.args: -y,@modelcontextprotocol/server-filesystem,/tmp/shared
+              mcpServer.fs.toolNames: read_text_file,list_directory
+        - log:
+            message: "${body}"
+----
+====
+
+[cols="2,5",options="header"]
+|===
+| Setting | What it does
+
+| `transportType`
+| `streamableHttp` for a server with an address, `stdio` for a program. `sse` is an older kind, and deprecated
+
+| `url`
+| The address, with its path. Without a path, it is `/mcp`
+
+| `command`, `args`
+| The program, and its arguments with a comma between them
+
+| `toolNames`
+| Only these tools. *Without it, the model can use all of them*, also the ones that change or delete something
+
+| `oauthProfile`
+| Gets a token for the server. It needs xref:others:oauth.adoc[camel-oauth]
+|===
+
+An endpoint can have several servers with different names, and `tags` too.
+
+When Camel logs that the server is unreachable while it starts, the route starts anyway, and Camel tries again with the first message. If the server is there, it may be an older one: then add `mcpProtocolVersions=2025-06-18`, or a version that it knows.
+
+[summary="Table of maxToolIterations, maxAgenticTokens, mcpTimeout, parallelToolExecution; headers with tokens and called tools",summary-hash=5203c6ed]
+== [[_agentic_loop_behavior]][[_mcp_tool_call_headers]]Set Limits
+
+Each round is a call of the model, and sends all that came before again. So one question can become expensive:
+
+[cols="2,1,4",options="header"]
+|===
+| Option | Default | What it does
+
+| `maxToolIterations`
+| 50
+| How many rounds. After that, the message fails
+
+| `maxAgenticTokens`
+| No limit
+| How many tokens for all rounds together. After that, the message fails
+
+| `mcpTimeout`
+| 20 seconds
+| How long an MCP server has for one call
+
+| `parallelToolExecution`
+| `false`
+| Runs the tools of one round at the same time. This is faster when they are slow
+|===
+
+Afterwards, the headers tell what happened: `CamelOpenAIMcpToolCalls` has the names of the tools that were called, `CamelOpenAIToolIterations` the number of rounds, and `CamelOpenAIAgenticTotalTokens` the tokens of all rounds.
+
+[summary="toolExecutionErrorStrategy and hallucinatedToolNameStrategy: failExchange by default, repromptModel tells the model; the error text goes to the provider",summary-hash=3f6f93d3]
+== [[_error_handling_in_the_agentic_loop]]When a Tool Fails
+
+By default, the message fails, and your xref:manual::error-handler.adoc[error handler] gets the error. With `repromptModel`, the model gets it, and can try something else:
+
+[cols="3,4",options="header"]
+|===
+| Option | When
+
+| `toolExecutionErrorStrategy=repromptModel`
+| A tool failed
+
+| `hallucinatedToolNameStrategy=repromptModel`
+| The model asks for a tool that is not there
+|===
+
+CAUTION: With `toolExecutionErrorStrategy=repromptModel`, the text of the error goes to the company that runs the model. It can have names of servers or paths in it.
+
+[summary="autoToolExecution=false returns the tool calls as body; loop with openai:tool-execution while CamelOpenAIFinishReason is tool_calls",summary-hash=5317fb83]
+== [[_manual_tool_loop_with_tool_execution_operation]]Run Each Step Yourself
+
+To see or change what happens between the steps, switch the loop off, and write it in your route:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:steps")
+    .setProperty("originalPrompt", body())
+    .to("openai:chat-completion?additionalBodyProperty.reasoning_effort=none"
+        + "&tags=shop&autoToolExecution=false&conversationMemory=true"
+        + "&storeFullResponse=true")
+    .loopDoWhile(simple("${header.CamelOpenAIFinishReason} == 'tool_calls'"))
+        .log("The model asks for ${body}")
+        .to("openai:tool-execution?tags=shop")
+        .to("openai:chat-completion?additionalBodyProperty.reasoning_effort=none"
+            + "&tags=shop&autoToolExecution=false"
+            + "&conversationMemory=true&storeFullResponse=true")
+    .end()
+    .log("${body}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:steps"/>
+  <setProperty name="originalPrompt">
+    <simple>${body}</simple>
+  </setProperty>
+  <to uri="openai:chat-completion?additionalBodyProperty.reasoning_effort=none&amp;
+           tags=shop&amp;autoToolExecution=false&amp;
+           conversationMemory=true&amp;storeFullResponse=true"/>
+  <loop doWhile="true">
+    <simple>${header.CamelOpenAIFinishReason} == 'tool_calls'</simple>
+    <log message="The model asks for ${body}"/>
+    <to uri="openai:tool-execution?tags=shop"/>
+    <to uri="openai:chat-completion?additionalBodyProperty.reasoning_effort=none&amp;
+             tags=shop&amp;autoToolExecution=false&amp;
+             conversationMemory=true&amp;storeFullResponse=true"/>
+  </loop>
+  <log message="${body}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:steps
       steps:
         - setProperty:
             name: originalPrompt
@@ -548,52 +346,47 @@ YAML::
         - to:
             uri: openai:chat-completion
             parameters:
+              additionalBodyProperty.reasoning_effort: none
+              tags: shop
               autoToolExecution: false
               conversationMemory: true
               storeFullResponse: true
-              mcpServer.api.transportType: streamableHttp
-              mcpServer.api.url: http://localhost:9090/mcp
         - loop:
             doWhile: true
             expression:
               simple:
                 expression: "${header.CamelOpenAIFinishReason} == 'tool_calls'"
             steps:
+              - log:
+                  message: "The model asks for ${body}"
               - to:
                   uri: openai:tool-execution
                   parameters:
-                    mcpServer.api.transportType: streamableHttp
-                    mcpServer.api.url: http://localhost:9090/mcp
+                    tags: shop
               - to:
                   uri: openai:chat-completion
                   parameters:
+                    additionalBodyProperty.reasoning_effort: none
+                    tags: shop
                     autoToolExecution: false
                     conversationMemory: true
                     storeFullResponse: true
-                    mcpServer.api.transportType: streamableHttp
-                    mcpServer.api.url: http://localhost:9090/mcp
         - log:
-            message: "Final answer: ${body}"
+            message: "${body}"
 ----
 ====
 
-NOTE: The `tool-execution` operation requires the `originalPrompt` exchange property (set via `setProperty` before the first call) and the `CamelOpenAIResponse` exchange property (set by `storeFullResponse=true`).
+The body of the log is an `Optional` of the OpenAI library, with the list of the calls in it: the name of each tool, and what the model filled in.
 
-[summary="When all tools of a batch have returnDirect=true, the tool result is the body and CamelOpenAIMcpReturnDirect is set; errors bypass it",summary-hash=8c59946e]
-=== returnDirect
+`tool-execution` needs all that is set here: the question in the property `originalPrompt`, `conversationMemory` and `storeFullResponse`. For an MCP server, repeat its settings on all three endpoints.
 
-MCP tools can declare `returnDirect=true` in their annotations. When *all* tools invoked in a single batch carry this flag, the component short-circuits: it returns the tool result directly as the exchange body without sending it back to the model for further processing.
+[discrete]
+== The exact rules
 
-This is useful for tools whose output is the definitive answer (e.g., a database lookup) and does not need LLM interpretation.
-
-The `CamelOpenAIMcpReturnDirect` header is set to `true` when this occurs, so downstream processors can distinguish tool-direct responses from LLM-generated ones.
-
-NOTE: Tool execution errors always bypass `returnDirect` — errors are sent back to the model for graceful handling.
-
-Route-based tools registered via the xref:components::ai-tool-component.adoc[ai-tool component] can also declare `returnDirect=true` on the `ai-tool` endpoint. Configure the OpenAI endpoint with the `tags` option to expose matching route tools alongside MCP tools; their annotations (including `returnDirect`) are honoured in the agentic loop the same way as MCP tool annotations.
+The rest of the page is for looking up.
 
 [summary="toolSearch=true hides searchable tools behind tool_search_tool; KEYWORD or VECTOR, toolSearchMaxResults, CamelOpenAIToolSearchSessionId sessions",summary-hash=f30ec924]
-=== Tool search
+== [[_tool_search]]Many Tools
 
 `toolSearch=true` is a visibility policy. Route tools with `searchable=false` stay in the initial model request. Route tools with `searchable=true`, and remote MCP tools that already passed the server, name, and provider filters, are omitted until the model calls the synthetic `tool_search_tool`. Route and MCP tools are ranked together. A match is sent with its full definition on the next model turn and is executed by the original route or MCP handler.
 
@@ -618,22 +411,56 @@ Enabling tool search does not skip MCP `tools/list`. It only reduces the definit
               toolSearchStrategy: KEYWORD
 ----
 
-[summary="CamelOpenAIToolIterations, CamelOpenAIMcpToolCalls, token headers; CamelOpenAIAgenticTrace property; AiEvent loop and tool call events",summary-hash=9465da13]
-=== MCP Tool Call Headers
+[summary="When all tools of a batch have returnDirect=true, the tool result is the body and CamelOpenAIMcpReturnDirect is set; errors bypass it",summary-hash=8c59946e]
+== [[_returndirect]]Give the Result of a Tool Directly
 
-The following headers are set after the agentic loop completes:
+MCP tools can declare `returnDirect=true` in their annotations. When *all* tools invoked in a single batch carry this flag, the component short-circuits: it returns the tool result directly as the exchange body without sending it back to the model for further processing.
 
-[cols="1,1,3"]
-|===
-| Header | Type | Description
+This is useful for tools whose output is the definitive answer (e.g., a database lookup) and does not need LLM interpretation.
 
-| `CamelOpenAIToolIterations` | Integer | Number of tool call iterations performed
-| `CamelOpenAIMcpToolCalls` | List<String> | Ordered list of tool names called during the loop
-| `CamelOpenAIMcpReturnDirect` | Boolean | `true` if the response came directly from a tool with `returnDirect`
-| `CamelOpenAIAgenticPromptTokens` | Long | Cumulative prompt tokens across all agentic loop iterations
-| `CamelOpenAIAgenticCompletionTokens` | Long | Cumulative completion tokens across all agentic loop iterations
-| `CamelOpenAIAgenticTotalTokens` | Long | Cumulative total tokens across all agentic loop iterations
-|===
+The `CamelOpenAIMcpReturnDirect` header is set to `true` when this occurs, so downstream processors can distinguish tool-direct responses from LLM-generated ones.
+
+NOTE: Tool execution errors always bypass `returnDirect` — errors are sent back to the model for graceful handling.
+
+Route-based tools registered via the xref:components::ai-tool-component.adoc[ai-tool component] can also declare `returnDirect=true` on the `ai-tool` endpoint. Configure the OpenAI endpoint with the `tags` option to expose matching route tools alongside MCP tools; their annotations (including `returnDirect`) are honoured in the agentic loop the same way as MCP tool annotations.
+
+[summary="parallelToolExecution=true runs one batch of tool calls concurrently; parallelToolTimeout, result order, failExchange, thread pool, stdio limits",summary-hash=e216b3be]
+== [[_parallel_tool_execution]]Tools at the Same Time
+
+The option applies to both the agentic loop and the `openai:tool-execution` operation.
+
+Notes:
+
+* Results are always fed back to the model in the order the model requested the tools, as required by the OpenAI API,
+  regardless of the order in which the tool calls complete.
+* A batch containing a single tool call is executed inline, without a thread hand-off.
+* `parallelToolTimeout` (milliseconds, default `0` = disabled) bounds the batch as a whole, so that one slow tool cannot
+  block it. A tool call that exceeds it is cancelled and then handled according to `toolExecutionErrorStrategy`. Leaving
+  it disabled is reasonable, because `mcpTimeout` already bounds each individual MCP request.
+* With `toolExecutionErrorStrategy=failExchange`, the sibling tool calls that were already dispatched are allowed to
+  complete before the exchange fails. Sequential execution instead abandons the remaining calls at the first failure.
+* The thread pool comes from Camel's `ExecutorServiceManager` and follows the default thread pool profile, so it is
+  visible over JMX and shut down with the `CamelContext`. When virtual threads are enabled
+  (`camel.main.virtualThreadsEnabled=true`), the pool automatically becomes a thread-per-task virtual thread executor and
+  the profile's pool sizes no longer apply — concurrency is then bounded by the profile's `maxQueueSize` instead.
+* `stdio` MCP servers multiplex all calls over a single child process, so the achievable parallelism there depends on
+  the server implementation. HTTP-based transports (`streamableHttp`, `sse`) benefit the most.
+
+[summary="conversationMemory=true stores tool call requests, tool results and the final answer in CamelOpenAIConversationHistory",summary-hash=a47fc913]
+== [[_conversation_memory_with_mcp_tools]][[_multi_turn_example]]Memory
+
+When `conversationMemory=true`, the full tool call chain is stored in the conversation history exchange property (`CamelOpenAIConversationHistory`). This includes:
+
+* Assistant messages containing tool call requests
+* Tool result messages with execution outputs
+* The final assistant text response
+
+This enables multi-turn agentic conversations where the model can reference previous tool interactions across exchanges.
+
+NOTE: When `systemMessage` is set and `conversationMemory` is enabled, the conversation history is reset. The memory is in an exchange property, so it is only there for one message of the route, unless you keep the property `CamelOpenAIConversationHistory` and set it again.
+
+[summary="CamelOpenAIToolIterations, CamelOpenAIMcpToolCalls, token headers; CamelOpenAIAgenticTrace property; AiEvent loop and tool call events",summary-hash=fc23f6e0]
+== Trace and Events
 
 The exchange property `CamelOpenAIAgenticTrace` holds a `List<AgenticIterationTrace>` with per-iteration
 breakdown: iteration number, tool calls (name, truncated arguments and results, duration, success flag),
@@ -648,179 +475,16 @@ interface, without depending on this component:
 * `OpenAIAgenticToolCallExecutedEvent` (an `AiEvent.ToolCallExecutedEvent`) — tool name, duration, success per tool call
 * `OpenAIAgenticLoopCompletedEvent` (an `AiEvent.AgentLoopCompletedEvent`) — iteration count, cumulative tokens, stop reason
 
-These events provide a lightweight integration point for future OpenTelemetry GenAI instrumentation.
+For tokens, metrics and traces of all AI components, see xref:others:ai-observability.adoc[AI Observability].
 
-[summary="conversationMemory=true stores tool call requests, tool results and the final answer in CamelOpenAIConversationHistory",summary-hash=b679e70e]
-=== Conversation Memory with MCP Tools
-
-When `conversationMemory=true`, the full tool call chain is stored in the conversation history exchange property (`CamelOpenAIConversationHistory`). This includes:
-
-- Assistant messages containing tool call requests
-- Tool result messages with execution outputs
-- The final assistant text response
-
-This enables multi-turn agentic conversations where the model can reference previous tool interactions across exchanges.
-
-[summary="Route with conversationMemory and an MCP server, then two turns passing CamelOpenAIConversationHistory; systemMessage resets history",summary-hash=99004f46]
-==== Multi-Turn Example
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:chat")
-    .to("openai:chat-completion?conversationMemory=true"
-        + "&mcpServer.api.transportType=streamableHttp"
-        + "&mcpServer.api.url=http://localhost:9090/mcp")
-    .to("mock:response");
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:chat
-      steps:
-        - to:
-            uri: openai:chat-completion
-            parameters:
-              conversationMemory: true
-              mcpServer.api.transportType: streamableHttp
-              mcpServer.api.url: http://localhost:9090/mcp
-        - log:
-            message: "${body}"
-----
-====
-
-With this route, a multi-turn conversation works as follows:
-
-._Java-only: ProducerTemplate test API with conversation history management_
-[source,java]
-----
-// Turn 1: the model calls the "add" tool and returns the result
-Exchange turn1 = template.request("direct:chat", e ->
-    e.getIn().setBody("Use the add tool to add 15 and 27"));
-// Response: "The result of adding 15 and 27 is 42."
-
-// Turn 2: carry forward the conversation history
-List<?> history = turn1.getProperty("CamelOpenAIConversationHistory", List.class);
-Exchange turn2 = template.request("direct:chat", e -> {
-    e.getIn().setBody("What numbers did you just add?");
-    e.setProperty("CamelOpenAIConversationHistory", history);
-});
-// Response: "I added 15 and 27." — the model remembers the tool interaction
-----
-
-The conversation history includes the full tool call chain from turn 1 (the assistant's tool call request, the tool result, and the final answer), so in turn 2 the model has complete context of what happened — including which tools were called and what they returned.
-
-NOTE: When `systemMessage` is set and `conversationMemory` is enabled, the conversation history is reset. This allows starting fresh conversations within the same route.
-
-[summary="mcpProtocolVersions restricts the MCP protocol versions advertised over Streamable HTTP, e.g. 2024-11-05; Java, XML, YAML",summary-hash=fd067a9e]
-=== MCP Protocol Version
-
-When using the Streamable HTTP transport, the component advertises MCP protocol versions during initialization. By default, the SDK's built-in versions are used. If your MCP server does not support the latest protocol version, you can restrict the advertised versions:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:chat")
-    .to("openai:chat-completion?model=gpt-6-luna"
-        + "&additionalBodyProperty.reasoning_effort=none"
-        + "&mcpServer.api.transportType=streamableHttp"
-        + "&mcpServer.api.url=http://localhost:9090/mcp"
-        + "&mcpProtocolVersions=2024-11-05,2025-03-26,2025-06-18");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:chat"/>
-  <to uri="openai:chat-completion?model=gpt-6-luna&amp;additionalBodyProperty.reasoning_effort=none&amp;mcpServer.api.transportType=streamableHttp&amp;mcpServer.api.url=http://localhost:9090/mcp&amp;mcpProtocolVersions=2024-11-05,2025-03-26,2025-06-18"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:chat
-      steps:
-        - to:
-            uri: openai:chat-completion
-            parameters:
-              model: gpt-6-luna
-              additionalBodyProperty.reasoning_effort: none
-              mcpServer.api.transportType: streamableHttp
-              mcpServer.api.url: http://localhost:9090/mcp
-              mcpProtocolVersions: "2024-11-05,2025-03-26,2025-06-18"
-----
-====
-
-[summary="mcpToolRefresh (default true) follows tools/list_changed; per-server refresh, toolNames reapplied, removed tools, pinned list on reconnect",summary-hash=43f6821e]
-=== Runtime Tool Refresh
+[summary="mcpToolRefresh (default true) follows tools/list_changed; per-server refresh, toolNames reapplied, removed tools, pinned list on reconnect",summary-hash=9972c101]
+== [[_runtime_tool_refresh]]When the Tools of a Server Change
 
 MCP servers may add, remove or change tools while they are running, and announce it with a `tools/list_changed`
 notification. When `mcpToolRefresh=true` (the default), the component subscribes to that notification and refreshes the
 tool list it advertises to the model, so a long-running route picks up server-side changes without being restarted.
 
-Set `mcpToolRefresh=false` to pin the tool list to whatever was listed when the endpoint started, for deployments that
-require a deterministic set of tools:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:chat")
-    .to("openai:chat-completion?model=gpt-6-luna"
-        + "&additionalBodyProperty.reasoning_effort=none"
-        + "&mcpToolRefresh=false"
-        + "&mcpServer.api.transportType=streamableHttp"
-        + "&mcpServer.api.url=http://localhost:9090/mcp");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:chat"/>
-  <to uri="openai:chat-completion?model=gpt-6-luna&amp;additionalBodyProperty.reasoning_effort=none&amp;mcpToolRefresh=false&amp;mcpServer.api.transportType=streamableHttp&amp;mcpServer.api.url=http://localhost:9090/mcp"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:chat
-      steps:
-        - to:
-            uri: openai:chat-completion
-            parameters:
-              model: gpt-6-luna
-              additionalBodyProperty.reasoning_effort: none
-              mcpToolRefresh: false
-              mcpServer.api.transportType: streamableHttp
-              mcpServer.api.url: http://localhost:9090/mcp
-----
-====
-
-Notes:
+Set `mcpToolRefresh=false` to keep the tools that were there at the start.
 
 * A refresh replaces only the tools of the server that sent the notification. Tools from the other configured servers are
   left untouched.
@@ -836,8 +500,8 @@ Notes:
   a tool the server added is not published. When the tools listed after the reconnect differ, a WARN is logged. A
   server that was unreachable at startup publishes the tools of its first listing.
 
-[summary="mcpReconnect (default true) reconnects, relists tools and retries a tool call once after a transport error; disable with false",summary-hash=121c6255]
-=== MCP Connection Recovery
+[summary="mcpReconnect (default true) reconnects, relists tools and retries a tool call once after a transport error; disable with false",summary-hash=0c582600]
+== [[_mcp_connection_recovery]]When the Connection Is Lost
 
 When `mcpReconnect=true` (the default), the component automatically recovers from MCP server connection failures. If a tool call fails with a transport error, the component:
 
@@ -848,70 +512,10 @@ When `mcpReconnect=true` (the default), the component automatically recovers fro
 
 This handles scenarios where an MCP server restarts, a network connection drops, or a stdio subprocess dies. If reconnection fails, the original transport error is propagated.
 
-Set `mcpReconnect=false` to disable automatic recovery:
+Set `mcpReconnect=false` to switch this off.
 
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:chat")
-    .to("openai:chat-completion?model=gpt-6-luna"
-        + "&additionalBodyProperty.reasoning_effort=none"
-        + "&mcpReconnect=false"
-        + "&mcpServer.api.transportType=streamableHttp"
-        + "&mcpServer.api.url=http://localhost:9090/mcp");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:chat"/>
-  <to uri="openai:chat-completion?model=gpt-6-luna&amp;additionalBodyProperty.reasoning_effort=none&amp;mcpReconnect=false&amp;mcpServer.api.transportType=streamableHttp&amp;mcpServer.api.url=http://localhost:9090/mcp"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:chat
-      steps:
-        - to:
-            uri: openai:chat-completion
-            parameters:
-              model: gpt-6-luna
-              additionalBodyProperty.reasoning_effort: none
-              mcpReconnect: false
-              mcpServer.api.transportType: streamableHttp
-              mcpServer.api.url: http://localhost:9090/mcp
-----
-====
-
-[summary="toolExecutionErrorStrategy and hallucinatedToolNameStrategy, failExchange or repromptModel; table of failure scenarios and behavior",summary-hash=47b9c9fa]
-=== Error Handling in the Agentic Loop
-
-Two endpoint options control what happens when a tool call fails:
-
-* **`toolExecutionErrorStrategy`** (default `failExchange`): controls what happens when a tool
-  execution throws an exception (including malformed tool arguments).
-  - `failExchange` -- propagates the exception to the Camel exchange so that standard Camel error
-    handling (`onException`, dead-letter channel) can process it. This is the safer default because
-    `repromptModel` sends raw exception messages (which may contain connection strings, hostnames,
-    or internal paths) to a third-party LLM provider.
-  - `repromptModel` -- catches the error, logs a WARN, and sends it back to the model as a tool
-    result so the model can attempt recovery.
-* **`hallucinatedToolNameStrategy`** (default `failExchange`): controls what happens when the
-  model requests a tool that does not exist in any configured MCP server.
-  - `failExchange` -- throws an `IllegalStateException`, failing the exchange immediately.
-  - `repromptModel` -- sends a corrective tool result listing the available tools so the model
-    can self-correct and retry with a valid tool name. The `maxToolIterations` option bounds
-    the number of retries.
+[summary="Table of failure scenarios: server unreachable at startup, transport error, isError, unknown tool, too many iterations, streaming",summary-hash=d0356e83]
+== What Happens in Each Case
 
 [cols="1,3"]
 |===
@@ -925,3 +529,18 @@ Two endpoint options control what happens when a tool call fails:
 | Max iterations exceeded | `IllegalStateException` is thrown with the tool call log
 | Streaming + MCP or route tools with autoToolExecution | Falls back to non-streaming (logged as INFO)
 |===
+
+[summary="mcpProtocolVersions restricts the MCP protocol versions advertised over Streamable HTTP, e.g. 2024-11-05; Java, XML, YAML",summary-hash=269a0618]
+== [[_mcp_protocol_version]]Protocol Versions
+
+When using the Streamable HTTP transport, the component advertises MCP protocol versions during initialization. By default, the SDK's built-in versions are used. `mcpProtocolVersions` takes a list with a comma between the versions, such as `2024-11-05,2025-03-26,2025-06-18`.
+
+[summary="transportType=sse with url of the SSE endpoint, /sse by default; how the message endpoint path sent by the server is resolved",summary-hash=aed61215]
+== [[_sse_transport_deprecated]]SSE
+
+The `url` is the URL of the SSE endpoint of the server, path included, for example
+`http://localhost:8080/sse` or `https://example.com/api/sse`. When the URL has no path, such as
+`http://localhost:8080`, the component uses `/sse`. The messages go to the endpoint that the server sends on the
+stream, resolved against the scheme, host and port of the URL. An absolute path, as the MCP SDK servers and
+quarkus-mcp-server send, works; a path-relative one such as `message?sessionId=...` from a server on `/custom/sse` goes
+to `/message`, while some other clients resolve it against the SSE URL (`/custom/message`).
