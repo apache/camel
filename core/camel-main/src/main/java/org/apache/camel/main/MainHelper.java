@@ -350,8 +350,9 @@ public final class MainHelper {
 
         PropertyConfigurer targetConfigurer = null;
         if (target instanceof Component component) {
-            // the component needs to be initialized to have the configurer ready
-            ServiceHelper.initService(target);
+            // the component needs to be built to have the configurer ready, but not initialized yet,
+            // as it may read its options when it is initialized
+            ServiceHelper.buildService(target);
             targetConfigurer = component.getComponentPropertyConfigurer();
         }
         if (targetConfigurer == null) {
@@ -362,8 +363,8 @@ public final class MainHelper {
 
         PropertyConfigurer sourceConfigurer = null;
         if (source instanceof Component component) {
-            // the component needs to be initialized to have the configurer ready
-            ServiceHelper.initService(source);
+            // the component needs to be built to have the configurer ready
+            ServiceHelper.buildService(source);
             sourceConfigurer = component.getComponentPropertyConfigurer();
         }
         if (sourceConfigurer == null) {
@@ -406,8 +407,9 @@ public final class MainHelper {
 
         boolean rc = false;
         if (configurer == null && target instanceof Component component) {
-            // the component needs to be initialized to have the configurer ready
-            ServiceHelper.initService(target);
+            // the component needs to be built to have the configurer ready, but not initialized yet,
+            // as it may read its options when it is initialized
+            ServiceHelper.buildService(target);
             configurer = component.getComponentPropertyConfigurer();
         }
 
