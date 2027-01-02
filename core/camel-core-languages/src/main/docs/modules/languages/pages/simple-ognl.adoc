@@ -153,7 +153,7 @@ YAML::
 ----
 ====
 
-[summary="Map and List indexing, quoted keys, nested functions as index, Map keys with a dot, last and last-1, size, array length, operators",summary-hash=3c99afae]
+[summary="Map and List indexing, quoted keys, nested functions as index, Map keys with a dot, last and last-1, size, array length, operators",summary-hash=9127c4a4]
 === Advanced OGNL examples
 
 It is also possible to index in `Map` or `List` types, so you can do:
@@ -221,6 +221,24 @@ safe operator to avoid the NPE as shown:
 ----
 simple("${body[foo]?.name}")
 ----
+
+The null safe operator can also be used before a key or an index (`?[key]`), when the `Map` or `List` to read from may be `null`:
+
+[source,java]
+----
+simple("${body.address?[city]}")
+simple("${header.order?[customer]?.name}")
+----
+
+When the value before the null safe operator is `null`, or the step after it gives `null`, then the rest of the expression
+is not evaluated, and the result is `null`.
+
+With `?[key]` the result is also `null` when the key is not there, when the index is out of range, and when the value is not
+a `Map` or `List`, such as a POJO: use `?.name` to read a property of a POJO. An index that is out of range before the
+operator, as in `${body[5]?.name}`, still fails.
+
+A name read with a dot must be there too: when a `Map` body may have no key `address`, use `${body[address]?[city]}`, as
+`${body.address?[city]}` fails.
 
 You can also access `List` types, for example, to get lines from the
 address you can do:

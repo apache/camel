@@ -844,6 +844,27 @@ whole and decimal numbers. A result that is a whole number is a `Long` as before
 The error for a value that is not a number says that simple has no arithmetic operators when the argument has one,
 such as `${round(3 * 12.5, 2)}`.
 
+=== camel-core - simple language: the null-safe operator covers a null on its left
+
+[.upgrade-impact-breaking]#Breaking#
+
+The null-safe operator now gives `null` when the value on its left is `null`, as documented for `?.`, and it can be used
+before a key (`?[key]`) anywhere in the expression:
+
+* `+${body[foo]?.name}+` gives `null` when the body has no key `foo`. Before, it failed with a
+  `RuntimeBeanExpressionException`. The same goes for a method that returns `null`, such as `+${body.get('foo')?.name}+`.
+* `+${header.order?[id]}+` reads the key `id` of the header `order`. Before, it gave `null` also when the key was there,
+  as it read a header named `order?`. A header whose name ends with a question mark is no longer found this way. The same
+  goes for variables and exchange properties.
+* `+${body.address?[city]}+` reads the key `city` when the address is a `Map`, and gives `null` when the address is `null`,
+  has no such key, or is not a `Map`. Before, it failed.
+* `+${body[${header.id}]}+`, with or without the operator, gives `null` when there is no header `id`. Before, it gave the
+  whole body, so `+${body[${header.id}]?.name}+` read `name` from the body itself. Now that also gives `null`, and
+  `+${body[${header.id}].name}+` fails.
+
+A route that relies on the failure, for example to reject a message without the key, must check for `null` instead.
+This also applies to the bean language, and to `method(..)` of a value builder in the Java DSL.
+
 === camel-core - the breadcrumb is kept on the exchange
 
 [.upgrade-impact-behavior]#Behavior change#
