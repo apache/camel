@@ -52,7 +52,7 @@ verify cannot read its class. A class whose name ends so counts too, such as the
 |===
 
 [[files]]
-[summary="Which files of a directory are read or left out, and the unread files that are limits of every route",summary-hash=2188e8f4]
+[summary="Which files of a directory are read or left out, and the unread files that are limits of every route",summary-hash=d58e30bc]
 == Which files are read
 
 A directory is read as the runtime of the project runs it, with all its subdirectories:
@@ -89,7 +89,7 @@ These are limits of every route:
 * a Java, XML or YAML file that is not UTF-8, even when it holds no route. UTF-16 without a byte order mark is not UTF-8
   either.
 
-When you give such a file by its name, verify stops with exit code 1.
+When you give a file by its name, and it cannot be read or is not UTF-8, verify stops with exit code 1.
 
 [[unread-files]]
 [summary="YAML files, classes that use the CamelContext, @Consume and @Produce members, Spring XML and other properties files stop the check of every route",summary-hash=b4cb0d6d]
