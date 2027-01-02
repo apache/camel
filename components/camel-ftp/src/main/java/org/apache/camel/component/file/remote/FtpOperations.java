@@ -649,6 +649,15 @@ public class FtpOperations implements RemoteFileOperations<FTPFile> {
         try {
             InputStream is = exchange.getIn().getHeader(FtpConstants.REMOTE_FILE_INPUT_STREAM, InputStream.class);
 
+            if (is instanceof DownloadStream download) {
+                if (download.released) {
+                    // the server replies only once to the download: another wait would block until soTimeout, or take the
+                    // reply to another command
+                    return;
+                }
+                download.released = true;
+            }
+
             if (is != null) {
                 try {
                     IOHelper.close(is);
@@ -1650,6 +1659,8 @@ public class FtpOperations implements RemoteFileOperations<FTPFile> {
         // the route can read the stream in another thread than the one that completes the file
         private volatile boolean endedOrFailed;
         private volatile boolean closed;
+        // guarded by the lock of the operations
+        private boolean released;
 
         private DownloadStream(InputStream in, String name) {
             super(in);

@@ -208,6 +208,34 @@ class FtpOperationsStreamDownloadTest {
         assertDoesNotThrow(() -> ftpOperations.releaseRetrievedFileResources(exchange));
     }
 
+    @Test
+    void testReleaseResourcesAgainReadsNoReply() throws IOException {
+        // the file is released before its done file is deleted, and again when it is moved or deleted: a second wait for
+        // a reply would block until soTimeout, or take the reply to another command
+        InputStream body = retrieveStream(new ByteArrayInputStream("content".getBytes()));
+        body.readAllBytes();
+        when(ftpClient.isConnected()).thenReturn(true);
+        when(ftpClient.completePendingCommand()).thenReturn(true);
+
+        ftpOperations.releaseRetrievedFileResources(exchange);
+        ftpOperations.releaseRetrievedFileResources(exchange);
+
+        verify(ftpClient).completePendingCommand();
+    }
+
+    @Test
+    void testReleaseResourcesAgainAfterAFailureReadsNoReply() throws IOException {
+        InputStream body = retrieveStream(new ByteArrayInputStream("content".getBytes()));
+        body.readAllBytes();
+        failCompletion();
+
+        assertThrows(GenericFileOperationFailedException.class,
+                () -> ftpOperations.releaseRetrievedFileResources(exchange));
+        assertDoesNotThrow(() -> ftpOperations.releaseRetrievedFileResources(exchange));
+
+        verify(ftpClient).completePendingCommand();
+    }
+
     /**
      * Retrieves the file, and returns the body, which is also the stream of the header.
      */

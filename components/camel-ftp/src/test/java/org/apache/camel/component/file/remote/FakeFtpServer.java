@@ -77,7 +77,7 @@ final class FakeFtpServer implements Closeable {
     private final AtomicInteger connectionIds = new AtomicInteger();
     private volatile Predicate<String> trigger;
     private volatile Stall stall = Stall.BEFORE_REPLY;
-    private volatile boolean cutDownloadsShort;
+    private volatile Predicate<String> cutDownloadsShort = path -> false;
     private volatile boolean closed;
 
     FakeFtpServer() throws IOException {
@@ -130,7 +130,12 @@ final class FakeFtpServer implements Closeable {
      * in the middle of the transfer.
      */
     void cutDownloadsShort() {
-        cutDownloadsShort = true;
+        cutDownloadsShort(path -> true);
+    }
+
+    /** As {@link #cutDownloadsShort()}, for the files with a matching path only. */
+    void cutDownloadsShort(Predicate<String> path) {
+        cutDownloadsShort = path;
     }
 
     /** Every open connection stops answering from now on. New connections are served. */
@@ -339,7 +344,7 @@ final class FakeFtpServer implements Closeable {
                 reply("550 No such file");
                 return;
             }
-            if (cutDownloadsShort) {
+            if (cutDownloadsShort.test(resolve(arg))) {
                 transfer(Arrays.copyOf(data, data.length / 2), "426 Connection closed, transfer aborted");
             } else {
                 transfer(data);

@@ -76,6 +76,19 @@ class FtpStreamDownloadNotReadToTheEndIT extends FtpServerTestSupport {
         awaitMoved("failed", "error");
     }
 
+    @Test
+    void unreadFileIsMovedAndItsDoneFileDeleted() throws Exception {
+        storeFiles("donefile");
+        Files.createFile(service.ftpFile("donefile/a.bin.done"));
+        Files.createFile(service.ftpFile("donefile/b.bin.done"));
+
+        context.getRouteController().startRoute("donefile");
+
+        awaitMoved("donefile", "done");
+        assertFalse(Files.exists(service.ftpFile("donefile/a.bin.done")));
+        assertFalse(Files.exists(service.ftpFile("donefile/b.bin.done")));
+    }
+
     /**
      * Two files, as the second one is downloaded with the connection on which the first download was closed early.
      */
@@ -115,6 +128,9 @@ class FtpStreamDownloadNotReadToTheEndIT extends FtpServerTestSupport {
                         .log("got ${file:name}");
                 from(ftp("partly", "move=done")).routeId("partly").autoStartup(false).noStreamCaching()
                         .process(e -> assertTrue(e.getIn().getBody(InputStream.class).read() >= 0));
+                from(ftp("donefile", "move=done&doneFileName=${file:name}.done")).routeId("donefile").autoStartup(false)
+                        .noStreamCaching()
+                        .log("got ${file:name}");
                 from(ftp("failed", "move=done&moveFailed=error")).routeId("failed").autoStartup(false).noStreamCaching()
                         .throwException(new IllegalStateException("Forced"));
             }

@@ -3948,6 +3948,22 @@ The ftp and ftps consumer cannot use `streamDownload=true` together with `stepwi
 `localWorkDirectory` is set. The consumer now fails at start with a message that says to set `stepwise=false`. Before,
 the route started, and each poll logged a WARN that the file could not be retrieved, so the route never processed a file.
 
+=== camel-ftp, camel-mina-sftp - streamDownload with doneFileName keeps the done file when the download fails
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With `streamDownload=true` and `doneFileName`, the ftp and ftps consumer now reads the reply of the server to the download
+before it deletes the done file. When the download failed, the file and its done file both stay, and the file is polled
+again. With `idempotent=true`, it is polled again only when the route failed, as otherwise the file is already in the
+idempotent repository. Before, the done file was deleted first, so the file was not polled again, and with
+`sendNoop=false` a file that the server had cut short was moved or deleted as if it were complete.
+
+The sftp and mina-sftp consumers now also keep the done file when the stream of the file cannot be closed, such as when
+the connection is lost. As before, the file is then not moved or deleted, but it is now polled again, also when the route
+has already processed it.
+
+With `preMove`, the done file is still deleted, as the file is no longer where it is polled from.
+
 === camel-ftp, camel-mina-sftp, camel-azure-files, camel-smb - activePortRange, reconnect attempts, sftp compression and other option fixes
 
 [.upgrade-impact-breaking]#Breaking#
