@@ -63,15 +63,17 @@ public class IgniteEventsConsumer extends DefaultConsumer {
         }
     };
 
-    public IgniteEventsConsumer(IgniteEventsEndpoint endpoint, Processor processor, IgniteEvents events) {
+    public IgniteEventsConsumer(IgniteEventsEndpoint endpoint, Processor processor) {
         super(endpoint, processor);
         this.endpoint = endpoint;
-        this.events = events;
     }
 
     @Override
     protected void doStart() throws Exception {
         super.doStart();
+
+        // the component has started its node by now, and a restarted component has a new one
+        events = endpoint.createIgniteEvents();
 
         List<Integer> ids = endpoint.getEventsAsIds();
         eventTypes = new int[ids.size()];
@@ -89,7 +91,10 @@ public class IgniteEventsConsumer extends DefaultConsumer {
     protected void doStop() throws Exception {
         super.doStop();
 
-        events.stopLocalListen(predicate, eventTypes);
+        if (events != null) {
+            events.stopLocalListen(predicate, eventTypes);
+            events = null;
+        }
 
         LOG.info("Stopped local Ignite Events consumer for events: {}.", Arrays.asList(eventTypes));
     }
