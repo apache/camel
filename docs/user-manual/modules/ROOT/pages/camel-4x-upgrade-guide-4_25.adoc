@@ -846,7 +846,7 @@ such as `${round(3 * 12.5, 2)}`.
 
 === camel-core - simple language: the null-safe operator covers a null on its left
 
-[.upgrade-impact-behavior]#Behavior change#
+[.upgrade-impact-breaking]#Breaking#
 
 The null-safe operator now gives `null` when the value on its left is `null`, as documented for `?.`, and it can be used
 before a key (`?[key]`) anywhere in the expression:
