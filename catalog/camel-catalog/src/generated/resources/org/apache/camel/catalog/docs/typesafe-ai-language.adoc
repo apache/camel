@@ -8,57 +8,12 @@
 :tabs-sync-option:
 :category: ai
 
-The TypeSafe AI language evaluates a plain-text question against selected exchange state using the
-xref:ROOT:typesafe-ai-component.adoc[TypeSafe AI component]. It returns a Boolean from the Noul probability
-and a configured threshold. Each evaluation makes a synchronous remote request, may incur token
-charges, and preserves the message body. Use the component producer for structured questions,
-Choice classification, Score rubrics, or batching multiple questions in one request.
+Write a yes or no question about a message directly into the route, and let https://docs.typesafe.ai/api[TypeSafe AI] answer it.
 
 include::partial$language-facts.adoc[]
 
-[summary="camel.language.typesafe-ai endpoint, threshold, uncertainty, uncertainty-policy and state with defaults; Spring Boot uses component properties",summary-hash=9b662374]
-== Configuration
-
-[source,properties]
-----
-camel.component.typesafe-ai.api-key={{env:TYPESAFE_API_KEY}}
-camel.component.typesafe-ai.model=jev-1.13.0
-camel.language.typesafe-ai.endpoint=typesafe-ai:refund
-camel.language.typesafe-ai.threshold=0.8
-camel.language.typesafe-ai.state=${body}
-----
-
-With Camel Main, all settings are configurable from properties; no predicate beans are needed. The expression
-text is only the question, never an endpoint URI or configuration. Credentials and transport
-settings belong to the component or selected endpoint.
-
-[cols="1,2,3",options="header"]
-|===
-| Language property | Default | Meaning
-| `endpoint` | `typesafe-ai:default` | URI of the managed TypeSafe AI endpoint.
-| `threshold` | Endpoint `threshold` (`0.5`) | Probability at or above this value matches outside the uncertainty band.
-| `uncertainty` | Endpoint `uncertainty` (`0`) | Half-width of the inclusive band around the threshold; zero disables it.
-| `uncertainty-policy` | Endpoint `uncertaintyPolicy` (`NonMatch`) | `NonMatch` returns false within the band; `Fail` raises `TypeSafeAiUncertainResultException`.
-| `state` | Endpoint `state` (`$\{body}`) | Simple expression selecting the state to send: text, a Map or a List. For a stream, bytes or another object, use `${bodyAs(String)}`.
-|===
-
-Prefix these properties with `camel.language.typesafe-ai.`. Unset language properties fall back to
-the selected endpoint's configuration, which inherits `camel.component.typesafe-ai.*` defaults.
-Threshold and both uncertainty-band boundaries must lie in [0,1]. For example, threshold
-`0.5` and uncertainty `0.125` make [0.375, 0.625] uncertain, including both boundaries.
-
-The catalog entry describes the generic expression model. Spring Boot's starter generator
-currently derives language configuration from those model options, so it needs separate
-support for TypeSafe AI's `camel.language.typesafe-ai.*` settings. For property configuration through the
-default `typesafe-ai:default` endpoint, use `camel.component.typesafe-ai.threshold`,
-`camel.component.typesafe-ai.uncertainty`, `camel.component.typesafe-ai.uncertainty-policy`, and
-`camel.component.typesafe-ai.state`, alongside the component credentials and transport settings.
-
-[summary="Filter and Choice examples in Java, XML and YAML; per-use settings through the Language SPI createPredicate array of endpoint, threshold, state",summary-hash=2db3e761]
-== Java, XML and YAML
-
-Use Camel's generic language expression. The same condition works in Filter, Choice, Validate
-and other EIPs accepting a predicate. A non-match retains that EIP's normal behavior.
+[summary="Filter and Choice examples in Java, XML and YAML; per-use settings through the Language SPI createPredicate array of endpoint, threshold, state",summary-hash=d6ef46b7]
+== [[_java_xml_and_yaml]]Example
 
 [tabs]
 ====
@@ -102,6 +57,59 @@ YAML::
                   uri: direct:refund-handler
 ----
 ====
+
+[source,properties]
+----
+camel.component.typesafe-ai.api-key = {{env:TYPESAFE_API_KEY}}
+----
+
+* The question works wherever a condition is allowed, for example in Filter, Choice and Validate
+* It is about the body, and the body stays as it is
+* Each time, the service is asked again, and this costs
+* When the service cannot be reached, the message fails. This is never a no
+
+For categories and numbers, or several questions in one call, use the xref:languages:semantic-language.adoc[Semantic] language or the xref:ROOT:typesafe-ai-component.adoc[component].
+
+[summary="camel.language.typesafe-ai endpoint, threshold, uncertainty, uncertainty-policy and state with defaults; Spring Boot uses component properties",summary-hash=9b662374]
+== [[_configuration]]Settings
+
+[source,properties]
+----
+camel.component.typesafe-ai.api-key={{env:TYPESAFE_API_KEY}}
+camel.component.typesafe-ai.model=jev-1.13.0
+camel.language.typesafe-ai.endpoint=typesafe-ai:refund
+camel.language.typesafe-ai.threshold=0.8
+camel.language.typesafe-ai.state=${body}
+----
+
+With Camel Main, all settings are configurable from properties; no predicate beans are needed. The expression
+text is only the question, never an endpoint URI or configuration. Credentials and transport
+settings belong to the component or selected endpoint.
+
+[cols="1,2,3",options="header"]
+|===
+| Language property | Default | Meaning
+| `endpoint` | `typesafe-ai:default` | URI of the managed TypeSafe AI endpoint.
+| `threshold` | Endpoint `threshold` (`0.5`) | Probability at or above this value matches outside the uncertainty band.
+| `uncertainty` | Endpoint `uncertainty` (`0`) | Half-width of the inclusive band around the threshold; zero disables it.
+| `uncertainty-policy` | Endpoint `uncertaintyPolicy` (`NonMatch`) | `NonMatch` returns false within the band; `Fail` raises `TypeSafeAiUncertainResultException`.
+| `state` | Endpoint `state` (`$\{body}`) | Simple expression selecting the state to send: text, a Map or a List. For a stream, bytes or another object, use `${bodyAs(String)}`.
+|===
+
+Prefix these properties with `camel.language.typesafe-ai.`. Unset language properties fall back to
+the selected endpoint's configuration, which inherits `camel.component.typesafe-ai.*` defaults.
+Threshold and both uncertainty-band boundaries must lie in [0,1]. For example, threshold
+`0.5` and uncertainty `0.125` make [0.375, 0.625] uncertain, including both boundaries.
+
+The catalog entry describes the generic expression model. Spring Boot's starter generator
+currently derives language configuration from those model options, so it needs separate
+support for TypeSafe AI's `camel.language.typesafe-ai.*` settings. For property configuration through the
+default `typesafe-ai:default` endpoint, use `camel.component.typesafe-ai.threshold`,
+`camel.component.typesafe-ai.uncertainty`, `camel.component.typesafe-ai.uncertainty-policy`, and
+`camel.component.typesafe-ai.state`, alongside the component credentials and transport settings.
+
+[summary="Choice in Java; createPredicate with an Object array for endpoint, threshold, uncertainty, policy and state",summary-hash=912d18c8]
+== Other Settings for One Question
 
 In a Choice it is a `when` like any other predicate:
 

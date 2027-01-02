@@ -269,7 +269,8 @@ class DocPagesExamplesTest {
             var predicate = catalog.validateLanguagePredicate(loader, "simple", text);
             String error = String.valueOf(expression.getError());
             boolean missing = error.contains("No language could be found")
-                    || error.matches("(?s).*No simple-function-factory/\\S+ service could be found in the classpath.*");
+                    || error.matches("(?s).*No simple-function-factory/\\S+ service could be found in the classpath.*")
+                    || error.matches("(?s).*function requires camel-\\S+ on the classpath.*");
             if (!expression.isSuccess() && !predicate.isSuccess() && !missing) {
                 answer.add(m.start(1) + ":" + text + " " + expression.getShortError());
             }

@@ -22,6 +22,8 @@
 ** xref:quickjs-language.adoc[QuickJS]
 ** xref:ref-language.adoc[Ref]
 ** xref:semantic-language.adoc[Semantic Evaluation]
+*** xref:others:semantic-audit.adoc[Audit and Monitoring]
+*** xref:others:semantic-rules.adoc[Declarations and Experts]
 ** xref:simple-language.adoc[Simple]
 *** xref:simple-advanced.adoc[Advanced Features]
 *** xref:simple-functions.adoc[Built-in Functions]

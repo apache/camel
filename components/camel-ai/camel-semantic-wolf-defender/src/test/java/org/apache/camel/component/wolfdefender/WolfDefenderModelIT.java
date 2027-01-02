@@ -18,6 +18,7 @@ package org.apache.camel.component.wolfdefender;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.Map;
 import java.util.Properties;
 
@@ -50,7 +51,7 @@ class WolfDefenderModelIT {
     }
 
     @Test
-    void pinnedModelMatchesPythonReferenceAndSupportsAutomaticDiscovery() throws Exception {
+    void pinnedModelMatchesPythonReferenceAndReadsItsDirectoryFromTheProperty() throws Exception {
         System.setProperty("DJL_OFFLINE", "true");
         System.setProperty("RUST_FLAVOR", "cpu");
         Path directory = model.getModelDirectory();
@@ -68,6 +69,9 @@ class WolfDefenderModelIT {
             Properties properties = new Properties();
             properties.setProperty("camel.wolf-defender.model-directory", directory.toString());
             context.getPropertiesComponent().setInitialProperties(properties);
+            WolfDefenderSemanticAdapter security = new WolfDefenderSemanticAdapter();
+            context.getRegistry().bind("security", security);
+            context.addService(security, true, true);
             SemanticEvaluations.get(context).replace("test", Map.of("injection", evaluation()));
             context.start();
             var expression = context.resolveLanguage("semantic").createExpression("ref:injection");
@@ -88,7 +92,11 @@ class WolfDefenderModelIT {
         System.setProperty("DJL_OFFLINE", "true");
         System.setProperty("RUST_FLAVOR", "cpu");
         String doc = Files.readString(Path.of("src/main/docs/semantic-wolf-defender.adoc"));
-        String yaml = doc.split("\\[source,yaml\\]\\R----\\R", 2)[1].split("\\R----", 2)[0];
+        String yaml = Arrays.stream(doc.split("\\[source,yaml\\]\\R----\\R"))
+                .skip(1)
+                .map(block -> block.split("\\R----", 2)[0])
+                .filter(block -> block.contains("name: security"))
+                .findFirst().orElseThrow();
         yaml = yaml.replace("/opt/models/wolf-defender-small", "\"{{wolf.directory}}\"");
         yaml += """
 

@@ -10,9 +10,45 @@
 
 *Since Camel {since}*
 
-This module exports typed assessment completion events and supported expert measurements from the
-xref:languages:semantic-language.adoc[Semantic language] to Micrometer. Add one dependency to bring
-both `camel-semantic` and `camel-micrometer` transitively, using the same version as Camel core:
+Count what your questions of the xref:languages:semantic-language.adoc[Semantic] language cost in time, and which answers come how often. The numbers go to your monitoring through Micrometer.
+
+[summary="BindToRegistry or configure() adds MicrometerSemanticMetrics with the MeterRegistry of Camel; camel run --observe; camel_semantic_ metrics in Prometheus",summary-hash=baddf4fd]
+== Example
+
+Add one listener before Camel starts. It uses the same `MeterRegistry` as all other numbers of Camel:
+
+._Java-only: the listener is a Java class_
+[source,java]
+----
+import io.micrometer.core.instrument.MeterRegistry;
+import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.component.micrometer.MicrometerConstants;
+import org.apache.camel.component.micrometer.MicrometerUtils;
+import org.apache.camel.semantic.micrometer.MicrometerSemanticMetrics;
+
+public class SemanticMetrics extends RouteBuilder {
+    public void configure() {
+        MeterRegistry registry = MicrometerUtils.getOrCreateMeterRegistry(
+            getContext().getRegistry(), MicrometerConstants.METRICS_REGISTRY_NAME);
+        getContext().getManagementStrategy()
+            .addEventNotifier(new MicrometerSemanticMetrics(registry));
+    }
+}
+----
+
+Then start the application with its metrics, and look at them:
+
+[source,bash]
+----
+camel run SemanticMetrics.java route.camel.yaml application.properties \
+  --observe --dep=camel:semantic-openai --dep=camel:semantic-micrometer
+curl -s http://localhost:9876/observe/metrics | grep camel_semantic
+----
+
+For example, `camel_semantic_results_total` has the number of each answer, and `camel_semantic_duration_seconds_count` how often a question was asked. No text of a message is in the metrics.
+
+[summary="Dependency camel-semantic-micrometer",summary-hash=8622a7f5]
+== Set It Up
 
 [source,xml]
 ----
@@ -23,12 +59,17 @@ both `camel-semantic` and `camel-micrometer` transitively, using the same versio
 </dependency>
 ----
 
+[discrete]
+== The exact rules
+
+The rest of the page is for looking up.
+
 `camel-semantic` itself has no Micrometer dependency. This integration has no routing endpoint of its own;
 adding the dependency does not automatically register a collector. Prometheus is not a runtime dependency
 of this module: supply the registry implementation used by your application.
 
 [summary="MicrometerSemanticMetrics event notifier with a MeterRegistry and score bounds; camel.semantic.* meters and tags; series limits; MeterFilter buckets",summary-hash=ab3d5ae9]
-== Register the collector
+== [[_register_the_collector]]The Listener and Its Metrics
 
 Register one listener before starting the context, passing the application's existing `MeterRegistry`:
 
@@ -117,7 +158,7 @@ means that a distribution may cover only part of the evaluated population. Colle
 that every event was delivered: the shared AI notification contract remains synchronous and best effort.
 
 [summary="SemanticMonitoringEvent gauge snapshots exported as camel.semantic.expert.value; allowed units and dimensions; NaN on invalid value; 100 identities",summary-hash=0ed8fec9]
-== Expert-published scalar gauges
+== [[_expert_published_scalar_gauges]]Numbers from the Expert Itself
 
 The same listener accepts `SemanticMonitoringEvent` snapshots with `kind=gauge`, a single finite numeric
 `values.value`, and an explicit unit of `1`, `ratio`, `bytes`, `seconds`, `milliseconds`, `nanoseconds`, `count`,
@@ -135,7 +176,7 @@ while an assessment completes. Unsupported kinds, units, shapes or dimensions in
 aggregated counts are not guessed to be deltas, and snapshot means are never converted to latency observations.
 
 [summary="PromQL examples for evaluation rates, failures, answers, p95 duration and collection loss; counter resets on restart; scrape interval; exemplars",summary-hash=06eafa5e]
-== Prometheus queries and lifecycle
+== [[_prometheus_queries_and_lifecycle]]Queries for Prometheus
 
 Expose the supplied registry through the runtime's normal metrics endpoint. Prometheus scrapes that endpoint and
 owns time-series retention; it does not depend on the Camel TUI being connected. Select a scrape interval that fits

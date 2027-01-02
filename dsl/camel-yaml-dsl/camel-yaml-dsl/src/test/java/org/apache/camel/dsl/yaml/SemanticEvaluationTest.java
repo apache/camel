@@ -242,7 +242,7 @@ class SemanticEvaluationTest extends YamlTestSupport {
         context.getRegistry().bind("security", new SecurityExpert());
         context.getRegistry().bind("decisions", new Classifier());
         String docs
-                = Files.readString(Path.of("../../../components/camel-ai/camel-semantic/src/main/docs/semantic-language.adoc"));
+                = Files.readString(Path.of("../../../components/camel-ai/camel-semantic/src/main/docs/semantic-rules.adoc"));
         String declarations = docs.substring(docs.indexOf("- semantic:"));
         declarations = declarations.substring(0, declarations.indexOf("----"));
         String route = docs.substring(docs.indexOf("- route:"));
