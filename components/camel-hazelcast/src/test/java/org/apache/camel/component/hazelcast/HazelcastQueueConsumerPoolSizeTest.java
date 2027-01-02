@@ -131,6 +131,14 @@ class HazelcastQueueConsumerPoolSizeTest extends CamelTestSupport {
         assertInstanceOf(PropertyBindingException.class, e.getCause());
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = { 0, -1 })
+    void poolSizeMustBePositive(int poolSize) {
+        ResolveEndpointFailedException e = assertThrows(ResolveEndpointFailedException.class,
+                () -> context.getEndpoint("hazelcast-queue:foo?queueConsumerMode=Poll&poolSize=" + poolSize));
+        assertInstanceOf(PropertyBindingException.class, e.getCause());
+    }
+
     private void enter() {
         mostRouting.accumulateAndGet(routing.incrementAndGet(), Math::max);
     }

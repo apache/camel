@@ -4237,7 +4237,8 @@ also has `hazelcastConfig` or `hazelcastConfigUri`, Camel still starts the insta
 consumer polled the cluster without a pause.
 * The `hazelcast-queue` consumer in poll mode now polls with `poolSize` threads. Before, it used a single thread whatever
 the value was. With a `poolSize` above 1, the items are now routed concurrently, and not always in the order of the
-queue. Remove the option to route them one at a time as before.
+queue. Remove the option to route them one at a time as before. A `poolSize` of 0 or less is now rejected when the
+endpoint is created, also in listen mode, which does not use the option.
 * The `put` and `putIfAbsent` operations of `hazelcast-map` now fail with an `IllegalArgumentException` when only one of
 the `CamelHazelcastObjectTtlValue` and `CamelHazelcastObjectTtlUnit` headers is set, and the operations on a key of
 `hazelcast-map`, `hazelcast-multimap` and `hazelcast-replicatedmap` when the `CamelHazelcastObjectId` header is missing.

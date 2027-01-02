@@ -205,7 +205,7 @@ public interface HazelcastQueueEndpointBuilderFactory {
          * The number of threads of the consumer in poll mode. Each thread polls
          * the queue and routes its items one at a time, so with more than 1
          * thread the items are routed concurrently, and not always in the order
-         * of the queue.
+         * of the queue. The value must be greater than 0.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -223,7 +223,7 @@ public interface HazelcastQueueEndpointBuilderFactory {
          * The number of threads of the consumer in poll mode. Each thread polls
          * the queue and routes its items one at a time, so with more than 1
          * thread the items are routed concurrently, and not always in the order
-         * of the queue.
+         * of the queue. The value must be greater than 0.
          * 
          * The option will be converted to a <code>int</code> type.
          * 

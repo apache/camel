@@ -39,7 +39,7 @@ public class HazelcastQueueConfiguration {
     @UriParam(label = "consumer", defaultValue = "1",
               description = "The number of threads of the consumer in poll mode. Each thread polls the queue and routes"
                             + " its items one at a time, so with more than 1 thread the items are routed concurrently, and"
-                            + " not always in the order of the queue.")
+                            + " not always in the order of the queue. The value must be greater than 0.")
     private int poolSize = 1;
 
     public long getPollingTimeout() {
@@ -77,9 +77,13 @@ public class HazelcastQueueConfiguration {
 
     /**
      * The number of threads of the consumer in poll mode. Each thread polls the queue and routes its items one at a
-     * time, so with more than 1 thread the items are routed concurrently, and not always in the order of the queue.
+     * time, so with more than 1 thread the items are routed concurrently, and not always in the order of the queue. The
+     * value must be greater than 0.
      */
     public void setPoolSize(int poolSize) {
+        if (poolSize <= 0) {
+            throw new IllegalArgumentException("Property poolSize must be a positive number, was " + poolSize);
+        }
         this.poolSize = poolSize;
     }
 }

@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.hazelcast;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 import com.hazelcast.client.HazelcastClient;
@@ -95,10 +97,14 @@ class HazelcastInstanceNameTest extends CamelTestSupport {
 
     @Test
     void unknownNameDoesNotStartAMember() {
-        int members = Hazelcast.getAllHazelcastInstances().size();
+        Set<HazelcastInstance> before = Hazelcast.getAllHazelcastInstances();
 
         unknownName("hazelcast-map:foo?hazelcastInstanceName=unknown");
-        assertEquals(members, Hazelcast.getAllHazelcastInstances().size());
+
+        // ignore the members that ran before: another test class in this JVM can stop them in the meantime
+        Set<HazelcastInstance> started = new HashSet<>(Hazelcast.getAllHazelcastInstances());
+        started.removeAll(before);
+        assertTrue(started.isEmpty(), () -> "Started: " + started);
     }
 
     @Test
