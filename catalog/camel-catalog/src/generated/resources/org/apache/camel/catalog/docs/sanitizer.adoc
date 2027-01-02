@@ -10,16 +10,18 @@
 
 *Since Camel {since}*
 
-The `camel-sanitizer` module is a checker for development and tests. It watches the calls of the steps of the routes
-of a running Camel application and reports, when it happens, that a processor breaks the contract of `AsyncProcessor`
-(a callback called twice, a processor that throws instead of calling its callback, or one that returns a value other
-than the one its callback is called with), that the commit of a consumer
-runs twice, never, or with the outcome of another exchange, or, in tests, that two threads use the same exchange at the
-same time. It also warns about a step whose callback has not come. It
-checks the code of Camel users as much as Camel's own: a custom `AsyncProcessor`, the producer or the consumer of a
-custom component, a bean. A test that runs a broken path fails with a report that names the step and the class.
+The `camel-sanitizer` module finds errors in processors, components and beans while your tests run. It watches each step
+of the routes, and reports when code breaks a rule of Camel, such as:
 
-It checks the paths the tests run; it does not find untested ones.
+* a processor calls its callback twice, or throws instead of calling it
+* the commit of a consumer runs twice, or never
+* two threads use the same exchange at the same time (in tests)
+
+It also warns about a step that does not call its callback, which is how a hung exchange looks.
+
+It checks your code as well as the code of Camel: a custom `AsyncProcessor`, the producer or consumer of a custom
+component, or a bean. A test that runs the broken code fails, with a report that names the step and the class. Code that
+no test runs is not checked.
 
 [IMPORTANT]
 ====
@@ -27,43 +29,379 @@ The sanitizer is for development and tests only. It stays off with profile `prod
 is on.
 ====
 
-[summary="Add camel-sanitizer in test scope for tests, or camel run --sanitizer (or --dep camel:sanitizer) for a dev run",summary-hash=d1e76890]
+[summary="Where to start: tests (@CamelSanitizer), existing tests in CI, camel run --sanitizer",summary-hash=3b8051e8]
 == Getting it
 
-Add the `camel-sanitizer` dependency, in test scope for tests (see <<_in_a_test,In a test>>), or with
-`camel run --sanitizer` (or `--dep camel:sanitizer`) for a run in development (profile `dev`, the default of
-`camel run`, switches it on; see <<_in_development,In development>>).
+[cols="2,3"]
+|===
+|You want to check |Do this
 
-[summary="The three rules: R1 callback called exactly once, R2 consumer commits run exactly once, R3 one thread at a time",summary-hash=d9248e66]
+|A test class
+|Add the `camel-sanitizer` dependency in test scope, and `@CamelSanitizer` to the class. See <<_in_a_test,In a test>>.
+
+|All tests, without changing them
+|Add the dependency, and run Maven with some options. See <<_in_ci,In CI>>.
+
+|Your routes in development
+|Use `camel run --sanitizer` (or `--dep camel:sanitizer`). See <<_in_development,In development>>.
+|===
+
+[summary="The three rules: R1 callback called exactly once, R2 consumer commits run exactly once, R3 one thread at a time; where each is on by default",summary-hash=70a95b38]
 == The rules it checks
 
-The sanitizer checks three rules in this version: R1, R2 and R3.
+[cols="1,3,1,2,2"]
+|===
+|Rule |What must hold |Check |On in a test |On with profile `dev`
 
-[summary="COMPLETED_TWICE, THREW_BEFORE_CALLBACK, THREW_AFTER_CALLBACK, CALLBACK_AFTER_THROW; plain Processor adapters; report format; StepListener",summary-hash=e998ff22]
-=== R1: the callback of a step is called exactly once
+|<<_r1_the_callback_of_a_step_is_called_exactly_once,R1>>
+|A step calls its callback exactly once, and does not throw
+|`callback`
+|yes
+|yes
 
-Each time the processor of a step is called (each attempt, also
-each redelivery of the error handler), its callback must be called exactly once, and `process(exchange, callback)` must
-not throw. A step is any node of a route with its node id (`to`, `process`, `split`, ...). It reports:
+|<<_r2_each_consumer_commit_runs_exactly_once_for_the_unit_of_work_that_owns_it,R2>>
+|Each commit of a consumer runs exactly once
+|`commit`
+|yes
+|no, as it costs more
 
-* *callback called twice* (`COMPLETED_TWICE`): the callback of a call is called a second time. The report is logged at
-the second call, before that call continues the exchange, with the thread and stack of the first call and of the second
-call.
-* *process threw before calling the callback* (`THREW_BEFORE_CALLBACK`): `process` throws and the callback has not been
-called. Camel catches this in most places and fails the exchange, but the processor still breaks the contract, and on
-older Camel versions the exchange hangs. The report names the exception. A processor that throws after it called its
-callback is reported too (`THREW_AFTER_CALLBACK`).
-* *callback called after process threw* (`CALLBACK_AFTER_THROW`): the callback comes after `process` threw. Camel then
-fails the exchange with what was thrown, and the callback and that failure race to continue the exchange.
+|<<_r3_one_thread_at_a_time,R3>>
+|One thread at a time uses an exchange
+|`threads`
+|yes
+|only the first part, without <<_accesses_that_overlap_in_time,overlaps>>
+|===
 
-An exception that a processor throws on through an outer step is reported once, at the step that threw it first.
+There is also a warning for a callback that does not come, see <<_still_pending,Still pending>>. Turn checks on and off
+with `camel.sanitizer.checks`.
 
-A plain `Processor` does not break the rule when it throws: the adapter Camel puts around it (`DelegateSyncProcessor`
-for `process(...)`, the bridge of `AsyncProcessorConverterHelper`, and the bean component for a bean that is a
-`Processor`) sets what it throws on the exchange, also an `Error` such as an `AssertionError` of a test, and then calls
-the callback. The exchange fails, and nothing is reported. A `VirtualMachineError` (such as an `OutOfMemoryError` or
-a `StackOverflowError`) is the exception: the adapter does not catch it, so it is thrown on after the callback, as in
-earlier versions, and is reported as thrown after the callback (`THREW_AFTER_CALLBACK`).
+A _step_ is any node of a route with its node id, such as `to`, `process` or `split`. A _violation_ is a broken rule.
+
+[summary="Test-scope dependency and @CamelSanitizer to fail tests on violations",summary-hash=4746f6fb]
+== In a test
+
+Add the dependency in test scope:
+
+[source,xml]
+----
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-sanitizer</artifactId>
+    <scope>test</scope>
+</dependency>
+----
+
+Then add `@CamelSanitizer` to the test class. This is the only change:
+
+[source,java]
+----
+@CamelSanitizer
+class PriceRouteTest extends CamelTestSupport {
+    ...
+}
+----
+
+A test now fails when one of its exchanges breaks a rule. This works with `camel-test-junit5`, `camel-test-junit6`,
+`@CamelMainTest`, and tests that use none of them, as it needs only JUnit Jupiter.
+
+[summary="Which test fails: the running test, the class for late violations, other contexts; first ten reports, suppressed exception; parallel classes, tests one at a time",summary-hash=738a2dc5]
+=== Which test fails
+
+[cols="1,1"]
+|===
+|When the violation happens |What fails
+
+|While a test runs
+|That test, after it ran
+
+|Between two tests or after the last one, such as a late second callback
+|The test class, at its end
+
+|In a context that is not tied to a test class: its class has ended, or it was built on another thread
+|The test classes that run at that time
+|===
+
+* The failure has the first violation, and the reports of the others, at most ten. When the test also fails by itself,
+the failure of the sanitizer is added as a suppressed exception.
+* The sanitizer checks the contexts that are built on the thread that runs the test class. Profile `prod` and
+`camel.sanitizer.enabled=false` still switch it off.
+* Test classes can run in parallel. The tests of one class must run one at a time, which is the default of JUnit.
+
+The annotation registers the JUnit extension `CamelSanitizerExtension`, in the package
+`org.apache.camel.sanitizer.junit`.
+
+[summary="@CamelSanitizer(overlapSampling = 0) for a test class whose timing breaks by the pauses of R3",summary-hash=d011cf72]
+=== A test that depends on timing
+
+In a test, R3 pauses a thread for a short time at 1 of 100 points (see <<_accesses_that_overlap_in_time,Accesses that
+overlap in time>>). When this breaks a test, such as one with a short timeout or a throttler, turn the pauses off for
+the class:
+
+[source,java]
+----
+@CamelSanitizer(overlapSampling = 0)
+class ThrottlerRouteTest extends CamelTestSupport {
+    ...
+}
+----
+
+The value of the annotation wins over `camel.sanitizer.overlapSampling`.
+
+[summary="@ExpectSanitizerViolation with the kinds and the step for a test that breaks a rule on purpose",summary-hash=f1b8310e]
+=== A test that breaks a rule on purpose
+
+Say which violation you expect. The test then fails when the violation is not reported, or when another one is:
+
+[source,java]
+----
+@Test
+@ExpectSanitizerViolation(value = Violation.THREW_BEFORE_CALLBACK, step = "process1")
+void aProcessorThatThrowsFailsTheExchange() { ... }
+----
+
+* The annotation can be used more than once. It can also list several kinds, and any of them is accepted. Do this for a
+processor that throws and calls its callback on another thread, as both orders are possible.
+* `step` is optional. Leave it out when the violation has no step, such as a commit that never ran.
+* The violation is not required when the sanitizer stayed off on purpose: with profile `prod`,
+`camel.sanitizer.enabled=false` or pooled exchanges.
+
+[summary="Run existing tests with JUnit extension autodetection and -Dcamel.sanitizer.enabled=true, no reruns; -Psanitizer",summary-hash=4bcfd763]
+== In CI
+
+A pipeline can check all existing tests without changing them. Add the test dependency, and run:
+
+[source,bash]
+----
+mvn test -Djunit.jupiter.extensions.autodetection.enabled=true \
+    -Djunit.jupiter.extensions.autodetection.include=org.apache.camel.sanitizer.junit.* \
+    -Dcamel.sanitizer.enabled=true -Dsurefire.rerunFailingTestsCount=0
+----
+
+Each test then fails on its first violation. The options do this:
+
+[cols="2,3"]
+|===
+|Option |Why
+
+|`junit.jupiter.extensions.autodetection.enabled`
+|JUnit finds the extension of the sanitizer by itself.
+
+|`junit.jupiter.extensions.autodetection.include`
+|JUnit does not turn on other extensions that are on the classpath.
+
+|`camel.sanitizer.enabled`
+|Switches the sanitizer on for each context of the run. Without it, the extension does nothing for a class without
+`@CamelSanitizer`.
+
+|`surefire.rerunFailingTestsCount=0`
+|No reruns. A violation that happens only sometimes would pass a rerun.
+|===
+
+* Surefire gives the `-D` options to the test JVM. With Gradle, use `systemProperty` in the `test` task.
+* `-Dcamel.sanitizer.overlapSampling=0` turns the pauses of R3 off for the run. A test class that sets its own value
+with `@CamelSanitizer(overlapSampling = ...)` keeps it.
+* In the Camel build, `mvn test -Psanitizer` in `core/camel-core` does the same.
+
+[summary="Reports of a CI run in target/camel-sanitizer/<test class>.txt or camel.sanitizer.reportDir, expected ones marked",summary-hash=7fe47eaf]
+=== The report files
+
+All violations of a run are written to `target/camel-sanitizer/<test class>.txt` in the module. The expected ones are
+marked with `(expected)`. Use the system property `camel.sanitizer.reportDir` for another directory. Without this
+property, there are files only when the module has a `target` directory.
+
+A file begins again once per JVM. So a rerun in the same JVM does not hide what the first attempt reported.
+
+[summary="camel run --sanitizer, camel get sanitizer and --report; checks R1 and R3 in dev; the columns of the list",summary-hash=a1d4c567]
+== In development
+
+Run your routes with the sanitizer, and list what it found:
+
+[source,bash]
+----
+camel run * --sanitizer
+camel run * --sanitizer --prop camel.sanitizer.checks=callback,commit,threads
+camel get sanitizer
+camel get sanitizer myapp --report
+----
+
+With profile `dev`, the default of `camel run`, the sanitizer checks R1 and the first part of R3. The second command
+turns R2 on, too. `camel.sanitizer.overlapSampling` turns on the second part of R3.
+
+Violations are logged at WARN when they happen. You can also see them with the Camel CLI:
+
+* `camel get sanitizer` lists the violations with rule, kind, route, step, processor and exchange. For R2 the processor
+is the class of the commit, and the step is the one that ran at that time, if any.
+* `--report` also shows the counts per rule and kind, the threads and stacks, and the still pending warnings. It says
+which rules are not checked.
+* `--json` gives both as JSON.
+
+An integration that has only still pending warnings is named on stderr.
+
+[summary="camel run --sanitizer --runtime=spring-boot switches it on for the run; refused with quarkus; Spring Boot and Quarkus applications with camel.sanitizer.enabled",summary-hash=e65b2be7]
+=== Spring Boot and Quarkus
+
+[cols="2,3"]
+|===
+|You use |What happens
+
+|`camel run --sanitizer --runtime=spring-boot`
+|Adds `camel-sanitizer` (there is no starter), and switches it on with `-Dcamel.sanitizer.enabled=true`, unless the
+profile is `prod`.
+
+|`camel run --sanitizer --runtime=quarkus`
+|Refused for now, as there is no Camel Quarkus extension.
+
+|Your own application
+|Set `camel.sanitizer.enabled=true` in the application properties. The sanitizer needs only the `CamelContext`, so this
+should work. But it is tested only with plain contexts, `CamelTestSupport` and `@CamelMainTest`.
+|===
+
+[summary="camel debug --sanitizer sets camel.sanitizer.pendingTimeout=0, so a breakpoint gives no still pending warnings",summary-hash=647acfc1]
+=== With the debugger
+
+With `camel debug --sanitizer` or `camel.debug.enabled=true`, `camel run` sets `camel.sanitizer.pendingTimeout=0`,
+unless you set it. An exchange at a breakpoint would otherwise be reported as still pending after a minute. The other
+checks stay on.
+
+[summary="The sanitizer developer console: option report, JSON fields enabled, checks, calls, total, rules, kinds, violations, pendingCalls; only over HTTP when switched on",summary-hash=27b2ea9e]
+=== The developer console
+
+The `sanitizer` developer console has the same information. As text, it is the report that is also logged when the
+context stops, and then the still pending warnings. It only reads. As JSON it has:
+
+[cols="1,3"]
+|===
+|Field |Meaning
+
+|`enabled`, `reason` |If the sanitizer is on, and why not
+|`checks` |The checks that run, as in `camel.sanitizer.checks`
+|`calls`, `commits` |How many calls of steps were checked, and how many commits were followed (with R2)
+|`total` |How many violations there were, also those that are counted but not listed
+|`rules`, `kinds` |The counts per rule and per kind
+|`violations` |Each with `rule`, `kind`, `title`, `exchangeId`, `routeId`, `stepId`, `processor` and `report`
+|`pendingCalls`, `stillPending` |How many calls are pending now, and how many warnings there were
+|`stillPendingWarnings` |The first 1000 warnings, as logged
+|===
+
+With the option `report=false` (the default is `true`), the JSON has no `report` and no `stillPendingWarnings`.
+
+WARNING: The message of an exception can have data of a message. So use the console only in development. It is served
+over HTTP only when the developer consoles are on (with Camel Main, `camel.management.devConsoleEnabled=true`, which is
+an `insecure:dev` option). The Camel CLI does not need HTTP.
+
+[summary="On with profile dev, camel.sanitizer.enabled=true or @CamelSanitizer, never with prod; not with pooled exchanges; Sanitizer.get Java API",summary-hash=c4c72d8e]
+== Switching it on
+
+The sanitizer needs its JAR on the classpath. Then the profile, `camel.sanitizer.enabled` and `@CamelSanitizer` decide:
+
+[cols="2,1,1,1"]
+|===
+|Profile |`camel.sanitizer.enabled` not set |`true` |`false`
+
+|`dev` |on |on |off
+|no profile, in a test with `@CamelSanitizer` |on |on |off
+|no profile |off |on |off
+|`prod` |off |off |off
+|===
+
+* When it is on, it logs a WARN that says so. In tests it does this once per JVM.
+* It starts before the routes are created. A route that was created without the sanitizer is not checked.
+* It does not support pooled exchanges (`exchangeFactory=pooled`, deprecated, or only a pooled processor exchange
+factory). It then stays off and logs a WARN.
+
+[summary="Violations logged at WARN when they happen, the report when the context stops, at most 1000 listed, Sanitizer.get(camelContext)",summary-hash=3424bbfd]
+=== What is logged
+
+* Each violation is logged at WARN when it happens.
+* When the context stops, the report is logged if there was a violation or a still pending warning: the counts per kind
+and one line per violation at WARN, and the full reports at DEBUG.
+* After 1000 violations in a context, the others are only counted. They still fail the test that runs at that time. A
+WARN says so.
+
+In Java, `Sanitizer.get(camelContext)` gives the violations.
+
+[summary="camel.sanitizer.enabled, checks, stackDepth, pendingTimeout, reportOnShutdown, overlapSampling, overlapWindow",summary-hash=6aa3eebf]
+== Options
+
+The options are camel-main options (`SanitizerConfigurationProperties`), such as `camel.sanitizer.enabled`. The
+sanitizer reads them from the properties component.
+
+[cols="2,1,4"]
+|===
+|Option |Default |Description
+
+|`camel.sanitizer.enabled` |`false` (`true` with profile `dev` or `@CamelSanitizer`) |Switch the sanitizer on. Ignored
+with profile `prod`.
+|`camel.sanitizer.checks` |`callback,threads` (`callback,commit,threads` in a test) |The checks to run, separated by
+commas: `callback` (R1), `commit` (R2) and `threads` (R3). `none` turns all off. An empty value is the default. An
+unknown check stops the application from starting.
+|`camel.sanitizer.stackDepth` |`32` |How many frames of each stack a report has. `0` keeps only the name of the thread,
+which costs least.
+|`camel.sanitizer.pendingTimeout` |`60s` |How long nothing happens in an exchange before the <<_still_pending,Still
+pending>> warning, such as `60s` or `500` (milliseconds). `0` turns the warning off. It needs the `callback` check.
+|`camel.sanitizer.reportOnShutdown` |`true` |Log the report when the context stops, if there was a violation or a still
+pending warning, and the calls that are still pending then.
+|`camel.sanitizer.overlapSampling` |`0` (`100` in a test) |R3 looks for overlaps at every Nth point, and pauses the
+thread there. `0` is off. It needs the `threads` check.
+|`camel.sanitizer.overlapWindow` |`1ms` |How long a thread pauses at such a point, such as `1ms` or `5` (milliseconds).
+More than `0`.
+|===
+
+[summary="stackDepth costs most: benchmark of 32, 8 and 0; lock of the pending table and of R2 that can hide races in parallel splits",summary-hash=b2e84546]
+=== Make it faster
+
+The stack of the first callback costs most, as it is taken at each call of a step. A lower `stackDepth` makes the tests
+faster, and changes their timing less. The report then has fewer frames.
+
+In a benchmark on one machine, with a route of 6 steps:
+
+[cols="1,3"]
+|===
+|`stackDepth` |Time per message
+
+|`32` (default) |About 15 times as long as with `0`
+|`8` |About half as long as with `32`
+|`0` |Still slower than without the sanitizer
+|===
+
+[[_races_in_a_parallel_split]]
+When you look for a race between the parts of a split, multicast or recipient list with `parallelProcessing()`, set
+these options:
+
+[source,properties]
+----
+camel.sanitizer.pendingTimeout = 0
+camel.sanitizer.checks = callback,threads
+----
+
+The still pending warning and R2 use a lock that the threads of the parts share. The lock puts the threads in an order,
+which can hide the race. With these options the lock is not used.
+
+[summary="Kinds COMPLETED_TWICE, THREW_BEFORE_CALLBACK, THREW_AFTER_CALLBACK, CALLBACK_AFTER_THROW with an example report and how to read it",summary-hash=e8d8ccf5]
+== R1: the callback of a step is called exactly once
+
+Each time a step is called, also at a redelivery, its processor must call the callback exactly once.
+`process(exchange, callback)` must not throw.
+
+[cols="2,3"]
+|===
+|Kind |What happened
+
+|callback called twice (`COMPLETED_TWICE`)
+|The callback was called a second time. It is reported before the second call goes on with the exchange.
+
+|process threw before calling the callback (`THREW_BEFORE_CALLBACK`)
+|`process` threw, and the callback was not called. Camel catches this in most places and fails the exchange. On older
+Camel versions the exchange hangs.
+
+|process threw after calling the callback (`THREW_AFTER_CALLBACK`)
+|`process` called the callback, and then threw.
+
+|callback called after process threw (`CALLBACK_AFTER_THROW`)
+|The callback came after `process` threw. Both try to go on with the exchange: the callback, and Camel with the failure.
+|===
+
+An exception that goes through several steps is reported once, at the step that threw it first.
 
 A report looks like this:
 
@@ -81,51 +419,43 @@ Exchange sanitizer: callback called twice (R1)
   Usual fix: let only the first path call the callback (for example with a compareAndSet on the outcome).
 ----
 
-The processor named is the one of the step, looking through the delegates Camel puts around a processor (such as the one
-that `process(...)` uses for an `AsyncProcessor` that is not a `Service`); for `bean(...)` it is the class of the bean,
-not Camel's `BeanProcessor`. For a step that sends to an endpoint, such as
-`to`, that is Camel's `SendProcessor`, and the report adds the endpoint (its URI, sanitized, and its class), as the
-producer that broke the rule is behind it. The stacks start at the code that called the callback, or at what threw, so
-they show the class of the producer or the bean. The report holds ids, names, threads, stacks, and the class and message
-of an exception; never bodies or headers. An exception message can carry message data, so the report is for development.
+[summary="The processor, endpoint and stacks named in a report; bean class, SendProcessor; no bodies or headers, but exception messages",summary-hash=4bb96bb0]
+=== What the report names
 
-The check is at the processor of each step, below the error handler of the step, as the step listener SPI of camel-core
-sees it (see `StepListener`). A processor that is not a step, such as the producer of a recipient of a recipient list,
-is seen through its step. An `InterceptStrategy` can hide part of the call: `intercept()` calls the processor later, so
-its own return or throw is not seen, and a strategy that returns a plain `Processor` makes a second callback of an
-asynchronous processor go to the await manager, not to the sanitizer.
+[cols="1,2"]
+|===
+|Step |Named as processor
 
-[summary="WARN for a hung exchange after camel.sanitizer.pendingTimeout (60s): parts of splits, chaos delays, striped table of 10000 calls, event notifier",summary-hash=82c0092d]
+|`process(...)` |Your processor
+|`bean(...)` |The class of the bean
+|`to` and other sends |Camel's `SendProcessor`. The report also has the endpoint: its URI without secrets, and its class
+|===
+
+The stacks start at the code that called the callback, or that threw. So they show the class of the producer or the
+bean.
+
+The report has ids, names, threads, stacks, and the class and message of an exception. It never has bodies or headers.
+But the message of an exception can have data of a message, so use the reports only in development.
+
+[summary="A plain Processor or bean that throws is no violation; VirtualMachineError; recipients of a recipient list; InterceptStrategy hides calls",summary-hash=c6df4862]
+=== What is not reported
+
+* *A plain `Processor` that throws*. This is allowed, also for an `Error` such as an `AssertionError`, and for a bean
+that is a `Processor`. Camel sets the exception on the exchange and calls the callback. Only a `VirtualMachineError`,
+such as an `OutOfMemoryError`, is reported (`THREW_AFTER_CALLBACK`).
+* *A processor that is not a step*, such as the producer of one recipient of a recipient list. It is seen only through
+its step.
+* *Some calls behind an `InterceptStrategy`*. `intercept()` calls the processor later, so what the processor returns or
+throws is not seen. With a strategy that returns a plain `Processor`, a second callback of an asynchronous processor is
+not seen.
+
+[summary="WARN for a hung exchange after camel.sanitizer.pendingTimeout (60s): what it says, example, later callbacks, never fails a test",summary-hash=c639e2e9]
 === Still pending
 
-A call whose callback has not come is not a violation, as a slow endpoint looks the same, but it is what a hung
-exchange shows. When nothing happened in an exchange for `camel.sanitizer.pendingTimeout` (default `60s`: no call of a
-step, no return, throw or callback, also in its parts), the sanitizer logs a WARN with its innermost pending call: the
-step whose callback the exchange waits for, whether `process` returned, threw or has not returned yet (then with the
-stack of the thread that is still in it), and the enclosing calls that wait for it. The parts of an exchange are the
-correlated copies that a split, multicast, recipient list, enrich, kamelet, circuit breaker or a `to("kamelet:...")`
-step of it waits for: a copy that carries the id of the exchange as its correlation id while such a step is the
-innermost pending call of the exchange. Other copies, such as the one a `seda` producer queues, are exchanges of their
-own (unless the producing exchange is already in such a step when the copy starts). So a long split, or a
-`to("direct:...")` whose route is still busy, is not reported, and a step inside them that does not call back is. An
-exchange is not reported while it waits for its parts and they still have pending calls. Each call is reported once;
-if its callback comes later, an INFO line says after how long. A call that threw stays pending until its callback
-comes or the exchange is done (Camel catches the throw and fails the exchange; on older Camel versions the exchange
-hung there). The parts of a split with `shareUnitOfWork()` have no done event of their own: what they threw goes when
-their exchange is done. A call of a part that has not called back stays when its exchange is done, and is reported:
-the part may hang after the step that waited for it gave up, such as a split with a `timeout`. A recipient of a
-recipient list is not a step: a producer of a recipient that does not call back shows as the recipient list step still
-pending. Steps that wait on purpose for longer than the timeout are reported too: a delay or a throttle, a redelivery
-delay, a `pollEnrich` that waits, a processor that waits for something, or one that sends with a `ProducerTemplate` and
-waits for the reply. So are steps that wait for an exchange copy of their own, as the consumer side works on that copy,
-not on a part: a request-reply `to` over `seda` or `vm` whose consumer is slow but still making progress, and an
-`aggregate` step whose completion runs the aggregated exchange synchronously in the caller. A chaos `delay` on a step
-(a `step=` rule of camel-chaos), or at the entry of a route (a `route=` rule), runs before the step is called, so a
-delay longer than `pendingTimeout` shows up at the enclosing step that waits (such as a split, or the `to` of the
-calling route), and not at all at the top level of a route. A `delay` of an `endpoint=` or `component=` rule at a send
-(`at=send`) runs inside the send, so it shows at that `to` step. At a poll (`at=poll`) there is no exchange yet, so it
-is not seen; at the send of a dead letter channel (`at=dlq`) the error handler runs it after the failed step called
-back, so it shows like a `step=` delay.
+A step that does not call its callback makes the exchange hang. This is a warning and not a violation, as a slow
+endpoint looks the same. It never fails a test.
+
+The warning is logged at WARN when nothing happened in an exchange for `camel.sanitizer.pendingTimeout` (default `60s`):
 
 [source,text]
 ----
@@ -137,65 +467,112 @@ Exchange sanitizer: callback still pending (R1, a warning)
   The callback of process(exchange, callback) must be called exactly once (see AsyncProcessor). This is a warning, not a violation: a slow endpoint looks the same (camel.sanitizer.pendingTimeout=60000 ms).
 ----
 
-The warnings never fail a test, and are not charged to it. When the context stops, the calls still pending then are
-listed at WARN (with `reportOnShutdown`), and the report on shutdown counts the warnings. The pending calls are kept in
-a table that holds ids and names, not the exchanges, with a bound of 10000 calls. The table is split in stripes, each
-with its own lock (twice the number of processors, rounded up to a power of two, at most 32), so routing threads that
-work on unrelated exchanges do not wait for each other; an exchange, its parts and the copies made from it while it is
-in the table are in one stripe. Each stripe has a share of the bound (10000 divided by the number of stripes), and the
-share is soft: a stripe past it drops its oldest calls only while all the stripes together hold more than 10000, so an
-asynchronous parallel split with many parts in flight is still watched. When calls are dropped, one WARN says that the
-checks are incomplete, and the report counts the calls dropped. The timeout is measured with `System.nanoTime()`, not
-with the time source of camel-test-dst, so a virtual clock does not stretch it.
+It says:
 
-To know when an exchange is done, the sanitizer adds an event notifier of the exchanges completed and failed (one
-notifier, shared with R2, which needs it too), so with the sanitizer on the exchange events of the context are fired
-(and the notifier is listed with the others, also in JMX). A pending timeout of `0` turns the warning off, and with it
-the table and the list when the context stops (and the notifier, unless R2 is checked). The warning follows the
-callbacks of R1, so with `camel.sanitizer.checks=commit` only it is off too.
+* which step the exchange waits for. This is the innermost one.
+* if `process` returned, threw, or has not returned yet. In the last case it has the stack of the thread.
+* which steps around it wait, too
 
-The parts of a split, multicast or recipient list are in the stripe of their exchange. With `parallelProcessing()`, the
-threads that run the parts therefore take the same lock of the table at each step call, return and callback. The lock is
-held briefly, but it costs more when the parts run on several threads, and it orders those threads, which can hide a
-race between parts that is not synchronized otherwise. To hunt races between the parts of a parallel split, set
-`camel.sanitizer.pendingTimeout=0`: the other checks of R1 stay on, and the table and its lock are not used. R2 takes
-one lock of its records of the context when an exchange or a part gets its unit of work, at each add, handover and run
-of an on completion, and when an exchange is done; in a test, where R2 is on by default, set
-`camel.sanitizer.checks=callback,threads` as well to leave that out too.
+Each call is reported once. When its callback comes later, an INFO line says after how long. When the context stops, the
+calls that are still pending are listed at WARN (with `reportOnShutdown`).
 
-[summary="Consumer commits: COMMIT_RUN_TWICE, COMMIT_HANDED_OVER_BY_OTHER_EXCHANGE, COMMIT_HANDED_OVER_TWICE, COMMIT_NEVER_RUN; on by default in tests",summary-hash=cb4e4fc5]
-=== R2: each consumer commit runs exactly once, for the unit of work that owns it
+[summary="Steps that wait on purpose and are reported after the timeout: delay, throttle, pollEnrich, ProducerTemplate, seda request-reply, aggregate",summary-hash=75025178]
+==== Steps that wait on purpose
 
-R2 is checked by default only in a test (a CamelContext built on a thread the JUnit extension marked); elsewhere, such
-as with `camel run` or profile `dev`, `camel.sanitizer.checks=callback,commit,threads` turns it on.
+A step that waits longer than the timeout is also reported, when it does so on purpose:
 
-A _commit_ is the on completion (`Synchronization`) that a consumer adds to the exchange before it routes it
-(`exchange.getExchangeExtension().addOnCompletion(...)`), to commit or roll back its message when the exchange is done,
-such as the file consumer moving or deleting the file. In the sanitizer, the commits of an exchange are the on
-completions it holds when it gets the unit of work created for it; on completions added later (such as by the tracer,
-or a route `onCompletion`) are not commits. A commit can move: it is handed over to a copy that is routed on its own
-(such as an `InOnly` exchange sent to `seda`), and then runs when the copy is done, with the outcome of the copy. The
-rule, as the Javadoc of `Synchronization` states it: each add of a commit runs `onComplete` or `onFailure` exactly once,
-where it is held at the end, and while it is in a unit of work it moves only by a handover of the exchange that unit of
-work was created for. It reports:
+* a delay, a throttle or a redelivery delay
+* a `pollEnrich` that waits for a message
+* a processor that waits for something, or that sends with a `ProducerTemplate` and waits for the reply
+* a request-reply `to` over `seda` or `vm` with a slow consumer
+* an `aggregate` step that routes the completed exchange itself, in the thread of the caller
 
-* *commit ran a second time* (`COMMIT_RUN_TWICE`): the commit runs again, such as when the `done` of a unit of work is
-called twice, or when it is run where it was handed over from and again by the copy it was handed over to. It is
-reported at the second run, before it runs, with the thread and stack of the first run and of the second.
-* *commit handed over by an exchange its unit of work was not created for* (`COMMIT_HANDED_OVER_BY_OTHER_EXCHANGE`):
-an exchange that uses the unit of work of another exchange hands its commit over, such as a part of a split that shares
-the unit of work of its parent and is sent to `seda` (CAMEL-26576). The commit would then run with the outcome of the
-copy, not of the exchange of the consumer. It is reported at the handover, with the step that runs on that thread (such
-as the `to` step that sends to `seda`).
-* *commit handed over twice* (`COMMIT_HANDED_OVER_TWICE`): a commit is handed over again from a unit of work it has
-already left, such as by two parts that share it and hand over at the same time (CAMEL-26569), with the stacks of both
-handovers.
-* *commit never ran* (`COMMIT_NEVER_RUN`): the exchange its unit of work was created for is done (its completed or
-failed event), and the commit was neither run, handed over nor taken out of the unit of work; or the `CamelContext`
-stopped while the commit waited in a copy that was never routed (such as a copy in a `seda` queue that has no consumer).
+Set a longer `camel.sanitizer.pendingTimeout`, or ignore the warning.
 
-A report of R2 looks like this (a split with `shareUnitOfWork` before CAMEL-26576, where a part sent to `seda` took
-the commit of the file):
+[summary="Splits, multicasts, direct calls: no warning while a part makes progress; recipients, shareUnitOfWork, split with a timeout; seda copies on their own",summary-hash=ff51982b]
+==== Splits and other steps with parts
+
+Some steps wait for copies of the exchange, their _parts_: a split, multicast, recipient list, enrich, kamelet or
+circuit breaker.
+
+* A long split, or a `to("direct:...")` whose route is busy, is not reported. A step inside it that does not call back
+is.
+* A copy that the exchange does not wait for, such as one in a `seda` queue, is an exchange of its own.
+* A recipient of a recipient list is not a step. When its producer does not call back, the recipient list is reported.
+* A part that hangs is also reported when the step stopped waiting for it, such as a split with a `timeout`.
+* A call that threw is pending until its callback comes or the exchange is done. With `shareUnitOfWork()`, a part is
+done when the whole exchange is done.
+
+[summary="Where a delay of camel-chaos shows as still pending: step=, route=, at=send, at=poll, at=dlq",summary-hash=455c3e3b]
+==== With a delay of camel-chaos
+
+A `delay` of xref:others:chaos.adoc[camel-chaos] that is longer than the timeout shows at another step, as it can run
+before the step is called:
+
+[cols="2,3"]
+|===
+|The delay |Where the warning is
+
+|At a step (`step=`), at the entry of a route (`route=`), or at the send of a dead letter channel (`at=dlq`)
+|At the step around it that waits, such as a split or the `to` of the calling route. At the top level of a route there
+is no warning
+
+|At a send (`at=send`, of a rule with `endpoint=` or `component=`)
+|At the `to` step
+
+|At a poll (`at=poll`)
+|No warning, as there is no exchange yet
+|===
+
+[summary="Bound of 10000 pending calls with a WARN, events fired and a notifier in JMX, real clock with camel-test-dst, off without the callback check",summary-hash=706fdbae]
+==== Limits of the warning
+
+* At most 10000 pending calls are followed. After that the oldest ones are dropped. One WARN says that the checks are
+incomplete, and the report has the number of dropped calls.
+* The timeout uses the real clock, also with the virtual time of camel-test-dst.
+* The sanitizer adds an event notifier, so the context fires the events of exchanges. You can see the notifier in JMX.
+R2 uses it, too.
+* `camel.sanitizer.pendingTimeout=0` turns the warning off. Without the `callback` check it is off, too.
+* To find races in a parallel split, turn it off, see <<_races_in_a_parallel_split,Make it faster>>.
+
+[summary="Consumer commits: kinds COMMIT_RUN_TWICE, COMMIT_HANDED_OVER_BY_OTHER_EXCHANGE, COMMIT_HANDED_OVER_TWICE, COMMIT_NEVER_RUN; what a commit is; example",summary-hash=fe2258be]
+== R2: each consumer commit runs exactly once, for the unit of work that owns it
+
+R2 is on by default only in a test. In other places turn it on with `camel.sanitizer.checks=callback,commit,threads`.
+
+A _commit_ is what a consumer does with its message when the exchange is done. For example, the file consumer moves or
+deletes the file. The consumer adds it to the exchange before it routes it, as an on completion (`Synchronization`, with
+`exchange.getExchangeExtension().addOnCompletion(...)`).
+
+The rule: `onComplete` or `onFailure` of each commit runs exactly once.
+
+A commit can move to a copy that is routed on its own, such as an `InOnly` exchange sent to `seda`. This is a
+_handover_. The commit then runs when the copy is done, with the outcome of the copy. Only the exchange that the unit of
+work was created for can hand the commit over.
+
+[cols="2,3"]
+|===
+|Kind |What happened
+
+|commit ran a second time (`COMMIT_RUN_TWICE`)
+|The commit ran again. For example, `done` of a unit of work was called twice, or both the exchange and its copy ran it.
+It is reported before the second run, with the stacks of both.
+
+|commit handed over by an exchange its unit of work was not created for (`COMMIT_HANDED_OVER_BY_OTHER_EXCHANGE`)
+|An exchange handed over the commit of another one. For example, a part of a split with a shared unit of work is sent to
+`seda`. The commit then runs with the outcome of the wrong exchange.
+
+|commit handed over twice (`COMMIT_HANDED_OVER_TWICE`)
+|The commit was handed over again after it had left. For example, two parts did it at the same time. The report has the
+stacks of both.
+
+|commit never ran (`COMMIT_NEVER_RUN`)
+|The exchange is done, but the commit did not run and was not handed over. Or the context stopped while the commit
+waited in a copy that was never routed, such as in a `seda` queue without a consumer.
+|===
+
+This report is from a split with `shareUnitOfWork`, in an older Camel version. A part that was sent to `seda` took the
+commit of the file:
 
 [source,text]
 ----
@@ -210,75 +587,74 @@ Exchange sanitizer: commit handed over by an exchange its unit of work was not c
   Usual fix: an exchange that uses the unit of work of another must hand over only the on completions it added itself: ...
 ----
 
-The exchange, route, consumer and endpoint are the ones the commit was added for; the step is the one that ran on the
-thread where the violation was found. The commit is named by the class of its on completion (for
-`@ExpectSanitizerViolation` and `SanitizerViolation.getProcessor()`).
+The exchange, route, consumer and endpoint are those of the commit. The step is the one that ran when the violation was
+found. The commit is named by its class. You see this class in `SanitizerViolation.getProcessor()`, and
+`@ExpectSanitizerViolation` uses it, too.
 
-R2 follows each add of a commit, by the identity of its on completion, as the on completion listener SPI of camel-core
-reports them (see `OnCompletionListener`): one on completion can be added to many exchanges. On completions that are
-taken out of an exchange as a list to be run by someone else (`handoverCompletions()`, as the `seda` consumer does with
-`multipleConsumers`) are checked for running once only; nothing tells which exchange runs them, so they are matched by
-their on completion alone, and one on completion object shared by many exchanges can then be matched to another
-exchange's record. A commit in a `UnitOfWork` of a user that does not tell what it hands over, or does not report its
-adds, is not reported as never run. A consumer that commits in its own code after the callback (such as JMS with a
-transacted session) is covered by R1 only. The records keep no exchange; the commits that wait in exchanges without a
-unit of work (such as copies in a `seda` queue) and the commits taken out that have not run yet are bounded (10 000):
-past it the oldest commit taken out is no longer followed first, then the oldest waiting in an exchange; one WARN says
-so and the report counts them. A commit taken out that ran is kept (the last 1000) to see a second run.
+[summary="A commit never run when the context stops: charged to the running test or the class; expect COMMIT_NEVER_RUN and stop the context in the test",summary-hash=402af623]
+=== A commit that is still waiting when the context stops
 
-A commit that never ran because the context stopped while it waited in a copy that was never routed is found when the
-context stops. It is charged like any violation: to the test that runs then (a context stopped at the end of each
-test), or to the test class (a context stopped after its last test); a test that stops a context with such a copy on
-purpose says so with `@ExpectSanitizerViolation(Violation.COMMIT_NEVER_RUN)` and stops it in the test.
+This is found when the context stops. It fails the test that runs then, or the test class when the context stops after
+the last test. When a test does this on purpose, add `@ExpectSanitizerViolation(Violation.COMMIT_NEVER_RUN)` and stop
+the context in the test.
 
-To find the commits that never ran, R2 uses the event notifier of the exchanges completed and failed that the still
-pending warning uses too (one notifier for both, added when either is on).
+[summary="What R2 does not follow: later on completions, transacted JMS, handoverCompletions, custom UnitOfWork; 10000 commits followed, last 1000 that ran",summary-hash=c3a40739]
+=== Limits of R2
 
-With `camel.sanitizer.checks=commit` only, the step listener is still installed (each step is still wrapped, and the
-report still counts the calls of steps), so a report of R2 can name the step that handed a commit over.
+* An on completion that is added after the exchange got its unit of work is not a commit, such as one of the tracer or
+of a route `onCompletion`.
+* A consumer that commits in its own code after the callback, such as JMS with a transacted session, is checked only by
+R1.
+* On completions that are taken out as a list (`handoverCompletions()`, as `seda` does with `multipleConsumers`) are
+checked only for running once. When many exchanges share one on completion object, the report can name the wrong
+exchange.
+* With a `UnitOfWork` of your own that does not report what it adds or hands over, a commit that never ran is not
+reported.
+* At most 10 000 waiting commits are followed. After that the oldest ones are dropped. One WARN says so, and the report
+counts them. Of the commits that were taken out and ran, the last 1000 are kept, to see a second run.
+* With `camel.sanitizer.checks=commit` only, the steps are still watched, so that the report can name a step.
 
-[summary="doneSync must match the process return: RETURNED_TRUE_CALLBACK_ON_OTHER_THREAD, RETURNED_TRUE_BEFORE_CALLBACK, RETURNED_FALSE_CALLBACK_TRUE",summary-hash=6c21e021]
-=== R3: one thread at a time
+[summary="doneSync must match the process return: RETURNED_TRUE_CALLBACK_ON_OTHER_THREAD, RETURNED_TRUE_BEFORE_CALLBACK, RETURNED_FALSE_CALLBACK_TRUE; example",summary-hash=3cccf328]
+== R3: one thread at a time
 
-An exchange can move between threads, but it is never used by two threads at the same time. R3 checks this in two
-parts. The first is the contract of `AsyncProcessor` at the call of each step. The second, in tests, watches for
-accesses that overlap in time (see <<_accesses_that_overlap_in_time,Accesses that overlap in time>>).
+An exchange can move between threads, but two threads must never use it at the same time. R3 has two parts:
 
-The value the callback of a call is called with (`doneSync`) must be the value `process(exchange, callback)` returns,
-and `true` means that the callback was called already, on the calling thread. A caller that uses the return value
-continues the exchange when `process` returns `true`, and leaves it to the callback when it returns `false`; a
-processor that returns the other value lets two threads continue the same exchange, or none. Most callers in Camel go
-on through the callback and do not use the return value, so in a route the mismatch is usually harmless today; it still
-breaks the contract, and the same processor breaks under a caller that uses it. It reports:
+* the value that `process` returns, in tests and with profile `dev`
+* <<_accesses_that_overlap_in_time,accesses that overlap in time>>, only in tests by default
 
-* *process returned true, and its callback was called on another thread* (`RETURNED_TRUE_CALLBACK_ON_OTHER_THREAD`):
-the processor handed the exchange to another thread, which called the callback, and then returned `true` as if it had
-done the work itself (such as a processor that waits for its worker). With `false` the caller and that thread can both
-continue the exchange; with `true` that thread continued it while `process` still ran. The report has the thread and
-stack of the callback, and the return.
-* *process returned true before its callback was called* (`RETURNED_TRUE_BEFORE_CALLBACK`): `process` returned `true`,
-and the callback then came on another thread, or with `true`. The caller went on before the work of the processor was
-done.
-* *process returned false, and its callback was called with true* (`RETURNED_FALSE_CALLBACK_TRUE`): in either order,
-on any thread.
+`process(exchange, callback)` must return the value that it gives to the callback (`doneSync`):
 
-The contract allows one case where the two values differ, and it is not reported: a processor that hands its callback
-to the reactive executor returns the value of the processor it calls, and the reactive executor then calls the callback
-with `false` on the calling thread, at once or after the work that thread is running. The channel of a step without an
-error handler does this, so a step that calls such a channel directly sees it: for example a `choice` whose branch has
-one step, in a route with `noErrorHandler()`.
+[cols="1,3"]
+|===
+|Value |Meaning
 
-So a callback with `false` on the thread that called `process` is never reported, whatever `process` returns and
-whether it comes before or after the return. The check relies on the default reactive executor of camel-core, which
-runs a callback on the thread that scheduled it.
+|`true` |The callback was called already, on the calling thread. The caller goes on with the exchange.
+|`false` |The callback is called later or on another thread, and goes on with the exchange. The caller must not use the
+exchange any more.
+|===
 
-Only the first call of the callback is compared (a second call is R1), and a call whose `process` threw is not
-compared (R1 reports it). The check is at the processor of each step, below its error handler, as R1 is; the channel of
-a step always continues the exchange through the reactive executor, so the value it returns itself says nothing and is
-not checked. It costs little: a small record per call, and a stack only for a callback on another thread before the
-return, or when a violation is reported. It is on by default, also with profile `dev`.
+When the two values are different, two threads can go on with the same exchange, or none:
 
-A report of R3 looks like this:
+[cols="2,3"]
+|===
+|Kind |What happened
+
+|process returned true, and its callback was called on another thread (`RETURNED_TRUE_CALLBACK_ON_OTHER_THREAD`)
+|Another thread called the callback, and then `process` returned `true`. For example, the processor waits for its worker
+thread. The other thread went on with the exchange while `process` still ran.
+
+|process returned true before its callback was called (`RETURNED_TRUE_BEFORE_CALLBACK`)
+|`process` returned `true`, and the callback came later, on another thread or with `true`. The caller went on before the
+work was done.
+
+|process returned false, and its callback was called with true (`RETURNED_FALSE_CALLBACK_TRUE`)
+|In any order, and on any thread.
+|===
+
+Most callers in Camel do not use the returned value, so the route often works today. But the processor breaks with a
+caller that uses it.
+
+A report looks like this:
 
 [source,text]
 ----
@@ -295,43 +671,24 @@ Exchange sanitizer: process returned true, and its callback was called on anothe
   Usual fix: when the work goes on another thread, return false from process and let that thread call the callback with false; return true only after the callback was called with true on the calling thread.
 ----
 
-[summary="USED_BY_TWO_THREADS via sampled watch windows: overlapSampling (100 in tests) and overlapWindow (1ms); what is not seen; report example",summary-hash=286d260e]
+[summary="What the return check leaves out: callback false on the calling thread (reactive executor, noErrorHandler choice), second callbacks, thrown calls; cost",summary-hash=f8199ef7]
+=== What the first part does not report
+
+* *A callback with `false` on the thread that called `process`*. This is allowed, whatever `process` returns. The
+reactive executor of Camel does this, such as for a `choice` with one step in a branch, in a route with
+`noErrorHandler()`.
+* *A second call of the callback, and a call that threw*. R1 reports them.
+
+The check expects the default reactive executor of camel-core. It costs little.
+
+[summary="USED_BY_TWO_THREADS via sampled watch windows: overlapSampling (100 in tests) and overlapWindow (1ms); how to read the report; example",summary-hash=1b533eed]
 === Accesses that overlap in time
 
-The second part of R3 looks for two threads that use the same exchange at the same time, as KCSAN does in the Linux
-kernel. The routing engine uses an exchange at known points: a step is called, the callback of a step continues the
-exchange, and an on completion runs. At a sample of these points the thread opens a short watch window on the exchange
-and pauses in it. If another thread comes to a point of the same exchange during the window, both are reported.
-Each report names the thread and its stack (`USED_BY_TWO_THREADS`). A thread that only waits, such as a caller that waits
-for its task, is at no point, so it is not reported. The return of `process` is not a point: after an asynchronous
-processor handed the exchange on, its caller only unwinds, while the thread that got the exchange may already call the
-callback. An access between these points is not seen. Examples are an `AggregationStrategy` that runs on a thread of
-a pool, `copyResults` after a circuit breaker timed out, and a thread of the application that reads the headers. The
-rule finds overlaps at the points of the routing engine, not every overlap.
+The second part looks for two threads that use the same exchange at the same time (`USED_BY_TWO_THREADS`).
 
-The sample is taken by a counter, not at random: `camel.sanitizer.overlapSampling=100` opens a window at every 100th
-point of the context. When one thread routes the exchanges, a rerun samples the same points. When several threads do,
-they share the counter, and it falls on other points from run to run. A window pauses its thread for
-`camel.sanitizer.overlapWindow` (`1ms` by default). The pause uses the system clock, not the `TimeSource` of the
-context, so a virtual clock of camel-test-dst does not stretch it.
-
-The pause makes a rare overlap more likely, which is the point, but it changes the timing of the application, and a
-paused I/O thread (such as a Netty event loop) serves nothing else while it waits. So the sampling is off by default,
-also with profile `dev`, and on at 1 in 100 points in a test (`@CamelSanitizer`, or the CI switch). A test that fails
-only because of the pauses (a short timeout, a throttler) fails with its own assertion, not with a report of the
-sanitizer, so the two can be told apart. Such a test class turns the sampling off for itself with
-`@CamelSanitizer(overlapSampling = 0)`. With the sampling off nothing is installed for it, so it costs nothing.
-
-The windows are kept by the id of the exchange and hold no exchange. A copy that keeps the id of its exchange (the
-copies of a `loop` with `copy`, or an exchange that a transport in the same JVM rebuilds with the id of the sender, as
-`transferExchange` does) is another exchange: the windows tell the two apart by their identity hash, so they are not
-reported together. Two threads that both continue an exchange because of a violation already reported for it (a
-callback called twice, a callback after a throw, a return value that differs from the value of the callback, a commit
-run twice) overlap because of that violation, so the overlap is not reported again. An overlap with another cause in
-the same exchange is not reported either, but the exchange already has its report. An exchange gets at most one report
-of an overlap.
-
-A report of an overlap looks like this:
+Camel uses an exchange at known points: a step is called, the callback of a step goes on with the exchange, or an on
+completion runs. At some of these points, the sanitizer pauses the thread for a short time. When another thread comes to
+a point of the same exchange during the pause, both threads are reported with their stacks:
 
 [source,text]
 ----
@@ -348,208 +705,40 @@ Exchange sanitizer: exchange used by two threads at the same time (R3)
   Usual fix: let one thread at a time use the exchange: a processor that hands it to another thread returns false from process and leaves it to that thread (only that thread calls the callback); work that must run beside the route gets a copy of the exchange (as the wire tap does).
 ----
 
-Here `AuditHandOff` sends the exchange itself to the route `audit` on a thread of its own and goes on, as a wire tap
-by hand: the route and the audit route use the same exchange at the same time.
+Here `AuditHandOff` sends the exchange itself to the route `audit` on its own thread, and goes on. So both routes use
+the same exchange at the same time.
 
-[summary="On with profile dev, camel.sanitizer.enabled=true or @CamelSanitizer, never with prod; no pooled exchanges; violation report; Spring Boot and Quarkus",summary-hash=3136e0ef]
-== Switching it on
-
-With the `camel-sanitizer` JAR on the classpath, the sanitizer is switched on with profile `dev`, with
-`camel.sanitizer.enabled=true`, or for a CamelContext built by a test marked with `@CamelSanitizer` (see
-<<_in_a_test,In a test>>). It is never switched on with profile `prod`, also when `camel.sanitizer.enabled=true`.
-Without a profile it stays off unless enabled. It is installed when the `CamelContext` initializes, before the routes
-are created, and logs a WARN that it is on (for a context tied to a test, once per JVM and then at DEBUG). A route
-created while the sanitizer was not installed is not checked.
-
-It does not support pooled exchanges (`exchangeFactory=pooled`, deprecated, or a pooled processor exchange factory
-alone): it then stays off and logs a WARN. A pooled exchange keeps its unit of work for its next message (it is reset,
-not replaced), and R2 follows the commits by unit of work.
-
-Violations are logged at WARN when they happen, and the report of a context, with the counts per kind since the context
-was created, is logged when the context stops if there was a violation (the counts and one line per violation at WARN,
-the full reports again at DEBUG). After 1000 violations in a context, the others are counted and still charged to the
-test that runs when they happen, but not logged or listed in the report (one WARN says so), so a later test of a
-long-lived context, such as a cached test context, still fails.
-From Java, `Sanitizer.get(camelContext)` gives the violations.
-
-Spring Boot and Quarkus: the plugin uses only the `CamelContext` API, and reads `camel.sanitizer.*` from the
-properties component, so `camel.sanitizer.enabled=true` in the application properties is meant to switch it on there
-too (this version is tested with plain contexts, `CamelTestSupport` and `@CamelMainTest`); the tooling metadata of the
-options is in camel-main only. `camel run --sanitizer` with `--runtime=spring-boot` adds plain `camel-sanitizer` (there
-is no starter) and switches it on with `-Dcamel.sanitizer.enabled=true` unless the profile is `prod`; with
-`--runtime=quarkus` it is refused for now: there is no Camel Quarkus extension to add to an existing Quarkus project,
-and the sanitizer is not tested with Camel Quarkus yet.
-
-[summary="camel run --sanitizer, camel get sanitizer and --report; checks R1 and R3 in dev; pendingTimeout=0 with the debugger; the sanitizer dev console JSON",summary-hash=5166e724]
-== In development
-
-`camel run --sanitizer` adds the dependency; with profile `dev`, the default of `camel run`, the sanitizer is on and
-checks R1 and R3 (R3 without its watch windows, which are off outside a test; `camel.sanitizer.overlapSampling`
-turns them on). R2 is on by default only in a test, as it costs more per message (see the `checks` option);
-`camel.sanitizer.checks=callback,commit,threads` turns it on in the run too. Violations are logged at WARN when they happen,
-and the report is also in the `sanitizer` developer console and in the Camel CLI:
-
-[source,bash]
-----
-camel run * --sanitizer
-camel run * --sanitizer --prop camel.sanitizer.checks=callback,commit,threads
-camel get sanitizer
-camel get sanitizer myapp --report
-----
-
-`camel get sanitizer` lists the violations of the running integrations with their rule (R1, R2 or R3), kind, route, step,
-processor and exchange (for R2 the processor column is the class of the commit, and the step is the one that ran where
-it was found, if any); `--report` shows the counts per rule and per kind, the commits followed (with R2; without it,
-the report says that R2 is not checked, and likewise for R3), each violation with its threads and stacks, and the still pending warnings
-(`--json` for both). An integration with still pending warnings and no violation is named on stderr.
-
-With the debugger on (`camel debug --sanitizer`, or `camel.debug.enabled=true`), `camel run` sets
-`camel.sanitizer.pendingTimeout=0` unless it is set: an exchange held at a breakpoint keeps the calls of the steps
-around it pending (such as a `to` of a `direct` route, a split or an enrich), which would be reported after a minute as
-callbacks still pending. The other checks stay on.
-
-The `sanitizer` developer console only reads. Its option `report` (default `true`) says whether the JSON has the full
-report of each violation and the still pending warnings; `camel get sanitizer` asks without them for its table. In JSON
-it has `enabled` (and the `reason` when it is off), `checks` (the checks that run, as in `camel.sanitizer.checks`),
-`calls` (the calls of steps checked), `commits` (the commits
-followed, with R2), `total` (the violations reported, also those past the first 1000 that are counted but not listed),
-`rules` and `kinds` (the counts per rule and per kind), `violations` (each with its rule, kind, route, step, processor,
-exchange id and, with `report`, its full report), and, with the still pending warning on, `pendingCalls` (the calls
-pending now), `stillPending` (the warnings so far) and, with `report`, `stillPendingWarnings` (the first 1000, as
-logged). As text it is the report that is logged when the context stops, followed by the still pending warnings. Like every developer console, it is served over HTTP only when the developer
-consoles are switched on (with Camel Main, `camel.management.devConsoleEnabled=true`, an `insecure:dev` option); the
-Camel CLI asks the integration for it through the CLI connector. An exception message in a report can carry message
-data, so keep the console to development.
-
-[summary="camel.sanitizer.enabled, checks, stackDepth, pendingTimeout, reportOnShutdown, overlapSampling, overlapWindow; stackDepth cost in a benchmark",summary-hash=772041fb]
-== Options
-
-The options are read from the properties component, and are camel-main options (`SanitizerConfigurationProperties`).
-
-[cols="2,1,4"]
+[cols="2,1,3"]
 |===
-|Option |Default |Description
+|Option |In a test |What it does
 
-|`camel.sanitizer.enabled` |`false` (`true` with profile `dev` or `@CamelSanitizer`) |Install the sanitizer. Ignored
-with profile `prod`.
-|`camel.sanitizer.checks` |`callback,threads` (`callback,commit,threads` in a test) |The checks to run, separated by
-commas: `callback` (R1), `commit` (R2) and `threads` (R3); `none` installs nothing, and an empty value is the default. An unknown check stops
-the application from starting. R2 is on by default only for a CamelContext built on a thread the JUnit extension
-marked (a test with `@CamelSanitizer`, or the CI switch): it costs more per message than R1, and its records take one
-lock for the whole context.
-|`camel.sanitizer.stackDepth` |`32` |How many frames of each stack a report keeps; `0` keeps only the name of the
-thread, which costs least.
-|`camel.sanitizer.pendingTimeout` |`60s` |How long an exchange waits, with nothing happening in it, before its
-innermost pending call is reported as still pending (a warning, which never fails a test), such as `60s` or `500`
-(milliseconds). `0` turns the warning off; use it, with `checks=callback,threads`, when hunting races between the parts of a
-parallel split, which share one lock of the table (and of the records of R2). It needs the `callback` check (R1): with
-`commit` only there is no warning.
-|`camel.sanitizer.reportOnShutdown` |`true` |Log the report when the context stops, if there was a violation or a still
-pending warning, and the calls still pending then.
-|`camel.sanitizer.overlapSampling` |`0` (`100` in a test) |The watch windows of R3: one is opened at every Nth point
-where the routing engine uses an exchange (a counter, not random), and its thread pauses in it; `0` is off. It needs
-the `threads` check. A test class that sets `@CamelSanitizer(overlapSampling = ...)` uses its own value.
-|`camel.sanitizer.overlapWindow` |`1ms` |How long a thread pauses in a watch window of R3, such as `1ms` or `5`
-(milliseconds); more than `0`.
+|`camel.sanitizer.overlapSampling` |`100` |Pause at every 100th point. It is off by default outside tests
+|`camel.sanitizer.overlapWindow` |`1ms` |How long the thread pauses
 |===
 
-The stack of each first callback is what the sanitizer costs most: it is taken for every call of a step, in case a
-second callback comes. In a benchmark on one machine, a route of 6 steps took about 15 times as long per message with
-the default `stackDepth` of `32` as with `0`, and about half as long with `8` as with `32` (with `0` it was still
-slower than without the sanitizer). A lower `stackDepth` makes a test suite faster and changes the timing of the races
-less; the report then shows fewer frames.
+* The points are counted, not random. So with one thread, a rerun pauses at the same points. With several threads, the
+points differ.
+* The pause uses the real clock, also with the virtual time of camel-test-dst.
+* The pause makes a rare overlap more likely. But it changes the timing of the application, and a paused I/O thread
+(such as a Netty event loop) does nothing else. This is why it is off outside tests.
+* A test that fails only because of the pauses fails with its own assertion, not with a report of the sanitizer. See
+<<_a_test_that_depends_on_timing,A test that depends on timing>>.
+* When it is off, it costs nothing.
 
-[summary="Test-scope dependency and @CamelSanitizer (CamelSanitizerExtension) to fail tests on violations; overlapSampling = 0; @ExpectSanitizerViolation",summary-hash=6a3a085c]
-== In a test
+[summary="Overlaps that are not seen: AggregationStrategy on a pool, circuit breaker timeout, application threads; one overlap report per exchange",summary-hash=8596c5e0]
+==== Overlaps that are not reported
 
-Add the dependency in test scope:
+The sanitizer finds overlaps only at the points of the routing engine. It does not see:
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-sanitizer</artifactId>
-    <scope>test</scope>
-</dependency>
-----
+* an `AggregationStrategy` that runs on a thread of a pool
+* `copyResults` after a circuit breaker timed out
+* a thread of your application that reads the headers
 
-and `@CamelSanitizer` to the test class. It is the only change to the test:
+A thread that only waits, such as a caller that waits for its task, does not use the exchange, so it is not reported.
+The same is true for a caller that returns from `process` after another thread got the exchange.
 
-[source,java]
-----
-@CamelSanitizer
-class PriceRouteTest extends CamelTestSupport {
-    ...
-}
-----
+An exchange has at most one report of an overlap, and none when it already has a violation that lets two threads go on
+with it, such as a callback called twice.
 
-`@CamelSanitizer` registers the JUnit Jupiter extension `CamelSanitizerExtension` (in
-`org.apache.camel.sanitizer.junit`). It marks the thread that runs the test class, and a CamelContext built on that
-thread gets the sanitizer and is tied to the class; profile `prod` and `camel.sanitizer.enabled=false` still win. A
-violation is charged to the test that runs when it happens, and the extension fails that test after it ran, with the
-first violation and the reports of the others (up to ten); when the test also fails on its own, the sanitizer's failure
-is added to it as a suppressed exception. A violation that comes between tests or after the last one, such as a late
-second callback, fails the test class at its end. When the class ends, its contexts are untied; a violation of a context
-that is not tied (one still running, or built on another thread) fails the test classes that run when it happens.
-Nothing is set for the whole JVM, so test classes that run in parallel do not see each other's violations; the tests of
-one class must run one at a time (the default of JUnit).
-
-The extension uses only the JUnit Jupiter extension API, so it works with `camel-test-junit5`, `camel-test-junit6`,
-`@CamelMainTest`, and tests that use none of them.
-
-In a test, R3 opens a watch window at 1 in 100 points where the routing engine uses an exchange, and pauses the thread
-in it for `camel.sanitizer.overlapWindow` (see <<_accesses_that_overlap_in_time,Accesses that overlap in time>>). A
-test class with timing that the pauses would break turns them off for itself:
-
-[source,java]
-----
-@CamelSanitizer(overlapSampling = 0)
-class ThrottlerRouteTest extends CamelTestSupport {
-    ...
-}
-----
-
-The value of the annotation wins over `camel.sanitizer.overlapSampling`.
-
-A test that breaks the rule on purpose says so, and the extension then checks that the violation was reported instead
-of failing the test:
-
-[source,java]
-----
-@Test
-@ExpectSanitizerViolation(value = Violation.THREW_BEFORE_CALLBACK, step = "process1")
-void aProcessorThatThrowsFailsTheExchange() { ... }
-----
-
-The test fails if the expected violation was not reported, or if a violation was reported that no expectation of the
-test matches. The annotation can be repeated, and can list more than one kind, any of which meets it (for a processor
-that throws and calls its callback on another thread, the order the sanitizer sees decides the kinds). An expected
-violation is not required when the contexts of the test class stayed off on purpose (profile `prod`,
-`camel.sanitizer.enabled=false`, pooled exchanges).
-
-[summary="Run existing tests with JUnit extension autodetection and -Dcamel.sanitizer.enabled=true, no reruns; reports in target/camel-sanitizer; -Psanitizer",summary-hash=b0f5bc50]
-== In CI
-
-The module registers the extension for the automatic detection of JUnit. A pipeline adds the test dependency and runs
-the existing tests with
-
-[source,bash]
-----
-mvn test -Djunit.jupiter.extensions.autodetection.enabled=true \
-    -Djunit.jupiter.extensions.autodetection.include=org.apache.camel.sanitizer.junit.* \
-    -Dcamel.sanitizer.enabled=true -Dsurefire.rerunFailingTestsCount=0
-----
-
-and every test fails on its first violation, without a change to the tests. Detected automatically for a class without
-`@CamelSanitizer`, the extension acts only when `camel.sanitizer.enabled` is `true`, so a project that has JUnit detect
-its own extensions does not switch the sanitizer on by accident. The include pattern keeps JUnit from turning on other
-extensions found on the classpath. Reruns are turned off because a violation that happens now and then would pass a
-rerun; the extension also writes every violation of a run to `target/camel-sanitizer/<test class>.txt` of the module (or
-the directory of the system property `camel.sanitizer.reportDir`), the expected ones marked `(expected)`; the file is
-started again once per JVM, so a rerun in the same JVM cannot hide what the first attempt reported. Surefire passes the
-`-D` options to the forked test JVM; Gradle needs `systemProperty` in its `test` task. Here `camel.sanitizer.enabled` is
-a system property, so every context of the run gets the sanitizer. The watch windows of R3 are on at 1 in 100 points
-there too; `-Dcamel.sanitizer.overlapSampling=0` turns them off for the run, but not for a test class that sets its
-own value with `@CamelSanitizer(overlapSampling = ...)`.
-
-In the Camel build, `mvn test -Psanitizer` in `core/camel-core` does the same.
+Two exchanges with the same id are not reported together, such as the copies of a `loop` with `copy`, or an exchange
+that `transferExchange` makes again in the same JVM.
