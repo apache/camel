@@ -179,6 +179,8 @@ public class KubernetesExporter {
         if (request.baseDir == null) {
             request.baseDir = Paths.get(".");
         }
+        // Kubernetes export reads profile properties for traits before ProjectExporter prepares the project.
+        ProjectExporter.configureProfile(request, request.baseDir);
         if (request.files.isEmpty()
                 && !ProjectExporter.hasRoutesIncludePattern(request.baseDir, request.profile)) {
             // without files, the files of the directory are exported, unless application.properties names the routes
@@ -494,6 +496,10 @@ public class KubernetesExporter {
             }
 
             // Post export processing
+            if (request.profileDefaulted && !request.quiet) {
+                printer.println("The exported project uses the prod profile. To develop with it, set "
+                                + "CAMEL_MAIN_PROFILE=dev or -Dcamel.main.profile=dev.");
+            }
             printer.println("Building Kubernetes manifest ...");
 
             new TraitCatalog().apply(traitsSpec, traitContext, request.clusterType, request.runtime);

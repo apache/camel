@@ -38,6 +38,8 @@ environment variable `CAMEL_MAIN_PROFILE=prod`, or in Java `main.configure().wit
 | `dev` in Quarkus dev mode, else no profile
 |===
 
+`camel run` continues to use `dev` by default. `camel export` is different: it writes the exported project with the Camel `prod` profile unless the profile is set in `application.properties` or with `--profile`. For Quarkus, the implicit default is scoped to `%prod`, so `mvn quarkus:dev` keeps the Quarkus `dev` profile. See xref:camel-jbang-projects.adoc[Export to Maven].
+
 The system property and the environment variable take precedence over the value in `application.properties`.
 When no profile is set, Camel runs with none of the profile defaults below: every option has the default listed in
 xref:components:others:main.adoc[Camel Main].

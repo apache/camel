@@ -111,6 +111,24 @@ class ExportOptionsTest extends CamelCommandBaseTestSupport {
         assertThat(request.gav).isEqualTo("com.foo:acme:1.0-SNAPSHOT");
     }
 
+    @Test
+    void onlyCamelExportHasAnImplicitProdProfile() {
+        Export export = new CamelJBangMain().command(new Export());
+        CommandLineTestHelper.parse(export, "--runtime=main", "hello.camel.yaml");
+        assertThat(export.toRequest().defaultProfile).isEqualTo("prod");
+
+        // The run command (including its Spring Boot and Quarkus runtime variants) remains a dev workflow.
+        Run run = new CamelJBangMain().command(new Run());
+        assertThat(run.profile).isEqualTo("dev");
+
+        for (String name : List.of("dependency list", "sbom")) {
+            CommandAndOptions command = command(name);
+            ExportRequest request = command.options().toRequest(
+                    command.files().apply(command.command()), Path.of("base"));
+            assertThat(request.defaultProfile).isNull();
+        }
+    }
+
     private record CommandAndOptions(CamelCommand command, ExportOptions options, Function<CamelCommand, List<String>> files) {
     }
 

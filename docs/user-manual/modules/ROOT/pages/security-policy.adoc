@@ -163,8 +163,7 @@ Set the profile with:
 camel.main.profile = prod
 ----
 
-TIP: The Camel CLI runs with the `dev` profile by default. Use `camel run --profile=prod` to see what the security
-policy says about your configuration in production.
+TIP: `camel run` uses the `dev` profile by default; `camel export` uses the `prod` profile for a newly exported project. The export's dependency scan uses a warning-only security policy, so insecure settings do not block the export. The exported application enforces the production policy when it starts. To develop with the exported project, set `CAMEL_MAIN_PROFILE=dev` or `-Dcamel.main.profile=dev`.
 
 [summary="Property placeholders, vault references, env and sys variables and Jasypt ENC values are not plain-text secrets; RAW is no protection",summary-hash=70c99891]
 == What is NOT flagged

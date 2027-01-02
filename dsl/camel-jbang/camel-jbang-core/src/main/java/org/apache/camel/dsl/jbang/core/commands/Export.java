@@ -103,6 +103,10 @@ public class Export extends CamelCommand {
         }
 
         int answer = exporter.export(baseDir, request);
+        if (answer == 0 && request.profileDefaulted && !exportOptions.quiet) {
+            printer().println("The exported project uses the prod profile. To develop with it, set "
+                              + "CAMEL_MAIN_PROFILE=dev or -Dcamel.main.profile=dev.");
+        }
         if (answer == 0 && !exportOptions.quiet) {
             printer().println("Project export successful!");
         }
@@ -215,6 +219,9 @@ public class Export extends CamelCommand {
         request.packaging = this.packaging;
         // the options given on the command line win over application.properties (CAMEL-28004)
         request.givenOptions = givenOptions();
+        // The CLI export targets production by default. The exporter resolves this after it knows the source directory,
+        // so an explicit camel.main.profile in application.properties can take precedence.
+        request.defaultProfile = "prod";
         return request;
     }
 

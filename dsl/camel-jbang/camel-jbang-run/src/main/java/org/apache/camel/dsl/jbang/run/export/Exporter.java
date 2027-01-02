@@ -549,10 +549,19 @@ abstract class Exporter {
             }
         }
 
-        // include custom dependencies defined in profile
-        if (profile != null && Files.exists(profile)) {
+        // include custom dependencies defined in the application and active profile
+        if (profile != null) {
             Properties prop = new CamelCaseOrderedProperties();
-            RuntimeUtil.loadProperties(prop, profile);
+            if (Files.exists(profile)) {
+                RuntimeUtil.loadProperties(prop, profile);
+            }
+            if (request.profile != null) {
+                Path activeProfile = profile.resolveSibling(
+                        "application-" + request.profile + ".properties");
+                if (Files.exists(activeProfile)) {
+                    RuntimeUtil.loadProperties(prop, activeProfile);
+                }
+            }
             for (String d : RuntimeUtil.getDependenciesAsArray(prop)) {
                 answer.add(d.trim());
             }
@@ -602,9 +611,16 @@ abstract class Exporter {
         }
 
         // add GenAI observability when silent-run / profile deps already include GenAI artifacts
-        Properties exportProperties = new Properties();
+        Properties exportProperties = new CamelCaseOrderedProperties();
         if (profile != null && Files.exists(profile)) {
             RuntimeUtil.loadProperties(exportProperties, profile);
+        }
+        if (profile != null && request.profile != null) {
+            Path activeProfile = profile.resolveSibling(
+                    "application-" + request.profile + ".properties");
+            if (Files.exists(activeProfile)) {
+                RuntimeUtil.loadProperties(exportProperties, activeProfile);
+            }
         }
         GenAiDependencyHelper.addAiObservabilityIfNeeded(answer, exportProperties, request.observe);
 
@@ -1265,9 +1281,17 @@ abstract class Exporter {
             customize.apply(profileProps);
         }
 
-        // include camel profile if set (so exported runtimes like Spring Boot and Quarkus know the profile)
-        if (request.profile != null && !profileProps.containsKey("camel.main.profile")) {
-            profileProps.put("camel.main.profile", request.profile);
+        // include the Camel profile if set (so exported runtimes like Spring Boot and Quarkus know the profile).
+        // Scope the implicit prod default to Quarkus' prod build profile: a plain camel.main.profile=prod would
+        // disable the dev profile that Quarkus activates for mvn quarkus:dev.
+        boolean hasProfileProperty = profileProps.containsKey("camel.main.profile")
+                || (request.runtime == RuntimeType.quarkus && profileProps.containsKey("%prod.camel.main.profile"));
+        if (request.profile != null && !hasProfileProperty) {
+            if (request.profileDefaulted && request.runtime == RuntimeType.quarkus) {
+                profileProps.put("%prod.camel.main.profile", request.profile);
+            } else {
+                profileProps.put("camel.main.profile", request.profile);
+            }
         }
 
         StringBuilder content = new StringBuilder();
