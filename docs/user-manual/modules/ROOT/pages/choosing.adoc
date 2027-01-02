@@ -39,7 +39,7 @@ To serve HTTP:
 | xref:components::amqp-component.adoc[amqp] | The broker speaks AMQP 1.0, such as Azure Service Bus or Artemis.
 | xref:components::spring-rabbitmq-component.adoc[spring-rabbitmq] | RabbitMQ.
 | xref:components::kafka-component.adoc[kafka] | Apache Kafka.
-| xref:components::paho-mqtt5-component.adoc[paho-mqtt5] | A broker for sensors and other small devices, with the protocol MQTT. xref:components::hivemq-component.adoc[hivemq] also speaks the older MQTT 3.1.1.
+| xref:components::paho-mqtt5-component.adoc[paho-mqtt5] | A broker for sensors and other small devices, with the protocol MQTT. xref:next@components::hivemq-component.adoc[hivemq] also speaks the older MQTT 3.1.1.
 | xref:components::nats-component.adoc[nats], xref:components::pulsar-component.adoc[pulsar], xref:components::rocketmq-component.adoc[rocketmq], xref:components::iggy-component.adoc[iggy] | The broker with the same name.
 |===
 
