@@ -99,7 +99,7 @@ The camel.main supports 132 options, which are listed below.
 | `camel.main.compileWorkDir` | Work directory for compiler. Can be used to write compiled classes or other resources. |  | String
 | `camel.main.configurationClasses` | Sets classes names that will be used to configure the camel context as example by providing custom beans through org.apache.camel.BindToRegistry annotation. |  | String
 | `camel.main.configurations` | Sets the configuration objects used to configure the camel context. |  | List
-| `camel.main.consumerTemplateCacheSize` | The maximum number of consumers (one per endpoint) that the ConsumerTemplate created by the runtime keeps in its cache. | 1000 | int
+| `camel.main.consumerTemplateCacheSize` | The maximum number of consumers (one per endpoint) that the ConsumerTemplate created by the runtime keeps in its cache. Only used by Camel Spring Boot, for the template bean that it creates. In Camel Main, set the global option CamelMaximumCachePoolSize instead, which is the default of all the producer and consumer caches. | 1000 | int
 | `camel.main.contextReloadEnabled` | Used for enabling context reloading. If enabled then Camel allow external systems such as security vaults (AWS secrets manager, etc.) to trigger refreshing Camel by updating property placeholders and reload all existing routes to take changes into effect. | false | boolean
 | `camel.main.description` | Sets the description (intended for humans) of the Camel application. |  | String
 | `camel.main.devConsoleEnabled` | Whether to enable developer console (requires camel-console on classpath). The developer console is only for assisting during development. This is NOT for production usage. | false | boolean
@@ -140,7 +140,7 @@ The camel.main supports 132 options, which are listed below.
 | `camel.main.loadHealthChecks` | Whether to load custom health checks by scanning the classpath for META-INF/services/org/apache/camel/health-check/&#42;-check files. | false | boolean
 | `camel.main.loadStatisticsEnabled` | Sets whether Camel load (inflight messages, not cpu) statistics is enabled (something like the unix load average). The statistics requires to have camel-management on the classpath as JMX is required. The default value is false. | false | boolean
 | `camel.main.loadTypeConverters` | Whether to load custom type converters by scanning classpath. This is used for backwards compatibility with Camel 2.x. It's recommended to migrate to use fast type converter loading by setting Converter(generateLoader = true) on your custom type converter classes. | false | boolean
-| `camel.main.logDebugMaxChars` | The maximum number of characters of the message body to include when Camel logs a message, such as in the log component and the error handler; a longer body is clipped. Use -1 to not log the body at all. When not set, the default limit of each logger applies. |  | int
+| `camel.main.logDebugMaxChars` | The maximum number of characters of the message body to include when Camel logs a message, such as in the log component and the error handler; a longer body is clipped. Use 0 for no limit (the maxChars option of the log component still applies to the whole log message), and -1 to not log the body at all. When not set, the default limit of each logger applies. |  | int
 | `camel.main.logExhaustedMessageBody` | Sets whether to log exhausted message body with message history. Default is false. | false | boolean
 | `camel.main.logLanguage` | To configure the language to use for Log EIP. By default, the simple language is used. However, Camel also supports other languages such as groovy. |  | String
 | `camel.main.logMask` | Whether to mask sensitive values, such as passwords, in what the Log EIP and the log component log. A route or a log endpoint can override it. The default is false. | false | boolean
@@ -152,7 +152,7 @@ The camel.main supports 132 options, which are listed below.
 | `camel.main.messageSizeEnabled` | Sets whether message size observation is enabled (default is false). When enabled, Camel will compute the size of message body and headers (in bytes) per endpoint (for both IN and OUT directions) and make this available via JMX MBeans (min/max/mean body size and headers size). | false | boolean
 | `camel.main.modeline` | Whether to support JBang style //DEPS to specify additional dependencies when running Camel CLI | false | boolean
 | `camel.main.name` | Sets the name of the CamelContext. |  | String
-| `camel.main.producerTemplateCacheSize` | The maximum number of producers (one per endpoint) that the ProducerTemplate created by the runtime keeps in its cache. | 1000 | int
+| `camel.main.producerTemplateCacheSize` | The maximum number of producers (one per endpoint) that the ProducerTemplate created by the runtime keeps in its cache. Only used by Camel Spring Boot, for the template beans that it creates. In Camel Main, set the global option CamelMaximumCachePoolSize instead, which is the default of all the producer and consumer caches. | 1000 | int
 | `camel.main.profile` | The Camel profile to run with: dev, test or prod. The dev profile turns on developer features by default, such as the developer console, tracing on standby, message history and extra runtime statistics, which add a little overhead. In Camel Main the prod profile sets the security policy (camel.security.policy) to fail, and Camel Main also loads classpath:application-\{profile}.properties when it exists. When not set, no profile is active. |  | String
 | `camel.main.routeFilterExcludePattern` | Comma-separated patterns of the routes to exclude; a matching route is not added, for example jms:&#42; excludes the routes that consume from JMS. A pattern matches the route id or the endpoint URI of the route input, by exact match, wildcard or regular expression. It takes precedence over routeFilterIncludePattern. |  | String
 | `camel.main.routeFilterIncludePattern` | Comma-separated patterns of the routes to include; a route that matches none of them is not added. A pattern matches the route id or the endpoint URI of the route input, by exact match, wildcard or regular expression; for example foo&#42; includes the routes whose id starts with foo. routeFilterExcludePattern takes precedence. |  | String
@@ -317,7 +317,7 @@ The camel.server supports 62 options, which are listed below.
 | `camel.server.staticContextPath` | The context-path to use for serving static content. By default, the root path is used. And if there is an index.html page then this is automatically loaded. | / | String
 | `camel.server.staticEnabled` | Whether serving static files is enabled. If enabled then Camel can host html/js and other web files that makes it possible to include small web applications. | false | boolean
 | `camel.server.staticSourceDir` | Directory on the file system to serve the static content from, when staticEnabled is set. A file that is not in it is looked up on the classpath (at its root, in META-INF/resources, or under this directory name). When not set, files are served from the working directory, else from the classpath. |  | String
-| `camel.server.useGlobalSslContextParameters` | Whether the embedded HTTP server serves HTTPS with the global SSL configuration (the camel.ssl options). When this option is not set, it is turned on automatically when the global SSL configuration is enabled. | false | boolean
+| `camel.server.useGlobalSslContextParameters` | Whether the embedded HTTP server serves HTTPS with the global SSL configuration (the camel.ssl options). When this option is not set, it is turned on automatically when the global SSL configuration is enabled, unless it is for clients only (such as only a trust store, without a key store). | false | boolean
 |===
 
 
@@ -357,7 +357,7 @@ The camel.management supports 31 options, which are listed below.
 | `camel.management.sendEnabled` | Whether to enable sending messages to Camel via HTTP. This makes it possible to use Camel to send messages to Camel endpoint URIs via HTTP. | false | boolean
 | `camel.management.uploadEnabled` | Whether to enable file upload via HTTP (not intended for production use). This functionality is for development to be able to reload Camel routes and code with source changes (if reload is enabled). If enabled then you can upload/delete files via HTTP PUT/DELETE on context-path: /q/upload/\{name}. You must also configure the uploadSourceDir option. | false | boolean
 | `camel.management.uploadSourceDir` | The directory that files uploaded with HTTP PUT to /q/upload/\{name} are written to, and deleted from with HTTP DELETE. Required when uploadEnabled is set. |  | String
-| `camel.management.useGlobalSslContextParameters` | Whether the embedded HTTP management server serves HTTPS with the global SSL configuration (the camel.ssl options). When this option is not set, it is turned on automatically when the global SSL configuration is enabled. | false | boolean
+| `camel.management.useGlobalSslContextParameters` | Whether the embedded HTTP management server serves HTTPS with the global SSL configuration (the camel.ssl options). When this option is not set, it is turned on automatically when the global SSL configuration is enabled, unless it is for clients only (such as only a trust store, without a key store). | false | boolean
 |===
 
 
@@ -468,7 +468,7 @@ The camel.ssl supports 29 options, which are listed below.
 | `camel.ssl.namedGroupsInclude` | Regular expressions, separated by comma, of the TLS named groups to enable. Not used when namedGroups is set. |  | String
 | `camel.ssl.provider` | The name of the security provider used to create the SSLContext, one of java.security.Security.getProviders(). When not set, the highest-priority provider that supports the secure socket protocol is used. |  | String
 | `camel.ssl.secureRandomAlgorithm` | The algorithm of the SecureRandom that the SSLContext uses, such as DRBG or SHA1PRNG. When not set, the default SecureRandom of the JVM is used. See \https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html |  | String
-| `camel.ssl.secureRandomProvider` | The name of the security provider used to create the SecureRandom, one of java.security.Security.getProviders(), used together with secureRandomAlgorithm. When not set, the highest-priority provider that supports the algorithm is used. |  | String
+| `camel.ssl.secureRandomProvider` | The name of the security provider used to create the SecureRandom, one of java.security.Security.getProviders(), used together with secureRandomAlgorithm, which must be set too. When not set, the highest-priority provider that supports the algorithm is used. |  | String
 | `camel.ssl.secureSocketProtocol` | The protocol for the secure sockets created by the SSLContext. See \https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html | TLSv1.3 | String
 | `camel.ssl.selfSigned` | Whether to generate a self-signed certificate for development use when no keystore is configured. This can be used in development environment to easily enable HTTPS without providing a keystore. Do NOT use this in production as the certificate is not trusted and is regenerated on each restart. | false | boolean
 | `camel.ssl.selfSignedKeyType` | The key algorithm to use when generating the self-signed certificate for development use (requires selfSigned to be enabled). Supported values are EC (default, NIST P-256) and RSA (2048-bit). | EC | String
@@ -488,7 +488,7 @@ The camel.threadpool supports 8 options, which are listed below.
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
 | Name | Description | Default | Type
-| `camel.threadpool.allowCoreThreadTimeOut` | Whether the core threads of the default thread pool profile also stop when they are idle longer than keepAliveTime. The default is true. | false | Boolean
+| `camel.threadpool.allowCoreThreadTimeOut` | Whether the core threads of the default thread pool profile also stop when they are idle longer than keepAliveTime. The default is true. | true | Boolean
 | `camel.threadpool.config` | Thread pool profiles by id, each configured with the same options; an option that a profile does not set is taken from the default thread pool profile. |  | Map
 | `camel.threadpool.keepAliveTime` | How long idle threads above the core pool size are kept alive in the default thread pool profile, in timeUnit. The default is 60 (seconds). |  | Long
 | `camel.threadpool.maxPoolSize` | The maximum pool size of the default thread pool profile. The default is 20. |  | Integer

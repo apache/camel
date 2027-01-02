@@ -25,6 +25,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Isolated;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 @Isolated("This test is regularly flaky")
@@ -91,6 +93,15 @@ public class SecureRandomParametersTest extends AbstractJsseParametersTest {
                 // expected
             }
         }
+    }
+
+    @Test
+    public void testProviderWithoutAlgorithm() {
+        SecureRandomParameters srp = new SecureRandomParameters();
+        srp.setProvider("SUN");
+
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, srp::createSecureRandom);
+        assertTrue(e.getMessage().contains("algorithm"), e.getMessage());
     }
 
     protected boolean canTest() {

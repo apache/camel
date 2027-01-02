@@ -118,11 +118,15 @@ public abstract class DefaultConfigurationProperties<T> {
     private String uuidGenerator = "default";
 
     @Metadata(description = "The maximum number of producers (one per endpoint) that the ProducerTemplate created by the"
-                            + " runtime keeps in its cache.")
+                            + " runtime keeps in its cache. Only used by Camel Spring Boot, for the template beans that it"
+                            + " creates. In Camel Main, set the global option CamelMaximumCachePoolSize instead, which is the"
+                            + " default of all the producer and consumer caches.")
     private int producerTemplateCacheSize = 1000;
 
     @Metadata(description = "The maximum number of consumers (one per endpoint) that the ConsumerTemplate created by the"
-                            + " runtime keeps in its cache.")
+                            + " runtime keeps in its cache. Only used by Camel Spring Boot, for the template bean that it"
+                            + " creates. In Camel Main, set the global option CamelMaximumCachePoolSize instead, which is the"
+                            + " default of all the producer and consumer caches.")
     private int consumerTemplateCacheSize = 1000;
 
     @Metadata(description = "Whether to load custom type converters by scanning classpath. This is used for backwards"
@@ -153,9 +157,12 @@ public abstract class DefaultConfigurationProperties<T> {
     private boolean yamlDslCompactNotationWarn = true;
 
     @Metadata(description = "The maximum number of characters of the message body to include when Camel logs a message, such"
-                            + " as in the log component and the error handler; a longer body is clipped. Use -1 to not log the"
-                            + " body at all. When not set, the default limit of each logger applies.")
+                            + " as in the log component and the error handler; a longer body is clipped. Use 0 for no limit"
+                            + " (the maxChars option of the log component still applies to the whole log message), and -1 to"
+                            + " not log the body at all. When not set, the default limit of each logger applies.")
     private int logDebugMaxChars;
+    // 0 is a value of its own (no limit)
+    private boolean logDebugMaxCharsConfigured;
 
     @Metadata(description = "Sets whether stream caching is enabled or not. While stream types (like StreamSource,"
                             + " InputStream and Reader) are commonly used in messaging for performance reasons, they also have"
@@ -563,7 +570,7 @@ public abstract class DefaultConfigurationProperties<T> {
               deprecationNote = "Exchange pooling is deprecated and will be removed in a future release.")
     private boolean exchangeFactoryStatisticsEnabled;
 
-    @Metadata(enums = "xml,yaml,json,png",
+    @Metadata(enums = "xml,yaml,java,json,png",
               description = "The format to dump all loaded routes (including rests and route templates) in during startup:"
                             + " xml, yaml or java (Camel DSL, which needs camel-xml-io, camel-yaml-io or camel-java-io on the"
                             + " classpath), json (the structure of the routes for tooling, not Camel DSL), or png (route"
@@ -879,7 +886,8 @@ public abstract class DefaultConfigurationProperties<T> {
 
     /**
      * The maximum number of producers (one per endpoint) that the ProducerTemplate created by the runtime keeps in its
-     * cache.
+     * cache. Only used by Camel Spring Boot, for the template beans that it creates. In Camel Main, set the global
+     * option CamelMaximumCachePoolSize instead, which is the default of all the producer and consumer caches.
      */
     public void setProducerTemplateCacheSize(int producerTemplateCacheSize) {
         this.producerTemplateCacheSize = producerTemplateCacheSize;
@@ -891,7 +899,8 @@ public abstract class DefaultConfigurationProperties<T> {
 
     /**
      * The maximum number of consumers (one per endpoint) that the ConsumerTemplate created by the runtime keeps in its
-     * cache.
+     * cache. Only used by Camel Spring Boot, for the template bean that it creates. In Camel Main, set the global
+     * option CamelMaximumCachePoolSize instead, which is the default of all the producer and consumer caches.
      */
     public void setConsumerTemplateCacheSize(int consumerTemplateCacheSize) {
         this.consumerTemplateCacheSize = consumerTemplateCacheSize;
@@ -969,11 +978,20 @@ public abstract class DefaultConfigurationProperties<T> {
 
     /**
      * The maximum number of characters of the message body to include when Camel logs a message, such as in the log
-     * component and the error handler; a longer body is clipped. Use -1 to not log the body at all. When not set, the
-     * default limit of each logger applies.
+     * component and the error handler; a longer body is clipped. Use 0 for no limit (the maxChars option of the log
+     * component still applies to the whole log message), and -1 to not log the body at all. When not set, the default
+     * limit of each logger applies.
      */
     public void setLogDebugMaxChars(int logDebugMaxChars) {
         this.logDebugMaxChars = logDebugMaxChars;
+        this.logDebugMaxCharsConfigured = true;
+    }
+
+    /**
+     * Whether logDebugMaxChars is configured, as 0 means no limit.
+     */
+    boolean hasLogDebugMaxChars() {
+        return logDebugMaxCharsConfigured;
     }
 
     public boolean isStreamCachingEnabled() {
@@ -2301,7 +2319,8 @@ public abstract class DefaultConfigurationProperties<T> {
 
     /**
      * The maximum number of producers (one per endpoint) that the ProducerTemplate created by the runtime keeps in its
-     * cache.
+     * cache. Only used by Camel Spring Boot, for the template beans that it creates. In Camel Main, set the global
+     * option CamelMaximumCachePoolSize instead, which is the default of all the producer and consumer caches.
      */
     public T withProducerTemplateCacheSize(int producerTemplateCacheSize) {
         this.producerTemplateCacheSize = producerTemplateCacheSize;
@@ -2310,7 +2329,8 @@ public abstract class DefaultConfigurationProperties<T> {
 
     /**
      * The maximum number of consumers (one per endpoint) that the ConsumerTemplate created by the runtime keeps in its
-     * cache.
+     * cache. Only used by Camel Spring Boot, for the template bean that it creates. In Camel Main, set the global
+     * option CamelMaximumCachePoolSize instead, which is the default of all the producer and consumer caches.
      */
     public T withConsumerTemplateCacheSize(int consumerTemplateCacheSize) {
         this.consumerTemplateCacheSize = consumerTemplateCacheSize;
@@ -2369,11 +2389,12 @@ public abstract class DefaultConfigurationProperties<T> {
 
     /**
      * The maximum number of characters of the message body to include when Camel logs a message, such as in the log
-     * component and the error handler; a longer body is clipped. Use -1 to not log the body at all. When not set, the
-     * default limit of each logger applies.
+     * component and the error handler; a longer body is clipped. Use 0 for no limit (the maxChars option of the log
+     * component still applies to the whole log message), and -1 to not log the body at all. When not set, the default
+     * limit of each logger applies.
      */
     public T withLogDebugMaxChars(int logDebugMaxChars) {
-        this.logDebugMaxChars = logDebugMaxChars;
+        setLogDebugMaxChars(logDebugMaxChars);
         return (T) this;
     }
 

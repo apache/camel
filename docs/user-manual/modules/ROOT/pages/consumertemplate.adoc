@@ -84,15 +84,19 @@ while ((exchange = consumer.receive("file:inbox?moveFailed=failed", 5000)) != nu
 
 WARNING: Always call `doneUoW`. If not, the file stays locked, and other things that belong to the message are not cleaned up.
 
-[summary="camel.main.consumerTemplateCacheSize sets how many consumers are kept, 1000 by default",summary-hash=d28760ae]
+[summary="Global option CamelMaximumCachePoolSize sets how many consumers are kept, 1000 by default; camel.main.consumerTemplateCacheSize on Spring Boot",summary-hash=035cdf38]
 == [[_configuring_default_cache_size]]The Cache
 
-A template keeps up to 1,000 consumers for later calls. To change this for all templates:
+A template keeps up to 1,000 consumers for later calls. To change this for all templates, set a global
+option:
 
 [source,properties]
 ----
-camel.main.consumerTemplateCacheSize = 50
+camel.main.globalOptions[CamelMaximumCachePoolSize] = 50
 ----
+
+This is also the default for the producers of a `ProducerTemplate`, and for EIPs that keep producers, such as `recipientList`. On Spring
+Boot, the template bean has its own option instead, `camel.main.consumerTemplateCacheSize`.
 
 [summary="ProducerTemplate, Poll EIP, polling consumer",summary-hash=4e453369]
 == See Also

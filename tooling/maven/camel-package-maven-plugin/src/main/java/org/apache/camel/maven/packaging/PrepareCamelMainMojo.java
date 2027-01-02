@@ -226,7 +226,7 @@ public class PrepareCamelMainMojo extends AbstractGeneratorMojo {
                 } else if ("org.apache.camel.spi.RestHostNameResolver".equals(javaType)) {
                     enums = Arrays.asList("allLocalIp,localIp,localHostName,none".split(","));
                 } else if ("org.apache.camel.util.concurrent.ThreadPoolRejectedPolicy".equals(javaType)) {
-                    enums = Arrays.asList("Abort,CallerRuns,DiscardOldest,Discard".split(","));
+                    enums = Arrays.asList("Abort,CallerRuns,Block".split(","));
                 } else if ("java.util.concurrent.TimeUnit".equals(javaType)) {
                     enums = Arrays.asList("NANOSECONDS,MICROSECONDS,MILLISECONDS,SECONDS,MINUTES,HOURS,DAYS".split(","));
                 }

@@ -1036,6 +1036,13 @@ of the previous one can now keep running, where it could stop before: for exampl
 message every 5 seconds that takes 3.5 seconds. `durationMaxMessages` or `durationMaxSeconds` can stop Camel after a
 number of messages or after a time.
 
+=== camel-main - logDebugMaxChars=0 means no limit
+
+[.upgrade-impact-behavior]#Behavior change#
+
+`camel.main.logDebugMaxChars = 0` had no effect, so the default limit of each logger applied. Now the body is logged
+without a limit, as with the global option `CamelLogDebugBodyMaxChars`. To keep the default limits, remove the option.
+
 === camel-main - policies and strategies with @BindToRegistry are in use
 
 [.upgrade-impact-behavior]#Behavior change#
@@ -1078,6 +1085,17 @@ started without a recording. Add `camel-jfr`, or remove the option. `off` is han
 
 With the `dev` profile, `camel.main.tracingStandby=false` now wins over the default of the profile, as the other dev
 profile defaults do. Before, the dev profile always turned tracing standby on.
+
+=== camel-main - the embedded HTTP servers do not use TLS when camel.ssl is for clients only
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With `camel.ssl.enabled=true`, the embedded HTTP server and management server use the global SSL configuration
+automatically. This was also the case without a key store, such as with only `camel.ssl.trustStore`, although a server
+needs a certificate: the server then failed to start, or started and refused every connection. Now such a server uses
+plain HTTP, and this is logged at INFO level. To serve HTTPS, set `camel.ssl.keyStore`. Nothing changes when
+`camel.server.useGlobalSslContextParameters` or `camel.management.useGlobalSslContextParameters` is set, or when
+`camel.ssl.clientAuthentication` is `WANT` or `REQUIRE`.
 
 === camel-main - the start of an argument name must match one argument, and -pro is removed
 

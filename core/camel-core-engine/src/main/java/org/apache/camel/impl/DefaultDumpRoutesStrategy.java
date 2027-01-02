@@ -202,9 +202,9 @@ public class DefaultDumpRoutesStrategy extends ServiceSupport implements DumpRou
             doDumpRoutesAsXml(camelContext);
         } else if ("java".equalsIgnoreCase(format)) {
             doDumpRoutesAsJava(camelContext);
-        } else if ("json".equals(format)) {
+        } else if ("json".equalsIgnoreCase(format)) {
             doDumpRoutesStructureAsJSon(camelContext);
-        } else if ("png".equals(format)) {
+        } else if ("png".equalsIgnoreCase(format)) {
             doDumpRoutesDiagram(camelContext);
         }
     }

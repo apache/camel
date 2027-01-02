@@ -42,12 +42,17 @@ public class SecureRandomParameters extends JsseParameters {
     public SecureRandom createSecureRandom() throws GeneralSecurityException {
         LOG.debug("Creating SecureRandom from SecureRandomParameters: {}", this);
 
+        String rng = this.parsePropertyValue(this.getAlgorithm());
+        if (rng == null) {
+            throw new IllegalArgumentException(
+                    "The secure random requires an algorithm, such as DRBG or SHA1PRNG, but none is configured: " + this);
+        }
+
         SecureRandom secureRandom;
         if (this.getProvider() != null) {
-            secureRandom = SecureRandom.getInstance(this.parsePropertyValue(this.getAlgorithm()),
-                    this.parsePropertyValue(this.getProvider()));
+            secureRandom = SecureRandom.getInstance(rng, this.parsePropertyValue(this.getProvider()));
         } else {
-            secureRandom = SecureRandom.getInstance(this.parsePropertyValue(this.getAlgorithm()));
+            secureRandom = SecureRandom.getInstance(rng);
         }
 
         LOG.debug("SecureRandom [{}] is using provider [{}] and algorithm [{}].",

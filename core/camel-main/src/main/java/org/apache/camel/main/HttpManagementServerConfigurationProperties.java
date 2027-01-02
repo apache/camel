@@ -118,7 +118,8 @@ public class HttpManagementServerConfigurationProperties implements BootstrapClo
     @Metadata(label = "security",
               description = "Whether the embedded HTTP management server serves HTTPS with the global SSL configuration (the"
                             + " camel.ssl options). When this option is not set, it is turned on automatically when the global"
-                            + " SSL configuration is enabled.")
+                            + " SSL configuration is enabled, unless it is for clients only (such as only a trust store,"
+                            + " without a key store).")
     private boolean useGlobalSslContextParameters;
 
     @Metadata(label = "security",
@@ -261,7 +262,7 @@ public class HttpManagementServerConfigurationProperties implements BootstrapClo
     /**
      * Whether the embedded HTTP management server serves HTTPS with the global SSL configuration (the camel.ssl
      * options). When this option is not set, it is turned on automatically when the global SSL configuration is
-     * enabled.
+     * enabled, unless it is for clients only (such as only a trust store, without a key store).
      */
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;
@@ -601,7 +602,7 @@ public class HttpManagementServerConfigurationProperties implements BootstrapClo
     /**
      * Whether the embedded HTTP management server serves HTTPS with the global SSL configuration (the camel.ssl
      * options). When this option is not set, it is turned on automatically when the global SSL configuration is
-     * enabled.
+     * enabled, unless it is for clients only (such as only a trust store, without a key store).
      */
     public HttpManagementServerConfigurationProperties withUseGlobalSslContextParameters(
             boolean useGlobalSslContextParameters) {

@@ -277,12 +277,13 @@ responsibility of the operator: bind it to a local or internal address (`camel.m
 port behind a firewall or a Kubernetes network policy, turn on authentication, and never enable the endpoints under
 `/q` or `/mcp` in production.
 
-[summary="useGlobalSslContextParameters=true serves HTTPS with the camel.ssl options; turned on automatically when global SSL is enabled",summary-hash=5678af18]
+[summary="useGlobalSslContextParameters=true serves HTTPS with the camel.ssl options; turned on automatically when global SSL is enabled with a key store",summary-hash=3f5bb281]
 == HTTPS
 
 With `useGlobalSslContextParameters=true` the server serves HTTPS with the global SSL configuration (the `camel.ssl.*`
 options). When the global SSL configuration is enabled and you did not set this option, it is turned on
-automatically.
+automatically, unless the global SSL configuration is for clients only (such as only a trust store, without a key
+store).
 
 [summary="Table of the common camel.management options with defaults: host, port, path, endpoint toggles and paths, SSL, authentication, JWT",summary-hash=a8915db6]
 == Options

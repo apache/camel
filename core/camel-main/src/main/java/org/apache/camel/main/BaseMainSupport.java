@@ -2595,9 +2595,8 @@ public abstract class BaseMainSupport extends BaseService {
 
         // when global SSL is enabled, automatically use it for the HTTP server
         // (unless the user has explicitly configured useGlobalSslContextParameters)
-        if (!server.isUseGlobalSslContextParameters()
-                && camelContext.getSSLContextParameters() != null
-                && !explicitGlobalSsl) {
+        if (!server.isUseGlobalSslContextParameters() && !explicitGlobalSsl
+                && isGlobalSslForServer(camelContext, "HTTP server")) {
             server.setUseGlobalSslContextParameters(true);
         }
 
@@ -2645,9 +2644,8 @@ public abstract class BaseMainSupport extends BaseService {
 
         // when global SSL is enabled, automatically use it for the HTTP management server
         // (unless the user has explicitly configured useGlobalSslContextParameters)
-        if (!server.isUseGlobalSslContextParameters()
-                && camelContext.getSSLContextParameters() != null
-                && !explicitGlobalSsl) {
+        if (!server.isUseGlobalSslContextParameters() && !explicitGlobalSsl
+                && isGlobalSslForServer(camelContext, "HTTP management server")) {
             server.setUseGlobalSslContextParameters(true);
         }
 
@@ -2658,6 +2656,29 @@ public abstract class BaseMainSupport extends BaseService {
         // force eager starting as embedded http management server is used for
         // container platform to check readiness and need to be started eager
         camelContext.addService(http, true, true);
+    }
+
+    /**
+     * Whether the global SSL configuration is meant for a server too, and not only for clients (such as only a trust
+     * store), as a server cannot start without a certificate.
+     */
+    private static boolean isGlobalSslForServer(CamelContext camelContext, String server) {
+        SSLContextParameters ssl = camelContext.getSSLContextParameters();
+        if (ssl == null) {
+            return false;
+        }
+        if (ssl.getKeyManagers() != null || ssl.getClass() != SSLContextParameters.class) {
+            // a subclass can create the SSLContext with a certificate of its own
+            return true;
+        }
+        // client authentication is only for a server: keep TLS on, instead of serving without it
+        String clientAuth = ssl.getServerParameters() != null
+                ? camelContext.resolvePropertyPlaceholders(ssl.getServerParameters().getClientAuthentication()) : null;
+        if (clientAuth != null && !"NONE".equalsIgnoreCase(clientAuth)) {
+            return true;
+        }
+        LOG.info("The global SSL configuration has no key store, so the embedded {} does not use TLS", server);
+        return false;
     }
 
     private void setVaultProperties(

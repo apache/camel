@@ -18,14 +18,18 @@ package org.apache.camel.main;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.KeyStore;
 
 import org.apache.camel.CamelContext;
+import org.apache.camel.Exchange;
 import org.apache.camel.Service;
 import org.apache.camel.impl.engine.DefaultManagementStrategy;
 import org.apache.camel.impl.event.DefaultEventFactory;
 import org.apache.camel.spi.CamelMDCService;
 import org.apache.camel.spi.CamelMetricsService;
 import org.apache.camel.spi.EventFactory;
+import org.apache.camel.support.jsse.GlobalSSLContextParametersSupplier;
+import org.apache.camel.support.jsse.SSLContextParameters;
 import org.apache.camel.support.service.ServiceSupport;
 import org.apache.camel.util.IOHelper;
 import org.junit.jupiter.api.Test;
@@ -33,6 +37,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -246,6 +251,7 @@ public class MainConfigurationEdgeCasesTest {
 
     public static class MyHttpServerFactory implements MainHttpServerFactory {
         private HttpServerConfigurationProperties server;
+        private HttpManagementServerConfigurationProperties management;
 
         @Override
         public Service newHttpServer(CamelContext camelContext, HttpServerConfigurationProperties configuration) {
@@ -257,6 +263,7 @@ public class MainConfigurationEdgeCasesTest {
         @Override
         public Service newHttpManagementServer(
                 CamelContext camelContext, HttpManagementServerConfigurationProperties configuration) {
+            this.management = configuration;
             return new ServiceSupport() {
             };
         }
@@ -274,6 +281,101 @@ public class MainConfigurationEdgeCasesTest {
         main.start();
         try {
             assertFalse(factory.server.isUseGlobalSslContextParameters());
+        } finally {
+            main.stop();
+        }
+    }
+
+    private static MyHttpServerFactory startServers(SSLContextParameters ssl, String... properties) throws Exception {
+        MyHttpServerFactory factory = new MyHttpServerFactory();
+        KeyStore trust = KeyStore.getInstance("PKCS12");
+        trust.load(null, null);
+        Main main = new Main();
+        main.bind("myFactory", factory);
+        main.bind("myTrust", trust);
+        if (ssl != null) {
+            main.bind("mySsl", (GlobalSSLContextParametersSupplier) () -> ssl);
+        }
+        main.addProperty("camel.server.enabled", "true");
+        main.addProperty("camel.management.enabled", "true");
+        for (int i = 0; i < properties.length; i += 2) {
+            main.addProperty(properties[i], properties[i + 1]);
+        }
+        main.start();
+        main.stop();
+        return factory;
+    }
+
+    private static void assertGlobalSsl(boolean expected, MyHttpServerFactory factory) {
+        assertEquals(expected, factory.server.isUseGlobalSslContextParameters());
+        assertEquals(expected, factory.management.isUseGlobalSslContextParameters());
+    }
+
+    @Test
+    public void testServersUseGlobalSslWithKeyStore() throws Exception {
+        assertGlobalSsl(true, startServers(null, "camel.ssl.enabled", "true", "camel.ssl.selfSigned", "true"));
+    }
+
+    @Test
+    public void testServersDoNotUseClientOnlyGlobalSsl() throws Exception {
+        assertGlobalSsl(false,
+                startServers(null, "camel.ssl.enabled", "true", "camel.ssl.trustStore", "#bean:myTrust"));
+        assertGlobalSsl(false,
+                startServers(null, "camel.ssl.enabled", "true", "camel.ssl.endpointIdentificationAlgorithm", "HTTPS"));
+        assertGlobalSsl(false, startServers(new SSLContextParameters()));
+    }
+
+    @Test
+    public void testServersExplicitUsingClientOnlyGlobalSsl() throws Exception {
+        assertGlobalSsl(true,
+                startServers(null, "camel.ssl.enabled", "true", "camel.ssl.trustStore", "#bean:myTrust",
+                        "camel.server.useGlobalSslContextParameters", "true",
+                        "camel.management.useGlobalSslContextParameters", "true"));
+    }
+
+    @Test
+    public void testServersUseGlobalSslWithClientAuthenticationWithoutKeyStore() throws Exception {
+        // an option for a server only: the missing key store must not turn off TLS
+        assertGlobalSsl(true,
+                startServers(null, "camel.ssl.enabled", "true", "camel.ssl.clientAuthentication", "require",
+                        "camel.ssl.trustStore", "#bean:myTrust"));
+    }
+
+    @Test
+    public void testServersUseGlobalSslOfSubclass() throws Exception {
+        // a subclass can create the SSLContext with its own key, and then has no key managers
+        assertGlobalSsl(true, startServers(new SSLContextParameters() {
+        }));
+    }
+
+    @Test
+    public void testLogDebugMaxChars() {
+        assertNull(logDebugMaxChars(null));
+        assertEquals("0", logDebugMaxChars("0"));
+        assertEquals("-1", logDebugMaxChars("-1"));
+        assertEquals("50", logDebugMaxChars("50"));
+    }
+
+    @Test
+    public void testLogDebugMaxCharsFromJavaApi() {
+        Main main = new Main();
+        main.configure().withLogDebugMaxChars(0);
+        main.start();
+        try {
+            assertEquals("0", main.getCamelContext().getGlobalOption(Exchange.LOG_DEBUG_BODY_MAX_CHARS));
+        } finally {
+            main.stop();
+        }
+    }
+
+    private static String logDebugMaxChars(String value) {
+        Main main = new Main();
+        if (value != null) {
+            main.addProperty("camel.main.logDebugMaxChars", value);
+        }
+        main.start();
+        try {
+            return main.getCamelContext().getGlobalOption(Exchange.LOG_DEBUG_BODY_MAX_CHARS);
         } finally {
             main.stop();
         }

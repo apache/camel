@@ -211,7 +211,7 @@ public final class DefaultConfigurationConfigurer {
 
         // error registry is configured via ErrorRegistryConfigurationProperties (camel.errorRegistry.*)
 
-        if (config.getLogDebugMaxChars() != 0) {
+        if (config.hasLogDebugMaxChars()) {
             camelContext.getGlobalOptions().put(Exchange.LOG_DEBUG_BODY_MAX_CHARS,
                     Integer.toString(config.getLogDebugMaxChars()));
         }
