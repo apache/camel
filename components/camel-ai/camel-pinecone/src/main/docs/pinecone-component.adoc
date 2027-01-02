@@ -12,73 +12,508 @@
 :group: AI
 :infra: pinecone
 
-The Pinecone Component provides support for interacting with the https://pinecone.io/[Pinecone Vector Database].
+Store texts and other data in the https://www.pinecone.io[Pinecone] vector database, which runs in the cloud, and find them by their meaning.
 
 include::partial$component-facts.adoc[]
 
-[summary="pinecone:collection names the collection for CREATE_COLLECTION and DELETE_COLLECTION; others use indexName; tables of options and headers",summary-hash=00b6a82c]
-== URI format
-
-----
-pinecone:collection[?options]
-----
-
 include::partial$component-options-links.adoc[]
 
-Where *collection* is the name of the Pinecone collection, a static copy of an index, that CREATE_COLLECTION creates and DELETE_COLLECTION deletes. The other actions work on the index of the `indexName` option or the `CamelPineconeIndexName` header, and do not use it.
+[summary="Store texts with langchain4j-embeddings, pinecone:embeddings and UPSERT; find them with QUERY, CamelPineconeQueryIncludeMetadata and pinecone:rag",summary-hash=b52a15f7]
+== Example
 
+The first route stores a text, and the second one finds the texts that are closest to a question:
 
-[summary="action or CamelPineconeAction, CamelPineconeQueryTopK; vector body, CamelPineconeIndexId, CamelPineconeMetadata; pinecone:embeddings and pinecone:rag",summary-hash=5974b6a9]
-== Usage
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:store")
+    .to("langchain4j-embeddings:docs")
+    .transformDataType("pinecone:embeddings")
+    .to("pinecone:docs?action=UPSERT");
 
-The `action` option, or the `CamelPineconeAction` header, selects the operation. The first route below creates a serverless index. The second route queries the index with a vector, and the `CamelPineconeQueryTopK` header sets how many matches it returns (10 without it):
+from("direct:search")
+    .to("langchain4j-embeddings:docs")
+    .transformDataType("pinecone:embeddings")
+    .setHeader("CamelPineconeQueryIncludeMetadata", constant("true"))
+    .setHeader("CamelPineconeQueryTopK", constant("3"))
+    .to("pinecone:docs?action=QUERY")
+    .transformDataType("pinecone:rag")
+    .log("${body}");
+----
 
+XML::
++
+[source,xml]
+----
+<routes>
+  <route>
+    <from uri="direct:store"/>
+    <to uri="langchain4j-embeddings:docs"/>
+    <transformDataType toType="pinecone:embeddings"/>
+    <to uri="pinecone:docs?action=UPSERT"/>
+  </route>
+  <route>
+    <from uri="direct:search"/>
+    <to uri="langchain4j-embeddings:docs"/>
+    <transformDataType toType="pinecone:embeddings"/>
+    <setHeader name="CamelPineconeQueryIncludeMetadata">
+      <constant>true</constant>
+    </setHeader>
+    <setHeader name="CamelPineconeQueryTopK">
+      <constant>3</constant>
+    </setHeader>
+    <to uri="pinecone:docs?action=QUERY"/>
+    <transformDataType toType="pinecone:rag"/>
+    <log message="${body}"/>
+  </route>
+</routes>
+----
+
+YAML::
++
 [source,yaml]
 ----
 - route:
     from:
-      uri: direct:createIndex
+      uri: direct:store
       steps:
         - to:
-            uri: pinecone:my-collection
+            uri: langchain4j-embeddings:docs
+        - transformDataType:
+            toType: pinecone:embeddings
+        - to:
+            uri: pinecone:docs
             parameters:
-              action: CREATE_SERVERLESS_INDEX
-              token: "{{pinecone.token}}"
-              indexName: my-index
-              collectionSimilarityMetric: cosine
-              collectionDimension: 3
-              cloud: aws
-              cloudRegion: us-east-1
+              action: UPSERT
+
 - route:
     from:
-      uri: direct:query
+      uri: direct:search
       steps:
+        - to:
+            uri: langchain4j-embeddings:docs
+        - transformDataType:
+            toType: pinecone:embeddings
+        - setHeader:
+            name: CamelPineconeQueryIncludeMetadata
+            expression:
+              constant:
+                expression: "true"
         - setHeader:
             name: CamelPineconeQueryTopK
             expression:
               constant:
                 expression: "3"
-        - setBody:
-            expression:
-              groovy:
-                expression: "[0.1f, 0.2f, 0.3f]"
         - to:
-            uri: pinecone:my-collection
+            uri: pinecone:docs
             parameters:
               action: QUERY
-              token: "{{pinecone.token}}"
-              indexName: my-index
+        - transformDataType:
+            toType: pinecone:rag
         - log:
             message: "${body}"
 ----
+====
 
-The vector of UPSERT, UPDATE and QUERY is the message body: a List of numbers, such as the List of Double a JSON array unmarshals to, or a `float[]` or a `double[]`; each number is converted to a float. Another body fails, and so does a List with an element that is not a number. UPSERT stores the vector under the id in the `CamelPineconeIndexId` header; without the header, it generates a random UUID and sets the header to it.
+Send _"Parcels are delivered within three days"_ to the first route. Then _"How long does shipping take?"_ finds it, although the two have no word in common.
 
-UPSERT stores the `CamelPineconeMetadata` header, a `com.google.protobuf.Struct`, as the metadata of the vector, and UPDATE sets the fields of that header in the metadata of the vector.
+The xref:langchain4j-embeddings-component.adoc[LangChain4j Embeddings] component turns a text into numbers, its _vector_. Texts that mean the same have vectors that are close to each other, and this is what the database searches for.
 
-The `pinecone:embeddings` data type transformer turns the embedding of the `CamelLangChain4jEmbeddingsVector` header, which the langchain4j-embeddings component sets, into the vector of the message body, and fails when the header is missing. It puts the text of a LangChain4j `TextSegment` or `String` body in the `text_segment` field of the `CamelPineconeMetadata` header, and keeps the other fields of that header. Without the `CamelPineconeIndexId` header, it sets it to a random UUID. It leaves the `CamelPineconeIndexName` header unset when the route does not set it, so that the producer uses the `indexName` option of its endpoint.
+Set the database and the embedding model in `application.properties`. This uses a free model on your own machine, after `ollama pull all-minilm`:
 
-The `pinecone:rag` data type transformer turns the result of a QUERY or QUERY_BY_ID into the List of the texts of its matches, read from their `text_segment` metadata, which the query returns when the `CamelPineconeQueryIncludeMetadata` header is `true`.
+[source,properties]
+----
+camel.component.langchain4j-embeddings.provider = ollama
+camel.component.langchain4j-embeddings.model-name = all-minilm
+camel.component.langchain4j-embeddings.base-url = http://localhost:11434
+camel.component.pinecone.token = {{env:PINECONE_API_KEY}}
+camel.component.pinecone.index-name = docs
+----
+
+Without `CamelPineconeQueryIncludeMetadata`, Pinecone returns no texts, and `pinecone:rag` gives you empty ones.
+
+NOTE: A new text is not found at once. Pinecone needs some seconds to add it to the index.
+
+IMPORTANT: Store and search with the same embedding model. The vectors of two models do not fit together. When you change the model, store all texts again.
+
+[summary="CREATE_SERVERLESS_INDEX with collectionDimension, collectionSimilarityMetric, cloud and cloudRegion, in Java, XML and YAML",summary-hash=78b71668]
+== Create the Index
+
+The index must exist before you store the first text. Create it once, on the web page of Pinecone or with a route. `collectionDimension` is the size of the vectors of your model:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:create")
+    .to("pinecone:docs?action=CREATE_SERVERLESS_INDEX"
+        + "&collectionDimension=384&collectionSimilarityMetric=cosine"
+        + "&cloud=aws&cloudRegion=us-east-1");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:create"/>
+  <to uri="pinecone:docs?action=CREATE_SERVERLESS_INDEX&amp;
+           collectionDimension=384&amp;collectionSimilarityMetric=cosine&amp;
+           cloud=aws&amp;cloudRegion=us-east-1"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:create
+      steps:
+        - to:
+            uri: pinecone:docs
+            parameters:
+              action: CREATE_SERVERLESS_INDEX
+              collectionDimension: 384
+              collectionSimilarityMetric: cosine
+              cloud: aws
+              cloudRegion: us-east-1
+----
+====
+
+The sizes are 384 for `all-minilm`, 768 for `nomic-embed-text` and 1536 for `text-embedding-3-small`. An index that exists fails with a `PineconeAlreadyExistsException`.
+
+[summary="pinecone:collection, and a table of the eleven actions with the body and headers they need; indexName says which index",summary-hash=d7604126]
+== [[_uri_format]][[_usage]]Actions
+
+----
+pinecone:collection[?options]
+----
+
+The option `indexName`, or the header `CamelPineconeIndexName`, says which index to use. The _collection_ in the URI is something else: a copy of an index that does not change. Only the two actions for collections use it, so any name will do for the others.
+
+[cols="3,4,3",options="header"]
+|===
+| Action | Message | What you get
+
+| `UPSERT`
+| The body is the vector. The header `CamelPineconeMetadata` is the data, and `CamelPineconeIndexId` the ID
+| Stored. A vector with the same ID is replaced
+
+| `UPDATE`
+| As `UPSERT`. The ID is required
+| Changes the vector, and only the data that you give
+
+| `QUERY`
+| The body is the vector
+| The closest ones, in `${body.matchesList}`
+
+| `QUERY_BY_ID`
+| The header `CamelPineconeIndexId`
+| Those closest to a vector that is stored
+
+| `FETCH`
+| The body is a list of IDs
+| A `FetchResponse`
+
+| `DELETE_BY_ID`
+| The body is a list of IDs
+| Deleted. There is no error when nothing matches
+
+| `CREATE_SERVERLESS_INDEX`, `CREATE_POD_INDEX`, `DELETE_INDEX`
+| Not used
+| Creates or deletes the index
+
+| `CREATE_COLLECTION`, `DELETE_COLLECTION`
+| Not used
+| Makes or deletes a copy of an index
+|===
+
+A vector is a list of numbers, a `float[]` or a `double[]`.
+
+Set the action with the option `action`, or with the header `CamelPineconeAction`. The header wins over the option, and it stays on the message. So it also changes the next call to Pinecone in the route.
+
+[summary="CamelPineconeIndexId so that a text is replaced; metadata as a protobuf Struct in CamelPineconeMetadata; CamelPineconeNamespace",summary-hash=66678d76]
+== Store Texts and Data
+
+Without an ID, each text gets a new random one. So when you store the same text again, you have it twice. Set the header `CamelPineconeIndexId` to replace it. The header `CamelPineconeMetadata` takes more data as a `Struct`, and the transformer adds the text to it:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:storeProduct")
+    .setHeader("CamelPineconeIndexId", simple("${header.productId}"))
+    .setHeader("CamelPineconeMetadata", constant(Struct.newBuilder()
+        .putFields("category",
+            Value.newBuilder().setStringValue("lamps").build())
+        .build()))
+    .to("langchain4j-embeddings:docs")
+    .transformDataType("pinecone:embeddings")
+    .to("pinecone:docs?action=UPSERT");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:storeProduct"/>
+  <setHeader name="CamelPineconeIndexId">
+    <simple>${header.productId}</simple>
+  </setHeader>
+  <setHeader name="CamelPineconeMetadata">
+    <groovy>
+      import com.google.protobuf.*
+      
+      Struct.newBuilder()
+        .putFields('category',
+          Value.newBuilder().setStringValue('lamps').build())
+        .build()
+    </groovy>
+  </setHeader>
+  <to uri="langchain4j-embeddings:docs"/>
+  <transformDataType toType="pinecone:embeddings"/>
+  <to uri="pinecone:docs?action=UPSERT"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:storeProduct
+      steps:
+        - setHeader:
+            name: CamelPineconeIndexId
+            expression:
+              simple:
+                expression: "${header.productId}"
+        - setHeader:
+            name: CamelPineconeMetadata
+            expression:
+              groovy:
+                expression: |
+                  import com.google.protobuf.*
+                  
+                  Struct.newBuilder()
+                    .putFields('category',
+                      Value.newBuilder().setStringValue('lamps').build())
+                    .build()
+        - to:
+            uri: langchain4j-embeddings:docs
+        - transformDataType:
+            toType: pinecone:embeddings
+        - to:
+            uri: pinecone:docs
+            parameters:
+              action: UPSERT
+----
+====
+
+To keep the data of your customers apart, set the header `CamelPineconeNamespace` when you store and when you search.
+
+[summary="Score and metadata of each match in Simple; CamelPineconeQueryFilter Struct with $eq to search in a part of the index; topK 10",summary-hash=648e6041]
+== Search
+
+`pinecone:rag` keeps only the texts. Leave it out to see the ID and how close each text is. This route also looks only at the lamps, with a https://docs.pinecone.io/guides/search/filter-by-metadata[filter] in the header `CamelPineconeQueryFilter`:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:searchLamps")
+    .to("langchain4j-embeddings:docs")
+    .transformDataType("pinecone:embeddings")
+    .setHeader("CamelPineconeQueryIncludeMetadata", constant(true))
+    .setHeader("CamelPineconeQueryFilter", constant(Struct.newBuilder()
+        .putFields("category",
+            Value.newBuilder().setStringValue("lamps").build())
+        .build()))
+    .to("pinecone:docs?action=QUERY")
+    .split(simple("${body.matchesList}"))
+        .log("${body.score}: ${body.id}")
+    .end();
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:searchLamps"/>
+  <to uri="langchain4j-embeddings:docs"/>
+  <transformDataType toType="pinecone:embeddings"/>
+  <setHeader name="CamelPineconeQueryIncludeMetadata">
+    <constant>true</constant>
+  </setHeader>
+  <setHeader name="CamelPineconeQueryFilter">
+    <groovy>
+      import com.google.protobuf.*
+      
+      Struct.newBuilder()
+        .putFields('category',
+          Value.newBuilder().setStringValue('lamps').build())
+        .build()
+    </groovy>
+  </setHeader>
+  <to uri="pinecone:docs?action=QUERY"/>
+  <split>
+    <simple>${body.matchesList}</simple>
+    <log message="${body.score}: ${body.id}"/>
+  </split>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:searchLamps
+      steps:
+        - to:
+            uri: langchain4j-embeddings:docs
+        - transformDataType:
+            toType: pinecone:embeddings
+        - setHeader:
+            name: CamelPineconeQueryIncludeMetadata
+            expression:
+              constant:
+                expression: "true"
+        - setHeader:
+            name: CamelPineconeQueryFilter
+            expression:
+              groovy:
+                expression: |
+                  import com.google.protobuf.*
+                  
+                  Struct.newBuilder()
+                    .putFields('category',
+                      Value.newBuilder().setStringValue('lamps').build())
+                    .build()
+        - to:
+            uri: pinecone:docs
+            parameters:
+              action: QUERY
+        - split:
+            expression:
+              simple:
+                expression: "${body.matchesList}"
+            steps:
+              - log:
+                  message: "${body.score}: ${body.id}"
+----
+====
+
+* The text is `${body.metadata.fieldsMap[text_segment].stringValue}`
+* **You always get the closest texts**, also when nothing fits to the question. With `cosine`, a score near 1 is very close. Try some questions to find a good limit, and filter on it
+* You get 10 matches. Set the header `CamelPineconeQueryTopK` to change this
+
+[summary="FETCH and DELETE_BY_ID need a List in the body, made with the Simple function list",summary-hash=18d5c758]
+== Read and Delete
+
+`FETCH` and `DELETE_BY_ID` need a list, also for one ID:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:read")
+    .setBody(simple("${list(${header.productId})}"))
+    .to("pinecone:docs?action=FETCH")
+    .log("${body}");
+
+from("direct:delete")
+    .setBody(simple("${list(${header.productId})}"))
+    .to("pinecone:docs?action=DELETE_BY_ID");
+----
+
+XML::
++
+[source,xml]
+----
+<routes>
+  <route>
+    <from uri="direct:read"/>
+    <setBody>
+      <simple>${list(${header.productId})}</simple>
+    </setBody>
+    <to uri="pinecone:docs?action=FETCH"/>
+    <log message="${body}"/>
+  </route>
+  <route>
+    <from uri="direct:delete"/>
+    <setBody>
+      <simple>${list(${header.productId})}</simple>
+    </setBody>
+    <to uri="pinecone:docs?action=DELETE_BY_ID"/>
+  </route>
+</routes>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:read
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "${list(${header.productId})}"
+        - to:
+            uri: pinecone:docs
+            parameters:
+              action: FETCH
+        - log:
+            message: "${body}"
+
+- route:
+    from:
+      uri: direct:delete
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "${list(${header.productId})}"
+        - to:
+            uri: pinecone:docs
+            parameters:
+              action: DELETE_BY_ID
+----
+====
+
+[summary="Pinecone Local in Docker with host, tls=false and any token; proxyHost and proxyPort",summary-hash=53c185fd]
+== Test on Your Machine
+
+`camel infra run pinecone` starts https://docs.pinecone.io/guides/operations/local-development[Pinecone Local], which needs no account. It forgets everything when it stops. Add to `application.properties`:
+
+[source,properties]
+----
+camel.component.pinecone.token = anything
+camel.component.pinecone.host = http://localhost:5080
+camel.component.pinecone.tls = false
+----
+
+When your network needs an HTTP proxy, set `proxyHost` and `proxyPort`.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

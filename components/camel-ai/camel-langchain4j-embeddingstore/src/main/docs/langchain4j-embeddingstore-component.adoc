@@ -12,85 +12,16 @@
 :group: AI
 :infra: qdrant
 
-The LangChain4j Embedding Store component provides integration with https://github.com/langchain4j/langchain4j[LangChain4j] embedding stores for vector database operations. This component enables storing, retrieving, and searching embeddings across multiple vector database implementations through LangChain4j's unified interface.
+Store texts in a vector database, and find them by their meaning. It works the same way with Qdrant, Milvus, Weaviate, Pinecone, PostgreSQL and https://docs.langchain4j.dev/integrations/embedding-stores/[many more], so you can change the database and keep the route.
 
 include::partial$component-facts.adoc[]
 
-[summary="Add, remove and search embeddings; similarity search with score thresholds; metadata filters; Qdrant, Milvus, Weaviate, Neo4j; stores or factories",summary-hash=2831fa5b]
-== Features
-
-The LangChain4j Embedding Store component offers the following key features:
-
-* **Vector Operations**: Add, remove, and search embeddings in vector databases
-* **Similarity Search**: Perform semantic search with configurable scoring thresholds
-* **Metadata Filtering**: Search with metadata-based constraints using filters
-* **Multi-Database Support**: Support for various vector databases including Qdrant, Milvus, Weaviate, Neo4j, and others
-* **Flexible Configuration**: Configure embedding stores via direct instances or factory patterns
-
-[summary="ADD, REMOVE and SEARCH selected by the CamelLangchain4jEmbeddingStoreAction header; batch ADD, caller-supplied IDs, removal by IDs or filter",summary-hash=d0f31a0d]
-== Supported Operations
-
-The component supports three main operations controlled by the `CamelLangchain4jEmbeddingStoreAction` header:
-
-* **ADD** - Store embeddings with optional text segments and metadata. Supports single and batch operations, as well as caller-supplied IDs.
-* **REMOVE** - Delete embeddings by single ID, collection of IDs, or metadata filter.
-* **SEARCH** - Perform similarity search with configurable filters and scoring
-
-[summary="The embeddingStoreId is a free name, not a lookup; the store comes from embeddingStore or embeddingStoreFactory; the tables of options and headers",summary-hash=05eed4a4]
-== URI format
-
-[source]
-----
-langchain4j-embeddingstore:embeddingStoreId[?options]
-----
-
 include::partial$component-options-links.adoc[]
 
-Where *embeddingStoreId* is a name of your choosing for the endpoint. The component does not use it to look up the
-store: the `EmbeddingStore` comes from the `embeddingStore` or `embeddingStoreFactory` option.
+[summary="langchain4j-embeddings with action=ADD, and action=SEARCH with maxResults, minScore and returnTextContent; an in-memory store for a start",summary-hash=f7162878]
+== [[_features]][[_storing_embeddings_add_operation]][[_complete_rag_pipeline_example]]Example
 
-[summary="Configuring the store, auto-embedding with embeddingModel, ADD with IDs and batches, SEARCH with returnTextContent, REMOVE strategies, a RAG pipeline",summary-hash=e3b0c442]
-== Usage
-
-[summary="Building a PgVectorEmbeddingStore in Java and binding it in the Camel registry",summary-hash=903daa7b]
-=== Configuring an Embedding Store
-
-The component requires an `EmbeddingStore` instance. Register it in the Camel registry:
-
-._Java-only: programmatic EmbeddingStore configuration and registry binding_
-[source,java]
-----
-EmbeddingStore<TextSegment> embeddingStore = PgVectorEmbeddingStore.builder()
-    .host("localhost")
-    .port(5432)
-    .database("vectordb")
-    .user("postgres")
-    .password("postgres")
-    .table("embeddings")
-    .dimension(384)
-    .build();
-
-context.getRegistry().bind("myEmbeddingStore", embeddingStore);
-----
-
-[summary="embeddingModel embeds the body text for ADD and SEARCH; accepted body types, List batches, InvalidPayloadException; an embedding header wins",summary-hash=631803aa]
-=== Auto-Embedding with `embeddingModel`
-
-When an `EmbeddingModel` is configured (either explicitly or via autowiring from the registry), the ADD and SEARCH operations can accept plain text in the message body instead of requiring a pre-computed embedding in the `CamelLangChain4jEmbeddingsEmbedding` header. The component will automatically compute the embedding from the body text.
-
-If the `CamelLangChain4jEmbeddingsEmbedding` header is present, it always takes precedence over auto-embedding.
-
-The body is embedded as follows:
-
-* A `TextSegment` body is embedded and stored as is, with its metadata.
-* Text, bytes, a stream or a file is read as a `String`, and stored as a `TextSegment` of that text.
-* Any other body, such as a `Map` or a POJO, fails the exchange with an `InvalidPayloadException` instead of being
-  embedded as its `toString()`: turn it into text first, with `convertBodyTo(String.class)` or a marshal to JSON, say.
-  When the `CamelLangChain4jEmbeddingsTextSegment` header is set, the body is not embedded and not checked.
-* For ADD, a `List` of `String` or `TextSegment` is embedded and stored as a batch, one entry per element, and the
-  response body is the `List` of the generated IDs (the `CamelLangchain4jEmbeddingStoreEmbeddingIds` header supplies
-  your own IDs). A `List` with another element type, or an empty `List`, fails with `IllegalArgumentException`.
-* For SEARCH, the body is one query: a `List` body fails with `IllegalArgumentException`.
+The first route stores a text, and the second one finds the texts that are close to a question:
 
 [tabs]
 ====
@@ -99,10 +30,34 @@ Java::
 [source,java]
 ----
 from("direct:store")
-    .to("langchain4j-embeddingstore:myStore?action=ADD");
+    .to("langchain4j-embeddings:docs")
+    .to("langchain4j-embeddingstore:docs?action=ADD");
 
 from("direct:search")
-    .to("langchain4j-embeddingstore:myStore?action=SEARCH&returnTextContent=true");
+    .to("langchain4j-embeddings:docs")
+    .to("langchain4j-embeddingstore:docs?action=SEARCH&minScore=0.7"
+        + "&returnTextContent=true")
+    .log("${body}");
+----
+
+XML::
++
+[source,xml]
+----
+<routes>
+  <route>
+    <from uri="direct:store"/>
+    <to uri="langchain4j-embeddings:docs"/>
+    <to uri="langchain4j-embeddingstore:docs?action=ADD"/>
+  </route>
+  <route>
+    <from uri="direct:search"/>
+    <to uri="langchain4j-embeddings:docs"/>
+    <to uri="langchain4j-embeddingstore:docs?action=SEARCH&amp;minScore=0.7&amp;
+             returnTextContent=true"/>
+    <log message="${body}"/>
+  </route>
+</routes>
 ----
 
 YAML::
@@ -114,178 +69,367 @@ YAML::
       uri: direct:store
       steps:
         - to:
-            uri: langchain4j-embeddingstore:myStore
+            uri: langchain4j-embeddings:docs
+        - to:
+            uri: langchain4j-embeddingstore:docs
             parameters:
               action: ADD
+
 - route:
     from:
       uri: direct:search
       steps:
         - to:
-            uri: langchain4j-embeddingstore:myStore
+            uri: langchain4j-embeddings:docs
+        - to:
+            uri: langchain4j-embeddingstore:docs
             parameters:
               action: SEARCH
-              returnTextContent: true
-----
-====
-
-This eliminates the need for a separate `langchain4j-embeddings:embed` step in the route.
-
-[summary="action=ADD after a langchain4j-embeddings:embed step, in Java and YAML; the response body is the generated embedding ID",summary-hash=2b78e214]
-=== Storing Embeddings (ADD Operation)
-
-Store embeddings with optional text segments. Without `embeddingModel`, a pre-computed embedding must be provided via the `langchain4j-embeddings` component:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:store")
-    .to("langchain4j-embeddings:embed")
-    .to("langchain4j-embeddingstore:myStore?action=ADD");
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:store
-      steps:
-        - to:
-            uri: langchain4j-embeddings:embed
-        - to:
-            uri: langchain4j-embeddingstore:myStore
-            parameters:
-              action: ADD
-----
-====
-
-The response body contains the generated embedding ID.
-
-[summary="Own embedding ID with the CamelLangchain4jEmbeddingStoreEmbeddingId header; ID and text segment kept with addAll",summary-hash=e141122c]
-==== ADD with Caller-Supplied ID
-
-You can provide your own embedding ID using the `CamelLangchain4jEmbeddingStoreEmbeddingId` header:
-
-[source,java]
-----
-from("direct:store-with-id")
-    .to("langchain4j-embeddings:embed")
-    .setHeader("CamelLangchain4jEmbeddingStoreEmbeddingId", constant("my-custom-id"))
-    .to("langchain4j-embeddingstore:myStore?action=ADD");
-----
-
-When both a caller-supplied ID and a text segment are present, the component preserves both using `addAll` with singleton lists.
-
-[summary="List of String or TextSegment embedded and stored with addAll; CamelLangchain4jEmbeddingStoreEmbeddingIds; size mismatch IllegalArgumentException",summary-hash=a115ebaf]
-==== Batch ADD (addAll)
-
-For RAG ingestion pipelines, batch adding is significantly more efficient. Send a `List<String>` or `List<TextSegment>` as the body to the `langchain4j-embeddings` component to produce batch embeddings:
-
-[source,java]
-----
-from("direct:batch-store")
-    // Body is a List<String> or List<TextSegment>
-    .to("langchain4j-embeddings:embed")
-    // After batch embed, the CamelLangChain4jEmbeddingsEmbeddings header contains List<Embedding>
-    // and the CamelLangChain4jEmbeddingsTextSegments header preserves the original text segments
-    .to("langchain4j-embeddingstore:myStore?action=ADD");
-// Body: List<String> of generated IDs
-----
-
-You can also supply caller-supplied IDs for the batch via the `CamelLangchain4jEmbeddingStoreEmbeddingIds` header.
-
-NOTE: The sizes of `EMBEDDING_IDS`, `EMBEDDINGS`, and text segments must all match. A size mismatch throws `IllegalArgumentException`.
-
-[summary="action=SEARCH with maxResults and minScore, in Java and YAML; the response is a list of EmbeddingMatch with segments and scores",summary-hash=a97dd8b0]
-=== Searching Embeddings (SEARCH Operation)
-
-Perform similarity search to find relevant content. Without `embeddingModel`, a pre-computed query embedding must be provided:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:search")
-    .to("langchain4j-embeddings:embed")
-    .to("langchain4j-embeddingstore:myStore?action=SEARCH&maxResults=5&minScore=0.7");
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:search
-      steps:
-        - to:
-            uri: langchain4j-embeddings:embed
-        - to:
-            uri: langchain4j-embeddingstore:myStore
-            parameters:
-              action: SEARCH
-              maxResults: 5
               minScore: 0.7
-----
-====
-
-The response contains a list of `EmbeddingMatch` objects with the matching text segments and scores.
-
-[summary="returnTextContent=true returns a list of strings instead of EmbeddingMatch objects, in Java and YAML",summary-hash=78f16b6b]
-==== Returning Text Content Directly
-
-Use the `returnTextContent` option to get a list of strings instead of `EmbeddingMatch` objects:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:search")
-    .to("langchain4j-embeddings:embed")
-    .to("langchain4j-embeddingstore:myStore?action=SEARCH&maxResults=5&returnTextContent=true")
-    .log("Found texts: ${body}");
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:search
-      steps:
-        - to:
-            uri: langchain4j-embeddings:embed
-        - to:
-            uri: langchain4j-embeddingstore:myStore
-            parameters:
-              action: SEARCH
-              maxResults: 5
               returnTextContent: true
         - log:
-            message: "Found texts: ${body}"
+            message: "${body}"
 ----
 ====
 
-[summary="REMOVE strategies: by single ID, by a collection of IDs, or by metadata filter",summary-hash=9d54497a]
-=== Removing Embeddings (REMOVE Operation)
+Send _"Parcels are delivered within three days"_ to the first route. Then _"How long does shipping take?"_ finds it, although the two have no word in common.
 
-The REMOVE operation supports multiple strategies:
+The xref:langchain4j-embeddings-component.adoc[LangChain4j Embeddings] component turns a text into numbers, its _vector_. Texts that mean the same have vectors that are close to each other, and this is what the database searches for.
 
-[summary="action=REMOVE with the embedding ID as a String body, in Java and YAML; other body types fail with IllegalArgumentException",summary-hash=08030f1f]
-==== Remove by Single ID
+Set the store and the embedding model in `application.properties`. This needs no database, and uses a free model on your own machine, after `ollama pull all-minilm`:
 
-Delete a single embedding by its ID (body is a `String`, or bytes or a stream read as a `String`). Another body type,
-such as a `Map` or a number, fails with `IllegalArgumentException`:
+[source,properties]
+----
+camel.component.langchain4j-embeddings.provider = ollama
+camel.component.langchain4j-embeddings.model-name = all-minilm
+camel.component.langchain4j-embeddings.base-url = http://localhost:11434
+
+camel.beans.docs = #class:dev.langchain4j.store.embedding.inmemory.InMemoryEmbeddingStore
+----
+
+The `InMemoryEmbeddingStore` is for tests only, as it forgets everything when Camel stops.
+
+IMPORTANT: Store and search with the same embedding model. The vectors of two models do not fit together. When you change the model, store all texts again.
+
+The xref:langchain4j-ingest-component.adoc[LangChain4j Ingest] component cuts long documents into pieces, and stores them in the same way. To let a model answer with the texts that you found, see xref:ai-llm-integration-guide.adoc[LLM Integration Guide].
+
+[summary="EmbeddingStore bean with builderClass in XML and YAML for Qdrant; LangChain4j module for each database; embeddingStore=#name; embeddingStoreFactory",summary-hash=d748a341]
+== [[_configuring_an_embedding_store]][[_supported_vector_databases]][[_uri_format]]Choose the Database
+
+The store is a bean of the type `EmbeddingStore`. Each database has a module of LangChain4j that you add to your project, and a class for the store:
+
+[cols="1,2,3",options="header"]
+|===
+| Database | Module | Class
+
+| Qdrant
+| `langchain4j-qdrant`
+| `dev.langchain4j.store.embedding.qdrant.QdrantEmbeddingStore`
+
+| Milvus
+| `langchain4j-milvus`
+| `dev.langchain4j.store.embedding.milvus.MilvusEmbeddingStore`
+
+| Weaviate
+| `langchain4j-weaviate`
+| `dev.langchain4j.store.embedding.weaviate.WeaviateEmbeddingStore`
+
+| Pinecone
+| `langchain4j-pinecone`
+| `dev.langchain4j.store.embedding.pinecone.PineconeEmbeddingStore`
+
+| PostgreSQL
+| `langchain4j-pgvector`
+| `dev.langchain4j.store.embedding.pgvector.PgVectorEmbeddingStore`
+|===
+
+This is the store for Qdrant. The others are made in the same way, with the settings of their own:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+@BindToRegistry
+public EmbeddingStore<TextSegment> docs() {
+    return QdrantEmbeddingStore.builder()
+        .host("localhost")
+        .port(6334)
+        .collectionName("docs")
+        .build();
+}
+----
+
+XML::
++
+[source,xml]
+----
+<camel>
+  <bean name="docs"
+        type="dev.langchain4j.store.embedding.qdrant.QdrantEmbeddingStore"
+        builderClass="dev.langchain4j.store.embedding.qdrant.QdrantEmbeddingStore$Builder">
+    <properties>
+      <property key="host" value="localhost"/>
+      <property key="port" value="6334"/>
+      <property key="collectionName" value="docs"/>
+    </properties>
+  </bean>
+</camel>
+----
+
+YAML::
++
+[source,yaml]
+----
+- beans:
+    - name: docs
+      type: dev.langchain4j.store.embedding.qdrant.QdrantEmbeddingStore
+      builderClass: dev.langchain4j.store.embedding.qdrant.QdrantEmbeddingStore$Builder
+      properties:
+        host: localhost
+        port: 6334
+        collectionName: docs
+----
+====
+
+* When your application has only one store, Camel finds it by itself. With more than one, name it in each URI: `langchain4j-embeddingstore:docs?action=ADD&embeddingStore=#docs`. The name in the path of the URI, `docs` here, does not select the store
+* The option `embeddingStoreFactory` takes a bean that makes the store when the route starts
+* The collection or table must exist, and fit to the model. See the page of the database for how to create it. Some stores can do it for you, such as `PgVectorEmbeddingStore`
+
+[summary="ADD, SEARCH and REMOVE with the message body they need and the result; the CamelLangchain4jEmbeddingStoreAction header wins",summary-hash=d2caba02]
+== [[_supported_operations]][[_usage]]Actions
+
+[cols="1,3,3",options="header"]
+|===
+| Action | Message | What you get
+
+| `ADD`
+| The headers of `langchain4j-embeddings`
+| The ID, or a list of IDs
+
+| `SEARCH`
+| The headers of `langchain4j-embeddings`
+| A list of `EmbeddingMatch`, the closest one first, or a list of texts with `returnTextContent=true`
+
+| `REMOVE`
+| The body is an ID or a list of IDs, or a filter is set
+| The body stays as it is
+|===
+
+Set the action with the option `action`, or with the header `CamelLangchain4jEmbeddingStoreAction`, which wins.
+
+NOTE: The headers of this component begin with `CamelLangchain4jEmbeddingStore`, with a small `c` in `chain`. Those of the embeddings component begin with `CamelLangChain4jEmbeddings`.
+
+[summary="TextSegment with Metadata; CamelLangchain4jEmbeddingStoreEmbeddingId to choose the ID; a List body of langchain4j-embeddings for many texts",summary-hash=05187f4c]
+== [[_add_with_caller_supplied_id]]Store Texts and Data
+
+To store data together with the text, make the body a `TextSegment` with `Metadata`:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:storeLamp")
+    .process(e -> e.getMessage().setBody(TextSegment.from(
+        e.getMessage().getBody(String.class),
+        Metadata.from("category", "lamps"))))
+    .to("langchain4j-embeddings:docs")
+    .to("langchain4j-embeddingstore:docs?action=ADD");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:storeLamp"/>
+  <setBody>
+    <groovy>
+      import dev.langchain4j.data.document.Metadata
+      import dev.langchain4j.data.segment.TextSegment
+      
+      TextSegment.from(body, Metadata.from('category', 'lamps'))
+    </groovy>
+  </setBody>
+  <to uri="langchain4j-embeddings:docs"/>
+  <to uri="langchain4j-embeddingstore:docs?action=ADD"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:storeLamp
+      steps:
+        - setBody:
+            expression:
+              groovy:
+                expression: |
+                  import dev.langchain4j.data.document.Metadata
+                  import dev.langchain4j.data.segment.TextSegment
+                  
+                  TextSegment.from(body, Metadata.from('category', 'lamps'))
+        - to:
+            uri: langchain4j-embeddings:docs
+        - to:
+            uri: langchain4j-embeddingstore:docs
+            parameters:
+              action: ADD
+----
+====
+
+Without an ID, each text gets a new random one. So when you store the same text again, you have it twice. The header `CamelLangchain4jEmbeddingStoreEmbeddingId` sets the ID. What is a valid ID, and if the old text is replaced, depends on the database: Qdrant needs a UUID, for example.
+
+[summary="A List of texts embedded in one call and stored with addAll; CamelLangchain4jEmbeddingStoreEmbeddingIds must have the same size",summary-hash=beaecda7]
+=== [[_batch_add_addall]]Many Texts at Once
+
+When the body is a list of texts, the model makes all vectors in one call, and one `ADD` stores them. This is much faster. You get a list of the IDs. To set them yourself, use the header `CamelLangchain4jEmbeddingStoreEmbeddingIds`, a list with one ID for each text. A list with another size fails.
+
+[summary="EmbeddingMatch with score and embedded text in Simple; score from 0 to 1 where 0.5 means not related; maxResults 5 and minScore",summary-hash=0f0a22bd]
+== [[_searching_embeddings_search_operation]][[_returning_text_content_directly]]Search
+
+Without `returnTextContent`, you also get the score, the ID and the metadata:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:searchScore")
+    .to("langchain4j-embeddings:docs")
+    .to("langchain4j-embeddingstore:docs?action=SEARCH&maxResults=3")
+    .split(body())
+        .log("${body.score}: ${body.embedded.text}")
+    .end();
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:searchScore"/>
+  <to uri="langchain4j-embeddings:docs"/>
+  <to uri="langchain4j-embeddingstore:docs?action=SEARCH&amp;maxResults=3"/>
+  <split>
+    <simple>${body}</simple>
+    <log message="${body.score}: ${body.embedded.text}"/>
+  </split>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:searchScore
+      steps:
+        - to:
+            uri: langchain4j-embeddings:docs
+        - to:
+            uri: langchain4j-embeddingstore:docs
+            parameters:
+              action: SEARCH
+              maxResults: 3
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - log:
+                  message: "${body.score}: ${body.embedded.text}"
+----
+====
+
+* **Set `minScore`.** Without it, you always get the closest texts, also when nothing fits to the question
+* The score is from 0 to 1. Texts that have nothing to do with each other have about 0.5, so try some questions, and begin with 0.7. The components of the databases count in another way, and there the same two texts have another score
+* You get 5 texts. Set `maxResults` to change this
+* The headers `CamelLangchain4jEmbeddingStoreMaxResults` and `CamelLangchain4jEmbeddingStoreMinScore` change both for one message
+
+[summary="CamelLangchain4jEmbeddingStoreFilter with a Filter of MetadataFilterBuilder made from a value of the message, in Java, XML and YAML",summary-hash=6cf3706c]
+=== Search in a Part of the Texts
+
+The header `CamelLangchain4jEmbeddingStoreFilter` takes a `Filter` on the metadata. It can use values of the message, such as the customer who asks:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:searchCategory")
+    .process(e -> e.getMessage().setHeader(
+        "CamelLangchain4jEmbeddingStoreFilter",
+        MetadataFilterBuilder.metadataKey("category")
+            .isEqualTo(e.getMessage().getHeader("category", String.class))))
+    .to("langchain4j-embeddings:docs")
+    .to("langchain4j-embeddingstore:docs?action=SEARCH&returnTextContent=true")
+    .log("${body}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:searchCategory"/>
+  <setHeader name="CamelLangchain4jEmbeddingStoreFilter">
+    <groovy>
+      import dev.langchain4j.store.embedding.filter.MetadataFilterBuilder
+      
+      MetadataFilterBuilder.metadataKey('category')
+        .isEqualTo(header.category)
+    </groovy>
+  </setHeader>
+  <to uri="langchain4j-embeddings:docs"/>
+  <to uri="langchain4j-embeddingstore:docs?action=SEARCH&amp;
+           returnTextContent=true"/>
+  <log message="${body}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:searchCategory
+      steps:
+        - setHeader:
+            name: CamelLangchain4jEmbeddingStoreFilter
+            expression:
+              groovy:
+                expression: |
+                  import dev.langchain4j.store.embedding.filter.MetadataFilterBuilder
+                  
+                  MetadataFilterBuilder.metadataKey('category')
+                    .isEqualTo(header.category)
+        - to:
+            uri: langchain4j-embeddings:docs
+        - to:
+            uri: langchain4j-embeddingstore:docs
+            parameters:
+              action: SEARCH
+              returnTextContent: true
+        - log:
+            message: "${body}"
+----
+====
+
+[summary="REMOVE by one ID, a List of IDs, or the CamelLangchain4jEmbeddingStoreFilter header; without any of them it fails",summary-hash=a372c06f]
+== [[_removing_embeddings_remove_operation]][[_remove_by_single_id]][[_remove_by_collection_of_ids]][[_remove_by_metadata_filter]]Remove Texts
+
+The body is the ID that you got from `ADD`, or a list of IDs:
 
 [tabs]
 ====
@@ -294,8 +438,21 @@ Java::
 [source,java]
 ----
 from("direct:remove")
-    .setBody(simple("${header.embeddingId}"))
-    .to("langchain4j-embeddingstore:myStore?action=REMOVE");
+    .setBody(simple("${header.textId}"))
+    .to("langchain4j-embeddingstore:docs?action=REMOVE");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:remove"/>
+  <setBody>
+    <simple>${header.textId}</simple>
+  </setBody>
+  <to uri="langchain4j-embeddingstore:docs?action=REMOVE"/>
+</route>
 ----
 
 YAML::
@@ -309,77 +466,24 @@ YAML::
         - setBody:
             expression:
               simple:
-                expression: "${header.embeddingId}"
+                expression: "${header.textId}"
         - to:
-            uri: langchain4j-embeddingstore:myStore
+            uri: langchain4j-embeddingstore:docs
             parameters:
               action: REMOVE
 ----
 ====
 
-[summary="A Collection of String IDs as the body removes several embeddings; non-String elements fail with IllegalArgumentException",summary-hash=75ee2ff4]
-==== Remove by Collection of IDs
+To remove all texts with a value in the metadata, set the header `CamelLangchain4jEmbeddingStoreFilter` as for the search. When the header is there, the body does not count. So remove the header of an earlier search first.
 
-Delete multiple embeddings by passing a `Collection<String>` as the body. A collection with an element that is not a
-`String` fails with `IllegalArgumentException`:
+Without an ID and without a filter, `REMOVE` fails, so you cannot empty the store by mistake.
 
-[source,java]
-----
-from("direct:remove-batch")
-    .setBody(constant(List.of("id-1", "id-2", "id-3")))
-    .to("langchain4j-embeddingstore:myStore?action=REMOVE");
-----
+[summary="The embeddingModel option embeds the body without a langchain4j-embeddings step; the embedding header of an earlier call wins",summary-hash=76082193]
+== [[_auto_embedding_with_embeddingmodel]]Without the Embeddings Component
 
-[summary="CamelLangchain4jEmbeddingStoreFilter header removes all matching embeddings; REMOVE with no body and no filter throws IllegalArgumentException",summary-hash=86ba71a6]
-==== Remove by Metadata Filter
+When your application has a bean of the type `EmbeddingModel`, this component can make the vectors by itself. Name the bean in the option `embeddingModel`, or let Camel find it when there is only one. Then you can leave out the step with `langchain4j-embeddings`, and the body is the text, a `TextSegment`, or for `ADD` a list of them.
 
-Delete all embeddings matching a metadata filter using the `CamelLangchain4jEmbeddingStoreFilter` header:
-
-[source,java]
-----
-from("direct:remove-by-filter")
-    .setHeader("CamelLangchain4jEmbeddingStoreFilter", constant(metadataFilter))
-    .to("langchain4j-embeddingstore:myStore?action=REMOVE");
-----
-
-NOTE: A REMOVE with no body and no filter throws `IllegalArgumentException`. This is intentional — destructive "clear all" operations require explicit intent.
-
-[summary="Java ingestion route that splits files into paragraphs, embeds and stores them, and a query route with SEARCH and returnTextContent",summary-hash=5c917d90]
-=== Complete RAG Pipeline Example
-
-A complete example showing document ingestion and retrieval:
-
-._Java-only: multi-route RAG pipeline with split and tokenize_
-[source,java]
-----
-// Ingestion route: chunk, embed, and store documents
-from("file:documents?include=.*\\.txt")
-    .split().tokenize("\n\n") // Split by paragraphs
-    .to("langchain4j-embeddings:embed")
-    .to("langchain4j-embeddingstore:ragStore?action=ADD")
-    .log("Stored embedding with ID: ${body}");
-
-// Query route: embed query, search, and return text results
-from("direct:query")
-    .to("langchain4j-embeddings:embed")
-    .to("langchain4j-embeddingstore:ragStore?action=SEARCH&maxResults=3&returnTextContent=true");
-----
-
-[summary="Any LangChain4j EmbeddingStore: PGVector, Qdrant, Milvus, Weaviate, Chroma, Pinecone, Neo4j, InMemoryEmbeddingStore for tests",summary-hash=d4ed3fed]
-=== Supported Vector Databases
-
-The component supports any vector database that LangChain4j provides an `EmbeddingStore` implementation for:
-
-* **PGVector** - PostgreSQL with pgvector extension
-* **Qdrant** - High-performance vector database
-* **Milvus** - Cloud-native vector database
-* **Weaviate** - Vector search engine
-* **Chroma** - Open-source embedding database
-* **Pinecone** - Managed vector database
-* **Neo4j** - Graph database with vector capabilities
-* **InMemoryEmbeddingStore** - For testing purposes
-
-Refer to the https://docs.langchain4j.dev/integrations/embedding-stores/[LangChain4j Embedding Stores documentation] for the complete list and configuration options.
+CAUTION: When the message already has the header `CamelLangChain4jEmbeddingsEmbedding`, Camel uses this vector, and not the body. Remove the headers `CamelLangChain4jEmbeddings*` before you store or search another text in the same route.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

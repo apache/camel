@@ -2,7 +2,7 @@
   "component": {
     "kind": "component",
     "name": "weaviate",
-    "title": "weaviate",
+    "title": "Weaviate",
     "description": "Create and delete collections, and create, update, delete, fetch, search and count objects in a Weaviate vector database.",
     "deprecated": false,
     "firstVersion": "4.12.0",

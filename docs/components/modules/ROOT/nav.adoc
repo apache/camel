@@ -48,7 +48,7 @@
 *** xref:spring-ai-vector-store-component.adoc[Spring AI Vector Store]
 *** xref:tensorflow-serving-component.adoc[TensorFlow Serving]
 *** xref:typesafe-ai-component.adoc[TypeSafe AI]
-*** xref:weaviate-component.adoc[weaviate]
+*** xref:weaviate-component.adoc[Weaviate]
 ** xref:alibaba-summary.adoc[Alibaba Cloud]
 *** xref:alibaba-eventbridge-component.adoc[Alibaba EventBridge]
 *** xref:alibaba-fc-component.adoc[Alibaba Function Compute (FC)]

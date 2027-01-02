@@ -4748,7 +4748,7 @@ public class EndpointHeaderBuilders {
         return WeatherEndpointBuilderFactory.WeatherHeaderNameBuilder.INSTANCE;
     }
     /**
-     * weaviate (camel-weaviate)
+     * Weaviate (camel-weaviate)
      * Create and delete collections, and create, update, delete, fetch, search
      * and count objects in a Weaviate vector database.
      * 

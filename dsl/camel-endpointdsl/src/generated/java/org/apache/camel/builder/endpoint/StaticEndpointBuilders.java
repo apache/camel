@@ -20725,7 +20725,7 @@ public class StaticEndpointBuilders {
         return WeatherEndpointBuilderFactory.endpointBuilder(componentName, path);
     }
     /**
-     * weaviate (camel-weaviate)
+     * Weaviate (camel-weaviate)
      * Create and delete collections, and create, update, delete, fetch, search
      * and count objects in a Weaviate vector database.
      * 
@@ -20746,7 +20746,7 @@ public class StaticEndpointBuilders {
         return weaviate("weaviate", path);
     }
     /**
-     * weaviate (camel-weaviate)
+     * Weaviate (camel-weaviate)
      * Create and delete collections, and create, update, delete, fetch, search
      * and count objects in a Weaviate vector database.
      * 
