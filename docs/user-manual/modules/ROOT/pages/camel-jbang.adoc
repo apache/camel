@@ -1,5 +1,12 @@
 = Camel CLI
 
+Apache Camel is an open source integration framework for Java. It connects systems: a route reads from one system,
+transforms the message, and sends it to another, with error handling and retries. It has 350+ connectors, such as
+Kafka, databases, files, HTTP and the cloud services. AI agents can write the routes for you, and can call them as
+tools.
+
+The Camel CLI is the quickest way to start: write a route in YAML, Java or XML, and run it from the terminal.
+
 [NOTE]
 .Development only
 ====
@@ -12,15 +19,14 @@ them and running commands. To go to production, use `camel export` to generate a
 project, and build and run that as any other application.
 ====
 
-The Camel CLI is the command-line interface for Apache Camel.
-It gives you a complete development environment in the terminal, from a first prototype to a project ready for
-production, without an IDE, a Maven project or boilerplate code.
+The CLI gives you a complete development environment in the terminal, from a first prototype to a project ready for
+production, without an IDE, a Maven project or boilerplate code. Run a route, debug it, and trace its messages. Start
+the infrastructure it needs, and export it to Spring Boot or Quarkus when you are ready.
 
-Write a route in YAML, Java, or XML. Run it. Debug it. Trace the messages that flow through it.
-Start the infrastructure it needs. Export it to Spring Boot or Quarkus when you are ready.
-All from the terminal.
+New to Camel? xref:getting-started.adoc[Getting Started] takes you from the installation to your first route, and
+link:/why-camel/[Why Camel] and link:/when-to-use/[When to use Camel] tell when it fits, and when it does not.
 
-[summary="Two commands to a running route, components downloaded on the fly; debugger, tracer, export; MCP server and TUI for AI agents; 400+ components",summary-hash=e2fc692b]
+[summary="Two commands to a running route, components downloaded on the fly; debugger, tracer, export; MCP server and TUI for AI agents; 350+ connectors",summary-hash=1005b8db]
 == Why Camel CLI
 
 *From nothing to running in seconds.*
@@ -41,7 +47,7 @@ and others) the Camel catalog and the running integrations,
 and the xref:camel-jbang-tui.adoc[Camel TUI] is a visual dashboard in the terminal,
 which works over SSH, in containers, and wherever there is no browser.
 
-*400+ components, one CLI.*
+*350+ connectors, one CLI.*
 The whole Apache Camel ecosystem (Kafka, AWS, databases, REST, messaging, files,
 and hundreds more) is available through a single `camel run` command,
 without managing dependencies.
