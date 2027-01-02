@@ -18,6 +18,7 @@ package org.apache.camel.component.kubernetes.events;
 
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -45,6 +46,11 @@ import static org.apache.camel.component.kubernetes.KubernetesHelper.prepareOutb
 public class KubernetesEventsProducer extends DefaultProducer {
 
     private static final Logger LOG = LoggerFactory.getLogger(KubernetesEventsProducer.class);
+
+    /**
+     * The MicroTime of Kubernetes: the API server accepts only a fraction of the second with exactly six digits.
+     */
+    private static final DateTimeFormatter MICRO_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSSSSXXX");
 
     public KubernetesEventsProducer(AbstractKubernetesEndpoint endpoint) {
         super(endpoint);
@@ -146,6 +152,18 @@ public class KubernetesEventsProducer extends DefaultProducer {
         doCreateOrUpdateEvent(exchange, "Create", Resource::create);
     }
 
+    private static String toMicroTime(String time) {
+        if (ObjectHelper.isEmpty(time)) {
+            return OffsetDateTime.now().format(MICRO_TIME);
+        }
+        try {
+            return OffsetDateTime.parse(time).format(MICRO_TIME);
+        } catch (DateTimeParseException e) {
+            // not a date-time with an offset: the API server tells what is wrong with it
+            return time;
+        }
+    }
+
     private void doCreateOrUpdateEvent(Exchange exchange, String operationName, Function<Resource<Event>, Event> operation) {
         String eventName = exchange.getIn().getHeader(KubernetesConstants.KUBERNETES_EVENT_NAME, String.class);
         String namespaceName = extractNamespace(getEndpoint(), exchange);
@@ -164,8 +182,7 @@ public class KubernetesEventsProducer extends DefaultProducer {
         if (builder == null) {
             builder = new EventBuilder()
                     .withEventTime(new MicroTimeBuilder().withTime(
-                            exchange.getIn().getHeader(KubernetesConstants.KUBERNETES_EVENT_TIME,
-                                    () -> OffsetDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME), String.class))
+                            toMicroTime(exchange.getIn().getHeader(KubernetesConstants.KUBERNETES_EVENT_TIME, String.class)))
                             .build())
                     .withAction(exchange.getIn().getHeader(KubernetesConstants.KUBERNETES_EVENT_ACTION_PRODUCER, String.class))
                     .withType(exchange.getIn().getHeader(KubernetesConstants.KUBERNETES_EVENT_TYPE, String.class))
