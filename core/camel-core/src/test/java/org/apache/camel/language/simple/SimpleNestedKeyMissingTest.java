@@ -19,10 +19,15 @@ package org.apache.camel.language.simple;
 import org.apache.camel.LanguageTestSupport;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
+
 /**
  * CAMEL-28726: a missing header, exchangeProperty, or variable whose key embeds a nested Simple function (e.g.
  * {@code ${header.name${header.x}}}) must evaluate to {@code null} instead of throwing
  * {@code SimpleIllegalSyntaxException} when splitting OGNL.
+ *
+ * CAMEL-29149: a header, variable, or exchange property whose name comes from a function that gives {@code null} must
+ * evaluate to {@code null} instead of throwing a {@code NullPointerException}.
  */
 public class SimpleNestedKeyMissingTest extends LanguageTestSupport {
 
@@ -62,5 +67,32 @@ public class SimpleNestedKeyMissingTest extends LanguageTestSupport {
         exchange.setVariable("name1", "camel");
         assertExpression("${variable.name${header.x}}", "camel");
         assertExpression("${variable.name${header.x}.length()}", 5);
+    }
+
+    @Test
+    public void testHeaderWithNullName() {
+        // a header must be present, as the lookup of a null name only fails on a message that has headers
+        exchange.getIn().setHeader("present", "x");
+        assertAll(
+                () -> assertExpression("${header[${header.unknown}]}", null),
+                () -> assertExpression("${header.${header.unknown}}", null),
+                () -> assertExpression("${header.${header.unknown}[a]}", null),
+                () -> assertExpression("${header[${header.unknown}]?[a]}", null),
+                () -> assertExpression("${headerAs(${header.unknown},String)}", null));
+    }
+
+    @Test
+    public void testVariableWithNullName() {
+        // a variable must be present, as the lookup of a null name only fails when there are variables
+        exchange.setVariable("present", "x");
+        assertAll(
+                () -> assertExpression("${variable[${variable.unknown}]}", null),
+                () -> assertExpression("${variableAs(${variable.unknown},String)}", null));
+    }
+
+    @Test
+    public void testExchangePropertyWithNullName() {
+        exchange.setProperty("present", "x");
+        assertExpression("${exchangeProperty[${header.unknown}]}", null);
     }
 }

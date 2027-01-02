@@ -267,6 +267,9 @@ public class ExpressionBuilder {
     }
 
     private static Object headerAs(Exchange exchange, String name, Class<?> type) {
+        if (name == null) {
+            return null;
+        }
         Object header = exchange.getIn().getHeader(name, type);
         if (header == null) {
             // fall back on a property
@@ -418,6 +421,9 @@ public class ExpressionBuilder {
     }
 
     private static Object variableAs(Exchange exchange, String name, Class<?> type) {
+        if (name == null) {
+            return null;
+        }
         Object value = ExchangeHelper.getVariable(exchange, name);
         if (value != null) {
             value = exchange.getContext().getTypeConverter().convertTo(type, value);

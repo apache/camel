@@ -51,6 +51,9 @@ public final class OgnlExpressionBuilder {
                 ognl, "headerOgnl(" + ognl + ")",
                 (exchange, exp) -> {
                     String text = exp.evaluate(exchange, String.class);
+                    if (text == null) {
+                        return null;
+                    }
                     return exchange.getIn().getHeader(text);
                 });
     }
@@ -65,6 +68,9 @@ public final class OgnlExpressionBuilder {
                 ognl, "variableOgnl(" + ognl + ")",
                 (exchange, exp) -> {
                     String text = exp.evaluate(exchange, String.class);
+                    if (text == null) {
+                        return null;
+                    }
                     return ExchangeHelper.getVariable(exchange, text);
                 });
     }
@@ -346,6 +352,9 @@ public final class OgnlExpressionBuilder {
                 ognl, "propertyOgnl(" + ognl + ")",
                 (exchange, exp) -> {
                     String text = exp.evaluate(exchange, String.class);
+                    if (text == null) {
+                        return null;
+                    }
                     return exchange.getProperty(text);
                 });
     }
