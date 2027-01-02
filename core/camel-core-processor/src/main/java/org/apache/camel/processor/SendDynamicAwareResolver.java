@@ -44,7 +44,8 @@ public class SendDynamicAwareResolver {
             if (SendDynamicAware.class.isAssignableFrom(type)) {
                 SendDynamicAware answer = (SendDynamicAware) context.getInjector().newInstance(type, false);
                 if (answer.isLenientProperties() && factoryFinder.findClass(scheme).isEmpty()) {
-                    // an HTTP component under another name is not optimised: its class reads the uri by names such as http
+                    // lenient is used as the heuristic for a class that reads the uri by the default name, as
+                    // HttpSendDynamicAware does, so a component registered under another name is not optimised
                     return null;
                 }
                 answer.setScheme(scheme);
