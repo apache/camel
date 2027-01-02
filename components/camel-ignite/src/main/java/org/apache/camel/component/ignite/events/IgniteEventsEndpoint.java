@@ -91,17 +91,12 @@ public class IgniteEventsEndpoint extends AbstractIgniteEndpoint {
 
     @Override
     public Consumer createConsumer(Processor processor) throws Exception {
-        // Initialize the Consumer.
-        IgniteEvents igniteEvents = createIgniteEvents();
-        IgniteEventsConsumer consumer = new IgniteEventsConsumer(this, processor, igniteEvents);
+        IgniteEventsConsumer consumer = new IgniteEventsConsumer(this, processor);
         configureConsumer(consumer);
-
-        LOG.info("Created Ignite Events consumer for event types: {}.", igniteEvents);
-
         return consumer;
     }
 
-    private IgniteEvents createIgniteEvents() {
+    IgniteEvents createIgniteEvents() {
         Ignite ignite = ignite();
         IgniteEvents igniteEvents;
         if (clusterGroupExpression == null) {

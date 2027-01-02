@@ -117,13 +117,12 @@ public class IgniteMessagingEndpoint extends AbstractIgniteEndpoint {
         }
 
         // Initialize the Consumer.
-        IgniteMessaging messaging = createIgniteMessaging();
-        IgniteMessagingConsumer consumer = new IgniteMessagingConsumer(this, processor, messaging);
+        IgniteMessagingConsumer consumer = new IgniteMessagingConsumer(this, processor);
         configureConsumer(consumer);
         return consumer;
     }
 
-    private IgniteMessaging createIgniteMessaging() {
+    IgniteMessaging createIgniteMessaging() {
         Ignite ignite = ignite();
         return clusterGroupExpression == null
                 ? ignite.message() : ignite.message(clusterGroupExpression.getClusterGroup(ignite));

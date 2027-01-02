@@ -61,16 +61,17 @@ public class IgniteMessagingConsumer extends DefaultConsumer {
         }
     };
 
-    public IgniteMessagingConsumer(IgniteMessagingEndpoint endpoint, Processor processor, IgniteMessaging messaging) {
+    public IgniteMessagingConsumer(IgniteMessagingEndpoint endpoint, Processor processor) {
         super(endpoint, processor);
         this.endpoint = endpoint;
-        this.messaging = messaging;
     }
 
     @Override
     protected void doStart() throws Exception {
         super.doStart();
 
+        // the component has started its node by now, and a restarted component has a new one
+        messaging = endpoint.createIgniteMessaging();
         messaging.localListen(endpoint.getTopic(), predicate);
 
         LOG.info("Started Ignite Messaging consumer for topic {}.", endpoint.getTopic());
@@ -80,7 +81,10 @@ public class IgniteMessagingConsumer extends DefaultConsumer {
     protected void doStop() throws Exception {
         super.doStop();
 
-        messaging.stopLocalListen(endpoint.getTopic(), predicate);
+        if (messaging != null) {
+            messaging.stopLocalListen(endpoint.getTopic(), predicate);
+            messaging = null;
+        }
 
         LOG.info("Stopped Ignite Messaging consumer for topic {}.", endpoint.getTopic());
     }
