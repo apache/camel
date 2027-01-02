@@ -1,0 +1,205 @@
+= Docling - Command Line
+:tabs-sync-option:
+
+xref:ROOT:docling-component.adoc[Back to Docling]
+
+Without a server, Camel starts the program `docling` for each document. This is easy to set up, and good for a few documents. Each time, the program loads its models again, so a small PDF file takes some seconds.
+
+[summary="pip install docling; raise processTimeout, as the first document takes minutes; doclingCommand",summary-hash=3c8afd18]
+== Install It
+
+Install Docling on the same machine, and try it once. The first time, it downloads its models:
+
+[source,bash]
+----
+pip install docling
+docling --to md report.pdf
+----
+
+Camel finds the program when it is on the `PATH`. Otherwise you get `Cannot run program "docling"`, and can set its place in `application.properties`:
+
+[source,properties]
+----
+camel.component.docling.docling-command = /opt/docling/bin/docling
+camel.component.docling.process-timeout = 300000
+----
+
+Camel stops the program after `processTimeout`. The default is 30 seconds, which is too short for the first document, and for large ones.
+
+[summary="contentInBody=true puts the text into the body; without it the body is the path of a new file next to the document",summary-hash=c7ca81cc]
+== [[_output]]A File or the Text
+
+Set `contentInBody=true` to get the text in the message body:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:documents?noop=true")
+    .to("docling:CONVERT_TO_MARKDOWN?contentInBody=true")
+    .to("file:markdown?fileName=${file:name.noext}.md");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:documents?noop=true"/>
+  <to uri="docling:CONVERT_TO_MARKDOWN?contentInBody=true"/>
+  <to uri="file:markdown?fileName=${file:name.noext}.md"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:documents
+      parameters:
+        noop: true
+      steps:
+        - to:
+            uri: docling:CONVERT_TO_MARKDOWN
+            parameters:
+              contentInBody: true
+        - to:
+            uri: file:markdown
+            parameters:
+              fileName: "${file:name.noext}.md"
+----
+====
+
+CAUTION: The default is `false`. Then Docling writes a file next to the document, such as `documents/report.md`, and the body is only the _path_ of this file. When you send this body to a file, the file has the path in it, and not the text.
+
+The header `CamelDoclingOutputFilePath` names another folder for the new file:
+
+* Without `outputBaseDirectory`, it must be a relative path, without `..` at the start
+* With `outputBaseDirectory`, it must be inside this folder
+
+When the message body is text or bytes, and not a file, you need `contentInBody=true` or this header.
+
+[summary="CamelDoclingCustomArguments header with a list, such as --page-range 2-5; the flags that are allowed and the ones that are not",summary-hash=d0c0557b]
+== [[_custom_arguments]]More Arguments for Docling
+
+Most options of the component that start with `do`, and the presets, only work with the server. With the command line, give its own arguments in the header `CamelDoclingCustomArguments`, as a list:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:documents?noop=true")
+    .setHeader("CamelDoclingCustomArguments",
+        constant(List.of("--page-range", "1-5", "--enrich-formula")))
+    .to("docling:CONVERT_TO_MARKDOWN?contentInBody=true")
+    .to("file:markdown?fileName=${file:name.noext}.md");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:documents?noop=true"/>
+  <setHeader name="CamelDoclingCustomArguments">
+    <groovy>['--page-range', '1-5', '--enrich-formula']</groovy>
+  </setHeader>
+  <to uri="docling:CONVERT_TO_MARKDOWN?contentInBody=true"/>
+  <to uri="file:markdown?fileName=${file:name.noext}.md"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:documents
+      parameters:
+        noop: true
+      steps:
+        - setHeader:
+            name: CamelDoclingCustomArguments
+            expression:
+              groovy:
+                expression: "['--page-range', '1-5', '--enrich-formula']"
+        - to:
+            uri: docling:CONVERT_TO_MARKDOWN
+            parameters:
+              contentInBody: true
+        - to:
+            uri: file:markdown
+            parameters:
+              fileName: "${file:name.noext}.md"
+----
+====
+
+`docling --help` explains them. Camel only lets through arguments that it knows, and the message fails for any other one:
+
+[cols="2,5",options="header"]
+|===
+| Category | Allowed flags
+
+| Input/output format
+| `--from`, `--to`
+
+| Pipeline
+| `--pipeline`, `--vlm-model`, `--asr-model`, `--vlm-max-new-tokens`, `--doclang-tasks`, `--asr-language`
+
+| OCR
+| `--ocr`, `--no-ocr`, `--force-ocr`, `--no-force-ocr`, `--ocr-engine`, `--ocr-lang`, `--psm`, `--ocr-mode`, `--ocr-option`, `--replace-broken-text-layer`, `--no-replace-broken-text-layer`
+
+| Layout
+| `--layout-engine`, `--layout-option`
+
+| Tables
+| `--tables`, `--no-tables`, `--table-mode`, `--table-structure-engine`, `--table-structure-option`
+
+| PDF
+| `--pdf-backend`, `--pdf-password`, `--page-range`, `--parser-threads`, `--heading-hierarchy`, `--no-heading-hierarchy`, `--extract-form-fields`, `--no-extract-form-fields`
+
+| Enrichment
+| `--enrich-code`, `--no-enrich-code`, `--enrich-formula`, `--no-enrich-formula`, `--enrich-picture-classes`, `--no-enrich-picture-classes`, `--enrich-picture-description`, `--no-enrich-picture-description`, `--enrich-chart-extraction`, `--no-enrich-chart-extraction`, `--chart-extraction-preset`
+
+| Output formatting
+| `--image-export-mode`, `--show-layout`, `--no-show-layout`
+
+| Advanced
+| `--headers`, `--artifacts-path`, `--enable-remote-services`, `--no-enable-remote-services`, `--allow-external-plugins`, `--no-allow-external-plugins`, `--show-external-plugins`, `--no-show-external-plugins`, `--document-timeout`, `--device`, `--num-threads`, `--page-batch-size`
+
+| Debug
+| `--verbose`, `-v` / `-vv` / `-vvv`, `--quiet` / `-q`, `--debug-visualize-cells`, `--no-debug-visualize-cells`, `--debug-visualize-ocr`, `--no-debug-visualize-ocr`, `--debug-visualize-layout`, `--no-debug-visualize-layout`, `--debug-visualize-tables`, `--no-debug-visualize-tables`
+
+| Performance and error handling
+| `--abort-on-error`, `--no-abort-on-error`, `--fail-on`, `--profiling`, `--no-profiling`, `--save-profiling`, `--no-save-profiling`
+
+| Info
+| `--version`, `--help`, `--logo`
+
+|===
+
+These are not allowed:
+
+* `--output` and `--output-file`, as Camel sets them. Use the header `CamelDoclingOutputFilePath`
+* `--trust-remote-code`, which runs code that somebody else wrote
+* `--html-image-fetch` and its headers, which make Docling load pictures from the network
+* Any value with `;`, `|`, `` ` `` or `$()`, an absolute path, or a path with `..`
+
+[summary="--ocr-option, --layout-option and --table-structure-option take KEY=VALUE; keys that set a program, a URL or headers are rejected",summary-hash=d00392b8]
+=== Options of the Engines
+
+`--ocr-option`, `--layout-option` and `--table-structure-option` take a value such as `psm=6`:
+
+* The value is plain, such as `fast`, `0.6` or `false`. JSON is not allowed. For the languages of the OCR, use the option `ocrLanguage`
+* Names that set a program, an address or its headers are not allowed: all that end with `_cmd`, all with `url` or `endpoint`, and `headers`
+* These arguments cannot be the last one in the list, as Docling takes the next one as their value
+
+Docling has replaced two of its arguments. Use `--ocr-mode full_page` and not `--force-ocr`. Use `--ocr-option psm=6` and not `--psm 6`. It only works together with `--ocr-engine tesseract`.
+
