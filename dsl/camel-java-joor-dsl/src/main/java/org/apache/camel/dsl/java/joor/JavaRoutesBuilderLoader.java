@@ -175,6 +175,10 @@ public class JavaRoutesBuilderLoader extends ExtendedRouteBuilderLoaderSupport {
                 byte[] byteCode = result.getByteCode(className);
                 pre.postCompile(getCamelContext(), className, clazz, byteCode, obj);
             }
+            if (obj == null && clazz != null && isNotBound(clazz)) {
+                // logs why the bean is not in the registry
+                new BindToRegistryCompilePostProcessor().postCompile(getCamelContext(), className, clazz, null, null);
+            }
 
             if (obj instanceof RouteBuilder) {
                 RouteBuilder builder = (RouteBuilder) obj;
@@ -188,6 +192,16 @@ public class JavaRoutesBuilderLoader extends ExtendedRouteBuilderLoaderSupport {
         }
 
         return answer;
+    }
+
+    /**
+     * Whether the class should be bound to the registry when it is loaded, but there is no
+     * {@link BindToRegistryCompilePostProcessor} for it (it is only there by default with the Camel CLI).
+     */
+    private boolean isNotBound(Class<?> clazz) {
+        BindToRegistry bir = clazz.getAnnotation(BindToRegistry.class);
+        return bir != null && !bir.lazy()
+                && getCompilePostProcessors().stream().noneMatch(BindToRegistryCompilePostProcessor.class::isInstance);
     }
 
     /**
