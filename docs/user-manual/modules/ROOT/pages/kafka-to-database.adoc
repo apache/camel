@@ -1,0 +1,245 @@
+= From Kafka to a Database
+:description: Save the messages of a Kafka topic in a PostgreSQL table with Apache Camel: start Kafka and PostgreSQL with the Camel CLI, write the route and its settings, send orders, and make it safe to get an order twice.
+
+In this tutorial, orders come in on a Kafka topic, and Camel saves each one as a row in a PostgreSQL table. You start both
+systems on your own computer with the Camel CLI.
+
+You need:
+
+* The Camel CLI, see xref:getting-started.adoc[Getting Started]
+* Docker or Podman, for Kafka and PostgreSQL
+
+If this is your first route, start with xref:first-integration.adoc[Your First Integration], which explains each line.
+
+[summary="camel infra run kafka and postgres in the background, with the connection details they print",summary-hash=dea63bb3]
+== 1. Start Kafka and PostgreSQL
+
+[source,bash]
+----
+$ camel infra run kafka --background
+$ camel infra run postgres --background
+----
+
+Each command waits until the service is ready, and prints how to connect to it. The first time takes longer, as the
+container images are downloaded.
+
+[summary="orders-to-db.camel.yaml: kafka consumer, unmarshal json, sql insert with named parameters, log",summary-hash=80bef51a]
+== 2. Write the route
+
+Make a new folder. In it, save this file as `orders-to-db.camel.yaml`:
+
+[source,yaml]
+----
+- route:
+    id: orders-to-db
+    from:
+      uri: kafka:orders
+      parameters:
+        groupId: orders-to-db
+        autoOffsetReset: earliest
+      steps:
+        - unmarshal:
+            json: {}
+        - to:
+            uri: sql:INSERT INTO orders (id, customer, total) VALUES (:#id, :#customer, :#total)
+        - log:
+            message: "Saved order ${body[id]} of ${body[customer]}"
+----
+
+[cols="1,3",options="header"]
+|===
+| Line | What it means
+
+| `kafka:orders`
+| Read the messages of the topic `orders`, with the xref:components::kafka-component.adoc[Kafka] component.
+
+| `groupId`
+| The name of the consumer group. Kafka remembers for each group what it has read, so the route goes on where it stopped
+when you start it again.
+
+| `autoOffsetReset`
+| Where a new group starts. With `earliest` it gets the messages that are in the topic already.
+
+| `unmarshal`, `json`
+| Turns the JSON text into a `Map`, so that the next steps can use its fields.
+
+| `:#id`, `:#customer`, `:#total`
+| The fields of the order. The xref:components::sql-component.adoc[SQL] component sends them to the database as
+parameters, and not as part of the SQL text. So an order cannot change the SQL statement.
+|===
+
+[summary="application.properties with the kafka brokers and a PGSimpleDataSource bean, the values camel infra run prints",summary-hash=46008183]
+== 3. Say where Kafka and the database are
+
+Save this file as `application.properties` in the same folder:
+
+[source,properties]
+----
+camel.component.kafka.brokers=localhost:9092
+
+camel.beans.postgresDS=#class:org.postgresql.ds.PGSimpleDataSource
+camel.beans.postgresDS.url=jdbc:postgresql://localhost:5432/postgres
+camel.beans.postgresDS.user=test
+camel.beans.postgresDS.password=test
+----
+
+These are the values that `camel infra run` printed. The four lines for PostgreSQL make a `DataSource`, which is how Java
+programs connect to a database. There is only one, so the SQL component finds it by itself.
+
+NOTE: This user and password are for the test database on your computer. For a real one, keep them out of the file, see
+xref:security.adoc[Security].
+
+[summary="camel run --dev, create the table through the running integration, send an order with camel cmd send, and read the table",summary-hash=e0c51403]
+== 4. Run it
+
+[source,bash]
+----
+$ camel run orders-to-db.camel.yaml --dev
+----
+
+When the log says `Started orders-to-db (kafka://orders)`, go to another terminal. The database is empty, so first make
+the table. `camel cmd send` can do that through the running integration, which knows the database:
+
+[source,bash]
+----
+$ camel cmd send orders-to-db --endpoint='sql:CREATE TABLE orders (id INT PRIMARY KEY, customer VARCHAR(100), total NUMERIC(10,2))'
+----
+
+Send an order to Kafka in the same way:
+
+[source,bash]
+----
+$ camel cmd send orders-to-db --endpoint=kafka:orders --body='{"id": 1, "customer": "Anna", "total": 250}'
+----
+
+The log of Camel says that it is saved:
+
+[source,text]
+----
+Saved order 1 of Anna
+----
+
+Look in the table:
+
+[source,bash]
+----
+$ camel cmd send orders-to-db --endpoint='sql:SELECT * FROM orders' --reply
+----
+
+The last line of the answer is the row:
+
+[source,text]
+----
+[{id=1, customer=Anna, total=250.00}]
+----
+
+[summary="Kafka can deliver a record twice; the insert fails with a duplicate key, ON CONFLICT DO NOTHING skips it",summary-hash=8e76a0a6]
+== 5. Get the same order twice
+
+Kafka can deliver a message more than once, for example when an application stops before Kafka knows that it has read the
+message. Send order 1 again, with the same command. Now the log has an error:
+
+[source,text]
+----
+ERROR: duplicate key value violates unique constraint "orders_pkey"
+----
+
+The table is right, as it has the order only once. But a message that comes twice is normal with Kafka, and not an error.
+PostgreSQL can skip a row it has already. Change the `uri` of the SQL step, and save the file:
+
+[source,yaml]
+----
+            uri: sql:INSERT INTO orders (id, customer, total) VALUES (:#id, :#customer, :#total) ON CONFLICT (id) DO NOTHING
+----
+
+Dev mode loads the route again. Send order 1 once more: there is no error, and the table still has one row.
+
+NOTE: After an error, Camel logs it and goes on with the next message, so the message is not in the database. To try
+again, or to keep the message somewhere else, see xref:next@components:others:kafka-errors.adoc[Kafka errors] and the
+xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel].
+
+[summary="Stop camel with Ctrl+C, and camel infra stop kafka and postgres, which removes the data",summary-hash=29bfe053]
+== 6. Stop
+
+Press `Ctrl+C` to stop Camel. Then stop the two services, which also deletes their data:
+
+[source,bash]
+----
+$ camel infra stop kafka
+$ camel infra stop postgres
+----
+
+[summary="The complete route in YAML, Java and XML",summary-hash=8251a57a]
+== The finished route
+
+[tabs]
+====
+Java::
++
+.OrdersToDb.java
+[source,java]
+----
+import org.apache.camel.builder.RouteBuilder;
+
+public class OrdersToDb extends RouteBuilder {
+
+    @Override
+    public void configure() {
+        from("kafka:orders?groupId=orders-to-db&autoOffsetReset=earliest").routeId("orders-to-db")
+            .unmarshal().json()
+            .to("sql:INSERT INTO orders (id, customer, total) VALUES (:#id, :#customer, :#total)"
+                + " ON CONFLICT (id) DO NOTHING")
+            .log("Saved order ${body[id]} of ${body[customer]}");
+    }
+}
+----
+
+XML::
++
+.orders-to-db.camel.xml
+[source,xml]
+----
+<camel>
+  <route id="orders-to-db">
+    <from uri="kafka:orders?groupId=orders-to-db&amp;autoOffsetReset=earliest"/>
+    <unmarshal><json/></unmarshal>
+    <to uri="sql:INSERT INTO orders (id, customer, total) VALUES (:#id, :#customer, :#total) ON CONFLICT (id) DO NOTHING"/>
+    <log message="Saved order ${body[id]} of ${body[customer]}"/>
+  </route>
+</camel>
+----
+
+YAML::
++
+.orders-to-db.camel.yaml
+[source,yaml]
+----
+- route:
+    id: orders-to-db
+    from:
+      uri: kafka:orders
+      parameters:
+        groupId: orders-to-db
+        autoOffsetReset: earliest
+      steps:
+        - unmarshal:
+            json: {}
+        - to:
+            uri: sql:INSERT INTO orders (id, customer, total) VALUES (:#id, :#customer, :#total) ON CONFLICT (id) DO NOTHING
+        - log:
+            message: "Saved order ${body[id]} of ${body[customer]}"
+----
+====
+
+[summary="Links: Kafka, commits, transactions, SQL, dev services, export, testing",summary-hash=d4855873]
+== Where to go next
+
+[cols="1,2",options="header"]
+|===
+| You want to | Go to
+| Know when Kafka sends a message again | xref:next@components:others:kafka-commits.adoc[Kafka commits]
+| Read from a database, or insert many rows at once | xref:components::sql-component.adoc[SQL]
+| Start other systems, or Kafka on another port | xref:camel-jbang-dev-services.adoc[Dev Services]
+| Write a test for the route | xref:first-integration.adoc#_6_test_it[Your First Integration]
+| Make a Spring Boot or Quarkus project of it | xref:camel-jbang-projects.adoc[Export a project]
+|===
