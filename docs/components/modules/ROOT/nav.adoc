@@ -45,6 +45,8 @@
 *** xref:pinecone-component.adoc[Pinecone]
 *** xref:qdrant-component.adoc[Qdrant]
 *** xref:spring-ai-chat-component.adoc[Spring AI Chat]
+**** xref:others:spring-ai-chat-memory.adoc[Memory]
+**** xref:others:spring-ai-chat-tools.adoc[Tools and MCP]
 *** xref:spring-ai-embeddings-component.adoc[Spring AI Embeddings]
 *** xref:spring-ai-image-component.adoc[Spring AI Image]
 *** xref:spring-ai-vector-store-component.adoc[Spring AI Vector Store]
