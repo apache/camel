@@ -42,7 +42,7 @@ camel tui
 
 image::jbang/camel-tui-example-browser.png["The Quick start group of the example browser, with the legend of the icons"]
 
-[summary="Run options form: runtime, profile, port, heap, max seconds or messages, dev mode, observe, backlog trace, stub, OTel, JFR, chaos, Citrus Launch",summary-hash=85a0f900]
+[summary="Run options form: runtime, profile, port, heap, max seconds or messages, dev mode, observe, backlog trace, stub, OTel, JFR, chaos, Citrus Launch",summary-hash=6704fdf2]
 === Run Options
 
 Before launching, a run options form lets you choose how the example runs. `Up`/`Down` move between the rows,
@@ -87,8 +87,6 @@ When the example or folder has chaos scenarios (`+test/chaos/*.chaos+`), ←→ 
 is run with `--chaos=test/chaos/<name>.chaos`, so its rules are added at startup. Without one (`none, add rules
 yourself`, the default), chaos is on with no rules, and you add them while it runs.
 
-image::jbang/camel-tui-run-chaos-scenario.png["The run options form of the chaos example, with chaos testing on and its payment-outage scenario picked"]
-
 When the example or folder has xref:camel-jbang-test.adoc[Citrus tests] (`+test/*.citrus.it.yaml+`, marked 🍋 in the
 example browser), the form starts with a _Launch_ row: ←→ on it picks between running the integration, running one of
 the tests, or all of them. A test starts the integration itself (its `camel: cli: run:` action) and then checks it, as
@@ -116,7 +114,7 @@ The actions menu also has _Run Dev/Infra Service..._, which starts an infrastruc
 database in a container, as `camel infra run` does, and _Browse Recipes..._, which shows the integration-pattern
 recipes of the catalog (see xref:camel-jbang-tui.adoc#_pattern_recipe_browser[Pattern Recipe Browser]).
 
-[summary="camel tui with a directory opens it in the Source tab; runtime detected from pom.xml; F10 Run via camel run pom.xml; Stopped state; Open Project...",summary-hash=506feb75]
+[summary="camel tui with a directory opens it in the Source tab; runtime detected from pom.xml; F10 Run via camel run pom.xml; Stopped state; Open Project...",summary-hash=864e431d]
 == Option 3: Open a Project Directory
 
 You can point the TUI directly at a project directory:
@@ -141,8 +139,6 @@ back as Stopped and still selected.
 
 This way you can explore and run a Camel project without starting it separately first. `F2` > _Open Project..._ opens
 another folder from inside the TUI.
-
-image::jbang/camel-tui-main-quarkus-source.png[A Quarkus project in the Source tab: its Java route and the bean of the line]
 
 [summary="Add camel-cli-connector-starter (Spring Boot) or camel-quarkus-cli-connector so the TUI finds the app; added automatically when run from the TUI",summary-hash=d481a402]
 == Connecting Existing Spring Boot and Quarkus Applications

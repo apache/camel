@@ -126,7 +126,7 @@ it is not a filter of the screen.
 `Ctrl+L`, on any tab, pins the log below the other tabs, so you see the log while you look at the diagram or the
 routes; press it again to change its height, until it is unpinned. The _Log Pin_ setting pins it at startup.
 
-[summary="Timeline tab (key 4): errors per second by exception and chaos rule, route outcomes, circuit breaker open, exchanges of a second; timeline dev console",summary-hash=bc74233c]
+[summary="Timeline tab (key 4): errors per second by exception and chaos rule, route outcomes, circuit breaker open, exchanges of a second; timeline dev console",summary-hash=0fe96daa]
 == Timeline
 
 The Timeline tab (key `4`) shows the last minute of the selected integration on one time axis, one column per second:
@@ -148,8 +148,6 @@ second a chaos rule had the route down is shaded, and a mark says what happened 
 stopped, `↻` reloaded, `✕` removed. A `▒` is a second a circuit breaker of the route was open (the Circuit Breaker EIP
 with camel-resilience4j or camel-microprofile-fault-tolerance, or the throttling exception route policy), and the route
 says `⚡ open 10s`: why it went quiet, or ran its fallback, without failing.
-
-image::jbang/camel-tui-timeline-circuit-breaker.png["The Timeline of the circuit breaker example: the supplier fails three times, then the circuit breaker of stock-check is open for 10 seconds"]
 * The selected route is shown in detail: its outcomes stacked per second, its mean processing time with the p95 and max
 of its slowest second, its exchanges in flight, its redelivery attempts and its slowest remote calls. The screen opens
 on the route that had the worst time.
@@ -160,8 +158,6 @@ lists the exchanges of the second at the cursor: the failed, handled and recover
 outcome, time and slowest call. `Enter` again shows the selected exchange with the remote calls it made and its exception,
 or for a recovered one the failure it was redelivered for.
 
-image::jbang/camel-tui-timeline-exchanges.png["The exchanges of a second of the error handling example: one order recovered by redelivery, and one handled by the error handler and parked as a file"]
-
 `Shift+F8` asks the AI to explain what happened, as a story of cause and effect.
 
 The integration records the timeline itself, for the last 5 minutes, with the `timeline` dev console, which is on in
@@ -170,13 +166,11 @@ route down too, and the seconds a circuit breaker was open. So the tab opens wit
 integration, and `camel get timeline` shows the same from the command line
 (see xref:camel-jbang-diagnostics.adoc#_timeline[Diagnostics]).
 
-[summary="Inspect tab (key 8): step through an exchange processor by processor to see the data at each step",summary-hash=e2466727]
+[summary="Inspect tab (key 8): step through an exchange processor by processor to see the data at each step",summary-hash=a5076701]
 == Message Insight
 
 The Inspect tab (key `8`) lets you step through an exchange processor by processor, like scrubbing through a video
 of the message's journey, to see what Camel does with your data at every step.
-
-image::jbang/camel-tui-inspect.png[Inspect tab showing message history and exchange details]
 
 [summary="Inspect shows the last completed exchange across routes; f keeps it; steps with direction, route, node id, BHPV change letters and elapsed time",summary-hash=7b27041f]
 === History of Last Exchange
@@ -270,14 +264,14 @@ step -- the same step-by-step view and diagram replay work here too.
 Use `s` to cycle sort order (time, route, elapsed, exchange) and `S` to reverse.
 Press `F5` to clear captured traces.
 
-[summary="Inspect r records the messages of a route with answers and external calls for a replay: route, folder, count, mask; turns tracing on; r stops",summary-hash=980b16ba]
+[summary="Inspect r records the messages of a route with answers and external calls for a replay: route, folder, count, mask; turns tracing on; r stops",summary-hash=491b9649]
 === Recording Messages
 
-Press `r` on the Inspect tab to record the messages of a route, for a xref:camel-jbang-tui-testing.adoc#_replay[replay] after you changed it. The form
-has the route of the selected exchange, a new folder named after it (such as `recordings/orders`), the number of
-messages after which the recording ends (20), and whether to mask the values of sensitive headers. `Enter` starts it:
-
-image::jbang/camel-tui-record.png["The Inspect tab while it records: the traced exchanges of the orders route, and at the bottom of the list Recording orders: 3 of 20"]
+Press `r` on the Inspect tab to record the messages of a route, for a xref:camel-jbang-tui-testing.adoc#_replay[replay]
+after you changed it. The form has the route of the selected exchange, a new folder named after it (such as
+`recordings/orders`), the number of messages after which the recording ends (20), and whether to mask the values of
+sensitive headers. `Enter` starts it, and the bottom of the list shows how far it is, such as `Recording orders: 3 of
+20`.
 
 * Each message is saved with the answer of the route, and the calls the route made to external systems, as
 `camel trace --save --with-reply` does it (see
@@ -325,7 +319,7 @@ all, remote, or remote and stubbed endpoints. The panel at the top shows one of 
 
 `!` on an endpoint opens the known chaos rules for it, when chaos is on (see xref:camel-jbang-tui-testing.adoc#_chaos[Chaos]).
 
-[summary="OTel Spans tab (--dep=camel:opentelemetry): waterfall, trace grouping, Camel-only filter, GenAI agent runs and conversations, aiObservability.level",summary-hash=35a20206]
+[summary="OTel Spans tab (--dep=camel:opentelemetry): waterfall, trace grouping, Camel-only filter, GenAI agent runs and conversations, aiObservability.level",summary-hash=19610afc]
 == OpenTelemetry Spans
 
 The OTel Spans tab (under More > Observability) shows the OpenTelemetry traces collected from your
@@ -365,5 +359,3 @@ This helps to understand the latency of an integration with several routes, and 
 calls to external services (HTTP, database, messaging).
 
 image::jbang/camel-tui-spans-agent-run.png["An agent run in the waterfall: two model calls and a tool call, with the steps, tokens and time of the run in the detail panel"]
-
-image::jbang/camel-tui-spans-conversation.png["The conversation of an agent run: the question, the call of a route tool with its result, and the answer"]

@@ -5,7 +5,7 @@ before, and with a sample for a mapping. They are under _More_.
 
 See xref:camel-jbang-tui-observe.adoc[Observing Integrations] for a table of all tabs.
 
-[summary="Chaos tab (camel run --chaos): verdict, rules and effects, title badge, chaos marks; keys a, w, e, !, x, c, R, t, s, d; explorations with l and L",summary-hash=b8e965cd]
+[summary="Chaos tab (camel run --chaos): verdict, rules and effects, title badge, chaos marks; keys a, w, e, !, x, c, R, t, s, d; explorations with l and L",summary-hash=c0dc4526]
 == Chaos
 
 With xref:next@components:others:chaos.adoc[camel-chaos] (`camel run --chaos`, or _Chaos testing_ in the run options
@@ -31,8 +31,6 @@ Errors tab and in the exchanges of a second on the Timeline tab, and their detai
 rule: an error knows it from the `CamelChaosRule` exchange property, and for the others the TUI remembers the exchanges
 of the recent faults of the chaos report while it runs.
 
-image::jbang/camel-tui-chaos-marks.png["The Errors tab: the errors chaos rule r1 made are marked, and the detail says so"]
-
 The rules are added, changed and removed on the tab, as with `camel cmd chaos-add`, `chaos-change`, `chaos-remove` and
 `chaos-clear` (see xref:next@components:others:chaos.adoc#_control_while_it_runs[Control while it runs]):
 
@@ -42,8 +40,6 @@ catalog. For the one chosen, a field per value of its rule: the endpoints, route
 picked with Left and Right (for "Returns an error (HTTP status)", the HTTP endpoints the routes call), the other
 values start with a default, and the rule is shown as it is built. The last entry types the rule as one line
 (`+endpoint=kafka:orders* error rate=0.1 until=5m+`).
-+
-image::jbang/camel-tui-chaos-recipes.png[Adding a chaos rule from the known rules: the HTTP endpoint of the route is picked]
 * `w` shows what to try: the integration suggests rules per route from what its routes do, the most worth trying
 first, each with why (see the camel-chaos documentation, "What to try"). Enter types the selected rule in, to change
 or add. A suggestion whose kind of fault was tried in its route is marked, and the detail says what was tried in the
@@ -54,8 +50,6 @@ it filled in: for a `to` or an endpoint the routes send to, the faults of that e
 HTTP endpoint) and of the step; for the `from` of a route, a consumer or an endpoint a route consumes, the faults of
 the route, and of its polls when it polls. On the Errors tab, `!` makes a rule of the selected error instead, which
 fails the same way again (see xref:camel-jbang-tui-errors.adoc#_troubleshooting_errors[Troubleshooting Errors]).
-+
-image::jbang/camel-tui-chaos-here.png["! on the to callStock of the Diagram: the known rules for its HTTP endpoint and its step, with the endpoint filled in"]
 * `x` removes the selected rule, `c` removes all rules (the report keeps what they did), and `R` starts a new experiment:
 no rules and a new report, with the same seed.
 * `Shift+F8` asks the AI to explain the selected rule and what it did: what the fault simulates, how the routes coped,
@@ -74,13 +68,9 @@ sends and the rules of the integration. The AI writes the rules, checks them wit
 words, and what it would hit), shows them, and adds them with `tui_chaos_add` (or changes a rule with
 `tui_chaos_change`, which keeps its id and gives it a new version), asking you to confirm each one. It does not change
 the routes. The AI panel has these tools only while chaos is on in the integration.
-+
-image::jbang/camel-tui-chaos-describe.png["Describe with AI: the AI checked the two rules of \"the order route should fail 5% of the time, or when the country is spain\", and asks to add them"]
 
 Each asks to confirm with `y`, with the rule shown. A rule that is not valid comes back with the reason, and a rule that
 matches nothing in the integration (often a typo) with a warning; press `e` there to change it.
-
-image::jbang/camel-tui-chaos-add.png[Adding a chaos rule on the Chaos tab: the rule is shown before it is added]
 
 Let there be chaos: an AI can try faults on the integration by itself, for a budget of time, one experiment at a time,
 with `camel cmd chaos-explore` or an agent with the Camel MCP tools (see
@@ -93,23 +83,23 @@ that never fired, or a route that had no messages). `l` or Esc shows the rules a
 Press `L` to start an exploration by hand, on the integration you look at: pick the rules to try from what the
 integration suggests, the most worth trying first, each with what should hold despite its faults, and a budget of 2 to
 30 minutes. Picked are a few faults not tried yet, each kind once before it is tried again in another route, and then
-two faults at once, such as an outage while the dead letter channel fails; only of the routes that get messages by
-themselves (a timer, or a route they are called from), or that take files and took some already: while the rule runs,
-the files the route moved to `.camel` are put back into its folder as it takes them, the same files each time (a route with
-`noop=true` never takes a file of the same name again, so it is not one of them). A route whose messages come from
-outside is marked, as its rule says nothing without messages. `Space` picks a rule, `Left` and `Right` change the budget, and `Enter` starts. The picked rules are tried one
-at a time, each for its share of the budget, and each ends with PASS, FAIL or INCONCLUSIVE, while the line above the
-experiments says which rule is tried. `x` stops it, which removes the rules at once. Every rule is removed when the
-budget ends, also when the TUI is closed. For a longer exploration, where an AI picks what to try next, use
-`camel cmd chaos-explore`.
+two faults at once, such as an outage while the dead letter channel fails. Examples of a fault are an outage of the
+route a circuit breaker calls, and an error of the HTTP endpoint a `toD` calls. Picked are only the faults of the routes
+that get messages by themselves (a timer, or a route they are called from), or that take files and took some already:
+while the rule runs, the files the route moved to `.camel` are put back into its folder as it takes them, the same files
+each time (a route with `noop=true` never takes a file of the same name again, so it is not one of them). A route whose
+messages come from outside is marked, as its rule says nothing without messages. `Space` picks a rule, `Left` and
+`Right` change the budget, and `Enter` starts. The picked rules are tried one at a time, each for its share of the
+budget, and each ends with PASS, FAIL or INCONCLUSIVE, while the line above the experiments says which rule is tried.
+`x` stops it, which removes the rules at once. Every rule is removed when the budget ends, also when the TUI is closed.
+For a longer exploration, where an AI picks what to try next, use `camel cmd chaos-explore`.
 
-image::jbang/camel-tui-chaos-let-there-be.png["Let there be chaos: the rules to pick, among them an outage of the route a circuit breaker calls, the HTTP calls of a toD, and the routes that take the files a file route took again"]
-
-image::jbang/camel-tui-chaos-let-there-be-done.png["A rule tried for two minutes: the same three files taken again and again, and 39 orders lost at the seda hand-off between two routes, which failed in the second route after the first had completed"]
+An example of what it finds: a file route hands its orders off to a second route with `seda`. 39 orders are lost, as they
+fail in the second route after the first one has completed.
 
 image::jbang/camel-tui-chaos-explore.png["The exploration of the chaos example on the Chaos tab: six experiments in five minutes on a strip of time, and the failed one in detail: 2 orders lost at the dead letter channel"]
 
-[summary="Tests tab: Citrus test runs with outcome, action steps as arrows, error and logs; camel test run --json, one at a time; r rerun, c clear",summary-hash=7f683865]
+[summary="Tests tab: Citrus test runs with outcome, action steps as arrows, error and logs; camel test run --json, one at a time; r rerun, c clear",summary-hash=fc22eb3b]
 == Tests
 
 The Tests tab (under More > Project) has the xref:camel-jbang-test.adoc[Citrus tests] run from the run options form,
@@ -124,11 +114,10 @@ integration. When the steps do not fit the line, the first ones fall out on the 
 stays in sight. The steps come from the test log as the actions end; the names of those to come are read from the test
 file, or from the report of an earlier run of the test.
 
-Under the steps are the error of the failed action and its cause, the end of the log of the integration the test
-started, and the end of the log of the test. The detail follows the end of the log while the test runs and when it
-passed, and starts at the error when it failed; scrolling up stops following it, and `End` follows it again.
-
-image::jbang/camel-tui-tests.png["The Tests tab of an opened project: the Citrus test of the REST API example failed, with its steps on top, a red arrow into the action that failed, and the text it expected against the text the API answered"]
+Under the steps are the error of the failed action (such as the text it expected and the text it got) and its cause, the
+end of the log of the integration the test started, and the end of the log of the test. The detail follows the end of
+the log while the test runs and when it passed, and starts at the error when it failed; scrolling up stops following it,
+and `End` follows it again.
 
 A test runs with `camel test run <file> --json` in the folder of the project, the folder, or a folder of its own with
 the files of the example, and starts the integration itself: the integration shows up and is selected as usual, and
