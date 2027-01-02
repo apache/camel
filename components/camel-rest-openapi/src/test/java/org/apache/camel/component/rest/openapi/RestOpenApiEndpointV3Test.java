@@ -23,6 +23,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Stream;
 
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
@@ -38,16 +39,23 @@ import io.swagger.v3.oas.models.security.SecurityScheme;
 import io.swagger.v3.oas.models.security.SecurityScheme.In;
 import io.swagger.v3.oas.models.security.SecurityScheme.Type;
 import io.swagger.v3.oas.models.servers.Server;
+import io.swagger.v3.oas.models.servers.ServerVariable;
+import io.swagger.v3.oas.models.servers.ServerVariables;
 import org.apache.camel.CamelContext;
 import org.apache.camel.Consumer;
 import org.apache.camel.Endpoint;
 import org.apache.camel.Processor;
+import org.apache.camel.component.rest.RestEndpoint;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.impl.engine.DefaultClassResolver;
 import org.apache.camel.spi.RestConfiguration;
 import org.apache.camel.spi.RestOpenApiConsumerFactory;
 import org.apache.camel.support.DefaultComponent;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.entry;
@@ -770,6 +778,127 @@ public class RestOpenApiEndpointV3Test {
                 component, Collections.emptyMap());
 
         assertThat(endpoint.getSpecificationUri()).isEqualTo(RestOpenApiComponent.DEFAULT_SPECIFICATION_URI);
+    }
+
+    @ParameterizedTest
+    @MethodSource("serversOfSpecification")
+    void shouldTakeHostAndBasePathFromSameServer(
+            List<String> urls, String host, String basePath, String consumerBasePath) {
+        final CamelContext camelContext = mock(CamelContext.class);
+        when(camelContext.getRestConfiguration()).thenReturn(new RestConfiguration());
+
+        final RestOpenApiComponent component = new RestOpenApiComponent();
+        component.setCamelContext(camelContext);
+
+        final RestOpenApiEndpoint endpoint = new RestOpenApiEndpoint(
+                "rest-openapi:http://some-uri#getPetById",
+                "http://some-uri#getPetById", component, Collections.emptyMap());
+
+        final OpenAPI openapi = new OpenAPI();
+        urls.forEach(url -> openapi.addServersItem(new Server().url(url)));
+
+        final Operation operation = new Operation();
+        assertThat(endpoint.determineHost(openapi, operation)).isEqualTo(host);
+        assertThat(endpoint.determineBasePath(openapi, operation)).isEqualTo(basePath);
+
+        // the consumer has no use for the host, so it serves the API on the path of the first server
+        assertThat(endpoint.determineBasePath(openapi)).isEqualTo(consumerBasePath);
+        assertThat(RestOpenApiHelper.determineBasePath(camelContext, component, endpoint, openapi))
+                .isEqualTo(consumerBasePath);
+    }
+
+    static Stream<Arguments> serversOfSpecification() {
+        final String prod = "https://api.example.com/v1";
+        final String staging = "http://staging.example.com:8080/v2/";
+        final String local = "http://localhost:9090";
+        return Stream.of(
+                Arguments.of(List.of(prod, staging, local), "https://api.example.com", "/v1", "/v1"),
+                Arguments.of(List.of(staging, local, prod), "http://staging.example.com:8080", "/v2", "/v2"),
+                Arguments.of(List.of(local, prod, staging), "http://localhost:9090", "", ""),
+                // the producer needs a host, so an absolute URL is preferred
+                Arguments.of(List.of("/v3", prod, staging), "https://api.example.com", "/v1", "/v3"),
+                Arguments.of(List.of("{unknown}://host/v3", staging, prod), "http://staging.example.com:8080", "/v2",
+                        "{unknown}://host/v3"),
+                // without an absolute URL the host is the one of the specification
+                Arguments.of(List.of("/v3", "/v4"), "http://some-uri", "/v3", "/v3"));
+    }
+
+    @Test
+    void shouldTakeHostAndBasePathFromSameServerWithVariables() {
+        final CamelContext camelContext = mock(CamelContext.class);
+        when(camelContext.getRestConfiguration()).thenReturn(new RestConfiguration());
+
+        final RestOpenApiComponent component = new RestOpenApiComponent();
+        component.setCamelContext(camelContext);
+
+        final RestOpenApiEndpoint endpoint = new RestOpenApiEndpoint(
+                "rest-openapi:getPetById", "getPetById", component, Collections.emptyMap());
+
+        final OpenAPI openapi = new OpenAPI();
+        openapi.addServersItem(new Server().url("https://{region}.example.com/{version}").variables(new ServerVariables()
+                .addServerVariable("region", new ServerVariable()._default("eu"))
+                .addServerVariable("version", new ServerVariable()._default("v1"))));
+        openapi.addServersItem(new Server().url("https://other.example.com/v2"));
+
+        assertThat(endpoint.determineHost(openapi, new Operation())).isEqualTo("https://eu.example.com");
+        assertThat(endpoint.determineBasePath(openapi, new Operation())).isEqualTo("/v1");
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "https://upload.example.com/files, https://upload.example.com, /files",
+            "/files, https://api.example.com, /files" })
+    void shouldTakeHostAndBasePathFromServerOfOperation(String url, String host, String basePath) throws Exception {
+        final CamelContext camelContext = new DefaultCamelContext();
+        final RestOpenApiComponent component = new RestOpenApiComponent(camelContext);
+        camelContext.addComponent("rest-openapi", component);
+        camelContext.start();
+
+        try {
+            final OpenAPI openapi = new OpenAPI();
+            openapi.addServersItem(new Server().url("https://api.example.com/v1"));
+            final Operation operation = new Operation().operationId("upload").addServersItem(new Server().url(url));
+
+            final RestOpenApiEndpoint endpoint = new RestOpenApiEndpoint(
+                    "rest-openapi:spec#upload", "spec#upload", component, Collections.emptyMap());
+            endpoint.setCamelContext(camelContext);
+            endpoint.createProducerFor(openapi, operation, "post", "/images");
+
+            final RestEndpoint delegate = camelContext.getEndpoints().stream()
+                    .filter(RestEndpoint.class::isInstance)
+                    .map(RestEndpoint.class::cast)
+                    .findFirst().orElseThrow();
+            assertThat(delegate.getHost()).isEqualTo(host);
+            assertThat(delegate.getPath()).isEqualTo(basePath);
+        } finally {
+            camelContext.stop();
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "application/xml,application/json,application/x-www-form-urlencoded|application/json",
+            "text/plain,application/xml|text/plain",
+            "application/xml,text/plain|application/xml",
+            "application/xml,Application/JSON; charset=utf-8|Application/JSON; charset=utf-8",
+            "application/xml,application/json-patch+json|application/xml",
+            "application/*,application/xml|application/xml",
+            "application/xml|application/xml" })
+    void shouldProduceOneContentTypeOfRequestBody(String contentTypes, String expected) {
+        final RestOpenApiComponent component = new RestOpenApiComponent();
+        component.setCamelContext(mock(CamelContext.class));
+
+        final RestOpenApiEndpoint endpoint = new RestOpenApiEndpoint(
+                "uri", "remaining", component, Collections.emptyMap());
+        endpoint.setHost("http://petstore.openapi.io");
+
+        final Content content = new Content();
+        for (String contentType : contentTypes.split(",")) {
+            content.addMediaType(contentType, new MediaType());
+        }
+        final Operation operation = new Operation().operationId("add").requestBody(new RequestBody().content(content));
+
+        assertThat(endpoint.determineEndpointParameters(new OpenAPI(), operation)).containsEntry("produces", expected);
     }
 
     private static final class RecordingRestOpenApiConsumerFactory extends DefaultComponent

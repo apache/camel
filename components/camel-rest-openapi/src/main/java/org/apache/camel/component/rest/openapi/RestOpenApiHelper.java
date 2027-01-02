@@ -155,34 +155,67 @@ public final class RestOpenApiHelper {
         return RestOpenApiComponent.DEFAULT_BASE_PATH;
     }
 
+    /**
+     * The base path of the first server of the specification
+     */
     public static String getBasePathFromOpenApi(final OpenAPI openApi) {
-        String basePath = null;
         if (openApi.getServers() != null) {
             for (Server server : openApi.getServers()) {
                 if (server.getUrl() != null) {
-                    try {
-                        URI serverUrl = new URI(parseVariables(server.getUrl(), server));
-                        basePath = serverUrl.getPath();
-                        // Is this really necessary?
-                        if (basePath.indexOf("//") == 0) {
-                            // strip off the first "/" if double "/" exists
-                            basePath = basePath.substring(1);
-                        }
-                        // strip ending slash
-                        if (basePath.endsWith("/")) {
-                            basePath = basePath.substring(0, basePath.length() - 1);
-                        }
-                        if ("/".equals(basePath)) {
-                            basePath = "";
-                        }
-                    } catch (URISyntaxException e) {
-                        //not a valid whole url, just the basePath
-                        basePath = server.getUrl();
+                    URI uri = toUri(server);
+                    //not a valid whole url, just the basePath
+                    return uri != null ? getBasePath(uri) : server.getUrl();
+                }
+            }
+        }
+        return null;
+    }
+
+    static String getBasePath(URI serverUrl) {
+        String basePath = serverUrl.getPath();
+        // Is this really necessary?
+        if (basePath.indexOf("//") == 0) {
+            // strip off the first "/" if double "/" exists
+            basePath = basePath.substring(1);
+        }
+        // strip ending slash
+        if (basePath.endsWith("/")) {
+            basePath = basePath.substring(0, basePath.length() - 1);
+        }
+        return basePath;
+    }
+
+    /**
+     * The URL of the server that the producer calls: the first absolute URL, as the producer needs a host, or else the
+     * first relative URL.
+     *
+     * @return the URL, or {@code null} if no server has a valid URL
+     */
+    static URI getProducerServerUri(List<Server> servers) {
+        URI first = null;
+        if (servers != null) {
+            for (Server server : servers) {
+                URI uri = server.getUrl() != null ? toUri(server) : null;
+                // an opaque uri (such as localhost:8080/api) has no host and no path
+                if (uri != null && !uri.isOpaque()) {
+                    if (uri.isAbsolute() && uri.getHost() != null) {
+                        return uri;
+                    }
+                    if (first == null) {
+                        first = uri;
                     }
                 }
             }
         }
-        return basePath;
+        return first;
+    }
+
+    private static URI toUri(Server server) {
+        try {
+            return new URI(parseVariables(server.getUrl(), server));
+        } catch (URISyntaxException e) {
+            return null;
+        }
     }
 
     public static String parseVariables(String url, Server server) {

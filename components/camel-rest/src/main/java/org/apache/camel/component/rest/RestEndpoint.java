@@ -591,8 +591,9 @@ public class RestEndpoint extends DefaultEndpoint {
     @SuppressWarnings("unchecked")
     private ProducerFactoryResult findFromExistingComponents() {
         for (String name : getCamelContext().getComponentNames()) {
-            Component comp = setupComponent(name, getCamelContext(), (Map<String, Object>) parameters.get("component"));
-            if (comp instanceof RestProducerFactory producerFactory) {
+            // the component properties are only for the component that is used
+            if (getCamelContext().hasComponent(name) instanceof RestProducerFactory producerFactory) {
+                setupComponent(name, getCamelContext(), (Map<String, Object>) parameters.get("component"));
                 return new ProducerFactoryResult(producerFactory, name);
             }
         }

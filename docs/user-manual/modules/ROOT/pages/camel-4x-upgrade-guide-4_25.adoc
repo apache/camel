@@ -6685,6 +6685,24 @@ to start the producer, where it was turned into `http://`.
 The `routeId` option of the `rest` endpoint is labeled `consumer`, as only the consumer uses it (it stores it in the
 rest registry). The Endpoint DSL no longer has a `routeId` method on the producer builder of `rest`.
 
+=== camel-rest-openapi - one server and one content type are used, response validation checks the headers
+
+[.upgrade-impact-behavior]#Behavior change#
+
+* When the OpenAPI specification has several `servers`, the consumer now uses the path of the first one as the base path,
+as the documentation says. It used the last one. The producer now takes both the host and the base path from the first
+server with an absolute URL. The host could be the one of any server, and the base path was the one of the last server.
+Set the `host` and `basePath` options to use another server.
+* When an operation has `servers` of its own, the producer now also takes the base path from them. It took only the host.
+* When the `requestBody` of an operation has several content types, the producer now sends one of them as the
+`Content-Type` of a message without this header: `application/json`, or else the first one. It sent all of them,
+separated by commas. Set the `Content-Type` header or the `produces` option to send another one.
+* `clientResponseValidation`, also when it is turned on in the rest configuration for a contract-first API, now checks the
+`Content-Type` and the required headers of the response against the specification, as the Rest DSL does with its response
+messages. A response that does not match is answered with HTTP 500. Before, only a JSON body was checked.
+* In the Rest DSL, a response message without a content type now accepts any `Content-Type` when
+`clientResponseValidation` is on. The content type of the `default` response message was used for it.
+
 === camel-robotframework - console output is off by default
 
 [.upgrade-impact-behavior]#Behavior change#

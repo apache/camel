@@ -155,7 +155,7 @@ YAML::
 ----
 ====
 
-[summary="Path/query parameters from headers, body as request, host override, HttpOperationFailedException on errors; Java, XML, YAML",summary-hash=5be5ef87]
+[summary="Path/query parameters from headers, body as request, host override, HttpOperationFailedException on errors; Java, XML, YAML",summary-hash=bfefadce]
 === Calling an operation of an API
 
 To call an API by its contract, send to a `rest-openapi` endpoint with the contract and the _operation id_. Camel
@@ -165,9 +165,9 @@ builds the HTTP request from the contract:
 * the message body is the request body (a JSON string for a JSON API, with a `Content-Type` header);
 * the response body becomes the message body, as text: unmarshal it to read its fields.
 
-The server comes from the `servers` of the contract; set `host` to call another one (for example
-`http://localhost:8080` while developing). The HTTP call itself is done by an HTTP component on the classpath, such
-as `camel-http`; set `componentName` when there is more than one.
+The host and the base path come from the first of the `servers` of the contract with an absolute URL; set `host` to
+call another one (for example `http://localhost:8080` while developing). The HTTP call itself is done by an HTTP
+component on the classpath, such as `camel-http`; set `componentName` when there is more than one.
 
 [tabs]
 ====

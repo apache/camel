@@ -381,6 +381,10 @@ public class RestOpenApiProcessor extends AsyncProcessorSupport implements Camel
         bc.setRequiredQueryParameters(openApiUtils.getRequiredQueryParameters(o));
         bc.setRequiredHeaders(openApiUtils.getRequiredHeaders(o));
         bc.setQueryDefaultValues(openApiUtils.getQueryParametersDefaultValue(o));
+        if (bc.isClientResponseValidation()) {
+            bc.setResponseCodes(openApiUtils.getResponseCodes(o));
+            bc.setResponseCodeHeaders(openApiUtils.getResponseCodeHeaders(o));
+        }
 
         // input and output types binding to java classes
         bc.setType(openApiUtils.manageRequestBody(o));

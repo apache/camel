@@ -42,8 +42,8 @@ public class DefaultRestClientResponseValidator implements RestClientResponseVal
                     found = e.getValue();
                 }
             }
-            // if no direct found then see if there is a default code
-            if (found == null) {
+            // if the code is not listed then see if there is a default code
+            if (found == null && !validationContext.responseCode().containsKey(code)) {
                 found = validationContext.responseCode().get("default");
             }
             if (found != null) {

@@ -17,16 +17,27 @@
 package org.apache.camel.component.rest;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.Consumer;
+import org.apache.camel.Endpoint;
 import org.apache.camel.Producer;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.spi.RestConfiguration;
 import org.apache.camel.spi.RestConsumerFactory;
 import org.apache.camel.spi.RestProducerFactory;
+import org.apache.camel.support.DefaultComponent;
+import org.apache.camel.support.RestProducerFactoryHelper;
 import org.apache.camel.support.SimpleRegistry;
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.core.LogEvent;
+import org.apache.logging.log4j.core.Logger;
+import org.apache.logging.log4j.core.appender.AbstractAppender;
+import org.apache.logging.log4j.core.config.Property;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -155,6 +166,39 @@ class RestEndpointProducerConsumerTest {
         Producer producer = endpoint.createProducer();
 
         assertThat(producer).isNotNull();
+    }
+
+    @Test
+    void testComponentPropertiesAreOnlyForTheUsedComponent() throws Exception {
+        camelContext.addComponent("myHttp", new HttpProducerComponent());
+
+        RestEndpoint endpoint = (RestEndpoint) camelContext.getEndpoint("rest:get:users?host=localhost:8080");
+        endpoint.setParameters(new HashMap<>(Map.of("component", Map.of("useGlobalSslContextParameters", true))));
+
+        List<String> warnings = new CopyOnWriteArrayList<>();
+        AbstractAppender appender = new AbstractAppender("CaptureWarn", null, null, true, Property.EMPTY_ARRAY) {
+            @Override
+            public void append(LogEvent event) {
+                if (event.getLevel() == Level.WARN) {
+                    warnings.add(event.getMessage().getFormattedMessage());
+                }
+            }
+        };
+        appender.start();
+        Logger logger = (Logger) LogManager.getLogger(RestProducerFactoryHelper.class);
+        Level level = logger.getLevel();
+        logger.addAppender(appender);
+        logger.setLevel(Level.WARN);
+        try {
+            assertThat(endpoint.createProducer()).isInstanceOf(RestProducer.class);
+        } finally {
+            logger.removeAppender(appender);
+            logger.setLevel(level);
+            appender.stop();
+        }
+
+        // the rest component is also in the context, but it does not send the request
+        assertThat(warnings).singleElement().asString().contains("Found existing `myHttp` component");
     }
 
     @Test
@@ -390,5 +434,21 @@ class RestEndpointProducerConsumerTest {
 
         assertThat(consumer).isNotNull();
         assertThat(endpoint.getUriTemplate()).isEqualTo("{id}");
+    }
+
+    private static final class HttpProducerComponent extends DefaultComponent implements RestProducerFactory {
+
+        @Override
+        protected Endpoint createEndpoint(String uri, String remaining, Map<String, Object> parameters) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public Producer createProducer(
+                CamelContext camelContext, String host, String verb, String basePath, String uriTemplate,
+                String queryParameters, String consumes, String produces, RestConfiguration configuration,
+                Map<String, Object> parameters) {
+            return mock(Producer.class);
+        }
     }
 }
