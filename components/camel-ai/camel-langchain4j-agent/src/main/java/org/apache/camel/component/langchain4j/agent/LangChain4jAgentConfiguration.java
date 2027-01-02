@@ -149,8 +149,10 @@ public class LangChain4jAgentConfiguration implements Cloneable {
                             + " starts and closes it when it stops. The properties are transportType (stdio by default, or"
                             + " http or streamableHttp, which both use the Streamable HTTP transport), command"
                             + " (comma-separated, for stdio), environment.myKey=myValue (for stdio), url (for HTTP), timeout"
-                            + " (in seconds, 60 by default), logRequests, logResponses, and oauthProfile (the camel-oauth"
-                            + " profile that supplies a bearer token for HTTP).",
+                            + " (in seconds, 60 by default), logRequests, logResponses, oauthProfile (the camel-oauth"
+                            + " profile that supplies a bearer token for HTTP), and protocolVersion (the MCP protocol"
+                            + " version, detected by default; set 2025-11-25 for an older server that stops when the client"
+                            + " asks for a newer version).",
               prefix = "mcpServer.", multiValue = true, label = "advanced")
     private Map<String, Object> mcpServer;
 
@@ -435,8 +437,9 @@ public class LangChain4jAgentConfiguration implements Cloneable {
      * the name of the server; the producer creates a client per server when it starts and closes it when it stops. The
      * properties are transportType (stdio by default, or http or streamableHttp, which both use the Streamable HTTP
      * transport), command (comma-separated, for stdio), environment.myKey=myValue (for stdio), url (for HTTP), timeout
-     * (in seconds, 60 by default), logRequests, logResponses, and oauthProfile (the camel-oauth profile that supplies a
-     * bearer token for HTTP).
+     * (in seconds, 60 by default), logRequests, logResponses, oauthProfile (the camel-oauth profile that supplies a
+     * bearer token for HTTP), and protocolVersion (the MCP protocol version, detected by default; set 2025-11-25 for an
+     * older server that stops when the client asks for a newer version).
      */
     public void setMcpServer(Map<String, Object> mcpServer) {
         this.mcpServer = mcpServer;

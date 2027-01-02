@@ -452,9 +452,11 @@ public interface Langchain4jAgentComponentBuilderFactory {
          * by default, or http or streamableHttp, which both use the Streamable
          * HTTP transport), command (comma-separated, for stdio),
          * environment.myKey=myValue (for stdio), url (for HTTP), timeout (in
-         * seconds, 60 by default), logRequests, logResponses, and oauthProfile
-         * (the camel-oauth profile that supplies a bearer token for HTTP). This
-         * is a multi-value option with prefix: mcpServer.
+         * seconds, 60 by default), logRequests, logResponses, oauthProfile (the
+         * camel-oauth profile that supplies a bearer token for HTTP), and
+         * protocolVersion (the MCP protocol version, detected by default; set
+         * 2025-11-25 for an older server that stops when the client asks for a
+         * newer version). This is a multi-value option with prefix: mcpServer.
          * 
          * The option is a: &lt;code&gt;java.util.Map&amp;lt;java.lang.String,
          * java.lang.Object&amp;gt;&lt;/code&gt; type.
