@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.mybatis;
 
+import java.util.Locale;
+
 import org.apache.camel.Component;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.support.DefaultPollingEndpoint;
@@ -91,7 +93,7 @@ public abstract class BaseMyBatisEndpoint extends DefaultPollingEndpoint {
      * used.
      */
     public void setExecutorType(String executorType) {
-        this.executorType = ExecutorType.valueOf(executorType.toUpperCase());
+        this.executorType = ExecutorType.valueOf(executorType.toUpperCase(Locale.ROOT));
     }
 
     public String getInputHeader() {
