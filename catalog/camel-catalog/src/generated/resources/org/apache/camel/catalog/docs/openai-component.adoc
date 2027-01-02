@@ -82,7 +82,7 @@ camel.component.openai.model = gpt-6-luna
 
 NOTE: Model names do not live long. OpenAI https://developers.openai.com/api/docs/deprecations[stops old models] every few months, and the route then fails with HTTP 404. This is one more reason to keep the name out of the route.
 
-[summary="Table of the operations chat-completion, responses, batch, embeddings, moderation, audio, image, decisions, tool-execution and webhook, with the page for each; llm: is the same as openai:",summary-hash=0c43c746]
+[summary="Table of the operations chat-completion, responses, batch, embeddings, moderation, audio, image, decisions, tool-execution and webhook, with the page for each; llm: is the same as openai:",summary-hash=a06398e6]
 == [[_sub_pages]][[_uri_format]][[_decisions]]Operations
 
 [cols="2,4,2",options="header"]
@@ -103,19 +103,19 @@ NOTE: Model names do not live long. OpenAI https://developers.openai.com/api/doc
 
 | `embeddings`
 | Turns text into numbers, to search by meaning
-| xref:others:openai-operations.adoc#_embeddings_operation[Embeddings]
+| xref:others:openai-embeddings.adoc[Embeddings]
 
 | `moderation`
 | Checks text and images for harmful content
-| xref:others:openai-operations.adoc#_moderation_operation[Moderation]
+| xref:others:openai-moderation.adoc[Moderation]
 
 | `audio-transcription`, `audio-translation`, `audio-speech`
 | Audio to text, and text to audio
-| xref:others:openai-operations.adoc#_audio_transcription_operation[Audio]
+| xref:others:openai-audio.adoc[Speech and Text]
 
 | `image-generation`, `image-edit`
 | Makes and changes images
-| xref:others:openai-operations.adoc#_image_generation_and_edit_operations[Images]
+| xref:others:openai-images.adoc[Images]
 
 | `decisions`
 | Asks yes or no questions, choices and scores about text and images, and gets a probability for each
