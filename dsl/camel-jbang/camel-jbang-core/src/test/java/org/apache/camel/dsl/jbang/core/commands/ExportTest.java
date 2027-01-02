@@ -488,6 +488,38 @@ class ExportTest extends ExportBaseTestSupport {
     }
 
     @Test
+    void shouldKeepCamelJarsOfSpringBootApplicationWithCitrusCamel() throws Exception {
+        // the JARs that the test dependency citrus-camel brings must not replace those of the application (CAMEL-29171)
+        Model model = exportSpringBootWithDependency("mvn@test:org.citrusframework:citrus-camel:5.2.1");
+
+        Assertions.assertTrue(model.getDependencyManagement().getDependencies().stream()
+                .anyMatch(d -> "org.apache.camel".equals(d.getGroupId()) && "camel-bom".equals(d.getArtifactId())
+                        && "4.24.0".equals(d.getVersion()) && "import".equals(d.getScope())));
+        Dependency citrus = model.getDependencies().stream()
+                .filter(d -> "citrus-camel".equals(d.getArtifactId())).findFirst().orElseThrow();
+        Assertions.assertEquals("test", citrus.getScope());
+        Assertions.assertEquals(List.of("org.apache.camel:camel-spring"), citrus.getExclusions().stream()
+                .map(e -> e.getGroupId() + ":" + e.getArtifactId()).toList());
+    }
+
+    @Test
+    void shouldNotImportCamelBomInSpringBootApplicationWithoutCitrusCamel() throws Exception {
+        Model model = exportSpringBootWithDependency("mvn@test:org.citrusframework:citrus-http:5.2.1");
+
+        Assertions.assertTrue(model.getDependencyManagement().getDependencies().stream()
+                .noneMatch(d -> "camel-bom".equals(d.getArtifactId())));
+        Assertions.assertTrue(model.getDependencies().stream().allMatch(d -> d.getExclusions().isEmpty()));
+    }
+
+    private Model exportSpringBootWithDependency(String dependency) throws Exception {
+        Export command = createCommand(RuntimeType.springBoot, new String[] { "src/test/resources/route.yaml" },
+                "--gav=examples:route:1.0.0", "--dir=" + workingDir, "--quiet",
+                "--camel-version=4.24.0", "--camel-spring-boot-version=4.24.0", "--dep=" + dependency);
+        Assertions.assertEquals(0, command.doCall());
+        return readMavenModel();
+    }
+
+    @Test
     void shouldExportSpringBootNewerVersionUsesJUnit6Artifact() throws Exception {
         // CAMEL-27767: with --camel-spring-boot-version >= 4.19.0, the generated pom must use
         // camel-test-spring-junit6 (managed by the BOM).
