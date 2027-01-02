@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.as2.api.entity;
 
+import java.util.Locale;
+
 public enum Importance {
     REQUIRED("required"),
     OPTIONAL("optional");
@@ -40,7 +42,7 @@ public enum Importance {
             return null;
         }
 
-        switch (importance.toLowerCase()) {
+        switch (importance.toLowerCase(Locale.ROOT)) {
             case "required":
                 return REQUIRED;
             case "optional":

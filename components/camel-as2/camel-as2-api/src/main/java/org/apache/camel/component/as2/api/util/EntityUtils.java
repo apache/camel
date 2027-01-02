@@ -25,6 +25,7 @@ import java.io.OutputStream;
 import java.io.PrintStream;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 import java.util.concurrent.atomic.AtomicLong;
 
 import org.apache.camel.CamelException;
@@ -96,7 +97,7 @@ public final class EntityUtils {
             return data;
         }
 
-        switch (encoding.toLowerCase()) {
+        switch (encoding.toLowerCase(Locale.ROOT)) {
             case "base64":
                 return Base64.encode(data);
             case "quoted-printable":
@@ -118,7 +119,7 @@ public final class EntityUtils {
             // Identity encoding
             return os;
         }
-        switch (encoding.toLowerCase()) {
+        switch (encoding.toLowerCase(Locale.ROOT)) {
             case "base64":
                 return Base64OutputStream.builder().setOutputStream(os).setEncode(true).get();
             case "quoted-printable":
@@ -145,7 +146,7 @@ public final class EntityUtils {
             // Identity encoding
             return data;
         }
-        switch (encoding.toLowerCase()) {
+        switch (encoding.toLowerCase(Locale.ROOT)) {
             case "base64":
                 return Base64.decode(data);
             case "quoted-printable":
@@ -167,7 +168,7 @@ public final class EntityUtils {
             // Identity encoding
             return is;
         }
-        switch (encoding.toLowerCase()) {
+        switch (encoding.toLowerCase(Locale.ROOT)) {
             case "base64":
                 return Base64InputStream.builder().setInputStream(is).setEncode(false).get();
             case "quoted-printable":
@@ -196,7 +197,7 @@ public final class EntityUtils {
         if (ediMessageContentType.getCharset() != null) {
             charset = ediMessageContentType.getCharset().toString();
         }
-        switch (ediMessageContentType.getMimeType().toLowerCase()) {
+        switch (ediMessageContentType.getMimeType().toLowerCase(Locale.ROOT)) {
             case AS2MediaType.APPLICATION_EDIFACT:
                 return new ApplicationEDIFACTEntity(ediMessage, charset, contentTransferEncoding, isMainBody, filename);
             case AS2MediaType.APPLICATION_EDI_X12:
