@@ -89,7 +89,7 @@ or with `camel run --dep`. Deprecated with it: the `camel-dsl-modeline` componen
 
 Automatic refresh for AWS Secrets Manager, Azure Key Vault, Google Secret Manager, HashiCorp Vault, IBM Secrets Manager
 and CyberArk Conjur now uses a bounded budget of consecutive failed full `CamelContext` reload attempts (10 by default).
-The current failed rotation is terminalized at the limit, and later secret rotations are still processed.
+At the limit, Camel stops trying to reload for this rotation. Later secret rotations are still processed.
 
 Configure a different positive limit with the provider-specific Camel Main option, for example
 `camel.vault.aws.refreshMaxReloadAttempts=20` or `camel.vault.gcp.refreshMaxReloadAttempts=20` in the application
@@ -2184,8 +2184,8 @@ route can still set `CamelAlibabaOssBucketName` to choose the bucket of the prod
 
 The consumer and `getObject` of `alibaba-oss` now set the `CamelAlibabaOssLastModified` header to a `java.util.Date` or
 to null. Before, it was a text or null. The same holds under the key `lastModified` for the `Map` of `headObject`, of
-`copyObject` and of each object of `listObjects`. The old text had a form that depended on the operation, such as `Tue,
-15 Dec 2026 10:00:00 GMT` or `2026-12-15T10:00:00.000Z`.
+`copyObject` and of each object of `listObjects`. The old text had a form that depended on the operation, such as
+`Tue, 15 Dec 2026 10:00:00 GMT` or `2026-12-15T10:00:00.000Z`.
 
 The new value is null when the component gets no time that it can read. When the header is null, the default merge of
 `pollEnrich` can bring back the value of an object that the route read before.
@@ -7443,7 +7443,8 @@ that did not match its bytes.
 
 [.upgrade-impact-behavior]#Behavior change#
 
-Following the REST client change above, these values are now also URL-encoded:
+As the record `id` of the REST client (see the entry about REST and raw request URLs below), these values are now also
+URL-encoded:
 
 * The id values that the Bulk, Bulk V2 and Analytics clients place in the request path (job, batch and result ids, and
   report and report instance ids).
@@ -7533,14 +7534,16 @@ The `xquery` endpoint and the XQuery language (predicates and expressions, for e
 The change to the external variables can break existing queries, on the endpoint and in language predicates and
 expressions alike:
 
-* A value that does not have the declared type now fails the declared type check. Examples are `declare variable
-  $in.headers.count as xs:string external` with an `Integer` header, or `declare variable $in.headers.count as
-  xs:integer external` with a `String` header. Previously, such a query received an untyped external object and could
-  appear to work. Convert the header or property to the declared type, or change the declared type to match the value.
+* A value that does not have the declared type now fails the declared type check. Examples are
+  `declare variable $in.headers.count as xs:string external` with an `Integer` header, or
+  `declare variable $in.headers.count as xs:integer external` with a `String` header. Previously, such a query received
+  an untyped external object and could appear to work. Convert the header or property to the declared type, or change
+  the declared type to match the value.
 * Arithmetic, comparisons and functions also now operate on the typed value, so results can differ from the previous
-  untyped behaviour. This also applies when no type is declared. For example, `$in.headers.CamelHttpResponseCode =
-  '200'` now fails with `XPTY0004` when the header value is an `Integer`, because an `xs:integer` cannot be compared
-  with a string. Compare with `200` instead, or convert explicitly with `string($in.headers.CamelHttpResponseCode)`.
+  untyped behaviour. This also applies when no type is declared. For example,
+  `$in.headers.CamelHttpResponseCode = '200'` now fails with `XPTY0004` when the header value is an `Integer`, because
+  an `xs:integer` cannot be compared with a string. Compare with `200` instead, or convert explicitly with
+  `string($in.headers.CamelHttpResponseCode)`.
 * A `java.util.Date` value now compares as an `xs:dateTime`.
 * A `List` value is now a sequence of its items, so `string($x)` fails when the list contains more than one item.
 
@@ -8217,9 +8220,9 @@ marked rollback only. The consumer now logs a WARN, and the failed rows are cons
 with the rows of the poll that were processed (unless `onConsume` or `onConsumeFailed` changed them so that the query of
 the consumer no longer selects them).
 
-The query cannot tell the rows apart. So before, a bulk query, such as `update orders set processed = true where
-processed = false` or `delete from projects`, also marked or deleted the rows that failed, and they were not consumed
-again.
+The query cannot tell the rows apart. So before, a bulk query, such as
+`update orders set processed = true where processed = false` or `delete from projects`, also marked or deleted the rows
+that failed, and they were not consumed again.
 
 === camel-sql - tableName keeps the SQL statements that are set
 
@@ -8724,8 +8727,8 @@ headers or a `Map` body, is now always the key of an entry. Add the parentheses 
 
 Before, the name of a method without arguments called that method, so `$body.size`, `$body.keySet`, `$body.values` and
 `$body.entrySet` worked as `$body.size()` and so on. Now they give the entry with that key, or nothing when there is no
-such entry, and the template does not fail: a `#foreach` over `$body.entrySet` has no iterations, and `#if($body.size >
-0)` is false.
+such entry, and the template does not fail: a `#foreach` over `$body.entrySet` has no iterations, and
+`#if($body.size > 0)` is false.
 
 Velocity changed this back (VELOCITY-986): with Velocity 2.3, used up to Camel 4.8, such a name was also always a key.
 
