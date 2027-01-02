@@ -85,10 +85,12 @@ class DeadLetterChannelSharedProducerTest extends ContextTestSupport {
         context.getRouteController().startRoute("a");
         assertEquals(1, running.get());
         sendToDead("direct:a", "restarted");
+        assertEquals(1, created.get());
 
         context.getRouteController().suspendRoute("a");
         context.getRouteController().resumeRoute("a");
         sendToDead("direct:a", "resumed");
+        assertEquals(1, created.get());
 
         context.getRouteController().stopRoute("a");
         context.removeRoute("a");

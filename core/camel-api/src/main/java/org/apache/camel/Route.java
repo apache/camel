@@ -491,7 +491,8 @@ public interface Route extends RuntimeConfiguration {
      * Gets the dead letter processor, which the error handlers of the steps of this route share
      *
      * @param  deadLetterUri the dead letter endpoint uri
-     * @return               the processor, or <tt>null</tt> if none has been set for the uri
+     * @return               the processor, or {@code null} if none has been set for the uri
+     * @since                4.25
      */
     @Nullable
     default Processor getDeadLetterProcessor(String deadLetterUri) {
@@ -503,6 +504,7 @@ public interface Route extends RuntimeConfiguration {
      *
      * @param deadLetterUri the dead letter endpoint uri
      * @param processor     the processor that sends to the dead letter endpoint
+     * @since               4.25
      */
     default void setDeadLetterProcessor(String deadLetterUri, Processor processor) {
         // noop
