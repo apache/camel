@@ -117,7 +117,6 @@ class FtpOperationsStreamDownloadTest {
         // the route has replaced the header, so it is not known how much was read
         InputStream stream = new ByteArrayInputStream("content".getBytes());
         when(message.getHeader(FtpConstants.REMOTE_FILE_INPUT_STREAM, InputStream.class)).thenReturn(stream);
-        when(ftpClient.isConnected()).thenReturn(true);
         failCompletion();
 
         assertThrows(GenericFileOperationFailedException.class,
@@ -186,6 +185,7 @@ class FtpOperationsStreamDownloadTest {
         InputStream stream = spy(new ByteArrayInputStream("content".getBytes()));
         InputStream body = retrieveStream(stream);
         assertEquals('c', body.read());
+        when(ftpClient.isConnected()).thenReturn(true);
         when(ftpClient.completePendingCommand()).thenReturn(false);
 
         assertDoesNotThrow(() -> ftpOperations.releaseRetrievedFileResources(exchange));
@@ -202,6 +202,7 @@ class FtpOperationsStreamDownloadTest {
         assertEquals('c', body.read());
         body.close();
         assertThrows(IOException.class, () -> body.read());
+        when(ftpClient.isConnected()).thenReturn(true);
         when(ftpClient.completePendingCommand()).thenReturn(false);
 
         assertDoesNotThrow(() -> ftpOperations.releaseRetrievedFileResources(exchange));
@@ -224,6 +225,7 @@ class FtpOperationsStreamDownloadTest {
     }
 
     private void failCompletion() throws IOException {
+        when(ftpClient.isConnected()).thenReturn(true);
         when(ftpClient.completePendingCommand()).thenReturn(false);
         when(ftpClient.getReplyCode()).thenReturn(426);
         when(ftpClient.getReplyString()).thenReturn("426 Transfer aborted");
