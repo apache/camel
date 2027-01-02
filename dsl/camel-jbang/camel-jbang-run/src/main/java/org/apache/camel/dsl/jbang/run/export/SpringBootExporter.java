@@ -350,9 +350,9 @@ class SpringBootExporter extends Exporter {
                                 : "spring-boot-starter-web");
         model.put("SpringBootVersion", request.springBootVersion);
         model.put("JavaVersion", request.javaVersion);
-        // CamelVersion is not referenced by the built-in spring-boot-*.ftl templates (which pin
-        // the version via CamelSpringBootVersion on the BOM import), but is exposed here for
-        // custom pomTemplateName templates that may need it.
+        // The built-in spring-boot-*.ftl templates pin the version via CamelSpringBootVersion on the
+        // BOM import, and use CamelVersion only for a project with citrus-camel. Custom
+        // pomTemplateName templates may need it too.
         model.put("CamelVersion", request.camelVersion);
         String csbVersion
                 = Objects.requireNonNullElseGet(request.camelSpringBootVersion, () -> request.camelVersion);
@@ -365,6 +365,7 @@ class SpringBootExporter extends Exporter {
         model.put("BuildProperties", formatBuildProperties());
         model.put("Repositories", buildRepositoryList(repos));
         model.put("Dependencies", depList);
+        model.put("CitrusCamel", depList.stream().anyMatch(d -> Boolean.TRUE.equals(d.get("isCitrusCamel"))));
         model.put("JibMavenPluginVersion", jibMavenPluginVersion(settings, prop));
         enrichParentPom(model);
 
@@ -409,6 +410,9 @@ class SpringBootExporter extends Exporter {
             dep.put("scope", gav.getScope());
             dep.put("isLib", "lib".equals(gav.getPackaging()));
             dep.put("isKameletsUtils", "camel-kamelets-utils".equals(gav.getArtifactId()));
+            // citrus-camel has camel-spring as a direct dependency, and Maven would take it, and the JARs it needs, from
+            // the test scope of citrus-camel and not from the Camel starter: the application would miss some of them
+            dep.put("isCitrusCamel", isCitrusCamel(gav));
             result.add(dep);
         }
         return result;
@@ -492,6 +496,10 @@ class SpringBootExporter extends Exporter {
         }
         context = replaceFirstLiteral(context, "{{ .CamelDependencies }}", sb.toString());
         return context;
+    }
+
+    private static boolean isCitrusCamel(MavenGav gav) {
+        return "org.citrusframework".equals(gav.getGroupId()) && "citrus-camel".equals(gav.getArtifactId());
     }
 
     private static String replaceFirstLiteral(String context, String placeholder, String value) {

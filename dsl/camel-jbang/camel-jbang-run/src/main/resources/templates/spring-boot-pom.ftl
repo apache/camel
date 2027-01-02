@@ -70,6 +70,16 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
+[#if CitrusCamel]
+            <!-- The Camel version of the Camel JARs that Citrus brings -->
+            <dependency>
+                <groupId>org.apache.camel</groupId>
+                <artifactId>camel-bom</artifactId>
+                <version>[=CamelVersion]</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+[/#if]
         </dependencies>
     </dependencyManagement>
 
@@ -146,6 +156,13 @@
                 <exclusion>
                     <groupId>org.apache.camel</groupId>
                     <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
+[#elseif dep.isCitrusCamel]
+            <exclusions>
+                <exclusion>
+                    <groupId>org.apache.camel</groupId>
+                    <artifactId>camel-spring</artifactId>
                 </exclusion>
             </exclusions>
 [/#if]

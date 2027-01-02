@@ -341,6 +341,7 @@ class TemplateHelperTest {
         model.put("Dependencies", List.of());
         model.put("JibMavenPluginVersion", "3.5.2");
         model.put("War", false);
+        model.put("CitrusCamel", false);
 
         String result = TemplateHelper.processTemplate("spring-boot-pom.ftl", model);
 
@@ -586,6 +587,7 @@ class TemplateHelperTest {
         model.put("Dependencies", List.of());
         model.put("JibMavenPluginVersion", "3.5.2");
         model.put("War", true);
+        model.put("CitrusCamel", false);
         return model;
     }
 
