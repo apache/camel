@@ -171,6 +171,7 @@
 ** xref:camel-jbang-transforming.adoc[Data Transformation]
 ** xref:camel-jbang-validation.adoc[Validation]
 ** xref:camel-jbang-verify.adoc[Verify (Preview)]
+*** xref:camel-jbang-verify-reference.adoc[Verify Reference (Preview)]
 ** xref:camel-jbang-devtools.adoc[Development Tools]
 ** xref:camel-jbang-debugging.adoc[Debugging]
 ** xref:camel-jbang-managing.adoc[Managing Integrations]
