@@ -98,6 +98,90 @@ class ExportMainApplicationPropertiesTest extends CamelCommandBaseTestSupport {
         Assertions.assertEquals("true", appProps.getProperty("another.property"));
     }
 
+    @ParameterizedTest
+    @MethodSource("runtimeProvider")
+    public void shouldUseProdProfileByDefault(RuntimeType rt) throws Exception {
+        Files.writeString(profile.toPath(), "hello=world\n");
+        Files.writeString(baseDir.toPath().resolve("application-prod.properties"),
+                "production.property=true\ncamel.main.devConsoleEnabled=true\n");
+
+        Export command = createCommand(rt, new String[] { "src/test/resources/route.yaml" });
+        int exit = command.doCall();
+        Assertions.assertEquals(0, exit);
+
+        Properties appProps = new Properties();
+        try (FileInputStream in = new FileInputStream(
+                workingDir.toPath().resolve("src/main/resources/application.properties").toFile())) {
+            appProps.load(in);
+        }
+        var prodProfile = workingDir.toPath()
+                .resolve("src/main/resources/application-prod.properties");
+        Assertions.assertTrue(Files.isRegularFile(prodProfile),
+                "The selected production profile file must be exported");
+        Assertions.assertTrue(Files.readString(prodProfile).contains("production.property=true"),
+                "The exported production profile must retain its settings");
+
+        if (rt == RuntimeType.quarkus) {
+            // Do not set an unscoped Camel prod profile: Quarkus dev mode must remain in dev.
+            Assertions.assertEquals("prod", appProps.getProperty("%prod.camel.main.profile"));
+            Assertions.assertNull(appProps.getProperty("camel.main.profile"));
+        } else {
+            Assertions.assertEquals("prod", appProps.getProperty("camel.main.profile"));
+        }
+    }
+
+    @ParameterizedTest
+    @MethodSource("runtimeProvider")
+    public void shouldRespectExplicitExportProfile(RuntimeType rt) throws Exception {
+        Files.writeString(profile.toPath(), "hello=world\n");
+        Files.writeString(baseDir.toPath().resolve("application-dev.properties"), "dev.property=true\n");
+        Files.writeString(baseDir.toPath().resolve("application-prod.properties"), "prod.property=true\n");
+
+        Export command = createCommand(rt, new String[] { "src/test/resources/route.yaml" }, "--profile=dev");
+        int exit = command.doCall();
+        Assertions.assertEquals(0, exit);
+
+        Properties appProps = new Properties();
+        try (FileInputStream in = new FileInputStream(
+                workingDir.toPath().resolve("src/main/resources/application.properties").toFile())) {
+            appProps.load(in);
+        }
+        Assertions.assertEquals("dev", appProps.getProperty("camel.main.profile"));
+        Assertions.assertNull(appProps.getProperty("%prod.camel.main.profile"));
+        if (rt != RuntimeType.quarkus) {
+            Assertions.assertTrue(Files.exists(
+                    workingDir.toPath().resolve("src/main/resources/application-dev.properties")));
+            Assertions.assertFalse(Files.exists(
+                    workingDir.toPath().resolve("src/main/resources/application-prod.properties")));
+        }
+    }
+
+    @ParameterizedTest
+    @MethodSource("runtimeProvider")
+    public void shouldRespectCamelProfileInApplicationProperties(RuntimeType rt) throws Exception {
+        Files.writeString(profile.toPath(), "camel.main.profile=dev\n");
+        Files.writeString(baseDir.toPath().resolve("application-dev.properties"), "dev.property=true\n");
+        Files.writeString(baseDir.toPath().resolve("application-prod.properties"), "prod.property=true\n");
+
+        Export command = createCommand(rt, new String[] { "src/test/resources/route.yaml" });
+        int exit = command.doCall();
+        Assertions.assertEquals(0, exit);
+
+        Properties appProps = new Properties();
+        try (FileInputStream in = new FileInputStream(
+                workingDir.toPath().resolve("src/main/resources/application.properties").toFile())) {
+            appProps.load(in);
+        }
+        Assertions.assertEquals("dev", appProps.getProperty("camel.main.profile"));
+        Assertions.assertNull(appProps.getProperty("%prod.camel.main.profile"));
+        if (rt != RuntimeType.quarkus) {
+            Assertions.assertTrue(Files.exists(
+                    workingDir.toPath().resolve("src/main/resources/application-dev.properties")));
+            Assertions.assertFalse(Files.exists(
+                    workingDir.toPath().resolve("src/main/resources/application-prod.properties")));
+        }
+    }
+
     private Export createCommand(RuntimeType rt, String[] files, String... args) {
         Export command = new CamelJBangMain().command(new Export());
         command.exportBaseDir = baseDir.toPath();
@@ -107,6 +191,9 @@ class ExportMainApplicationPropertiesTest extends CamelCommandBaseTestSupport {
         if (args != null) {
             CommandLineTestHelper.parse(command, args);
         }
+        // Set the target directly as well as parsing --dir: this test exercises profile handling,
+        // not the command-line parser, and must always inspect the isolated export directory.
+        command.exportOptions.exportDir = workingDir.getAbsolutePath();
         // the export adds the application.properties it finds
         command.files = new ArrayList<>(Arrays.asList(files));
         return command;

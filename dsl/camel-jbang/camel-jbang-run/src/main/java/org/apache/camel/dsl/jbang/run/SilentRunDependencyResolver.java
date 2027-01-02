@@ -130,7 +130,13 @@ public class SilentRunDependencyResolver implements DependencyResolver {
         RunRequest request = new RunRequest(export);
         request.exportRun = true;
         // the same profile as the export, so the run boots with the properties the exported project has
-        request.profile = export.profile != null ? export.profile : DEFAULT_PROFILE;
+        if (export.profile != null) {
+            request.profile = export.profile;
+        } else if (export.defaultProfile != null) {
+            request.profile = export.defaultProfile;
+        } else {
+            request.profile = DEFAULT_PROFILE;
+        }
         if (request.baseDir == null) {
             // the run loads application.properties (and the one of the profile) from its base directory
             request.baseDir = Path.of(".");

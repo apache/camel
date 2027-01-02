@@ -172,6 +172,21 @@ public class ExportRequest {
     public String profile;
 
     /**
+     * Profile to use when no profile is configured by the CLI user or the application's application.properties. Set by
+     * the CLI export command; the Java export API does not set a default.
+     *
+     * @since 4.25
+     */
+    public String defaultProfile;
+
+    /**
+     * Whether the profile was selected from {@link #defaultProfile}.
+     *
+     * @since 4.25
+     */
+    public boolean profileDefaulted;
+
+    /**
      * Local directory for loading Kamelets (takes precedence).
      */
     public String localKameletDir;
@@ -406,6 +421,8 @@ public class ExportRequest {
         this.camelVersion = other.camelVersion;
         this.kameletsVersion = other.kameletsVersion;
         this.profile = other.profile;
+        this.defaultProfile = other.defaultProfile;
+        this.profileDefaulted = other.profileDefaulted;
         this.localKameletDir = other.localKameletDir;
         this.springBootVersion = other.springBootVersion;
         this.camelSpringBootVersion = other.camelSpringBootVersion;

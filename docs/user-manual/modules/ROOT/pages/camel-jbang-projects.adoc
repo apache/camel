@@ -117,7 +117,7 @@ The options you use most:
 | --packaging | `jar` (default) or `war` (Spring Boot only), see <<Packaging a Spring Boot application as a WAR,below>>.
 | --java-version | The Java version of the project (`21` by default, or `25`).
 | --dep | Add a dependency: `camel:kafka`, or `mvn:groupId:artifactId:version`.
-| --profile | The profile whose `application-<profile>.properties` is exported (not with Quarkus).
+| --profile | The profile to export (defaults to `prod` when neither this option nor `camel.main.profile` is set). The matching `application-<profile>.properties` is exported where supported (not with Quarkus).
 | --main-classname | The name of the main class of a Camel Main project (default `CamelApplication`).
 | --package-name | The package of the Java files, instead of the one computed from the GAV; `false` for no package.
 | --docker | Include the Docker files in `src/main/docker` (default `true`).
@@ -139,7 +139,9 @@ The options that are `true` by default are turned off with `=false`, such as `--
 TIP: Run `camel export --help` for all options, and see the
 xref:jbang-commands/camel-jbang-export.adoc[camel export] command reference.
 
-To find the dependencies, the export starts your integration for a moment, without running the routes. It uses the profile of `--profile`, or else `dev`. When a component is only used in `application-prod.properties`, export with `--profile=prod`.
+To find the dependencies, the export starts your integration for a moment, without running the routes. It uses the effective export profile, which is `prod` by default, and reads `application-prod.properties` when that file is supported by the runtime. The dependency scan uses a warning-only security policy: insecure settings do not block the export, but the exported application enforces the production policy when it starts. This default applies to `camel export` and `camel kubernetes export`; it does not change the `dev` default of `camel run`, or the profile handling of `camel dependency` and `camel sbom`.
+
+To develop with the exported project, run it with `CAMEL_MAIN_PROFILE=dev` or `-Dcamel.main.profile=dev`. With Quarkus, the generated default is `%prod.camel.main.profile=prod`, so `mvn quarkus:dev` still uses Quarkus' `dev` profile.
 
 [summary="--packaging=war with spring-boot for Tomcat 11, ROOT.war, camel run --packaging=war",summary-hash=29b4827e]
 == Packaging a Spring Boot application as a WAR

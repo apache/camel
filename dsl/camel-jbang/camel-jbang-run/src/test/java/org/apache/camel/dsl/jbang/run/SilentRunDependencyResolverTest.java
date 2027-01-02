@@ -339,6 +339,39 @@ class SilentRunDependencyResolverTest {
     }
 
     @Test
+    void theDefaultProdProfileFindsProductionDependenciesAndDoesNotFailSecurityChecks() throws Exception {
+        Path src = dir.resolve("default-prod");
+        Files.createDirectories(src);
+        Files.writeString(src.resolve("hello.camel.yaml"), """
+                - route:
+                    from:
+                      uri: timer:hello
+                      steps:
+                        - to:
+                            uri: "{{target}}"
+                """);
+        Files.writeString(src.resolve("application.properties"), "target = log:hello\n");
+        Files.writeString(src.resolve("application-prod.properties"),
+                "target = seda:hello\ncamel.main.devConsoleEnabled=true\n");
+
+        ExportRequest request = profileRequest(src, null);
+        request.exportDir = dir.resolve("export-default-prod").toString();
+        request.workDir = dir.resolve("work-default-prod");
+        request.defaultProfile = "prod";
+        assertThat(SilentRunDependencyResolver.toRunRequest(request).profile).isEqualTo("prod");
+        StringPrinter printer = new StringPrinter();
+        assertThat(new ProjectExporter(new ExportContext().withPrinter(printer)).export(request))
+                .as(printer.getOutput()).isZero();
+
+        assertThat(request.profile).isEqualTo("prod");
+        assertThat(request.profileDefaulted).isTrue();
+        assertThat(dir.resolve("export-default-prod/pom.xml")).content()
+                .contains("<artifactId>camel-seda</artifactId>");
+        assertThat(dir.resolve("export-default-prod/src/main/resources/application-prod.properties")).content()
+                .contains("camel.main.devConsoleEnabled");
+    }
+
+    @Test
     void theSecurityPolicyOfTheProdProfileDoesNotFailTheExport() throws Exception {
         // the prod profile fails Camel on an insecure option, which is for running the project, not for exporting it
         Path src = dir.resolve("insecure");

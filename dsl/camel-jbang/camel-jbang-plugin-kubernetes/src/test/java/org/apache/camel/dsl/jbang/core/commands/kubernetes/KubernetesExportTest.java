@@ -301,6 +301,40 @@ class KubernetesExportTest extends KubernetesExportBaseTestSupport {
         Assertions.assertEquals(9090, container.getPorts().get(0).getContainerPort(), "the profile overrides");
     }
 
+    @ParameterizedTest
+    @MethodSource("runtimeProvider")
+    public void kubernetesExportUsesProdProfileByDefault(
+            RuntimeType runtime, @TempDir Path project)
+            throws Exception {
+        Files.copy(Path.of("src/test/resources/myapp/route.yaml"), project.resolve("route.yaml"));
+        Files.writeString(project.resolve("application.properties"),
+                "camel.jbang.trait.container.port=8081\n");
+        Files.writeString(project.resolve("application-prod.properties"),
+                "camel.jbang.trait.container.port=9090\n");
+
+        KubernetesExport command = createCommand(
+                new String[] { project.toString() },
+                "--runtime=" + runtime.runtime());
+        Assertions.assertEquals(0, command.doCall());
+
+        Container container = getDeployment(runtime).getSpec().getTemplate().getSpec().getContainers().get(0);
+        Assertions.assertEquals(9090, container.getPorts().get(0).getContainerPort());
+
+        Properties appProperties = getApplicationProperties(workingDir);
+        if (runtime == RuntimeType.quarkus) {
+            // Quarkus dev mode activates its own dev profile.
+            Assertions.assertEquals("prod", appProperties.getProperty("%prod.camel.main.profile"));
+            Assertions.assertNull(appProperties.getProperty("camel.main.profile"));
+        } else {
+            Assertions.assertEquals("prod", appProperties.getProperty("camel.main.profile"));
+        }
+
+        Path prodProfile = workingDir.toPath()
+                .resolve("src/main/resources/application-prod.properties");
+        Assertions.assertTrue(Files.isRegularFile(prodProfile),
+                "Kubernetes export must include application-prod.properties");
+    }
+
     @Test
     public void theApplicationPropertiesOfPropertyAreNoTraits(@TempDir Path project) throws Exception {
         // CAMEL-28928: --property was read as traits too, so an application property such as container.name renamed

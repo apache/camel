@@ -119,6 +119,52 @@ public class ProjectExporter {
     }
 
     /**
+     * Selects the profile for a CLI export after its source directory is known. The export profile selects the
+     * profile-specific files and dependencies; camel.main.profile in application.properties remains a runtime setting
+     * and is never overwritten by the implicit default. A placeholder or empty property is not guessed.
+     *
+     * @since 4.25
+     */
+    public static void configureProfile(ExportRequest request, Path baseDir) throws Exception {
+        if (request.defaultProfile == null) {
+            return;
+        }
+
+        if (!request.given("profile")) {
+            Path applicationProperties = baseDir.resolve("application.properties");
+            if (Files.isRegularFile(applicationProperties)) {
+                Properties properties = new CamelCaseOrderedProperties();
+                RuntimeUtil.loadProperties(properties, applicationProperties);
+                boolean quarkus = request.runtime == RuntimeType.quarkus;
+                if (!quarkus && request.runtime == null) {
+                    String configuredRuntime = properties.getProperty(CamelJBangConstants.RUNTIME);
+                    quarkus = configuredRuntime != null
+                            && RuntimeType.fromValue(configuredRuntime).exportRuntime() == RuntimeType.quarkus;
+                }
+                String key = quarkus && properties.containsKey("%prod.camel.main.profile")
+                        ? "%prod.camel.main.profile" : "camel.main.profile";
+                if (properties.containsKey(key)) {
+                    String configuredProfile = properties.getProperty(key);
+                    if (configuredProfile == null || configuredProfile.isBlank()
+                            || configuredProfile.contains("${") || configuredProfile.contains("{{")) {
+                        request.profile = null;
+                    } else {
+                        request.profile = configuredProfile.trim();
+                    }
+                    request.defaultProfile = null;
+                    return;
+                }
+            }
+        }
+
+        if ((request.profile == null || request.profile.isBlank()) && !request.given("profile")) {
+            request.profile = request.defaultProfile;
+            request.profileDefaulted = true;
+        }
+        request.defaultProfile = null;
+    }
+
+    /**
      * Prepares the request: a single directory as the file to export is the directory of the files to export, the
      * application.properties (and the one of the profile) of that directory are included, and the options they
      * configure are set on the request. System properties are not read: the caller sets what they configure on the
@@ -149,6 +195,9 @@ public class ProjectExporter {
         if (lastRun != null) {
             baseDir = lastRun;
         }
+
+        // Resolve the profile before detecting routes or adding profile-specific properties files.
+        configureProfile(request, baseDir);
 
         // without files the export finds them itself (what was last run, or the files of the directory), and the property
         // files are not the files to export, unless they name the routes
