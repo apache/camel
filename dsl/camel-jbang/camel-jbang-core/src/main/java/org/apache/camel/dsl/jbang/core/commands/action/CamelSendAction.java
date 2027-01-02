@@ -719,7 +719,8 @@ public class CamelSendAction extends ActionBaseCommand {
     String updateEndpointWithConnectionDetails(
             String originalEndpoint, String infraService, JsonObject connectionDetails) {
 
-        if (originalEndpoint == null) {
+        boolean given = originalEndpoint != null;
+        if (!given) {
             originalEndpoint = infraService + ":default";
         }
 
@@ -737,7 +738,8 @@ public class CamelSendAction extends ActionBaseCommand {
             path = null;
         }
 
-        String pathBasedEndpoint = buildPathBasedEndpoint(path, connectionDetails);
+        String pathBasedEndpoint = given && isOtherComponent(scheme, connectionDetails)
+                ? null : buildPathBasedEndpoint(given, path, connectionDetails);
         if (pathBasedEndpoint != null) {
             return pathBasedEndpoint;
         }
@@ -816,7 +818,29 @@ public class CamelSendAction extends ActionBaseCommand {
         return value != null && !(value instanceof Map);
     }
 
-    private String buildPathBasedEndpoint(String path, JsonObject connectionDetails) {
+    /**
+     * Whether the endpoint is of another component than the endpoint of a service that has no connection base, such as
+     * langchain4j-chat with ollama, which has an http endpoint.
+     */
+    private boolean isOtherComponent(String scheme, JsonObject connectionDetails) {
+        String uri = connectionDetails.getString("endpointUri");
+        return uri != null && connectionDetails.getString("connectionBase") == null
+                && !scheme.equals(StringHelper.before(uri, ":")) && catalog.componentModel(scheme) != null;
+    }
+
+    /**
+     * Whether the path of an endpoint says how to connect to the service: its address, as in
+     * spring-redis:localhost:6379, or the bean with the connection, as in ldap:ldapEnv.
+     */
+    private boolean isConnectionPath(String path, JsonObject connectionDetails) {
+        Object port = connectionDetails.get("port");
+        String address = connectionDetails.getString("serviceAddress");
+        return port != null && path.contains(":" + port)
+                || address != null && path.contains(address)
+                || buildBeanProperties(connectionDetails).containsKey("camel.beans." + path);
+    }
+
+    private String buildPathBasedEndpoint(boolean given, String path, JsonObject connectionDetails) {
         String uri = connectionDetails.getString("endpointUri");
         if (uri == null) {
             return null;
@@ -834,6 +858,12 @@ public class CamelSendAction extends ActionBaseCommand {
 
                 String newPath = path.startsWith("/") ? path : "/" + path;
                 return connectionBase + newPath + queryPart;
+            }
+            String servicePath = StringHelper.after(StringHelper.before(uri, "?", uri), ":");
+            if (given && (isConnectionPath(path, connectionDetails) || !isConnectionPath(servicePath, connectionDetails))) {
+                // the given path can connect, or says what to do, such as the query of sql: keep it
+                String query = StringHelper.after(uri, "?");
+                return StringHelper.before(uri, ":") + ":" + path + (query != null ? "?" + query : "");
             }
         }
 
