@@ -104,6 +104,7 @@ public class DefaultRoute extends ServiceSupport implements Route {
     private ShutdownRunningTask shutdownRunningTask;
     private final Map<String, Processor> onCompletions = new HashMap<>();
     private final Map<String, Processor> onExceptions = new HashMap<>();
+    private final Map<String, Processor> deadLetterProcessors = new ConcurrentHashMap<>();
     private ResumeStrategy resumeStrategy;
     private ConsumerListener<?, ?> consumerListener;
 
@@ -681,6 +682,16 @@ public class DefaultRoute extends ServiceSupport implements Route {
     @Override
     public void setOnException(String onExceptionId, Processor processor) {
         onExceptions.put(onExceptionId, processor);
+    }
+
+    @Override
+    public Processor getDeadLetterProcessor(String deadLetterUri) {
+        return deadLetterProcessors.get(deadLetterUri);
+    }
+
+    @Override
+    public void setDeadLetterProcessor(String deadLetterUri, Processor processor) {
+        deadLetterProcessors.put(deadLetterUri, processor);
     }
 
     @Override

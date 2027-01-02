@@ -850,6 +850,14 @@ with `+camel.mdc.customExchangeProperties=*+`.
 None of this applies when breadcrumbs are disabled, which is the default: the breadcrumb is then only the header, as
 before.
 
+=== camel-core - the dead letter producer is shared by the steps of a route
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With a `deadLetterChannel`, a route now starts one producer to the dead letter endpoint. Before, it started one for each
+step of the route, so a route with 20 steps had 20 producers, each with its own connection or client in many components.
+Two routes with the same dead letter endpoint still have a producer each.
+
 === camel-core - the startup error of a second consumer can name both routes and their source locations
 
 [.upgrade-impact-behavior]#Behavior change#

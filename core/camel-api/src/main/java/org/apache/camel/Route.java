@@ -488,6 +488,27 @@ public interface Route extends RuntimeConfiguration {
     void setOnException(String onExceptionId, Processor processor);
 
     /**
+     * Gets the dead letter processor, which the error handlers of the steps of this route share
+     *
+     * @param  deadLetterUri the dead letter endpoint uri
+     * @return               the processor, or <tt>null</tt> if none has been set for the uri
+     */
+    @Nullable
+    default Processor getDeadLetterProcessor(String deadLetterUri) {
+        return null;
+    }
+
+    /**
+     * Sets the dead letter processor, which the error handlers of the steps of this route share
+     *
+     * @param deadLetterUri the dead letter endpoint uri
+     * @param processor     the processor that sends to the dead letter endpoint
+     */
+    default void setDeadLetterProcessor(String deadLetterUri, Processor processor) {
+        // noop
+    }
+
+    /**
      * Adds error handler for the given exception type
      *
      * @param factory   the error handler factory

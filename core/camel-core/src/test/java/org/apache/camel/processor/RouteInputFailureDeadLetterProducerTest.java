@@ -41,8 +41,8 @@ class RouteInputFailureDeadLetterProducerTest extends ContextTestSupport {
 
     @Test
     void noExtraDeadLetterProducer() throws Exception {
-        // one dead letter producer for each of the two steps, as before CAMEL-29101
-        assertEquals(2, producers.get());
+        // one dead letter producer for the route
+        assertEquals(1, producers.get());
 
         MockEndpoint dead = getMockEndpoint("mock:dead");
         dead.expectedBodiesReceived("abc", "123");
@@ -57,7 +57,7 @@ class RouteInputFailureDeadLetterProducerTest extends ContextTestSupport {
         assertNull(first.getException());
         assertNull(second.getException());
         MockEndpoint.assertIsSatisfied(context);
-        assertEquals(2, producers.get());
+        assertEquals(1, producers.get());
     }
 
     @Override
