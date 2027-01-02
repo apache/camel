@@ -11,156 +11,41 @@
 //Manually maintained attributes
 :group: Google
 
-The Google Drive component provides access to the
-http://drive.google.com[Google Drive file storage service] via the
-https://developers.google.com/drive/api/reference/rest/v3[Google Drive API (v3)].
-
-Google Drive uses
-the https://developers.google.com/accounts/docs/OAuth2[OAuth 2.0
-protocol] for authenticating a Google account and authorizing access to
-user data. Before you can use this component, you will need to
-https://developers.google.com/drive/web/auth/web-server[create an
-account and generate OAuth credentials]. Credentials consist of a
-`clientId`, `clientSecret`, and a `refreshToken`. A handy resource for
-generating a long-lived `refreshToken` is the
-https://developers.google.com/oauthplayground[OAuth playground].
-
-In the case of a https://developers.google.com/identity/protocols/oauth2#serviceaccount[service account],
-credentials consist of a JSON-file (serviceAccountKey). You can also use
-https://developers.google.com/identity/protocols/oauth2/service-account#delegatingauthority[delegation domain-wide authority]
-(delegate) and one, several, or all possible
-https://developers.google.com/drive/api/guides/api-specific-auth[Drive API scopes].
+Upload, download and find files in Google Drive.
 
 include::partial$component-facts.adoc[]
 
-[summary="google-drive:apiName/methodName URI; tables of options and headers; strip Camel headers from untrusted senders; credentials never taken from headers",summary-hash=52a4a471]
-== URI Format
-
-The GoogleDrive Component uses the following URI format:
-
-----
-google-drive:apiName/methodName[?options]
-----
-
 include::partial$component-options-links.adoc[]
 
-[NOTE]
+[summary="Upload each file of a folder with drive-files/create: convert to com.google.api.services.drive.model.File, inBody=content; Java, XML and YAML",summary-hash=20f9bc31]
+== [[_usage]][[_uploading_a_file]]Example
+
+This route uploads each file of a folder:
+
+[tabs]
 ====
-This is an API-based component, so per-call parameters can be supplied through `Camel`-prefixed
-exchange headers in addition to the endpoint options. If the route consumes messages from untrusted
-producers, strip these internal headers at the trust boundary -- for example with
-`removeHeaders("Camel*")` -- before the message reaches this component, so that a sender cannot
-override the API call. See xref:manual::security-model.adoc[the Camel security model] for details.
-The credential options and the standard parameters `oauthToken`, `key`, `quotaUser`, `userIp` and `callback`
-of the Google API are never set on the request from options or headers: the client always calls the API
-with the credential of the endpoint.
-====
-
-
-[summary="Endpoint is API and method such as drive-files/list; parameters as options or CamelGoogleDrive. headers; YAML route listing files",summary-hash=b1c9fafc]
-== Usage
-
-The endpoint is the API name and the method name, such as `drive-files/list`.
-The parameters of the method are endpoint options or headers with the `CamelGoogleDrive.` prefix.
-The following route lists the files that the credentials give access to:
-
-[source,yaml]
+Java::
++
+[source,java]
 ----
-- route:
-    from:
-      uri: timer:drive
-      parameters:
-        repeatCount: 1
-      steps:
-        - to:
-            uri: google-drive:drive-files/list
-            parameters:
-              clientId: "{{google.clientId}}"
-              clientSecret: "{{google.clientSecret}}"
-              refreshToken: "{{google.refreshToken}}"
-              applicationName: camel-example
-        - log:
-            message: "Found ${body.files.size()} files"
+from("file:outbox")
+    .convertBodyTo(com.google.api.services.drive.model.File.class)
+    .to("google-drive:drive-files/create?inBody=content");
 ----
 
-[summary="drive-files/export with mimeType, drive-files/get and drive-revisions/get with CamelGoogleDrive.alt=media; InputStream body to read or close; YAML",summary-hash=d479266a]
-=== Downloading the content of a file
-
-The methods return a model object, such as the `File` of `drive-files/get`, which holds the metadata of a file and not
-its content. These methods give the content of a file as the body:
-
-* `drive-files/export` exports a Google Workspace document, such as a Google Docs document, to the MIME type of the
-  `mimeType` option, such as `text/plain` or `application/pdf`.
-* `drive-files/get` and `drive-revisions/get` download the content of a file that is stored in Drive, when the
-  `CamelGoogleDrive.alt` header is set to `media`.
-
-The body is then an `InputStream`, which holds the connection to Google Drive until it is read to the end or closed.
-In a route, stream caching (enabled by default) reads it into the stream cache before the next step: if nothing follows
-the google-drive step, read or close the body yourself. The consumer closes it when the exchange is done. The caller of
-a `ProducerTemplate` gets the stream and must close it.
-
-The following route exports a Google Docs document as text and writes it to a file:
-
-[source,yaml]
+XML::
++
+[source,xml]
 ----
-- route:
-    from:
-      uri: timer:export
-      parameters:
-        repeatCount: 1
-      steps:
-        - to:
-            uri: google-drive:drive-files/export
-            parameters:
-              fileId: "{{google.documentId}}"
-              mimeType: text/plain
-              clientId: "{{google.clientId}}"
-              clientSecret: "{{google.clientSecret}}"
-              refreshToken: "{{google.refreshToken}}"
-              applicationName: camel-example
-        - to:
-            uri: file:target/export
-            parameters:
-              fileName: document.txt
+<route>
+  <from uri="file:outbox"/>
+  <convertBodyTo type="com.google.api.services.drive.model.File"/>
+  <to uri="google-drive:drive-files/create?inBody=content"/>
+</route>
 ----
 
-And the following downloads a file that is stored in Drive:
-
-[source,yaml]
-----
-- route:
-    from:
-      uri: timer:download
-      parameters:
-        repeatCount: 1
-      steps:
-        - setHeader:
-            name: CamelGoogleDrive.alt
-            expression:
-              constant:
-                expression: media
-        - to:
-            uri: google-drive:drive-files/get
-            parameters:
-              fileId: "{{google.fileId}}"
-              clientId: "{{google.clientId}}"
-              clientSecret: "{{google.clientSecret}}"
-              refreshToken: "{{google.refreshToken}}"
-              applicationName: camel-example
-        - to:
-            uri: file:target/download
-            parameters:
-              fileName: report.pdf
-----
-
-[summary="drive-files/create: convert the body to the Drive File model, CamelGoogleDrive.mediaContent, inBody; parents for a folder; YAML and Java",summary-hash=f0aeecb8]
-=== Uploading a file
-
-`drive-files/create` uploads a file. Convert the body of a file consumer to the Drive model class
-`com.google.api.services.drive.model.File`: the body is then the metadata of the new file, with the name of the file,
-and the `CamelGoogleDrive.mediaContent` header holds its content. The following route uploads the files of a
-directory:
-
+YAML::
++
 [source,yaml]
 ----
 - route:
@@ -173,28 +58,215 @@ directory:
             uri: google-drive:drive-files/create
             parameters:
               inBody: content
-              clientId: "{{google.clientId}}"
-              clientSecret: "{{google.clientSecret}}"
-              refreshToken: "{{google.refreshToken}}"
-              applicationName: camel-example
 ----
+====
 
-To upload into a folder, set the `parents` of the metadata to the id of the folder before the google-drive step,
-for example in a processor:
+The conversion makes the body the facts about the file, such as its name. The content goes into the header `CamelGoogleDrive.mediaContent`.
 
+To put the file into a folder, set the ID of the folder between the two steps. It is the last part of the address, when you open the folder in the browser:
+
+._Java-only: the facts about the file are a Java object_
 [source,java]
 ----
-exchange.getMessage().getBody(com.google.api.services.drive.model.File.class).setParents(List.of(folderId));
+.process(e -> e.getMessage()
+    .getBody(com.google.api.services.drive.model.File.class)
+    .setParents(List.of("the-id-of-the-folder")))
 ----
 
-The folder must exist. A folder is a file with the MIME type `application/vnd.google-apps.folder`, which you can
-create with `drive-files/create` as well.
+NOTE: A new upload with the same name does not replace the file. Drive then has two files with this name.
 
-[summary="Link to the Google Drive API v3 reference for endpoints and options",summary-hash=b6f7bc67]
-== More Information
+[summary="client-id, client-secret, refresh-token and application-name on the component; or a service account with delegate and scopes; link to the steps on the Google page",summary-hash=0010045c]
+== Login
 
-For more information on the endpoints and options see API documentation
-at: https://developers.google.com/drive/api/reference/rest/v3[https://developers.google.com/drive/api/reference/rest/v3]
+Your application works with the files of a person, and this person must allow it. Do this once, as in xref:ROOT:google-summary.adoc#_login_to_google_workspace[Login to Google Workspace]: turn on the Google Drive API, and get these three values:
+
+[source,properties]
+----
+camel.component.google-drive.client-id = {{env:GOOGLE_CLIENT_ID}}
+camel.component.google-drive.client-secret = {{env:GOOGLE_CLIENT_SECRET}}
+camel.component.google-drive.refresh-token = {{env:GOOGLE_REFRESH_TOKEN}}
+camel.component.google-drive.application-name = my-app
+----
+
+The scope that you need is `https://www.googleapis.com/auth/drive`.
+
+[summary="drive-files/list with the q option to search; the body has files; Java, XML and YAML",summary-hash=b78b0004]
+== Find Files
+
+This route looks for all PDF files, and logs their names:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:find")
+    .to("google-drive:drive-files/list?q=mimeType='application/pdf'")
+    .log("${body.files.size()} files")
+    .split(simple("${body.files}"))
+        .log("${body.name}: ${body.id}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:find"/>
+  <to uri="google-drive:drive-files/list?q=mimeType='application/pdf'"/>
+  <log message="${body.files.size()} files"/>
+  <split>
+    <simple>${body.files}</simple>
+    <log message="${body.name}: ${body.id}"/>
+  </split>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:find
+      steps:
+        - to:
+            uri: google-drive:drive-files/list
+            parameters:
+              q: "mimeType='application/pdf'"
+        - log:
+            message: "${body.files.size()} files"
+        - split:
+            expression:
+              simple:
+                expression: "${body.files}"
+            steps:
+              - log:
+                  message: "${body.name}: ${body.id}"
+----
+====
+
+The option `q` is a https://developers.google.com/drive/api/guides/search-files[search of Drive], such as `name contains 'order'` or `'the-id-of-the-folder' in parents`. Google gives you up to 100 files at once. For more, set `pageSize=1000`.
+
+[summary="drive-files/export for Google documents to text or PDF; drive-files/get with the header CamelGoogleDrive.alt set to media for other files; the body is a stream",summary-hash=d4340dda]
+== [[_downloading_the_content_of_a_file]]Download a File
+
+A *Google document* has no file format of its own. So say which one you want:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:export")
+    .to("google-drive:drive-files/export?fileId={{document.id}}"
+        + "&mimeType=text/plain")
+    .to("file:download?fileName=document.txt");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:export"/>
+  <to uri="google-drive:drive-files/export?fileId={{document.id}}&amp;mimeType=text/plain"/>
+  <to uri="file:download?fileName=document.txt"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:export
+      steps:
+        - to:
+            uri: google-drive:drive-files/export
+            parameters:
+              fileId: "{{document.id}}"
+              mimeType: text/plain
+        - to:
+            uri: file:download
+            parameters:
+              fileName: document.txt
+----
+====
+
+For *other files*, such as a PDF file, set the header `CamelGoogleDrive.alt` to `media`. Without it, you get only the facts about the file:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:download")
+    .setHeader("CamelGoogleDrive.alt", constant("media"))
+    .to("google-drive:drive-files/get?fileId={{file.id}}")
+    .to("file:download?fileName=report.pdf");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:download"/>
+  <setHeader name="CamelGoogleDrive.alt">
+    <constant>media</constant>
+  </setHeader>
+  <to uri="google-drive:drive-files/get?fileId={{file.id}}"/>
+  <to uri="file:download?fileName=report.pdf"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:download
+      steps:
+        - setHeader:
+            name: CamelGoogleDrive.alt
+            expression:
+              constant:
+                expression: media
+        - to:
+            uri: google-drive:drive-files/get
+            parameters:
+              fileId: "{{file.id}}"
+        - to:
+            uri: file:download
+            parameters:
+              fileName: report.pdf
+----
+====
+
+The body is a stream. When you call the route from Java with a `ProducerTemplate`, close the stream after you have read it.
+
+[summary="google-drive:apiName/methodName; parameters as options or as CamelGoogle headers; inBody names the parameter that comes from the body; security note",summary-hash=7d7711d3]
+== [[_uri_format]][[_more_information]]Call Any Method
+
+Each method of the Google API has an address of its own: `google-drive:apiName/methodName`. The parameters of the method are options. You can also set them in the route, as headers. And with `inBody`, you say which one is the body.
+
+All methods are in the option tables below, and in the https://developers.google.com/drive/api/reference/rest/v3[documentation of the Drive API].
+
+[NOTE]
+This is an API-based component, so per-call parameters can be supplied through `Camel`-prefixed
+exchange headers in addition to the endpoint options. If the route consumes messages from untrusted
+producers, strip these internal headers at the trust boundary -- for example with
+`removeHeaders("Camel*")` -- before the message reaches this component, so that a sender cannot
+override the API call. See xref:manual::security-model.adoc[the Camel security model] for details.
+The credential options and the standard parameters `oauthToken`, `key`, `quotaUser`, `userIp` and `callback`
+of the Google API are never set on the request from options or headers: the client always calls the API
+with the credential of the endpoint.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

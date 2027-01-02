@@ -178,7 +178,7 @@ as the credentials of HTTP basic authentication. Set both options: when only one
 startup, as the client would send no credentials. These options do not apply to a client that is set with the
 `solrClient` option.
 
-[summary="INSERT, DELETE and SEARCH routes with CamelSolrOperation and CamelSolrField.id in Java, XML, YAML; CamelSolrParam.commit via ProducerTemplate",summary-hash=8e95b036]
+[summary="INSERT, DELETE and SEARCH routes with CamelSolrOperation and CamelSolrField.id in Java, XML, YAML; CamelSolrParam.commit via ProducerTemplate",summary-hash=e96167ed]
 == Example
 
 Below is a simple `INSERT`, `DELETE` and `SEARCH` example
@@ -207,30 +207,32 @@ XML::
 +
 [source,xml]
 ----
-<route>
-    <from uri="direct:insert"/>
-    <setHeader name="CamelSolrOperation">
-        <constant>INSERT</constant>
-    </setHeader>
-    <setHeader name="CamelSolrField.id">
-        <simple>${body}</simple>
-    </setHeader>
-    <to uri="solr://localhost:8983/solr/mycollection"/>
-</route>
-<route>
-    <from uri="direct:delete"/>
-    <setHeader name="CamelSolrOperation">
-        <constant>DELETE</constant>
-    </setHeader>
-    <to uri="solr://localhost:8983/solr/mycollection"/>
-</route>
-<route>
-    <from uri="direct:search"/>
-    <setHeader name="CamelSolrOperation">
-        <constant>SEARCH</constant>
-    </setHeader>
-    <to uri="solr://localhost:8983/solr/mycollection"/>
-</route>
+<routes>
+  <route>
+      <from uri="direct:insert"/>
+      <setHeader name="CamelSolrOperation">
+          <constant>INSERT</constant>
+      </setHeader>
+      <setHeader name="CamelSolrField.id">
+          <simple>${body}</simple>
+      </setHeader>
+      <to uri="solr://localhost:8983/solr/mycollection"/>
+  </route>
+  <route>
+      <from uri="direct:delete"/>
+      <setHeader name="CamelSolrOperation">
+          <constant>DELETE</constant>
+      </setHeader>
+      <to uri="solr://localhost:8983/solr/mycollection"/>
+  </route>
+  <route>
+      <from uri="direct:search"/>
+      <setHeader name="CamelSolrOperation">
+          <constant>SEARCH</constant>
+      </setHeader>
+      <to uri="solr://localhost:8983/solr/mycollection"/>
+  </route>
+</routes>
 ----
 
 YAML::

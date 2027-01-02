@@ -50,10 +50,11 @@ public class WebhookConfiguration implements Cloneable {
     private String endpointUri;
 
     @UriParam(description = "The name of the REST component that exposes the HTTP endpoint of the webhook, such as"
-                            + " platform-http or netty-http. It names a bean in the registry or a component, which must be"
-                            + " a RestConsumerFactory. If not set, a component of the CamelContext that is a"
+                            + " platform-http. It names a bean in the registry or a component, which must be a"
+                            + " RestConsumerFactory. If not set, a component of the CamelContext that is a"
                             + " RestConsumerFactory is used, otherwise the only RestConsumerFactory bean in the registry,"
-                            + " otherwise the only one of coap, netty-http, jetty, servlet and undertow on the classpath.")
+                            + " otherwise the only one of coap, jetty, servlet, undertow and netty-http on the classpath,"
+                            + " otherwise (none or several of them) platform-http.")
     private String webhookComponentName;
 
     @UriParam(description = "The URL at which the webhook provider reaches this service, for example"
@@ -228,10 +229,11 @@ public class WebhookConfiguration implements Cloneable {
     }
 
     /**
-     * The name of the REST component that exposes the HTTP endpoint of the webhook, such as platform-http or
-     * netty-http. It names a bean in the registry or a component, which must be a RestConsumerFactory. If not set, a
-     * component of the CamelContext that is a RestConsumerFactory is used, otherwise the only RestConsumerFactory bean
-     * in the registry, otherwise the only one of coap, netty-http, jetty, servlet and undertow on the classpath.
+     * The name of the REST component that exposes the HTTP endpoint of the webhook, such as platform-http. It names a
+     * bean in the registry or a component, which must be a RestConsumerFactory. If not set, a component of the
+     * CamelContext that is a RestConsumerFactory is used, otherwise the only RestConsumerFactory bean in the registry,
+     * otherwise the only one of coap, jetty, servlet, undertow and netty-http on the classpath, otherwise (none or
+     * several of them) platform-http.
      */
     public void setWebhookComponentName(String webhookComponentName) {
         this.webhookComponentName = webhookComponentName;

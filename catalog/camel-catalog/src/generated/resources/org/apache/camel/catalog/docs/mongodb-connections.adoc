@@ -1,0 +1,103 @@
+= MongoDB - Connections
+:tabs-sync-option:
+
+xref:ROOT:mongodb-component.adoc[Back to MongoDB Component]
+
+Which client an endpoint uses, one client for all endpoints, and the options of a connection.
+
+[summary="Order: mongoConnection option, connectionUriString or hosts, the autowired client of the component, the bean named in the path",summary-hash=4fe64bc3]
+== Which Client Is Used
+
+Camel takes the first one of these:
+
+. The client in the option `mongoConnection` of the endpoint
+. A new client, when the endpoint has `hosts` or `connectionUriString`
+. The only `MongoClient` of your application, or the one in the option `mongoConnection` of the component
+. The bean with the name after `mongodb:`
+
+An endpoint with `hosts` or `connectionUriString` has a client of its own, with its own connections. They are closed when the route is removed or your application stops. All other clients belong to your application, and Camel does not close them.
+
+[summary="A MongoClient bean in Java, XML and YAML with MongoClients.create and destroyMethod",summary-hash=982d9b8c]
+== One Client for All Endpoints
+
+Make the client as a bean. Your application then has one pool of connections:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+@BindToRegistry(value = "shop", destroyMethod = "close")
+public MongoClient shop() {
+    return MongoClients.create("mongodb://localhost:27017/?w=majority");
+}
+----
+
+XML::
++
+[source,xml]
+----
+<bean name="shop" type="com.mongodb.client.MongoClients" factoryMethod="create" destroyMethod="close">
+  <constructors>
+    <constructor index="0" value="mongodb://localhost:27017/?w=majority"/>
+  </constructors>
+</bean>
+----
+
+YAML::
++
+[source,yaml]
+----
+- beans:
+    - name: shop
+      type: com.mongodb.client.MongoClients
+      factoryMethod: create
+      destroyMethod: close
+      constructors:
+        "0": "mongodb://localhost:27017/?w=majority"
+----
+====
+
+Or write one line in `application.properties`:
+
+[source,properties]
+----
+camel.beans.shop=#class:com.mongodb.client.MongoClients#create('mongodb://localhost:27017/?w=majority')
+----
+
+[summary="spring.mongodb.uri creates the MongoClient bean named mongo; renamed from spring.data.mongodb in Spring Boot 4",summary-hash=da51c490]
+=== Spring Boot
+
+With `spring-boot-starter-mongodb`, Spring Boot makes the client from `spring.mongodb.uri`. Its name is `mongo`, and all endpoints use it, as it is the only one. Before Spring Boot 4, the names were `+spring.data.mongodb.*+`. With more than one client, write its name after `mongodb:`.
+
+[summary="replicaSet, readPreference, pool, timeout options only for a client that the endpoint makes; priority over the connection string",summary-hash=a2191e5d]
+== Options of the Connection
+
+These options of an endpoint are for the client that it makes itself, from `hosts` or `connectionUriString`:
+
+[cols="1,2",options="header"]
+|===
+| For | Options
+| Timeouts | `connectTimeoutMS`, `socketTimeoutMS`, `serverSelectionTimeoutMS`, `waitQueueTimeoutMS`, `heartbeatFrequencyMS`
+| The pool | `minPoolSize`, `maxPoolSize`, `maxConnecting`, `maxIdleTimeMS`, `maxLifeTimeMS`
+| A replica set | `replicaSet`, `readPreference`, `readPreferenceTags`, `maxStalenessSeconds`, `localThresholdMS`, `directConnection`, `loadBalanced`, `srvServiceName`, `srvMaxHosts`
+| Trying again | `retryWrites`, `retryReads`
+| Others | `appName`, `compressors`, `zlibCompressionLevel`
+|===
+
+WARNING: They do not change a client of your application. Camel then writes a `WARN` with the options that it does not use. For such a client, write them in its address, such as `mongodb://db1,db2,db3/?replicaSet=rs0&readPreference=nearest`.
+
+With both `connectionUriString` and an option, the option counts when it is not at its default. `readPreference`, `readPreferenceTags` and `maxStalenessSeconds` belong together: when you set one of them, the address counts for none of the three.
+
+TIP: By default, a read has no timeout (`socketTimeoutMS=0`). Set it, so that a route does not hang when the network is lost.
+
+[summary="tls=true, sslContextParameters for an own certificate, tlsAllowInvalidHostnames only for tests",summary-hash=fd2a3250]
+== TLS
+
+With an address of MongoDB Atlas (`mongodb+srv://`), TLS is on already. Otherwise, set `tls=true`. When your server has a certificate of your own company, set `sslContextParameters=#mySsl`, see xref:manual::camel-configuration-utilities.adoc[JSSE Utility]. Use `tlsAllowInvalidHostnames=true` only for tests.
+
+[summary="SslAwareMongoClient bean: hosts, username, password, ssl, sslValidationEnabled, readPreference",summary-hash=fd1d73e8]
+== The Client of the Kamelets
+
+The Kamelets for MongoDB use the bean `org.apache.camel.component.mongodb.SslAwareMongoClient`. You can use it too. It has the properties `hosts`, `username`, `password`, `ssl`, `sslValidationEnabled` and `readPreference`. The user must be in the database `admin`. Write the password as it is, without encoding.

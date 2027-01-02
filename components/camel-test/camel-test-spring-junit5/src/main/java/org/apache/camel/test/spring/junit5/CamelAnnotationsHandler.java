@@ -515,6 +515,14 @@ public final class CamelAnnotationsHandler {
     }
 
     /**
+     * Whether the test class has {@code @UseAdviceWith} set to {@code true}, so its Camel context must not be started
+     * before the routes are advised.
+     */
+    static boolean isUseAdviceWith(Class<?> testClass) {
+        return testClass.isAnnotationPresent(UseAdviceWith.class) && testClass.getAnnotation(UseAdviceWith.class).value();
+    }
+
+    /**
      * Handles starting of Camel contexts based on {@link UseAdviceWith} and other state in the JVM.
      *
      * @param context   the initialized Spring context
@@ -524,16 +532,14 @@ public final class CamelAnnotationsHandler {
         boolean skip = "true".equalsIgnoreCase(System.getProperty("skipStartingCamelContext"));
         if (skip) {
             LOGGER.info("Skipping starting CamelContext(s) as system property skipStartingCamelContext is set to be true.");
+        } else if (isUseAdviceWith(testClass)) {
+            LOGGER.info(
+                    "Skipping starting CamelContext(s) as UseAdviceWith annotation was found and isUseAdviceWith is set to true.");
+            skip = true;
         } else if (testClass.isAnnotationPresent(UseAdviceWith.class)) {
-            if (testClass.getAnnotation(UseAdviceWith.class).value()) {
-                LOGGER.info(
-                        "Skipping starting CamelContext(s) as UseAdviceWith annotation was found and isUseAdviceWith is set to true.");
-                skip = true;
-            } else {
-                LOGGER.info(
-                        "Starting CamelContext(s) as UseAdviceWith annotation was found, but isUseAdviceWith is set to false.");
-                skip = false;
-            }
+            LOGGER.info(
+                    "Starting CamelContext(s) as UseAdviceWith annotation was found, but isUseAdviceWith is set to false.");
+            skip = false;
         }
 
         if (!skip) {

@@ -11,92 +11,16 @@
 //Manually maintained attributes
 :group: AWS
 
-The AWS2 Polly component supports text-to-speech synthesis using the AWS Polly service.
-https://aws.amazon.com/polly/[AWS Polly] is a cloud service that converts text into lifelike speech.
-
-Prerequisites
-
-You must have a valid Amazon Web Services developer account, and be
-signed up to use Amazon Polly. More information is available at
-https://aws.amazon.com/polly/[Amazon Polly].
+Turn text into speech with Amazon Polly.
 
 include::partial$component-facts.adoc[]
 
-[summary="The aws2-polly://label URI; tables of options and headers; a pollyClient in the registry or accessKey and secretKey are required",summary-hash=26e4ad40]
-== URI Format
-
-----
-aws2-polly://label[?options]
-----
-
 include::partial$component-options-links.adoc[]
 
-Required Polly component options
+[summary="synthesizeSpeech with voiceId and engine, the text in the body; the audio stream is the body, written to a file; Java, XML and YAML",summary-hash=192c3423]
+== [[_uri_format]][[_usage]][[_examples]][[_synthesize_speech_example]][[_using_neural_voices]]Example
 
-You have to provide the pollyClient in the
-Registry or your accessKey and secretKey to access
-the https://aws.amazon.com/polly/[Amazon Polly] service.
-
-[summary="Credentials providers, the producer operations, textType and outputFormat, and paging the list operations with a next token",summary-hash=e3b0c442]
-== Usage
-
-[summary="useDefaultCredentialsProvider and its lookup order (system properties, env vars, STS, ECS, EC2); useProfileCredentialsProvider, profileCredentialsName",summary-hash=78234a7e]
-=== Static credentials, Default Credential Provider and Profile Credentials Provider
-
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
-
-The order of evaluation for Default Credentials Provider is the following:
-
- - Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`
- - Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
- - Web Identity Token from AWS STS.
- - The shared credentials and config files.
- - Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
- - Amazon EC2 Instance profile credentials.
-
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
-
-[summary="List of operations: synthesizeSpeech, describeVoices, lexicon get/put/list/delete, speech synthesis task start/get/list",summary-hash=24efa83f]
-=== Polly Producer operations
-
-Camel-AWS Polly component provides the following operations on the producer side:
-
-- synthesizeSpeech
-- describeVoices
-- listLexicons
-- getLexicon
-- putLexicon
-- deleteLexicon
-- startSpeechSynthesisTask
-- getSpeechSynthesisTask
-- listSpeechSynthesisTasks
-
-[summary="textType (TEXT or SSML) and outputFormat options or headers, defaults TEXT and MP3; lexiconNames comma-separated list",summary-hash=a95ba1f8]
-=== Text type and output format
-
-The `textType` option, or else the `CamelAwsPollyTextType` header, says whether the text is plain text (`TEXT`) or SSML (`SSML`).
-The `outputFormat` option, or else the `CamelAwsPollyOutputFormat` header, sets the audio format.
-When neither the option nor the header is set, `TEXT` and `MP3` are used.
-This applies to the synthesizeSpeech and startSpeechSynthesisTask operations.
-
-The `lexiconNames` option, or else the `CamelAwsPollyLexiconNames` header, is a comma-separated list of lexicon names.
-The spaces around each name are removed, so `a, b` is the same as `a,b`.
-
-[summary="CamelAwsPollyNextToken as input and output of describeVoices, listLexicons, listSpeechSynthesisTasks; loopDoWhile in Java and YAML; pojoRequest",summary-hash=38df994f]
-=== Paging the list operations
-
-The describeVoices, listLexicons and listSpeechSynthesisTasks operations return one page of results in the body.
-The `CamelAwsPollyNextToken` header is both an input and an output:
-
-- when it is set, it is sent as the next token of the request, so the call returns the next page;
-- after the call, it holds the next token of the response, or it is removed when the response has none, which means this was the last page.
-
-A route can therefore call the operation again while the header is set.
-Because the header stays on the message, remove it before calling a different list operation, or that call starts from a token that is not its own.
+This route speaks the text of the body, and writes it to an MP3 file:
 
 [tabs]
 ====
@@ -104,97 +28,9 @@ Java::
 +
 [source,java]
 ----
-from("direct:start")
-  .to("aws2-polly://test?operation=listLexicons")
-  .log("Lexicons: ${body}")
-  .loopDoWhile(header(Polly2Constants.NEXT_TOKEN).isNotNull())
-    .to("aws2-polly://test?operation=listLexicons")
-    .log("Lexicons: ${body}")
-  .end()
-  .removeHeader(Polly2Constants.NEXT_TOKEN)
-  .to("aws2-polly://test?operation=describeVoices");
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: aws2-polly:test
-            parameters:
-              operation: listLexicons
-        - log:
-            message: "Lexicons: ${body}"
-        - loop:
-            doWhile: true
-            expression:
-              simple:
-                expression: "${header.CamelAwsPollyNextToken} != null"
-            steps:
-              - to:
-                  uri: aws2-polly:test
-                  parameters:
-                    operation: listLexicons
-              - log:
-                  message: "Lexicons: ${body}"
-        - removeHeader:
-            name: CamelAwsPollyNextToken
-        - to:
-            uri: aws2-polly:test
-            parameters:
-              operation: describeVoices
-----
-====
-
-With `pojoRequest=true`, the next token is taken from the request in the body, and the `CamelAwsPollyNextToken` header is set from the response in the same way.
-
-[summary="Examples: synthesizeSpeech, neural voices, describeVoices, asynchronous synthesis to S3, and a POJO request body",summary-hash=e3b0c442]
-== Examples
-
-[summary="Java example: synthesizeSpeech with VOICE_ID header, writes the audio InputStream to an mp3 file",summary-hash=3d354d8a]
-=== Synthesize Speech example
-
-._Java-only: uses AWS SDK enum constants for header values_
-[source,java]
-----
-from("direct:start")
-  .setHeader(Polly2Constants.VOICE_ID, constant(VoiceId.JOANNA))
-  .setBody(constant("Hello, this is a test of Amazon Polly text to speech synthesis."))
-  .to("aws2-polly://test?operation=synthesizeSpeech")
-  .to("file:output?fileName=speech.mp3");
-----
-
-As a result, you'll get an exchange containing the audio stream (InputStream) with the synthesized speech.
-
-[summary="Java example: synthesizeSpeech with the ENGINE header set to Engine.NEURAL and voice MATTHEW, outputFormat=MP3",summary-hash=068f15eb]
-=== Using Neural Voices
-
-._Java-only: uses AWS SDK enum constants for header values_
-[source,java]
-----
-from("direct:start")
-  .setHeader(Polly2Constants.VOICE_ID, constant(VoiceId.MATTHEW))
-  .setHeader(Polly2Constants.ENGINE, constant(Engine.NEURAL))
-  .setBody(constant("This is synthesized using a neural voice."))
-  .to("aws2-polly://test?operation=synthesizeSpeech&outputFormat=MP3");
-----
-
-[summary="List available voices with operation=describeVoices; Java, XML and YAML examples",summary-hash=2d741871]
-=== Describe Voices example
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-  .to("aws2-polly://test?operation=describeVoices")
-  .log("Available voices: ${body}");
+from("direct:speak")
+    .to("aws2-polly:shop?voiceId=Joanna&engine=neural")
+    .to("file:audio?fileName=hello.mp3");
 ----
 
 XML::
@@ -202,9 +38,9 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="direct:start"/>
-  <to uri="aws2-polly://test?operation=describeVoices"/>
-  <log message="Available voices: ${body}"/>
+  <from uri="direct:speak"/>
+  <to uri="aws2-polly:shop?voiceId=Joanna&amp;engine=neural"/>
+  <to uri="file:audio?fileName=hello.mp3"/>
 </route>
 ----
 
@@ -214,52 +50,186 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:start
+      uri: direct:speak
       steps:
         - to:
-            uri: aws2-polly://test
+            uri: aws2-polly:shop
             parameters:
-              operation: describeVoices
-        - log:
-            message: "Available voices: ${body}"
+              voiceId: Joanna
+              engine: neural
+        - to:
+            uri: file:audio
+            parameters:
+              fileName: hello.mp3
 ----
 ====
 
-[summary="Java example: startSpeechSynthesisTask for long text, with S3_BUCKET and S3_KEY_PREFIX headers",summary-hash=83768ddd]
-=== Asynchronous Speech Synthesis with S3
+The body is then the sound, as a stream. You can read it only once. The word `shop` after the colon is only a label.
 
-For long text, you can use asynchronous synthesis which stores the result in S3:
+Not each voice works with each engine, and not in each region. See the https://docs.aws.amazon.com/polly/latest/dg/available-voices.html[list of voices] of AWS, or ask with the operation `describeVoices`.
 
-._Java-only: uses Java constants for header names_
+[summary="Table: voiceId, engine, outputFormat, textType, sampleRate, languageCode, lexiconNames; default MP3 and TEXT; options win over headers",summary-hash=ef6bf840]
+== [[_text_type_and_output_format]]Voice and Format
+
+[cols="2,4",options="header"]
+|===
+| Option | What it does
+
+| `voiceId`
+| The voice, such as `Joanna`. You must set it
+
+| `engine`
+| `standard`, `neural`, `long-form` or `generative`. Without it, AWS uses `standard`
+
+| `outputFormat`
+| `MP3` is the default. Others are `OGG_VORBIS`, `OGG_OPUS`, `PCM`, and `JSON` for the time of each word instead of sound
+
+| `textType`
+| `TEXT` is the default. Use `SSML` for text with marks for pauses and emphasis, such as `<speak>Hello <break time="1s"/> Anna</speak>`
+
+| `sampleRate`
+| The quality in Hz, such as `16000`
+
+| `languageCode`
+| The language, for a voice that speaks two
+
+| `lexiconNames`
+| Your lists that say how to pronounce a word, with commas between them
+|===
+
+Each of them also has a header, such as `CamelAwsPollyVoiceId`. The option wins over the header. So to choose the voice for each message, leave out the option.
+
+[summary="startSpeechSynthesisTask writes the audio to S3; s3Bucket, s3KeyPrefix, snsTopicArn; CamelAwsPollyTaskId and getSpeechSynthesisTask; Java, XML and YAML",summary-hash=859bdabc]
+== [[_asynchronous_speech_synthesis_with_s3]]Long Texts
+
+One call of `synthesizeSpeech` takes up to 3000 characters. For a longer text, let Polly work in the background and write the file to S3:
+
+[tabs]
+====
+Java::
++
 [source,java]
 ----
-from("direct:start")
-  .setHeader(Polly2Constants.VOICE_ID, constant(VoiceId.JOANNA))
-  .setHeader(Polly2Constants.S3_BUCKET, constant("my-audio-bucket"))
-  .setHeader(Polly2Constants.S3_KEY_PREFIX, constant("audio/"))
-  .setBody(constant("This is a very long text that will be synthesized asynchronously..."))
-  .to("aws2-polly://test?operation=startSpeechSynthesisTask");
+from("direct:longText")
+    .to("aws2-polly:shop?operation=startSpeechSynthesisTask"
+        + "&voiceId=Joanna&s3Bucket=my-audio&s3KeyPrefix=books/")
+    .log("Task ${header.CamelAwsPollyTaskId} is ${body.taskStatusAsString}");
 ----
 
-[summary="Java example: a SynthesizeSpeechRequest built with the AWS SDK as the body, with pojoRequest=true",summary-hash=b02cc7d6]
-=== Using a POJO as body
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:longText"/>
+  <to uri="aws2-polly:shop?operation=startSpeechSynthesisTask&amp;voiceId=Joanna&amp;s3Bucket=my-audio&amp;s3KeyPrefix=books/"/>
+  <log message="Task ${header.CamelAwsPollyTaskId} is ${body.taskStatusAsString}"/>
+</route>
+----
 
-Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as the body.
-In AWS Polly, you can do something like:
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:longText
+      steps:
+        - to:
+            uri: aws2-polly:shop
+            parameters:
+              operation: startSpeechSynthesisTask
+              voiceId: Joanna
+              s3Bucket: my-audio
+              s3KeyPrefix: books/
+        - log:
+            message: "Task ${header.CamelAwsPollyTaskId} is ${body.taskStatusAsString}"
+----
+====
 
-._Java-only: uses AWS SDK request builder API_
+The route goes on at once, and the file is not there yet. To know when it is done, set `snsTopicArn`, and AWS sends a message to this topic. Or ask with the operation `getSpeechSynthesisTask`, which reads the ID from the header `CamelAwsPollyTaskId`.
+
+[summary="use-default-credentials-provider=true and region on the component; without it the route does not start; link to all ways on the AWS overview page",summary-hash=c0e61883]
+== [[_static_credentials_default_credential_provider_and_profile_credentials_provider]]Login
+
+Tell Camel to log in the same way as the AWS command line:
+
+[source,properties]
+----
+camel.component.aws2-polly.use-default-credentials-provider = true
+camel.component.aws2-polly.region = eu-west-1
+----
+
+This works on your own machine after `aws configure`, and on EC2, ECS, EKS and Lambda with the role of the place where it runs. Without a login, the route does not start. See xref:ROOT:aws-summary.adoc#_login[Login] on the AWS page for access keys, profiles and roles.
+
+Your user or role needs the right of each operation that you use, such as `polly:SynthesizeSpeech`.
+
+For long texts, it also needs `s3:PutObject` on the bucket.
+
+[summary="Table of the nine operations: speech, voices, tasks and lexicons, with headers; paging with CamelAwsPollyNextToken",summary-hash=59d093e2]
+== [[_polly_producer_operations]][[_describe_voices_example]]All Operations
+
+Set the operation with the option `operation`, or for one message with the header `CamelAwsPollyOperation`. Without it, the operation is `synthesizeSpeech`. The names of all headers start with `CamelAwsPolly`, which is left out here.
+
+[cols="2,3,3",options="header"]
+|===
+| Operation | What it does | Headers that it reads
+
+| `synthesizeSpeech`
+| Speaks the text of the body
+| `VoiceId`, `OutputFormat`, `TextType`, `Engine`, `SampleRate`, `LanguageCode`, `LexiconNames`
+
+| `describeVoices`
+| Lists the voices
+| `Engine`, `LanguageCode`, `NextToken`
+
+| `startSpeechSynthesisTask`
+| Writes the speech to S3 in the background
+| `S3Bucket`, `S3KeyPrefix`, `SnsTopicArn`
+
+| `getSpeechSynthesisTask`
+| Shows the state of a task
+| `TaskId`
+
+| `listSpeechSynthesisTasks`
+| Lists the tasks
+| `NextToken`
+
+| `putLexicon`
+| Stores a list for the pronunciation. Without the header, the body is the list
+| `LexiconName`, `LexiconContent`
+
+| `getLexicon`, `deleteLexicon`
+| Reads or deletes a list
+| `LexiconName`
+
+| `listLexicons`
+| Lists your lists
+| `NextToken`
+|===
+
+`startSpeechSynthesisTask` also reads the headers of `synthesizeSpeech`.
+
+[[_paging_the_list_operations]]A long list comes in pages. When there is a next page, the header `CamelAwsPollyNextToken` has its token, so call the same operation again. Remove the header before you call another list operation.
+
+[summary="pojoRequest=true sends a request object of the AWS SDK from the body as it is, for settings without a header; Java only",summary-hash=fdd7cafe]
+== [[_using_a_pojo_as_body]]Your Own Request
+
+For a setting that has no header, make the request with the AWS library, and set `pojoRequest=true`. Camel sends it as it is:
+
+._Java-only: the request is an object of the AWS library_
 [source,java]
 ----
-from("direct:start")
-  .setBody(SynthesizeSpeechRequest.builder()
-              .voiceId(VoiceId.JOANNA)
-              .outputFormat(OutputFormat.MP3)
-              .text("Hello from Camel!")
-              .build())
-  .to("aws2-polly://test?operation=synthesizeSpeech&pojoRequest=true");
+from("direct:germanVoices")
+    .setBody(constant(DescribeVoicesRequest.builder()
+        .engine(Engine.NEURAL)
+        .languageCode("de-DE")
+        .includeAdditionalLanguageCodes(true)
+        .build()))
+    .to("aws2-polly:shop?operation=describeVoices&pojoRequest=true");
 ----
 
-In this way, you'll pass the request directly without the need of passing headers and options specifically related to this operation.
+For your own client, see xref:ROOT:aws-summary.adoc#_your_own_client[Your Own Client].
 
 // component options: START
 include::partial$component-configure-options.adoc[]

@@ -3,9 +3,8 @@
 
 xref:ROOT:salesforce-component.adoc[Back to Salesforce Component]
 
-[[PubSubAPI]]
 [summary="gRPC Pub/Sub API with Avro payloads; trusted Avro classes (com.sforce.eventbus, pubSubPojoClass), SERIALIZABLE_CLASSES, SERIALIZABLE_PACKAGES",summary-hash=55359900]
-== Pub/Sub API
+== [[PubSubAPI]]Pub/Sub API
 
 The Pub/Sub API allows you to publish and subscribe to platform events, including real-time event
 monitoring events, and change data capture events. This API is based on gRPC and HTTP/2, and event
@@ -36,9 +35,8 @@ For example:
 .to("salesforce:pubsubPublish:/event/MyCustomPlatformEvent__e")
 ----
 
-[[pubSubPublish]]
 [summary="pubSubPublish: List body of GenericRecord, SpecificRecord, POJO, JSON String, Avro byte[] or ProducerEvent; ordered List of PublishResult",summary-hash=6a1608ea]
-== Publish an Event
+== [[pubSubPublish]]Publish an Event
 
 `pubSubPublish`
 
@@ -105,9 +103,8 @@ Type: Determined by the `pubSubDeserializeType` option.
 Headers: `CamelSalesforcePubSubReplayId`
 
 
-[[StreamingAPI]]
 [summary="Push-based Streaming API subscriptions for PushTopic, generic, platform and Change Data Capture events",summary-hash=20fb97ea]
-== Streaming API
+== [[StreamingAPI]]Streaming API
 
 The Streaming API enables streaming of events using push technology and provides a subscription
 mechanism for receiving events in near real time. The Streaming API subscription mechanism supports
@@ -289,7 +286,7 @@ YAML::
 
 Type: `PlatformEvent` or `org.cometd.bayeux.Message`
 
-[summary="CDC via salesforce:subscribe:data/ChangeEvents or object ChangeEvent URIs; rawPayload, replayId options, CamelSalesforceChangeType header",summary-hash=a7706d6c]
+[summary="CDC via salesforce:subscribe:data/ChangeEvents or object ChangeEvent URIs; rawPayload, replayId options, CamelSalesforceChangeType header",summary-hash=1a38eb65]
 == Change Data Capture Events
 
 Change Data Capture (CDC) allows you to receive near-real-time changes of Salesforce records, and synchronize corresponding records in an external data store. Change Data Capture publishes change events, which represent changes to Salesforce records. Changes include the creation of a new record, updates to an existing record, deletion of a record, and undeletion of a record.
@@ -333,18 +330,20 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="salesforce:subscribe:data/ChangeEvents?replayId=-1"/>
-  <log message="being notified of all change events"/>
-</route>
-<route>
-  <from uri="salesforce:subscribe:data/AccountChangeEvent?replayId=-1"/>
-  <log message="being notified of change events for Account records"/>
-</route>
-<route>
-  <from uri="salesforce:subscribe:data/Employee__ChangeEvent?replayId=-1"/>
-  <log message="being notified of change events for Employee__c custom object"/>
-</route>
+<routes>
+  <route>
+    <from uri="salesforce:subscribe:data/ChangeEvents?replayId=-1"/>
+    <log message="being notified of all change events"/>
+  </route>
+  <route>
+    <from uri="salesforce:subscribe:data/AccountChangeEvent?replayId=-1"/>
+    <log message="being notified of change events for Account records"/>
+  </route>
+  <route>
+    <from uri="salesforce:subscribe:data/Employee__ChangeEvent?replayId=-1"/>
+    <log message="being notified of change events for Employee__c custom object"/>
+  </route>
+</routes>
 ----
 
 YAML::

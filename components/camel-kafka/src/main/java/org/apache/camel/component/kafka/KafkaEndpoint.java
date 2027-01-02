@@ -16,9 +16,11 @@
  */
 package org.apache.camel.component.kafka;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
 import java.util.concurrent.ExecutorService;
+import java.util.function.Supplier;
 
 import org.apache.camel.Category;
 import org.apache.camel.Consumer;
@@ -91,6 +93,8 @@ public class KafkaEndpoint extends DefaultEndpoint implements MultipleConsumersS
                             + " or with a custom factory (which creates custom KafkaManualCommit instances), Camel commits no"
                             + " offsets of its own, also not for breakOnFirstError.")
     private KafkaManualCommitFactory kafkaManualCommitFactory;
+    // the Kafka producers of the transactional ids of the producers of this endpoint, guarded by this map
+    private final Map<String, KafkaTransactionalProducer> transactionalProducers = new HashMap<>();
 
     public KafkaEndpoint() {
     }
@@ -262,6 +266,42 @@ public class KafkaEndpoint extends DefaultEndpoint implements MultipleConsumersS
     public ExecutorService createExecutor(Object source) {
         return getCamelContext().getExecutorServiceManager().newFixedThreadPool(source,
                 "KafkaConsumer[" + configuration.getTopic() + "]", configuration.getConsumersCount());
+    }
+
+    /**
+     * The Kafka producer of the transactional id, shared by the producers of this endpoint that use that id, as a
+     * second Kafka producer with the same id would fence the first one. The factory creates it, with the transactions
+     * of its Kafka producer initialized, for the first producer that uses the id.
+     */
+    KafkaTransactionalProducer acquireTransactionalProducer(
+            String transactionId, Supplier<KafkaTransactionalProducer> factory) {
+        synchronized (transactionalProducers) {
+            KafkaTransactionalProducer answer = transactionalProducers.get(transactionId);
+            if (answer == null) {
+                answer = factory.get();
+                transactionalProducers.put(transactionId, answer);
+            } else {
+                LOG.debug("Sharing the Kafka producer of transactional id {} with another producer of endpoint {}",
+                        transactionId, getEndpointUri());
+            }
+            answer.addUser();
+            return answer;
+        }
+    }
+
+    /**
+     * A producer of this endpoint no longer uses the shared Kafka producer.
+     *
+     * @return true when no producer uses it anymore, and the caller must close the Kafka producer
+     */
+    boolean releaseTransactionalProducer(KafkaTransactionalProducer transactionalProducer) {
+        synchronized (transactionalProducers) {
+            if (transactionalProducer.removeUser() > 0) {
+                return false;
+            }
+            transactionalProducers.remove(transactionalProducer.getTransactionId(), transactionalProducer);
+            return true;
+        }
     }
 
     public ExecutorService createProducerExecutor(Object source) {

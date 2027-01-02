@@ -11,46 +11,16 @@
 //Manually maintained attributes
 :group: Google
 
-The Google Cloud Vision component provides access to https://cloud.google.com/vision[Google Cloud Vision API] via
-the https://github.com/googleapis/java-cloud-vision[Google Cloud Vision Client for Java].
+Ask Google what is in a picture: things, text, faces, logos or places.
 
 include::partial$component-facts.adoc[]
 
-[[GoogleVision-AuthenticationConfiguration]]
-
-[summary="GCP service account key through the serviceAccountKey endpoint option or the GOOGLE_APPLICATION_CREDENTIALS environment variable",summary-hash=b71d6f68]
-== Authentication Configuration
-
-Google Cloud Vision component authentication is targeted for use with the GCP Service Accounts.
-For more information, please refer to https://github.com/googleapis/google-cloud-java#authentication[Google Cloud Authentication].
-
-When you have the **service account key**, you can provide authentication credentials to your application code.
-Google security credentials can be set through the component endpoint:
-
-._Java-only: constructing the endpoint URI programmatically_
-
-[source,java]
-----
-String endpoint = "google-vision://labelDetection?serviceAccountKey=/home/user/Downloads/my-key.json";
-----
-
-Or by setting the environment variable `GOOGLE_APPLICATION_CREDENTIALS` :
-
-----
-export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
-----
-
-
-[summary="The google-vision://operation URI; a labelDetection example in Java, XML and YAML; tables of options and headers",summary-hash=5a5dde75]
-== URI Format
-
-----
-google-vision://operation[?options]
-----
-
 include::partial$component-options-links.adoc[]
 
-For example, in order to perform label detection on an image, use the following snippet:
+[summary="Read the text of each picture in a folder with textDetection; Java, XML and YAML",summary-hash=b702a279]
+== [[_uri_format]][[_usage]][[_google_cloud_vision_producer_operation_examples]]Example
+
+This route finds the text in each picture of a folder, and logs it:
 
 [tabs]
 ====
@@ -58,8 +28,9 @@ Java::
 +
 [source,java]
 ----
-from("direct:start")
-    .to("google-vision://labelDetection?serviceAccountKey=/home/user/Downloads/my-key.json");
+from("file:pictures")
+    .to("google-vision:textDetection")
+    .log("${header.CamelFileName}: ${body[0].description}");
 ----
 
 XML::
@@ -67,8 +38,9 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="direct:start"/>
-  <to uri="google-vision://labelDetection?serviceAccountKey=/home/user/Downloads/my-key.json"/>
+  <from uri="file:pictures"/>
+  <to uri="google-vision:textDetection"/>
+  <log message="${header.CamelFileName}: ${body[0].description}"/>
 </route>
 ----
 
@@ -78,453 +50,108 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:start
+      uri: file:pictures
       steps:
         - to:
-            uri: google-vision://labelDetection
-            parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
-----
-====
-
-
-[summary="Usage details: the image body, the producer operations, a custom ImageAnnotatorClient, and examples per operation",summary-hash=e3b0c442]
-== Usage
-
-[summary="The body is the image data as byte[], or an AnnotateImageRequest when pojoRequest=true",summary-hash=f6b04ba6]
-=== Message body
-
-The message body should contain the image data as a `byte[]`.
-
-When `pojoRequest=true`, the body should be a `com.google.cloud.vision.v1.AnnotateImageRequest` instance instead.
-
-[summary="labelDetection, textDetection, faceDetection, webDetection, objectLocalization and more; CamelGoogleCloudVisionOperation header overrides",summary-hash=9754e2fe]
-=== Google Cloud Vision Producer operations
-
-Google Cloud Vision component provides the following operation on the producer side:
-
-- labelDetection
-- textDetection
-- documentTextDetection
-- faceDetection
-- landmarkDetection
-- logoDetection
-- safeSearchDetection
-- imagePropertiesDetection
-- webDetection
-- objectLocalization
-- cropHintsDetection
-
-The operation is specified as part of the endpoint URI (e.g., `google-vision://labelDetection`).
-You can override the operation at runtime by setting the `CamelGoogleCloudVisionOperation` message header.
-
-[summary="Your own ImageAnnotatorClient instance referenced with the client option, in Java, XML and YAML",summary-hash=adf83c45]
-=== Advanced component configuration
-
-If you need to have more control over the `ImageAnnotatorClient` instance configuration, you can create your own instance and refer to it in your Camel google-vision component configuration:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .to("google-vision://labelDetection?client=#myVisionClient");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <to uri="google-vision://labelDetection?client=#myVisionClient"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: google-vision://labelDetection
-            parameters:
-              client: "#myVisionClient"
-----
-====
-
-[summary="Routes and result types for label, text, face, safe search, object and web detection; pojoRequest=true; overriding the operation by header",summary-hash=cc2dd2f7]
-=== Google Cloud Vision Producer Operation examples
-
-- `labelDetection`: this operation detects labels in an image. The message body should contain the image data as a `byte[]`.
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .to("google-vision://labelDetection?serviceAccountKey=/home/user/Downloads/my-key.json&maxResults=10")
-    .log("body:${body}")
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <to uri="google-vision://labelDetection?serviceAccountKey=/home/user/Downloads/my-key.json&amp;maxResults=10"/>
-  <log message="body:${body}"/>
-  <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: google-vision://labelDetection
-            parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
-              maxResults: 10
+            uri: google-vision:textDetection
         - log:
-            message: "body:${body}"
-        - to:
-            uri: mock:result
+            message: "${header.CamelFileName}: ${body[0].description}"
 ----
 ====
 
-This operation will return a `List<EntityAnnotation>` with the detected labels.
+The body is the picture: a file, bytes or a stream. The name after `google-vision:` is what you ask.
 
-- `textDetection`: this operation extracts text from an image (OCR)
+[summary="Application Default Credentials without a setting, or GOOGLE_APPLICATION_CREDENTIALS with a key file; link to all ways on the Google overview page",summary-hash=3843be4e]
+== [[_authentication_configuration]][[GoogleVision-AuthenticationConfiguration]]Login
 
-[tabs]
-====
-Java::
-+
+On Google Cloud, such as on GKE or Cloud Run, you need no setting. Camel takes the service account of the place where it runs. On your own machine, it takes your user, after `gcloud auth application-default login`.
+
+Everywhere else, use the key file of a service account:
+
+[source,bash]
+----
+export GOOGLE_APPLICATION_CREDENTIALS=/etc/camel/google-key.json
+----
+
+Or set the option `serviceAccountKey=file:/etc/camel/google-key.json` on each endpoint. See xref:ROOT:google-summary.adoc#_login[Login] on the Google page for more ways, such as from another cloud without a key file.
+
+[summary="Table of the 11 operations with the Java type of the body; header CamelGoogleCloudVisionOperation; maxResults",summary-hash=20ecf62c]
+== [[_google_cloud_vision_producer_operations]]What You Can Ask
+
+[cols="2,3,3",options="header"]
+|===
+| Operation | What it finds | The body after it
+
+| `labelDetection`
+| What is in the picture, such as `Dog` or `Snow`
+| List of `EntityAnnotation`
+
+| `textDetection`
+| Text. The first one in the list is the whole text, and the others are its words
+| List of `EntityAnnotation`
+
+| `documentTextDetection`
+| Text on a page with a lot of it, with blocks and paragraphs
+| `TextAnnotation`
+
+| `faceDetection`
+| Faces, and whether they look happy or sad. It does not say who it is
+| List of `FaceAnnotation`
+
+| `landmarkDetection`
+| Known places, with their position
+| List of `EntityAnnotation`
+
+| `logoDetection`
+| Logos of products
+| List of `EntityAnnotation`
+
+| `objectLocalization`
+| Things, and where they are in the picture
+| List of `LocalizedObjectAnnotation`
+
+| `safeSearchDetection`
+| Whether the picture may not be good for everybody
+| `SafeSearchAnnotation`
+
+| `imagePropertiesDetection`
+| The main colors
+| `ImageProperties`
+
+| `webDetection`
+| Web pages with the same or a similar picture
+| `WebDetection`
+
+| `cropHintsDetection`
+| Where to cut the picture
+| `CropHintsAnnotation`
+|===
+
+* *To get more or fewer results*, set `maxResults`.
+* *To choose the operation in the route*, set the header `CamelGoogleCloudVisionOperation`. It wins over the one in the address.
+* *The whole answer of Google* is in the header `CamelGoogleCloudVisionResponseObject`.
+
+[summary="pojoRequest=true with an AnnotateImageRequest asks several things in one call; client option for an own ImageAnnotatorClient",summary-hash=7fe2f499]
+== [[_advanced_component_configuration]]More Than One Question at Once
+
+With `pojoRequest=true`, the body is the request of the Google library. Then the body after it is the whole answer, an `AnnotateImageResponse`:
+
+._Java-only: the request is an object of the Google library_
 [source,java]
 ----
-from("direct:start")
-    .to("google-vision://textDetection?serviceAccountKey=/home/user/Downloads/my-key.json")
-    .log("body:${body}")
-    .to("mock:result");
+from("file:pictures")
+    .process(e -> e.getMessage().setBody(
+        AnnotateImageRequest.newBuilder()
+            .setImage(Image.newBuilder().setContent(
+                ByteString.copyFrom(e.getMessage().getBody(byte[].class))))
+            .addFeatures(Feature.newBuilder().setType(Type.LABEL_DETECTION))
+            .addFeatures(Feature.newBuilder().setType(Type.TEXT_DETECTION))
+            .build()))
+    .to("google-vision:labelDetection?pojoRequest=true")
+    .log("${body.labelAnnotationsList}");
 ----
 
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <to uri="google-vision://textDetection?serviceAccountKey=/home/user/Downloads/my-key.json"/>
-  <log message="body:${body}"/>
-  <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: google-vision://textDetection
-            parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
-        - log:
-            message: "body:${body}"
-        - to:
-            uri: mock:result
-----
-====
-
-This operation will return a `List<EntityAnnotation>` with the detected text.
-
-- `faceDetection`: this operation detects faces in an image
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .to("google-vision://faceDetection?serviceAccountKey=/home/user/Downloads/my-key.json")
-    .log("body:${body}")
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <to uri="google-vision://faceDetection?serviceAccountKey=/home/user/Downloads/my-key.json"/>
-  <log message="body:${body}"/>
-  <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: google-vision://faceDetection
-            parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
-        - log:
-            message: "body:${body}"
-        - to:
-            uri: mock:result
-----
-====
-
-This operation will return a `List<FaceAnnotation>` with the detected faces.
-
-- `safeSearchDetection`: this operation detects explicit content
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .to("google-vision://safeSearchDetection?serviceAccountKey=/home/user/Downloads/my-key.json")
-    .log("body:${body}")
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <to uri="google-vision://safeSearchDetection?serviceAccountKey=/home/user/Downloads/my-key.json"/>
-  <log message="body:${body}"/>
-  <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: google-vision://safeSearchDetection
-            parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
-        - log:
-            message: "body:${body}"
-        - to:
-            uri: mock:result
-----
-====
-
-This operation will return a `SafeSearchAnnotation` with likelihood ratings for adult, spoof, medical, violence and racy content.
-
-- `objectLocalization`: this operation detects and localizes objects
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .to("google-vision://objectLocalization?serviceAccountKey=/home/user/Downloads/my-key.json")
-    .log("body:${body}")
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <to uri="google-vision://objectLocalization?serviceAccountKey=/home/user/Downloads/my-key.json"/>
-  <log message="body:${body}"/>
-  <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: google-vision://objectLocalization
-            parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
-        - log:
-            message: "body:${body}"
-        - to:
-            uri: mock:result
-----
-====
-
-This operation will return a `List<LocalizedObjectAnnotation>` with detected objects and their bounding polygons.
-
-- `webDetection`: this operation finds web references and visually similar images
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .to("google-vision://webDetection?serviceAccountKey=/home/user/Downloads/my-key.json")
-    .log("body:${body}")
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <to uri="google-vision://webDetection?serviceAccountKey=/home/user/Downloads/my-key.json"/>
-  <log message="body:${body}"/>
-  <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: google-vision://webDetection
-            parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
-        - log:
-            message: "body:${body}"
-        - to:
-            uri: mock:result
-----
-====
-
-This operation will return a `WebDetection` with matching pages, images and best guess labels.
-
-- Using POJO request for full control:
-
-._Java-only: Google Cloud Vision SDK AnnotateImageRequest builder_
-
-[source,java]
-----
-from("direct:start")
-    .process(exchange -> {
-        Image image = Image.newBuilder()
-            .setContent(ByteString.copyFrom(imageData))
-            .build();
-        Feature feature = Feature.newBuilder()
-            .setType(Feature.Type.LABEL_DETECTION)
-            .setMaxResults(5)
-            .build();
-        AnnotateImageRequest request = AnnotateImageRequest.newBuilder()
-            .addFeatures(feature)
-            .setImage(image)
-            .build();
-        exchange.getIn().setBody(request);
-    })
-    .to("google-vision://labelDetection?serviceAccountKey=/home/user/Downloads/my-key.json&pojoRequest=true")
-    .log("body:${body}")
-    .to("mock:result");
-----
-
-When using `pojoRequest=true`, the body should be an `AnnotateImageRequest` and the full `AnnotateImageResponse` is returned.
-
-- Overriding the operation at runtime via header:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .setHeader(GoogleCloudVisionConstants.OPERATION, constant(GoogleCloudVisionOperations.logoDetection))
-    .to("google-vision://labelDetection?serviceAccountKey=/home/user/Downloads/my-key.json")
-    .log("body:${body}")
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelGoogleCloudVisionOperation">
-    <constant>logoDetection</constant>
-  </setHeader>
-  <to uri="google-vision://labelDetection?serviceAccountKey=/home/user/Downloads/my-key.json"/>
-  <log message="body:${body}"/>
-  <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelGoogleCloudVisionOperation
-            expression:
-              constant:
-                expression: logoDetection
-        - to:
-            uri: google-vision://labelDetection
-            parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
-        - log:
-            message: "body:${body}"
-        - to:
-            uri: mock:result
-----
-====
+For other settings of the connection, make an `ImageAnnotatorClient` bean, and use it with `client=#myClient`.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

@@ -267,6 +267,10 @@ final class ModelChecks {
             return null;
         }
         String head = uri.indexOf('?') > 0 ? uri.substring(0, uri.indexOf('?')) : uri;
+        if ("mybatis-bean".equals(scheme) && head.indexOf('(') > 0) {
+            // the parameters of the method are evaluated for each message, but not its name
+            head = head.substring(0, head.indexOf('('));
+        }
         int start = head.indexOf("${");
         if (start < 0 || start >= 2 && head.startsWith(":#", start - 2)) {
             // :#${...} is a parameter the component binds per message, not a part of the address

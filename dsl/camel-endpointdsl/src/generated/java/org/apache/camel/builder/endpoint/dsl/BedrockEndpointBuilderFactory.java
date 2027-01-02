@@ -181,13 +181,13 @@ public interface BedrockEndpointBuilderFactory {
         }
         /**
          * The ID of the model to invoke, for example
-         * anthropic.claude-3-5-sonnet-20241022-v2:0, or of a cross-region
-         * inference profile, such as
-         * us.anthropic.claude-3-5-sonnet-20241022-v2:0, or its ARN.
-         * invokeTextModel and the streaming operations read the response in the
-         * format of the model family that the ID names. applyGuardrail does not
-         * use it, and with pojoRequest the model of the request is used
-         * instead.
+         * amazon.titan-embed-text-v2:0, or the ID of an inference profile, such
+         * as eu.amazon.nova-2-lite-v1:0 or global.anthropic.claude-haiku-5-5,
+         * or its ARN. Most new models need an inference profile. Camel sends
+         * any value to AWS, which knows the models that exist. invokeTextModel
+         * and the streaming operations read the response in the format of the
+         * model family that the ID names. applyGuardrail does not use it, and
+         * with pojoRequest the model of the request is used instead.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

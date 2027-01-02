@@ -26,6 +26,9 @@ import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.component.clickup.ClickUpComponent;
+import org.apache.camel.component.platform.http.vertx.VertxPlatformHttpServer;
+import org.apache.camel.component.platform.http.vertx.VertxPlatformHttpServerConfiguration;
+import org.apache.camel.component.webhook.WebhookComponent;
 import org.apache.camel.test.AvailablePortFinder;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.awaitility.Awaitility;
@@ -86,8 +89,28 @@ public class ClickUpTestSupport extends CamelTestSupport {
         final ClickUpComponent component = new ClickUpComponent();
 
         context.addComponent("clickup", component);
+        startHttpServer(context, getWebhookPort());
 
         return context;
+    }
+
+    /**
+     * The port of the HTTP server of the webhook: any free port, as the mock API runs on the port of the test.
+     */
+    protected int getWebhookPort() {
+        return 0;
+    }
+
+    /**
+     * Starts an HTTP server for the platform-http routes of the context, and uses it for the webhooks.
+     *
+     * @param port the port to listen on, or 0 for any free port
+     */
+    public static void startHttpServer(CamelContext context, int port) throws Exception {
+        VertxPlatformHttpServerConfiguration conf = new VertxPlatformHttpServerConfiguration();
+        conf.setBindPort(port);
+        context.addService(new VertxPlatformHttpServer(conf));
+        context.getComponent("webhook", WebhookComponent.class).getConfiguration().setWebhookComponentName("platform-http");
     }
 
     protected ClickUpMockRoutes getMockRoutes() {

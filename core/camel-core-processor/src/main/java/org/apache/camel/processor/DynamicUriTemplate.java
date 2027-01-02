@@ -118,6 +118,13 @@ final class DynamicUriTemplate {
     }
 
     /**
+     * The uri as written in the route, with its property placeholders resolved.
+     */
+    String getResolvedUri() {
+        return uri;
+    }
+
+    /**
      * Puts the text of the uri template back into the options that the endpoint evaluates as an expression.
      *
      * @param  computed                       the uri computed from the message

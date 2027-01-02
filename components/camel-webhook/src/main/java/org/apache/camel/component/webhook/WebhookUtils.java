@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.webhook;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Set;
 
 import org.apache.camel.CamelContext;
@@ -29,7 +31,9 @@ import org.apache.camel.spi.RestConsumerFactory;
 public final class WebhookUtils {
 
     private static final String[] DEFAULT_REST_CONSUMER_COMPONENTS
-            = new String[] { "coap", "netty-http", "jetty", "servlet", "undertow" };
+            = new String[] { "coap", "jetty", "servlet", "undertow", "netty-http" };
+
+    private static final String PLATFORM_HTTP = "platform-http";
 
     private WebhookUtils() {
     }
@@ -80,29 +84,43 @@ public final class WebhookUtils {
         }
 
         // no explicit factory found then try to see if we can find any of the default rest consumer components
-        // and there must only be exactly one so we safely can pick this one
         if (factory == null) {
-            RestConsumerFactory found = null;
-            for (String name : DEFAULT_REST_CONSUMER_COMPONENTS) {
-                Object comp = context.getComponent(name, true);
-                if (comp instanceof RestConsumerFactory restconsumerfactory) {
-                    if (found == null) {
-                        found = restconsumerfactory;
-                    } else {
-                        throw new IllegalArgumentException(
-                                "Multiple RestConsumerFactory found on classpath. Configure explicit which component to use");
-                    }
-                }
-            }
-            if (found != null) {
-                factory = found;
-            }
+            factory = locateDefaultRestConsumerFactory(context);
         }
 
         if (factory == null) {
             throw new IllegalStateException("Cannot find RestConsumerFactory in Registry or as a Component to use");
         }
         return factory;
+    }
+
+    /**
+     * The only default component on the classpath is used. When there is none, or more than one, then platform-http is
+     * used. It is not the first choice, as camel-platform-http can be on the classpath without an HTTP server to use,
+     * as a dependency of another component (such as camel-rest-openapi).
+     */
+    private static RestConsumerFactory locateDefaultRestConsumerFactory(CamelContext context) {
+        Map<String, RestConsumerFactory> found = new LinkedHashMap<>();
+        for (String name : DEFAULT_REST_CONSUMER_COMPONENTS) {
+            if (context.getComponent(name, true) instanceof RestConsumerFactory restConsumerFactory) {
+                found.put(name, restConsumerFactory);
+            }
+        }
+        if (found.size() == 1) {
+            return found.values().iterator().next();
+        }
+
+        if (context.getComponent(PLATFORM_HTTP, true) instanceof RestConsumerFactory restConsumerFactory) {
+            // the components were only added to the context by looking for them: remove them again, so the next webhook
+            // does not find one of them in the context, and uses another HTTP server than this one
+            found.keySet().forEach(context::removeComponent);
+            return restConsumerFactory;
+        }
+        if (!found.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Multiple RestConsumerFactory found on classpath. Configure explicit which component to use");
+        }
+        return null;
     }
 
 }

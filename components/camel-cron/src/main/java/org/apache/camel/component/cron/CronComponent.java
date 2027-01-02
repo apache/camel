@@ -41,7 +41,7 @@ public class CronComponent extends DefaultComponent {
                             + " CamelCronService in the registry is used, or else the one from a classpath module.")
     private String cronService;
 
-    private CamelCronService service;
+    private volatile CamelCronService service;
 
     public CronComponent() {
     }
@@ -65,6 +65,9 @@ public class CronComponent extends DefaultComponent {
         // validate configuration
         validate(configuration);
 
+        // the endpoint may be created before the component is started
+        initCamelCronService();
+
         // create delegate and set on endpoint
         Endpoint delegate = this.service.createEndpoint(configuration);
         answer.setDelegate(delegate);
@@ -79,7 +82,9 @@ public class CronComponent extends DefaultComponent {
     }
 
     @Override
-    protected void doInit() throws Exception {
+    protected void doStart() throws Exception {
+        super.doStart();
+        // not in doInit, as the options from the configuration are set after the component is initialized
         initCamelCronService();
     }
 
@@ -87,21 +92,24 @@ public class CronComponent extends DefaultComponent {
      * Lazy creation of the CamelCronService
      */
     public void initCamelCronService() {
-        if (this.service == null) {
-            this.service = CronHelper.resolveCamelCronService(
-                    getCamelContext(),
-                    this.cronService);
-
+        lock.lock();
+        try {
             if (this.service == null) {
-                throw new RuntimeCamelException(
-                        "Cannot find any CamelCronService: please add a valid implementation, such as 'camel-quartz', in order to use the 'camel-cron' component");
-            }
+                CamelCronService answer = CronHelper.resolveCamelCronService(getCamelContext(), this.cronService);
+                if (answer == null) {
+                    throw new RuntimeCamelException(
+                            "Cannot find any CamelCronService: please add a valid implementation, such as 'camel-quartz', in order to use the 'camel-cron' component");
+                }
 
-            try {
-                getCamelContext().addService(this.service, true, false);
-            } catch (Exception e) {
-                throw new RuntimeCamelException(e);
+                try {
+                    getCamelContext().addService(answer, true, false);
+                } catch (Exception e) {
+                    throw new RuntimeCamelException(e);
+                }
+                this.service = answer;
             }
+        } finally {
+            lock.unlock();
         }
     }
 

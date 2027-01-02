@@ -292,6 +292,8 @@ public abstract class ErrorHandlerReifier<T extends ErrorHandlerFactory> extends
         setOption(policy, RedeliveryOption.delayPattern, definition.getDelayPattern());
         setOption(policy, RedeliveryOption.allowRedeliveryWhileStopping, definition.getAllowRedeliveryWhileStopping());
         setOption(policy, RedeliveryOption.exchangeFormatterRef, definition.getExchangeFormatterRef());
+        // the policy of an onException is not created until the exception happens, so check the pattern now
+        new RedeliveryPolicy().setDelayPattern(policy.get(RedeliveryOption.delayPattern));
         return policy;
     }
 

@@ -602,7 +602,7 @@ template.requestBodyAndHeader("direct:vector-memory",
 
 NOTE: The component automatically configures conversation isolation using metadata filters, ensuring each conversation ID maintains separate memory context. However, conversation isolation via metadata filtering requires a VectorStore implementation that supports filter expressions.
 
-[summary="tags option discovers ai-tool routes as LLM tools; tool parameters tags, description, name, inputType; Java, XML, YAML; best practices",summary-hash=8e8e24ae]
+[summary="tags option discovers ai-tool routes as LLM tools; tool parameters tags, description, name, inputType; Java, XML, YAML; best practices",summary-hash=b8e44fc9]
 === Function Calling / Tool Integration
 
 The component integrates with the xref:ai-tool-component.adoc[AI Tool Component] to enable LLMs to call Camel routes as functions/tools. This extends the LLM's capabilities with custom logic, external APIs, database queries, and more.
@@ -640,37 +640,34 @@ XML::
 +
 [source,xml]
 ----
-<!-- Define tools -->
-<route>
-  <from uri="ai-tool:weather?tags=weather&amp;description=Get current weather for a location"/>
-  <setBody><constant>Sunny</constant></setBody>
-</route>
-
-<route>
-  <from uri="ai-tool:calculator?tags=math&amp;description=Evaluate mathematical expressions"/>
-  <setBody><constant>42</constant></setBody>
-</route>
-
-<route>
-  <from uri="ai-tool:stock?tags=finance&amp;description=Get current stock price"/>
-  <setBody><constant>42</constant></setBody>
-</route>
-
-<!-- Chat endpoints with different tool combinations -->
-<route>
-  <from uri="direct:weatherChat"/>
-  <to uri="spring-ai-chat:chat?tags=weather&amp;chatClient=#chatClient"/>
-</route>
-
-<route>
-  <from uri="direct:mathChat"/>
-  <to uri="spring-ai-chat:chat?tags=math&amp;chatClient=#chatClient"/>
-</route>
-
-<route>
-  <from uri="direct:multiToolChat"/>
-  <to uri="spring-ai-chat:chat?tags=weather,math,finance&amp;chatClient=#chatClient"/>
-</route>
+<routes>
+  <!-- Define tools -->
+  <route>
+    <from uri="ai-tool:weather?tags=weather&amp;description=Get current weather for a location"/>
+    <setBody><constant>Sunny</constant></setBody>
+  </route>
+  <route>
+    <from uri="ai-tool:calculator?tags=math&amp;description=Evaluate mathematical expressions"/>
+    <setBody><constant>42</constant></setBody>
+  </route>
+  <route>
+    <from uri="ai-tool:stock?tags=finance&amp;description=Get current stock price"/>
+    <setBody><constant>42</constant></setBody>
+  </route>
+  <!-- Chat endpoints with different tool combinations -->
+  <route>
+    <from uri="direct:weatherChat"/>
+    <to uri="spring-ai-chat:chat?tags=weather&amp;chatClient=#chatClient"/>
+  </route>
+  <route>
+    <from uri="direct:mathChat"/>
+    <to uri="spring-ai-chat:chat?tags=math&amp;chatClient=#chatClient"/>
+  </route>
+  <route>
+    <from uri="direct:multiToolChat"/>
+    <to uri="spring-ai-chat:chat?tags=weather,math,finance&amp;chatClient=#chatClient"/>
+  </route>
+</routes>
 ----
 
 YAML::
@@ -771,7 +768,7 @@ YAML::
 4. **Parameter Validation**: Validate input parameters in tool processors
 5. **Response Format**: Return clear, concise text responses from tools
 
-[summary="byte[], File, Path, InputStream, WrappedFile bodies with userMessage; MIME detection order; supported formats; maxFileSize default 1MB",summary-hash=2880dd77]
+[summary="byte[], File, Path, InputStream, WrappedFile bodies with userMessage; MIME detection order; supported formats; maxFileSize default 1MB",summary-hash=94fcd165]
 === Multimodal Support (Images, Audio, and Documents)
 
 The component supports multimodal input for models that support vision, audio, and document capabilities.
@@ -867,26 +864,26 @@ XML::
 +
 [source,xml]
 ----
-<!-- Configure via endpoint parameter (in bytes) - 5MB -->
-<route>
-  <from uri="file:uploads"/>
-  <to uri="spring-ai-chat:vision?chatModel=#chatModel&amp;maxFileSize=5242880"/>
-</route>
-
-<!-- Override via header for dynamic control - 10MB -->
-<route>
-  <from uri="direct:upload"/>
-  <setHeader name="CamelSpringAiChatMaxFileSize">
-    <constant>10485760</constant>
-  </setHeader>
-  <to uri="spring-ai-chat:vision?chatModel=#chatModel"/>
-</route>
-
-<!-- Disable size checking (not recommended) -->
-<route>
-  <from uri="file:trusted"/>
-  <to uri="spring-ai-chat:vision?chatModel=#chatModel&amp;maxFileSize=0"/>
-</route>
+<routes>
+  <!-- Configure via endpoint parameter (in bytes) - 5MB -->
+  <route>
+    <from uri="file:uploads"/>
+    <to uri="spring-ai-chat:vision?chatModel=#chatModel&amp;maxFileSize=5242880"/>
+  </route>
+  <!-- Override via header for dynamic control - 10MB -->
+  <route>
+    <from uri="direct:upload"/>
+    <setHeader name="CamelSpringAiChatMaxFileSize">
+      <constant>10485760</constant>
+    </setHeader>
+    <to uri="spring-ai-chat:vision?chatModel=#chatModel"/>
+  </route>
+  <!-- Disable size checking (not recommended) -->
+  <route>
+    <from uri="file:trusted"/>
+    <to uri="spring-ai-chat:vision?chatModel=#chatModel&amp;maxFileSize=0"/>
+  </route>
+</routes>
 ----
 
 YAML::

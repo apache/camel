@@ -97,9 +97,8 @@ from("activemq:My.Queue")
   .to("mqseries:Another.Queue");
 ----
 
-[[_using_yaml_in_spring_dsl]]
-[summary="Declare yaml data formats in dataFormats with library, unmarshalType and typeFilter, then use them by id in Java, XML and YAML DSL routes",summary-hash=bfca3560]
-== Using YAML in the XML DSL
+[summary="Declare yaml data formats in dataFormats with library, unmarshalType and typeFilter, then use them by id in Java, XML and YAML DSL routes",summary-hash=7f9caa9a]
+== [[_using_yaml_in_spring_dsl]]Using YAML in the XML DSL
 
 To use a data format in several routes, declare it once. This is done in the `dataFormats` XML tag:
 
@@ -147,20 +146,22 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="direct:unmarshal"/>
-  <unmarshal>
-    <custom ref="snake"/>
-  </unmarshal>
-  <to uri="mock:unmarshal"/>
-</route>
-<route>
-  <from uri="direct:unmarshal-safe"/>
-  <unmarshal>
-    <custom ref="snake-safe"/>
-  </unmarshal>
-  <to uri="mock:unmarshal-safe"/>
-</route>
+<routes>
+  <route>
+    <from uri="direct:unmarshal"/>
+    <unmarshal>
+      <custom ref="snake"/>
+    </unmarshal>
+    <to uri="mock:unmarshal"/>
+  </route>
+  <route>
+    <from uri="direct:unmarshal-safe"/>
+    <unmarshal>
+      <custom ref="snake-safe"/>
+    </unmarshal>
+    <to uri="mock:unmarshal-safe"/>
+  </route>
+</routes>
 ----
 
 YAML DSL::

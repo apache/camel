@@ -1134,11 +1134,10 @@ public interface RestPostmanEndpointBuilderFactory {
         }
         /**
          * Name of the Camel component that performs the HTTP requests, which
-         * must implement the RestProducerFactory SPI, as http, vertx-http,
-         * undertow and netty-http do. If not set, a component with that
-         * capability already in the Camel context or the registry is used, or
-         * else the first of http, vertx-http, undertow and netty-http on the
-         * classpath.
+         * must implement the RestProducerFactory SPI, as http, vertx-http and
+         * undertow do. If not set, a component with that capability already in
+         * the Camel context or the registry is used, or else the first of http,
+         * vertx-http, undertow and netty-http on the classpath.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

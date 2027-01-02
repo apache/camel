@@ -28,6 +28,7 @@ import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.timestreamwrite.TimestreamWriteClient;
 import software.amazon.awssdk.services.timestreamwrite.model.DescribeEndpointsRequest;
 
+@Deprecated(since = "4.25")
 public class Timestream2WriteProducerHealthCheck extends AbstractHealthCheck {
 
     private final Timestream2WriteEndpoint timestream2WriteEndpoint;

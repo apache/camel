@@ -918,8 +918,9 @@ public class ZipFileEncryptedDataFormatTest extends CamelTestSupport {
     @Test
     public void testPasswordHeaderRemovedWhenMarshalFails() {
         // the header is read first, so a failure later (here: the body cannot be read) does not hand the password to
-        // the error handler
-        Exchange out = template.request("direct:marshal", e -> {
+        // the error handler. The route has no stream caching, which would read the body, and fail, before the route
+        // runs the data format
+        Exchange out = template.request("direct:marshalNoStreamCaching", e -> {
             e.getIn().setHeader(ZipFileConstants.PASSWORD, "header-password");
             e.getIn().setBody(new FailingInputStream());
         });
@@ -995,6 +996,8 @@ public class ZipFileEncryptedDataFormatTest extends CamelTestSupport {
                 getContext().getPropertiesComponent().addInitialProperty("zip.password", PASSWORD);
 
                 from("direct:marshal")
+                        .marshal(dataFormat().zipFile().password("{{zip.password}}").end());
+                from("direct:marshalNoStreamCaching").noStreamCaching()
                         .marshal(dataFormat().zipFile().password("{{zip.password}}").end());
                 from("direct:marshalAes128")
                         .marshal(dataFormat().zipFile().password("{{zip.password}}").aesKeyStrength(128).end());

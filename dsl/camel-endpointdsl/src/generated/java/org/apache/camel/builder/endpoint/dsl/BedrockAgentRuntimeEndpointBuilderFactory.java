@@ -62,10 +62,12 @@ public interface BedrockAgentRuntimeEndpointBuilderFactory {
             return this;
         }
         /**
-         * The ID or ARN of the model that retrieveAndGenerate generates the
-         * answer with, for example anthropic.claude-3-5-sonnet-20241022-v2:0.
-         * The other operations do not use it, and neither does
-         * retrieveAndGenerate with pojoRequest.
+         * The ARN or ID of the model that retrieveAndGenerate generates the
+         * answer with, for example
+         * arn:aws:bedrock:eu-west-1::foundation-model/amazon.nova-lite-v1:0, or
+         * the ARN of an inference profile. Camel sends any value to AWS, which
+         * knows the models that exist. The other operations do not use it, and
+         * neither does retrieveAndGenerate with pojoRequest.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

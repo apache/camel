@@ -23,6 +23,7 @@ import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
+import org.apache.camel.CamelContext;
 import org.apache.camel.ServiceStatus;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.telegram.model.WebhookResult;
@@ -125,6 +126,14 @@ public class TelegramWebhookRegistrationTest extends TelegramTestSupport {
                     .until(() -> mockProcessor.getRecordedMessages().size() == 0);
 
         }
+    }
+
+    @Override
+    protected CamelContext createCamelContext() throws Exception {
+        CamelContext context = super.createCamelContext();
+        // the server of the webhook, while the mock API runs in a context of its own
+        startHttpServer(context, 0);
+        return context;
     }
 
     @Override

@@ -101,7 +101,7 @@ component is stopping, the producer stops waiting and the exchange fails with `R
 NOTE: A `ProducerTemplate` sends only once the CamelContext has started. Sending earlier, for example from a Spring
 `@PostConstruct` method, fails with another exception, before any direct endpoint is called.
 
-[summary="Link two routes with direct:processOrder, in Java, XML and YAML",summary-hash=a67b3121]
+[summary="Link two routes with direct:processOrder, in Java, XML and YAML",summary-hash=d999be6b]
 == Examples
 
 In the route below, we use the direct component to link the two routes together:
@@ -125,17 +125,18 @@ XML::
 +
 [source,xml]
 ----
-<route>
- <from uri="activemq:queue:order.in"/>
- <to uri="bean:orderService?method=validate"/>
- <to uri="direct:processOrder"/>
-</route>
-
-<route>
- <from uri="direct:processOrder"/>
- <to uri="bean:orderService?method=process"/>
- <to uri="activemq:queue:order.out"/>
-</route>
+<routes>
+  <route>
+   <from uri="activemq:queue:order.in"/>
+   <to uri="bean:orderService?method=validate"/>
+   <to uri="direct:processOrder"/>
+  </route>
+  <route>
+   <from uri="direct:processOrder"/>
+   <to uri="bean:orderService?method=process"/>
+   <to uri="activemq:queue:order.out"/>
+  </route>
+</routes>
 ----
 
 YAML::

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="260" viewBox="0 0 900 260" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>How a message goes through RabbitMQ. Your route sends it to an exchange with a routing key. The exchange gives it to each queue that is bound with the same routing key, and another route receives it from the queue. When this route fails 6 times, the message goes to the dead letter queue if you have one, and is lost otherwise</title>
+  <defs>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3e8635"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c9190b"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0066cc"/></marker>
+    <marker id="n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/></marker>
+  </defs>
+  <rect x="0" y="0" width="900" height="260" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="900" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="900" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="900" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="14" font-weight="600" fill="#151515">The way of a message</text>
+  <text x="258" y="62" font-size="12" fill="#6a6e73" text-anchor="middle">routing key</text>
+  <rect x="16" y="70" width="130" height="56" rx="6" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5"/>
+  <text x="81.0" y="94.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Your route</text>
+  <text x="81.0" y="111.5" font-size="13" fill="#151515" text-anchor="middle">sends</text>
+  <rect x="372" y="70" width="120" height="56" rx="6" fill="#ffffff" stroke="#8a8d90" stroke-width="1.5"/>
+  <text x="432.0" y="94.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Exchange</text>
+  <text x="432.0" y="111.5" font-size="13" fill="#151515" text-anchor="middle">orders</text>
+  <line x1="148" y1="98" x2="368" y2="98" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <text x="258" y="90" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">eu</text>
+  <rect x="590" y="42" width="140" height="46" rx="6" fill="#ffffff" stroke="#8a8d90" stroke-width="1.5"/>
+  <text x="660.0" y="61.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Queue</text>
+  <text x="660.0" y="78.5" font-size="13" fill="#151515" text-anchor="middle">eu-orders</text>
+  <rect x="590" y="108" width="140" height="46" rx="6" fill="#ffffff" stroke="#8a8d90" stroke-width="1.5"/>
+  <text x="660.0" y="127.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Queue</text>
+  <text x="660.0" y="144.5" font-size="13" fill="#151515" text-anchor="middle">us-orders</text>
+  <line x1="494" y1="92" x2="586" y2="68" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <line x1="494" y1="104" x2="586" y2="128" stroke="#8a8d90" stroke-width="2" marker-end="url(#n)" stroke-dasharray="4 4"/>
+  <text x="540" y="66" font-size="12" fill="#151515" text-anchor="middle">eu</text>
+  <text x="540" y="136" font-size="12" fill="#6a6e73" text-anchor="middle">us</text>
+  <rect x="778" y="42" width="106" height="46" rx="6" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5"/>
+  <text x="831.0" y="61.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Your route</text>
+  <text x="831.0" y="78.5" font-size="13" fill="#151515" text-anchor="middle">receives</text>
+  <line x1="732" y1="65" x2="774" y2="65" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <text x="812" y="112" font-size="12" font-weight="600" fill="#c9190b" text-anchor="end">fails 6 times</text>
+  <line x1="856" y1="90" x2="856" y2="190" stroke="#c9190b" stroke-width="2" marker-end="url(#r)"/>
+  <rect x="740" y="194" width="144" height="50" rx="6" fill="#fdf0ef" stroke="#c9190b" stroke-width="1.5"/>
+  <text x="812.0" y="215.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">No dead letter queue</text>
+  <text x="812.0" y="232.5" font-size="13" fill="#151515" text-anchor="middle">The message is lost</text>
+  <rect x="540" y="194" width="144" height="50" rx="6" fill="#eef7ea" stroke="#3e8635" stroke-width="1.5"/>
+  <text x="612.0" y="215.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Dead letter queue</text>
+  <text x="612.0" y="232.5" font-size="13" fill="#151515" text-anchor="middle">The message is kept</text>
+  <path d="M 820 90 L 820 174 L 612 174 L 612 190" fill="none" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <text x="16" y="206" font-size="12" fill="#151515">You send to an exchange, and not to a queue.</text>
+  <text x="16" y="224" font-size="12" fill="#151515">The exchange gives the message to each queue</text>
+  <text x="16" y="242" font-size="12" fill="#151515">whose routing key is the same.</text>
+</svg>

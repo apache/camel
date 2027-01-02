@@ -675,7 +675,7 @@ YAML::
 ----
 ====
 
-[summary="Routes on one port share a ServerBootstrap; bootstrap, SSL and HTTP pipeline options must be identical, else startup fails; Java, XML, YAML",summary-hash=172b46b9]
+[summary="Routes on one port share a ServerBootstrap; bootstrap, SSL and HTTP pipeline options must be identical, else startup fails; Java, XML, YAML",summary-hash=c92f0c28]
 === Using multiple routes with same port
 
 In the same CamelContext you can have multiple
@@ -731,20 +731,22 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="netty-http:http://0.0.0.0:{{port}}/foo"/>
-  <to uri="mock:foo"/>
-  <transform>
-    <constant>Bye World</constant>
-  </transform>
-</route>
-<route>
-  <from uri="netty-http:http://0.0.0.0:{{port}}/bar"/>
-  <to uri="mock:bar"/>
-  <transform>
-    <constant>Bye Camel</constant>
-  </transform>
-</route>
+<routes>
+  <route>
+    <from uri="netty-http:http://0.0.0.0:{{port}}/foo"/>
+    <to uri="mock:foo"/>
+    <transform>
+      <constant>Bye World</constant>
+    </transform>
+  </route>
+  <route>
+    <from uri="netty-http:http://0.0.0.0:{{port}}/bar"/>
+    <to uri="mock:bar"/>
+    <transform>
+      <constant>Bye Camel</constant>
+    </transform>
+  </route>
+</routes>
 ----
 
 YAML::
@@ -796,7 +798,7 @@ from("netty-http:http://0.0.0.0:{{port}}/bar?ssl=true")
   .transform().constant("Bye Camel");
 ----
 
-[summary="A NettyServerBootstrapConfiguration bean (backlog, connectionTimeout, workerCount) shared via bootstrapConfiguration=#bean; Java, XML, YAML",summary-hash=eef60e10]
+[summary="A NettyServerBootstrapConfiguration bean (backlog, connectionTimeout, workerCount) shared via bootstrapConfiguration=#bean; Java, XML, YAML",summary-hash=6cb1d49b]
 === Reusing the same server bootstrap configuration with multiple routes
 
 By configuring the common server bootstrap option in a single instance
@@ -838,20 +840,20 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="netty-http:http://0.0.0.0:{{port}}/foo?bootstrapConfiguration=#nettyHttpBootstrapOptions"/>
-  <to uri="direct:foo"/>
-</route>
-
-<route>
-  <from uri="netty-http:http://0.0.0.0:{{port}}/bar?bootstrapConfiguration=#nettyHttpBootstrapOptions"/>
-  <to uri="direct:bar"/>
-</route>
-
-<route>
-  <from uri="netty-http:http://0.0.0.0:{{port}}/beer?bootstrapConfiguration=#nettyHttpBootstrapOptions"/>
-  <to uri="direct:beer"/>
-</route>
+<routes>
+  <route>
+    <from uri="netty-http:http://0.0.0.0:{{port}}/foo?bootstrapConfiguration=#nettyHttpBootstrapOptions"/>
+    <to uri="direct:foo"/>
+  </route>
+  <route>
+    <from uri="netty-http:http://0.0.0.0:{{port}}/bar?bootstrapConfiguration=#nettyHttpBootstrapOptions"/>
+    <to uri="direct:bar"/>
+  </route>
+  <route>
+    <from uri="netty-http:http://0.0.0.0:{{port}}/beer?bootstrapConfiguration=#nettyHttpBootstrapOptions"/>
+    <to uri="direct:beer"/>
+  </route>
+</routes>
 ----
 
 YAML::

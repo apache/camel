@@ -16,17 +16,27 @@
  */
 package org.apache.camel.component.mail;
 
+import java.util.Enumeration;
 import java.util.Iterator;
 import java.util.Properties;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 
+import jakarta.activation.DataHandler;
 import jakarta.mail.Address;
+import jakarta.mail.Header;
 import jakarta.mail.Message;
+import jakarta.mail.MessagingException;
 import jakarta.mail.Session;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
 
 import org.apache.camel.Endpoint;
 import org.apache.camel.Exchange;
+import org.apache.camel.attachment.AttachmentMessage;
+import org.apache.camel.attachment.DefaultAttachmentMessage;
+import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.support.ObjectHelper;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.apache.camel.test.junit6.TestSupport;
@@ -35,8 +45,10 @@ import org.junit.jupiter.api.Test;
 
 import static org.apache.camel.test.junit6.TestSupport.assertIsInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 public class MailMessageTest extends CamelTestSupport {
     private Session mailSession;
@@ -116,6 +128,120 @@ public class MailMessageTest extends CamelTestSupport {
 
         in.setBody("Bye World");
         assertEquals("Bye World", in.copy().getBody());
+    }
+
+    @Test
+    public void testMulticastOfRawMessageKeepsChangesOfRoute() throws Exception {
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:multicast")
+                        .setHeader("foo", constant("bar"))
+                        .removeHeader("Subject")
+                        .process(e -> e.getIn(AttachmentMessage.class)
+                                .addAttachment("note.txt", new DataHandler("Hello note", "text/plain")))
+                        .multicast().to("direct:first", "mock:second");
+
+                from("direct:first").setHeader("branch", constant("first")).to("mock:first");
+            }
+        });
+        mimeMessage.setSubject("Camel rocks");
+        mimeMessage.setFrom(new InternetAddress("frank@localhost"));
+
+        MockEndpoint first = getMockEndpoint("mock:first");
+        MockEndpoint second = getMockEndpoint("mock:second");
+        first.expectedMessageCount(1);
+        second.expectedMessageCount(1);
+        template.send("direct:multicast", createRawMessage(mimeMessage).getExchange());
+        MockEndpoint.assertIsSatisfied(context);
+
+        for (MockEndpoint mock : new MockEndpoint[] { first, second }) {
+            Exchange exchange = mock.getReceivedExchanges().get(0);
+            assertEquals("bar", exchange.getIn().getHeader("foo"));
+            assertNull(exchange.getIn().getHeader("Subject"));
+            assertEquals("frank@localhost", exchange.getIn().getHeader("From"));
+            assertNotNull(exchange.getIn(AttachmentMessage.class).getAttachment("note.txt"));
+            assertSame(mimeMessage, exchange.getIn().getBody());
+        }
+        assertNull(second.getReceivedExchanges().get(0).getIn().getHeader("branch"));
+    }
+
+    @Test
+    public void testHeadersOfRawMessageAreCopied() throws Exception {
+        mimeMessage.setSubject("Camel rocks");
+        MailMessage in = createRawMessage(mimeMessage);
+        in.setHeader("foo", "bar");
+        in.removeHeader("Subject");
+
+        MailMessage copy = in.copy();
+        assertEquals("bar", copy.getHeader("foo"));
+        assertNull(copy.getHeader("Subject"));
+
+        // the headers are not shared
+        copy.setHeader("foo", "copy");
+        in.setHeader("other", "original");
+        assertEquals("bar", in.getHeader("foo"));
+        assertNull(copy.getHeader("other"));
+
+        in.removeHeaders("*");
+        assertFalse(in.copy().hasHeaders());
+    }
+
+    @Test
+    public void testAttachmentsOfRawMessageAreCopied() {
+        MailMessage in = createRawMessage(mimeMessage);
+        AttachmentMessage attachments = in.getExchange().getIn(AttachmentMessage.class);
+        attachments.addAttachment("one.txt", new DataHandler("one", "text/plain"));
+
+        AttachmentMessage copy = new DefaultAttachmentMessage(in.copy());
+        assertEquals(Set.of("one.txt"), copy.getAttachmentNames());
+
+        // the attachments are not shared
+        copy.addAttachment("two.txt", new DataHandler("two", "text/plain"));
+        assertEquals(Set.of("one.txt"), attachments.getAttachmentNames());
+    }
+
+    @Test
+    public void testCopyOfRawMessageDoesNotReadMail() throws Exception {
+        AtomicInteger headerReads = new AtomicInteger();
+        AtomicInteger contentReads = new AtomicInteger();
+        MimeMessage mail = new MimeMessage(mailSession) {
+            @Override
+            public Enumeration<Header> getAllHeaders() throws MessagingException {
+                headerReads.incrementAndGet();
+                return super.getAllHeaders();
+            }
+
+            @Override
+            public synchronized DataHandler getDataHandler() throws MessagingException {
+                // also used by getContent and getInputStream
+                contentReads.incrementAndGet();
+                return super.getDataHandler();
+            }
+        };
+        mail.setSubject("Camel rocks");
+        mail.setText(body);
+        MailMessage in = createRawMessage(mail);
+
+        // the headers are not in use yet, so they are left to be read on demand
+        MailMessage copy = in.copy();
+        assertEquals(0, headerReads.get());
+        assertEquals("Camel rocks", copy.getHeader("Subject"));
+
+        in.setHeader("foo", "bar");
+        int reads = headerReads.get();
+        copy = in.copy();
+        assertEquals("bar", copy.getHeader("foo"));
+        assertEquals("Camel rocks", copy.getHeader("Subject"));
+        assertEquals(reads, headerReads.get());
+
+        assertSame(mail, copy.getBody());
+        assertEquals(0, contentReads.get());
+    }
+
+    private MailMessage createRawMessage(MimeMessage mail) {
+        MailEndpoint raw = checkEndpoint("pop3://someone@myhost:30/subject?mapMailMessage=false");
+        return (MailMessage) raw.createExchange(mail).getIn();
     }
 
     @Override

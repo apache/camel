@@ -148,6 +148,15 @@ It provides visual design, AI-assisted development, a deployment control plane,
 and enterprise features including authentication, monitoring, observability, and API gateway capabilities.
 
 
+== https://ulissy.app[Ulissy]
+
+https://ulissy.app[Ulissy] is a company based in Rome, Italy. It designs and builds integrations with Apache Camel
+and Quarkus for water utilities and other regulated sectors, in English and Italian.
+It also develops https://ulissy.app/portolano/[Portolano], a control plane for APIs, MCP servers, AI agents and
+integrations, where Camel routes register themselves with their OpenAPI document, owner and metrics.
+Ulissy offers support, integration and hosting for Portolano.
+
+
 [summary="London consultancy: migrations from MuleSoft, Boomi, BizTalk, webMethods and TIBCO to Camel; managed support and training",summary-hash=b4fdeaca]
 == https://www.xagrose.com/apache-camel/[Xagrose]
 

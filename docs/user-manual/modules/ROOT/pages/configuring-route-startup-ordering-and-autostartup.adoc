@@ -4,9 +4,8 @@
 
 When Camel starts, it starts all routes, in the order in which they are defined. You can change both: which routes start, and in which order.
 
-[[_auto_startup]]
 [summary="autoStartup=false for one route, a pattern of routes, or all routes; with a property placeholder to decide it in the configuration",summary-hash=d60e8b94]
-== Do Not Start a Route
+== [[_auto_startup]]Do Not Start a Route
 
 A route with `autoStartup` set to `false` does not start with Camel. You start it later, when you need it:
 
@@ -60,9 +59,8 @@ YAML::
   one that has `autoStartup` set to `true`.
 |===
 
-[[_auto_startup_per_route_level]]
 [summary="Start a route later: camel cmd start-route, RouteController in Java, the controlbus component, JMX",summary-hash=9165c205]
-=== Start It Later
+=== [[_auto_startup_per_route_level]]Start It Later
 
 [cols="1,3",options="header"]
 |===
@@ -83,9 +81,8 @@ YAML::
 
 To start and stop a route at certain times, use a xref:route-policy.adoc[route policy].
 
-[[_shutting_down_routes]]
-[summary="startupOrder: the lowest number starts first and stops last; numbers must be unique; routes without one get 1000 and up",summary-hash=a92b8217]
-== [[_configuring_starting_order_for_routes]][[_why_do_you_want_to_control_the_starting_order]][[_startup_ordering_example]][[_using_startorder_together_with_non_startorder]]The Order of the Routes
+[summary="startupOrder: the lowest number starts first and stops last; numbers must be unique; routes without one get 1000 and up",summary-hash=9603974a]
+== [[_shutting_down_routes]][[_configuring_starting_order_for_routes]][[_why_do_you_want_to_control_the_starting_order]][[_startup_ordering_example]][[_using_startorder_together_with_non_startorder]]The Order of the Routes
 
 Set `startupOrder` when a route needs another one that must run first. The lowest number starts first. Here, `seda:foo` can take
 messages before the route that sends them starts:
@@ -108,15 +105,16 @@ XML::
 +
 [source,xml]
 ----
-<route startupOrder="1">
-    <from uri="seda:foo"/>
-    <to uri="mock:result"/>
-</route>
-
-<route startupOrder="2">
-    <from uri="direct:start"/>
-    <to uri="seda:foo"/>
-</route>
+<routes>
+  <route startupOrder="1">
+      <from uri="seda:foo"/>
+      <to uri="mock:result"/>
+  </route>
+  <route startupOrder="2">
+      <from uri="direct:start"/>
+      <to uri="seda:foo"/>
+  </route>
+</routes>
 ----
 
 YAML::
@@ -146,9 +144,8 @@ Camel stops the routes in the reverse order, see xref:graceful-shutdown.adoc[Gra
 * They do not have to follow each other: 100, 200 and 205 are fine, and leave space for more.
 * You only need a number for the routes where the order matters. The others get 1000, 1001 and so on, so they start after yours.
 
-[[_configuring_routes_to_start_up_last]]
-[summary="A number above 10000 starts a route after those without startupOrder",summary-hash=0912194d]
-=== Start a Route Last
+[summary="A number above 10000 starts a route after those without startupOrder",summary-hash=407cd1d4]
+=== [[_configuring_routes_to_start_up_last]]Start a Route Last
 
 To start a route after all those without a number, use a high one, from 10000:
 
@@ -172,25 +169,24 @@ XML::
 +
 [source,xml]
 ----
-    <route>
-        <from uri="direct:start"/>
-        <to uri="seda:foo"/>
-    </route>
-
-    <route startupOrder="1">
-        <from uri="seda:foo"/>
-        <to uri="mock:result"/>
-    </route>
-
-    <route startupOrder="12345">
-        <from uri="direct:bar"/>
-        <to uri="seda:bar"/>
-    </route>
-
-    <route>
-        <from uri="seda:bar"/>
-        <to uri="mock:other"/>
-    </route>
+<routes>
+      <route>
+          <from uri="direct:start"/>
+          <to uri="seda:foo"/>
+      </route>
+      <route startupOrder="1">
+          <from uri="seda:foo"/>
+          <to uri="mock:result"/>
+      </route>
+      <route startupOrder="12345">
+          <from uri="direct:bar"/>
+          <to uri="seda:bar"/>
+      </route>
+      <route>
+          <from uri="seda:bar"/>
+          <to uri="mock:other"/>
+      </route>
+</routes>
 ----
 
 YAML::

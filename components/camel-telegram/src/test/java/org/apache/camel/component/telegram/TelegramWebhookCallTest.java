@@ -18,6 +18,7 @@ package org.apache.camel.component.telegram;
 
 import java.io.InputStream;
 
+import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.RoutesBuilder;
 import org.apache.camel.builder.RouteBuilder;
@@ -92,7 +93,7 @@ public class TelegramWebhookCallTest extends TelegramTestSupport {
         String url = config.computeFullExternalUrl();
 
         try (InputStream content = getClass().getClassLoader().getResourceAsStream("messages/webhook-call.json")) {
-            return template().request("netty-http:" + url + "?throwExceptionOnFailure=false", exchange -> {
+            return template().request(url + "?throwExceptionOnFailure=false", exchange -> {
                 exchange.getIn().setBody(content);
                 exchange.getIn().setHeader(Exchange.CONTENT_TYPE, "application/json");
                 if (secretToken != null) {
@@ -100,6 +101,13 @@ public class TelegramWebhookCallTest extends TelegramTestSupport {
                 }
             });
         }
+    }
+
+    @Override
+    protected CamelContext createCamelContext() throws Exception {
+        CamelContext context = super.createCamelContext();
+        startHttpServer(context, port.getPort());
+        return context;
     }
 
     @Override

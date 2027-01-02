@@ -42,6 +42,24 @@ public class AwsSqsSpanDecoratorTest {
     }
 
     @Test
+    public void testGetDestination() {
+        Endpoint endpoint = Mockito.mock(Endpoint.class);
+        Exchange exchange = Mockito.mock(Exchange.class);
+        Message message = Mockito.mock(Message.class);
+
+        Mockito.when(endpoint.getEndpointUri()).thenReturn("aws2-sqs://myQueue?region=eu-west-1");
+        Mockito.when(exchange.getIn()).thenReturn(message);
+
+        AbstractMessagingSpanDecorator decorator = new AwsSqsSpanDecorator();
+
+        assertEquals("myQueue", decorator.getDestination(exchange, endpoint));
+
+        Mockito.when(message.getHeader(AwsSqsSpanDecorator.OVERRIDE_QUEUE_NAME, String.class)).thenReturn("otherQueue");
+
+        assertEquals("otherQueue", decorator.getDestination(exchange, endpoint));
+    }
+
+    @Test
     public void testPre() {
         String md5OfBody = "098f6bcd4621d373cade4e832627b4f6";
         String receiptHandle = "MbZj6wDWli+JvwwJaBV+3dcjk2YW2vA3";

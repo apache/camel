@@ -16,17 +16,19 @@
  */
 package org.apache.camel.component.telegram;
 
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 
+import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.telegram.model.WebhookResult;
 import org.apache.camel.component.telegram.util.TelegramTestSupport;
 import org.apache.camel.component.telegram.util.TelegramTestUtil;
 import org.apache.camel.impl.DefaultCamelContext;
-import org.apache.camel.test.AvailablePortFinder;
 import org.junit.jupiter.api.Test;
 
 import static org.awaitility.Awaitility.await;
@@ -93,13 +95,14 @@ class TelegramWebhookSecretTokenTest extends TelegramTestSupport {
         String response = TelegramTestUtil.serialize(result);
 
         try (DefaultCamelContext mockContext = new DefaultCamelContext()) {
+            startHttpServer(mockContext, port.getPort());
             mockContext.addRoutes(new RouteBuilder() {
                 @Override
                 public void configure() {
-                    String api = "netty-http:http://localhost:" + port.getPort() + "/botmock-token/";
+                    String api = "platform-http:/botmock-token/";
                     from(api + "setWebhook?httpMethodRestrict=GET")
-                            .process(exchange -> setWebhookQueries
-                                    .add(exchange.getIn().getHeader(Exchange.HTTP_QUERY, String.class)))
+                            .process(exchange -> setWebhookQueries.add(URLDecoder.decode(
+                                    exchange.getIn().getHeader(Exchange.HTTP_QUERY, String.class), StandardCharsets.UTF_8)))
                             .setBody(constant(response));
                     from(api + "deleteWebhook?httpMethodRestrict=GET")
                             .setBody(constant(response));
@@ -110,10 +113,6 @@ class TelegramWebhookSecretTokenTest extends TelegramTestSupport {
             context().addRoutes(new RouteBuilder() {
                 @Override
                 public void configure() {
-                    restConfiguration()
-                            .host("localhost")
-                            .port(AvailablePortFinder.getNextAvailable());
-
                     from(webhookUri).to("mock:endpoint");
                 }
             });
@@ -123,6 +122,14 @@ class TelegramWebhookSecretTokenTest extends TelegramTestSupport {
         }
         assertEquals(1, setWebhookQueries.size());
         return setWebhookQueries.get(0);
+    }
+
+    @Override
+    protected CamelContext createCamelContext() throws Exception {
+        CamelContext context = super.createCamelContext();
+        // the server of the webhook, while the mock API runs in a context of its own
+        startHttpServer(context, 0);
+        return context;
     }
 
     @Override

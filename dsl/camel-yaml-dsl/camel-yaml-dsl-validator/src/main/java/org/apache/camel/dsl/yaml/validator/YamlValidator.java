@@ -2114,6 +2114,9 @@ public class YamlValidator {
             return null;
         }
         String head = uri.indexOf('?') > 0 ? uri.substring(0, uri.indexOf('?')) : uri;
+        if (PARAMETERS_IN_PATH.equals(component) && head.indexOf('(') > 0) {
+            head = head.substring(0, head.indexOf('('));
+        }
         int start = head.indexOf("${");
         if (start < 0) {
             return null;
@@ -2131,6 +2134,13 @@ public class YamlValidator {
      * (CAMEL-24918).
      */
     private static final Set<String> SCRIPT_PATH = Set.of("language");
+
+    /**
+     * The one component with the parameters of a method in its path, which it evaluates for each message:
+     * mybatis-bean:OrderMapper:rename(${header.id}, ${body}). The name of the method is not evaluated, so the path
+     * option cannot have supportSimpleExpression in the catalog: toD would leave it alone too.
+     */
+    private static final String PARAMETERS_IN_PATH = "mybatis-bean";
 
     /**
      * Whether the component evaluates its path for each message, which its catalog metadata says: an expression is then

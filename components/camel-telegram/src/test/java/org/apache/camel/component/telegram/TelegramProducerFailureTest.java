@@ -285,8 +285,7 @@ class TelegramProducerFailureTest extends TelegramTestSupport {
                 new RouteBuilder() {
                     @Override
                     public void configure() {
-                        from("netty-http:http://localhost:" + port.getPort()
-                             + "/botmock-token/sendVenue?httpMethodRestrict=POST&" + TelegramMockRoutes.CONSUMER_OPTIONS)
+                        from("platform-http:/botmock-token/sendVenue?httpMethodRestrict=POST")
                                 .process(venueApi);
 
                         from("direct:telegram")

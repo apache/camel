@@ -179,6 +179,7 @@ public class DataLakeExchangeHeaders {
         return getObjectFromHeaders(exchange, DataLakeConstants.FILE_DIR, String.class);
     }
 
+    @Deprecated(since = "4.25.0")
     public static AccessTier getAccessTierFromHeaders(final Exchange exchange) {
         return getObjectFromHeaders(exchange, DataLakeConstants.ACCESS_TIER, AccessTier.class);
     }
@@ -424,6 +425,7 @@ public class DataLakeExchangeHeaders {
         return this;
     }
 
+    @Deprecated(since = "4.25.0")
     public DataLakeExchangeHeaders fileClient(final DataLakeFileClient fileClient) {
         headers.put(DataLakeConstants.FILE_CLIENT, fileClient);
         return this;

@@ -4,7 +4,7 @@
     "name": "aws2-timestream",
     "title": "AWS Timestream",
     "description": "Write records to and query the time-series data of Amazon Timestream for LiveAnalytics, and manage its databases, tables, batch load tasks and scheduled queries.",
-    "deprecated": false,
+    "deprecated": true,
     "firstVersion": "4.1.0",
     "label": "cloud,database",
     "javaType": "org.apache.camel.component.aws2.timestream.Timestream2Component",

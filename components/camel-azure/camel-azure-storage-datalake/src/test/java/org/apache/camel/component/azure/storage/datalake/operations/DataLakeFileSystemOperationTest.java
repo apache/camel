@@ -22,15 +22,19 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import com.azure.core.http.HttpHeaders;
+import com.azure.storage.file.datalake.models.DataLakeRequestConditions;
 import com.azure.storage.file.datalake.models.PathItem;
+import org.apache.camel.Exchange;
 import org.apache.camel.component.azure.storage.datalake.DataLakeConfiguration;
 import org.apache.camel.component.azure.storage.datalake.DataLakeConstants;
 import org.apache.camel.component.azure.storage.datalake.client.DataLakeFileSystemClientWrapper;
+import org.apache.camel.support.DefaultExchange;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -38,6 +42,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -79,6 +84,20 @@ public class DataLakeFileSystemOperationTest extends CamelTestSupport {
         assertNotNull(response);
         assertNotNull(response.getHeaders().get(DataLakeConstants.RAW_HTTP_HEADERS));
         assertTrue((boolean) response.getBody());
+    }
+
+    @Test
+    void testDeleteFileSystemUsesLeaseIdHeader() {
+        when(client.deleteFileSystem(any(), any()))
+                .thenReturn(deleteFileSystemHeaderMock());
+        final Exchange exchange = new DefaultExchange(context);
+        exchange.getIn().setHeader(DataLakeConstants.LEASE_ID, "fs-lease-1");
+
+        new DataLakeFileSystemOperations(configuration, client).deleteFileSystem(exchange);
+
+        final ArgumentCaptor<DataLakeRequestConditions> captor = ArgumentCaptor.forClass(DataLakeRequestConditions.class);
+        verify(client).deleteFileSystem(captor.capture(), any());
+        assertEquals("fs-lease-1", captor.getValue().getLeaseId());
     }
 
     @Test

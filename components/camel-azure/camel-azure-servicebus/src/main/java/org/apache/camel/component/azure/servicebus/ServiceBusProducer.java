@@ -24,7 +24,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
 import com.azure.core.util.BinaryData;
@@ -125,20 +124,12 @@ public class ServiceBusProducer extends DefaultProducer {
         operationsToExecute.put(operation, fn);
     }
 
-    @SuppressWarnings("unchecked")
     private Consumer<Exchange> sendMessages() {
         return (exchange) -> {
             final Object inputBody = exchange.getMessage().getBody();
-            Map<String, Object> applicationProperties
-                    = exchange.getMessage().getHeader(ServiceBusConstants.APPLICATION_PROPERTIES, Map.class);
-            if (applicationProperties == null) {
-                applicationProperties = new HashMap<>();
-            } else {
-                applicationProperties = new HashMap<>(applicationProperties);
-            }
-            propagateHeaders(exchange, applicationProperties);
+            final Map<String, Object> applicationProperties = createApplicationProperties(exchange);
             final String correlationId = exchange.getMessage().getHeader(ServiceBusConstants.CORRELATION_ID, String.class);
-            final String sessionId = getConfiguration().getSessionId();
+            final String sessionId = configurationOptionsProxy.getSessionId(exchange);
 
             if (inputBody instanceof Iterable<?>) {
                 serviceBusSenderOperations.sendMessages(convertBodyToList((Iterable<?>) inputBody),
@@ -158,23 +149,16 @@ public class ServiceBusProducer extends DefaultProducer {
         };
     }
 
-    @SuppressWarnings("unchecked")
     private Consumer<Exchange> scheduleMessages() {
         return (exchange) -> {
             final Object inputBody = exchange.getMessage().getBody();
-            Map<String, Object> applicationProperties
-                    = exchange.getMessage().getHeader(ServiceBusConstants.APPLICATION_PROPERTIES, Map.class);
-            if (applicationProperties == null) {
-                applicationProperties = new HashMap<>();
-            } else {
-                applicationProperties = new HashMap<>(applicationProperties);
-            }
-            propagateHeaders(exchange, applicationProperties);
+            final Map<String, Object> applicationProperties = createApplicationProperties(exchange);
             final String correlationId = exchange.getMessage().getHeader(ServiceBusConstants.CORRELATION_ID, String.class);
-            final String sessionId = getConfiguration().getSessionId();
+            final String sessionId = configurationOptionsProxy.getSessionId(exchange);
 
+            final List<Long> sequenceNumbers;
             if (inputBody instanceof Iterable<?>) {
-                serviceBusSenderOperations.scheduleMessages(convertBodyToList((Iterable<?>) inputBody),
+                sequenceNumbers = serviceBusSenderOperations.scheduleMessages(convertBodyToList((Iterable<?>) inputBody),
                         configurationOptionsProxy.getScheduledEnqueueTime(exchange),
                         configurationOptionsProxy.getServiceBusTransactionContext(exchange),
                         applicationProperties,
@@ -184,13 +168,14 @@ public class ServiceBusProducer extends DefaultProducer {
                 Object convertedBody = inputBody instanceof BinaryData ? inputBody
                         : getConfiguration().isBinary() ? convertBodyToBinary(exchange)
                         : exchange.getMessage().getBody(String.class);
-                serviceBusSenderOperations.scheduleMessages(convertedBody,
+                sequenceNumbers = serviceBusSenderOperations.scheduleMessages(convertedBody,
                         configurationOptionsProxy.getScheduledEnqueueTime(exchange),
                         configurationOptionsProxy.getServiceBusTransactionContext(exchange),
                         applicationProperties,
                         correlationId,
                         sessionId);
             }
+            exchange.getMessage().setHeader(ServiceBusConstants.SCHEDULED_SEQUENCE_NUMBERS, sequenceNumbers);
         };
     }
 
@@ -230,12 +215,30 @@ public class ServiceBusProducer extends DefaultProducer {
         }
     }
 
-    private void propagateHeaders(Exchange exchange, Map<String, Object> applicationProperties) {
+    @SuppressWarnings("unchecked")
+    private Map<String, Object> createApplicationProperties(Exchange exchange) {
         final HeaderFilterStrategy headerFilterStrategy = getConfiguration().getHeaderFilterStrategy();
-        applicationProperties.putAll(
-                exchange.getMessage().getHeaders().entrySet().stream()
-                        .filter(entry -> !headerFilterStrategy.applyFilterToCamelHeaders(entry.getKey(), entry.getValue(),
-                                exchange))
-                        .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)));
+        final Map<String, Object> answer = new HashMap<>();
+
+        final Map<String, Object> applicationProperties
+                = exchange.getMessage().getHeader(ServiceBusConstants.APPLICATION_PROPERTIES, Map.class);
+        if (applicationProperties != null) {
+            applicationProperties.forEach((name, value) -> {
+                final boolean filtered = headerFilterStrategy instanceof ServiceBusHeaderFilterStrategy strategy
+                        ? strategy.applyFilterToApplicationProperties(name, value, exchange)
+                        : headerFilterStrategy.applyFilterToCamelHeaders(name, value, exchange);
+                if (!filtered) {
+                    answer.put(name, value);
+                }
+            });
+        }
+
+        // the headers replace an entry of the same name
+        exchange.getMessage().getHeaders().forEach((name, value) -> {
+            if (!headerFilterStrategy.applyFilterToCamelHeaders(name, value, exchange)) {
+                answer.put(name, value);
+            }
+        });
+        return answer;
     }
 }

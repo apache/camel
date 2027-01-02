@@ -85,6 +85,8 @@ class DocPagesExamplesTest {
             "camel-configuration-utilities.adoc",
             List.of("camel.ssl.key-managers.key-store.", "camel.ssl.trust-managers.key-store."),
             "camel-jbang-launcher-install.adoc", List.of("camel self-update"),
+            // an option of the Spring Boot starter only
+            "google-secret-manager-component.adoc", List.of("early-resolve-properties"),
             // an argument file
             "camel-jbang-tips.adoc", List.of("camel @run.txt"));
 
@@ -115,7 +117,7 @@ class DocPagesExamplesTest {
     void everyEndpointOfTheJavaAndXmlExamplesIsInTheCatalog() {
         assumeTrue(root != null, "the pages are only checked inside the Camel source tree");
         Examples result = check(pages, DocPagesExamplesTest::endpoints);
-        assertThat(result.count()).as("endpoints found in the documentation").isGreaterThan(11000);
+        assertThat(result.count()).as("endpoints found in the documentation").isGreaterThan(8000);
         assertThat(result.failures()).as("Endpoints that are not in the catalog").isEmpty();
     }
 

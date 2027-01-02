@@ -1,0 +1,127 @@
+= SQL - Connections
+:tabs-sync-option:
+
+xref:ROOT:sql-component.adoc[Back to SQL Component]
+
+Connection pools, a database that does not answer, another database for each message, and passwords that change.
+
+[summary="HikariDataSource as a bean with jdbcUrl, username, password and maximumPoolSize; Spring Boot and Quarkus have a pool",summary-hash=3cdf7d7a]
+== A Connection Pool
+
+A new connection takes time. A pool keeps some open, and your routes share them. Spring Boot and Quarkus have a pool by default. For Camel Main, add the library `com.zaxxer:HikariCP`, and this bean:
+
+[source,properties]
+----
+camel.beans.shopDb=#class:com.zaxxer.hikari.HikariDataSource
+camel.beans.shopDb.jdbcUrl=jdbc:postgresql://localhost:5432/postgres
+camel.beans.shopDb.username=test
+camel.beans.shopDb.password=test
+camel.beans.shopDb.maximumPoolSize=10
+----
+
+The pool must have a connection for each message that uses the database at the same time. `camel get datasource` shows how many are in use.
+
+[summary="No timeout by default: socketTimeout of the JDBC driver, pool validation, initializationFailTimeout, healthCheckMaxPollDuration",summary-hash=0de80bb1]
+== [[_noticing_a_dead_or_silent_database]]When the Database Does Not Answer
+
+WARNING: By default, most JDBC drivers wait for ever. When the network between your application and the database is lost, a route can hang without an error, and the health check stays `UP`.
+
+Set a timeout in the address of the database, such as `jdbc:postgresql://db:5432/orders?socketTimeout=30`. It must be longer than your slowest statement. After the timeout, the step fails, and the error handler can try again. A consumer tries again at its next poll.
+
+[cols="2,2,1",options="header"]
+|===
+| Driver | Property | Unit
+
+| PostgreSQL (pgjdbc) | `socketTimeout` | seconds
+| MySQL Connector/J | `socketTimeout` | milliseconds
+| MariaDB Connector/J | `socketTimeout` | milliseconds
+| Microsoft SQL Server (mssql-jdbc) | `socketTimeout` | milliseconds
+| Oracle (thin driver) | `oracle.jdbc.ReadTimeout` | milliseconds
+|===
+
+You can also set it in the pool:
+
+[cols="1,3",options="header"]
+|===
+| Pool | Property
+| Spring Boot with HikariCP | `spring.datasource.hikari.data-source-properties.socketTimeout=30`
+| Quarkus 3.36 or later | `quarkus.datasource.jdbc.read-timeout=30S`, for all databases
+| Older Quarkus | `quarkus.datasource.jdbc.additional-jdbc-properties.socketTimeout=30`, here for PostgreSQL
+|===
+
+To see in the health check that a poll hangs, set `healthCheckMaxPollDuration=10m` on the consumer. See xref:manual::health-check.adoc#_detecting_a_poll_that_hangs[Detecting a poll that hangs].
+
+[summary="HikariCP and Agroal on Quarkus drop broken connections; Agroal alone needs a validator and an exception sorter; SingleConnectionDataSource never recovers",summary-hash=32202c7b]
+=== Broken Connections
+
+After such an error, the connection is broken, and the pool must not use it again:
+
+[cols="1,3",options="header"]
+|===
+| Pool | What it does
+| HikariCP | Tests a connection that was not used for more than 500 ms, and drops it after a connection error. You need to do nothing
+| Agroal on Quarkus | Tests the connections every 2 minutes, and drops them after a connection error. It waits 5 seconds for a free one
+| Agroal without Quarkus | Nothing. A broken connection is used again, and it waits for ever for a free one. Set it up as below
+| `SingleConnectionDataSource` of Spring | It never makes a new connection. Use it only for tests
+|===
+
+._Java-only: an Agroal pool that drops broken PostgreSQL connections_
+[source,java]
+----
+AgroalDataSource ds = AgroalDataSource.from(new AgroalDataSourceConfigurationSupplier()
+        .connectionPoolConfiguration(pool -> pool
+                .maxSize(10)
+                .acquisitionTimeout(Duration.ofSeconds(5))
+                .connectionValidator(ConnectionValidator.defaultValidatorWithTimeout(5))
+                .validationTimeout(Duration.ofMinutes(1)) // interval of the background validation
+                .exceptionSorter(new PostgreSQLExceptionSorter())
+                .connectionFactoryConfiguration(cf -> cf
+                        .jdbcUrl("jdbc:postgresql://db:5432/orders")
+                        .jdbcProperty("socketTimeout", "30")
+                        .principal(new NamePrincipal("app"))
+                        .credential(new SimplePassword("secret")))));
+----
+
+[summary="HikariDataSource constructor fails when the database is down; initializationFailTimeout=-1",summary-hash=0994021d]
+=== The Database Is Down When You Start
+
+With `new HikariDataSource(config)`, the application does not start when the database is down. Set `initializationFailTimeout` to `-1`, or use the constructor without arguments and the setters, as Spring Boot and `camel.beans` do. Then the pool connects when it is needed, and a consumer polls again until the database is there.
+
+[summary="The header CamelSqlDataSource with a DataSource object; remove it afterwards",summary-hash=3cd0619d]
+== [[_using_another_database_datasource]]Another Database for Each Message
+
+The option `dataSource=#shopDb` chooses the database for an endpoint. To choose it for each message, put the `DataSource` in the header `CamelSqlDataSource`:
+
+._Java-only: the header has the `DataSource` as an object_
+[source,java]
+----
+from("direct:report")
+    .process(e -> {
+        String name = e.getMessage().getHeader("country", String.class).equals("dk") ? "danishDb" : "otherDb";
+        DataSource db = e.getContext().getRegistry().lookupByNameAndType(name, DataSource.class);
+        e.getMessage().setHeader("CamelSqlDataSource", db);
+    })
+    .to("sql:SELECT count(*) FROM orders?outputType=SelectOne")
+    .removeHeader("CamelSqlDataSource");
+----
+
+Remove the header afterwards. Otherwise the next SQL step uses it too.
+
+[summary="When a context is reloaded, connections of HikariCP and Agroal are closed; the pool must fetch the new password itself; native mode; camel.component.sql placeholders",summary-hash=4c475b5a]
+== [[_secret_rotation]]When the Password Changes
+
+When a xref:manual::vaults.adoc[vault] has a new password, Camel can reload. The SQL component then closes the connections of its pools, and of the pools that its endpoints use. The pools open new ones.
+
+WARNING: Camel does not give the new password to the pool. With a fixed password in the configuration, such as `spring.datasource.password`, the pool uses the old one again. You need a pool that asks for the password itself, such as with a `HikariCredentialsProvider` (HikariCP 7.0 or later) or the secrets plugin of the AWS JDBC driver.
+
+* *It works with* HikariCP and Agroal. Other pools replace their connections when they expire.
+* *Every reload closes the connections*, also one with `camel cmd reload` or JMX. This also affects other parts of your application that use the same pool.
+* *With a placeholder in a `camel.component.sql` option*, a reload makes a new component. Then only the `dataSource` of the component is done, and not the ones of the endpoints.
+* *In native mode*, register these methods for reflection: `HikariDataSource.getHikariPoolMXBean()`, `HikariPoolMXBean.softEvictConnections()` and `AgroalDataSource.flush(FlushMode)`.
+
+xref:ROOT:sql-stored-component.adoc[SQL Stored] does the same.
+
+[summary="The sql properties function reads placeholders from a table, camel.vault.sql options; no refresh",summary-hash=ca7af5d6]
+== [[_reading_secrets_from_a_database_table]]Secrets from a Table
+
+A placeholder such as `+{{sql:dbPassword}}+` reads its value from a table. Set it up with the options `camel.vault.sql.*`, see xref:manual::vaults.adoc[Vaults]. Camel does not notice when a value in this table changes.

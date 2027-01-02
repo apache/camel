@@ -60,9 +60,9 @@ public class RestConfigurationProperties extends RestConfiguration implements Bo
     // --------------------------------------------------------------
 
     /**
-     * The Camel component that hosts the REST services (the REST consumer), such as platform-http, netty-http, jetty,
-     * servlet or undertow. When not set, Camel looks up a component that supports the Rest DSL in the registry or on
-     * the classpath.
+     * The Camel component that hosts the REST services (the REST consumer), such as platform-http, servlet, jetty or
+     * undertow. When not set, Camel looks up a component that supports the Rest DSL in the registry or on the
+     * classpath.
      */
     public RestConfigurationProperties withComponent(String component) {
         setComponent(component);
@@ -79,9 +79,8 @@ public class RestConfigurationProperties extends RestConfiguration implements Bo
     }
 
     /**
-     * The Camel component the REST producer uses to call REST services, such as http, vertx-http, undertow or
-     * netty-http. When not set, Camel looks up a component that supports REST producers in the registry or on the
-     * classpath.
+     * The Camel component the REST producer uses to call REST services, such as http, vertx-http or undertow. When not
+     * set, Camel looks up a component that supports REST producers in the registry or on the classpath.
      */
     public RestConfigurationProperties withProducerComponent(String producerComponent) {
         setProducerComponent(producerComponent);
@@ -126,8 +125,8 @@ public class RestConfigurationProperties extends RestConfiguration implements Bo
 
     /**
      * The port number to use for exposing the REST services, with components that run their own HTTP server, such as
-     * jetty, netty-http and undertow. Components that serve the REST services on a shared HTTP server, such as
-     * platform-http (camel.server.port) and servlet, do not use it.
+     * jetty and undertow. Components that serve the REST services on a shared HTTP server, such as platform-http
+     * (camel.server.port) and servlet, do not use it.
      */
     public RestConfigurationProperties withPort(int port) {
         setPort(port);
@@ -151,8 +150,8 @@ public class RestConfigurationProperties extends RestConfiguration implements Bo
      * Sets a leading context-path the REST services will be using.
      * <p>
      * This can be used when using components such as <code>camel-servlet</code> where the deployed web application is
-     * deployed using a context-path. Or for components such as <code>camel-jetty</code> or
-     * <code>camel-netty-http</code> that include an HTTP server.
+     * deployed using a context-path. Or for components such as <code>camel-jetty</code> or <code>camel-undertow</code>
+     * that include an HTTP server.
      */
     public RestConfigurationProperties withContextPath(String contextPath) {
         setContextPath(contextPath);

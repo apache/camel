@@ -799,7 +799,7 @@ The default collection is `camel_keyvalue`. An entry can have up to 16 MB. At st
 db.product_cache.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 })
 ----
 
-[summary="KafkaKeyValueRepository with topic, bootstrapServers, maxCacheSize; compacted topic read at startup; not for an Idempotent Consumer on many nodes",summary-hash=1c27df16]
+[summary="KafkaKeyValueRepository with topic, bootstrapServers, maxCacheSize; compacted topic read at startup; not for an Idempotent Consumer on many nodes; clear writes to every partition",summary-hash=3ff4576c]
 === [[_kafkakeyvaluerepository]]Kafka
 
 Each node keeps a copy of the entries in memory, and a topic has all the changes. Use a topic only for the store, with `cleanup.policy=compact`:
@@ -853,6 +853,12 @@ YAML::
 * `maxCacheSize` must be higher than the number of keys that you need. The default is only 1000. With more keys, old ones are forgotten.
 * The other nodes see a change a little later. This is why it is not for an Idempotent Consumer on many nodes.
 * Entries of Camel 4.23 and 4.24 have another format, and are skipped with a `WARN`. Use a new topic when you upgrade.
+* `clear()` writes a clear record with the reserved key `camel-repository-clear` to every partition, so it also
+  works on a compacted topic. `put`, `putIfAbsent` and `delete` of that key throw an `IllegalArgumentException`.
+* A clear record removes only the entries of its own partition that were written before it, so they do not come back
+  on a restart.
+* Do not clear while instances of an older Camel version still use the topic: they write the clear record to one
+  partition only, and apply every clear record to the whole cache.
 
 [summary="Links to the Cache, Idempotent Consumer and Aggregate EIPs, the State Store component and the interface",summary-hash=691e8aa4]
 == See Also

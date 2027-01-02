@@ -17,7 +17,6 @@
 package org.apache.camel.dataformat.bindy.csv;
 
 import java.io.BufferedReader;
-import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
@@ -140,26 +139,6 @@ public class BindyCsvDataFormat extends BindyAbstractDataFormat {
         }
     }
 
-    /**
-     * check emptyStream and if CVSRecord is allow to process emptyStreams avoid IllegalArgumentException and return
-     * empty list when unmarshalling
-     */
-    private boolean checkEmptyStream(BindyCsvFactory factory, InputStream inputStream) throws IOException {
-        boolean allowEmptyStream = factory.isAllowEmptyStream();
-        boolean isStreamEmpty = false;
-        boolean canReturnEmptyListOfModels = false;
-
-        if (inputStream == null || inputStream.available() == 0) {
-            isStreamEmpty = true;
-        }
-
-        if (isStreamEmpty && allowEmptyStream) {
-            canReturnEmptyListOfModels = true;
-        }
-
-        return canReturnEmptyListOfModels;
-    }
-
     @Override
     public Object unmarshal(Exchange exchange, InputStream inputStream) throws Exception {
         BindyCsvFactory factory = (BindyCsvFactory) getFactory();
@@ -170,8 +149,11 @@ public class BindyCsvDataFormat extends BindyAbstractDataFormat {
 
         InputStreamReader in = null;
         try {
-            if (checkEmptyStream(factory, inputStream)) {
-                return models;
+            if (inputStream == null) {
+                if (isAllowEmptyStream() || factory.isAllowEmptyStream()) {
+                    return models;
+                }
+                throw new IllegalArgumentException("No records have been defined in the CSV");
             }
 
             in = new InputStreamReader(inputStream, ExchangeHelper.getCharsetName(exchange));
@@ -203,9 +185,8 @@ public class BindyCsvDataFormat extends BindyAbstractDataFormat {
                     throw e.getWrappedException();
                 }
 
-                // BigIntegerFormatFactory if models list is empty or not
-                // If this is the case (correspond to an empty stream, ...)
-                if (models.isEmpty() && !isAllowEmptyStream()) {
+                // If the models list is empty (empty stream, header-only, or only blank lines)
+                if (models.isEmpty() && !isAllowEmptyStream() && !factory.isAllowEmptyStream()) {
                     throw new IllegalArgumentException("No records have been defined in the CSV");
                 } else {
                     return extractUnmarshalResult(models);
@@ -238,6 +219,12 @@ public class BindyCsvDataFormat extends BindyAbstractDataFormat {
                 } else {
                     // no trim
                     trimmedLine = line;
+                }
+
+                // Skip blank lines (matching fixed-length behavior)
+                if (trimmedLine.isEmpty()) {
+                    count.incrementAndGet();
+                    return;
                 }
 
                 // Increment counter

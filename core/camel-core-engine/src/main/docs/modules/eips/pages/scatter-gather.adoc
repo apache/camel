@@ -157,7 +157,7 @@ YAML::
 
 TIP: Give each supplier its own timeout too, such as `responseTimeout` of the HTTP component. The timeout of the Multicast does not stop a call that is running.
 
-[summary="Send the questions as messages with a correlation id, and collect the answers from a queue with Aggregate, completionSize and completionTimeout; late answers",summary-hash=c0ef872c]
+[summary="Send the questions as messages with a correlation id, and collect the answers from a queue with Aggregate, completionSize and completionTimeout; late answers",summary-hash=2b30d35e]
 == [[_requestreply_vs_one_way_messaging_modes]][[_using_recipient_list_and_aggregate_eip]]When the Answers Come Later
 
 Some answers take minutes or days, such as when each supplier sends a message back. Then nobody waits. One route sends the questions, and another one collects the answers with an xref:aggregate-eip.adoc[Aggregate]:
@@ -184,25 +184,27 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="direct:quote"/>
-  <setHeader name="quoteId">
-    <simple>${exchangeId}</simple>
-  </setHeader>
-  <to uri="jms:queue:supplier-a" pattern="InOnly"/>
-  <to uri="jms:queue:supplier-b" pattern="InOnly"/>
-  <to uri="jms:queue:supplier-c" pattern="InOnly"/>
-</route>
-<route>
-  <from uri="jms:queue:prices"/>
-  <aggregate aggregationStrategy="#class:com.acme.LowestPrice"
-             completionSize="3" completionTimeout="60000">
-    <correlationExpression>
-      <header>quoteId</header>
-    </correlationExpression>
-    <to uri="direct:best-price"/>
-  </aggregate>
-</route>
+<routes>
+  <route>
+    <from uri="direct:quote"/>
+    <setHeader name="quoteId">
+      <simple>${exchangeId}</simple>
+    </setHeader>
+    <to uri="jms:queue:supplier-a" pattern="InOnly"/>
+    <to uri="jms:queue:supplier-b" pattern="InOnly"/>
+    <to uri="jms:queue:supplier-c" pattern="InOnly"/>
+  </route>
+  <route>
+    <from uri="jms:queue:prices"/>
+    <aggregate aggregationStrategy="#class:com.acme.LowestPrice"
+               completionSize="3" completionTimeout="60000">
+      <correlationExpression>
+        <header>quoteId</header>
+      </correlationExpression>
+      <to uri="direct:best-price"/>
+    </aggregate>
+  </route>
+</routes>
 ----
 
 YAML::

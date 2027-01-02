@@ -17,12 +17,14 @@
 package org.apache.camel.processor.idempotent.kafka;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
@@ -240,14 +242,112 @@ public final class KafkaChangelog<V> {
      * @return the partition and the offset of the record
      */
     public RecordMetadata send(String key, V value) {
+        return send(new ProducerRecord<>(topic, key, value));
+    }
+
+    /**
+     * Writes a record to every given partition of the topic: the records are all sent first, and then waited for, so
+     * the partitions are written in parallel instead of one round trip after the other. Every partition is tried, so a
+     * failure in one does not leave the others unwritten.
+     *
+     * @return             how many records were written
+     * @throws SendFailure with the failure of the first partition that failed, the failures of the other partitions
+     *                     suppressed on it, and how many records were written
+     */
+    public int sendToEveryPartition(List<Integer> partitions, String key, V value) {
+        ObjectHelper.notNull(producer, "producer");
+        List<Future<RecordMetadata>> futures = new ArrayList<>(partitions.size());
+        List<RuntimeException> failures = new ArrayList<>(partitions.size());
+        for (int partition : partitions) {
+            try {
+                futures.add(producer.send(new ProducerRecord<>(topic, partition, key, value)));
+                failures.add(null);
+            } catch (RuntimeException e) {
+                futures.add(null);
+                failures.add(e);
+            }
+        }
+        int written = 0;
+        boolean interrupted = false;
+        for (int i = 0; i < futures.size(); i++) {
+            Future<RecordMetadata> future = futures.get(i);
+            if (future == null) {
+                continue;
+            }
+            try {
+                future.get();
+                written++;
+            } catch (InterruptedException e) {
+                // keep waiting for the other partitions, so how many records were written is still known; the
+                // interrupt is restored below
+                interrupted = true;
+                failures.set(i, new RuntimeCamelException(e));
+            } catch (ExecutionException e) {
+                failures.set(i, new RuntimeCamelException(e));
+            }
+        }
+        if (interrupted) {
+            Thread.currentThread().interrupt();
+        }
+        RuntimeException failure = null;
+        for (RuntimeException partitionFailure : failures) {
+            if (partitionFailure == null) {
+                continue;
+            }
+            if (failure == null) {
+                failure = partitionFailure;
+            } else {
+                failure.addSuppressed(partitionFailure);
+            }
+        }
+        if (failure != null) {
+            throw new SendFailure(failure, written);
+        }
+        return written;
+    }
+
+    private RecordMetadata send(ProducerRecord<String, V> record) {
         try {
             ObjectHelper.notNull(producer, "producer");
-            return producer.send(new ProducerRecord<>(topic, key, value)).get(); // sync send
+            return producer.send(record).get(); // sync send
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new RuntimeCamelException(e);
         } catch (ExecutionException e) {
             throw new RuntimeCamelException(e);
+        }
+    }
+
+    /**
+     * The partitions of the topic, in order. A real producer fetches the metadata of the topic when it does not have it
+     * yet, which creates the topic when the broker auto-creates topics, and throws when the metadata cannot be fetched,
+     * so it does not return an empty list; only a producer that reports no partition, as a MockProducer in tests, does.
+     */
+    public List<Integer> partitions() {
+        ObjectHelper.notNull(producer, "producer");
+        return producer.partitionsFor(topic).stream().map(PartitionInfo::partition).sorted().toList();
+    }
+
+    /**
+     * A record that could not be written to every partition of the topic, with how many records were written. The cause
+     * is the failure of the first partition that failed.
+     */
+    public static final class SendFailure extends RuntimeException {
+        private final int written;
+
+        public SendFailure(RuntimeException cause, int written) {
+            super(cause);
+            this.written = written;
+        }
+
+        /** How many records were written. */
+        public int written() {
+            return written;
+        }
+
+        @Override
+        public synchronized RuntimeException getCause() {
+            return (RuntimeException) super.getCause();
         }
     }
 

@@ -47,6 +47,10 @@ public interface GenericFileExclusiveReadLockStrategy<T> {
 
     /**
      * Acquires exclusive read lock to the file.
+     * <p>
+     * A strategy that keeps state in exchange properties to release the lock must use
+     * {@link GenericFileHelper#asExclusiveReadLockKey(GenericFile, String)} for their keys. Only these properties are
+     * carried over when the file is completed by another exchange, such as by the original exchange of pollEnrich.
      *
      * @param  operations generic file operations
      * @param  file       the file

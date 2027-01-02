@@ -20,7 +20,7 @@ include::partial$component-facts.adoc[]
 
 include::partial$component-options-links.adoc[]
 
-[summary="Store a file with CamelAwsS3Key and read objects with prefix and moveAfterRead; Java, XML and YAML",summary-hash=f94f9e0c]
+[summary="Store a file with CamelAwsS3Key and read objects with prefix and moveAfterRead; Java, XML and YAML",summary-hash=d965cd72]
 == [[_examples]]Example
 
 The first route stores each file of the folder `invoices` in a bucket. The second route reads them from there, and moves each one to another bucket when it is done:
@@ -45,18 +45,20 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="file:invoices"/>
-  <setHeader name="CamelAwsS3Key">
-    <simple>invoices/${file:name}</simple>
-  </setHeader>
-  <to uri="aws2-s3:my-bucket"/>
-</route>
-<route>
-  <from uri="aws2-s3:my-bucket?prefix=invoices/&amp;moveAfterRead=true&amp;destinationBucket=my-archive"/>
-  <log message="Got ${header.CamelAwsS3Key}"/>
-  <to uri="bean:invoices?method=pay"/>
-</route>
+<routes>
+  <route>
+    <from uri="file:invoices"/>
+    <setHeader name="CamelAwsS3Key">
+      <simple>invoices/${file:name}</simple>
+    </setHeader>
+    <to uri="aws2-s3:my-bucket"/>
+  </route>
+  <route>
+    <from uri="aws2-s3:my-bucket?prefix=invoices/&amp;moveAfterRead=true&amp;destinationBucket=my-archive"/>
+    <log message="Got ${header.CamelAwsS3Key}"/>
+    <to uri="bean:invoices?method=pay"/>
+  </route>
+</routes>
 ----
 
 YAML::

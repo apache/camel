@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="196" viewBox="0 0 900 196" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>A Camel route sends events to the event bus default. The rule orders-paid picks some of them. EventBridge sends these to an SQS queue that Camel has made, and the receiving Camel route reads from this queue.</title>
+  <defs>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3e8635"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c9190b"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0066cc"/></marker>
+  </defs>
+  <rect x="0" y="0" width="900" height="196" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="900" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="900" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="900" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="14" font-weight="600" fill="#151515">Camel reads the events of a rule from a queue</text>
+  <rect x="15" y="90" width="150" height="56" rx="6" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5"/>
+  <text x="90.0" y="114.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Camel route</text>
+  <text x="90.0" y="131.5" font-size="13" fill="#151515" text-anchor="middle">sends events</text>
+  <rect x="205" y="90" width="140" height="56" rx="6" fill="#ffffff" stroke="#8a8d90" stroke-width="1.5"/>
+  <text x="275.0" y="114.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Event bus</text>
+  <text x="275.0" y="131.5" font-size="13" fill="#151515" text-anchor="middle">default</text>
+  <rect x="385" y="90" width="160" height="56" rx="6" fill="#ffffff" stroke="#8a8d90" stroke-width="1.5"/>
+  <text x="465.0" y="114.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Rule</text>
+  <text x="465.0" y="131.5" font-size="13" fill="#151515" text-anchor="middle">orders-paid</text>
+  <rect x="585" y="90" width="130" height="56" rx="6" fill="#eef7ea" stroke="#3e8635" stroke-width="1.5"/>
+  <text x="650.0" y="114.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">SQS queue</text>
+  <text x="650.0" y="131.5" font-size="13" fill="#151515" text-anchor="middle">made by Camel</text>
+  <rect x="755" y="90" width="130" height="56" rx="6" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5"/>
+  <text x="820.0" y="114.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Camel route</text>
+  <text x="820.0" y="131.5" font-size="13" fill="#151515" text-anchor="middle">gets the events</text>
+  <line x1="165" y1="118" x2="201" y2="118" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <line x1="345" y1="118" x2="381" y2="118" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <line x1="545" y1="118" x2="581" y2="118" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <line x1="715" y1="118" x2="751" y2="118" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <text x="465" y="176" font-size="13" font-weight="400" fill="#6a6e73">The rule picks the events that you want</text>
+</svg>

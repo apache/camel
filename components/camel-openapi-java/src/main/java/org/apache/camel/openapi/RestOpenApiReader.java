@@ -97,6 +97,7 @@ import org.apache.camel.support.PluginHelper;
 import org.apache.camel.support.RestComponentHelper;
 import org.apache.camel.util.FileUtil;
 import org.apache.camel.util.IOHelper;
+import org.apache.camel.util.StringHelper;
 import org.apache.commons.lang3.ClassUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -492,6 +493,8 @@ public class RestOpenApiReader {
             String method = verb.asVerb().toLowerCase(Locale.US);
             // operation path is a key
             String opPath = OpenApiHelper.buildUrl(basePath, getValue(camelContext, verb.getPath()));
+            // a query template (/foo?a={a}) is not part of the path as it is declared as query parameters
+            opPath = StringHelper.before(opPath, "?", opPath);
 
             if (openApi.getPaths() == null) {
                 openApi.paths(new Paths());
@@ -665,13 +668,15 @@ public class RestOpenApiReader {
                     if (param.getExamples() != null && !param.getExamples().isEmpty()) {
                         // Examples can be added with a key or a single one with no key
                         for (RestPropertyDefinition example : param.getExamples()) {
-                            if (example.getKey().isEmpty()) {
+                            String exampleKey = getValue(camelContext, example.getKey());
+                            String exampleValue = getValue(camelContext, example.getValue());
+                            if (org.apache.camel.util.ObjectHelper.isEmpty(exampleKey)) {
                                 if (parameter.getExample() != null) {
                                     LOG.warn("The parameter already has an example with no key!");
                                 }
-                                parameter.setExample(example.getValue());
+                                parameter.setExample(exampleValue);
                             } else {
-                                parameter.addExample(example.getKey(), new Example().value(example.getValue()));
+                                parameter.addExample(exampleKey, new Example().value(exampleValue));
                             }
                         }
                     }
@@ -704,17 +709,36 @@ public class RestOpenApiReader {
 
                     if (consumes != null) {
                         String[] parts = consumes.split(",");
-                        for (String part : parts) {
-                            MediaType mediaType = new MediaType().schema(bodySchema);
-                            if (param.getExamples() != null) {
-                                for (RestPropertyDefinition example : param.getExamples()) {
-                                    if (part.equals(example.getKey())) {
-                                        mediaType.setExample(example.getValue());
+                        String keylessExample = null;
+                        Map<String, String> keyedExamples = new LinkedHashMap<>();
+                        if (param.getExamples() != null) {
+                            for (RestPropertyDefinition example : param.getExamples()) {
+                                String exampleKey = getValue(camelContext, example.getKey());
+                                String exampleValue = getValue(camelContext, example.getValue());
+                                if (org.apache.camel.util.ObjectHelper.isEmpty(exampleKey)) {
+                                    if (keylessExample != null) {
+                                        LOG.warn("The parameter already has an example with no key!");
                                     }
-                                    // TODO: Check for non-matched or empty key
+                                    keylessExample = exampleValue;
+                                } else {
+                                    keyedExamples.put(exampleKey, exampleValue);
                                 }
                             }
+                        }
+                        for (String part : parts) {
+                            MediaType mediaType = new MediaType().schema(bodySchema);
+                            String exampleValue = keyedExamples.remove(part);
+                            if (exampleValue == null) {
+                                exampleValue = keylessExample;
+                            }
+                            if (exampleValue != null) {
+                                mediaType.setExample(exampleValue);
+                            }
                             reqBody.getContent().addMediaType(part, mediaType);
+                        }
+                        for (String unmatchedKey : keyedExamples.keySet()) {
+                            LOG.warn("The body parameter example key '{}' does not match any consumes media type '{}'",
+                                    unmatchedKey, consumes);
                         }
                     }
                 }

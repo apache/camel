@@ -171,9 +171,9 @@ public class WhatsAppWebhookProcessor extends AsyncProcessorSupport {
     }
 
     /**
-     * Parses the query parameters of the webhook verification request. The raw query is preferred (netty-http provides
-     * the decoded query in {@link Exchange#HTTP_QUERY}), and every key and value is URL decoded once. A parameter with
-     * an empty value or without {@code =} gets an empty value.
+     * Parses the query parameters of the webhook verification request. The raw query is preferred (an HTTP consumer can
+     * provide the decoded query in {@link Exchange#HTTP_QUERY}), and every key and value is URL decoded once. A
+     * parameter with an empty value or without {@code =} gets an empty value.
      *
      * @throws IllegalArgumentException if the query has an invalid URL encoding
      */

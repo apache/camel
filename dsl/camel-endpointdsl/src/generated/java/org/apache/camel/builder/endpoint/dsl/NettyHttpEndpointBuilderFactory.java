@@ -1186,8 +1186,9 @@ public interface NettyHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether Netty HTTP server should log a WARN if decoding the HTTP
-         * request failed and a HTTP Status 400 (bad request) is returned.
+         * Whether Netty HTTP server should log a WARN if the HTTP request
+         * cannot be decoded, or cannot be turned into a message, and a HTTP
+         * Status 400 (bad request) is returned.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1202,8 +1203,9 @@ public interface NettyHttpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether Netty HTTP server should log a WARN if decoding the HTTP
-         * request failed and a HTTP Status 400 (bad request) is returned.
+         * Whether Netty HTTP server should log a WARN if the HTTP request
+         * cannot be decoded, or cannot be turned into a message, and a HTTP
+         * Status 400 (bad request) is returned.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 

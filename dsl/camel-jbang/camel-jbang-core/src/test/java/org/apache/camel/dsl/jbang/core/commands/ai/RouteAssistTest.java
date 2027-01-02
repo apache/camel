@@ -212,6 +212,21 @@ class RouteAssistTest {
     }
 
     @Test
+    void theParametersOfAMyBatisMethodAreEvaluated() {
+        // mybatis-bean evaluates the parameters of the method per message, but not its name
+        assertThat(errors("MyRoute.java", java("""
+                        from("timer:tick")
+                            .to("mybatis-bean:OrderMapper:rename(${header.id}, ${body})");
+                """))).isEmpty();
+        List<Diagnostic> errors = errors("MyRoute.java", java("""
+                        from("timer:tick")
+                            .to("mybatis-bean:OrderMapper:${header.method}(${body})");
+                """));
+        assertThat(errors).hasSize(1);
+        assertThat(errors.get(0).message()).contains("${header.method}").contains("toD");
+    }
+
+    @Test
     void aProducerOnlyComponentCannotBeConsumed() {
         String src = java("""
                         from("log:foo")

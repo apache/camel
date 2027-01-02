@@ -42,6 +42,19 @@ public class OnCompletionUseOriginalBodyTest extends ContextTestSupport {
         assertMockEndpointsSatisfied();
     }
 
+    @Test
+    public void testMultipleOnCompletionUseOriginalBodyIsolated() throws Exception {
+        getMockEndpoint("mock:oc1").expectedBodiesReceived("Hello World");
+        getMockEndpoint("mock:oc1").expectedHeaderReceived("foo", "orig");
+        getMockEndpoint("mock:oc2").expectedBodiesReceived("Hello World");
+        getMockEndpoint("mock:oc2").expectedHeaderReceived("foo", "orig");
+
+        String out = template.requestBodyAndHeader("direct:multiple", "Hello World", "foo", "orig", String.class);
+        assertEquals("Bye World", out);
+
+        assertMockEndpointsSatisfied();
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
@@ -51,6 +64,19 @@ public class OnCompletionUseOriginalBodyTest extends ContextTestSupport {
                         .setBody(simple("OnComplete:${body}")).to("mock:after");
 
                 from("direct:start").process(new MyProcessor()).to("mock:result");
+
+                from("direct:multiple")
+                        .onCompletion().useOriginalBody()
+                            .to("mock:oc1")
+                            .setBody(constant("mutated"))
+                            .setHeader("foo", constant("changed"))
+                        .end()
+                        .onCompletion().useOriginalBody()
+                            .to("mock:oc2")
+                            .setBody(constant("mutated2"))
+                            .setHeader("foo", constant("changed2"))
+                        .end()
+                        .process(new MyProcessor());
             }
         };
     }

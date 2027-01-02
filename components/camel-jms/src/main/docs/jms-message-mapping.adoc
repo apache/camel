@@ -76,7 +76,7 @@ Headers become properties of the JMS message, with some rules:
 | Text, number, `true` or `false` | It is sent
 | A date, `BigDecimal` or `BigInteger` | It is sent as text
 | Another value, such as a list or an object | It is *not* sent. You see it only with `DEBUG` logging
-| A name with a dot or a hyphen, such as `order-id` | It is sent as `order_HYPHEN_id`, and a dot as `_DOT_`. A Camel receiver gets the right name back. Others do not
+| A name with a dot or a hyphen, such as `order-id` | It is sent as `+order_HYPHEN_id+`, and a dot as `+_DOT_+`. A Camel receiver gets the right name back. Others do not
 | `Camel...` | It is not sent
 | `JMSCorrelationID`, `JMSType` and `JMSReplyTo` | They are set on the message
 | `JMSPriority`, `JMSExpiration` and `JMSDeliveryMode` | They are used only with `preserveMessageQos=true`, see xref:others:jms-sending.adoc#_quality_of_service[Priority, Expiry and Persistence]

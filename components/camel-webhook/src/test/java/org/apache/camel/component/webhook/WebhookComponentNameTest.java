@@ -52,15 +52,15 @@ public class WebhookComponentNameTest {
     @Test
     public void testEndpointComponentNameOtherThanRestConfiguration() {
         ResolveEndpointFailedException e = assertThrows(ResolveEndpointFailedException.class,
-                () -> context.getEndpoint("webhook:wb-delegate://xx?webhookComponentName=netty-http"));
+                () -> context.getEndpoint("webhook:wb-delegate://xx?webhookComponentName=platform-http"));
         IllegalArgumentException cause = assertInstanceOf(IllegalArgumentException.class, e.getCause());
-        assertTrue(cause.getMessage().contains("netty-http"), cause.getMessage());
+        assertTrue(cause.getMessage().contains("platform-http"), cause.getMessage());
     }
 
     @Test
     public void testComponentComponentNameOtherThanRestConfiguration() {
         WebhookComponent comp = context.getComponent("webhook", WebhookComponent.class);
-        comp.getConfiguration().setWebhookComponentName("netty-http");
+        comp.getConfiguration().setWebhookComponentName("platform-http");
 
         ResolveEndpointFailedException e = assertThrows(ResolveEndpointFailedException.class,
                 () -> context.getEndpoint("webhook:wb-delegate://xx"));

@@ -32,7 +32,9 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 @Documented
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ ElementType.TYPE })
-@ExtendWith({ CamelSpringBootPreConstructExtension.class, SpringExtension.class })
+@ExtendWith({
+        CamelSpringBootPreConstructExtension.class, SpringExtension.class,
+        CamelSpringBootNestedTestExtension.class })
 @TestExecutionListeners(value = {
         CamelSpringTestContextLoaderTestExecutionListener.class,
         CamelSpringBootExecutionListener.class,

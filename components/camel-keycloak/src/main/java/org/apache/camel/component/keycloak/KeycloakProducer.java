@@ -2888,12 +2888,9 @@ public class KeycloakProducer extends DefaultProducer {
         Integer firstResult = exchange.getIn().getHeader(KeycloakConstants.FIRST_RESULT, Integer.class);
         Integer maxResults = exchange.getIn().getHeader(KeycloakConstants.MAX_RESULTS, Integer.class);
 
-        List<OrganizationRepresentation> organizations;
-        if (firstResult != null || maxResults != null) {
-            organizations = keycloakClient.realm(realmName).organizations().list(firstResult, maxResults);
-        } else {
-            organizations = keycloakClient.realm(realmName).organizations().getAll();
-        }
+        // list(null, null) sends the same request as the deprecated getAll()
+        List<OrganizationRepresentation> organizations
+                = keycloakClient.realm(realmName).organizations().list(firstResult, maxResults);
         Message message = getMessageForResponse(exchange);
         message.setBody(organizations);
     }
@@ -2980,12 +2977,9 @@ public class KeycloakProducer extends DefaultProducer {
         Integer firstResult = exchange.getIn().getHeader(KeycloakConstants.FIRST_RESULT, Integer.class);
         Integer maxResults = exchange.getIn().getHeader(KeycloakConstants.MAX_RESULTS, Integer.class);
 
-        List<MemberRepresentation> members;
-        if (firstResult != null || maxResults != null) {
-            members = keycloakClient.realm(realmName).organizations().get(orgId).members().list(firstResult, maxResults);
-        } else {
-            members = keycloakClient.realm(realmName).organizations().get(orgId).members().getAll();
-        }
+        // list(null, null) sends the same request as the deprecated getAll()
+        List<MemberRepresentation> members
+                = keycloakClient.realm(realmName).organizations().get(orgId).members().list(firstResult, maxResults);
         Message message = getMessageForResponse(exchange);
         message.setBody(members);
     }

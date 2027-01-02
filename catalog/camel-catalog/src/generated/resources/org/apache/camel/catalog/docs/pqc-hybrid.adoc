@@ -9,7 +9,7 @@ Hybrid cryptography combines classical (pre-quantum) algorithms with post-quantu
 2. **Backward compatibility**: Systems can validate the classical signature even if they don't support PQC
 3. **"Harvest now, decrypt later" protection**: Prevents adversaries from storing encrypted data now to decrypt with future quantum computers
 
-[summary="hybridSign and hybridVerify: ECDSA, Ed25519, Ed448 or RSA with ML-DSA; classicalSignatureAlgorithm; v2 wire format; CamelPQCHybridSignature headers",summary-hash=fad3e1b1]
+[summary="hybridSign and hybridVerify: ECDSA, Ed25519, Ed448 or RSA with ML-DSA; classicalSignatureAlgorithm; v2 wire format; CamelPQCHybridSignature headers",summary-hash=4f7031d0]
 == Hybrid Signature Operations
 
 The component supports hybrid signatures that combine a classical signature (e.g., ECDSA, Ed25519, RSA) with a PQC signature (e.g., ML-DSA).
@@ -55,16 +55,18 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="direct:sign"/>
-  <to uri="pqc:hybrid?operation=hybridSign&amp;signatureAlgorithm=MLDSA&amp;classicalSignatureAlgorithm=ECDSA_P256"/>
-  <to uri="mock:signed"/>
-</route>
-<route>
-  <from uri="direct:verify"/>
-  <to uri="pqc:hybrid?operation=hybridVerify&amp;signatureAlgorithm=MLDSA&amp;classicalSignatureAlgorithm=ECDSA_P256"/>
-  <to uri="mock:verified"/>
-</route>
+<routes>
+  <route>
+    <from uri="direct:sign"/>
+    <to uri="pqc:hybrid?operation=hybridSign&amp;signatureAlgorithm=MLDSA&amp;classicalSignatureAlgorithm=ECDSA_P256"/>
+    <to uri="mock:signed"/>
+  </route>
+  <route>
+    <from uri="direct:verify"/>
+    <to uri="pqc:hybrid?operation=hybridVerify&amp;signatureAlgorithm=MLDSA&amp;classicalSignatureAlgorithm=ECDSA_P256"/>
+    <to uri="mock:verified"/>
+  </route>
+</routes>
 ----
 
 YAML::
@@ -111,7 +113,7 @@ Since Camel 4.24, hybrid signatures use wire format v2 which includes magic byte
 - `CamelPQCPqcSignature` - The PQC signature component
 - `CamelPQCHybridVerification` - Verification result (true if both pass)
 
-[summary="ECDH or X25519/X448 with ML-KEM via HKDF; hybridGenerateSecretKeyEncapsulation, classicalKEMAlgorithm, hybridKdfAlgorithm; CamelPQCHybrid headers",summary-hash=fe3669dc]
+[summary="ECDH or X25519/X448 with ML-KEM via HKDF; hybridGenerateSecretKeyEncapsulation, classicalKEMAlgorithm, hybridKdfAlgorithm; CamelPQCHybrid headers",summary-hash=f5915e27]
 == Hybrid KEM Operations
 
 The component supports hybrid Key Encapsulation Mechanisms that combine classical key agreement (e.g., ECDH, X25519) with PQC KEM (e.g., ML-KEM). The shared secrets from both algorithms are combined using HKDF.
@@ -165,16 +167,18 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="direct:encapsulate"/>
-  <to uri="pqc:hybridkem?operation=hybridGenerateSecretKeyEncapsulation&amp;keyEncapsulationAlgorithm=MLKEM&amp;classicalKEMAlgorithm=X25519&amp;symmetricKeyAlgorithm=AES&amp;symmetricKeyLength=256"/>
-  <to uri="mock:encapsulated"/>
-</route>
-<route>
-  <from uri="direct:extract"/>
-  <to uri="pqc:hybridkem?operation=hybridExtractSecretKeyEncapsulation&amp;keyEncapsulationAlgorithm=MLKEM&amp;classicalKEMAlgorithm=X25519&amp;symmetricKeyAlgorithm=AES&amp;symmetricKeyLength=256"/>
-  <to uri="mock:extracted"/>
-</route>
+<routes>
+  <route>
+    <from uri="direct:encapsulate"/>
+    <to uri="pqc:hybridkem?operation=hybridGenerateSecretKeyEncapsulation&amp;keyEncapsulationAlgorithm=MLKEM&amp;classicalKEMAlgorithm=X25519&amp;symmetricKeyAlgorithm=AES&amp;symmetricKeyLength=256"/>
+    <to uri="mock:encapsulated"/>
+  </route>
+  <route>
+    <from uri="direct:extract"/>
+    <to uri="pqc:hybridkem?operation=hybridExtractSecretKeyEncapsulation&amp;keyEncapsulationAlgorithm=MLKEM&amp;classicalKEMAlgorithm=X25519&amp;symmetricKeyAlgorithm=AES&amp;symmetricKeyLength=256"/>
+    <to uri="mock:extracted"/>
+  </route>
+</routes>
 ----
 
 YAML::

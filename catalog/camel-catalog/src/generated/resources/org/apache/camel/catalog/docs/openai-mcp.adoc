@@ -323,7 +323,7 @@ YAML::
 ----
 ====
 
-[summary="ai-tool routes selected by tags: arguments arrive as headers, the body is the result; no mcpServer needed; Java, XML, YAML",summary-hash=200229af]
+[summary="ai-tool routes selected by tags: arguments arrive as headers, the body is the result; no mcpServer needed; Java, XML, YAML",summary-hash=8a3a1bc8]
 === Route Tools
 
 A route that starts with `ai-tool:` is a tool the model can call. Set `tags` on the OpenAI endpoint to the tags of
@@ -351,17 +351,18 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="direct:ask"/>
-  <to uri="openai:chat-completion?model=gpt-4o-mini&amp;tags=shop"/>
-</route>
-
-<route>
-  <from uri="ai-tool:stock?tags=shop&amp;description=Get the number of items in stock for a product&amp;parameter.sku=string&amp;parameter.sku.description=The product SKU&amp;parameter.sku.required=true"/>
-  <setBody>
-    <simple>12 items of ${header.sku} in stock</simple>
-  </setBody>
-</route>
+<routes>
+  <route>
+    <from uri="direct:ask"/>
+    <to uri="openai:chat-completion?model=gpt-4o-mini&amp;tags=shop"/>
+  </route>
+  <route>
+    <from uri="ai-tool:stock?tags=shop&amp;description=Get the number of items in stock for a product&amp;parameter.sku=string&amp;parameter.sku.description=The product SKU&amp;parameter.sku.required=true"/>
+    <setBody>
+      <simple>12 items of ${header.sku} in stock</simple>
+    </setBody>
+  </route>
+</routes>
 ----
 
 YAML::

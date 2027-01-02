@@ -28,6 +28,7 @@ import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.timestreamquery.TimestreamQueryClient;
 import software.amazon.awssdk.services.timestreamquery.model.DescribeEndpointsRequest;
 
+@Deprecated(since = "4.25")
 public class Timestream2QueryProducerHealthCheck extends AbstractHealthCheck {
 
     private final Timestream2QueryEndpoint timestream2QueryEndpoint;

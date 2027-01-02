@@ -53,7 +53,7 @@ public class DataLakeDirectoryOperations {
                 httpHeaders, metadata, requestConditions, timeout);
         final DataLakeFileClient fileClient = response.getValue();
         final DataLakeExchangeHeaders exchangeHeaders
-                = DataLakeExchangeHeaders.create().httpHeaders(response.getHeaders()).fileClient(fileClient);
+                = DataLakeExchangeHeaders.create().httpHeaders(response.getHeaders());
         return new DataLakeOperationResponse(fileClient, exchangeHeaders.toMap());
     }
 

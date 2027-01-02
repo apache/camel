@@ -10,13 +10,13 @@
 :core:
 :category: core,rest
 
-The REST API component is used for providing Swagger API of the REST services which has been defined using the rest-dsl in Camel.
+Serves the OpenAPI document of the REST services that you build with the xref:manual::rest-dsl.adoc[Rest DSL].
 
 include::partial$component-facts.adoc[]
 
 include::partial$component-options-links.adoc[]
 
-[summary="Not used directly: Rest DSL creates the route when apiContextPath is set, serving the OpenAPI document; needs camel-openapi-java; YAML example",summary-hash=01a20d1d]
+[summary="Not used directly: Rest DSL creates the route when apiContextPath is set, serving the OpenAPI document; needs camel-openapi-java; example in Java, XML and YAML",summary-hash=c9aa099e]
 == Usage
 
 You do not use the `rest-api` endpoint in a route yourself.
@@ -24,6 +24,43 @@ The xref:manual::rest-dsl.adoc[Rest DSL] creates a route from it when the REST c
 That route serves the OpenAPI document of the REST services at that path.
 It needs the `camel-openapi-java` component on the classpath.
 
+[tabs]
+====
+Java::
++
+[source,java]
+----
+restConfiguration().apiContextPath("/api-doc");
+
+rest("/orders")
+    .get("/{id}").to("direct:getOrder");
+
+from("direct:getOrder")
+    .setBody(simple("Order ${header.id}"));
+----
+
+XML::
++
+[source,xml]
+----
+<camel>
+  <restConfiguration apiContextPath="/api-doc"/>
+  <rest path="/orders">
+    <get path="/{id}">
+      <to uri="direct:getOrder"/>
+    </get>
+  </rest>
+  <route>
+    <from uri="direct:getOrder"/>
+    <setBody>
+      <simple>Order ${header.id}</simple>
+    </setBody>
+  </route>
+</camel>
+----
+
+YAML::
++
 [source,yaml]
 ----
 - restConfiguration:
@@ -43,6 +80,7 @@ It needs the `camel-openapi-java` component on the classpath.
               simple:
                 expression: "Order ${header.id}"
 ----
+====
 
 With this, `GET /api-doc` returns the OpenAPI document, which describes `GET /orders/\{id}`.
 

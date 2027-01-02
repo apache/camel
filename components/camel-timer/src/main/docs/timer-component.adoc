@@ -71,6 +71,19 @@ The consumer also sets the headers `CamelTimerFiredTime` (a `Date`) and `CamelMe
 
 With the default `includeMetadata=false` (since Camel 4.1), the consumer sets none of these properties, nor the headers.
 
+[summary="time is a full date and time; a pattern needs a year; a time of day needs quartz cron; a time in the past fires at once, without catch-up",summary-hash=f70072aa]
+=== Firing first at a date and time
+
+The `time` option sets the date and time of the first fire, for example `time=2027-03-01T08:00:00`. The value is a
+full date and time. A `pattern` without a year, such as `HH:mm:ss`, fails when the endpoint is created.
+
+To fire at a time of day, use a cron expression with the xref:quartz-component.adoc[Quartz] component, for example
+`+quartz:daily?cron=0+30+23+*+*+?+` for each day at 23:30. A consumer that polls, such as the
+xref:file-component.adoc[File] component, can use `scheduler=quartz` with `scheduler.cron`.
+
+A time in the past fires at once, and the next fire comes one `period` later. This is also so with `fixedRate=true`:
+the fires between that time and the start of the route are not made up for.
+
 [summary="One thread per timer name: a slow route delays the next fire and other routes; fixedRate catch-up; synchronous=true with async steps",summary-hash=f2cfe939]
 === Long-running routes and overlapping fires
 

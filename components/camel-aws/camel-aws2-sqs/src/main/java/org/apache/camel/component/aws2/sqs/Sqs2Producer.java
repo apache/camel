@@ -133,12 +133,11 @@ public class Sqs2Producer extends DefaultProducer {
     }
 
     public void processSingleMessage(final Exchange exchange) {
-        if (getEndpoint().getConfiguration().isFifoQueue()
-                && ObjectHelper.isEmpty(getEndpoint().getConfiguration().getMessageGroupIdStrategy())) {
+        if (isFifoQueue(exchange) && ObjectHelper.isEmpty(getEndpoint().getConfiguration().getMessageGroupIdStrategy())) {
             throw new IllegalArgumentException("messageGroupIdStrategy must be set for FIFO queues.");
         }
         String body = exchange.getIn().getBody(String.class);
-        SendMessageRequest.Builder request = SendMessageRequest.builder().queueUrl(getQueueUrl()).messageBody(body);
+        SendMessageRequest.Builder request = SendMessageRequest.builder().queueUrl(getQueueUrl(exchange)).messageBody(body);
         request.messageAttributes(translateAttributes(exchange.getIn().getHeaders(), exchange));
         addDelay(request, exchange);
         configureFifoAttributes(request, exchange);
@@ -157,8 +156,7 @@ public class Sqs2Producer extends DefaultProducer {
 
     private void sendBatchMessage(SqsClient amazonSQS, Exchange exchange)
             throws NoTypeConversionAvailableException, InvalidPayloadException {
-        if (getEndpoint().getConfiguration().isFifoQueue()
-                && ObjectHelper.isEmpty(getEndpoint().getConfiguration().getMessageGroupIdStrategy())) {
+        if (isFifoQueue(exchange) && ObjectHelper.isEmpty(getEndpoint().getConfiguration().getMessageGroupIdStrategy())) {
             throw new IllegalArgumentException("messageGroupIdStrategy must be set for FIFO queues.");
         }
         if (exchange.getIn().getBody() instanceof Iterable) {
@@ -196,7 +194,7 @@ public class Sqs2Producer extends DefaultProducer {
             // a request built by the user is sent as it is, only the queue URL of the endpoint is filled in when it has none
             SendMessageBatchRequest req = exchange.getIn().getMandatoryBody(SendMessageBatchRequest.class);
             if (ObjectHelper.isEmpty(req.queueUrl())) {
-                req = req.toBuilder().queueUrl(getQueueUrl()).build();
+                req = req.toBuilder().queueUrl(getQueueUrl(exchange)).build();
             }
             SendMessageBatchResponse result = amazonSQS.sendMessageBatch(req);
             Message message = getMessageForResponse(exchange);
@@ -224,7 +222,7 @@ public class Sqs2Producer extends DefaultProducer {
         for (int i = 0; i < entries.size(); i += MAX_BATCH_ENTRIES) {
             List<SendMessageBatchRequestEntry> chunk = entries.subList(i, Math.min(i + MAX_BATCH_ENTRIES, entries.size()));
             SendMessageBatchRequest request = SendMessageBatchRequest.builder()
-                    .queueUrl(getQueueUrl())
+                    .queueUrl(getQueueUrl(exchange))
                     .entries(chunk)
                     .build();
             SendMessageBatchResponse result = amazonSQS.sendMessageBatch(request);
@@ -244,7 +242,7 @@ public class Sqs2Producer extends DefaultProducer {
     private void deleteMessage(SqsClient amazonSQS, Exchange exchange) {
         String receiptHandle = exchange.getIn().getHeader(Sqs2Constants.RECEIPT_HANDLE, String.class);
         DeleteMessageRequest.Builder request = DeleteMessageRequest.builder();
-        request.queueUrl(getQueueUrl());
+        request.queueUrl(getQueueUrl(exchange));
         if (ObjectHelper.isEmpty(receiptHandle)) {
             throw new IllegalArgumentException("Receipt Handle must be specified for the operation deleteMessage");
         }
@@ -277,7 +275,7 @@ public class Sqs2Producer extends DefaultProducer {
 
     private void purgeQueue(SqsClient amazonSQS, Exchange exchange) {
         PurgeQueueRequest.Builder request = PurgeQueueRequest.builder();
-        request.queueUrl(getQueueUrl());
+        request.queueUrl(getQueueUrl(exchange));
         PurgeQueueResponse result = amazonSQS.purgeQueue(request.build());
         Message message = getMessageForResponse(exchange);
         message.setBody(result);
@@ -285,14 +283,14 @@ public class Sqs2Producer extends DefaultProducer {
 
     private void deleteQueue(SqsClient amazonSQS, Exchange exchange) {
         DeleteQueueRequest.Builder request = DeleteQueueRequest.builder();
-        request.queueUrl(getQueueUrl());
+        request.queueUrl(getQueueUrl(exchange));
         DeleteQueueResponse result = amazonSQS.deleteQueue(request.build());
         Message message = getMessageForResponse(exchange);
         message.setBody(result);
     }
 
     private void configureFifoAttributes(SendMessageRequest.Builder request, Exchange exchange) {
-        if (getEndpoint().getConfiguration().isFifoQueue()) {
+        if (isFifoQueue(exchange)) {
             // use strategies
             if (ObjectHelper.isNotEmpty(getEndpoint().getConfiguration().getMessageGroupIdStrategy())) {
                 MessageGroupIdStrategy messageGroupIdStrategy = getEndpoint().getConfiguration().getMessageGroupIdStrategy();
@@ -311,7 +309,7 @@ public class Sqs2Producer extends DefaultProducer {
     }
 
     private void configureFifoAttributes(SendMessageBatchRequestEntry.Builder request, Exchange exchange, int index) {
-        if (getEndpoint().getConfiguration().isFifoQueue()) {
+        if (isFifoQueue(exchange)) {
             // use strategies
             if (ObjectHelper.isNotEmpty(getEndpoint().getConfiguration().getMessageGroupIdStrategy())) {
                 MessageGroupIdStrategy messageGroupIdStrategy = getEndpoint().getConfiguration().getMessageGroupIdStrategy();
@@ -336,7 +334,7 @@ public class Sqs2Producer extends DefaultProducer {
     }
 
     private void addDelay(SendMessageRequest.Builder request, Exchange exchange) {
-        if (getEndpoint().getConfiguration().isDelayQueue() || getEndpoint().getConfiguration().isFifoQueue()) {
+        if (getEndpoint().getConfiguration().isDelayQueue() || isFifoQueue(exchange)) {
             return;
         }
         Integer headerValue = exchange.getIn().getHeader(Sqs2Constants.DELAY_HEADER, Integer.class);
@@ -355,7 +353,7 @@ public class Sqs2Producer extends DefaultProducer {
     }
 
     private void addDelay(SendMessageBatchRequestEntry.Builder request, Exchange exchange) {
-        if (getEndpoint().getConfiguration().isDelayQueue() || getEndpoint().getConfiguration().isFifoQueue()) {
+        if (getEndpoint().getConfiguration().isDelayQueue() || isFifoQueue(exchange)) {
             return;
         }
         Integer headerValue = exchange.getIn().getHeader(Sqs2Constants.DELAY_HEADER, Integer.class);
@@ -379,6 +377,33 @@ public class Sqs2Producer extends DefaultProducer {
 
     protected String getQueueUrl() {
         return getEndpoint().getQueueUrl();
+    }
+
+    /**
+     * The URL of the queue for this message: the queue of the CamelAwsSqsOverrideQueueName header, else the queue of
+     * the endpoint.
+     */
+    private String getQueueUrl(Exchange exchange) {
+        String queueName = getOverrideQueueName(exchange);
+        if (queueName != null) {
+            return getEndpoint().getQueueUrl(queueName);
+        }
+        if (getEndpoint().isQueueNameExpression()) {
+            throw new IllegalArgumentException(
+                    "The queue name " + getConfiguration().getQueueName() + " is an expression, which to does not evaluate:"
+                                               + " use toD, or set the " + Sqs2Constants.OVERRIDE_QUEUE_NAME + " header");
+        }
+        return getQueueUrl();
+    }
+
+    private static String getOverrideQueueName(Exchange exchange) {
+        String queueName = exchange.getIn().getHeader(Sqs2Constants.OVERRIDE_QUEUE_NAME, String.class);
+        return ObjectHelper.isNotEmpty(queueName) ? queueName : null;
+    }
+
+    private boolean isFifoQueue(Exchange exchange) {
+        String queueName = getOverrideQueueName(exchange);
+        return queueName != null ? Sqs2Configuration.isFifoQueue(queueName) : getConfiguration().isFifoQueue();
     }
 
     protected Sqs2Configuration getConfiguration() {

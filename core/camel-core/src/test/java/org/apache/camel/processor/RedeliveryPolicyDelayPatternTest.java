@@ -18,8 +18,13 @@ package org.apache.camel.processor;
 
 import org.apache.camel.processor.errorhandler.RedeliveryPolicy;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class RedeliveryPolicyDelayPatternTest {
 
@@ -64,5 +69,50 @@ public class RedeliveryPolicyDelayPatternTest {
         assertEquals(5000, policy.calculateRedeliveryDelay(0, 19));
         assertEquals(20000, policy.calculateRedeliveryDelay(0, 20));
         assertEquals(20000, policy.calculateRedeliveryDelay(0, 100));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "5:1000,10:5000", "5:1s", "1000", "5:", ":1000", "5:1000:10", "5:1000; 10:5000", "5:1000;;10:5000",
+            "10:5000;5:1000", "0:1000;10:5000;5:2000" })
+    public void testInvalidDelayPattern(String pattern) {
+        IllegalArgumentException e
+                = assertThrows(IllegalArgumentException.class, () -> policy.setDelayPattern(pattern));
+        assertTrue(e.getMessage().contains("delayPattern: " + pattern + "."), e.getMessage());
+        assertTrue(e.getMessage().contains("limit:delay;limit2:delay2"), e.getMessage());
+    }
+
+    @Test
+    public void testDelayPatternTrailingSeparator() {
+        policy.setDelayPattern("1:1000;5:3000;");
+
+        assertEquals(1000, policy.calculateRedeliveryDelay(0, 1));
+        assertEquals(3000, policy.calculateRedeliveryDelay(0, 5));
+    }
+
+    @Test
+    public void testDelayPatternSameLimitUsesLast() {
+        policy.setDelayPattern("1:1000;1:2000;5:3000");
+
+        assertEquals(2000, policy.calculateRedeliveryDelay(0, 1));
+        assertEquals(3000, policy.calculateRedeliveryDelay(0, 5));
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = { "", " " })
+    public void testNoDelayPattern(String pattern) {
+        policy.setDelayPattern(pattern);
+
+        // uses the redeliveryDelay
+        assertEquals(1000, policy.calculateRedeliveryDelay(0, 1));
+    }
+
+    @Test
+    public void testDelayPatternIgnoresMaximumRedeliveryDelay() {
+        policy.setMaximumRedeliveryDelay(2000);
+        policy.setDelayPattern("1:1000;5:3000");
+
+        assertEquals(3000, policy.calculateRedeliveryDelay(0, 5));
     }
 }

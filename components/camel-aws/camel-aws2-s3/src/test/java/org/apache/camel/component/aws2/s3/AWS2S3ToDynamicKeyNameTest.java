@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.aws2.s3;
 
+import java.util.List;
 import java.util.Map;
 
 import org.apache.camel.CamelContext;
@@ -32,6 +33,7 @@ import software.amazon.awssdk.services.s3.model.HeadObjectResponse;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -70,6 +72,20 @@ public class AWS2S3ToDynamicKeyNameTest extends CamelTestSupport {
         ArgumentCaptor<HeadBucketRequest> captor = ArgumentCaptor.forClass(HeadBucketRequest.class);
         verify(s3Client).headBucket(captor.capture());
         assertEquals("b-${header.other}", captor.getValue().bucket());
+    }
+
+    @Test
+    public void testManyBucketsUseOneEndpoint() {
+        template.sendBodyAndHeader("direct:bucket", "Hello", "bucket", "b1");
+        template.sendBodyAndHeader("direct:bucket", "Hello", "bucket", "b2");
+
+        ArgumentCaptor<HeadBucketRequest> captor = ArgumentCaptor.forClass(HeadBucketRequest.class);
+        verify(s3Client, times(2)).headBucket(captor.capture());
+        assertEquals(List.of("b1", "b2"), captor.getAllValues().stream().map(HeadBucketRequest::bucket).toList());
+        // the endpoint keeps the expression as its bucket name, so it is reused (and its S3 client) for every bucket
+        List<String> endpoints = context.getEndpoints().stream().filter(AWS2S3Endpoint.class::isInstance)
+                .map(e -> ((AWS2S3Endpoint) e).getConfiguration().getBucketName()).toList();
+        assertEquals(List.of("${header.bucket}"), endpoints);
     }
 
     @Override

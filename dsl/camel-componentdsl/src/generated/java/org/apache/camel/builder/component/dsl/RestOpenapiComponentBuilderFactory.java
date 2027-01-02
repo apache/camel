@@ -386,13 +386,13 @@ public interface RestOpenapiComponentBuilderFactory {
     
         /**
          * Name of the component that sends the HTTP requests of the producer,
-         * which must implement RestProducerFactory, such as http, vertx-http,
-         * undertow or netty-http; it is looked up in the registry, then as a
-         * component. When not set: the producerComponent of the REST
-         * configuration, then the first component in the CamelContext that
-         * implements RestProducerFactory, then the only RestProducerFactory in
-         * the registry, then the first of http, vertx-http, undertow and
-         * netty-http on the classpath.
+         * which must implement RestProducerFactory, such as http, vertx-http or
+         * undertow; it is looked up in the registry, then as a component. When
+         * not set: the producerComponent of the REST configuration, then the
+         * first component in the CamelContext that implements
+         * RestProducerFactory, then the only RestProducerFactory in the
+         * registry, then the first of http, vertx-http, undertow and netty-http
+         * on the classpath.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 

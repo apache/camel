@@ -32,7 +32,7 @@ their `pom.xml` for this component:
 The camel-openapi-java module can be used from
 the REST components (without the need for servlet)
 
-[summary="apiContextPath and apiProperty in restConfiguration; request schema from type, response from outType, array classes, arrayType, @Schema annotations",summary-hash=c9c5ceef]
+[summary="apiContextPath and apiProperty in restConfiguration; request schema from type, response from outType, array classes, arrayType, @Schema annotations",summary-hash=a2adf904]
 == Using OpenApi in rest-dsl
 
 You can enable the OpenApi api from the rest-dsl by configuring the
@@ -41,9 +41,9 @@ You can enable the OpenApi api from the rest-dsl by configuring the
 ._Java-only: Rest DSL configuration with class literals_
 [source,java]
 ----
-restConfiguration().component("netty-http").bindingMode(RestBindingMode.json)
+restConfiguration().component("platform-http").bindingMode(RestBindingMode.json)
     .dataFormatProperty("prettyPrint", "true")
-    .contextPath("/").port(8080)
+    .contextPath("/")
     .apiContextPath("/api-doc")
         .apiProperty("api.title", "User API").apiProperty("api.version", "1.2.3")
         .apiProperty("cors", "true");
@@ -278,7 +278,7 @@ share one server. This is a development option too.
 * On Camel Spring Boot, add `camel-springdoc-starter`. It hands the OpenAPI document of the Rest DSL services to
 Springdoc, which serves the Swagger UI.
 
-[summary="How the servers URL comes from schemes, host, base.path or contextPath; useXForwardHeaders=true uses X-Forwarded-Host, -Proto and -Prefix per request",summary-hash=9bd224d8]
+[summary="How the servers URL comes from schemes, host, base.path or contextPath; useXForwardHeaders=true uses X-Forwarded-Host, -Proto and -Prefix per request",summary-hash=47d0ac9c]
 == useXForwardHeaders and API URL resolution
 
 The OpenAPI document lists the URL of the API in its `servers` field.
@@ -291,7 +291,7 @@ By default, Camel computes this URL once, when the document is generated at star
 ._Java-only: programmatic restConfiguration builder API_
 [source,java]
 ----
-restConfiguration().component("netty-http")
+restConfiguration().component("platform-http")
     .apiProperty("schemes", "https")
     .host("localhost")
     .port(8080);
@@ -310,7 +310,7 @@ Without an `X-Forwarded-Proto` header, the server URL is only the path.
 ._Java-only: programmatic restConfiguration builder API_
 [source,java]
 ----
-restConfiguration().component("netty-http")
+restConfiguration().component("platform-http")
     .useXForwardHeaders(true);
 ----
 

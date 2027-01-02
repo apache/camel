@@ -516,3 +516,30 @@ include::partial$component-configure-options.adoc[]
 include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
+
+[summary="JCacheAggregationRepository keeps the groups of the Aggregate EIP in a JCache cache; optimistic with optimisticLocking when several routes or nodes add to a group",summary-hash=bd7a9fbd]
+== Aggregation Repository
+
+`JCacheAggregationRepository` keeps the groups of the xref:eips:aggregate-eip.adoc[Aggregate] EIP in a cache:
+
+[source,java]
+----
+JCacheAggregationRepository repository = new JCacheAggregationRepository();
+repository.setCamelContext(getContext());
+repository.setCacheName("orders");
+repository.setOptimistic(true);
+
+from("direct:orders")
+    .aggregate(header("orderId"), new GroupedBodyAggregationStrategy())
+        .aggregationRepository(repository)
+        .optimisticLocking()
+        .completionSize(3)
+    .to("direct:completeOrder");
+----
+
+Use optimistic locking when several routes or nodes can add a message to the same group. Turn it on in both places, the
+repository and the Aggregate EIP. A group is then only written when it is still the one that was read, and otherwise the
+Aggregate EIP reads it again and retries.
+
+NOTE: A distributed cache can do this update on another node. With optimistic locking, `camel-jcache` must also be on the
+classpath of that node, for example of the Hazelcast server when your application is a Hazelcast client.

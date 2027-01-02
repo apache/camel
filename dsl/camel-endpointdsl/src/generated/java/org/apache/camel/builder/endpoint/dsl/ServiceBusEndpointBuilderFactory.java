@@ -470,6 +470,9 @@ public interface ServiceBusEndpointBuilderFactory {
          * processMessage callback it was built with, not to the route, and the
          * consumer options (such as serviceBusReceiveMode,
          * maxAutoLockRenewDuration or enableDeadLettering) do not apply to it.
+         * Deprecation note: The route gets no message from this client. Remove
+         * the option and set the connection options on the endpoint: the
+         * consumer then builds a client that hands its messages to the route.
          * 
          * The option is a:
          * <code>com.azure.messaging.servicebus.ServiceBusProcessorClient</code>
@@ -480,6 +483,7 @@ public interface ServiceBusEndpointBuilderFactory {
          * @param processorClient the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default ServiceBusEndpointConsumerBuilder processorClient(com.azure.messaging.servicebus.ServiceBusProcessorClient processorClient) {
             doSetProperty("processorClient", processorClient);
             return this;
@@ -491,6 +495,9 @@ public interface ServiceBusEndpointBuilderFactory {
          * processMessage callback it was built with, not to the route, and the
          * consumer options (such as serviceBusReceiveMode,
          * maxAutoLockRenewDuration or enableDeadLettering) do not apply to it.
+         * Deprecation note: The route gets no message from this client. Remove
+         * the option and set the connection options on the endpoint: the
+         * consumer then builds a client that hands its messages to the route.
          * 
          * The option will be converted to a
          * <code>com.azure.messaging.servicebus.ServiceBusProcessorClient</code>
@@ -501,6 +508,7 @@ public interface ServiceBusEndpointBuilderFactory {
          * @param processorClient the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default ServiceBusEndpointConsumerBuilder processorClient(String processorClient) {
             doSetProperty("processorClient", processorClient);
             return this;
@@ -1356,7 +1364,7 @@ public interface ServiceBusEndpointBuilderFactory {
         /**
          * The session id that the producer sets on every message it sends, as a
          * session-enabled queue or topic needs one. The
-         * CamelAzureServiceBusSessionId header is not used.
+         * CamelAzureServiceBusSessionId header overrides it.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1978,11 +1986,12 @@ public interface ServiceBusEndpointBuilderFactory {
         public static final ServiceBusHeaderNameBuilder INSTANCE = new ServiceBusHeaderNameBuilder();
 
         /**
-         * (producer) A map of application properties to set on the message. The
-         * headers that headerFilterStrategy lets through are added to it,
-         * replacing an entry of the same name. A Content-Type entry also sets
-         * the content type of the message. (consumer) The application
-         * properties of the received message.
+         * (producer) A map of application properties to set on the message,
+         * without the entries whose names headerFilterStrategy filters, such as
+         * those that start with Camel. The headers that headerFilterStrategy
+         * lets through are added to it, replacing an entry of the same name. A
+         * Content-Type entry also sets the content type of the message.
+         * (consumer) The application properties of the received message.
          * 
          * The option is a: {@code Map<String, Object>} type.
          * 
@@ -2212,18 +2221,6 @@ public interface ServiceBusEndpointBuilderFactory {
             return "CamelAzureServiceBusSequenceNumber";
         }
         /**
-         * Gets the session id of the message.
-         * 
-         * The option is a: {@code String} type.
-         * 
-         * Group: consumer
-         * 
-         * @return the name of the header {@code AzureServiceBusSessionId}.
-         */
-        public String azureServiceBusSessionId() {
-            return "CamelAzureServiceBusSessionId";
-        }
-        /**
          * Gets the subject for the message.
          * 
          * The option is a: {@code String} type.
@@ -2320,6 +2317,35 @@ public interface ServiceBusEndpointBuilderFactory {
          */
         public String azureServiceBusCorrelationId() {
             return "CamelAzureServiceBusCorrelationId";
+        }
+        /**
+         * (producer) The session id to set on the message, or on every message
+         * of a List body, overriding the sessionId option. (consumer) The
+         * session id of the received message.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: common
+         * 
+         * @return the name of the header {@code AzureServiceBusSessionId}.
+         */
+        public String azureServiceBusSessionId() {
+            return "CamelAzureServiceBusSessionId";
+        }
+        /**
+         * The sequence numbers that Service Bus gave to the messages scheduled
+         * by the scheduleMessages operation, one per message, in the order of a
+         * List body. A scheduled message is cancelled by its sequence number.
+         * 
+         * The option is a: {@code List<Long>} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code
+         * AzureServiceBusScheduledSequenceNumbers}.
+         */
+        public String azureServiceBusScheduledSequenceNumbers() {
+            return "CamelAzureServiceBusScheduledSequenceNumbers";
         }
     }
     static ServiceBusEndpointBuilder endpointBuilder(String componentName, String path) {

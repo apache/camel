@@ -41,6 +41,7 @@ import org.apache.camel.component.azure.storage.datalake.operations.DataLakeOper
 import org.apache.camel.spi.Synchronization;
 import org.apache.camel.support.ScheduledBatchPollingConsumer;
 import org.apache.camel.util.CastUtils;
+import org.apache.camel.util.FileUtil;
 import org.apache.camel.util.ObjectHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -65,7 +66,7 @@ public class DataLakeConsumer extends ScheduledBatchPollingConsumer {
         try {
             Queue<Exchange> exchanges;
             if (ObjectHelper.isNotEmpty(fileName)) {
-                final Exchange exchange = createExchangeFromFile(fileName, dataLakeFileSystemClient);
+                final Exchange exchange = createExchangeFromFile(fileName, null, dataLakeFileSystemClient);
                 exchanges = new LinkedList<>();
                 exchanges.add(exchange);
             } else {
@@ -96,6 +97,8 @@ public class DataLakeConsumer extends ScheduledBatchPollingConsumer {
         // okay we have some response from azure so lets mark the consumer as ready
         forceConsumerAsReady();
 
+        // only a recursive listing can have files of the same name, which need subdirectories in fileDir
+        final boolean recursive = Boolean.TRUE.equals(getEndpoint().getConfiguration().getRecursive());
         final Queue<Exchange> exchanges = new LinkedList<>();
         // the listed files that could not be got, other than those that no longer exist, by name
         final Map<String, Exception> failures = new LinkedHashMap<>();
@@ -105,7 +108,8 @@ public class DataLakeConsumer extends ScheduledBatchPollingConsumer {
                 // fail the poll as long as another listed file could be got: the file is skipped, the other listed
                 // files are consumed, and a later poll tries it again
                 try {
-                    exchanges.add(createExchangeFromFile(pathItem.getName(), dataLakeFileSystemClient));
+                    final String localName = recursive ? relativeToPath(pathItem.getName()) : null;
+                    exchanges.add(createExchangeFromFile(pathItem.getName(), localName, dataLakeFileSystemClient));
                 } catch (DataLakeStorageException | BlobStorageException e) {
                     if (isNotFound(e)) {
                         // deleted (for example by another consumer) after it was listed
@@ -160,7 +164,22 @@ public class DataLakeConsumer extends ScheduledBatchPollingConsumer {
         throw new IOException(e);
     }
 
-    private Exchange createExchangeFromFile(final String fileName, final DataLakeFileSystemClient dataLakeFileSystemClient)
+    /**
+     * The name of a listed file relative to the path option, or the full name when the path option is not set.
+     */
+    private String relativeToPath(final String fileName) {
+        final String path = FileUtil
+                .stripTrailingSeparator(FileUtil.stripLeadingSeparator(getEndpoint().getConfiguration().getPath()));
+        return ObjectHelper.isNotEmpty(path) && fileName.startsWith(path + "/")
+                ? fileName.substring(path.length() + 1) : fileName;
+    }
+
+    /**
+     * @param fileName  the path of the file in the file system
+     * @param localName the name of the local file relative to fileDir, or null to use the last segment of fileName
+     */
+    private Exchange createExchangeFromFile(
+            final String fileName, final String localName, final DataLakeFileSystemClient dataLakeFileSystemClient)
             throws IOException {
         final DataLakeFileClientWrapper clientWrapper
                 = new DataLakeFileClientWrapper(dataLakeFileSystemClient.getFileClient(fileName));
@@ -170,7 +189,8 @@ public class DataLakeConsumer extends ScheduledBatchPollingConsumer {
         DataLakeOperationResponse response;
 
         if (ObjectHelper.isNotEmpty(getEndpoint().getConfiguration().getFileDir())) {
-            response = operations.downloadToFile(exchange);
+            response = localName != null
+                    ? operations.downloadToFile(exchange, localName) : operations.downloadToFile(exchange);
         } else {
             response = operations.getFile(exchange);
         }

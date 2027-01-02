@@ -25,9 +25,8 @@ image::eip/Sample.png["The sampling throttler receives messages 1, 2 and 3, and 
 
 To limit how many messages go through per second without losing any, use xref:throttle-eip.adoc[Throttle].
 
-[[_sampling_using_time_period]]
 [summary="samplePeriod with a duration, one message per 5 seconds; Java, XML and YAML",summary-hash=f78b5d6a]
-== Sampling by Time
+== [[_sampling_using_time_period]]Sampling by Time
 
 This route lets one message per 5 seconds through:
 
@@ -70,9 +69,8 @@ YAML::
 
 Without a period, as in `.sample()`, it is one message per second.
 
-[[_sampling_using_message_frequency]]
 [summary="messageFrequency, every 10th message goes through; Java, XML and YAML",summary-hash=871a9e14]
-== Sampling by Number of Messages
+== [[_sampling_using_message_frequency]]Sampling by Number of Messages
 
 This route lets every 10th message through:
 
@@ -113,9 +111,8 @@ YAML::
 ----
 ====
 
-[[_sampling_with_wiretap]]
-[summary="The messages that are not in the sample stop, also in the route that called this one; use Wire Tap so that all messages go on",summary-hash=5cafd6e1]
-== What Happens to the Other Messages
+[summary="The messages that are not in the sample stop, also in the route that called this one; use Wire Tap so that all messages go on",summary-hash=74210a24]
+== [[_sampling_with_wiretap]]What Happens to the Other Messages
 
 The messages that do not go through xref:stop-eip.adoc[stop]: no step after the Sample gets them, and neither do the next
 steps of a route that calls this one with xref:ROOT:direct-component.adoc[Direct].
@@ -143,17 +140,18 @@ XML::
 +
 [source,xml]
 ----
-<route>
-    <from uri="direct:start"/>
-    <wireTap uri="direct:sample"/>
-    <to uri="direct:regularProcessing"/>
-</route>
-
-<route>
-    <from uri="direct:sample"/>
-    <sample messageFrequency="10"/>
-    <to uri="direct:sampleProcessing"/>
-</route>
+<routes>
+  <route>
+      <from uri="direct:start"/>
+      <wireTap uri="direct:sample"/>
+      <to uri="direct:regularProcessing"/>
+  </route>
+  <route>
+      <from uri="direct:sample"/>
+      <sample messageFrequency="10"/>
+      <to uri="direct:sampleProcessing"/>
+  </route>
+</routes>
 ----
 
 YAML::

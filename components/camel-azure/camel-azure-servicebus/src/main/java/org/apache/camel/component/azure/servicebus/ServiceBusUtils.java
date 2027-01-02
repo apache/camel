@@ -22,6 +22,7 @@ import java.util.stream.StreamSupport;
 
 import com.azure.core.util.BinaryData;
 import com.azure.messaging.servicebus.ServiceBusMessage;
+import org.apache.camel.component.azure.common.CredentialType;
 import org.apache.camel.util.ObjectHelper;
 
 import static org.apache.camel.Exchange.CONTENT_TYPE;
@@ -72,13 +73,46 @@ public final class ServiceBusUtils {
     public static void validateConfiguration(final ServiceBusConfiguration configuration, final boolean isConsumer) {
         final boolean customClientAbsent
                 = isConsumer ? configuration.getProcessorClient() == null : configuration.getSenderClient() == null;
-        if (customClientAbsent && isConnectionStringOrFQNSAbsent(configuration)) {
-            throw new IllegalArgumentException("Azure ServiceBus ConnectionString or FQNS must be specified.");
+        if (customClientAbsent) {
+            validateCredentials(configuration);
         }
     }
 
-    static boolean isConnectionStringOrFQNSAbsent(final ServiceBusConfiguration configuration) {
-        return ObjectHelper.isEmpty(configuration.getConnectionString())
-                && ObjectHelper.isEmpty(configuration.getFullyQualifiedNamespace());
+    private static void validateCredentials(final ServiceBusConfiguration configuration) {
+        // the same default as the client factory
+        final CredentialType type = configuration.getCredentialType() != null
+                ? configuration.getCredentialType() : CredentialType.CONNECTION_STRING;
+        switch (type) {
+            case CONNECTION_STRING -> {
+                if (ObjectHelper.isEmpty(configuration.getConnectionString())) {
+                    throw new IllegalArgumentException(
+                            "connectionString must be set when credentialType is CONNECTION_STRING, the default without a"
+                                                       + " tokenCredential. To connect with fullyQualifiedNamespace, set"
+                                                       + " credentialType to AZURE_IDENTITY, or set tokenCredential.");
+                }
+            }
+            case TOKEN_CREDENTIAL -> {
+                validateFullyQualifiedNamespace(configuration, type);
+                if (configuration.getTokenCredential() == null) {
+                    throw new IllegalArgumentException(
+                            "tokenCredential must be set when credentialType is TOKEN_CREDENTIAL. To use a"
+                                                       + " DefaultAzureCredential, set credentialType to AZURE_IDENTITY.");
+                }
+            }
+            case AZURE_IDENTITY -> validateFullyQualifiedNamespace(configuration, type);
+            default -> throw new IllegalArgumentException(
+                    "credentialType " + type + " is not supported. Use CONNECTION_STRING, TOKEN_CREDENTIAL or"
+                                                          + " AZURE_IDENTITY.");
+        }
+    }
+
+    private static void validateFullyQualifiedNamespace(
+            final ServiceBusConfiguration configuration, final CredentialType type) {
+        if (ObjectHelper.isEmpty(configuration.getFullyQualifiedNamespace())) {
+            throw new IllegalArgumentException(
+                    "fullyQualifiedNamespace must be set when credentialType is " + type
+                                               + ", also when it was chosen because tokenCredential is set. To use"
+                                               + " connectionString, set credentialType to CONNECTION_STRING.");
+        }
     }
 }

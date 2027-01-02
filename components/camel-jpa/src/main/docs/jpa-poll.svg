@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="222" viewBox="0 0 900 222" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>What happens in one poll. The query finds the tickets 1, 2 and 3. Your route works on ticket 1, and Camel deletes it. Your route fails with ticket 2, so the poll ends there, and ticket 3 is not read. Then Camel commits. The next poll finds 2 and 3, and starts with 2 again</title>
+  <defs>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3e8635"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c9190b"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0066cc"/></marker>
+  </defs>
+  <rect x="0" y="0" width="900" height="222" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="900" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="900" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="900" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="14" font-weight="600" fill="#151515">How Camel reads entities</text>
+  <rect x="14" y="48" width="872" height="128" rx="6" fill="none" stroke="#8a8d90" stroke-dasharray="5 4"/>
+  <text x="26" y="66" font-size="12" font-weight="600" fill="#6a6e73">One poll = one transaction</text>
+  <rect x="26" y="86" width="128" height="66" rx="6" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5"/>
+  <text x="90.0" y="115.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Query</text>
+  <text x="90.0" y="132.5" font-size="13" fill="#151515" text-anchor="middle">finds 1, 2 and 3</text>
+  <line x1="156" y1="119" x2="186" y2="119" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <rect x="190" y="86" width="150" height="66" rx="6" fill="#eef7ea" stroke="#3e8635" stroke-width="1.5"/>
+  <text x="265.0" y="107.0" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Ticket 1</text>
+  <text x="265.0" y="124.0" font-size="13" fill="#151515" text-anchor="middle">your route works</text>
+  <text x="265.0" y="141.0" font-size="13" fill="#151515" text-anchor="middle">then: delete</text>
+  <line x1="342" y1="119" x2="374" y2="119" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <rect x="378" y="86" width="150" height="66" rx="6" fill="#fdf0ef" stroke="#c9190b" stroke-width="1.5"/>
+  <text x="453.0" y="115.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Ticket 2</text>
+  <text x="453.0" y="132.5" font-size="13" fill="#151515" text-anchor="middle">your route fails</text>
+  <line x1="530" y1="119" x2="562" y2="119" stroke="#c9190b" stroke-width="2" marker-end="url(#r)"/>
+  <rect x="566" y="86" width="130" height="66" rx="6" fill="#ffffff" stroke="#8a8d90" stroke-width="1.5"/>
+  <text x="631.0" y="115.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Ticket 3</text>
+  <text x="631.0" y="132.5" font-size="13" fill="#151515" text-anchor="middle">not read</text>
+  <line x1="698" y1="119" x2="730" y2="119" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <rect x="734" y="86" width="140" height="66" rx="6" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5"/>
+  <text x="804.0" y="115.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Commit</text>
+  <text x="804.0" y="132.5" font-size="13" fill="#151515" text-anchor="middle">1 is deleted</text>
+  <text x="450" y="206" font-size="13" fill="#151515" text-anchor="middle">The next poll finds 2 and 3, and starts with 2 again. So ticket 3 waits as long as ticket 2 fails.</text>
+</svg>

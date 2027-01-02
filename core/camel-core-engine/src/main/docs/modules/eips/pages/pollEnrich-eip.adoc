@@ -12,9 +12,8 @@ xref:enterprise-integration-patterns.adoc[EIP patterns].
 
 image::eip/DataEnricher.gif["An enricher receives a basic message, gets the missing data from a resource, and sends on the enriched message"]
 
-[[_content_enrichment_using_poll_enrich_eip]]
 [summary="Read the file of the customer of an order into a variable with variableReceive, noop=true and idempotent=false, and a timeout; Java, XML and YAML",summary-hash=12939bfe]
-== [[_poll_enrich_with_dynamic_endpoints]]Example
+== [[_content_enrichment_using_poll_enrich_eip]][[_poll_enrich_with_dynamic_endpoints]]Example
 
 The body is an order as a `Map`. The route reads the file of its customer into the xref:manual::variables.adoc[variable] `customer`, and the order stays the
 body:
@@ -94,9 +93,8 @@ set to `customer`. Then `+${variable.customer[name]}+` works.
 To add a value that is in the message already, use xref:setBody-eip.adoc[Set Body] or xref:setHeader-eip.adoc[Set Header]. See also
 xref:message-translator.adoc[Message Translator].
 
-[[_poll_enrich_with_timeout]]
 [summary="The default timeout is -1, which waits for ever; 0 does not wait; otherwise the body is null after the timeout",summary-hash=ea1ef481]
-== Always Set a Timeout
+== [[_poll_enrich_with_timeout]]Always Set a Timeout
 
 [cols="1,3",options="header"]
 |===
@@ -116,9 +114,8 @@ The default is *-1*, so without a `timeout`, a file that is not there stops the 
 
 With `variableReceive`, the variable is `null`, and the body stays. With an aggregation strategy, the second exchange is `null`.
 
-[[_using_poll_enrich]]
 [summary="aggregationStrategy with a bean that gets both bodies; the second one is null when nothing was found; Java, XML and YAML",summary-hash=53a9e33d]
-== Merge the Two Messages
+== [[_using_poll_enrich]]Merge the Two Messages
 
 To make a new body from both messages, write a method that takes both bodies. The second one is `null` when there was no message:
 
@@ -188,9 +185,8 @@ exchange can be `null` here.
 Without a strategy and without `variableReceive`, the fetched message replaces the body. The message keeps its own headers, and gets the headers of the
 fetched message.
 
-[[_using_poll_enrich_with_file_based_components]]
 [summary="With several files the first one found is read; eagerMaxMessagesPerPoll=false with sortBy to sort first",summary-hash=2b5f515e]
-== Which File Comes First
+== [[_using_poll_enrich_with_file_based_components]]Which File Comes First
 
 Each call reads one file. When there are several and you did not give a `fileName`, it is the first one that Camel finds. To get the oldest one, sort the files,
 and set `eagerMaxMessagesPerPoll=false`. Otherwise, Camel stops looking after the first file, and there is nothing to sort:
@@ -202,18 +198,16 @@ file:inbox?sortBy=file:modified&eagerMaxMessagesPerPoll=false
 
 This is the same for the components `ftp`, `sftp`, `smb` and `azure-files`.
 
-[[_when_the_polled_file_is_moved_or_deleted]]
 [summary="The polled file is moved, deleted or kept when the message is done, and stays locked until then",summary-hash=1f208be7]
-== When the File Is Moved or Deleted
+== [[_when_the_polled_file_is_moved_or_deleted]]When the File Is Moved or Deleted
 
 The file is moved, or deleted with `delete=true`, when the route is done with the message, and not right after the file is read. When the route fails, the file
 stays where it is, and can be read again.
 
 Until then, no other `pollEnrich` gets this file, also not a second one for the same message.
 
-[[_the_file_name_of_a_dynamic_uri]]
 [summary="fileName is evaluated on the current message; with file functions such as file:onlyname on each file found; before 4.24 the body was the file; allowOptimisedComponents",summary-hash=3831eb2a]
-== Expressions in the File Name
+== [[_the_file_name_of_a_dynamic_uri]]Expressions in the File Name
 
 [cols="1,2",options="header"]
 |===
@@ -230,7 +224,7 @@ Camel uses one endpoint for all these files. To have one for each name, set `all
 
 NOTE: Before Camel 4.24, `+${body}+` was the file. With an older version, put the value in a header or a variable first.
 
-[summary="One message per pollEnrich call; loopDoWhile until a null body to read all files, file moving caveats, enrich to a direct route; Java, XML, YAML",summary-hash=09a008c1]
+[summary="One message per pollEnrich call; loopDoWhile until a null body to read all files, file moving caveats, enrich to a direct route; Java, XML, YAML",summary-hash=bde262ea]
 == Read All the Files of a Folder
 
 Each call of `pollEnrich` returns one message: one file, one mail of `imap`, or one JMS message.
@@ -356,31 +350,32 @@ XML::
 +
 [source,xml]
 ----
-<route>
-    <from uri="timer:files?repeatCount=1"/>
-    <setBody>
-        <constant>start</constant>
-    </setBody>
-    <loop doWhile="true">
-        <simple>${body} != null</simple>
-        <enrich>
-            <constant>direct:pollOne</constant>
-        </enrich>
-        <filter>
-            <simple>${body} != null</simple>
-            <to uri="direct:processFile"/>
-        </filter>
-    </loop>
-    <log message="All files are processed"/>
-</route>
-
-<route>
-    <from uri="direct:pollOne"/>
-    <pollEnrich timeout="1000">
-        <constant>file:inbox</constant>
-    </pollEnrich>
-    <convertBodyTo type="java.lang.String"/>
-</route>
+<routes>
+  <route>
+      <from uri="timer:files?repeatCount=1"/>
+      <setBody>
+          <constant>start</constant>
+      </setBody>
+      <loop doWhile="true">
+          <simple>${body} != null</simple>
+          <enrich>
+              <constant>direct:pollOne</constant>
+          </enrich>
+          <filter>
+              <simple>${body} != null</simple>
+              <to uri="direct:processFile"/>
+          </filter>
+      </loop>
+      <log message="All files are processed"/>
+  </route>
+  <route>
+      <from uri="direct:pollOne"/>
+      <pollEnrich timeout="1000">
+          <constant>file:inbox</constant>
+      </pollEnrich>
+      <convertBodyTo type="java.lang.String"/>
+  </route>
+</routes>
 ----
 
 YAML::
@@ -430,9 +425,8 @@ YAML::
 ----
 ====
 
-[[_using_poll_enrich_with_rest_dsl]]
 [summary="A Rest DSL GET that returns a file of AWS S3 is on the Poll page",summary-hash=d53a556e]
-== A File as the Answer of a Web Service
+== [[_using_poll_enrich_with_rest_dsl]]A File as the Answer of a Web Service
 
 For this, xref:poll-eip.adoc#_using_poll_with_rest_dsl[Poll] is easier. That page has an example with the Rest DSL and AWS S3.
 

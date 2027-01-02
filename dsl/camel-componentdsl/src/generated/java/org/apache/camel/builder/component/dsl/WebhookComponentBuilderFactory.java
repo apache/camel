@@ -123,12 +123,13 @@ public interface WebhookComponentBuilderFactory {
     
         /**
          * The name of the REST component that exposes the HTTP endpoint of the
-         * webhook, such as platform-http or netty-http. It names a bean in the
-         * registry or a component, which must be a RestConsumerFactory. If not
-         * set, a component of the CamelContext that is a RestConsumerFactory is
-         * used, otherwise the only RestConsumerFactory bean in the registry,
-         * otherwise the only one of coap, netty-http, jetty, servlet and
-         * undertow on the classpath.
+         * webhook, such as platform-http. It names a bean in the registry or a
+         * component, which must be a RestConsumerFactory. If not set, a
+         * component of the CamelContext that is a RestConsumerFactory is used,
+         * otherwise the only RestConsumerFactory bean in the registry,
+         * otherwise the only one of coap, jetty, servlet, undertow and
+         * netty-http on the classpath, otherwise (none or several of them)
+         * platform-http.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 

@@ -80,6 +80,20 @@ public interface Sqs2Constants {
     String DELAY_HEADER = "CamelAwsSqsDelaySeconds";
     String MESSAGE_GROUP_ID_PROPERTY = "CamelAwsMessageGroupId";
     /**
+     * The name of the queue that the producer operation uses, instead of the queue of the endpoint. It is a name, not
+     * an ARN or a URL, in the region and account of the endpoint. The options of the endpoint, such as autoCreateQueue,
+     * apply to this queue too. The header stays on the message, so remove it before the message is sent to another
+     * aws2-sqs endpoint. toD sets and removes it by itself.
+     */
+    @Metadata(label = "producer",
+              description = "The name of the queue that the producer operation uses, instead of the queue of the endpoint."
+                            + " It is a name, not an ARN or a URL, in the region and account of the endpoint. The options of"
+                            + " the endpoint, such as autoCreateQueue, apply to this queue too. The header stays on the"
+                            + " message, so remove it before the message is sent to another aws2-sqs endpoint. toD sets and"
+                            + " removes it by itself.",
+              javaType = "String")
+    String OVERRIDE_QUEUE_NAME = "CamelAwsSqsOverrideQueueName";
+    /**
      * The prefix of the names of the queues that the listQueues operation returns.
      */
     @Metadata(description = "The prefix of the names of the queues that the listQueues operation returns.",

@@ -44,6 +44,7 @@ import software.amazon.awssdk.services.timestreamwrite.model.Record;
  * A Producer which sends messages to the Amazon Web Service Timestream <a href="https://aws.amazon.com/timestream/">AWS
  * Timestream</a>
  */
+@Deprecated(since = "4.25")
 public class Timestream2WriteProducer extends DefaultProducer {
 
     private static final Logger LOG = LoggerFactory.getLogger(Timestream2WriteProducer.class);

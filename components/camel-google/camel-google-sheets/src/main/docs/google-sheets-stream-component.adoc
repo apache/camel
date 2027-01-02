@@ -11,69 +11,96 @@
 //Manually maintained attributes
 :group: Google
 
-The Google Sheets component provides access
-to https://sheets.google.com/[Sheets] via
-the https://developers.google.com/sheets/api/reference/rest/[Google Sheets
-Web APIs].
-
-Google Sheets uses
-the https://developers.google.com/accounts/docs/OAuth2[OAuth 2.0
-protocol] for authenticating a Google account and authorizing access to
-user data. Before you can use this component, you will need
-to https://developers.google.com/google-apps/sheets/auth[create an
-account and generate OAuth credentials]. Credentials consist of a
-`clientId`, `clientSecret`, and a `refreshToken`. A handy resource for
-generating a long-lived `refreshToken` is
-the https://developers.google.com/oauthplayground[OAuth playground].
-
-In the case of a https://developers.google.com/identity/protocols/oauth2#serviceaccount[service account],
-credentials consist of a JSON-file (serviceAccountKey). You can also use
-https://developers.google.com/identity/protocols/oauth2/service-account#delegatingauthority[delegation domain-wide authority]
-(delegate) and one, several, or all possible
-https://developers.google.com/sheets/api/guides/authorizing[Sheets API Auth Scopes].
+Get the rows of a Google sheet, one message for each row. To write to a sheet, use the xref:google-sheets-component.adoc[Google Sheets] component.
 
 include::partial$component-facts.adoc[]
 
-[summary="The google-sheets-stream:spreadsheetId URI; tables of component options, endpoint options and headers",summary-hash=048f5815]
-== URI Format
-
-The Google Sheets Component uses the following URI format:
-
-----
-google-sheets-stream:spreadsheetId?[options]
-----
-
 include::partial$component-options-links.adoc[]
 
-[summary="Consumer polling a range with majorDimension and splitResults, one message per row with CamelGoogleSheetsValueIndex; OAuth options in YAML",summary-hash=8479302c]
-== Usage
+[summary="google-sheets-stream with range and splitResults=true gives one message per row; the body is a list of cells; Java, XML and YAML",summary-hash=82dcbf13]
+== [[_usage]][[_uri_format]][[_more_information]]Example
 
-The consumer polls a range of the spreadsheet. With `splitResults`, each row is a message,
-and the `CamelGoogleSheetsValueIndex` header is its position in the range:
+This route reads the sheet `Orders` once an hour, and logs each row:
 
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("google-sheets-stream:{{sheet.id}}?range=Orders!A2:C"
+        + "&splitResults=true&delay=3600000")
+    .log("Row ${header.CamelGoogleSheetsValueIndex}: ${body}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="google-sheets-stream:{{sheet.id}}?range=Orders!A2:C&amp;splitResults=true&amp;delay=3600000"/>
+  <log message="Row ${header.CamelGoogleSheetsValueIndex}: ${body}"/>
+</route>
+----
+
+YAML::
++
 [source,yaml]
 ----
 - route:
     from:
-      uri: "google-sheets-stream:{{google.spreadsheetId}}"
+      uri: google-sheets-stream:{{sheet.id}}
       parameters:
         range: "Orders!A2:C"
-        majorDimension: ROWS
         splitResults: true
-        clientId: "{{google.clientId}}"
-        clientSecret: "{{google.clientSecret}}"
-        refreshToken: "{{google.refreshToken}}"
-        applicationName: camel-example
+        delay: 3600000
       steps:
         - log:
             message: "Row ${header.CamelGoogleSheetsValueIndex}: ${body}"
 ----
+====
 
-[summary="Link to the Google Sheets REST API reference for the endpoints and options",summary-hash=4a1cfe2f]
-== More information
+The body is a list with the cells of the row, such as `[1001, mug, 2]`. The ID of the sheet is the long part of its address in the browser. The range starts at `A2` here, to leave out the line with the titles.
 
-For more information on the endpoints and options see API documentation
-at: https://developers.google.com/sheets/api/reference/rest/[https://developers.google.com/sheets/api/reference/rest/]
+WARNING: Each poll reads *all* rows again, and not only the new ones. The default is a poll every half second, so set a `delay`. To process each row once, add an xref:eips:idempotentConsumer-eip.adoc[Idempotent Consumer].
+
+[summary="client-id, client-secret, refresh-token and application-name on the component; or a service account with delegate and scopes; link to the steps on the Google page",summary-hash=5c8d950c]
+== Login
+
+Your application works with the sheets of a person, and this person must allow it. Do this once, as in xref:ROOT:google-summary.adoc#_login_to_google_workspace[Login to Google Workspace]: turn on the Google Sheets API, and get these three values:
+
+[source,properties]
+----
+camel.component.google-sheets-stream.client-id = {{env:GOOGLE_CLIENT_ID}}
+camel.component.google-sheets-stream.client-secret = {{env:GOOGLE_CLIENT_SECRET}}
+camel.component.google-sheets-stream.refresh-token = {{env:GOOGLE_REFRESH_TOKEN}}
+camel.component.google-sheets-stream.application-name = my-app
+----
+
+The scope that you need is `https://www.googleapis.com/auth/spreadsheets.readonly`.
+
+[summary="Table: splitResults, range, majorDimension, maxResults, valueRenderOption, includeGridData",summary-hash=486e3ec3]
+== What You Get
+
+[cols="2,4",options="header"]
+|===
+| Option | What it does
+
+| `splitResults=true`
+| One message for each row. Without it, you get one message with the whole range (a `ValueRange`)
+
+| `majorDimension=COLUMNS`
+| One message for each column
+
+| `range=Orders!A2:C,Customers!A2:B`
+| Reads more than one range. Without `range`, you get facts about the document, and no cells
+
+| `maxResults=100`
+| Only the first 100 rows of the range. The others are left out
+
+| `valueRenderOption=UNFORMATTED_VALUE`
+| The number itself, and not as it looks in the sheet. So `1200` and not `1,200.00 EUR`
+|===
 
 // component options: START
 include::partial$component-configure-options.adoc[]

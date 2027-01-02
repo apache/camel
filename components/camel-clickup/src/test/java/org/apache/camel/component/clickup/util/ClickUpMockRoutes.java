@@ -59,10 +59,11 @@ public class ClickUpMockRoutes extends RouteBuilder {
     }
 
     @Override
-    public void configure() {
+    public void configure() throws Exception {
+        ClickUpTestSupport.startHttpServer(getContext(), port);
 
         mocks.forEach(processor -> from(
-                "netty-http:http://localhost:" + port + "/clickup-api-mock/" + processor.path + "?httpMethodRestrict="
+                "platform-http:/clickup-api-mock/" + processor.path + "?httpMethodRestrict="
                                         + processor.method + (processor.pathExactMatch ? "" : "&matchOnUriPrefix=true"))
                 .process(processor));
 
@@ -124,7 +125,8 @@ public class ClickUpMockRoutes extends RouteBuilder {
                 if (returnType == byte[].class) {
                     recordedMessages.add((T) m.getBody(byte[].class));
                 } else {
-                    final String rawBody = m.getBody(String.class);
+                    // a request without a body has no message body
+                    final String rawBody = Objects.requireNonNullElse(m.getBody(String.class), "");
                     LOG.debug("Recording {} {} body {}", method, path, rawBody);
                     @SuppressWarnings("unchecked")
                     final T body

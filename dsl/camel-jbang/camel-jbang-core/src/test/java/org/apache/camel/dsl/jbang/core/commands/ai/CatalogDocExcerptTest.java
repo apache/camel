@@ -49,7 +49,7 @@ class CatalogDocExcerptTest {
         assertNotNull(documentation, "no documentation in: " + answer.toJson());
 
         // the whole point: the syntax that is not an option
-        assertTrue(documentation.contains(":#name_of_the_parameter") || documentation.contains(":#myId"),
+        assertTrue(documentation.contains(":#id"),
                 "the named parameter syntax is not in the excerpt:\n" + documentation);
         assertNotNull(answer.getString("documentationHint"));
     }

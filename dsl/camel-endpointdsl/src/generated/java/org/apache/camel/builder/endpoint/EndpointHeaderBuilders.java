@@ -830,6 +830,7 @@ public class EndpointHeaderBuilders {
      * 
      * @return the dsl builder for the headers' name.
      */
+    @Deprecated
     public static Timestream2EndpointBuilderFactory.Timestream2HeaderNameBuilder aws2Timestream() {
         return Timestream2EndpointBuilderFactory.Timestream2HeaderNameBuilder.INSTANCE;
     }

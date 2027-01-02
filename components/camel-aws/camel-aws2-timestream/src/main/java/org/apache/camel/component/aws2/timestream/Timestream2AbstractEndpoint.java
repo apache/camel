@@ -28,6 +28,7 @@ import org.apache.camel.support.DefaultEndpoint;
  * Write records to and query the time-series data of Amazon Timestream for LiveAnalytics, and manage its databases,
  * tables, batch load tasks and scheduled queries.
  */
+@Deprecated(since = "4.25")
 @UriEndpoint(firstVersion = "4.1.0", scheme = "aws2-timestream", title = "AWS Timestream",
              syntax = "aws2-timestream:clientType:label",
              producerOnly = true, category = { Category.CLOUD, Category.DATABASE },

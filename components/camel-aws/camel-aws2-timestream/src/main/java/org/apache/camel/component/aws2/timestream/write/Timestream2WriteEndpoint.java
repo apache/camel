@@ -28,6 +28,7 @@ import software.amazon.awssdk.services.timestreamwrite.TimestreamWriteClient;
  * Manage and invoke AWS Timestream.
  */
 
+@Deprecated(since = "4.25")
 public class Timestream2WriteEndpoint extends Timestream2AbstractEndpoint implements EndpointServiceLocation {
 
     /** AWS TimestreamWriteClient for TimestreamWrite Endpoint **/

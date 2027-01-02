@@ -91,7 +91,7 @@ PR comment: /component-test kafka http
 ### Other workflows
 
 - `pr-labeler.yml` — Auto-labels PRs based on changed files
-- `pr-doc-validation.yml` — Validates documentation changes
+- `pr-doc-validation.yml` — Validates documentation changes: `docs/tools/check_links.py` finds the anchors and links that stop the website build, then the website builds the pages
 - `pr-cleanup-branches.yml` — Cleans up merged PR branches
 - `alternative-os-build-main.yml` — Tests on non-Linux OSes
 - `check-container-versions.yml` — Checks test container version updates

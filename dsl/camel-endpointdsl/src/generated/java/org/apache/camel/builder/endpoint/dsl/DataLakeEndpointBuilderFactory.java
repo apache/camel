@@ -341,7 +341,9 @@ public interface DataLakeEndpointBuilderFactory {
          * file in headers. downloadToFile requires it, and the
          * CamelAzureStorageDataLakeFileDir header replaces it. The local file
          * is named after the last segment of the path of the file, and a local
-         * file that already exists is replaced.
+         * file that already exists is replaced. When the consumer lists files
+         * with recursive=true, the local file keeps the subdirectories of the
+         * file below the path option instead.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -358,8 +360,9 @@ public interface DataLakeEndpointBuilderFactory {
          * The path of the file in the file system, such as dir/file.txt. With
          * it, the consumer reads only this file, at each poll, and without it
          * the consumer reads the files that the path option lists. The producer
-         * requires it for the operations on a file, and for createFile it is
-         * the name of the file to create in directoryName. The
+         * requires it for the operations on a file unless the
+         * CamelAzureStorageDataLakeFileClient header is set, and for createFile
+         * it is the name of the file to create in directoryName. The
          * CamelAzureStorageDataLakeFileName header replaces this option for the
          * producer.
          * 
@@ -2079,7 +2082,9 @@ public interface DataLakeEndpointBuilderFactory {
          * file in headers. downloadToFile requires it, and the
          * CamelAzureStorageDataLakeFileDir header replaces it. The local file
          * is named after the last segment of the path of the file, and a local
-         * file that already exists is replaced.
+         * file that already exists is replaced. When the consumer lists files
+         * with recursive=true, the local file keeps the subdirectories of the
+         * file below the path option instead.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2096,8 +2101,9 @@ public interface DataLakeEndpointBuilderFactory {
          * The path of the file in the file system, such as dir/file.txt. With
          * it, the consumer reads only this file, at each poll, and without it
          * the consumer reads the files that the path option lists. The producer
-         * requires it for the operations on a file, and for createFile it is
-         * the name of the file to create in directoryName. The
+         * requires it for the operations on a file unless the
+         * CamelAzureStorageDataLakeFileClient header is set, and for createFile
+         * it is the name of the file to create in directoryName. The
          * CamelAzureStorageDataLakeFileName header replaces this option for the
          * producer.
          * 
@@ -3157,7 +3163,9 @@ public interface DataLakeEndpointBuilderFactory {
          * file in headers. downloadToFile requires it, and the
          * CamelAzureStorageDataLakeFileDir header replaces it. The local file
          * is named after the last segment of the path of the file, and a local
-         * file that already exists is replaced.
+         * file that already exists is replaced. When the consumer lists files
+         * with recursive=true, the local file keeps the subdirectories of the
+         * file below the path option instead.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3174,8 +3182,9 @@ public interface DataLakeEndpointBuilderFactory {
          * The path of the file in the file system, such as dir/file.txt. With
          * it, the consumer reads only this file, at each poll, and without it
          * the consumer reads the files that the path option lists. The producer
-         * requires it for the operations on a file, and for createFile it is
-         * the name of the file to create in directoryName. The
+         * requires it for the operations on a file unless the
+         * CamelAzureStorageDataLakeFileClient header is set, and for createFile
+         * it is the name of the file to create in directoryName. The
          * CamelAzureStorageDataLakeFileName header replaces this option for the
          * producer.
          * 
@@ -3884,7 +3893,8 @@ public interface DataLakeEndpointBuilderFactory {
          * 
          * Path parameter: fileSystemName
          * The name of the file system. Required for the consumer and for each
-         * producer operation except listFileSystem. The
+         * producer operation except listFileSystem and the file operations that
+         * get the CamelAzureStorageDataLakeFileClient header. The
          * CamelAzureStorageDataLakeFileSystemName header replaces this option
          * for the producer.
          * 
@@ -3915,7 +3925,8 @@ public interface DataLakeEndpointBuilderFactory {
          * 
          * Path parameter: fileSystemName
          * The name of the file system. Required for the consumer and for each
-         * producer operation except listFileSystem. The
+         * producer operation except listFileSystem and the file operations that
+         * get the CamelAzureStorageDataLakeFileClient header. The
          * CamelAzureStorageDataLakeFileSystemName header replaces this option
          * for the producer.
          * 
@@ -4197,7 +4208,8 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeFileDir";
         }
         /**
-         * Access tier of file.
+         * The access tier of the file, set by the consumer with fileDir and
+         * downloadToFile. Output only: the producer does not read this header.
          * 
          * The option is a: {@code
          * com.azure.storage.file.datalake.models.AccessTier} type.
@@ -4654,8 +4666,12 @@ public interface DataLakeEndpointBuilderFactory {
             return "CamelAzureStorageDataLakeFileOffset";
         }
         /**
-         * Not used: the producer does not read this header. Give the lease ID
-         * in the CamelAzureStorageDataLakeRequestCondition header instead.
+         * The lease ID that the file, directory or file system must have for
+         * the request to succeed. Used for appendToFile and as the lease ID of
+         * the request conditions for getFile, downloadToFile, deleteFile,
+         * flushToFile, upload, uploadFromFile, createFile, deleteDirectory and
+         * deleteFileSystem, unless CamelAzureStorageDataLakeRequestCondition
+         * already sets a lease ID.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4852,9 +4868,8 @@ public interface DataLakeEndpointBuilderFactory {
         }
         /**
          * The com.azure.storage.file.datalake.DataLakeFileClient that the
-         * operations on a file use instead of the client of fileName, which
-         * must still be set. createFile sets it to the client of the file that
-         * it created.
+         * operations on a file use instead of the fileName and fileSystemName
+         * options and headers.
          * 
          * The option is a: {@code
          * com.azure.storage.file.datalake.DataLakeFileClient} type.

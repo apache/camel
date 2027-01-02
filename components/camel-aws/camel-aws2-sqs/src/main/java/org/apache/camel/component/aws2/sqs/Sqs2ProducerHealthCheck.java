@@ -59,7 +59,7 @@ public class Sqs2ProducerHealthCheck extends AbstractHealthCheck {
                 builder.down();
                 return;
             }
-            if (usesQueue(configuration.getOperation())) {
+            if (usesQueue(configuration.getOperation()) && !sqs2Endpoint.isQueueNameExpression()) {
                 // the same queue URL the producer sends to: it is looked up again when the queue did not exist at start
                 String queueUrl = sqs2Endpoint.getQueueUrl();
                 if (ObjectHelper.isEmpty(queueUrl)) {
@@ -72,7 +72,8 @@ public class Sqs2ProducerHealthCheck extends AbstractHealthCheck {
                         .attributeNames(QueueAttributeName.QUEUE_ARN)
                         .build());
             } else {
-                // the operation does not need the queue of the URI: check the account, and do not look up the queue
+                // the operation does not need the queue of the URI, or each message names its queue (toD): check the
+                // account, and do not look up the queue
                 sqs2Endpoint.getClient().listQueues(ListQueuesRequest.builder().maxResults(1).build());
             }
         } catch (AwsServiceException e) {

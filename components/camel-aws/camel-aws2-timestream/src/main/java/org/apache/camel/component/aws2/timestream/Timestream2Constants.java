@@ -18,6 +18,7 @@ package org.apache.camel.component.aws2.timestream;
 
 import org.apache.camel.spi.Metadata;
 
+@Deprecated(since = "4.25")
 public interface Timestream2Constants {
 
     /**

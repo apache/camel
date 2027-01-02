@@ -94,7 +94,7 @@ public final class RestOpenApiComponent extends DefaultComponent implements SSLC
               label = "common")
     private String basePath = "";
     @Metadata(description = "Name of the component that sends the HTTP requests of the producer, which must implement "
-                            + "RestProducerFactory, such as http, vertx-http, undertow or netty-http; it is looked up in the "
+                            + "RestProducerFactory, such as http, vertx-http or undertow; it is looked up in the "
                             + "registry, then as a component. When not set: the producerComponent of the REST configuration, then "
                             + "the first component in the CamelContext that implements RestProducerFactory, then the only "
                             + "RestProducerFactory in the registry, then the first of http, vertx-http, undertow and netty-http on "
@@ -408,10 +408,10 @@ public final class RestOpenApiComponent extends DefaultComponent implements SSLC
 
     /**
      * Name of the component that sends the HTTP requests of the producer, which must implement RestProducerFactory,
-     * such as http, vertx-http, undertow or netty-http; it is looked up in the registry, then as a component. When not
-     * set: the producerComponent of the REST configuration, then the first component in the CamelContext that
-     * implements RestProducerFactory, then the only RestProducerFactory in the registry, then the first of http,
-     * vertx-http, undertow and netty-http on the classpath.
+     * such as http, vertx-http or undertow; it is looked up in the registry, then as a component. When not set: the
+     * producerComponent of the REST configuration, then the first component in the CamelContext that implements
+     * RestProducerFactory, then the only RestProducerFactory in the registry, then the first of http, vertx-http,
+     * undertow and netty-http on the classpath.
      */
     public void setComponentName(final String componentName) {
         this.componentName = componentName;

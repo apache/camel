@@ -10,31 +10,39 @@
 :core:
 :category: core,script
 
-The Class component binds beans to Camel message exchanges. It works
-in the same way as the xref:bean-component.adoc[Bean] component, but instead of
-looking up beans from a Registry, it creates the bean
-based on the class name.
+Create an object of a Java class, and call one of its methods. The method gets the message body, and what it returns is the new body.
+
+This is the same as the xref:ROOT:bean-component.adoc[Bean] component with the name of a class, such as `bean:com.foo.PriceService`. The only difference: `class:` never looks for a bean with that name in the xref:manual::registry.adoc[Registry].
+
+TIP: In most routes, the xref:eips:bean-eip.adoc[Bean EIP] is the shorter way to do the same.
 
 include::partial$component-facts.adoc[]
 
-[summary="class:className with the fully qualified class name of the bean to create; options and headers tables",summary-hash=d2759132]
-== URI format
-
-----
-class:className[?options]
-----
-
 include::partial$component-options-links.adoc[]
 
-Where `className` is the fully qualified class name to create and use as bean.
+[summary="class:com.foo.PriceService?method=quote with the Java class, and the route in Java, XML and YAML",summary-hash=9de10a1f]
+== [[_uri_format]][[_usage]]Example
 
+._Java-only: the class with your code_
+[source,java]
+----
+package com.foo;
 
-[summary="Use like the Bean component with a class name, such as MyFooBean, and pick the method with method=hello; Java, XML, YAML",summary-hash=d0f450a1]
-== Usage
+public class PriceService {
 
-You simply use the *class* component just as the xref:bean-component.adoc[Bean]
-component but by specifying the fully qualified class name instead.
-For example to use the `MyFooBean` you have to do as follows:
+    private String currency = "EUR";
+
+    public void setCurrency(String currency) {
+        this.currency = currency;
+    }
+
+    public String quote(String item) {
+        return item + " costs 9.95 " + currency;
+    }
+}
+----
+
+The route names the class with its package, and the method:
 
 [tabs]
 ====
@@ -42,9 +50,9 @@ Java::
 +
 [source,java]
 ----
-from("direct:start")
-    .to("class:org.apache.camel.component.bean.MyFooBean")
-    .to("mock:result");
+from("direct:quote")
+    .to("class:com.foo.PriceService?method=quote")
+    .log("${body}");
 ----
 
 XML::
@@ -52,9 +60,9 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="direct:start"/>
-  <to uri="class:org.apache.camel.component.bean.MyFooBean"/>
-  <to uri="mock:result"/>
+  <from uri="direct:quote"/>
+  <to uri="class:com.foo.PriceService?method=quote"/>
+  <log message="${body}"/>
 </route>
 ----
 
@@ -64,65 +72,25 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:start
+      uri: direct:quote
       steps:
         - to:
-            uri: class:org.apache.camel.component.bean.MyFooBean
-        - to:
-            uri: mock:result
-----
-====
-
-You can also specify which method to invoke on the `MyFooBean`, for
-example `hello`:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .to("class:org.apache.camel.component.bean.MyFooBean?method=hello")
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <to uri="class:org.apache.camel.component.bean.MyFooBean?method=hello"/>
-  <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: class:org.apache.camel.component.bean.MyFooBean
+            uri: class:com.foo.PriceService
             parameters:
-              method: hello
-        - to:
-            uri: mock:result
+              method: quote
+        - log:
+            message: "${body}"
 ----
 ====
 
-[summary="Example of setting bean properties on the instance created from the class",summary-hash=e3b0c442]
-== Examples
+For the body `Mug`, the log has `Mug costs 9.95 EUR`.
 
-[summary="bean.prefix=Bye calls setPrefix on the created instance; bean.cool=#foo looks up a registry bean; Java, XML, YAML",summary-hash=dd149b50]
-=== Setting properties on the created instance
+The class needs a public constructor without parameters. Name the method when the class has more than one.
 
-In the endpoint uri you can specify properties to set on the created
-instance, for example, if it has a `setPrefix` method:
+[summary="Options with the prefix bean. call setters, such as bean.currency=DKK; a value with # is a bean of the registry; Java, XML and YAML",summary-hash=f61cc81e]
+== [[_examples]][[_setting_properties_on_the_created_instance]]Set Properties
+
+An option with the prefix `bean.` calls a setter of the new object, here `setCurrency("DKK")`:
 
 [tabs]
 ====
@@ -130,9 +98,9 @@ Java::
 +
 [source,java]
 ----
-from("direct:start")
-    .to("class:org.apache.camel.component.bean.MyPrefixBean?bean.prefix=Bye")
-    .to("mock:result");
+from("direct:quote")
+    .to("class:com.foo.PriceService?method=quote&bean.currency=DKK")
+    .log("${body}");
 ----
 
 XML::
@@ -140,9 +108,9 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="direct:start"/>
-  <to uri="class:org.apache.camel.component.bean.MyPrefixBean?bean.prefix=Bye"/>
-  <to uri="mock:result"/>
+  <from uri="direct:quote"/>
+  <to uri="class:com.foo.PriceService?method=quote&amp;bean.currency=DKK"/>
+  <log message="${body}"/>
 </route>
 ----
 
@@ -152,68 +120,26 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:start
+      uri: direct:quote
       steps:
         - to:
-            uri: class:org.apache.camel.component.bean.MyPrefixBean
+            uri: class:com.foo.PriceService
             parameters:
-              bean.prefix: Bye
-        - to:
-            uri: mock:result
+              method: quote
+              bean.currency: DKK
+        - log:
+            message: "${body}"
 ----
 ====
 
-And you can also use the `#` syntax to refer to properties to be looked
-up in the Registry.
+Now the log has `Mug costs 9.95 DKK`. To set another bean, write its name after `+#+`, such as `bean.rates=#ratesBean`.
 
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .to("class:org.apache.camel.component.bean.MyPrefixBean?bean.cool=#foo")
-    .to("mock:result");
-----
+[summary="One object for each endpoint address, shared by all messages; scope=Prototype makes a new one for each call; link to the Bean component",summary-hash=38f4bf87]
+== One Object for All Messages
 
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <to uri="class:org.apache.camel.component.bean.MyPrefixBean?bean.cool=#foo"/>
-  <to uri="mock:result"/>
-</route>
-----
+Camel creates one object for each different address in your routes. All messages use it, at the same time. So do not keep data of a message in its fields. With `scope=Prototype`, each call gets a new object.
 
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: class:org.apache.camel.component.bean.MyPrefixBean
-            parameters:
-              bean.cool: "#foo"
-        - to:
-            uri: mock:result
-----
-====
-
-Which will look up a bean from the Registry with the
-id `foo` and invoke the `setCool` method on the created instance of the
-`MyPrefixBean` class.
-
-[TIP]
-====
-See more details on the xref:bean-component.adoc[Bean] component as the *class*
-component works in much the same way.
-====
+For the parameters of the method and for `scope`, see xref:ROOT:bean-component.adoc#_bean_binding[Bean], as both components work in the same way.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

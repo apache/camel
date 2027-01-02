@@ -183,7 +183,7 @@ public class EhcacheAggregationRepository extends ServiceSupport
         LOG.trace("Adding an Exchange with ID {} for key {} in a thread-safe manner.", exchange.getExchangeId(), key);
 
         final DefaultExchangeHolder oldHolder = cache.get(key);
-        final DefaultExchangeHolder newHolder = DefaultExchangeHolder.marshal(exchange, true, allowSerializedHeaders);
+        final DefaultExchangeHolder newHolder = DefaultExchangeHolder.marshalAggregate(exchange, allowSerializedHeaders);
 
         cache.put(key, newHolder);
 
@@ -206,7 +206,7 @@ public class EhcacheAggregationRepository extends ServiceSupport
             // contain the exchange that completed the aggregation)
             LOG.trace("Putting an exchange with ID {} into the recovery store", exchange.getExchangeId());
             cache.put(recoveryKey(exchange.getExchangeId()),
-                    DefaultExchangeHolder.marshal(exchange, true, allowSerializedHeaders));
+                    DefaultExchangeHolder.marshalAggregate(exchange, allowSerializedHeaders));
         }
     }
 

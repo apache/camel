@@ -197,7 +197,7 @@ To call the xref:ROOT:language-component.adoc[Language] component with `toD`, na
 `+language:simple:language:groovy:resource:classpath:scripts/${header.type}.groovy+`.
 
 [[_using_static_endpoints_to_avoid_endless_dynamic_endpoints]]
-[summary="Each computed URI is an endpoint with a producer; cacheSize keeps the last 1000 producers; optimized components use one endpoint; others with to and headers",summary-hash=12862936]
+[summary="Each computed URI is an endpoint with a producer; cacheSize keeps the last 1000 producers; optimized components use one endpoint; others with to and headers",summary-hash=33683471]
 == [[_avoid_creating_endless_dynamic_endpoints_that_take_up_resources]]Many Different URIs
 
 Each different URI is an endpoint of its own, with its own producer and maybe its own connection. For a few regions this is fine. For a URI with an
@@ -211,8 +211,8 @@ order number in it, it would be very slow. So the components that are used most 
 | `camel-http`, `camel-jetty`, `camel-netty-http`, `camel-undertow`, `camel-vertx-http`
 
 | Messaging
-| `camel-activemq`, `camel-activemq6`, `camel-amqp`, `camel-hivemq`, `camel-jms`, `camel-kafka`, `camel-paho`, `camel-paho-mqtt5`, `camel-sjms`,
-`camel-sjms2`, `camel-spring-rabbitmq`
+| `camel-activemq`, `camel-activemq6`, `camel-amqp`, `camel-aws2-sqs`, `camel-hivemq`, `camel-jms`, `camel-kafka`, `camel-paho`, `camel-paho-mqtt5`,
+`camel-sjms`, `camel-sjms2`, `camel-spring-rabbitmq`
 
 | Files
 | `camel-azure-files`, `camel-file`, `camel-ftp`, `camel-jsch`, `camel-mina-sftp`, `camel-smb`

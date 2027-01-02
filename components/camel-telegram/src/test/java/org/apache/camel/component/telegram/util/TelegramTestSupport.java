@@ -21,10 +21,13 @@ import java.io.InputStream;
 import java.util.Arrays;
 
 import org.apache.camel.CamelContext;
+import org.apache.camel.component.platform.http.vertx.VertxPlatformHttpServer;
+import org.apache.camel.component.platform.http.vertx.VertxPlatformHttpServerConfiguration;
 import org.apache.camel.component.telegram.TelegramComponent;
 import org.apache.camel.component.telegram.model.InlineKeyboardButton;
 import org.apache.camel.component.telegram.model.OutgoingTextMessage;
 import org.apache.camel.component.telegram.model.ReplyKeyboardMarkup;
+import org.apache.camel.component.webhook.WebhookComponent;
 import org.apache.camel.test.AvailablePortFinder;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -102,6 +105,18 @@ public class TelegramTestSupport extends CamelTestSupport {
 
         context.addComponent("telegram", component);
         return context;
+    }
+
+    /**
+     * Starts an HTTP server for the platform-http routes of the context, and uses it for the webhooks.
+     *
+     * @param port the port to listen on, or 0 for any free port
+     */
+    public static void startHttpServer(CamelContext context, int port) throws Exception {
+        VertxPlatformHttpServerConfiguration conf = new VertxPlatformHttpServerConfiguration();
+        conf.setBindPort(port);
+        context.addService(new VertxPlatformHttpServer(conf));
+        context.getComponent("webhook", WebhookComponent.class).getConfiguration().setWebhookComponentName("platform-http");
     }
 
     protected TelegramApiConfig getTelegramApiConfig() {

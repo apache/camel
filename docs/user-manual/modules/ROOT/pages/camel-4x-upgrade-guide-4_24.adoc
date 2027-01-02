@@ -13856,9 +13856,12 @@ includes a relative URI when the stylesheet was loaded from `file:`. (`collectio
 already restricted by Saxon.)
 
 Camel's `classpath:`, `ref:` and `bean:` schemes are not affected, nor are `xsl:include` and `xsl:import`. A route
-that needs these functions to read an external resource supplies a `TransformerFactory` through the
-`transformerFactory` option whose `ACCESS_EXTERNAL_STYLESHEET` permits the protocols (a comma-separated list such
-as `file` or `http,https`, or `all`).
+that needs these functions to read an external resource should prefer the endpoint
+`transformerFactoryConfigurationStrategy` option to allow only the required protocols, rather than supplying
+a custom `TransformerFactory`, which bypasses Camel's default factory security configuration. To permit one
+protocol, set `ACCESS_EXTERNAL_STYLESHEET` to `file`; to permit several, use a comma-separated list such as
+`http,https`, or set it to `all` to remove the protocol restriction. See the
+xref:next@components::xslt-saxon-component.adoc[XSLT Saxon component] documentation for Java and DSL examples.
 
 === camel-zip-deflater - gzipDeflater and zipDeflater limit the decompressed size
 

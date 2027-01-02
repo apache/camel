@@ -420,7 +420,7 @@ public interface TimerEndpointBuilderFactory {
         }
         /**
          * The java.text.SimpleDateFormat pattern to parse the time option with,
-         * instead of the default patterns.
+         * instead of the default patterns. The pattern must have a year.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -471,9 +471,11 @@ public interface TimerEndpointBuilderFactory {
         }
         /**
          * The date and time of the first fire, which replaces the delay option.
-         * In a URI the value is parsed in the default time zone of the JVM with
-         * the pattern yyyy-MM-dd'T'HH:mm:ss, or yyyy-MM-dd HH:mm:ss if it has
-         * no T, unless the pattern option is set.
+         * A time in the past fires at once. In a URI the value is a full date
+         * and time, parsed in the default time zone of the JVM with the pattern
+         * yyyy-MM-dd'T'HH:mm:ss, or yyyy-MM-dd HH:mm:ss if it has no T, unless
+         * the pattern option is set. To fire at a time of day, use a cron
+         * expression with the quartz component instead.
          * 
          * The option is a: <code>java.util.Date</code> type.
          * 
@@ -488,9 +490,11 @@ public interface TimerEndpointBuilderFactory {
         }
         /**
          * The date and time of the first fire, which replaces the delay option.
-         * In a URI the value is parsed in the default time zone of the JVM with
-         * the pattern yyyy-MM-dd'T'HH:mm:ss, or yyyy-MM-dd HH:mm:ss if it has
-         * no T, unless the pattern option is set.
+         * A time in the past fires at once. In a URI the value is a full date
+         * and time, parsed in the default time zone of the JVM with the pattern
+         * yyyy-MM-dd'T'HH:mm:ss, or yyyy-MM-dd HH:mm:ss if it has no T, unless
+         * the pattern option is set. To fire at a time of day, use a cron
+         * expression with the quartz component instead.
          * 
          * The option will be converted to a <code>java.util.Date</code> type.
          * 

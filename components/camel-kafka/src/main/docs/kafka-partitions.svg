@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="330" viewBox="0 0 900 330" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>A topic with 3 partitions and two instances of an application with the same groupId. Each instance has two consumers. Each partition goes to one consumer, which reads one record after the other. There are 4 consumers and only 3 partitions, so the fourth consumer has nothing to do. Records with the same key are always in the same partition</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="900" height="330" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="900" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="900" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="900" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="13" font-weight="600" fill="#151515">Who reads which records</text>
+  <rect x="16" y="52" width="330" height="216" rx="8" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="30" y="74" font-size="13" font-weight="600" fill="#151515">Topic orders, 3 partitions</text>
+  <rect x="30" y="92" width="302" height="44" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="42" y="119" font-size="12" font-weight="600" fill="#151515">Partition 0</text>
+  <rect x="128" y="101" width="58" height="26" rx="4" fill="#f5f6f7" stroke="#d2d2d2"/>
+  <text x="157" y="118" font-size="11" fill="#151515" text-anchor="middle" font-family="'Red Hat Mono', Menlo, monospace">anna</text>
+  <rect x="194" y="101" width="58" height="26" rx="4" fill="#f5f6f7" stroke="#d2d2d2"/>
+  <text x="223" y="118" font-size="11" fill="#151515" text-anchor="middle" font-family="'Red Hat Mono', Menlo, monospace">bo</text>
+  <rect x="260" y="101" width="58" height="26" rx="4" fill="#f5f6f7" stroke="#d2d2d2"/>
+  <text x="289" y="118" font-size="11" fill="#151515" text-anchor="middle" font-family="'Red Hat Mono', Menlo, monospace">anna</text>
+  <rect x="30" y="148" width="302" height="44" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="42" y="175" font-size="12" font-weight="600" fill="#151515">Partition 1</text>
+  <rect x="128" y="157" width="58" height="26" rx="4" fill="#f5f6f7" stroke="#d2d2d2"/>
+  <text x="157" y="174" font-size="11" fill="#151515" text-anchor="middle" font-family="'Red Hat Mono', Menlo, monospace">carl</text>
+  <rect x="194" y="157" width="58" height="26" rx="4" fill="#f5f6f7" stroke="#d2d2d2"/>
+  <text x="223" y="174" font-size="11" fill="#151515" text-anchor="middle" font-family="'Red Hat Mono', Menlo, monospace">carl</text>
+  <rect x="260" y="157" width="58" height="26" rx="4" fill="#f5f6f7" stroke="#d2d2d2"/>
+  <text x="289" y="174" font-size="11" fill="#151515" text-anchor="middle" font-family="'Red Hat Mono', Menlo, monospace">dora</text>
+  <rect x="30" y="204" width="302" height="44" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="42" y="231" font-size="12" font-weight="600" fill="#151515">Partition 2</text>
+  <rect x="128" y="213" width="58" height="26" rx="4" fill="#f5f6f7" stroke="#d2d2d2"/>
+  <text x="157" y="230" font-size="11" fill="#151515" text-anchor="middle" font-family="'Red Hat Mono', Menlo, monospace">eva</text>
+  <rect x="194" y="213" width="58" height="26" rx="4" fill="#f5f6f7" stroke="#d2d2d2"/>
+  <text x="223" y="230" font-size="11" fill="#151515" text-anchor="middle" font-family="'Red Hat Mono', Menlo, monospace">finn</text>
+  <rect x="260" y="213" width="58" height="26" rx="4" fill="#f5f6f7" stroke="#d2d2d2"/>
+  <text x="289" y="230" font-size="11" fill="#151515" text-anchor="middle" font-family="'Red Hat Mono', Menlo, monospace">eva</text>
+  <rect x="520" y="52" width="364" height="132" rx="8" fill="#f3faf2" stroke="#3e8635" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="534" y="74" font-size="13" font-weight="600" fill="#151515">Application, first instance</text>
+  <text x="870" y="74" font-size="11" fill="#6a6e73" text-anchor="end" font-family="'Red Hat Mono', Menlo, monospace">consumersCount=2</text>
+  <rect x="520" y="196" width="364" height="122" rx="8" fill="#f3faf2" stroke="#3e8635" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="534" y="216" font-size="13" font-weight="600" fill="#151515">Application, second instance</text>
+  <text x="870" y="216" font-size="11" fill="#6a6e73" text-anchor="end" font-family="'Red Hat Mono', Menlo, monospace">consumersCount=2</text>
+  <rect x="534" y="84" width="336" height="40" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="702" y="109" font-size="12" fill="#151515" text-anchor="middle">Consumer 1: one record after the other</text>
+  <rect x="534" y="134" width="336" height="40" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="702" y="159" font-size="12" fill="#151515" text-anchor="middle">Consumer 2: one record after the other</text>
+  <rect x="534" y="224" width="336" height="40" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="702" y="249" font-size="12" fill="#151515" text-anchor="middle">Consumer 3: one record after the other</text>
+  <rect x="534" y="272" width="336" height="34" rx="8" fill="#f5f6f7" stroke="#8a8d90" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="702" y="295" font-size="12" fill="#6a6e73" text-anchor="middle">Consumer 4: has nothing to do</text>
+  <line x1="332" y1="114" x2="532" y2="104" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="332" y1="170" x2="532" y2="154" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="332" y1="226" x2="532" y2="244" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="430" y="62" font-size="12" font-weight="600" fill="#151515" text-anchor="middle" font-family="'Red Hat Mono', Menlo, monospace">groupId=shop</text>
+  <text x="181" y="292" font-size="11" fill="#6a6e73" text-anchor="middle">The name is the key of the record. Records with</text>
+  <text x="181" y="308" font-size="11" fill="#6a6e73" text-anchor="middle">the same key are always in the same partition.</text>
+</svg>

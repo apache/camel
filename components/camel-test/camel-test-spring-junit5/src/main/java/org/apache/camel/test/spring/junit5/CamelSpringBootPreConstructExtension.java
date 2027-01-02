@@ -16,6 +16,7 @@
  */
 package org.apache.camel.test.spring.junit5;
 
+import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.ExtensionContext.Namespace;
 import org.junit.jupiter.api.extension.TestInstanceFactoryContext;
@@ -27,8 +28,17 @@ import org.springframework.test.context.TestContextAnnotationUtils;
  * resolve the constructor parameters, before any callback of {@link CamelSpringBootExecutionListener}.
  * {@link CamelSpringBootExecutionListener#prepareTestInstance} then customizes the Camel context and allows the start
  * again.
+ * <p>
+ * This extension is registered before {@code SpringExtension}, so its {@code beforeEach} also prevents the start again
+ * for a nested class with {@code @UseAdviceWith} that does not run the listener, before {@code SpringExtension} loads
+ * its Spring context for the test method. Preventing the start in {@code afterEach} of
+ * {@link CamelSpringBootNestedTestExtension} alone is not enough for that when the context is discarded between test
+ * methods, such as with {@code @DirtiesContext} and {@code PER_CLASS}, as no new test instance is created then either
+ * and the prevented start does not survive until the context is loaded again.
+ * {@link CamelSpringBootNestedTestExtension} allows the start again in its {@code beforeEach}, which runs after
+ * {@code SpringExtension}.
  */
-class CamelSpringBootPreConstructExtension implements TestInstancePreConstructCallback {
+class CamelSpringBootPreConstructExtension implements TestInstancePreConstructCallback, BeforeEachCallback {
 
     private static final Namespace NAMESPACE = Namespace.create(CamelSpringBootPreConstructExtension.class);
 
@@ -55,6 +65,16 @@ class CamelSpringBootPreConstructExtension implements TestInstancePreConstructCa
         CamelAnnotationsHandler.handleDisableJmx(testClass);
         CamelAnnotationsHandler.handleExcludeRoutes(testClass);
         CamelSpringBootExecutionListener.preventContextStart();
+    }
+
+    @Override
+    public void beforeEach(ExtensionContext context) {
+        Class<?> testClass = context.getRequiredTestClass();
+        if (!CamelSpringBootExecutionListener.isListenerRunningFor(testClass)
+                && CamelAnnotationsHandler.isUseAdviceWith(testClass)
+                && CamelSpringBootNestedTestExtension.hasSpringConfiguration(testClass)) {
+            CamelSpringBootExecutionListener.preventContextStart();
+        }
     }
 
     private static void reset() {

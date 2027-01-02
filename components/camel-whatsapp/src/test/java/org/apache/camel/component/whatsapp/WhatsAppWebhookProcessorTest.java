@@ -104,7 +104,7 @@ class WhatsAppWebhookProcessorTest {
 
     @Test
     void rawQueryIsPreferred() {
-        // netty-http sets the decoded query in CamelHttpQuery and the raw query in CamelHttpRawQuery
+        // an HTTP consumer can set the decoded query in CamelHttpQuery, next to the raw query in CamelHttpRawQuery
         Exchange exchange = verificationRequest(Exchange.HTTP_QUERY,
                 "hub.mode=subscribe&hub.verify_token=my token&more&hub.challenge=100%");
         exchange.getIn().setHeader(Exchange.HTTP_RAW_QUERY,

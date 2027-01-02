@@ -160,7 +160,7 @@ the bodies from a file.
 the file into multiple payloads.
 |===
 
-[summary="Send a dataset to a queue and consume it back into dataset:foo to check no message is lost; Java, XML and YAML",summary-hash=eb61a8c5]
+[summary="Send a dataset to a queue and consume it back into dataset:foo to check no message is lost; Java, XML and YAML",summary-hash=c78c0549]
 == Example
 
 For example, to test that a set of messages are sent to a queue and then
@@ -183,16 +183,18 @@ XML::
 +
 [source,xml]
 ----
-<!-- send the dataset to a queue -->
-<route>
-  <from uri="dataset:foo"/>
-  <to uri="activemq:SomeQueue"/>
-</route>
-<!-- now lets test that the messages are consumed correctly -->
-<route>
-  <from uri="activemq:SomeQueue"/>
-  <to uri="dataset:foo"/>
-</route>
+<routes>
+  <!-- send the dataset to a queue -->
+  <route>
+    <from uri="dataset:foo"/>
+    <to uri="activemq:SomeQueue"/>
+  </route>
+  <!-- now lets test that the messages are consumed correctly -->
+  <route>
+    <from uri="activemq:SomeQueue"/>
+    <to uri="dataset:foo"/>
+  </route>
+</routes>
 ----
 
 YAML::

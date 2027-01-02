@@ -2819,6 +2819,7 @@ public class StaticEndpointBuilders {
      * @param path clientType:label
      * @return the dsl builder
      */
+    @Deprecated
     public static Timestream2EndpointBuilderFactory.Timestream2EndpointBuilder aws2Timestream(String path) {
         return aws2Timestream("aws2-timestream", path);
     }
@@ -2851,6 +2852,7 @@ public class StaticEndpointBuilders {
      * @param path clientType:label
      * @return the dsl builder
      */
+    @Deprecated
     public static Timestream2EndpointBuilderFactory.Timestream2EndpointBuilder aws2Timestream(String componentName, String path) {
         return Timestream2EndpointBuilderFactory.endpointBuilder(componentName, path);
     }
@@ -3440,7 +3442,8 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: fileSystemName
      * The name of the file system. Required for the consumer and for each
-     * producer operation except listFileSystem. The
+     * producer operation except listFileSystem and the file operations that get
+     * the CamelAzureStorageDataLakeFileClient header. The
      * CamelAzureStorageDataLakeFileSystemName header replaces this option for
      * the producer.
      * 
@@ -3470,7 +3473,8 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: fileSystemName
      * The name of the file system. Required for the consumer and for each
-     * producer operation except listFileSystem. The
+     * producer operation except listFileSystem and the file operations that get
+     * the CamelAzureStorageDataLakeFileClient header. The
      * CamelAzureStorageDataLakeFileSystemName header replaces this option for
      * the producer.
      * 

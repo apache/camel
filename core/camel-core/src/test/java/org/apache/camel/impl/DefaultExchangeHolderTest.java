@@ -62,6 +62,19 @@ public class DefaultExchangeHolderTest extends ContextTestSupport {
     }
 
     @Test
+    public void testGetProperty() {
+        DefaultExchangeHolder holder = createHolder(true);
+        assertEquals(444, DefaultExchangeHolder.getProperty(holder, "bar"));
+        assertNull(DefaultExchangeHolder.getProperty(holder, "unknown"));
+
+        DefaultExchangeHolder.addProperty(holder, "added", "later");
+        assertEquals("later", DefaultExchangeHolder.getProperty(holder, "added"));
+
+        // a payload that is stored without the properties of the exchange
+        assertNull(DefaultExchangeHolder.getProperty(createHolder(false), "bar"));
+    }
+
+    @Test
     public void testUnmarshal() {
         id = null;
         Exchange exchange = new DefaultExchange(context);
@@ -178,6 +191,32 @@ public class DefaultExchangeHolderTest extends ContextTestSupport {
         assertNull(exchange.getIn().getHeader("Foo"));
         assertNotNull(exchange.getProperty(Exchange.EXCEPTION_CAUGHT));
         assertEquals("Forced", exchange.getProperty(Exchange.EXCEPTION_CAUGHT, Exception.class).getMessage());
+    }
+
+    @Test
+    public void testMarshalAggregateKeepsTheGroup() {
+        for (boolean allowSerializedValues : new boolean[] { false, true }) {
+            Exchange exchange = new DefaultExchange(context);
+            exchange.setProperty("bar", 444);
+            exchange.setProperty(Exchange.GROUPED_EXCHANGE, new ArrayList<>(List.of("A", "B")));
+
+            Exchange answer = new DefaultExchange(context);
+            DefaultExchangeHolder.unmarshal(answer,
+                    DefaultExchangeHolder.marshalAggregate(exchange, allowSerializedValues));
+
+            assertEquals(444, answer.getProperty("bar"));
+            assertEquals(List.of("A", "B"), answer.getProperty(Exchange.GROUPED_EXCHANGE));
+        }
+    }
+
+    @Test
+    public void testMarshalAggregateFailsWhenTheGroupCannotBeSerialized() {
+        Exchange exchange = new DefaultExchange(context);
+        exchange.setProperty(Exchange.GROUPED_EXCHANGE, new ArrayList<>(List.of(new DefaultExchange(context))));
+
+        assertThrows(RuntimeExchangeException.class, () -> DefaultExchangeHolder.marshalAggregate(exchange, false));
+        // the repository decides whether it can store the values
+        assertNotNull(DefaultExchangeHolder.marshalAggregate(exchange, true));
     }
 
     private DefaultExchangeHolder createHolder(boolean includeProperties) {

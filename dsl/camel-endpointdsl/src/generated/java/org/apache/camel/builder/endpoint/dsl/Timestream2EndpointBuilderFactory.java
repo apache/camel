@@ -681,6 +681,7 @@ public interface Timestream2EndpointBuilderFactory {
          * 
          * @return the dsl builder for the headers' name.
          */
+        @Deprecated
         default Timestream2HeaderNameBuilder aws2Timestream() {
             return Timestream2HeaderNameBuilder.INSTANCE;
         }
@@ -711,6 +712,7 @@ public interface Timestream2EndpointBuilderFactory {
          * @param path clientType:label
          * @return the dsl builder
          */
+        @Deprecated
         default Timestream2EndpointBuilder aws2Timestream(String path) {
             return Timestream2EndpointBuilderFactory.endpointBuilder("aws2-timestream", path);
         }
@@ -743,6 +745,7 @@ public interface Timestream2EndpointBuilderFactory {
          * @param path clientType:label
          * @return the dsl builder
          */
+        @Deprecated
         default Timestream2EndpointBuilder aws2Timestream(String componentName, String path) {
             return Timestream2EndpointBuilderFactory.endpointBuilder(componentName, path);
         }

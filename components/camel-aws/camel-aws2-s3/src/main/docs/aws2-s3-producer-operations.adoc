@@ -3,7 +3,7 @@
 
 xref:ROOT:aws2-s3-component.adoc[Back to AWS S3 Component]
 
-[summary="Set operation on the endpoint and the key in CamelAwsS3Key or keyName; without an operation the body is stored; CamelAwsS3OverrideBucketName",summary-hash=a06dd686]
+[summary="Set operation on the endpoint and the key in CamelAwsS3Key or keyName; without an operation the body is stored; CamelAwsS3OverrideBucketName",summary-hash=8fab13b5]
 == [[_common_pattern]]How to Use an Operation
 
 Without the option `operation`, Camel stores the message body as an object. With it, Camel does something else, such as to get an object:
@@ -59,7 +59,8 @@ YAML::
 ====
 
 * *The key* is in the header `CamelAwsS3Key`, or else in the option `keyName`. Operations for a whole bucket, such as `listObjects`, need no key.
-* *The bucket* is the one of the endpoint, or else of the header `CamelAwsS3OverrideBucketName`.
+* *The bucket* is the one of the endpoint, or else of the header `CamelAwsS3OverrideBucketName`. With xref:eips:toD-eip.adoc[toD], such as
+`+toD("aws2-s3:${header.bucket}")+`, all the buckets share one endpoint and one S3 client.
 * *The operation* can also be in the header `CamelAwsS3Operation`.
 
 [summary="getObject with a CamelAwsS3Key built from the message; NoSuchKeyException, headObject, headBucket CamelAwsS3BucketExists; listObjects then split",summary-hash=0db3e077]

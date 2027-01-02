@@ -253,7 +253,7 @@ See xref:next@components:others:test-dst.adoc[Test DST] for the setup, the list 
 xref:next@components:others:test-dst.adoc#_writing_a_fake_world_a_guide_for_ai_agents_and_humans[the guide to writing a
 fake world].
 
-[summary="Default timeouts and what to set for SQL, JDBC, HTTP, FTP, SFTP, Spring RabbitMQ and JMS on a silent backend; test timeouts with a chaos rule",summary-hash=e69898a4]
+[summary="Default timeouts and what to set for SQL, JDBC, HTTP, FTP, SFTP, Spring RabbitMQ and JMS on a silent backend; test timeouts with a chaos rule",summary-hash=12eaf5e8]
 == Resilience checklist: notice a silent backend
 
 The worst failure is often not an error but silence: the host of the database is gone, or a firewall or NAT dropped the
@@ -267,7 +267,7 @@ Set the timeouts of each client to a little more than what your system needs to 
 |===
 |Component |Default when the backend goes silent |What to set
 
-|xref:next@components::sql-component.adoc#_noticing_a_dead_or_silent_database[SQL],
+|xref:next@components:others:sql-connections.adoc#_when_the_database_does_not_answer[SQL],
 xref:next@components::jdbc-component.adoc#_noticing_a_dead_or_silent_database[JDBC]
 |The common JDBC drivers have no read timeout: a statement waits until the operating system gives up on the
 connection (on Linux about 15 minutes, or never).

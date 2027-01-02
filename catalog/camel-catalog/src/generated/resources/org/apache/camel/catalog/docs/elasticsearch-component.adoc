@@ -11,188 +11,18 @@
 //Manually maintained attributes
 :infra: elasticsearch
 
-The Elasticsearch component allows you to interface with an
-https://www.elastic.co/products/elasticsearch[Elasticsearch] 8.x API using the Java API Client library.
+Save JSON documents in https://www.elastic.co/elasticsearch[Elasticsearch] and search them. The component uses the Elasticsearch Java API Client, version 9.
+
+TIP: For OpenSearch, use the xref:ROOT:opensearch-component.adoc[OpenSearch] component. There is also the small xref:ROOT:elasticsearch-rest-client-component.adoc[Elasticsearch Low level Rest Client], which gives you JSON text instead of Java objects, and has fewer operations.
 
 include::partial$component-facts.adoc[]
 
-[summary="The elasticsearch://clusterName URI; the tables of component options, endpoint options and headers",summary-hash=4cedbd29]
-== URI format
-
-----
-elasticsearch://clusterName[?options]
-----
-
 include::partial$component-options-links.adoc[]
 
-[summary="Operations by operation option or CamelElasticsearchOperation: Index, GetById, Delete, Bulk, Search, MultiGet, Update, Exists, Ping; body types",summary-hash=8d3d07a8]
-== Message Operations
+[summary="Index a document with an id from a header, then GetById; the connection in application.properties; camel infra run elasticsearch; Java, XML and YAML",summary-hash=3bad8cce]
+== [[_uri_format]][[_usage]][[_examples]][[_index_example]]Example
 
-The following Elasticsearch operations are currently supported.
-Set the `operation` endpoint URI option or the `CamelElasticsearchOperation` header
-to one of the following. Some operations also require
-other parameters or the message body to be set.
-
-A request of the Elasticsearch client in the message body, such as an `IndexRequest`, a `GetRequest` or a `SearchRequest`,
-sets the operation by its type, whatever the option or header say, and is sent as it is: its index, id and the rest are
-not changed by the headers or options.
-
-[width="100%",cols="10%,10%,80%",options="header",]
-|===
-|operation |message body |description
-
-|Index |*Map*, *String*, *byte[]*, *Reader*, *InputStream*, a file (`java.io.File`, `Path` or the file of the file component), *IndexRequest* or *IndexRequest.Builder* content to index |Adds content to an index and returns the content's indexId in the body.
-A file is read as the JSON of the document, and a null body fails.
-You can set the name of the target index by setting the message header `CamelElasticsearchIndexName`.
-You can set the indexId by setting the message header
-`CamelElasticsearchIndexId`.
-
-|GetById |*String*, *GetRequest* or *GetRequest.Builder* index id of content to retrieve |Retrieves the document corresponding to the given index id and returns a `GetResponse` object in the body.
-You can set the name of the target index by setting the message header `CamelElasticsearchIndexName`.
-You can set the type of document with the `documentClass` option, or with the `CamelElasticsearchDocumentClass` header
-when the `allowDocumentClassFromHeader` option is enabled (see Document type below).
-
-|Delete |*String*, *DeleteRequest* or *DeleteRequest.Builder* index id of content to delete |Deletes the specified indexName and returns a Result object in the body.
-You can set the name of the target index by setting the message header `CamelElasticsearchIndexName`.
-
-|DeleteIndex |*String* name of the index, *DeleteIndexRequest* or *DeleteIndexRequest.Builder* |Deletes the index named by the indexName header or option, or else the one named by a `String` body, and returns a `Boolean` in the body that is true when the deletion is acknowledged.
-You can set the name of the target index by setting the message header `CamelElasticsearchIndexName`.
-
-|Bulk |*Iterable*, *BulkRequest* or *BulkRequest.Builder* of any type that is already accepted (DeleteOperation.Builder for delete operation, UpdateOperation.Builder for update operation, CreateOperation.Builder for create operation, byte[], InputStream, String, Reader, Map or any document type for index operation) | Adds/Updates/Deletes content from/to an index and returns a List<BulkResponseItem> object in the body
-You can set the name of the target index by setting the message header `CamelElasticsearchIndexName`.
-
-|Search |*Map*, *String*, *SearchRequest* or *SearchRequest.Builder* |Search the content with the search request as a JSON `String` or a `Map`: its query, size, from, sort, aggregations, _source and the rest are used.
-A JSON object with a single member other than query, such as `{"match": {...}}`, is the query alone.
-You can set the name of the target index by setting the message header `CamelElasticsearchIndexName`.
-You can set the number of hits to return by setting the message header `CamelElasticsearchSize`.
-You can set the starting document offset by setting the message header `CamelElasticsearchFrom`.
-The size and from headers or options, when set, override those of the body.
-
-|MultiSearch |*MsearchRequest* or *MsearchRequest.Builder* |Multiple search in one
-
-|MultiGet |*Iterable<String>*, *MgetRequest* or *MgetRequest.Builder* the id of the document to retrieve |Multiple get in one
-
-You can set the name of the target index by setting the message header `CamelElasticsearchIndexName`.
-
-|Exists |None |Check whether the index exists or not and returns a Boolean flag in the body.
-
-You must set the name of the target index by setting the message header `CamelElasticsearchIndexName`.
-
-|Update |*byte[]*, *InputStream*, *String*, *Reader*, *Map*, a file, *UpdateRequest*, *UpdateRequest.Builder* or any document type content to update |Updates content to an index and returns the content's indexId in the body.
-A file is read as JSON, and a null body fails.
-You can set the name of the target index by setting the message header `CamelElasticsearchIndexName`.
-You can set the indexId by setting the message header
-`CamelElasticsearchIndexId`. Be aware of the fact that unlike the component _camel-elasticsearch-rest_, by default, the expected content of
-an update request must be the same as what the https://www.elastic.co/guide/en/elasticsearch/reference/current/docs-update.html[Update API expects], consequently
-if you want to update one part of an existing document, you need to embed the content to update into a "doc" object. To change the default behavior, it is possible
-to configure it globally at the component level thanks to the option _enableDocumentOnlyMode_ or by request by setting the header `CamelElasticsearchEnableDocumentOnlyMode` to true.
-|Ping |None  |Pings the Elasticsearch cluster and returns true if the ping succeeded, false otherwise
-
-|===
-
-[summary="Component setup with basic auth or API key, document type, and Spring Boot client version, RestClient and Sniffer",summary-hash=e3b0c442]
-== Usage
-
-[summary="ElasticsearchComponent with hostAddresses; user, password, enableSSL and certificatePath for basic auth and SSL, in Java",summary-hash=d7ec0bfb]
-=== Configure the component and enable basic authentication
-To use the Elasticsearch component, it has to be configured with a minimum configuration.
-
-._Java-only: programmatic component configuration_
-[source,java]
-----
-ElasticsearchComponent elasticsearchComponent = new ElasticsearchComponent();
-elasticsearchComponent.setHostAddresses("myelkhost:9200");
-camelContext.addComponent("elasticsearch", elasticsearchComponent);
-----
-
-For basic authentication with elasticsearch or using reverse http proxy in front of the elasticsearch cluster, simply setup
-basic authentication and SSL on the component like the example below
-
-._Java-only: programmatic component configuration with basic authentication and SSL_
-[source,java]
-----
-ElasticsearchComponent elasticsearchComponent = new ElasticsearchComponent();
-elasticsearchComponent.setHostAddresses("myelkhost:9200");
-elasticsearchComponent.setUser("elkuser");
-elasticsearchComponent.setPassword("secure!!");
-elasticsearchComponent.setEnableSSL(true);
-elasticsearchComponent.setCertificatePath(certPath);
-
-camelContext.addComponent("elasticsearch", elasticsearchComponent);
-----
-
-[summary="apiKey option as encoded key or id:key, sent as Authorization: ApiKey; only to hostAddresses and sniffed nodes; not with user and password",summary-hash=38d53ab9]
-=== Authenticate with an API key
-
-Instead of a user and password, the component can log in with an Elasticsearch API key, which is what Elastic
-recommends, also on Elastic Cloud. Set the `apiKey` option to the encoded key as Elasticsearch shows it when the key
-is created (the `encoded` field of the response), or to the id and the key separated by a colon (`id:key`). Camel sends
-it as the `Authorization: ApiKey ...` header.
-
-[source,properties]
-----
-camel.component.elasticsearch.host-addresses=myelkhost:9200
-camel.component.elasticsearch.enable-ssl=true
-camel.component.elasticsearch.api-key={{elasticsearch.api-key}}
-----
-
-The key is only sent to the hosts of `hostAddresses` and to the nodes the sniffer finds, never to another host, such as
-the target of a redirect. Setting `apiKey` together with `user` and `password` fails when the endpoint is created; a
-`user` without a `password` is not used, and the `apiKey` is sent. When the component uses a client set with the
-`client` option, the `apiKey` option is not used, as for `user` and `password`.
-
-[summary="documentClass option, Jackson ObjectNode by default; CamelElasticsearchDocumentClass header only with allowDocumentClassFromHeader",summary-hash=5a27b26e]
-=== Document type
-
-For all the search operations, it is possible to indicate the type of document to retrieve to get the result already unmarshalled with the expected type.
-
-The document type is set with the `documentClass` option of the endpoint. The default is the Jackson `ObjectNode`.
-
-The `CamelElasticsearchDocumentClass` header, set to a `Class` or to the fully qualified name of a class, replaces the
-`documentClass` option only when the `allowDocumentClassFromHeader` option is enabled; otherwise the header is ignored.
-Enable it only when the routes control the value of the header.
-
-[summary="Spring Boot dependency management sets elasticsearch-java with elasticsearch-client.version; set it to the Camel version",summary-hash=66e4d8b8]
-=== Using Camel Elasticsearch with Spring Boot
-
-The dependency management of Spring Boot sets the version of the Elasticsearch Java client
-(`co.elastic.clients:elasticsearch-java`) with the Maven property `elasticsearch-client.version`. This can be another
-version than the one camel-elasticsearch is built with. To use the version of Camel, when `spring-boot-starter-parent`
-is the parent of your project, set the property `elasticsearch-client.version` in your `pom.xml` to that version.
-
-[summary="Camel uses the Spring Boot auto-configured RestClient: spring.elasticsearch.uris, username and password properties",summary-hash=5379a60f]
-=== Use RestClient provided by Spring Boot
-
-By default, Spring Boot will auto configure an Elasticsearch RestClient that will be used by camel, it is possible to customize the client with the following basic properties:
-
-[source,properties]
-----
-spring.elasticsearch.uris=myelkhost:9200
-spring.elasticsearch.username=elkuser
-spring.elasticsearch.password=secure!!
-----
-
-More information can be found in https://docs.spring.io/spring-boot/docs/current/reference/html/application-properties.html#application-properties.data.spring.elasticsearch.connection-timeout
-
-[summary="Exclude ElasticsearchRestClientAutoConfiguration to disable the Sniffer client enabled by default with Spring Boot",summary-hash=233c0661]
-=== Disable Sniffer when using Spring Boot
-
-When Spring Boot is on the classpath, the Sniffer client for Elasticsearch is enabled by default. This option can be disabled in the Spring Boot Configuration:
-
-[source,yaml]
-----
-spring:
-  autoconfigure:
-    exclude: org.springframework.boot.autoconfigure.elasticsearch.ElasticsearchRestClientAutoConfiguration
-----
-
-[summary="Index, Search, MultiSearch examples and the JSON data type transformer",summary-hash=e3b0c442]
-== Examples
-
-[summary="operation=Index with indexName, a Map body, optional CamelElasticsearchIndexId, returns the indexId; Java, XML and YAML",summary-hash=a8664463]
-=== Index Example
-
-Below is a simple INDEX example
+This route saves an order in the index `orders`, and reads it again:
 
 [tabs]
 ====
@@ -200,8 +30,12 @@ Java::
 +
 [source,java]
 ----
-from("direct:index")
-    .to("elasticsearch://elasticsearch?operation=Index&indexName=twitter");
+from("timer:order?repeatCount=1")
+    .setHeader("CamelElasticsearchIndexId", constant("1"))
+    .setBody(constant("{\"item\": \"mug\", \"price\": 9}"))
+    .to("elasticsearch:shop?operation=Index&indexName=orders")
+    .to("elasticsearch:shop?operation=GetById&indexName=orders")
+    .log("Saved: ${body.source}");
 ----
 
 XML::
@@ -209,8 +43,16 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="direct:index"/>
-    <to uri="elasticsearch://elasticsearch?operation=Index&amp;indexName=twitter"/>
+  <from uri="timer:order?repeatCount=1"/>
+  <setHeader name="CamelElasticsearchIndexId">
+    <constant>1</constant>
+  </setHeader>
+  <setBody>
+    <constant>{"item": "mug", "price": 9}</constant>
+  </setBody>
+  <to uri="elasticsearch:shop?operation=Index&amp;indexName=orders"/>
+  <to uri="elasticsearch:shop?operation=GetById&amp;indexName=orders"/>
+  <log message="Saved: ${body.source}"/>
 </route>
 ----
 
@@ -220,35 +62,150 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:index
+      uri: timer:order
+      parameters:
+        repeatCount: 1
       steps:
+        - setHeader:
+            name: CamelElasticsearchIndexId
+            expression:
+              constant:
+                expression: "1"
+        - setBody:
+            expression:
+              constant:
+                expression: '{"item": "mug", "price": 9}'
         - to:
-            uri: elasticsearch://elasticsearch
+            uri: elasticsearch:shop
             parameters:
               operation: Index
-              indexName: twitter
+              indexName: orders
+        - to:
+            uri: elasticsearch:shop
+            parameters:
+              operation: GetById
+              indexName: orders
+        - log:
+            message: "Saved: ${body.source}"
 ----
 ====
 
-The indexId header (`CamelElasticsearchIndexId`) is optional: without it, the server generates the id of the document.
+The body of `Index` is the JSON of the document. The id comes from the header `CamelElasticsearchIndexId`; without it, Elasticsearch makes one. After `Index`, the new body is the id, and this is what `GetById` needs.
 
-A client would simply need to pass a body message containing a Map to
-the route. The result body contains the indexId created.
+The name after `elasticsearch:`, here `shop`, is only used in the log. The connection is in `application.properties`:
 
-._Java-only: ProducerTemplate test API_
-[source,java]
+[source,properties]
 ----
-Map<String, String> map = new HashMap<String, String>();
-map.put("content", "test");
-String indexId = template.requestBody("direct:index", map, String.class);
+camel.component.elasticsearch.host-addresses = localhost:9200
+camel.component.elasticsearch.enable-ssl = true
+camel.component.elasticsearch.certificate-path = file:/tmp/http_ca197.crt
+camel.component.elasticsearch.user = elastic
+camel.component.elasticsearch.password = s3cret
 ----
 
-[summary="operation=Search with a JSON or Map query, useScroll and scrollKeepAliveMs with ElasticsearchScrollRequestIterator, streaming Split; Java, XML, YAML",summary-hash=8895ded0]
-=== Search Example
+To try it, start Elasticsearch with the Camel CLI. It needs Docker or Podman:
 
-Searching on specific field(s) and value use the Operation ´Search´.
-Pass in the search request as a JSON String or a Map: its size, sort, aggregations and the other members
-are used with its query.
+[source,bash]
+----
+camel infra run elasticsearch --background
+camel run orders.camel.yaml application.properties
+----
+
+The first command prints the connection details. Copy the name of the certificate file (`certificatePath`) from there.
+
+The second command logs `Saved: {"item":"mug","price":9}`.
+
+[summary="host-addresses, TLS with your own CA, user and password or an API key, a client of your own; for which servers the key is sent",summary-hash=e857bea2]
+== [[_configure_the_component_and_enable_basic_authentication]][[_authenticate_with_an_api_key]]Connect and Log In
+
+Set the connection once, on the component. `host-addresses` can have several nodes with a comma between them, each as `host:port` *without* `https://`:
+
+[source,properties]
+----
+camel.component.elasticsearch.host-addresses = es1:9200,es2:9200
+camel.component.elasticsearch.enable-ssl = true
+camel.component.elasticsearch.user = orders
+camel.component.elasticsearch.password = {{env:SEARCH_PASSWORD}}
+----
+
+With `enable-ssl`, Java must know the CA that signed the certificate of the server. For a CA of your own, add its certificate with `certificate-path`, such as `file:/etc/certs/ca.crt`.
+
+Elastic recommends an API key instead of a user and password. Use the encoded key that Elasticsearch shows when you create it, or `id:key`:
+
+[source,properties]
+----
+camel.component.elasticsearch.host-addresses = es1.example.com:9200
+camel.component.elasticsearch.enable-ssl = true
+camel.component.elasticsearch.api-key = {{env:SEARCH_API_KEY}}
+----
+
+Use the key, or the user and password, but not both: this fails at startup. Camel sends the login only to the nodes of `host-addresses`, and to the nodes that the sniffer finds.
+
+To make the connection yourself, set an `org.elasticsearch.client.RestClient` as the option `client` of the component. The options of this section are then not used.
+
+NOTE: With `enable-sniffer`, Camel asks the server for the addresses of all nodes, and then uses these. They must be reachable from your application. With a server in Docker, they are often not, and then all requests fail.
+
+[summary="Table of operations with the body you send and the body you get; null bodies fail; Index replaces the whole document",summary-hash=dd1ab8ee]
+== [[_message_operations]]Operations
+
+Set the operation with the option `operation`, and the index with `indexName`. The headers `CamelElasticsearchOperation` and `CamelElasticsearchIndexName` win over them.
+
+[cols="2,4,4",options="header"]
+|===
+| Operation | The body you send | The new body
+
+| `Index`
+| The document: JSON text, a `Map`, a file, or an object of your own class. It *replaces* a document with the same id
+| The id
+
+| `Update`
+| The changes, see <<_change_a_part_of_a_document,Change a Part of a Document>>
+| The id
+
+| `GetById`
+| The id
+| A `GetResponse`. Use `+${body.source}+` for the document, and `+${body.found}+` to see if it exists
+
+| `MultiGet`
+| A `List` of ids
+| A `List`. The documents are in `+${body[0].result.source}+`
+
+| `Search`
+| A query, see <<_search,Search>>
+| A `HitsMetadata` with the documents
+
+| `MultiSearch`
+| Only an `MsearchRequest` of the Java client
+| A `List` with one result for each query
+
+| `Bulk`
+| A `List` of documents, see <<_many_documents_at_once,Many Documents at Once>>
+| A `List` with one result for each document
+
+| `Delete`
+| The id
+| `Deleted`, or `NotFound`
+
+| `Exists`
+| Not used
+| `true` when the index exists
+
+| `DeleteIndex`
+| Any text. Without `indexName`, it is the name of the index to delete
+| `true`
+
+| `Ping`
+| Not used
+| `true` when the server answers
+
+|===
+
+An empty body (`null`) is an error for the operations that need one, and for `DeleteIndex` and `Search` too.
+
+[summary="Update with {"doc": {...}} or enableDocumentOnlyMode; a script; fails when the document does not exist",summary-hash=7fbb1008]
+=== Change a Part of a Document
+
+`Index` replaces the whole document. To change only some fields, use `Update`, with the changes inside `doc`:
 
 [tabs]
 ====
@@ -256,8 +213,10 @@ Java::
 +
 [source,java]
 ----
-from("direct:search")
-    .to("elasticsearch://elasticsearch?operation=Search&indexName=twitter");
+from("direct:new-price")
+    .setHeader("CamelElasticsearchIndexId", simple("${header.orderId}"))
+    .setBody(constant("{\"doc\": {\"price\": 8}}"))
+    .to("elasticsearch:shop?operation=Update&indexName=orders");
 ----
 
 XML::
@@ -265,8 +224,14 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="direct:search"/>
-    <to uri="elasticsearch://elasticsearch?operation=Search&amp;indexName=twitter"/>
+  <from uri="direct:new-price"/>
+  <setHeader name="CamelElasticsearchIndexId">
+    <simple>${header.orderId}</simple>
+  </setHeader>
+  <setBody>
+    <constant>{"doc": {"price": 8}}</constant>
+  </setBody>
+  <to uri="elasticsearch:shop?operation=Update&amp;indexName=orders"/>
 </route>
 ----
 
@@ -276,42 +241,33 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:search
+      uri: direct:new-price
       steps:
+        - setHeader:
+            name: CamelElasticsearchIndexId
+            expression:
+              simple:
+                expression: "${header.orderId}"
+        - setBody:
+            expression:
+              constant:
+                expression: '{"doc": {"price": 8}}'
         - to:
-            uri: elasticsearch://elasticsearch
+            uri: elasticsearch:shop
             parameters:
-              operation: Search
-              indexName: twitter
+              operation: Update
+              indexName: orders
 ----
 ====
 
-._Java-only: ProducerTemplate test API_
-[source,java]
-----
-String query = "{\"query\":{\"match\":{\"content\":\"new release of ApacheCamel\"}},\"size\":5}";
-HitsMetadata<?> response = template.requestBody("direct:search", query, HitsMetadata.class);
+The body is the same as for the https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-update[Update API], so it can have a script too. To send only the fields, as in `{"price": 8}`, set `camel.component.elasticsearch.enable-document-only-mode = true`.
 
-----
+`Update` fails when there is no document with this id.
 
-Search on specific field(s) using Map.
+[summary="Search with a JSON query; size and from; total and hits; split the hits; escape(json) for a value of a header; new documents are found after one second",summary-hash=40bbcdf2]
+== [[_search_example]]Search
 
-._Java-only: ProducerTemplate test API with `Map` query_
-[source,java]
-----
-Map<String, Object> actualQuery = new HashMap<>();
-actualQuery.put("content", "new release of ApacheCamel");
-
-Map<String, Object> match = new HashMap<>();
-match.put("match", actualQuery);
-
-Map<String, Object> query = new HashMap<>();
-query.put("query", match);
-HitsMetadata<?> response = template.requestBody("direct:search", query, HitsMetadata.class);
-
-----
-
-Search using Elasticsearch scroll api to fetch all results.
+The body is the JSON of a search request. The result has the number of documents, and the documents:
 
 [tabs]
 ====
@@ -319,63 +275,14 @@ Java::
 +
 [source,java]
 ----
-from("direct:search")
-    .to("elasticsearch://elasticsearch?operation=Search&indexName=twitter&useScroll=true&scrollKeepAliveMs=30000");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:search"/>
-    <to uri="elasticsearch://elasticsearch?operation=Search&amp;indexName=twitter&amp;useScroll=true&amp;scrollKeepAliveMs=30000"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:search
-      steps:
-        - to:
-            uri: elasticsearch://elasticsearch
-            parameters:
-              operation: Search
-              indexName: twitter
-              useScroll: true
-              scrollKeepAliveMs: 30000
-----
-====
-
-._Java-only: ProducerTemplate test API with scroll iterator_
-[source,java]
-----
-String query = "{\"query\":{\"match\":{\"content\":\"new release of ApacheCamel\"}}}";
-try (ElasticsearchScrollRequestIterator response = template.requestBody("direct:search", query, ElasticsearchScrollRequestIterator.class)) {
-    // do something smart with results
-}
-----
-
-The iterator sends a scroll request for each page while it is read, and clears the scroll when it is closed. It
-closes itself once `hasNext()` returns `false` at the end of the scroll. When you stop reading before the end, close
-the iterator, as above: with `disconnect=true` it holds the client of the exchange until it is closed.
-
-xref:eips:split-eip.adoc[Split EIP] can also be used.
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:search")
-    .to("elasticsearch://elasticsearch?operation=Search&indexName=twitter&useScroll=true&scrollKeepAliveMs=30000")
-    .split(body()).streaming()
-        .to("mock:output")
+from("direct:find")
+    .setBody(simple("""
+        {"query": {"match":
+          {"item": "${escape(json,${header.item})}"}}}"""))
+    .to("elasticsearch:shop?operation=Search&indexName=orders&size=50")
+    .log("Found: ${body.total.value}")
+    .split(simple("${body.hits}"))
+        .log("${body.id}: ${body.source}")
     .end();
 ----
 
@@ -384,11 +291,18 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="direct:search"/>
-  <to uri="elasticsearch://elasticsearch?operation=Search&amp;indexName=twitter&amp;useScroll=true&amp;scrollKeepAliveMs=30000"/>
-  <split streaming="true">
-    <simple>${body}</simple>
-    <to uri="mock:output"/>
+  <from uri="direct:find"/>
+  <setBody>
+    <simple>
+      {"query": {"match":
+        {"item": "${escape(json,${header.item})}"}}}
+    </simple>
+  </setBody>
+  <to uri="elasticsearch:shop?operation=Search&amp;indexName=orders&amp;size=50"/>
+  <log message="Found: ${body.total.value}"/>
+  <split>
+    <simple>${body.hits}</simple>
+    <log message="${body.id}: ${body.source}"/>
   </split>
 </route>
 ----
@@ -399,31 +313,44 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:search
+      uri: direct:find
       steps:
+        - setBody:
+            expression:
+              simple:
+                expression: |
+                  {"query": {"match":
+                    {"item": "${escape(json,${header.item})}"}}}
         - to:
-            uri: elasticsearch://elasticsearch
+            uri: elasticsearch:shop
             parameters:
               operation: Search
-              indexName: twitter
-              useScroll: true
-              scrollKeepAliveMs: 30000
+              indexName: orders
+              size: 50
+        - log:
+            message: "Found: ${body.total.value}"
         - split:
             expression:
               simple:
-                expression: "${body}"
-            streaming: true
+                expression: "${body.hits}"
             steps:
-              - to:
-                  uri: mock:output
+              - log:
+                  message: "${body.id}: ${body.source}"
 ----
 ====
 
-[summary="operation=MultiSearch with an MsearchRequest.Builder body, returning a list of responses; Java, XML and YAML routes",summary-hash=30183595]
-=== MultiSearch Example
+What to know:
 
-MultiSearching on specific field(s) and value uses the Operation ´MultiSearch´.
-Pass in the MultiSearchRequest instance
+* *You get 10 documents* when you do not set `size`. To read on, set `from`, or read <<_all_documents_of_a_large_result,all of them>>. The headers `CamelElasticsearchSize` and `CamelElasticsearchFrom` win over the options, and these win over the query.
+* *A new document is found after about one second.* Until then, a search does not see it. `GetById` sees it at once.
+* *Escape a value that comes from a user*, as with `+escape(json,...)+` above. Otherwise, a quote in the value changes the query.
+* The body can also be a `Map`. A body with only the query, such as `{"match": {"item": "mug"}}`, works too.
+* *Aggregations are not in the result.* The new body has only the documents that were found.
+
+[summary="transformDataType elasticsearch:application-json turns the result object into JSON text, with Content-Type; for a REST service; which results it converts",summary-hash=9bac77a0]
+=== [[_json_data_type_transformer]]The Result as JSON
+
+The results are Java objects. To return JSON, such as from a REST service, add `transformDataType`:
 
 [tabs]
 ====
@@ -431,8 +358,10 @@ Java::
 +
 [source,java]
 ----
-from("direct:multiSearch")
-    .to("elasticsearch://elasticsearch?operation=MultiSearch");
+from("platform-http:/orders/{id}?httpMethodRestrict=GET")
+    .setBody(header("id"))
+    .to("elasticsearch:shop?operation=GetById&indexName=orders")
+    .transformDataType("elasticsearch:application-json");
 ----
 
 XML::
@@ -440,8 +369,12 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="direct:multiSearch"/>
-    <to uri="elasticsearch://elasticsearch?operation=MultiSearch"/>
+  <from uri="platform-http:/orders/{id}?httpMethodRestrict=GET"/>
+  <setBody>
+    <header>id</header>
+  </setBody>
+  <to uri="elasticsearch:shop?operation=GetById&amp;indexName=orders"/>
+  <transformDataType toType="elasticsearch:application-json"/>
 </route>
 ----
 
@@ -451,62 +384,335 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:multiSearch
+      uri: platform-http:/orders/{id}
+      parameters:
+        httpMethodRestrict: GET
       steps:
+        - setBody:
+            expression:
+              header:
+                expression: id
         - to:
-            uri: elasticsearch://elasticsearch
+            uri: elasticsearch:shop
             parameters:
-              operation: MultiSearch
+              operation: GetById
+              indexName: orders
+        - transformDataType:
+            toType: elasticsearch:application-json
 ----
 ====
 
-MultiSearch on specific field(s)
+The answer is JSON with the id, the index and the document (in `_source`), and the `Content-Type` is `application/json`. It works for the results of `GetById`, `MultiGet`, `Search`, `MultiSearch` and `Bulk`. Other results, such as an id or `true`, stay as they are.
 
-._Java-only: ProducerTemplate test API with Elasticsearch `MsearchRequest` builders_
+For only the document, use `+${body.source}+` as the body instead.
+
+[summary="useScroll=true with split streaming reads a large result in parts; scrollKeepAliveMs is the time for one part; close the iterator when you stop early",summary-hash=c545d889]
+=== All Documents of a Large Result
+
+With `useScroll=true`, `Search` reads all documents, and not only the first 10. Use a xref:eips:split-eip.adoc[Split] with `streaming`, so that only a part of them is in memory:
+
+[tabs]
+====
+Java::
++
 [source,java]
 ----
-MsearchRequest.Builder builder = new MsearchRequest.Builder().index("twitter").searches(
-        new RequestItem.Builder().header(new MultisearchHeader.Builder().build())
-                .body(new MultisearchBody.Builder().query(b -> b.matchAll(x -> x)).build()).build(),
-        new RequestItem.Builder().header(new MultisearchHeader.Builder().build())
-                .body(new MultisearchBody.Builder().query(b -> b.matchAll(x -> x)).build()).build());
-List<MultiSearchResponseItem<?>> response = template.requestBody("direct:multiSearch", builder, List.class);
+from("direct:export")
+    .setBody(constant("{\"query\": {\"match_all\": {}}}"))
+    .to("elasticsearch:shop?operation=Search&indexName=orders"
+        + "&useScroll=true&size=500")
+    .split(body()).streaming()
+        .log("${body.id}: ${body.source}")
+    .end();
 ----
 
-[summary="elasticsearch:application-json serializes JsonpSerializable responses and lists to JSON, sets Content-Type; YAML transformDataType example",summary-hash=155077e8]
-=== JSON data type transformer
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:export"/>
+  <setBody>
+    <constant>{"query": {"match_all": {}}}</constant>
+  </setBody>
+  <to uri="elasticsearch:shop?operation=Search&amp;indexName=orders&amp;useScroll=true&amp;size=500"/>
+  <split streaming="true">
+    <simple>${body}</simple>
+    <log message="${body.id}: ${body.source}"/>
+  </split>
+</route>
+----
 
-The `elasticsearch:application-json` data type transformer converts Elasticsearch Java client response payloads to
-JSON strings. It accepts:
-
-* A `JsonpSerializable` body (`SearchResponse`, `GetResponse`, `HitsMetadata`, `BulkResponse`, etc.) -- serializes
-  to JSON via the JSONP SPI that the `elasticsearch-java` client provides.
-* A `List` or `Iterable` of `JsonpSerializable` elements (such as `List<BulkResponseItem>` from a Bulk operation,
-  or `List<MultiGetResponseItem>` from a MultiGet) -- serializes each element and wraps them in a JSON array.
-* A `String` or `byte[]` body -- passes through unchanged.
-* Other body types (`Boolean` from `Exists`/`Ping`, `String` id from `Index`/`Update`, `Result` enum from
-  `Delete`, `ElasticsearchScrollRequestIterator` from a scroll `Search`, etc.) pass through unchanged without
-  a `Content-Type` header. The scroll iterator is an `Iterator`, not an `Iterable`, so it is not drained by
-  the transformer.
-
-The transformer sets the `Content-Type` header to `application/json` when it converts a body.
-
+YAML::
++
 [source,yaml]
 ----
 - route:
     from:
-      uri: direct:search
+      uri: direct:export
       steps:
+        - setBody:
+            expression:
+              constant:
+                expression: '{"query": {"match_all": {}}}'
         - to:
-            uri: elasticsearch:myCluster
+            uri: elasticsearch:shop
             parameters:
               operation: Search
-              indexName: myIndex
-        - transformDataType:
-            toType: elasticsearch:application-json
-        - log:
-            message: "JSON result: ${body}"
+              indexName: orders
+              useScroll: true
+              size: 500
+        - split:
+            streaming: true
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - log:
+                  message: "${body.id}: ${body.source}"
 ----
+====
+
+Camel reads 500 documents at a time. You have one minute for these 500, before the server forgets the search. For slow work, set a longer time in milliseconds with `scrollKeepAliveMs`.
+
+In Java, the body is an `ElasticsearchScrollRequestIterator`. When you do not read it to the end, close it:
+
+._Java-only: read some of the documents_
+[source,java]
+----
+String query = """
+        {"query": {"match": {"item": "mug"}}}""";
+try (var hits = template.requestBody("direct:scroll", query,
+        ElasticsearchScrollRequestIterator.class)) {
+    while (hits.hasNext()) {
+        // use hits.next(), and stop when you like
+    }
+}
+----
+
+[summary="documentClass option gives objects of your class as source instead of a Jackson ObjectNode; the DocumentClass header only with allowDocumentClassFromHeader",summary-hash=72a3b5c2]
+=== [[_document_type]]Documents as Objects of Your Class
+
+Set `documentClass=com.foo.Order` on the endpoint, and `+${body.source}+` is an `Order`, also in the hits of a search. Without it, it is a Jackson `ObjectNode`. To save an `Order`, use it as the body of `Index`.
+
+The header `CamelElasticsearchDocumentClass` is ignored, unless you set `allowDocumentClassFromHeader=true`. Do this only when nobody from outside can send this header.
+
+[summary="Split a file into lines, Aggregate 1000 in a list, one Bulk; a document that fails does not fail the route: check error of each result; ids",summary-hash=72dab7f5]
+== Many Documents at Once
+
+`Bulk` saves a list of documents with one request, which is much faster than one request for each. This route reads a file with one JSON document on each line, and sends 1000 at a time:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:inbox?include=.*.jsonl")
+    .split(body().tokenize("\n")).streaming()
+        .to("direct:save")
+    .end();
+
+from("direct:save")
+    .aggregate(constant(true), new GroupedBodyAggregationStrategy())
+        .completionSize(1000).completionTimeout(2000)
+        .to("elasticsearch:shop?operation=Bulk&indexName=orders")
+        .split(body())
+            .filter(simple("${body.error} != null"))
+                .log(LoggingLevel.WARN, "Not saved: ${body.error.reason}")
+            .end()
+        .end()
+    .end();
+----
+
+XML::
++
+[source,xml]
+----
+<routes>
+  <route>
+    <from uri="file:inbox?include=.*.jsonl"/>
+    <split streaming="true">
+      <tokenize token="\n"/>
+      <to uri="direct:save"/>
+    </split>
+  </route>
+  <route>
+    <from uri="direct:save"/>
+    <aggregate completionSize="1000" completionTimeout="2000"
+      aggregationStrategy="#class:org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy">
+      <correlationExpression>
+        <constant>true</constant>
+      </correlationExpression>
+      <to uri="elasticsearch:shop?operation=Bulk&amp;indexName=orders"/>
+      <split>
+        <simple>${body}</simple>
+        <filter>
+          <simple>${body.error} != null</simple>
+          <log loggingLevel="WARN" message="Not saved: ${body.error.reason}"/>
+        </filter>
+      </split>
+    </aggregate>
+  </route>
+</routes>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      parameters:
+        include: ".*.jsonl"
+      steps:
+        - split:
+            streaming: true
+            expression:
+              tokenize:
+                token: "\n"
+            steps:
+              - to:
+                  uri: direct:save
+- route:
+    from:
+      uri: direct:save
+      steps:
+        - aggregate:
+            aggregationStrategy: "#class:org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy"
+            completionSize: "1000"
+            completionTimeout: "2000"
+            correlationExpression:
+              constant:
+                expression: "true"
+            steps:
+              - to:
+                  uri: elasticsearch:shop
+                  parameters:
+                    operation: Bulk
+                    indexName: orders
+              - split:
+                  expression:
+                    simple:
+                      expression: "${body}"
+                  steps:
+                    - filter:
+                        expression:
+                          simple:
+                            expression: "${body.error} != null"
+                        steps:
+                          - log:
+                              loggingLevel: WARN
+                              message: "Not saved: ${body.error.reason}"
+----
+====
+
+IMPORTANT: `Bulk` does *not* fail when Elasticsearch refuses some of the documents. The route goes on, and the others are saved. So look at the `error` of each result, as above.
+
+The documents get new ids. When the same file is read twice, the documents are saved twice. For ids of your own, or to change and delete documents too, build the list in Java:
+
+._Java-only: save one document with an id, and delete another_
+[source,java]
+----
+import java.util.List;
+
+import co.elastic.clients.elasticsearch.core.bulk.DeleteOperation;
+import co.elastic.clients.elasticsearch.core.bulk.IndexOperation;
+
+public class OrderChanges {
+
+    public List<Object> build() {
+        return List.of(
+                new IndexOperation.Builder<Object>()
+                        .index("orders").id("1")
+                        .document(new Order("mug", 9)),
+                new DeleteOperation.Builder()
+                        .index("orders").id("2"));
+    }
+
+    public record Order(String item, int price) {
+    }
+}
+----
+
+Use it before the `Bulk` endpoint, with `.bean(OrderChanges.class)`.
+
+[summary="Any request of the Java client can be the body, such as SearchRequest or MsearchRequest; it sets the operation; MultiSearch in Java",summary-hash=24eba931]
+== [[_multisearch_example]]Requests of the Java Client
+
+The body can also be a request of the Elasticsearch Java client, or its builder, such as a `SearchRequest`. The request then sets the operation. `MultiSearch`, with several queries at once, only works this way:
+
+._Java-only: two queries in one request_
+[source,java]
+----
+import org.apache.camel.builder.RouteBuilder;
+import co.elastic.clients.elasticsearch.core.MsearchRequest;
+import co.elastic.clients.elasticsearch.core.msearch.RequestItem;
+
+public class TwoSearches extends RouteBuilder {
+
+    @Override
+    public void configure() {
+        from("direct:two-searches")
+            .process(e -> e.getMessage().setBody(
+                new MsearchRequest.Builder()
+                    .searches(find("mug"), find("pen")).build()))
+            .to("elasticsearch:shop?operation=MultiSearch")
+            .log("Mugs: ${body[0].result.hits.total.value}");
+    }
+
+    private static RequestItem find(String item) {
+        return RequestItem.of(r -> r
+            .header(h -> h.index("orders"))
+            .body(b -> b.query(q -> q.match(
+                m -> m.field("item").query(item)))));
+    }
+}
+----
+
+[summary="Table of error messages: index_not_found, document_missing, invalid index name, wrong body type, contains scheme, certificate, security_exception",summary-hash=b6f3ad56]
+== When It Does Not Work
+
+An error of the server comes as a `CamelExchangeException`. The reason is in its cause.
+
+[cols="1,1",options="header"]
+|===
+| The message has | What to do
+
+| `index_not_found_exception`
+| The index does not exist yet. `Index` and `Bulk` create it with the first document
+
+| `document_missing_exception`
+| `Update` needs a document that exists. To create or replace it, use `Index`
+
+| `invalid_index_name_exception`
+| The name of an index has only small letters
+
+| `Wrong body type`
+| The body is not what the operation needs, or it is `null`. See <<_message_operations,Operations>>
+
+| `Unknown field` in the error of an `Update`
+| Put the changes inside `doc`
+
+| `Invalid host address (contains scheme)`
+| Take `https://` out of `host-addresses`, and set `enable-ssl`
+
+| `security_exception`
+| The user, the password or the API key is wrong, or has no permission for this index
+
+| `PKIX path building failed`
+| Java does not know the CA of the server. Set `certificate-path`
+|===
+
+[summary="camel-elasticsearch-starter with camel.component.elasticsearch properties; the spring.elasticsearch properties are not used, as Spring Boot has a Rest5Client; a RestClient bean is used",summary-hash=710546f4]
+== [[_using_camel_elasticsearch_with_spring_boot]][[_use_restclient_provided_by_spring_boot]][[_disable_sniffer_when_using_spring_boot]]On Spring Boot
+
+Add `camel-elasticsearch-starter`, and set the same `camel.component.elasticsearch` options in `application.properties`.
+
+The options `spring.elasticsearch.uris`, `username` and `password` are *not* for Camel. They configure the client of Spring Boot, which is a `Rest5Client`. Camel needs the older `org.elasticsearch.client.RestClient`. When your application has a bean of this type, Camel uses it, and you need no options.
+
+Spring Boot sets the version of `elasticsearch-java`, and this can be a little older than the one of Camel. To have the same, set the Maven property `elasticsearch-client.version`. This works when `spring-boot-starter-parent` is the parent of your project.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

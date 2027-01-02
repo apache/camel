@@ -31,6 +31,12 @@ public class FileCommonRequestOptions {
     private final byte[] contentMD5;
     private final Duration timeout;
 
+    public FileCommonRequestOptions(PathHttpHeaders pathHttpHeaders, Map<String, String> metadata,
+                                    DataLakeRequestConditions requestConditions, byte[] contentMD5, Duration timeout) {
+        this(pathHttpHeaders, metadata, null, requestConditions, contentMD5, timeout);
+    }
+
+    @Deprecated(since = "4.25.0")
     public FileCommonRequestOptions(PathHttpHeaders pathHttpHeaders, Map<String, String> metadata, AccessTier accessTier,
                                     DataLakeRequestConditions requestConditions, byte[] contentMD5, Duration timeout) {
         this.pathHttpHeaders = pathHttpHeaders;
@@ -45,6 +51,7 @@ public class FileCommonRequestOptions {
         return metadata;
     }
 
+    @Deprecated(since = "4.25.0")
     public AccessTier getAccessTier() {
         return accessTier;
     }

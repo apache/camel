@@ -17,6 +17,7 @@
 package org.apache.camel.component.mail;
 
 import java.io.IOException;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 import jakarta.mail.Message;
@@ -27,6 +28,7 @@ import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.spi.DataType;
 import org.apache.camel.support.DefaultMessage;
 import org.apache.camel.support.ExchangeHelper;
+import org.apache.camel.trait.message.MessageTrait;
 import org.apache.camel.util.ObjectHelper;
 
 /**
@@ -136,6 +138,7 @@ public class MailMessage extends DefaultMessage {
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public void copyFrom(org.apache.camel.Message that) {
         // only do a deep copy if we need to (yes when that is not a mail message, or if the mapMailMessage is true)
         boolean needCopy = !(that instanceof MailMessage thatMail) || thatMail.mapMailMessage;
@@ -146,6 +149,15 @@ public class MailMessage extends DefaultMessage {
             setMessageId(that.getMessageId());
             if (that instanceof MailMessage thatMail && thatMail.bodySet) {
                 setBody(thatMail.getBody());
+            }
+            // copy the headers if they are in use, otherwise they are read from the mail on demand
+            if (that instanceof MailMessage thatMail && thatMail.hasPopulatedHeaders()) {
+                setHeaders(getCamelContext().getCamelContextExtension().getHeadersMapFactory().newMap(thatMail.getHeaders()));
+            }
+            // copy attachments
+            Map<String, Object> attachments = (Map<String, Object>) that.getPayloadForTrait(MessageTrait.ATTACHMENTS);
+            if (attachments != null) {
+                setPayloadForTrait(MessageTrait.ATTACHMENTS, new LinkedHashMap<>(attachments));
             }
         }
         if (that instanceof MailMessage thatMailMessage) {

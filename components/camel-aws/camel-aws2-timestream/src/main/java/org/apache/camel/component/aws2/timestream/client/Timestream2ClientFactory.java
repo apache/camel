@@ -24,6 +24,7 @@ import software.amazon.awssdk.services.timestreamwrite.TimestreamWriteClient;
 /**
  * Factory class to create AWS Timestream clients using common configuration.
  */
+@Deprecated(since = "4.25")
 public final class Timestream2ClientFactory {
 
     private Timestream2ClientFactory() {

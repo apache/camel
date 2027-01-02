@@ -324,7 +324,7 @@ YAML::
 NOTE: A change to the vectors between the two endpoints has no effect with ADD. To store the vectors of the embeddings
 component, use UPSERT (shown below). For most use cases, the direct ADD operation (shown above) is preferred.
 
-[summary="Java, XML and YAML routes: UPSERT of spring-ai-embeddings vectors and SIMILARITY_SEARCH with searchByVector=true; UpsertDocumentId to replace",summary-hash=8b8ead24]
+[summary="Java, XML and YAML routes: UPSERT of spring-ai-embeddings vectors and SIMILARITY_SEARCH with searchByVector=true; UpsertDocumentId to replace",summary-hash=5735bf68]
 === Store and Search with the Vectors of the Embeddings Component
 
 UPSERT stores the vectors that the spring-ai-embeddings component computes, and `searchByVector` searches with the
@@ -349,16 +349,18 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="direct:store"/>
-  <to uri="spring-ai-embeddings:embed?embeddingModel=#embeddingModel"/>
-  <to uri="spring-ai-vector-store:myStore?operation=UPSERT&amp;vectorStore=#vectorStore"/>
-</route>
-<route>
-  <from uri="direct:search"/>
-  <to uri="spring-ai-embeddings:embed?embeddingModel=#embeddingModel"/>
-  <to uri="spring-ai-vector-store:myStore?operation=SIMILARITY_SEARCH&amp;searchByVector=true&amp;topK=5&amp;vectorStore=#vectorStore"/>
-</route>
+<routes>
+  <route>
+    <from uri="direct:store"/>
+    <to uri="spring-ai-embeddings:embed?embeddingModel=#embeddingModel"/>
+    <to uri="spring-ai-vector-store:myStore?operation=UPSERT&amp;vectorStore=#vectorStore"/>
+  </route>
+  <route>
+    <from uri="direct:search"/>
+    <to uri="spring-ai-embeddings:embed?embeddingModel=#embeddingModel"/>
+    <to uri="spring-ai-vector-store:myStore?operation=SIMILARITY_SEARCH&amp;searchByVector=true&amp;topK=5&amp;vectorStore=#vectorStore"/>
+  </route>
+</routes>
 ----
 
 YAML::

@@ -12,52 +12,16 @@
 :group: Azure
 :infra: azure storage-queue
 
-The Azure Storage Queue component supports storing and retrieving the messages to/from
-https://azure.microsoft.com/services/storage/queues/[Azure Storage Queue] service using *Azure APIs v12*. However, in the case of versions above v12,
-we will see if this component can adopt these changes depending on how much breaking changes can result.
-
-Prerequisites
-
-You must have a valid Windows Azure Storage account. More information is available at
-https://docs.microsoft.com/azure/[Azure Documentation Portal].
+Send messages to a queue of Azure Queue Storage, and work through them one by one.
 
 include::partial$component-facts.adoc[]
 
-[summary="accountName and queueName rules per consumer/producer; queue must exist unless createQueue=true; credentialType options; options tables",summary-hash=0e4a1c44]
-== URI Format
-
-[source,text]
-----
-azure-storage-queue://accountName[/queueName][?options]
-----
-
 include::partial$component-options-links.adoc[]
 
-In the case of consumer, `accountName` and `queueName` are required.
+[summary="Producer and consumer with azure-storage-queue:account/queue; createQueue=true; body as text; Java, XML and YAML",summary-hash=c6514458]
+== [[_uri_format]][[_usage]][[_examples]][[_producer_operations_examples]]Example
 
-In the case of producer, it depends on the operation that being requested, for example, if operation is on a service level, e.b: `listQueues`, only `accountName` is required, but in the case
-of operation being requested on the queue level, e.g.: `createQueue, `sendMessage`, etc., both `accountName` and `queueName` are required.
-
-The queue is not created by the consumer or by most producer operations: they need an existing queue. Only
-`sendMessage` with `createQueue=true` (or the `CamelAzureStorageQueueCreateQueue` header) creates the queue if it
-does not exist, and the `createQueue` operation creates it on request. When the queue of a consumer does not exist,
-the consumer logs a WARN once and receives no messages until the queue is created.
-
-*Required information options:*
-
-To use this component, you have multiple options to provide the required Azure authentication information:
-
-- By providing your own QueueServiceClient instance which can be injected into `serviceClient`.
-- Via Azure Identity, when specifying `credentialType=AZURE_IDENTITY` and providing required https://github.com/Azure/azure-sdk-for-java/tree/main/sdk/identity/azure-identity#environment-variables[environment variables]. This enables service principal (e.g. app registration) authentication with secret/certificate as well as username password. 
-- Via shared storage account key, when specifying `credentialType=SHARED_ACCOUNT_KEY` and providing `accountName` and `accessKey` for your Azure account, this is the simplest way to get started. The accessKey can be generated through your Azure portal. Note that this is the default authentication strategy.
-- Via shared storage account key, when specifying `credentialType=SHARED_KEY_CREDENTIAL` and providing a https://azuresdkartifacts.blob.core.windows.net/azure-sdk-for-java/staging/apidocs/com/azure/storage/common/StorageSharedKeyCredential.html[StorageSharedKeyCredential] instance which can be injected into `credentials` option.
-
-
-[summary="Consume the messageQueue of storageAccount with accessKey into a file; Java, XML and YAML examples",summary-hash=79f36bf9]
-== Usage
-
-For example, to get a message content from the queue `messageQueue`
-in the `storageAccount` storage account and, use the following snippet:
+The first route sends a message, and the second one gets it:
 
 [tabs]
 ====
@@ -65,18 +29,27 @@ Java::
 +
 [source,java]
 ----
-from("azure-storage-queue://storageAccount/messageQueue?accessKey=yourAccessKey")
-    .to("file://queuedirectory");
+from("direct:order")
+    .to("azure-storage-queue:myaccount/orders?createQueue=true");
+
+from("azure-storage-queue:myaccount/orders")
+    .log("${body}");
 ----
 
 XML::
 +
 [source,xml]
 ----
-<route>
-    <from uri="azure-storage-queue://storageAccount/messageQueue?accessKey=yourAccessKey"/>
-    <to uri="file://queuedirectory"/>
-</route>
+<routes>
+  <route>
+    <from uri="direct:order"/>
+    <to uri="azure-storage-queue:myaccount/orders?createQueue=true"/>
+  </route>
+  <route>
+    <from uri="azure-storage-queue:myaccount/orders"/>
+    <log message="${body}"/>
+  </route>
+</routes>
 ----
 
 YAML::
@@ -85,127 +58,37 @@ YAML::
 ----
 - route:
     from:
-      uri: azure-storage-queue://storageAccount/messageQueue
-      parameters:
-        accessKey: yourAccessKey
+      uri: direct:order
       steps:
         - to:
-            uri: file://queuedirectory
-----
-====
-
-[summary="Build your own QueueServiceClient with StorageSharedKeyCredential, bind it and refer to it with serviceClient=#client",summary-hash=39e3d915]
-=== Advanced Azure Storage Queue configuration
-If your Camel Application is running behind a firewall or if you need to
-have more control over the `QueueServiceClient` instance configuration, you can
-create your own instance:
-
-._Java-only: programmatic Azure SDK client configuration_
-[source,java]
-----
-StorageSharedKeyCredential credential = new StorageSharedKeyCredential("yourAccountName", "yourAccessKey");
-String uri = String.format("https://%s.queue.core.windows.net", "yourAccountName");
-
-QueueServiceClient client = new QueueServiceClientBuilder()
-                          .endpoint(uri)
-                          .credential(credential)
-                          .buildClient();
-// This is camel context
-context.getRegistry().bind("client", client);
-----
-
-Then refer to this instance in your Camel `azure-storage-queue` component configuration:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("azure-storage-queue://cameldev/queue1?serviceClient=#client")
-    .to("file://outputFolder?fileName=output.txt&fileExist=Append");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="azure-storage-queue://cameldev/queue1?serviceClient=#client"/>
-  <to uri="file://outputFolder?fileName=output.txt&amp;fileExist=Append"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: azure-storage-queue://cameldev/queue1
-      parameters:
-        serviceClient: "#client"
-      steps:
-        - to:
-            uri: file://outputFolder
+            uri: azure-storage-queue:myaccount/orders
             parameters:
-              fileName: output.txt
-              fileExist: Append
+              createQueue: true
+- route:
+    from:
+      uri: azure-storage-queue:myaccount/orders
+      steps:
+        - log:
+            message: "${body}"
 ----
 ====
 
-[summary="A single QueueServiceClient bean in the registry is used as the client without setting serviceClient",summary-hash=111a8f9f]
-=== Automatic detection of QueueServiceClient client in registry
+After the colon, you have the name of the storage account and of the queue. With `createQueue=true`, Camel creates the queue when it is not there. A consumer never creates it: it logs one warning, and waits until the queue exists.
 
-The component is capable of detecting the presence of an QueueServiceClient bean into the registry.
-If it's the only instance of that type, it will be used as the client, and you won't have to define it as uri parameter, like the example above.
-This may be really useful for smarter configuration of the endpoint.
+Camel sends the body as text, with up to 64 KB. For larger data, put it into xref:ROOT:azure-storage-blob-component.adoc[Blob Storage], and send only the name.
 
-[summary="Operation tables: listQueues; createQueue, deleteQueue, clearQueue, sendMessage (default), deleteMessage, receiveMessages, peekMessages, updateMessage",summary-hash=ee77cc37]
-=== Azure Storage Queue Producer operations
+CAUTION: After the step that sends, the body is `true`, and no longer your message.
 
-Camel Azure Storage Queue component provides a wide range of operations on the producer side:
+TIP: This queue is simple and cheap. For topics, sessions, a dead letter queue, or messages in the right order, use xref:ROOT:azure-servicebus-component.adoc[Service Bus].
 
-*Operations on the service level*
+[summary="The message is hidden for visibilityTimeout, deleted when the route is done, and comes again after a failure; a route longer than the timeout gets the message twice; poison queue with CamelAzureStorageQueueDequeueCount; Java, XML and YAML",summary-hash=ac673ebc]
+== [[_consumer_deleting_messages_and_failures]]When Something Goes Wrong
 
-For these operations, `accountName` is *required*.
-[width="100%",cols="10%,90%",options="header",]
-|===
-|Operation |Description
-|`listQueues`  |Lists the queues in the storage account that pass the filter starting at the specified marker.
-|===
+While your route works, the message is hidden from others. When the route is done, Camel deletes the message. When it fails, the message comes again after the time `visibilityTimeout`, which is 30 seconds by default.
 
+WARNING: When your route needs longer than the `visibilityTimeout`, the message comes again while the route still works on it. So make it longer than your slowest message needs, also when Camel gets more than one message at once.
 
-*Operations on the queue level*
-
-For these operations, `accountName` and `queueName` are *required*.
-[width="100%",cols="10%,90%",options="header",]
-|===
-|Operation |Description
-|`createQueue` | Creates a new queue.
-|`deleteQueue` | Permanently deletes the queue.
-|`clearQueue`| Deletes all messages in the queue..
-|`sendMessage`| *Default Producer Operation* Sends a message with a given time-to-live and timeout period where the message is invisible in the queue. The message text is evaluated from the exchange message body; without a body the operation fails with an `InvalidPayloadException`.
-                By default, if the queue doesn't exist, it will create an empty queue first. If you want to disable this, set the config `createQueue` or header `CamelAzureStorageQueueCreateQueue` to `false`.
-|`deleteMessage`| Deletes the specified message in the queue.
-|`receiveMessages`|  Retrieves up to the maximum number of messages from the queue and hides them from other operations for the timeout period. However, it will not dequeue the message from the queue due to reliability reasons.
-|`peekMessages`| Peek messages from the front of the queue up to the maximum number of messages.
-|`updateMessage`| Updates the specific message in the queue with a new message and resets the visibility timeout. The message text is evaluated from the exchange message body.
-|===
-
-Refer to the example section in this page to learn how to use these operations into your camel application.
-
-[summary="visibilityTimeout, delete on completion, failed messages redelivered; CamelAzureStorageQueueDequeueCount for a poison queue; Java, XML, YAML",summary-hash=f40d32f0]
-=== Consumer: deleting messages and failures
-
-The consumer hides each message it receives for the `visibilityTimeout` (30 seconds if not set), and deletes the
-message from the queue when its exchange completes. When the exchange fails, the message is not deleted: it stays in
-the queue and is received again once its `visibilityTimeout` has passed. An exception that the error handler handles,
-such as with a xref:eips:dead-letter-channel.adoc[Dead Letter Channel], completes the exchange, so the message is deleted.
-
-The `CamelAzureStorageQueueDequeueCount` header tells how many times the message has been received, this time
-included. A route can use it to move a message that keeps failing to another queue (a poison queue), so that it
-is deleted from this queue:
+Azure sends a message that always fails again and again, until it is 7 days old. It has no dead letter queue here. So move such a message away yourself. The header `CamelAzureStorageQueueDequeueCount` says how often it has come:
 
 [tabs]
 ====
@@ -213,12 +96,12 @@ Java::
 +
 [source,java]
 ----
-from("azure-storage-queue://cameldev/orders?serviceClient=#client&visibilityTimeout=60s")
+from("azure-storage-queue:myaccount/orders?visibilityTimeout=5m")
     .choice()
         .when(simple("${header.CamelAzureStorageQueueDequeueCount} > 5"))
-            .to("azure-storage-queue://cameldev/orders-poison?serviceClient=#client")
+            .to("azure-storage-queue:myaccount/orders-poison?createQueue=true")
         .otherwise()
-            .to("bean:orderService");
+            .to("bean:orders");
 ----
 
 XML::
@@ -226,16 +109,16 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="azure-storage-queue://cameldev/orders?serviceClient=#client&amp;visibilityTimeout=60s"/>
-    <choice>
-        <when>
-            <simple>${header.CamelAzureStorageQueueDequeueCount} &gt; 5</simple>
-            <to uri="azure-storage-queue://cameldev/orders-poison?serviceClient=#client"/>
-        </when>
-        <otherwise>
-            <to uri="bean:orderService"/>
-        </otherwise>
-    </choice>
+  <from uri="azure-storage-queue:myaccount/orders?visibilityTimeout=5m"/>
+  <choice>
+    <when>
+      <simple>${header.CamelAzureStorageQueueDequeueCount} &gt; 5</simple>
+      <to uri="azure-storage-queue:myaccount/orders-poison?createQueue=true"/>
+    </when>
+    <otherwise>
+      <to uri="bean:orders"/>
+    </otherwise>
+  </choice>
 </route>
 ----
 
@@ -245,10 +128,9 @@ YAML::
 ----
 - route:
     from:
-      uri: azure-storage-queue://cameldev/orders
+      uri: azure-storage-queue:myaccount/orders
       parameters:
-        serviceClient: "#client"
-        visibilityTimeout: 60s
+        visibilityTimeout: 5m
       steps:
         - choice:
             when:
@@ -257,25 +139,22 @@ YAML::
                     expression: "${header.CamelAzureStorageQueueDequeueCount} > 5"
                 steps:
                   - to:
-                      uri: azure-storage-queue://cameldev/orders-poison
+                      uri: azure-storage-queue:myaccount/orders-poison
                       parameters:
-                        serviceClient: "#client"
+                        createQueue: true
             otherwise:
               steps:
                 - to:
-                    uri: bean:orderService
+                    uri: bean:orders
 ----
 ====
 
-The redeliveries of the Camel error handler happen in memory, and are lost when the application stops.
-For a long delay between attempts, let the exchange fail and use the `visibilityTimeout` of the queue instead.
+NOTE: When your error handler deals with the error, such as a xref:eips:dead-letter-channel.adoc[Dead Letter Channel], the route counts as done, and the message is deleted.
 
-[summary="Consumer example with maxMessages, and an example per producer operation",summary-hash=e3b0c442]
-== Examples
+[summary="maxMessages up to 32 per poll, processed one after the other; delay for the cost of empty polls; several instances share a queue",summary-hash=7ee167a2]
+== [[_consumer_examples]]More Messages at Once
 
-[summary="Consume a queue in batches of five with maxMessages=5 into a file; Java, XML and YAML examples",summary-hash=4d4fa202]
-=== Consumer Examples
-To consume a queue into a file component with maximum five messages in one batch, this can be done like this:
+By default, Camel asks for one message, twice a second. With `maxMessages`, it gets up to 32 at once, and works on them one after the other:
 
 [tabs]
 ====
@@ -283,8 +162,9 @@ Java::
 +
 [source,java]
 ----
-from("azure-storage-queue://cameldev/queue1?serviceClient=#client&maxMessages=5")
-    .to("file://outputFolder?fileName=output.txt&fileExist=Append");
+from("azure-storage-queue:myaccount/orders?maxMessages=32"
+        + "&visibilityTimeout=10m&greedy=true")
+    .to("bean:orders");
 ----
 
 XML::
@@ -292,8 +172,8 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="azure-storage-queue://cameldev/queue1?serviceClient=#client&amp;maxMessages=5"/>
-    <to uri="file://outputFolder?fileName=output.txt&amp;fileExist=Append"/>
+  <from uri="azure-storage-queue:myaccount/orders?maxMessages=32&amp;visibilityTimeout=10m&amp;greedy=true"/>
+  <to uri="bean:orders"/>
 </route>
 ----
 
@@ -303,441 +183,171 @@ YAML::
 ----
 - route:
     from:
-      uri: azure-storage-queue://cameldev/queue1
+      uri: azure-storage-queue:myaccount/orders
       parameters:
-        serviceClient: "#client"
-        maxMessages: 5
+        maxMessages: 32
+        visibilityTimeout: 10m
+        greedy: true
       steps:
         - to:
-            uri: file://outputFolder
-            parameters:
-              fileName: output.txt
-              fileExist: Append
+            uri: bean:orders
 ----
 ====
 
-[summary="One example per operation, listQueues with QueuesSegmentOptions to updateMessage with MessageId and PopReceipt headers; Java, XML, YAML",summary-hash=521a7a14]
-=== Producer Operations Examples
-- `listQueues`:
+With `greedy=true`, Camel asks again at once when it got messages. Each question costs a little, also when the queue is empty, so use a longer `delay` for a queue that is seldom used, such as `delay=10s`.
 
-._Java-only: requires SDK QueuesSegmentOptions object_
+You can start several instances of your application. Each message goes to one of them.
 
-[source,java]
+[summary="credential-type=AZURE_IDENTITY on the component uses az login, a managed identity or environment variables; the role that is needed; link to all ways on the Azure overview page",summary-hash=aa4d5e71]
+== Login
+
+Tell Camel to log in the same way as the Azure command line:
+
+[source,properties]
 ----
-from("direct:start")
-    .process(exchange -> {
-        exchange.getIn().setHeader("CamelAzureStorageQueueSegmentOptions",
-                new QueuesSegmentOptions().setPrefix("awesome"));
-    })
-    .to("azure-storage-queue://cameldev?serviceClient=#client&operation=listQueues")
-    .log("${body}")
-    .to("mock:result");
+camel.component.azure-storage-queue.credential-type = AZURE_IDENTITY
 ----
 
-- `createQueue`:
+This works on your own machine after `az login`, and in Azure with the managed identity of the place where it runs. Your user or the identity needs the role _Storage Queue Data Contributor_. The role _Owner_ is not enough.
 
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .setHeader("CamelAzureStorageQueueName", constant("overrideName"))
-    .to("azure-storage-queue://cameldev/test?serviceClient=#client&operation=createQueue");
-----
+Without this line, Camel wants the key of the account, in the option `accessKey`.
 
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelAzureStorageQueueName">
-    <constant>overrideName</constant>
-  </setHeader>
-  <to uri="azure-storage-queue://cameldev/test?serviceClient=#client&amp;operation=createQueue"/>
-</route>
-----
+See xref:ROOT:azure-summary.adoc#_login[Login] on the Azure page for the details.
 
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelAzureStorageQueueName
-            expression:
-              constant:
-                expression: overrideName
-        - to:
-            uri: azure-storage-queue://cameldev/test
-            parameters:
-              serviceClient: "#client"
-              operation: createQueue
-----
-====
+[summary="camel infra run azure storage-queue, a client bean in YAML with a connection string, and the account devstoreaccount1",summary-hash=7d7d983a]
+== Try It Without an Account
 
-- `deleteQueue`:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .setHeader("CamelAzureStorageQueueName", constant("overrideName"))
-    .to("azure-storage-queue://cameldev/test?serviceClient=#client&operation=deleteQueue");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelAzureStorageQueueName">
-    <constant>overrideName</constant>
-  </setHeader>
-  <to uri="azure-storage-queue://cameldev/test?serviceClient=#client&amp;operation=deleteQueue"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelAzureStorageQueueName
-            expression:
-              constant:
-                expression: overrideName
-        - to:
-            uri: azure-storage-queue://cameldev/test
-            parameters:
-              serviceClient: "#client"
-              operation: deleteQueue
-----
-====
-
-- `clearQueue`:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .setHeader("CamelAzureStorageQueueName", constant("overrideName"))
-    .to("azure-storage-queue://cameldev/test?serviceClient=#client&operation=clearQueue");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelAzureStorageQueueName">
-    <constant>overrideName</constant>
-  </setHeader>
-  <to uri="azure-storage-queue://cameldev/test?serviceClient=#client&amp;operation=clearQueue"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelAzureStorageQueueName
-            expression:
-              constant:
-                expression: overrideName
-        - to:
-            uri: azure-storage-queue://cameldev/test
-            parameters:
-              serviceClient: "#client"
-              operation: clearQueue
-----
-====
-
-- `sendMessage`:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .setBody(constant("message to send"))
-    .to("azure-storage-queue://cameldev/test?serviceClient=#client");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <setBody>
-    <constant>message to send</constant>
-  </setBody>
-  <to uri="azure-storage-queue://cameldev/test?serviceClient=#client"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: message to send
-        - to:
-            uri: azure-storage-queue://cameldev/test
-            parameters:
-              serviceClient: "#client"
-----
-====
-
-- `deleteMessage`:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .setHeader("CamelAzureStorageQueueMessageId", constant("1"))
-    .setHeader("CamelAzureStorageQueuePopReceipt", constant("PAAAAHEEERXXX-1"))
-    .to("azure-storage-queue://cameldev/test?serviceClient=#client&operation=deleteMessage");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelAzureStorageQueueMessageId">
-    <constant>1</constant>
-  </setHeader>
-  <setHeader name="CamelAzureStorageQueuePopReceipt">
-    <constant>PAAAAHEEERXXX-1</constant>
-  </setHeader>
-  <to uri="azure-storage-queue://cameldev/test?serviceClient=#client&amp;operation=deleteMessage"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelAzureStorageQueueMessageId
-            expression:
-              constant:
-                expression: "1"
-        - setHeader:
-            name: CamelAzureStorageQueuePopReceipt
-            expression:
-              constant:
-                expression: PAAAAHEEERXXX-1
-        - to:
-            uri: azure-storage-queue://cameldev/test
-            parameters:
-              serviceClient: "#client"
-              operation: deleteMessage
-----
-====
-
-- `receiveMessages`:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .to("azure-storage-queue://cameldev/test?serviceClient=#client&operation=receiveMessages")
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <to uri="azure-storage-queue://cameldev/test?serviceClient=#client&amp;operation=receiveMessages"/>
-  <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: azure-storage-queue://cameldev/test
-            parameters:
-              serviceClient: "#client"
-              operation: receiveMessages
-        - to:
-            uri: mock:result
-----
-====
-
-- `peekMessages`:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .to("azure-storage-queue://cameldev/test?serviceClient=#client&operation=peekMessages")
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <to uri="azure-storage-queue://cameldev/test?serviceClient=#client&amp;operation=peekMessages"/>
-  <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: azure-storage-queue://cameldev/test
-            parameters:
-              serviceClient: "#client"
-              operation: peekMessages
-        - to:
-            uri: mock:result
-----
-====
-
-- `updateMessage`:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .setBody(constant("new message text"))
-    .setHeader("CamelAzureStorageQueueMessageId", constant("1"))
-    .setHeader("CamelAzureStorageQueuePopReceipt", constant("PAAAAHEEERXXX-1"))
-    .to("azure-storage-queue://cameldev/test?serviceClient=#client&operation=updateMessage");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <setBody>
-    <constant>new message text</constant>
-  </setBody>
-  <setHeader name="CamelAzureStorageQueueMessageId">
-    <constant>1</constant>
-  </setHeader>
-  <setHeader name="CamelAzureStorageQueuePopReceipt">
-    <constant>PAAAAHEEERXXX-1</constant>
-  </setHeader>
-  <to uri="azure-storage-queue://cameldev/test?serviceClient=#client&amp;operation=updateMessage"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: new message text
-        - setHeader:
-            name: CamelAzureStorageQueueMessageId
-            expression:
-              constant:
-                expression: "1"
-        - setHeader:
-            name: CamelAzureStorageQueuePopReceipt
-            expression:
-              constant:
-                expression: PAAAAHEEERXXX-1
-        - to:
-            uri: azure-storage-queue://cameldev/test
-            parameters:
-              serviceClient: "#client"
-              operation: updateMessage
-----
-====
-
-
-[summary="Run the integration tests with mvn verify -DaccountName and -DaccessKey on every change or client upgrade",summary-hash=dfd3b66c]
-== Important Development Notes
-
-When developing on this component, you will need to obtain your Azure `accessKey` to run the integration tests. In addition to the mocked unit tests,
-you *will need to run the integration tests with every change you make or even client upgrade as the Azure client can break things even on minor versions upgrade.*
-To run the integration tests, on this component directory, run the following maven command:
+The Camel CLI starts a server on your machine that behaves like Azure. It needs Docker:
 
 [source,bash]
 ----
-mvn verify -DaccountName=myacc -DaccessKey=mykey
+camel infra run azure storage-queue --background
 ----
 
-Whereby `accountName` is your Azure account name and `accessKey` is the access key being generated from Azure portal.
+Put a client for it into a file `local.camel.yaml`. Camel uses it as it is the only one:
+
+[source,yaml]
+----
+- beans:
+    - name: local
+      type: com.azure.storage.queue.QueueServiceClient
+      builderClass: com.azure.storage.queue.QueueServiceClientBuilder
+      builderMethod: buildClient
+      properties:
+        connectionString: "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;QueueEndpoint=http://localhost:4577/devstoreaccount1-queue;"
+----
+
+The name of the account is `devstoreaccount1`, so write it into your endpoints, such as `azure-storage-queue:devstoreaccount1/orders`. Then run both files together: `camel run local.camel.yaml orders.camel.yaml`. This also works with a route in Java or XML.
+
+[summary="Table of sendMessage, receiveMessages, peekMessages, updateMessage, deleteMessage, createQueue, clearQueue, deleteQueue and listQueues with headers",summary-hash=5bd2eedf]
+== [[_azure_storage_queue_producer_operations]]All Operations
+
+Set the operation with the option `operation`, or for one message with the header `CamelAzureStorageQueueOperation`. The header `CamelAzureStorageQueueName` replaces the queue of the endpoint.
+
+[cols="2,4",options="header"]
+|===
+| Operation | What it does
+
+2+| *Messages*
+
+| `sendMessage` (the default)
+| Sends the body. `visibilityTimeout=1h` hides the message for the first hour, and `timeToLive=1d` deletes it after one day. The default is 7 days
+
+| `receiveMessages`
+| Gets up to `maxMessages` messages, and hides them. Camel does not delete them, so do this with `deleteMessage`
+
+| `peekMessages`
+| Looks at the first messages, without hiding them
+
+| `updateMessage`
+| Changes the text of a message, and hides it for `visibilityTimeout`, which is required
+
+| `deleteMessage`
+| Deletes a message
+
+2+| *Queues*
+
+| `createQueue`, `deleteQueue`
+| Creates or deletes the queue
+
+| `clearQueue`
+| Deletes all messages of the queue
+
+| `listQueues`
+| Lists the queues of the account
+|===
+
+`updateMessage` and `deleteMessage` need the headers `CamelAzureStorageQueueMessageId` and `CamelAzureStorageQueuePopReceipt`. The consumer and `sendMessage` set them. This route sends a reminder for tomorrow, and could delete it later with these two values:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:remind")
+    .to("azure-storage-queue:myaccount/reminders?visibilityTimeout=1d"
+        + "&timeToLive=3d")
+    .log("${header.CamelAzureStorageQueueMessageId} ${header.CamelAzureStorageQueuePopReceipt}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:remind"/>
+  <to uri="azure-storage-queue:myaccount/reminders?visibilityTimeout=1d&amp;timeToLive=3d"/>
+  <log message="${header.CamelAzureStorageQueueMessageId} ${header.CamelAzureStorageQueuePopReceipt}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:remind
+      steps:
+        - to:
+            uri: azure-storage-queue:myaccount/reminders
+            parameters:
+              visibilityTimeout: 1d
+              timeToLive: 3d
+        - log:
+            message: "${header.CamelAzureStorageQueueMessageId} ${header.CamelAzureStorageQueuePopReceipt}"
+----
+====
+
+[summary="Your own QueueServiceClient; messageEncoding BASE64 to share a queue with Azure Functions; YAML bean",summary-hash=e31abe78]
+== [[_advanced_azure_storage_queue_configuration]][[_automatic_detection_of_queueserviceclient_client_in_registry]]Your Own Client
+
+When there is exactly one `QueueServiceClient` in the registry, Camel uses it. When you have more, choose one with `serviceClient=#myClient`. See xref:ROOT:azure-summary.adoc#_your_own_client[Your Own Client] on the Azure page.
+
+You need this when you share a queue with Azure Functions. Functions expect the text in Base64, and Camel sends it as it is. This client does both directions in Base64:
+
+._Java-only: the client is an object of the Azure library_
+[source,java]
+----
+import com.azure.identity.DefaultAzureCredentialBuilder;
+import com.azure.storage.queue.QueueMessageEncoding;
+import com.azure.storage.queue.QueueServiceClient;
+import com.azure.storage.queue.QueueServiceClientBuilder;
+import org.apache.camel.BindToRegistry;
+
+public class MyQueues {
+
+    @BindToRegistry
+    public QueueServiceClient queues() {
+        return new QueueServiceClientBuilder()
+            .endpoint("https://myaccount.queue.core.windows.net")
+            .credential(new DefaultAzureCredentialBuilder().build())
+            .messageEncoding(QueueMessageEncoding.BASE64)
+            .buildClient();
+    }
+}
+----
 
 // component options: START
 include::partial$component-configure-options.adoc[]

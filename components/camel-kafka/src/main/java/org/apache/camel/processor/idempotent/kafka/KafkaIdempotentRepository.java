@@ -17,6 +17,7 @@
 package org.apache.camel.processor.idempotent.kafka;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -54,6 +55,15 @@ import org.slf4j.LoggerFactory;
  * group, so in a cluster of 10 Camel processes using the same topic each will control its own offset. On startup, the
  * instance consumes the full content of the topic, rebuilding the cache to the latest state. To use, this repository
  * must be placed in the Camel registry.
+ * <p/>
+ * A {@link #clear} is written as a record with the reserved key {@code camel-repository-clear} to every partition of
+ * the topic, as a topic with {@code cleanup.policy=compact} rejects a record without a key; that key cannot be used as
+ * a message id. Kafka orders records only within a partition, so a clear record removes only the ids of its own
+ * partition that were written before it: on a restart the ids written before the clear do not come back, and the ids
+ * written after it are not removed by a clear record of another partition that is read back after them. A clear record
+ * written by an older version, to one partition only, clears only that partition, so ids of the other partitions that
+ * were written before it can come back on a restart until the next clear. An older version applies every clear record
+ * to the whole cache, so do not clear while older instances still use the topic.
  */
 @Metadata(label = "bean",
           description = "Idempotent repository that keeps the message ids in a local cache, shared with the other instances"
@@ -68,11 +78,20 @@ public class KafkaIdempotentRepository extends ServiceSupport implements Idempot
     private static final int DEFAULT_MAXIMUM_CACHE_SIZE = 1000;
     private static final int DEFAULT_POLL_DURATION_MS = 100;
 
+    // the key of the clear records: a topic with cleanup.policy=compact rejects a record without a key, and a clear
+    // record is the latest record of this key in its partition, so compaction keeps it and a restart still clears the
+    // ids of that partition that were added before it. The key is reserved: an add of it after a clear would replace
+    // the clear record of its partition in a compacted topic, and the ids before the clear would come back on a restart
+    private static final String CLEAR_KEY = "camel-repository-clear";
+
     private CamelContext camelContext;
     private final AtomicLong cacheCounter = new AtomicLong();
     // internal properties
-    private Map<String, Object> cache;
+    private Map<String, CacheEntry> cache;
     private KafkaChangelog<String> changelog;
+    // the offset of the latest clear record applied of each partition: an add record of that partition written before
+    // it is of an id the clear removed, however late it is read. Guarded by the lock
+    private final Map<Integer, Long> clearOffsets = new HashMap<>();
     // the writes of this instance that the poller has not read back from the topic yet, by key: an older record of the
     // key that the poller reads after the local change must not undo it. At most maxCacheSize writes are kept, in case
     // the poller never reads a record back (a partition added after the start is not read)
@@ -319,6 +338,12 @@ public class KafkaIdempotentRepository extends ServiceSupport implements Idempot
         StringHelper.notEmpty(topic, "topic");
 
         this.cache = LRUCacheFactory.newLRUCache(maxCacheSize);
+        lock.lock();
+        try {
+            clearOffsets.clear();
+        } finally {
+            lock.unlock();
+        }
 
         consumerConfig = KafkaChangelog.consumerConfig(consumerConfig, bootstrapServers, groupId);
         producerConfig = KafkaChangelog.producerConfig(producerConfig, bootstrapServers);
@@ -454,14 +479,28 @@ public class KafkaIdempotentRepository extends ServiceSupport implements Idempot
         CacheAction action;
         try {
             action = CacheAction.valueOf(value);
+            if (CLEAR_KEY.equals(messageId) && action != CacheAction.clear) {
+                // the reserved key of the clear record is never an id of the cache
+                LOG.warn(
+                        "Unexpected record with key:\"{}\" and value:\"{}\" received on [topic:{}, partition:{}, offset:{}]. Ignoring.",
+                        messageId, value, consumerRecord.topic(), consumerRecord.partition(),
+                        consumerRecord.offset());
+                return;
+            }
             if (action == CacheAction.add) {
+                if (isCleared(consumerRecord.partition(), consumerRecord.offset())) {
+                    // written before the clear of its partition, and read after it: the clear removed this id
+                    LOG.debug("Skipping add of messageId:{} written before the clear of partition:{}", messageId,
+                            consumerRecord.partition());
+                    return;
+                }
                 LOG.debug("Adding to cache messageId:{}", messageId);
-                cache.put(messageId, messageId);
+                cache.put(messageId, new CacheEntry(consumerRecord.partition(), consumerRecord.offset()));
             } else if (action == CacheAction.remove) {
                 LOG.debug("Removing from cache messageId:{}", messageId);
                 cache.remove(messageId);
             } else if (action == CacheAction.clear) {
-                cache.clear();
+                applyClear(consumerRecord.partition(), consumerRecord.offset());
             } else {
                 throw new IllegalArgumentException("Unknown action");
             }
@@ -473,10 +512,33 @@ public class KafkaIdempotentRepository extends ServiceSupport implements Idempot
         }
     }
 
+    /**
+     * Applies a clear record: it removes the ids of its own partition that were written before it, and no others, as
+     * Kafka orders records only within a partition. An id written after the clear, or in another partition, stays,
+     * however the records of the partitions are read back. Called under the lock.
+     */
+    private void applyClear(int partition, long offset) {
+        clearOffsets.merge(partition, offset, Math::max);
+        // remove through the cache: the entry set of the default cache (SimpleLRUCache) is a copy that cannot remove
+        for (Map.Entry<String, CacheEntry> entry : cache.entrySet()) {
+            CacheEntry value = entry.getValue();
+            if (value.partition == partition && value.offset >= 0 && value.offset < offset) {
+                cache.remove(entry.getKey(), value);
+            }
+        }
+    }
+
+    /** Whether a record of the partition at the offset was written before the latest clear applied of it. */
+    private boolean isCleared(int partition, long offset) {
+        Long clearOffset = clearOffsets.get(partition);
+        return clearOffset != null && offset < clearOffset;
+    }
+
     @Override
     public boolean add(String key) {
-        // the poller stores key -> key for an add of a peer, so roll back only the value put by this call
-        Object token = new Object();
+        checkKey(key);
+        // the poller stores its own entry for an add of a peer, so roll back only the entry put by this call
+        CacheEntry token = new CacheEntry(-1, -1);
         LocalWrite write;
         lock.lock();
         try {
@@ -500,6 +562,19 @@ public class KafkaIdempotentRepository extends ServiceSupport implements Idempot
             }
             throw e;
         }
+        lock.lock();
+        try {
+            if (metadata.hasOffset()) {
+                token.partition = metadata.partition();
+                token.offset = metadata.offset();
+                if (isCleared(token.partition, token.offset)) {
+                    // a clear of the partition was applied while the add was sent, and the add was written before it
+                    cache.remove(key, token);
+                }
+            }
+        } finally {
+            lock.unlock();
+        }
         completeWrite(key, write, metadata);
         return true;
     }
@@ -519,6 +594,7 @@ public class KafkaIdempotentRepository extends ServiceSupport implements Idempot
     @Override
     @ManagedOperation(description = "Remove the key from the store")
     public boolean remove(String key) {
+        checkKey(key);
         // update the local cache and broadcast the removal on the topic, which
         // will be reflected
         // at a later point in any peers
@@ -546,13 +622,72 @@ public class KafkaIdempotentRepository extends ServiceSupport implements Idempot
 
     @Override
     public void clear() {
+        // snapshot the cache before clearing, to restore it when no clear record could be written
+        Map<String, CacheEntry> snapshot;
         lock.lock();
         try {
+            snapshot = Map.copyOf(cache);
             cache.clear();
         } finally {
             lock.unlock();
         }
-        broadcastAction(null, CacheAction.clear);
+        // a clear record in every partition: Kafka orders records only within a partition, so one clear record could
+        // be read back before the ids written before it in another partition, which would come back on a restart, and
+        // after the ids written after it in another partition, which it would remove. Every partition is tried, so a
+        // failure in one does not leave the others uncleared; the first failure is thrown. A clear record that was
+        // written has cleared its partition on the other instances and on a restart, so the ids are only restored
+        // when none was written, as when the partitions of the topic cannot be read; clear again to clear the other
+        // partitions
+        try {
+            ObjectHelper.notNull(changelog, "changelog");
+            List<Integer> partitions = changelog.partitions();
+            if (partitions.isEmpty()) {
+                // only a producer that reports no partition, as a MockProducer in tests, gets here: a real producer
+                // fetches the metadata of the topic, creating it when the broker auto-creates topics, or throws
+                // above. One clear record, to the partition the producer picks for the reserved key
+                broadcastAction(CLEAR_KEY, CacheAction.clear);
+                return;
+            }
+            LOG.debug("Broadcasting action:{} for key:{} to partitions:{}", CacheAction.clear, CLEAR_KEY, partitions);
+            changelog.sendToEveryPartition(partitions, CLEAR_KEY, CacheAction.clear.toString());
+        } catch (KafkaChangelog.SendFailure e) {
+            if (e.written() == 0) {
+                restore(snapshot);
+            }
+            throw e.getCause();
+        } catch (RuntimeException e) {
+            // reading the partitions, or the one clear record of a producer that reports no partition, failed
+            // before any clear record was written
+            restore(snapshot);
+            throw e;
+        }
+    }
+
+    /** Restores the ids of a clear that wrote no clear record. */
+    private void restore(Map<String, CacheEntry> snapshot) {
+        lock.lock();
+        try {
+            // an id a clear of another instance removed meanwhile is not restored, and an id added meanwhile stays
+            snapshot.forEach((key, entry) -> {
+                if (!isCleared(entry)) {
+                    cache.putIfAbsent(key, entry);
+                }
+            });
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /** Whether the id was written before the latest clear applied of its partition. Called under the lock. */
+    private boolean isCleared(CacheEntry entry) {
+        return entry.offset >= 0 && isCleared(entry.partition, entry.offset);
+    }
+
+    private static void checkKey(String key) {
+        if (CLEAR_KEY.equals(key)) {
+            throw new IllegalArgumentException(
+                    "The key " + CLEAR_KEY + " is reserved for the clear record of the repository");
+        }
     }
 
     @ManagedOperation(description = "Number of sync events received from the kafka topic")
@@ -563,6 +698,21 @@ public class KafkaIdempotentRepository extends ServiceSupport implements Idempot
     @ManagedOperation(description = "Number of elements currently in the cache")
     public long getCacheSize() {
         return cache != null ? cache.size() : 0;
+    }
+
+    /**
+     * An id in the cache, with the partition and offset of the add record that put it there, so a clear record removes
+     * only the ids of its own partition that were written before it. Both are -1 while the add of this instance is
+     * sent, and when its offset is not known.
+     */
+    private static final class CacheEntry {
+        private int partition;
+        private long offset;
+
+        private CacheEntry(int partition, long offset) {
+            this.partition = partition;
+            this.offset = offset;
+        }
     }
 
     /**

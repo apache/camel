@@ -145,10 +145,10 @@ The options change what you get. All values are strings:
 | Options | Result
 
 | none
-| `[[name, qty], [apple, 5]]`: a list for each row, also for the line with the names
+| `+[[name, qty], [apple, 5]]+`: a list for each row, also for the line with the names
 
 | `headerExtractionEnabled=true`
-| `[[apple, 5]]`
+| `+[[apple, 5]]+`
 
 | `headerExtractionEnabled=true` and `asMap=true`
 | `[{name=apple, qty=5}]`

@@ -11,25 +11,110 @@
 //Manually maintained attributes
 :infra: cassandra
 
-http://cassandra.apache.org[Apache Cassandra] is an open source NoSQL
-database designed to handle large amounts on commodity hardware. Like
-Amazon's DynamoDB, Cassandra has a peer-to-peer and master-less
-architecture to avoid a single point of failure and guaranty high
-availability. Like Google's BigTable, Cassandra data is structured using
-column families which can be accessed through the Thrift RPC API or an
-SQL-like API called CQL.
-
-[NOTE]
-====
-This component aims at integrating Cassandra 2.0+ using the CQL3 API instead of the Thrift API.
-It's based on https://github.com/datastax/java-driver[Cassandra Java Driver] provided by DataStax.
-====
+Read and write the tables of an https://cassandra.apache.org[Apache Cassandra] database with CQL, the query language of Cassandra.
 
 include::partial$component-facts.adoc[]
 
 include::partial$component-options-links.adoc[]
 
-[summary="username and password on the cql endpoint with hosts; wrong login gives AllNodesFailedException; own CqlSession bean",summary-hash=6755a3dd]
+[summary="One route inserts an order with values from a JSON body, and another reads it by its key; Cassandra with camel infra run cassandra; Java, XML and YAML",summary-hash=db4645f6]
+== [[_examples]][[_usage]]Example
+
+The first route writes an order. The second one reads all orders every 10 seconds:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("timer:order?repeatCount=1")
+    .setBody(constant("{ \"id\": 1, \"customer\": \"anna\" }"))
+    .unmarshal().json()
+    .to("cql:localhost/camel?cql=INSERT INTO orders (id, customer) VALUES (:id, :customer)");
+
+from("cql:localhost/camel?cql=SELECT * FROM orders&delay=10000")
+    .split(body())
+        .log("Order ${body.getInt('id')} of ${body.getString('customer')}");
+----
+
+XML::
++
+[source,xml]
+----
+<routes>
+  <route>
+    <from uri="timer:order?repeatCount=1"/>
+    <setBody>
+      <constant>{ "id": 1, "customer": "anna" }</constant>
+    </setBody>
+    <unmarshal>
+      <json/>
+    </unmarshal>
+    <to uri="cql:localhost/camel?cql=INSERT INTO orders (id, customer) VALUES (:id, :customer)"/>
+  </route>
+  <route>
+    <from uri="cql:localhost/camel?cql=SELECT * FROM orders&amp;delay=10000"/>
+    <split>
+      <simple>${body}</simple>
+      <log message="Order ${body.getInt('id')} of ${body.getString('customer')}"/>
+    </split>
+  </route>
+</routes>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: timer:order
+      parameters:
+        repeatCount: 1
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: '{ "id": 1, "customer": "anna" }'
+        - unmarshal:
+            json: {}
+        - to:
+            uri: cql:localhost/camel
+            parameters:
+              cql: "INSERT INTO orders (id, customer) VALUES (:id, :customer)"
+- route:
+    from:
+      uri: cql:localhost/camel
+      parameters:
+        cql: SELECT * FROM orders
+        delay: 10000
+      steps:
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - log:
+                  message: "Order ${body.getInt('id')} of ${body.getString('customer')}"
+----
+====
+
+To try it, start Cassandra with the Camel CLI, which needs Docker or Podman, and make a keyspace and a table:
+
+[source,bash]
+----
+camel infra run cassandra --background
+docker exec camel-cassandra cqlsh -e "
+  CREATE KEYSPACE IF NOT EXISTS camel WITH replication =
+    {'class': 'SimpleStrategy', 'replication_factor': 1};
+  CREATE TABLE camel.orders (id int PRIMARY KEY, customer text)"
+camel run orders.camel.yaml
+----
+
+This logs `Order 1 of anna` every 10 seconds.
+
+[summary="Login with username and password on the endpoint from application.properties; the datacenter option; TLS and driver settings in application.conf or a CqlSession bean",summary-hash=15fbf6c3]
 == Connect and log in
 
 The nodes are in the URI, and the login is on the endpoint. The component has no options for it. Keep the values in `application.properties`, and
@@ -79,95 +164,227 @@ YAML::
 ----
 ====
 
-For TLS, or other settings of the driver, make a `CqlSession` bean and use `cql:bean:ordersSession`.
-
 With a wrong login, the route does not start. The error looks like a problem of the network: `AllNodesFailedException: Could not reach any contact point`. The reason
 is at the end of the same line, such as `AuthenticationException`.
 
-[summary="Using the cql endpoint: connection URIs, message body and headers, streaming results, the JSON transformer, idempotent and aggregation repositories",summary-hash=e3b0c442]
-== Usage
+*The datacenter*. Cassandra only works with a route that names the right datacenter. The default, `datacenter1`, is the name in a new installation of Cassandra. For another name, set the option `datacenter`. Otherwise the route does not start, and the error is `No node was available to execute the query`. The log has a warning with the right name.
 
-[summary="URI forms: single or multiple hosts, custom port, keyspace, cql:bean:sessionRef for an existing Session; own Cluster for SSL and pooling",summary-hash=a6832511]
-=== Endpoint Connection Syntax
+*TLS and other settings* of the driver, such as timeouts, go into the file `application.conf` in the root of the class path:
 
-The endpoint can initiate the Cassandra connection or use an existing
-one.
+[source,hocon]
+----
+datastax-java-driver {
+  basic.request.timeout = 5 seconds
+  advanced.ssl-engine-factory {
+    class = DefaultSslEngineFactory
+    truststore-path = /etc/shop/truststore.jks
+    truststore-password = ${TRUSTSTORE_PASSWORD}
+  }
+}
+----
 
-[cols="<,<",options="header",]
-|======================================================================
-|URI |Description
-|`cql:localhost/keyspace` |Single host, default port, usual for testing
-|`cql:host1,host2/keyspace` |Multi host, default port
-|`cql:host1,host2:9042/keyspace` |Multi host, custom port
-|`cql:host1,host2` |Default port and keyspace
-|`cql:bean:sessionRef` |Provided Session reference
-|======================================================================
+The driver takes `+${TRUSTSTORE_PASSWORD}+` from an environment variable. Its manual has https://docs.datastax.com/en/developer/java-driver/latest/manual/core/configuration/reference/[all settings]. When your application has a `CqlSession` bean already, use that one with `cql:bean:`.
 
-To fine-tune the Cassandra connection (SSL options, pooling options,
-load balancing policy, retry policy, reconnection policy...), create
-your own `CqlSession` and give it to the Camel endpoint.
+[summary="Table of the address forms: one host, several hosts, with a port, cql:bean:name for a CqlSession bean",summary-hash=e78c2671]
+== [[_endpoint_connection_syntax]]The Address
 
-[summary="Message details: binding the body to CQL markers, the CamelCqlQuery header, results per resultSetConversionStrategy, streaming rows",summary-hash=e3b0c442]
-=== Messages
+[cols="2,3",options="header"]
+|===
+| Address | It uses
 
-[summary="Body binds the CQL markers: a Map by name, Object[] or Collection by position, null for none; CamelCqlQuery header, SimpleStatement",summary-hash=30760de1]
-==== Incoming Message
+| `cql:localhost/shop`
+| One node, with the port 9042, and the keyspace `shop`
 
-The message body holds the values of the bind markers of the CQL statement:
+| `cql:node1,node2:9043/shop`
+| Several nodes to start with, all with the port 9043. The driver finds the other nodes of the cluster by itself
 
-* A `Map` binds the named markers, such as `:login`, by name: each marker takes the
-value of the `Map` entry of that name. The keys are matched ignoring case, as CQL
-does for a name that is not quoted, and keys that the statement does not use are
-ignored. A marker with no entry in the `Map` fails the message.
-* An `Object[]` or a `Collection<Object>` binds the `?` markers by position, in order.
-* If the message body is null, an empty array or an empty collection, then the CQL query
-will be executed without binding parameters.
-* Any other body is bound as a single parameter, so a body that is left from an earlier
-step makes a query without parameters fail: clear the body first.
+| `cql:node1`
+| No keyspace. Then name it in the CQL, such as `SELECT * FROM shop.orders`
 
-To bind a `Map` as the value of a single marker, such as for a column of type `map`,
-wrap it in a `List`.
+| `cql:bean:shopSession`
+| A `CqlSession` from the xref:manual::registry.adoc[Registry], with the keyspace of this session
+|===
 
-Headers:
+Each address without `bean:` opens its own connections to Cassandra. With many different CQL statements, use one bean for all of them:
 
-* `CamelCqlQuery` (optional, `String` or `SimpleStatement`): CQL query
-either as a plain String or built using the `QueryBuilder`.
-A `SimpleStatement` carries its own values: the message body is not bound to it.
-
-[summary="Result per resultSetConversionStrategy: List<Row> for ALL or LIMIT_n, a single Row or null for ONE, anything from a custom strategy",summary-hash=1bb1f3e5]
-==== Outgoing Message
-
-The Camel Cassandra endpoint produces one or many a Cassandra Row
-objects depending on the `resultSetConversionStrategy`:
-
-* `List<Row>` if `resultSetConversionStrategy` is `ALL` or
-`LIMIT_[0-9]+`
-* Single `Row` if `resultSetConversionStrategy` is `ONE`, or `null` when there is no row
-* Anything else, if `resultSetConversionStrategy` is a custom
-implementation of the `ResultSetConversionStrategy`
-
-[summary="A custom ResultSetConversionStrategy that returns the ResultSet, split with streaming; driver page-size of 5000 rows; Java example",summary-hash=3d2d63e4]
-==== Streaming a large result
-
-The default `ALL` strategy reads all the rows into a `List`. To process a large result one row at a time, return
-the `ResultSet` itself with a custom strategy, and split it with streaming. The driver fetches the next page of rows
-when the iteration reaches the end of the current one (`datastax-java-driver.basic.request.page-size`, 5000 rows by
-default). A `ResultSet` can be read only once.
-
-._Java-only: a custom strategy as a bean, and a split of the rows_
+._Java-only: one session for all endpoints_
 [source,java]
 ----
-@BindToRegistry("rows")
-ResultSetConversionStrategy rows = resultSet -> resultSet;
-
-from("timer:export?repeatCount=1")
-    .to("cql://localhost/ks?cql=select * from orders&resultSetConversionStrategy=#rows")
-    .split(body()).streaming()
-        .to("direct:row");
+@BindToRegistry("shopSession")
+public CqlSession shopSession() {
+    return CqlSession.builder()
+        .addContactPoint(new InetSocketAddress("localhost", 9042))
+        .withLocalDatacenter("datacenter1")
+        .withKeyspace("shop")
+        .build();
+}
 ----
 
-[summary="cassandraql:application-json turns a Row, List or ResultSet into JSON; mapping of UDTs, maps, blobs, dates; Content-Type; YAML example",summary-hash=a3682f65]
-=== JSON data type transformer
+[summary="A Map body binds :name markers, a List or array binds ? by position, one value binds one ?; types must fit; clear the body for a query without values; CamelCqlQuery header",summary-hash=16d8414d]
+== [[_messages]][[_incoming_message]]Values from the Message
+
+Write a marker in the CQL for each value. Camel gives the values to Cassandra apart from the CQL, so you need no quotes around them.
+
+[cols="2,2,3",options="header"]
+|===
+| The body | Markers | What happens
+
+| A `Map`, such as JSON that is unmarshalled
+| `:id`, `:customer`
+| Each marker takes the value with its name. Capital letters make no difference. Other values of the `Map` are ignored, and a missing one fails the message
+
+| A `List` or `Object[]`
+| `?`, `?`
+| The values are taken in their order
+
+| Any other value
+| `?`
+| This is the one value
+
+| Nothing, or an empty list
+| None
+| The CQL runs without values
+|===
+
+* *The type must fit the column*. The text `1` for an `int` column fails with `Codec not found for requested operation: [INT <-> java.lang.String]`. Convert it first, such as with `resultType` in the example below.
+* *A query without markers needs an empty body*. Otherwise it fails with `Too many variables (expected 0, got 1)`. Set the body to `+${null}+` before it.
+* *For a column of the type `map`*, put your `Map` into a `List`. Otherwise, its entries are taken for markers.
+
+This route reads one order, with its number in the header `id`:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:find")
+    .setBody(simple("${header.id}", Integer.class))
+    .to("cql:localhost/camel?cql=SELECT * FROM orders WHERE id = ?"
+        + "&resultSetConversionStrategy=ONE")
+    .log("Order of ${body.getString('customer')}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:find"/>
+  <setBody>
+    <simple resultType="int">${header.id}</simple>
+  </setBody>
+  <to uri="cql:localhost/camel?cql=SELECT * FROM orders WHERE id = ?&amp;resultSetConversionStrategy=ONE"/>
+  <log message="Order of ${body.getString('customer')}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:find
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "${header.id}"
+                resultType: int
+        - to:
+            uri: cql:localhost/camel
+            parameters:
+              cql: "SELECT * FROM orders WHERE id = ?"
+              resultSetConversionStrategy: ONE
+        - log:
+            message: "Order of ${body.getString('customer')}"
+----
+====
+
+The header `CamelCqlQuery` replaces the `cql` of the endpoint. It is a `String`, or a `SimpleStatement` of the driver, which has its own values. Never put a value from outside into the text of the CQL, use a marker.
+
+[summary="resultSetConversionStrategy ALL, ONE, LIMIT_n or a bean; the body is a List of Row, a Row or null; an insert gives an empty List",summary-hash=e6855410]
+== [[_outgoing_message]]The Result
+
+The new body depends on `resultSetConversionStrategy`:
+
+[cols="1,2",options="header"]
+|===
+| Option | The new body
+
+| `ALL`, the default
+| A `List` of all rows
+
+| `LIMIT_10`
+| A `List` of 10 rows at most
+
+| `ONE`
+| One `Row`, or `null` when there is none
+
+| `+#rows+`
+| What your own `ResultSetConversionStrategy` bean returns
+|===
+
+An `INSERT`, `UPDATE` or `DELETE` also replaces the body, with an empty `List`. To keep the body, call it with the xref:eips:wireTap-eip.adoc[Wire Tap], or save the body in a variable first.
+
+Each row is a `Row` object of the driver. Read a column with its type, such as `${body.getString('customer')}`, or turn the rows into JSON.
+
+[summary="toType cassandraql:application-json turns Row, List of Row or ResultSet into JSON; table of values; Content-Type header",summary-hash=50ae1272]
+== [[_json_data_type_transformer]]Rows as JSON
+
+This step turns the rows into JSON, here `[{"id":1,"customer":"anna"}]`:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:all")
+    .setBody(simple("${null}"))
+    .to("cql:localhost/camel?cql=SELECT * FROM orders")
+    .transformDataType("cassandraql:application-json")
+    .log("${body}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:all"/>
+  <setBody>
+    <simple>${null}</simple>
+  </setBody>
+  <to uri="cql:localhost/camel?cql=SELECT * FROM orders"/>
+  <transformDataType toType="cassandraql:application-json"/>
+  <log message="${body}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:all
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "${null}"
+        - to:
+            uri: cql:localhost/camel
+            parameters:
+              cql: SELECT * FROM orders
+        - transformDataType:
+            toType: cassandraql:application-json
+        - log:
+            message: "${body}"
+----
+====
 
 The `cassandraql:application-json` data type transformer converts Cassandra query results to JSON strings.
 It accepts:
@@ -200,204 +417,51 @@ Column values are mapped as follows:
 The transformer sets the `Content-Type` header to `application/json` when it converts a body. It does not set
 or remove the header when the body passes through.
 
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:findUsers
-      steps:
-        - to:
-            uri: cql://localhost/camel_ks
-            parameters:
-              cql: "select login, first_name, last_name from camel_user"
-        - transformDataType:
-            toType: cassandraql:application-json
-        - log:
-            message: "JSON result: ${body}"
-----
+[summary="A custom strategy bean that returns the ResultSet, and a split with streaming, reads 5000 rows at a time",summary-hash=f1cf4cf6]
+== [[_streaming_a_large_result]]Large Results
 
-[summary="Cassandra as store for idempotent and aggregation EIPs; queue anti-patterns, LeveledCompaction and a small GC grace advised",summary-hash=e26bdbf9]
-=== Repositories
+`ALL` has all rows in memory. To read a big table row by row, return the `ResultSet` itself with a bean of yours, and split it with streaming:
 
-Cassandra can be used to store message keys or messages for the
-idempotent and aggregation EIP.
-
-Cassandra might not be the best tool for queuing use cases yet, read
-http://www.datastax.com/dev/blog/cassandra-anti-patterns-queues-and-queue-like-datasets[Cassandra
-anti-patterns queues and queue like datasets]. It's advised to use
-LeveledCompaction and a small GC grace setting for these tables to allow
-tombstoned rows to be removed quickly.
-
-[summary="NamedCassandraIdempotentRepository and CassandraIdempotentRepository: CAMEL_IDEMPOTENT table, lightweight transactions, table, ttl, consistency levels",summary-hash=af43dc54]
-==== Idempotent repository
-
-The `NamedCassandraIdempotentRepository` stores messages keys in a
-Cassandra table like this:
-
-*CAMEL_IDEMPOTENT.cql*
-
-[source,sql]
-----
-CREATE TABLE CAMEL_IDEMPOTENT (
-  NAME varchar,   -- Repository name
-  KEY varchar,    -- Message key
-  PRIMARY KEY (NAME, KEY)
-) WITH compaction = {'class':'LeveledCompactionStrategy'}
-  AND gc_grace_seconds = 86400;
-----
-
-This repository implementation uses lightweight transactions, (also known
-as Compare and Set) and requires Cassandra 2.0.7+.
-
-Alternatively, the `CassandraIdempotentRepository` does not have a
-`NAME` column and can be extended to use a different data model.
-
-[width="100%",cols="<34%,<33%,<33%",options="header",]
-|=======================================================================
-|Option |Default |Description
-
-|`table` |`CAMEL_IDEMPOTENT` |Table name
-
-|`pkColumns` |`NAME`,` KEY` |Primary key columns
-
-|`name` |  | Repository name, value used for `NAME` column
-
-|`ttl` |   | Key time to live
-
-|`writeConsistencyLevel` |  | Consistency level used to insert/delete key: `ANY`, `ONE`, `TWO`,
-`QUORUM`, `LOCAL_QUORUM`…
-
-|`readConsistencyLevel` |  | Consistency level used to read/check key: `ONE`, `TWO`, `QUORUM`,
-`LOCAL_QUORUM`…
-|=======================================================================
-
-[summary="NamedCassandraAggregationRepository and CassandraAggregationRepository: CAMEL_AGGREGATION table, options, ttl, consistency, deserializationFilter",summary-hash=5250dd3d]
-==== Aggregation repository
-
-The `NamedCassandraAggregationRepository` stores exchanges by
-correlation key in a Cassandra table like this:
-
-*CAMEL_AGGREGATION.cql*
-
-[source,sql]
-----
-CREATE TABLE CAMEL_AGGREGATION (
-  NAME varchar,        -- Repository name
-  KEY varchar,         -- Correlation id
-  EXCHANGE_ID varchar, -- Exchange id
-  EXCHANGE blob,       -- Serialized exchange
-  PRIMARY KEY (NAME, KEY)
-) WITH compaction = {'class':'LeveledCompactionStrategy'}
-  AND gc_grace_seconds = 86400;
-----
-
-Alternatively, the `CassandraAggregationRepository` does not have a
-`NAME` column and can be extended to use a different data model.
-
-[width="100%",cols="<34%,<33%,<33%",options="header",]
-|=======================================================================
-|Option |Default |Description
-
-|`table` |`CAMEL_AGGREGATION` |Table name
-
-|`pkColumns` |`NAME`,`KEY` |Primary key columns
-
-|`exchangeIdColumn` |`EXCHANGE_ID` |Exchange Id column
-
-|`exchangeColumn` |`EXCHANGE` |Exchange content column
-
-|`name` |  | Repository name, value used for `NAME` column
-
-|`ttl` |  | Exchange time to live
-
-|`writeConsistencyLevel` |  | Consistency level used to insert/delete exchange: `ANY`, `ONE`, `TWO`,
-`QUORUM`, `LOCAL_QUORUM`…
-
-|`readConsistencyLevel` |  | Consistency level used to read/check exchange: `ONE`, `TWO`, `QUORUM`,
-`LOCAL_QUORUM`…
-|=======================================================================
-
-While deserializing, it's important to notice that the `unmarshallExchange` method will allow only all java packages and subpackages
-and org.apache.camel packages and subpackages. The remaining classes will be blacklisted. So you'll need to change the filter in case of need.
-This could be accomplished by changing the deserializationFilter field in the repository.
-
-[summary="Insert with a list body for ? markers or a Map body for named markers, select with resultSetConversionStrategy=ONE; Java and YAML",summary-hash=c375c36c]
-== Examples
-
-To insert something on a table, you can use the following code:
-
-[tabs]
-====
-Java::
-+
+._Java-only: a strategy bean, and a split of the rows_
 [source,java]
 ----
-String CQL = "insert into camel_user(login, first_name, last_name) values (?, ?, ?)";
-from("direct:input")
-    .to("cql://localhost/camel_ks?cql=" + CQL);
+@BindToRegistry("rows")
+public ResultSetConversionStrategy rows() {
+    return resultSet -> resultSet;
+}
+
+@Override
+public void configure() {
+    from("timer:export?repeatCount=1")
+        .to("cql:localhost/camel?cql=SELECT * FROM orders"
+            + "&resultSetConversionStrategy=#rows")
+        .split(body()).streaming()
+            .to("direct:row");
+}
 ----
 
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:input
-      steps:
-        - to:
-            uri: cql://localhost/camel_ks
-            parameters:
-              cql: "insert into camel_user(login, first_name, last_name) values (?, ?, ?)"
-----
-====
+The driver reads the next 5,000 rows when your route needs them. To change this number, set `datastax-java-driver.basic.request.page-size` in `application.conf`. A `ResultSet` can be read only once.
 
-At this point, you should be able to insert data by using a list as body
+[summary="from cql runs the select every 500 ms and gives all rows as one message each time; nothing marks a row as read; use delay, or a timer",summary-hash=b02ae737]
+== Poll for Rows
 
-._Java-only: creating a parameter list for CQL binding_
-[source,java]
-----
-Arrays.asList("davsclaus", "Claus", "Ibsen");
-----
+With `from`, Camel runs the CQL every 500 milliseconds by default, and sends *all rows* as one message. Use `delay` for another time, in milliseconds. A poll without rows also sends a message, with an empty `List`.
 
-With named markers, the values are taken by name from a `Map` body instead, such as
-the body unmarshalled from the JSON object `{"login": "davsclaus", "firstName": "Claus", "lastName": "Ibsen"}`:
+Camel does not remember which rows it has read, and has no option to mark them. So the next poll gets the same rows. For rows that must be done only once, use an xref:eips:idempotentConsumer-eip.adoc[Idempotent Consumer] after the split, or delete the rows in your route. A table that is used as a queue gets slow in Cassandra, so use a message broker for that.
 
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:input
-      steps:
-        - unmarshal:
-            json: {}
-        - to:
-            uri: cql://localhost/camel_ks
-            parameters:
-              cql: "insert into camel_user(login, first_name, last_name) values (:login, :firstName, :lastName)"
-----
+[summary="Link to the page with the Cassandra idempotent and aggregation repositories",summary-hash=4bf5839f]
+== [[_repositories]][[_idempotent_repository]][[_aggregation_repository]]More About Cassandra
 
-The same approach can be used for updating or querying the table.
-For example, a query with `resultSetConversionStrategy` set to `ONE` returns a single `Row`:
+[cols="1,2",options="header"]
+|===
+| Page | What it is about
 
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:findUser
-      steps:
-        - setBody:
-            expression:
-              simple:
-                expression: "${header.login}"
-        - to:
-            uri: cql://localhost/camel_ks
-            parameters:
-              cql: "select first_name, last_name from camel_user where login = ?"
-              resultSetConversionStrategy: ONE
-        - log:
-            message: "Found ${body.getString('first_name')} ${body.getString('last_name')}"
-----
+| xref:others:cql-repositories.adoc[Repositories]
+| Cassandra as the memory of the Idempotent Consumer and the Aggregate EIP
+
+| xref:eips:keyValueRepository.adoc[Choose a Store]
+| `CassandraKeyValueRepository`, one store for several EIPs
+|===
 
 // component options: START
 include::partial$component-configure-options.adoc[]

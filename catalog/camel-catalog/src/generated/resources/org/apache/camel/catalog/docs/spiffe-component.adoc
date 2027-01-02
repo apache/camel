@@ -259,13 +259,13 @@ exchange properties to compose with OPA or OpenFGA; for example, copy its `spiff
 `acceptAnySpiffeId` asserts that audience validation is sufficient at this step and leaves finer authorization to
 the downstream policy. Always remove credential headers before forwarding requests to an unrelated destination.
 
-[summary="SpiffeSSLContextParameters for sslContextParameters: live rotated SVIDs, acceptedSpiffeIds or acceptAnySpiffeId, initTimeout, AutoCloseable",summary-hash=89cccc04]
+[summary="SpiffeSSLContextParameters for sslContextParameters: live rotated SVIDs, acceptedSpiffeIds or acceptAnySpiffeId, initTimeout, AutoCloseable",summary-hash=c8e7f194]
 == Mutual TLS with SPIFFE (SSLContextParameters)
 
 For X.509-based zero-trust mTLS, the component provides
 `org.apache.camel.component.spiffe.SpiffeSSLContextParameters`, an `SSLContextParameters` whose `SSLContext` is
 backed by the SPIFFE Workload API. The X.509-SVID and trust bundles are fetched live and rotated automatically,
-so any Camel component that accepts an `sslContextParameters` reference (camel-http, camel-netty-http,
+so any Camel component that accepts an `sslContextParameters` reference (camel-http, camel-undertow,
 camel-jetty, camel-vertx-http, ...) can obtain SPIFFE mTLS.
 
 Peer authentication must be constrained explicitly: set `acceptedSpiffeIds` to an allow-list of peer SPIFFE IDs,
@@ -437,7 +437,7 @@ terminated by changing the source; this selection applies when JSSE asks for the
 `localSpiffeId` before creating the SSL context; changing the bean afterwards does not replace its cached context.
 Leaving the option unset preserves the SDK's default selection.
 
-[summary="SpiffeSecurityPolicy on the verified TLS peer: clientAuthentication REQUIRE, supported consumers, CamelSpiffePeerId for OPA and OpenFGA",summary-hash=b51d7bf8]
+[summary="SpiffeSecurityPolicy on the verified TLS peer: clientAuthentication REQUIRE, supported consumers, CamelSpiffePeerId for OPA and OpenFGA",summary-hash=38900cfd]
 == Authorizing a route on the peer SPIFFE ID (SpiffeSecurityPolicy)
 
 `SpiffeSSLContextParameters` decides *which peers may connect*; `org.apache.camel.component.spiffe.SpiffeSecurityPolicy`
@@ -462,7 +462,7 @@ getCamelContext().getRegistry().bind("spiffeSsl", serverSsl);
 SpiffeSecurityPolicy spiffePolicy = new SpiffeSecurityPolicy("spiffe://example.org/frontend");
 getCamelContext().getRegistry().bind("spiffePolicy", spiffePolicy);
 
-from("netty-http:https://0.0.0.0:8443?sslContextParameters=#spiffeSsl")
+from("undertow:https://0.0.0.0:8443/orders?sslContextParameters=#spiffeSsl")
     .policy(spiffePolicy)
     .to("direct:handleOrder");
 ------------------------------------------------------------
@@ -485,7 +485,7 @@ YAML::
         acceptedSpiffeIds: spiffe://example.org/frontend
 - route:
     from:
-      uri: netty-http:https://0.0.0.0:8443
+      uri: undertow:https://0.0.0.0:8443/orders
       parameters:
         sslContextParameters: "#spiffeSsl"
       steps:
@@ -519,9 +519,6 @@ The consumer must expose the peer authenticated by its own TLS connection. Suppo
 |===
 | Consumer | Authenticated peer source
 
-| `netty-http`
-| The channel's `SslHandler` session.
-
 | `servlet`, `jetty`
 | The secure servlet request's container-authenticated `jakarta.servlet.request.X509Certificate` attribute.
 
@@ -533,6 +530,9 @@ The consumer must expose the peer authenticated by its own TLS connection. Suppo
 
 | `netty`
 | The existing `CamelNettySSLSession` message header remains supported.
+
+| `netty-http`
+| The channel's `SslHandler` session.
 
 | Other engines and TLS-terminating reverse proxies
 | No automatic peer authentication support. The proxy's connection identity does not prove the original client's identity.
@@ -569,7 +569,7 @@ Java::
 +
 [source,java]
 ------------------------------------------------------------
-from("netty-http:https://0.0.0.0:8443?sslContextParameters=#spiffeSsl")
+from("undertow:https://0.0.0.0:8443/orders?sslContextParameters=#spiffeSsl")
     .policy(spiffePolicy)   // authenticates the peer, sets CamelSpiffePeerId
     .policy(opaPolicy)      // opaPolicy.setIncludeProperties("CamelSpiffePeerId")
     .to("direct:handleOrder");
@@ -587,7 +587,7 @@ YAML::
         includeProperties: CamelSpiffePeerId
 - route:
     from:
-      uri: netty-http:https://0.0.0.0:8443
+      uri: undertow:https://0.0.0.0:8443/orders
       parameters:
         sslContextParameters: "#spiffeSsl"
       steps:

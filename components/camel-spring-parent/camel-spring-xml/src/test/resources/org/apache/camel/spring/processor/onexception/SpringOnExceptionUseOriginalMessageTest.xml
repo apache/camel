@@ -49,6 +49,51 @@
             <to uri="mock:end" />
         </route>
 
+        <route>
+            <from uri="direct:split"/>
+            <onException useOriginalMessage="true">
+                <exception>java.lang.IllegalArgumentException</exception>
+                <handled><constant>true</constant></handled>
+                <to uri="mock:splitOriginal"/>
+                <setBody>
+                    <constant>done</constant>
+                </setBody>
+                <setHeader name="foo">
+                    <constant>changed</constant>
+                </setHeader>
+            </onException>
+            <setBody>
+                <constant>a,b</constant>
+            </setBody>
+            <split shareUnitOfWork="true">
+                <tokenize token=","/>
+                <throwException exceptionType="java.lang.IllegalArgumentException" message="Forced"/>
+            </split>
+        </route>
+
+        <route>
+            <from uri="direct:splitRedelivery"/>
+            <onException useOriginalMessage="true">
+                <exception>java.lang.IllegalArgumentException</exception>
+                <redeliveryPolicy maximumRedeliveries="1" redeliveryDelay="0"/>
+                <handled><constant>true</constant></handled>
+                <to uri="mock:splitRedeliveryOriginal"/>
+                <setBody>
+                    <constant>done</constant>
+                </setBody>
+                <setHeader name="foo">
+                    <constant>changed</constant>
+                </setHeader>
+            </onException>
+            <setBody>
+                <constant>a,b</constant>
+            </setBody>
+            <split shareUnitOfWork="true">
+                <tokenize token=","/>
+                <throwException exceptionType="java.lang.IllegalArgumentException" message="Forced"/>
+            </split>
+        </route>
+
     </camelContext>
 
 </beans>

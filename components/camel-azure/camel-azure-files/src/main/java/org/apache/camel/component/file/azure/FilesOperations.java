@@ -111,17 +111,25 @@ public class FilesOperations extends NormalizedOperations {
     public boolean connect(RemoteFileConfiguration config, Exchange exchange)
             throws GenericFileOperationFailedException {
         log.trace("connect()");
-        root = getClient().getShareClient(configuration.getShare()).getRootDirectoryClient();
-        // TODO what about (starting) directory as the root?
-        // a new connection starts at the share root, also when the previous connect was refused
+        // a new connection starts at the share root, and a failed connect leaves us disconnected
+        root = null;
         dirStack = new ArrayDeque<>();
-        dirStack.push(root);
+        ShareDirectoryClient shareRoot = getClient().getShareClient(configuration.getShare()).getRootDirectoryClient();
+        // TODO what about (starting) directory as the root?
+        boolean exists;
         try {
-            return existsRemote(root);
+            exists = existsRemote(shareRoot);
         } catch (RuntimeException e) {
             // such as a share that refuses the credentials: the consumer starts, and connects again on each poll
             throw new GenericFileOperationFailedException(e.getMessage(), e);
         }
+        if (!exists) {
+            throw new GenericFileOperationFailedException(
+                    "Cannot connect to share " + configuration.getShare() + ": share does not exist");
+        }
+        root = shareRoot;
+        dirStack.push(root);
+        return true;
     }
 
     @Override
@@ -138,9 +146,11 @@ public class FilesOperations extends NormalizedOperations {
     @Override
     public void forceDisconnect() throws GenericFileOperationFailedException {
         log.debug("forceDisconnect()");
-        var ms = configuration.getConnectTimeout();
-        root.forceCloseAllHandles(true, Duration.ofMillis(ms), Context.NONE);
-        root = null;
+        if (root != null) {
+            var ms = configuration.getConnectTimeout();
+            root.forceCloseAllHandles(true, Duration.ofMillis(ms), Context.NONE);
+            root = null;
+        }
         dirStack = new ArrayDeque<>();
     }
 
@@ -735,7 +745,7 @@ public class FilesOperations extends NormalizedOperations {
     @Override
     public boolean sendNoop() throws GenericFileOperationFailedException {
         log.trace("sendNoOp()");
-        return existsRemote(root);
+        return root != null && existsRemote(root);
     }
 
     @Override

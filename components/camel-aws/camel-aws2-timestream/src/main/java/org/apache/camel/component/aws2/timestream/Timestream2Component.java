@@ -27,6 +27,7 @@ import org.apache.camel.spi.annotations.Component;
 import org.apache.camel.support.HealthCheckComponent;
 import org.apache.camel.util.ObjectHelper;
 
+@Deprecated(since = "4.25")
 @Component(value = "aws2-timestream")
 public class Timestream2Component extends HealthCheckComponent {
 

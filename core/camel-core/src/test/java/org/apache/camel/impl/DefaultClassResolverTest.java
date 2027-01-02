@@ -23,6 +23,7 @@ import org.apache.camel.impl.engine.DefaultClassResolver;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class DefaultClassResolverTest {
@@ -103,6 +104,15 @@ public class DefaultClassResolverTest {
         assertNotNull(clazz6);
         clazz6 = resolver.resolveMandatoryClass("java.lang.String[]", String[].class);
         assertNotNull(clazz6);
+    }
+
+    @Test
+    public void testResolveJavaUtilShortNameNotFound() {
+        // only the is operator of the simple language takes the java.util short names (CAMEL-28713):
+        // every class lookup uses this resolver, so they must not resolve here
+        DefaultClassResolver resolver = new DefaultClassResolver();
+        assertNull(resolver.resolveClass("List"));
+        assertNull(resolver.resolveClass("Map"));
     }
 
     @Test

@@ -19,10 +19,13 @@ package org.apache.camel.support;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.io.Reader;
 import java.io.Writer;
 import java.lang.reflect.Array;
+import java.nio.charset.Charset;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
 import java.util.List;
@@ -394,10 +397,17 @@ public final class MessageHelper {
 
         // grab the message body as a string
         String body = null;
+        boolean large = false;
         if (message.getExchange() != null) {
             try {
-                body = message.getExchange().getContext().getTypeConverter().tryConvertTo(String.class, message.getExchange(),
-                        obj);
+                if (maxChars > 0) {
+                    body = clipLargeValue(obj, message.getExchange(), maxChars);
+                    large = body != null;
+                }
+                if (!large) {
+                    body = message.getExchange().getContext().getTypeConverter().tryConvertTo(String.class,
+                            message.getExchange(), obj);
+                }
             } catch (Exception e) {
                 // ignore as the body is for logging purpose
             }
@@ -426,12 +436,79 @@ public final class MessageHelper {
         }
 
         // clip body if length enabled and the body is too big
-        if (maxChars > 0 && body.length() > maxChars) {
+        if (!large && maxChars > 0 && body.length() > maxChars) {
             body = body.substring(0, maxChars) + "... [Body clipped after " + maxChars + " chars, total length is "
                    + body.length() + "]";
         }
 
         return body;
+    }
+
+    /**
+     * Reads only the start of a large file or stream cache, as all of it may not fit in memory. The text is decoded the
+     * same way as the type converters to String do.
+     *
+     * @return the text, clipped if it is too long, or <tt>null</tt> if the value is not large, or is of another type,
+     *         and is to be converted as a whole
+     */
+    private static String clipLargeValue(Object obj, Exchange exchange, int maxChars) throws IOException {
+        // a local file is read with its own charset, and any other file (such as a remote file) by its body
+        boolean localFile = obj instanceof WrappedFile<?> wrapped && wrapped.getFile() instanceof File;
+        Object value = obj;
+        if (obj instanceof WrappedFile<?> wrapped) {
+            value = localFile ? wrapped.getFile() : wrapped.getBody();
+        }
+
+        // the length is 0 when it is not known
+        long length;
+        if (value instanceof File file) {
+            length = file.length();
+        } else if (value instanceof Path path) {
+            length = Files.size(path);
+        } else if (obj instanceof StreamCache cache && (obj instanceof InputStream || obj instanceof Reader)) {
+            length = cache.length();
+        } else {
+            return null;
+        }
+        if (length > 0 && length <= Math.max(StreamCache.DEFAULT_SPOOL_THRESHOLD, 4L * maxChars)) {
+            return null;
+        }
+
+        Reader source;
+        if (localFile) {
+            source = exchange.getContext().getTypeConverter().tryConvertTo(Reader.class, exchange, obj);
+        } else if (value instanceof Reader reader) {
+            source = reader;
+        } else if (value instanceof InputStream is) {
+            source = new InputStreamReader(is, ExchangeHelper.getCharset(exchange));
+        } else {
+            Path path = value instanceof File file ? file.toPath() : (Path) value;
+            Charset charset = ExchangeHelper.getCharset(exchange, false);
+            source = charset != null
+                    ? Files.newBufferedReader(path, charset) : new InputStreamReader(Files.newInputStream(path));
+        }
+        if (source == null) {
+            return null;
+        }
+
+        StringBuilder sb = new StringBuilder();
+        char[] buffer = new char[Math.min(maxChars, 8192)];
+        try (source) {
+            int read;
+            while (sb.length() < maxChars
+                    && (read = source.read(buffer, 0, Math.min(buffer.length, maxChars - sb.length()))) != -1) {
+                sb.append(buffer, 0, read);
+            }
+            if (sb.length() < maxChars || source.read() == -1) {
+                return sb.toString();
+            }
+        }
+
+        sb.append("... [Body clipped after ").append(maxChars).append(" chars");
+        if (length > 0) {
+            sb.append(value instanceof Reader ? ", total length is " + length : ", total size is " + length + " bytes");
+        }
+        return sb.append("]").toString();
     }
 
     /**

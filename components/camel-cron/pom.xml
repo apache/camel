@@ -52,6 +52,11 @@
             <artifactId>camel-timer</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>org.apache.camel</groupId>
+            <artifactId>camel-main</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
 </project>

@@ -127,7 +127,7 @@ registry.bind("load_dir", new File("src/test/resources/sources"));
 registry.bind("whitespaceAnalyzer", new WhitespaceAnalyzer());
 ----
 
-[summary="CamelLuceneQuery header with a query endpoint using analyzer, indexDir and maxHits=20, results to a bean, in Java, XML and YAML",summary-hash=7712d2aa]
+[summary="CamelLuceneQuery header with a query endpoint using analyzer, indexDir and maxHits=20, results to a bean, in Java, XML and YAML",summary-hash=e4a4b36d]
 === Example 2: Performing searches using a Query Producer
 
 [tabs]
@@ -150,20 +150,21 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelLuceneQuery">
-    <constant>Seinfeld</constant>
-  </setHeader>
-  <to uri="lucene:searchIndex:query?analyzer=#whitespaceAnalyzer&amp;indexDir=#whitespace&amp;maxHits=20"/>
-  <to uri="direct:next"/>
-</route>
-
-<route>
-  <from uri="direct:next"/>
-  <to uri="bean:searchResultProcessor"/>
-  <to uri="mock:searchResult"/>
-</route>
+<routes>
+  <route>
+    <from uri="direct:start"/>
+    <setHeader name="CamelLuceneQuery">
+      <constant>Seinfeld</constant>
+    </setHeader>
+    <to uri="lucene:searchIndex:query?analyzer=#whitespaceAnalyzer&amp;indexDir=#whitespace&amp;maxHits=20"/>
+    <to uri="direct:next"/>
+  </route>
+  <route>
+    <from uri="direct:next"/>
+    <to uri="bean:searchResultProcessor"/>
+    <to uri="mock:searchResult"/>
+  </route>
+</routes>
 ----
 
 YAML::

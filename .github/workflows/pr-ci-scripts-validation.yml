@@ -23,6 +23,7 @@ on:
     paths:
       - '.github/actions/check-container-upgrade/**'
       - '.github/actions/incremental-build/**'
+      - 'docs/tools/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -51,6 +52,12 @@ jobs:
         shell: bash
         run: |
           cd .github/actions/check-container-upgrade
+          python3 -m unittest discover --verbose
+
+      - name: Test the check of the documentation links
+        shell: bash
+        run: |
+          cd docs/tools
           python3 -m unittest discover --verbose
 
       # collect-flakes.py declares defusedxml inline (PEP 723); uv resolves it.

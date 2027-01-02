@@ -11,51 +11,16 @@
 //Manually maintained attributes
 :group: Google
 
-The Google Cloud Speech To Text component provides access to https://cloud.google.com/speech-to-text[Google Cloud Speech-to-Text API] via
-the https://github.com/googleapis/java-speech[Google Cloud Speech Client for Java].
+Turn speech into text. You give Google a short audio file, and get the words in it.
 
 include::partial$component-facts.adoc[]
 
-[[GoogleSpeechToText-AuthenticationConfiguration]]
-
-[summary="GCP service account key via serviceAccountKey (file: prefix, else classpath) or GOOGLE_APPLICATION_CREDENTIALS; set once on the component",summary-hash=fc61cd87]
-== Authentication Configuration
-
-Google Cloud Speech To Text component authentication is targeted for use with the GCP Service Accounts.
-For more information, please refer to https://github.com/googleapis/google-cloud-java#authentication[Google Cloud Authentication].
-
-When you have the **service account key**, you can provide authentication credentials to your application code.
-Google security credentials can be set through the component endpoint:
-
-._Java-only: constructing the endpoint URI programmatically_
-
-[source,java]
-----
-String endpoint = "google-speech-to-text://recognize?serviceAccountKey=file:/home/user/Downloads/my-key.json";
-----
-
-Or by setting the environment variable `GOOGLE_APPLICATION_CREDENTIALS` :
-
-----
-export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
-----
-
-The `serviceAccountKey` option is loaded as a resource: use the `file:` prefix for a file on the file system, as a
-value without a prefix is read from the classpath. The option (like the other options) can also be set once on the
-component, for example with
-`camel.component.google-speech-to-text.serviceAccountKey=file:/home/user/Downloads/my-key.json`.
-
-
-[summary="google-speech-to-text://operation URI with query options; recognize example in Java, XML, YAML; tables of options and headers",summary-hash=144484a5]
-== URI Format
-
-----
-google-speech-to-text://operation[?options]
-----
-
 include::partial$component-options-links.adoc[]
 
-For example, in order to perform speech recognition on audio data, use the following snippet:
+[summary="Turn each WAV file of a folder into text with recognize, LINEAR16 and sampleRateHertz; Java, XML and YAML",summary-hash=601d1387]
+== [[_uri_format]][[_usage]][[_google_cloud_speech_to_text_producer_operations]][[_google_cloud_speech_to_text_producer_operation_examples]]Example
+
+This route writes the words of each audio file into a text file:
 
 [tabs]
 ====
@@ -63,8 +28,10 @@ Java::
 +
 [source,java]
 ----
-from("direct:start")
-    .to("google-speech-to-text://recognize?serviceAccountKey=file:/home/user/Downloads/my-key.json");
+from("file:audio?include=.*.wav")
+    .to("google-speech-to-text:recognize?languageCode=en-GB"
+        + "&encoding=LINEAR16&sampleRateHertz=16000")
+    .to("file:texts?fileName=${file:name.noext}.txt");
 ----
 
 XML::
@@ -72,8 +39,9 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="direct:start"/>
-  <to uri="google-speech-to-text://recognize?serviceAccountKey=file:/home/user/Downloads/my-key.json"/>
+  <from uri="file:audio?include=.*.wav"/>
+  <to uri="google-speech-to-text:recognize?languageCode=en-GB&amp;encoding=LINEAR16&amp;sampleRateHertz=16000"/>
+  <to uri="file:texts?fileName=${file:name.noext}.txt"/>
 </route>
 ----
 
@@ -83,258 +51,76 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:start
+      uri: file:audio
+      parameters:
+        include: ".*.wav"
       steps:
         - to:
-            uri: google-speech-to-text://recognize
+            uri: google-speech-to-text:recognize
             parameters:
-              serviceAccountKey: file:/home/user/Downloads/my-key.json
-----
-====
-
-
-[summary="Message body, the recognize operation and its header override, a custom SpeechClient, and recognize examples",summary-hash=e3b0c442]
-== Usage
-
-[summary="Audio data as a byte[] body, or a com.google.cloud.speech.v1.RecognizeRequest with pojoRequest=true",summary-hash=29570016]
-=== Message body
-
-The message body should contain the audio data as a `byte[]`.
-
-When `pojoRequest=true`, the body should be a `com.google.cloud.speech.v1.RecognizeRequest` instance instead.
-
-[summary="The only operation is recognize, set in the endpoint URI or overridden with the CamelGoogleCloudSpeechToTextOperation header",summary-hash=4ff9059d]
-=== Google Cloud Speech To Text Producer operations
-
-Google Cloud Speech To Text component provides the following operation on the producer side:
-
-- recognize
-
-The operation is specified as part of the endpoint URI (e.g., `google-speech-to-text://recognize`).
-You can override the operation at runtime by setting the `GoogleCloudSpeechToTextOperation` message header.
-
-[summary="Own SpeechClient instance referenced with client=#mySpeechClient, in Java, XML and YAML",summary-hash=62e6a91e]
-=== Advanced component configuration
-
-If you need to have more control over the `SpeechClient` instance configuration, you can create your own instance and refer to it in your Camel google-speech-to-text component configuration:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .to("google-speech-to-text://recognize?client=#mySpeechClient");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <to uri="google-speech-to-text://recognize?client=#mySpeechClient"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: google-speech-to-text://recognize
-            parameters:
-              client: "#mySpeechClient"
-----
-====
-
-[summary="recognize with encoding LINEAR16 or FLAC, sampleRateHertz, languageCode; RecognizeRequest with pojoRequest; operation header; response object header",summary-hash=3c3d6046]
-=== Google Cloud Speech To Text Producer Operation examples
-
-- `recognize`: this operation transcribes audio data to text. The message body should contain the audio data as a `byte[]`.
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .to("google-speech-to-text://recognize?serviceAccountKey=file:/home/user/Downloads/my-key.json&encoding=LINEAR16&sampleRateHertz=16000&languageCode=en-US")
-    .log("body:${body}")
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <to uri="google-speech-to-text://recognize?serviceAccountKey=file:/home/user/Downloads/my-key.json&amp;encoding=LINEAR16&amp;sampleRateHertz=16000&amp;languageCode=en-US"/>
-  <log message="body:${body}"/>
-  <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: google-speech-to-text://recognize
-            parameters:
-              serviceAccountKey: file:/home/user/Downloads/my-key.json
+              languageCode: en-GB
               encoding: LINEAR16
               sampleRateHertz: 16000
-              languageCode: en-US
-        - log:
-            message: "body:${body}"
         - to:
-            uri: mock:result
-----
-====
-
-This operation will return the transcribed text as a `String`. The full `RecognizeResponse` is available via the `GoogleCloudSpeechToTextResponseObject` message header.
-
-- Using different audio encodings:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .to("google-speech-to-text://recognize?serviceAccountKey=file:/home/user/Downloads/my-key.json&encoding=FLAC&languageCode=fr-FR")
-    .log("body:${body}")
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <to uri="google-speech-to-text://recognize?serviceAccountKey=file:/home/user/Downloads/my-key.json&amp;encoding=FLAC&amp;languageCode=fr-FR"/>
-  <log message="body:${body}"/>
-  <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: google-speech-to-text://recognize
+            uri: file:texts
             parameters:
-              serviceAccountKey: file:/home/user/Downloads/my-key.json
-              encoding: FLAC
-              languageCode: fr-FR
-        - log:
-            message: "body:${body}"
-        - to:
-            uri: mock:result
+              fileName: "${file:name.noext}.txt"
 ----
 ====
 
-- Using POJO request for full control:
+The body is the audio: a file, bytes or a stream. After the call, it is the text. The whole answer of Google is in the header `GoogleCloudSpeechToTextResponseObject`.
 
-._Java-only: Google Cloud SDK RecognizeRequest builder_
+[summary="Application Default Credentials without a setting, or service-account-key in application.properties; link to all ways on the Google overview page",summary-hash=bfcc7bb7]
+== [[_authentication_configuration]][[GoogleSpeechToText-AuthenticationConfiguration]]Login
 
+On Google Cloud, such as on GKE or Cloud Run, you need no setting. Camel takes the service account of the place where it runs. On your own machine, it takes your user, after `gcloud auth application-default login`.
+
+Everywhere else, use the key file of a service account:
+
+[source,properties]
+----
+camel.component.google-speech-to-text.service-account-key = file:/etc/camel/google-key.json
+----
+
+See xref:ROOT:google-summary.adoc#_login[Login] on the Google page for more ways, such as from another cloud without a key file.
+
+[summary="languageCode, encoding and sampleRateHertz must match the audio; at most one minute of audio; pojoRequest for audio in a bucket or other settings; client option",summary-hash=ef7e91b7]
+== [[_advanced_component_configuration]]The Audio
+
+[cols="2,4",options="header"]
+|===
+| Option | What to set
+
+| `languageCode=fr-FR`
+| The language of the speech. The default is `en-US`. Google does not guess it, and a wrong one gives wrong words
+
+| `encoding=FLAC`
+| The format of the audio. The default is `LINEAR16`, for WAV files. Others are `FLAC`, `OGG_OPUS` and `MP3`
+
+| `sampleRateHertz=16000`
+| The same number as in the audio file. For WAV and FLAC files, you can leave it out, as Google reads it from the file
+|===
+
+* *The audio can have at most one minute.* This is a limit of Google for this kind of call. Cut longer audio into parts.
+* *For settings that have no option*, such as names and words that are special for you, set `pojoRequest=true`. Then the body is a `RecognizeRequest` of the Google library, and Camel does not use the other options.
+* *For other settings of the connection*, make a `SpeechClient` bean, and use it with `client=#myClient`.
+
+._Java-only: help Google with special words_
 [source,java]
 ----
-from("direct:start")
-    .process(exchange -> {
-        RecognitionConfig config = RecognitionConfig.newBuilder()
-            .setEncoding(RecognitionConfig.AudioEncoding.LINEAR16)
-            .setSampleRateHertz(16000)
-            .setLanguageCode("en-US")
-            .build();
-        RecognitionAudio audio = RecognitionAudio.newBuilder()
-            .setContent(ByteString.copyFrom(audioData))
-            .build();
-        RecognizeRequest request = RecognizeRequest.newBuilder()
-            .setConfig(config)
-            .setAudio(audio)
-            .build();
-        exchange.getIn().setBody(request);
-    })
-    .to("google-speech-to-text://recognize?serviceAccountKey=file:/home/user/Downloads/my-key.json&pojoRequest=true")
-    .log("body:${body}")
-    .to("mock:result");
+from("file:audio?include=.*.wav")
+    .process(e -> e.getMessage().setBody(
+        RecognizeRequest.newBuilder()
+            .setConfig(RecognitionConfig.newBuilder()
+                .setLanguageCode("en-GB")
+                .addSpeechContexts(SpeechContext.newBuilder()
+                    .addPhrases("Apache Camel")))
+            .setAudio(RecognitionAudio.newBuilder().setContent(
+                ByteString.copyFrom(e.getMessage().getBody(byte[].class))))
+            .build()))
+    .to("google-speech-to-text:recognize?pojoRequest=true")
+    .log("${body}");
 ----
-
-When using `pojoRequest=true`, the body should be a `RecognizeRequest` and the transcribed text is returned as the body.
-
-- Overriding the operation at runtime via header:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .setHeader("CamelGoogleCloudSpeechToTextOperation", constant("recognize"))
-    .to("google-speech-to-text://recognize?serviceAccountKey=file:/home/user/Downloads/my-key.json")
-    .log("body:${body}")
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelGoogleCloudSpeechToTextOperation">
-    <constant>recognize</constant>
-  </setHeader>
-  <to uri="google-speech-to-text://recognize?serviceAccountKey=file:/home/user/Downloads/my-key.json"/>
-  <log message="body:${body}"/>
-  <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelGoogleCloudSpeechToTextOperation
-            expression:
-              constant:
-                expression: recognize
-        - to:
-            uri: google-speech-to-text://recognize
-            parameters:
-              serviceAccountKey: file:/home/user/Downloads/my-key.json
-        - log:
-            message: "body:${body}"
-        - to:
-            uri: mock:result
-----
-====
 
 // component options: START
 include::partial$component-configure-options.adoc[]

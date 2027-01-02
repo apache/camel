@@ -27,6 +27,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Properties;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.stream.Collectors;
@@ -640,6 +641,73 @@ public class KafkaProducerTest {
         // begin failed, so the unit of work must be left untouched (no dangling transacted flag)
         Mockito.verify(uow, Mockito.never()).beginTransactedBy(any());
         Mockito.verify(uow, Mockito.never()).addSynchronization(any());
+    }
+
+    @Test
+    void producersWithTheSameTransactionalIdShareTheKafkaProducer() throws Exception {
+        // CAMEL-29115: the producers of the dead letter channels of the steps of a route have the same transactional id,
+        // and a second Kafka producer with that id would fence the first one
+        endpoint.getConfiguration().setExactlyOnce(true);
+        endpoint.getConfiguration().setTransactionalId("orders-dlq");
+        Producer shared = Mockito.mock(Producer.class);
+        KafkaClientFactory factory = Mockito.mock(KafkaClientFactory.class);
+        Mockito.when(factory.getProducer(any(Properties.class))).thenReturn(shared);
+        endpoint.setKafkaClientFactory(factory);
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        KafkaProducer first = new KafkaProducer(endpoint);
+        first.setWorkerPool(pool);
+        KafkaProducer second = new KafkaProducer(endpoint);
+        second.setWorkerPool(pool);
+        try {
+            first.doStart();
+            second.doStart();
+
+            Mockito.verify(factory, Mockito.times(1)).getProducer(any(Properties.class));
+            Mockito.verify(shared, Mockito.times(1)).initTransactions();
+            assertSame(shared, first.getKafkaProducer());
+            assertSame(shared, second.getKafkaProducer());
+
+            // closed when the last producer that uses it stops
+            first.doStop();
+            Mockito.verify(shared, Mockito.never()).close();
+            second.doStop();
+            Mockito.verify(shared).close();
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
+    void producersOfDifferentRoutesDoNotShareTheKafkaProducer() throws Exception {
+        endpoint.getConfiguration().setExactlyOnce(true);
+        endpoint.getConfiguration().setTransactionalId("orders-out");
+        Producer producerA = Mockito.mock(Producer.class);
+        Producer producerB = Mockito.mock(Producer.class);
+        KafkaClientFactory factory = Mockito.mock(KafkaClientFactory.class);
+        Mockito.when(factory.getProducer(any(Properties.class))).thenReturn(producerA, producerB);
+        endpoint.setKafkaClientFactory(factory);
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        KafkaProducer first = new KafkaProducer(endpoint);
+        first.setWorkerPool(pool);
+        first.setRouteId("a");
+        KafkaProducer second = new KafkaProducer(endpoint);
+        second.setWorkerPool(pool);
+        second.setRouteId("b");
+        try {
+            first.doStart();
+            second.doStart();
+
+            assertSame(producerA, first.getKafkaProducer());
+            assertSame(producerB, second.getKafkaProducer());
+
+            first.doStop();
+            Mockito.verify(producerA).close();
+            Mockito.verify(producerB, Mockito.never()).close();
+            second.doStop();
+            Mockito.verify(producerB).close();
+        } finally {
+            pool.shutdownNow();
+        }
     }
 
     @Test

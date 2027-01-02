@@ -12,191 +12,16 @@
 :group: AWS
 :infra: aws kinesis
 
-The AWS2 Kinesis component supports consuming messages from and producing messages to Amazon Kinesis service.
-
-The AWS2 Kinesis component also supports Synchronous and Asynchronous Client, which means you choose what fits best your requirements,
-so if you need the connection (client) to be async, there's a property of 'asyncClient' (in DSL also can be found) needs to be turned true.
-
-Prerequisites
-
-You must have a valid Amazon Web Services developer account, and be
-signed up to use Amazon Kinesis. More information is available
-at https://aws.amazon.com/kinesis/[AWS Kinesis]
+Write records to a data stream in Amazon Kinesis, and read them. A stream keeps its records for a day or longer, so many applications can read the same ones, and read them again.
 
 include::partial$component-facts.adoc[]
 
-[summary="aws2-kinesis://stream-name, the stream must exist first; the options and headers tables; a KinesisClient in the registry is required",summary-hash=e5a5389c]
-== URI Format
-
------------------------------------
-aws2-kinesis://stream-name[?options]
------------------------------------
-
 include::partial$component-options-links.adoc[]
 
-The stream needs to be created prior to it being used.
+[summary="Write each file of a folder to a stream with CamelAwsKinesisPartitionKey, and read the records; the body is bytes; Java, XML and YAML",summary-hash=c175ea10]
+== [[_uri_format]][[_usage]][[_amazonkinesis_configuration]]Example
 
-Required Kinesis component options
-
-You have to provide the KinesisClient in the
-Registry with proxies and relevant credentials
-configured.
-
-[summary="Batch consumer and producer, read quotas and polling, resume actions, credentials, KCL consumer and its failures, producer health check",summary-hash=e3b0c442]
-== Usage
-
-[summary="The consumer is a Batch Consumer; leave shardId empty to read all shards, or set it to read one shard",summary-hash=6acaca62]
-=== Batch Consumer
-
-This component implements the Batch Consumer.
-
-This allows you, for instance, to know how many messages exist in this
-batch and for instance, let the Aggregator
-aggregate this number of messages.
-
-The consumer is able to consume either from a single specific shard or
-all available shards (multiple shards consumption) of Amazon Kinesis, therefore, if you leave the 'shardId'
-property in the DSL configuration empty, then it'll consume all available shards
-otherwise only the specified shard corresponding to the shardId will be consumed.
-
-[summary="maxResultsPerRequest, maxConcurrentShards, per-shard quotas, ProvisionedThroughputExceededException, delay and greedy, stopping mid-poll",summary-hash=60399a6e]
-=== Consumer throughput and the Kinesis read quotas
-
-In each poll the consumer sends one `GetRecords` request to each shard it reads. The request asks for up to
-`maxResultsPerRequest` records (1000 by default; Kinesis accepts 1 to 10,000), so a poll routes up to
-`maxResultsPerRequest` records per shard.
-
-The consumer reads up to `maxConcurrentShards` shards (10 by default) at the same time, each on a thread of a thread
-pool of the consumer (named `Kinesis_shard_reader`), which also routes the records of that shard, one after the other.
-A poll ends once all the shards have been read. With `maxConcurrentShards=1` (or a value below 1), or a stream of one
-shard, the consumer reads the shards one after the other on its own thread. The thread pool is created when the
-consumer starts, through the xref:manual::threading-model.adoc[ExecutorServiceManager] of Camel, and is shut down when
-the consumer stops. The consumer does not use this pool with `shardId`.
-
-Kinesis limits the reads of each shard:
-
-* 5 `GetRecords` requests per second;
-* 2 MiB of data per second;
-* at most 10,000 records or 10 MiB in one response.
-
-A request over these quotas fails with a `ProvisionedThroughputExceededException`. After a response of 10 MiB, the
-requests of the next 5 seconds to that shard fail too.
-
-The scheduler options decide how often a shard is read:
-
-* With `greedy=false` (the default), the next poll starts `delay` milliseconds (500 by default) after the previous one
-  ended. A shard then gets at most about 2 requests per second, so up to about twice `maxResultsPerRequest` records
-  per second.
-* With `greedy=true`, the next poll starts at once after a poll that routed records, and `delay` applies only after a
-  poll that routed none. With a backlog and a fast route, the consumer can then send more than 5 requests per second to
-  a shard.
-
-To keep up with a shard, choose `maxResultsPerRequest` and `delay` so that the records of a poll times the polls per
-second stay within 2 MiB per second. For example, 1000 records of 1 KiB every 500 ms is about 2 MiB per second. For
-larger records, lower `maxResultsPerRequest` or raise `delay`. While the records of a response are routed, the
-consumer holds that response in memory, one for each shard of the poll.
-
-When the route is stopped or suspended while a poll runs, the consumer stops after the record it is routing from each
-shard, and a xref:manual::graceful-shutdown.adoc[graceful shutdown] waits only for these records. The consumer does not
-move past the records of the response that it did not route: after a resume it reads the shard again from the first of
-them. A route stopped and started again gets a new consumer, which starts from `iteratorType` (or from the resume
-strategy), as at the first start. With `shutdownRunningTask` set to `CompleteAllTasks`, the consumer routes all the
-records of the poll before it stops; choose `maxResultsPerRequest` then so that the route handles the records of a poll
-within the shutdown timeout (45 seconds by default), or the shutdown is forced.
-
-These options apply to the polling consumer only. The KCL consumer (`useKclConsumers=true`) fetches the records with
-the settings of the Kinesis Client Library and does not use `maxResultsPerRequest`, `delay` or `greedy`.
-
-[summary="A KinesisResumeAction subclass bound as CamelKinesisDbResumeAction; one instance per shard, needs a no-arg constructor; evalEntry and getShardId",summary-hash=a62a7521]
-=== Custom Resume Action
-
-The consumer supports a custom `KinesisResumeAction` for controlling where each shard starts reading
-(e.g., resuming from a persisted sequence number). Register a subclass in the Camel registry under the
-key `CamelKinesisDbResumeAction`.
-
-The consumer creates a separate instance per shard via reflection to avoid concurrent mutation when
-multiple shards are processed in parallel. Because of this, custom subclasses *must* provide a
-public no-arg constructor. Per-shard state (`builder`, `shardId`, `streamName`) is injected via
-setters after construction.
-
-When a shard needs a new shard iterator, `evalEntry` is called for every entry of the resume cache, with the
-shard id as key and the sequence number (a `String`, or the `KinesisOffset` stored by `KinesisResumeStrategy`) as
-value. The default action starts the shard after the sequence number of its own entry and ignores the entries of
-the other shards; a subclass should compare the key with `getShardId()` the same way.
-
-[summary="Iterable body split into PutRecords of 500 records/10 MiB; retries, ordering, CamelAwsKinesisFailedRecordCount, duplicates on redelivery",summary-hash=32442264]
-=== Batch Producer
-
-This component implements the Batch Producer.
-
-This allows you to send multiple messages in a single request to Amazon Kinesis.
-A batch can have any number of records: the producer splits it into `PutRecords` requests of at most 500 records
-and 10 MiB, the limits of a request (the size of a record is its data plus its partition key).
-A record above 10 MiB, the largest record that Kinesis accepts, fails the exchange with an `IllegalArgumentException`
-before any request is sent. A stream can have a lower limit for the size of its records (1 to 10 MiB), which Kinesis
-checks.
-
-The batch type needs to implement the `Iterable` interface. For example, it can be a `List`, `Set` or any other collection type.
-The message type can be one or more of types `byte[]`, `ByteBuffer`, UTF-8 `String`, or `InputStream`. Other types are not supported.
-A `java.nio.file.Path` body is not a batch: like a `java.io.File`, it is sent as a single record with the content of the file.
-
-A `PutRecords` request can be partly written: Kinesis writes some of its records and returns an error code for the
-others (for example `ProvisionedThroughputExceededException`). The producer then sends only the records that failed
-again, up to 3 times, waiting 100, 200 and 400 milliseconds plus a random part of up to a quarter of the delay (so
-that producers throttled at the same time do not all send again at the same time), and then goes on with the next
-requests of the batch.
-When every record fails, for example when the whole stream is throttled, each request waits 700 to 875 milliseconds in
-total before its records are counted as not written, so a batch of 10,000 records (20 requests of 500 records) can
-block the caller for 14 to 17.5 seconds, plus the time of the 80 calls and of the retries of the AWS SDK client.
-
-A record that is sent again is written after the next records of its request: if record A fails and record B, with
-the same partition key, is written, the stream has B before A. `PutRecords` does not guarantee the order of the
-records either. When the order of the records of a partition key matters, send them one by one, with a body that is
-not an `Iterable`.
-
-After the last request, the `CamelAwsKinesisRecordCount` header has the number of records of the batch, and the
-`CamelAwsKinesisFailedRecordCount` header the number of records that are still not written. When that number is not
-0, the exchange fails with an exception that gives both numbers and the first error code.
-When a `PutRecords` call throws, for example an `InvalidArgumentException`, a KMS error, or an error of the AWS SDK
-client after its own retries, the exchange fails at once with that exception, and the next requests of the batch are
-not sent. Both headers are set in that case too: the records of that call and of the requests that were not sent are
-counted as not written, even if the call may have written some of them (for example after a timeout).
-
-A failure does not undo the records that are already written. A redelivery of the exchange, by the error handler of
-the route or by the source of the message (for example a transacted JMS or an SQS consumer), sends the whole batch
-again, so the records that were written before the failure are written twice. `PutRecords` has no idempotency token:
-a request whose outcome is unknown, for example after a timeout, can also write a record twice when it is sent again,
-for example by the retries of the AWS SDK client. A consumer of the stream that must not process a record twice needs
-an id in the data of the record to detect a duplicate.
-
-A body that is not an `Iterable` is sent as a single record, converted to a `byte[]`.
-A body that does not convert to a `byte[]` fails with an `InvalidPayloadException`.
-
-
-[summary="useDefaultCredentialsProvider and its lookup order, useProfileCredentialsProvider with profileCredentialsName; only one credential kind at a time",summary-hash=297ddbac]
-=== Static credentials, Default Credential Provider and Profile Credentials Provider
-
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
-
-The order of evaluation for Default Credentials Provider is the following:
-
-- Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
-- Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
-- Web Identity Token from AWS STS.
-- The shared credentials and config files.
-- Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
-- Amazon EC2 Instance profile credentials.
-
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
-
-[summary="Refer to your own KinesisClient with the amazonKinesisClient=#kinesisClient option, in Java, XML and YAML",summary-hash=e03c2871]
-=== AmazonKinesis configuration
-
-You then have to reference the KinesisClient in the `amazonKinesisClient` URI option.
+This route writes the content of each file to the stream `orders`:
 
 [tabs]
 ====
@@ -204,8 +29,9 @@ Java::
 +
 [source,java]
 ----
-from("aws2-kinesis://mykinesisstream?amazonKinesisClient=#kinesisClient")
-    .to("log:out?showAll=true");
+from("file:outbox")
+    .setHeader("CamelAwsKinesisPartitionKey", simple("${file:name}"))
+    .to("aws2-kinesis:orders");
 ----
 
 XML::
@@ -213,8 +39,11 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="aws2-kinesis://mykinesisstream?amazonKinesisClient=#kinesisClient"/>
-  <to uri="log:out?showAll=true"/>
+  <from uri="file:outbox"/>
+  <setHeader name="CamelAwsKinesisPartitionKey">
+    <simple>${file:name}</simple>
+  </setHeader>
+  <to uri="aws2-kinesis:orders"/>
 </route>
 ----
 
@@ -224,33 +53,19 @@ YAML::
 ----
 - route:
     from:
-      uri: aws2-kinesis://mykinesisstream
-      parameters:
-        amazonKinesisClient: "#kinesisClient"
+      uri: file:outbox
       steps:
+        - setHeader:
+            name: CamelAwsKinesisPartitionKey
+            expression:
+              simple:
+                expression: "${file:name}"
         - to:
-            uri: log:out
-            parameters:
-              showAll: true
+            uri: aws2-kinesis:orders
 ----
 ====
 
-[summary="DefaultAWSCredentialsProviderChain is recommended; another AWSCredentialsProvider can be given when calling createClient",summary-hash=69350ef1]
-=== Providing AWS Credentials
-
-It is recommended that the credentials are obtained by using the
-http://docs.aws.amazon.com/AWSJavaSDK/latest/javadoc/com/amazonaws/auth/DefaultAWSCredentialsProviderChain.html[DefaultAWSCredentialsProviderChain]
-that is the default when creating a new ClientConfiguration instance,
-however, a
-different http://docs.aws.amazon.com/AWSJavaSDK/latest/javadoc/com/amazonaws/auth/AWSCredentialsProvider.html[AWSCredentialsProvider]
-can be specified when calling createClient(...).
-
-[summary="useKclConsumers=true with asyncClient, region and credentials; shared shard leases per applicationName in DynamoDB, checkpoints; 60-70 s startup",summary-hash=4f1625dc]
-=== AWS Kinesis KCL Consumer
-
-The component supports also the KCL (Kinesis Client Library) for consuming from a Kinesis Data Stream.
-
-To enable this feature you'll need to set three different parameter in your endpoint and set the region:
+And this one reads the records:
 
 [tabs]
 ====
@@ -258,8 +73,9 @@ Java::
 +
 [source,java]
 ----
-from("aws2-kinesis://mykinesisstream?asyncClient=true&useDefaultCredentialsProvider=true&useKclConsumers=true&region=eu-west-1")
-    .to("log:out?showAll=true");
+from("aws2-kinesis:orders?iteratorType=LATEST")
+    .convertBodyTo(String.class)
+    .log("${header.CamelAwsKinesisShardId}: ${body}");
 ----
 
 XML::
@@ -267,8 +83,9 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="aws2-kinesis://mykinesisstream?asyncClient=true&amp;useDefaultCredentialsProvider=true&amp;useKclConsumers=true&amp;region=eu-west-1"/>
-  <to uri="log:out?showAll=true"/>
+  <from uri="aws2-kinesis:orders?iteratorType=LATEST"/>
+  <convertBodyTo type="String"/>
+  <log message="${header.CamelAwsKinesisShardId}: ${body}"/>
 </route>
 ----
 
@@ -278,74 +95,287 @@ YAML::
 ----
 - route:
     from:
-      uri: aws2-kinesis://mykinesisstream
+      uri: aws2-kinesis:orders
       parameters:
-        asyncClient: true
-        useDefaultCredentialsProvider: true
+        iteratorType: LATEST
+      steps:
+        - convertBodyTo:
+            type: String
+        - log:
+            message: "${header.CamelAwsKinesisShardId}: ${body}"
+----
+====
+
+The stream must exist. A record is bytes, so convert it to text, or unmarshal it from JSON.
+
+The header `CamelAwsKinesisPartitionKey` is required when you write. A stream has one or more _shards_, and the key decides which one the record goes to. Kinesis keeps the order of records with the same key. So use something that belongs to your data, such as the number of the customer.
+
+image::ROOT:aws2-kinesis-shards.svg["A Camel route writes records with partition keys to a stream with two shards. The records of Anna and Carl go to the first shard, and the ones of Bob to the second. A Camel route reads both shards at the same time, and keeps the order in each",900]
+
+[summary="use-default-credentials-provider=true and region on the component; without it the route does not start; link to all ways on the AWS overview page",summary-hash=f93b0329]
+== [[_static_credentials_default_credential_provider_and_profile_credentials_provider]][[_providing_aws_credentials]]Login
+
+Tell Camel to log in the same way as the AWS command line:
+
+[source,properties]
+----
+camel.component.aws2-kinesis.use-default-credentials-provider = true
+camel.component.aws2-kinesis.region = eu-west-1
+----
+
+This works on your own machine after `aws configure`, and on EC2, ECS, EKS and Lambda with the role of the place where it runs. Without a login, the route does not start. See xref:ROOT:aws-summary.adoc#_login[Login] on the AWS page for access keys, profiles and roles.
+
+Your user or role needs the rights `kinesis:PutRecord` and `kinesis:PutRecords` to write, and `kinesis:ListShards`, `kinesis:GetShardIterator` and `kinesis:GetRecords` to read.
+
+[summary="iteratorType TRIM_HORIZON is the default and reads all kept records at each start; LATEST, AT_TIMESTAMP, AT_SEQUENCE_NUMBER; two ways to go on after a restart",summary-hash=3e9129a3]
+== Where Reading Starts
+
+WARNING: By default, Camel does not remember what it has read. Each time the route starts, it *reads all records again* that the stream still has.
+
+Choose the place with `iteratorType`:
+
+[cols="2,4",options="header"]
+|===
+| `iteratorType` | The route starts with
+
+| `TRIM_HORIZON`
+| The oldest record that the stream has. This is the default
+
+| `LATEST`
+| The records that come from now on. What came while your application was down is lost for it
+
+| `AT_TIMESTAMP`
+| The records since the time in `messageTimestamp`, such as `2027-01-01T08:00:00Z`
+
+| `AT_SEQUENCE_NUMBER`, `AFTER_SEQUENCE_NUMBER`
+| The record in `sequenceNumber`, or the one after it. Use it together with `shardId`
+|===
+
+To go on where the application has stopped, there are two ways:
+
+* Let Amazon's library do the work, and keep the place in a DynamoDB table. See <<_aws_kinesis_kcl_consumer,Several Applications>>.
+* Keep the place yourself, with a xref:eips:resume-strategies.adoc[resume strategy].
+
+[summary="A failed record is not read again: the consumer goes on; handle the error in the route; records of a shard in order, shards in parallel",summary-hash=bbd09700]
+== When Your Route Fails
+
+Kinesis has no queue where a record waits for you. When your route fails for a record, Camel logs the error and *goes on with the next record*. So handle the error in the route, such as with a xref:eips:dead-letter-channel.adoc[Dead Letter Channel].
+
+[summary="maxResultsPerRequest, delay, greedy and maxConcurrentShards; one thread per shard; the Kinesis limit of 5 requests and 2 MB per second and shard; stopping",summary-hash=10327f60]
+== [[_consumer_throughput_and_the_kinesis_read_quotas]]Faster or Slower
+
+Camel asks each shard for new records twice a second. It reads up to 10 shards at the same time, and routes the records of each shard one after the other.
+
+[cols="2,4",options="header"]
+|===
+| Option | What it does
+
+| `maxResultsPerRequest`
+| How many records to get from a shard in one go: 1,000 by default, and up to 10,000. They are all in memory until they are routed
+
+| `delay`
+| How many milliseconds to wait between two polls: 500 by default
+
+| `greedy=true`
+| Polls again at once when there were records
+
+| `maxConcurrentShards`
+| How many shards to read at the same time: 10 by default. With `1`, one thread reads all shards, one after the other
+
+| `shardId`
+| Reads only this shard
+|===
+
+Kinesis allows 5 requests and 2 MB per second for each shard, *for all applications together*. Above this, the poll fails with `ProvisionedThroughputExceededException`, and Camel tries again with the next one. With large records, lower `maxResultsPerRequest`, or raise `delay`.
+
+[[_batch_consumer]]To work on many records together, such as to store them with one request, add an xref:eips:aggregate-eip.adoc[Aggregate]. See xref:manual::batch-consumer.adoc[Batch Consumer].
+
+When you stop the route, Camel finishes the record that it works on in each shard, and leaves the others. To route all records that it has already got, set `shutdownRunningTask` to `CompleteAllTasks`.
+
+[summary="A List body, such as from an Aggregate, is sent with PutRecords, 500 records at a time; failed records are tried again 3 times, then the exchange fails; order can change; CamelAwsKinesisPartitionKeys; duplicates",summary-hash=9af72f2c]
+== [[_batch_producer]]Write Many Records in One Go
+
+When the body is a list, Camel writes each element as a record of its own, and needs fewer requests. This route collects up to 500 messages of a queue, or what comes in one second:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("jms:queue:clicks")
+    .aggregate(constant(true), new GroupedBodyAggregationStrategy())
+        .completionSize(500).completionTimeout(1000)
+        .setHeader("CamelAwsKinesisPartitionKey", simple("${exchangeId}"))
+        .to("aws2-kinesis:clicks")
+    .end();
+----
+
+XML::
++
+[source,xml]
+----
+<camel>
+  <bean name="grouped"
+        type="org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy"/>
+
+  <route>
+    <from uri="jms:queue:clicks"/>
+    <aggregate aggregationStrategy="grouped" completionSize="500"
+               completionTimeout="1000">
+      <correlationExpression>
+        <constant>true</constant>
+      </correlationExpression>
+      <setHeader name="CamelAwsKinesisPartitionKey">
+        <simple>${exchangeId}</simple>
+      </setHeader>
+      <to uri="aws2-kinesis:clicks"/>
+    </aggregate>
+  </route>
+</camel>
+----
+
+YAML::
++
+[source,yaml]
+----
+- beans:
+    - name: grouped
+      type: org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy
+- route:
+    from:
+      uri: jms:queue:clicks
+      steps:
+        - aggregate:
+            aggregationStrategy: grouped
+            completionSize: 500
+            completionTimeout: 1000
+            correlationExpression:
+              constant:
+                expression: "true"
+            steps:
+              - setHeader:
+                  name: CamelAwsKinesisPartitionKey
+                  expression:
+                    simple:
+                      expression: "${exchangeId}"
+              - to:
+                  uri: aws2-kinesis:clicks
+----
+====
+
+The elements can be texts, bytes or streams. They all get the same key, and so go to the same shard. For a key for each of them, set the header `CamelAwsKinesisPartitionKeys` to a list of the same length.
+
+* *Any size works.* Camel sends 500 records with each request, and at most 10 MB.
+* *When Kinesis refuses some records*, such as because you write too fast, Camel sends these again, up to 3 times. If some are still not written, the exchange fails. The header `CamelAwsKinesisFailedRecordCount` then says how many, out of `CamelAwsKinesisRecordCount`.
+* *The order can change*, as a refused record is written after the others. When the order matters, write the records one by one, with a xref:eips:split-eip.adoc[Split].
+* *A record can be written twice.* When the exchange fails and is tried again, the whole list is sent again. So put an ID into your data, with which the reader can find the copies.
+
+[summary="useKclConsumers=true: the Kinesis Client Library shares the shards between instances and keeps checkpoints in a DynamoDB table named as applicationName; 60 to 70 seconds to start",summary-hash=65bcdd01]
+== [[_aws_kinesis_kcl_consumer]]Several Applications
+
+When you run your application twice, both read all records. To share the shards between them, and to go on at the right place after a restart, let the _Kinesis Client Library_ (KCL) of Amazon read the stream:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("aws2-kinesis:orders?useKclConsumers=true&asyncClient=true"
+        + "&applicationName=order-service")
+    .convertBodyTo(String.class)
+    .log("Order ${body}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="aws2-kinesis:orders?useKclConsumers=true&amp;asyncClient=true&amp;applicationName=order-service"/>
+  <convertBodyTo type="String"/>
+  <log message="Order ${body}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: aws2-kinesis:orders
+      parameters:
         useKclConsumers: true
-        region: eu-west-1
+        asyncClient: true
+        applicationName: order-service
       steps:
-        - to:
-            uri: log:out
-            parameters:
-              showAll: true
+        - convertBodyTo:
+            type: String
+        - log:
+            message: "Order ${body}"
 ----
 ====
 
-This feature will make possible to automatically checkpointing the Shard Iterations by combining the usage of KCL, DynamoDB Table and CloudWatch alarms.
+The library keeps the place of each shard in a DynamoDB table with the name in `applicationName`. Instances with the same name share the work. Without the option, it is the name of the stream.
 
-The polling consumer keeps no state outside the application: every instance of the application reads all the shards
-of the stream (or the one `shardId`), and a new consumer starts from `iteratorType` again, unless a resume strategy is
-configured (see <<_custom_resume_action,Custom Resume Action>>). To share the shards of a stream between several
-instances, and to go on after the last checkpointed record after a restart, use the KCL consumer. The instances with
-the same `applicationName` (the stream name by default) share the leases of the shards in the DynamoDB table of that
-name, and the consumer checkpoints the records of each batch after it has routed them.
+* Your user also needs rights for DynamoDB, and for CloudWatch, where the library writes metrics. To turn the metrics off, set `kclDisableCloudwatchMetricsExport=true`.
+* The first start takes about a minute, as the library creates the table.
+* The options `maxResultsPerRequest`, `delay` and `greedy` have no effect here.
 
-Everything will work out of the box, by simply using your AWS Credentials.
+[summary="A failed record counts as read; kclStopCheckpointOnFailure=true reads it again after a restart, with all records since then, and has costs",summary-hash=17bd0d41]
+=== [[_failed_records_with_the_kcl_consumer]]When Your Route Fails With KCL
 
-NOTE: In the beginning the consumer will require 60/70 seconds for preparing everything, listing the shards, creating/querying the Lease table on Dynamo DB. Keep it in mind while working with the KCL consumer.
+A record that fails counts as read, as above. With `kclStopCheckpointOnFailure=true`, the saved place stays in front of the first failed record. After a restart, or when another instance takes over the shard, your route gets this record again. Know what this costs:
 
-[summary="Failed records are checkpointed by default; kclStopCheckpointOnFailure=true keeps the checkpoint before the failed record, with its costs",summary-hash=736e7d2c]
-=== Failed records with the KCL consumer
+* All records after the failed one come again too. So your route must be able to get a record twice.
+* It does not try the failed record again while it runs. It goes on with the next ones.
+* A record that always fails holds the place back forever. Only one `WARN` in the log tells you.
+* When the shard ends, as the stream was split, the failed records are lost.
 
-By default, a record whose exchange fails (the route ends with an exception) is reported to the exception handler of the
-consumer and checkpointed with its batch, so it is not consumed again. Use a dead letter channel or redelivery in the
-route when a failed record must not be lost.
+[summary="CamelKinesisDbResumeAction: a KinesisResumeAction subclass with a public constructor without arguments; one instance per shard; evalEntry gets shard id and sequence number",summary-hash=93c0166b]
+== Custom Resume Action
 
-With `kclStopCheckpointOnFailure=true`, the checkpoint of a shard stays before the first record of it that failed. KCL
-does not deliver records of a shard again while the consumer holds the lease of the shard, so the consumer goes on
-routing the next records, but it checkpoints only the records before the failed one, also when the route stops. The
-next holder of the lease (the route started again, or another worker taking over the lease) consumes the records from
-the failed one on again. This has a cost:
+With a xref:eips:resume-strategies.adoc[resume strategy], Camel starts each shard after the sequence number that the strategy has saved for it. To change this, extend the class `KinesisResumeAction`, and register it with the name `CamelKinesisDbResumeAction`.
 
-* the records after the failed one are routed again, so they can be routed twice and out of order: the route must be
-idempotent;
-* only one WARN, with the sequence number of the first failed record, shows that the checkpoint stays behind: the lag
-metrics do not, as the consumer still reads the shard. A record that fails each time keeps the checkpoint of its shard
-before it: each new holder of the lease routes again everything since that record, up to the retention period of the
-stream;
-* at the end of a shard (resharding) the end is still checkpointed, as KCL requires, so the failed records of that shard
-are not consumed again.
+Camel makes an object of your class for each shard, so the class needs a public constructor without arguments. It calls the method `evalEntry` for each saved entry, with the ID of a shard and a sequence number. Compare the ID with `getShardId()`, as the entries of the other shards come too.
 
-[summary="camel.health.producersEnabled; DescribeStreamSummary check, kinesis:DescribeStreamSummary permission, healthCheckProducerEnabled=false, throttling",summary-hash=2674e599]
-=== Producer health check
+[summary="producer:aws2-kinesis health check with camel.health.producersEnabled; needs kinesis:DescribeStreamSummary, limit of 20 calls per second for the account",summary-hash=ef4d2c92]
+== [[_producer_health_check]]Health Check
 
-When producer health checks are enabled with `camel.health.producersEnabled=true` (they are disabled by default, see
-xref:manual::health-check.adoc[Health Check]),
-each `aws2-kinesis` producer has a health check with the id `producer:aws2-kinesis-<endpoint id>`. It describes the
-stream that the producer writes to, with `DescribeStreamSummary`, which checks the credentials, the connection to Amazon
-Kinesis and that the stream exists. The status of the stream is in the `stream.status` detail of the check. The check is
-DOWN on any Kinesis service error, and while the stream is `CREATING` or `DELETING`, as Kinesis does not accept records
-then.
+With `camel.health.producers-enabled = true`, there is a health check for each endpoint that you write to. It is down when the login fails, when the stream does not exist, and while AWS creates or deletes it.
 
-`DescribeStreamSummary` needs the `kinesis:DescribeStreamSummary` permission on the stream, which `kinesis:PutRecord` and
-`kinesis:PutRecords` do not imply. With a policy that grants only the writing actions, the check is DOWN with an
-`AccessDenied` error although the route writes records. Either grant `kinesis:DescribeStreamSummary` as well, or disable
-the check on the component, for example with `camel.component.aws2-kinesis.healthCheckProducerEnabled=false`.
+It needs the right `kinesis:DescribeStreamSummary`. Without it, the check is down with `AccessDenied`, although your route works. AWS allows 20 of these calls per second for the whole account, so check less often when you have many endpoints. To turn it off, set `camel.component.aws2-kinesis.health-check-producer-enabled = false`. See xref:manual::health-check.adoc[Health Check].
 
-`DescribeStreamSummary` has a quota of 20 calls per second for the AWS account, shared with every other client of the
-account. With many producers (each endpoint runs its own check), or a short interval between the checks, the probes can
-be throttled, and a throttled probe reports DOWN. Then disable the check, or check less often.
+[summary="camel infra run aws kinesis; override-endpoint and uri-endpoint-override=http://localhost:4566 on the component",summary-hash=f99135e7]
+== Try It Without an Account
+
+The Camel CLI starts a server on your machine that behaves like AWS. It needs Docker:
+
+[source,bash]
+----
+camel infra run aws kinesis --background
+----
+
+Tell Camel to use it:
+
+[source,properties]
+----
+camel.component.aws2-kinesis.access-key = accesskey
+camel.component.aws2-kinesis.secret-key = secretkey
+camel.component.aws2-kinesis.region = us-east-1
+camel.component.aws2-kinesis.override-endpoint = true
+camel.component.aws2-kinesis.uri-endpoint-override = http://localhost:4566
+----
+
+Then create the stream. For your own client, see xref:ROOT:aws-summary.adoc#_your_own_client[Your Own Client].
+
+[source,bash]
+----
+aws kinesis create-stream --stream-name orders --shard-count 2 \
+  --endpoint-url http://localhost:4566
+----
 
 // component options: START
 include::partial$component-configure-options.adoc[]
