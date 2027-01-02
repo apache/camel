@@ -5238,6 +5238,14 @@ Before, the route started. Then the consumer failed at every poll, and the produ
 
 A producer with the operation `EXECUTE` or `FETCH` does not use the `entityType`, and still starts.
 
+=== camel-jooq - the fetch operation keeps the message headers
+
+[.upgrade-impact-behavior]#Behavior change#
+
+In a route with request/reply (the exchange pattern `InOut`), such as a route that starts from HTTP, the `fetch`
+operation removed all headers of the message. They now stay, as in a route without a reply. When `fetch` is the last
+step of such a route, the headers are also in the reply. To remove them, add `removeHeaders` after it.
+
 === camel-jpa - an entity that changed after the query is not routed
 
 [.upgrade-impact-behavior]#Behavior change#
