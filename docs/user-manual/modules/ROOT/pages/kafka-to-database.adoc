@@ -1,5 +1,5 @@
 = From Kafka to a Database
-:description: Save the messages of a Kafka topic in a PostgreSQL table with Apache Camel: start Kafka and PostgreSQL with the Camel CLI, write the route and its settings, send orders, and make it safe to get an order twice.
+:description: Save the messages of a Kafka topic in a PostgreSQL table with Apache Camel: start Kafka and PostgreSQL with the Camel CLI, write the route and its settings, send orders, save only the large ones, and make it safe to get an order twice.
 
 In this tutorial, orders come in on a Kafka topic, and Camel saves each one as a row in a PostgreSQL table. You start both
 systems on your own computer with the Camel CLI.
@@ -133,8 +133,47 @@ The last line of the answer is the row:
 [{id=1, customer=Anna, total=250.00}]
 ----
 
-[summary="Kafka can deliver a record twice; the insert fails with a duplicate key, ON CONFLICT DO NOTHING skips it",summary-hash=8e76a0a6]
-== 5. Get the same order twice
+[summary="Filter EIP: save only the orders with a total over 100, and try it with a small and a large order",summary-hash=ac50a761]
+== 5. Add your own logic
+
+So far every order is saved. Now save only the orders over 100. The xref:components:eips:filter-eip.adoc[Filter] runs its
+steps only for the messages that match. Put the two last steps in it, and save the file:
+
+[source,yaml]
+----
+      steps:
+        - unmarshal:
+            json: {}
+        - filter:
+            expression:
+              simple:
+                expression: "${body[total]} > 100"
+            steps:
+              - to:
+                  uri: sql:INSERT INTO orders (id, customer, total) VALUES (:#id, :#customer, :#total)
+              - log:
+                  message: "Saved order ${body[id]} of ${body[customer]}"
+----
+
+Dev mode loads the route again. Send a small order and a large one:
+
+[source,bash]
+----
+$ camel cmd send orders-to-db --endpoint=kafka:orders --body='{"id": 2, "customer": "Ben", "total": 40}'
+$ camel cmd send orders-to-db --endpoint=kafka:orders --body='{"id": 3, "customer": "Cleo", "total": 120}'
+----
+
+The log says `Saved order 3 of Cleo`, and nothing about order 2. Look in the table again, with the same command as before:
+
+[source,text]
+----
+[{id=1, customer=Anna, total=250.00}, {id=3, customer=Cleo, total=120.00}]
+----
+
+This is the part that is yours. Camel reads from Kafka and writes to the database, and you decide what happens in between.
+
+[summary="Kafka can deliver a record twice; the insert fails with a duplicate key, ON CONFLICT DO NOTHING skips it",summary-hash=e9f39865]
+== 6. Get the same order twice
 
 Kafka can deliver a message more than once, for example when an application stops before Kafka knows that it has read the
 message. Send order 1 again, with the same command. Now the log has an error:
@@ -149,17 +188,17 @@ PostgreSQL can skip a row it has already. Change the `uri` of the SQL step, and 
 
 [source,yaml]
 ----
-            uri: sql:INSERT INTO orders (id, customer, total) VALUES (:#id, :#customer, :#total) ON CONFLICT (id) DO NOTHING
+                  uri: sql:INSERT INTO orders (id, customer, total) VALUES (:#id, :#customer, :#total) ON CONFLICT (id) DO NOTHING
 ----
 
-Dev mode loads the route again. Send order 1 once more: there is no error, and the table still has one row.
+Dev mode loads the route again. Send order 1 once more: there is no error, and the table still has order 1 only once.
 
 NOTE: After an error, Camel logs it and goes on with the next message, so the message is not in the database. To try
 again, or to keep the message somewhere else, see xref:next@components:others:kafka-errors.adoc[Kafka errors] and the
 xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel].
 
 [summary="Stop camel with Ctrl+C, and camel infra stop kafka and postgres, which removes the data",summary-hash=29bfe053]
-== 6. Stop
+== 7. Stop
 
 Press `Ctrl+C` to stop Camel. Then stop the two services, which also deletes their data:
 
@@ -169,7 +208,7 @@ $ camel infra stop kafka
 $ camel infra stop postgres
 ----
 
-[summary="The complete route in YAML, Java and XML",summary-hash=8251a57a]
+[summary="The complete route in YAML, Java and XML",summary-hash=dd24f244]
 == The finished route
 
 [tabs]
@@ -187,9 +226,11 @@ public class OrdersToDb extends RouteBuilder {
     public void configure() {
         from("kafka:orders?groupId=orders-to-db&autoOffsetReset=earliest").routeId("orders-to-db")
             .unmarshal().json()
-            .to("sql:INSERT INTO orders (id, customer, total) VALUES (:#id, :#customer, :#total)"
-                + " ON CONFLICT (id) DO NOTHING")
-            .log("Saved order ${body[id]} of ${body[customer]}");
+            .filter(simple("${body[total]} > 100"))
+                .to("sql:INSERT INTO orders (id, customer, total) VALUES (:#id, :#customer, :#total)"
+                    + " ON CONFLICT (id) DO NOTHING")
+                .log("Saved order ${body[id]} of ${body[customer]}")
+            .end();
     }
 }
 ----
@@ -203,8 +244,11 @@ XML::
   <route id="orders-to-db">
     <from uri="kafka:orders?groupId=orders-to-db&amp;autoOffsetReset=earliest"/>
     <unmarshal><json/></unmarshal>
-    <to uri="sql:INSERT INTO orders (id, customer, total) VALUES (:#id, :#customer, :#total) ON CONFLICT (id) DO NOTHING"/>
-    <log message="Saved order ${body[id]} of ${body[customer]}"/>
+    <filter>
+      <simple>${body[total]} &gt; 100</simple>
+      <to uri="sql:INSERT INTO orders (id, customer, total) VALUES (:#id, :#customer, :#total) ON CONFLICT (id) DO NOTHING"/>
+      <log message="Saved order ${body[id]} of ${body[customer]}"/>
+    </filter>
   </route>
 </camel>
 ----
@@ -224,10 +268,15 @@ YAML::
       steps:
         - unmarshal:
             json: {}
-        - to:
-            uri: sql:INSERT INTO orders (id, customer, total) VALUES (:#id, :#customer, :#total) ON CONFLICT (id) DO NOTHING
-        - log:
-            message: "Saved order ${body[id]} of ${body[customer]}"
+        - filter:
+            expression:
+              simple:
+                expression: "${body[total]} > 100"
+            steps:
+              - to:
+                  uri: sql:INSERT INTO orders (id, customer, total) VALUES (:#id, :#customer, :#total) ON CONFLICT (id) DO NOTHING
+              - log:
+                  message: "Saved order ${body[id]} of ${body[customer]}"
 ----
 ====
 
