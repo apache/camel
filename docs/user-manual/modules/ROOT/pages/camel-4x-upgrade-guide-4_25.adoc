@@ -4552,6 +4552,22 @@ that read the model that answered from `CamelIBMWatsonxAiModelId` must read `Cam
 The `chat`, `chatStreaming` and `deploymentChat` operations set the model that answered in
 `CamelIBMWatsonxAiResponseModelId` too.
 
+=== camel-iggy - pollingStrategy first and last apply only without a stored offset
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With `pollingStrategy=first` or `pollingStrategy=last`, an `iggy` consumer sent this strategy with each poll, so it
+routed the same messages without end, and never the messages in between. The option now says where a consumer group
+starts when the server has no offset stored for it, and the consumer then routes each message that follows:
+
+- `first` starts with the first message of each partition, the same as `next`, the default.
+- `last` starts with the last messages of each partition, at most `pollBatchSize`.
+
+A consumer group that has a stored offset continues after it. An earlier version has stored offsets too, so after the
+upgrade a group does not start from the first or last messages again. To read a topic again from its start, use a new
+`consumerGroupName`. To do so at each start of the route, for a topic with one partition, use `autoCommit=false` with
+`startingOffset=0`.
+
 === camel-iggy - sslContextParameters fails the endpoint
 
 [.upgrade-impact-breaking]#Breaking#
