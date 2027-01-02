@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="384" viewBox="0 0 760 384" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>A tool call passes three checks before the work is done. Who is calling: SPIFFE checks the identity, and a token that is not valid is refused. May they do this: allowedRoles or a policy, and a call that is denied never runs the tool and the model gets a short refusal. Does this action make sense: a guard decision, and your route decides what happens next, such as a human review queue. Below all of it, AI Observability answers what happened: one trace with the request, the agent, each tool call and each model call</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#c9190b"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- canvas -->
+  <rect x="0" y="0" width="760" height="384" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="760" height="40" rx="8" fill="#ffffff"/>
+  <rect x="0" y="32" width="760" height="8" fill="#ffffff"/>
+  <line x1="0" y1="40" x2="760" y2="40" stroke="#d2d2d2"/>
+  <text x="16" y="26" font-size="15" font-weight="600" fill="#151515">The checks on a tool call</text>
+  <rect x="16" y="82" width="82" height="60" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="57" y="107" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">Tool</text>
+  <text x="57" y="127" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">call</text>
+  <path d="M 98 112 L 121 112" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="122" y="60" width="150" height="104" rx="8" fill="#f2f0fc" stroke="#5e40be" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="197" y="97" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">Who is</text>
+  <text x="197" y="117" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">calling?</text>
+  <text x="197" y="137" font-size="14.5" fill="#6a6e73" text-anchor="middle">SPIFFE</text>
+  <path d="M 197 164 L 197 203" fill="none" stroke="#c9190b" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+  <text x="207" y="188" font-size="14.5" fill="#6a6e73">unknown</text>
+  <rect x="122" y="204" width="150" height="80" rx="8" fill="#fdf0ed" stroke="#c9190b" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="197" y="229" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">Refused</text>
+  <text x="197" y="249" font-size="14.5" fill="#6a6e73" text-anchor="middle">the token is</text>
+  <text x="197" y="269" font-size="14.5" fill="#6a6e73" text-anchor="middle">not valid</text>
+  <path d="M 272 112 L 295 112" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="296" y="60" width="150" height="104" rx="8" fill="#f2f0fc" stroke="#5e40be" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="371" y="87" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">May they</text>
+  <text x="371" y="107" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">do this?</text>
+  <text x="371" y="127" font-size="14.5" fill="#6a6e73" text-anchor="middle">roles or</text>
+  <text x="371" y="147" font-size="14.5" fill="#6a6e73" text-anchor="middle">a policy</text>
+  <path d="M 371 164 L 371 203" fill="none" stroke="#c9190b" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+  <text x="381" y="188" font-size="14.5" fill="#6a6e73">no</text>
+  <rect x="296" y="204" width="150" height="80" rx="8" fill="#fdf0ed" stroke="#c9190b" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="371" y="229" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">Refused</text>
+  <text x="371" y="249" font-size="14.5" fill="#6a6e73" text-anchor="middle">the model gets</text>
+  <text x="371" y="269" font-size="14.5" fill="#6a6e73" text-anchor="middle">a short refusal</text>
+  <path d="M 446 112 L 469 112" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="470" y="60" width="150" height="104" rx="8" fill="#f2f0fc" stroke="#5e40be" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="545" y="97" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">Does this action</text>
+  <text x="545" y="117" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">make sense?</text>
+  <text x="545" y="137" font-size="14.5" fill="#6a6e73" text-anchor="middle">guard decision</text>
+  <path d="M 545 164 L 545 203" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="555" y="188" font-size="14.5" fill="#6a6e73">no</text>
+  <rect x="470" y="204" width="150" height="80" rx="8" fill="#fff4e5" stroke="#f0ab00" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="545" y="229" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">Your route decides</text>
+  <text x="545" y="249" font-size="14.5" fill="#6a6e73" text-anchor="middle">such as a human</text>
+  <text x="545" y="269" font-size="14.5" fill="#6a6e73" text-anchor="middle">review queue</text>
+  <path d="M 620 112 L 643 112" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="644" y="70" width="100" height="84" rx="8" fill="#f3faf2" stroke="#3e8635" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="694" y="97" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">The work</text>
+  <text x="694" y="117" font-size="14.5" fill="#6a6e73" text-anchor="middle">such as</text>
+  <text x="694" y="137" font-size="14.5" fill="#6a6e73" text-anchor="middle">a refund</text>
+  <rect x="16" y="304" width="728" height="62" rx="8" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="380" y="330" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">What happened? AI Observability</text>
+  <text x="380" y="350" font-size="14.5" fill="#6a6e73" text-anchor="middle">one trace with the request, the agent, each tool call and each model call</text>
+</svg>

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="268" viewBox="0 0 760 268" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>A partition with the records 40 to 47. The route has committed up to record 42, and has processed up to record 45. After a restart or a rebalance, the consumer starts after the last commit, so the records 43, 44 and 45 are read again</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- canvas -->
+  <rect x="0" y="0" width="760" height="268" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="760" height="40" rx="8" fill="#ffffff"/>
+  <rect x="0" y="32" width="760" height="8" fill="#ffffff"/>
+  <line x1="0" y1="40" x2="760" y2="40" stroke="#d2d2d2"/>
+  <text x="16" y="26" font-size="15" font-weight="600" fill="#151515">Where the consumer starts after a restart or a rebalance</text>
+  <!-- partition -->
+  <rect x="16" y="112" width="84" height="44" rx="8" fill="#f3faf2" stroke="#3e8635" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="58" y="139" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle" font-family="'Red Hat Mono', Menlo, monospace">40</text>
+  <rect x="108" y="112" width="84" height="44" rx="8" fill="#f3faf2" stroke="#3e8635" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="150" y="139" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle" font-family="'Red Hat Mono', Menlo, monospace">41</text>
+  <rect x="200" y="112" width="84" height="44" rx="8" fill="#f3faf2" stroke="#3e8635" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="242" y="139" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle" font-family="'Red Hat Mono', Menlo, monospace">42</text>
+  <rect x="292" y="112" width="84" height="44" rx="8" fill="#fff4e5" stroke="#f0ab00" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="334" y="139" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle" font-family="'Red Hat Mono', Menlo, monospace">43</text>
+  <rect x="384" y="112" width="84" height="44" rx="8" fill="#fff4e5" stroke="#f0ab00" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="426" y="139" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle" font-family="'Red Hat Mono', Menlo, monospace">44</text>
+  <rect x="476" y="112" width="84" height="44" rx="8" fill="#fff4e5" stroke="#f0ab00" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="518" y="139" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle" font-family="'Red Hat Mono', Menlo, monospace">45</text>
+  <rect x="568" y="112" width="84" height="44" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="610" y="139" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle" font-family="'Red Hat Mono', Menlo, monospace">46</text>
+  <rect x="660" y="112" width="84" height="44" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="702" y="139" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle" font-family="'Red Hat Mono', Menlo, monospace">47</text>
+  <text x="242" y="72" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">Last commit</text>
+  <path d="M 242 80 L 242 111" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="518" y="72" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">Last processed</text>
+  <path d="M 518 80 L 518 111" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <!-- read again -->
+  <path d="M 518 156 L 518 196 L 334 196 L 334 157" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="426" y="186" font-size="14.5" fill="#151515" text-anchor="middle">starts here again</text>
+  <text x="16" y="182" font-size="14.5" fill="#1e4f18">Committed: not read again</text>
+  <text x="744" y="182" font-size="14.5" fill="#6a6e73" text-anchor="end">Not processed yet</text>
+  <rect x="232" y="210" width="388" height="40" rx="8" fill="#fff4e5" stroke="#f0ab00" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="426" y="235" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">43, 44 and 45 are processed again</text>
+</svg>

@@ -17,6 +17,8 @@ implementation can serve as the backing store for multiple Camel patterns:
 This means you can configure a single backend (e.g. Redis) and use it across all four patterns
 without duplicating configuration or managing separate repository instances.
 
+image::key-value-repository.svg["The Idempotent Consumer, the Aggregator, the Cache EIP and the State Store component all use the KeyValueRepository. The repository keeps the entries in one of twelve stores: memory, Caffeine, Ehcache, JCache, Hazelcast, Redis, Infinispan, JDBC, JPA, Cassandra, MongoDB or Kafka."]
+
 [summary="KeyValueRepository methods: get, put with TTL, delete, contains, keys, clear, size, putIfAbsent, replace; TTL Duration; default CAS not atomic",summary-hash=8110e8e6]
 == API
 
@@ -44,10 +46,11 @@ The `putIfAbsent`, `replace`, and `delete(key, expected)` methods have default i
 that are **not atomic**. Backends that support native atomic operations override these for
 better concurrency guarantees. The table in xref:next@components:eips:keyValueRepository.adoc#_available_backends[Choose a Store] says for which stores this is so.
 
-[summary="Memory by default; link to the page with the 12 stores: Caffeine, Ehcache, JCache, Hazelcast, Redis, Infinispan, JDBC, JPA, Cassandra, MongoDB, Kafka",summary-hash=5fe8e828]
+[summary="Memory by default; link to the page with the 12 stores: Caffeine, Ehcache, JCache, Hazelcast, Redis, Infinispan, JDBC, JPA, Cassandra, MongoDB, Kafka",summary-hash=626119d9]
 == Available Backends
 
-Without a bean of your own, Camel keeps the entries in memory.
+Without a bean of your own, the Aggregator, the Cache EIP and the State Store component keep the entries in memory. The
+Idempotent Consumer needs a repository: without one, Camel does not start.
 
 There are 11 other stores: Caffeine, Ehcache, JCache, Hazelcast, Redis, Infinispan, JDBC, JPA, Cassandra, MongoDB and
 Kafka. The page xref:next@components:eips:keyValueRepository.adoc[Key-Value Stores] compares them, and has the

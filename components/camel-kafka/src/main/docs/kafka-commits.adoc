@@ -3,7 +3,7 @@
 
 xref:ROOT:kafka-component.adoc[Back to Kafka Component]
 
-[summary="allowManualCommit and the CamelKafkaManualCommit header; sync or DefaultKafkaManualAsyncCommitFactory; rebalances; breakOnFirstError and CommitManager",summary-hash=0356c5a8]
+[summary="allowManualCommit and the CamelKafkaManualCommit header; sync or DefaultKafkaManualAsyncCommitFactory; rebalances; breakOnFirstError and CommitManager",summary-hash=87bc5d37]
 == Manual commits with the Kafka consumer
 
 By default, the Kafka consumer will use auto commit, where the offset will be committed automatically in the background using a given interval.
@@ -43,6 +43,10 @@ public void process(Exchange exchange) {
 ----
 
 TIP: The header name is `CamelKafkaManualCommit`.
+
+After a restart or a rebalance, the consumer starts again after the last record that the route committed:
+
+image::ROOT:kafka-commits.svg["A partition with the records 40 to 47. The route has committed up to record 42, and has processed up to record 45. After a restart or a rebalance, the consumer starts after the last commit, so the records 43, 44 and 45 are read again",760]
 
 The `KafkaManualCommit` will force a synchronous commit which will block until the commit is acknowledged on Kafka, or if it fails an exception is thrown.
 You can use an asynchronous commit as well by configuring the `KafkaManualCommitFactory` with the `DefaultKafkaManualAsyncCommitFactory` implementation.

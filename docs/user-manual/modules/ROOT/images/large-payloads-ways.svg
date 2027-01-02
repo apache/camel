@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="308" viewBox="0 0 760 308" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>Three ways to download a file of 600 MB with HTTP and write it to a file, with a Java heap of 160 MB. With the defaults, the whole body is kept in memory, and the application stops with an OutOfMemoryError. With spooling, the body is copied to a temporary file on disk: it works, and the body can be read many times. With stream caching off and disableStreamCache=true, the body goes straight through without a copy: it works, and the body can be read only once</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- canvas -->
+  <rect x="0" y="0" width="760" height="308" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="760" height="40" rx="8" fill="#ffffff"/>
+  <rect x="0" y="32" width="760" height="8" fill="#ffffff"/>
+  <line x1="0" y1="40" x2="760" y2="40" stroke="#d2d2d2"/>
+  <text x="16" y="26" font-size="15" font-weight="600" fill="#151515">Download a file of 600 MB with HTTP, with a Java heap of 160 MB</text>
+  <rect x="16" y="128" width="104" height="92" rx="8" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="68" y="169" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle" font-family="'Red Hat Mono', Menlo, monospace">big.bin</text>
+  <text x="68" y="189" font-size="14.5" fill="#6a6e73" text-anchor="middle">600 MB</text>
+  <path d="M 120 174 L 140 174" fill="none" stroke="#8a8d90" stroke-width="1.5"/>
+  <path d="M 140 90 L 140 258" fill="none" stroke="#8a8d90" stroke-width="1.5"/>
+  <path d="M 140 90 L 161 90" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="162" y="58" width="150" height="64" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="237" y="95" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">Defaults</text>
+  <path d="M 312 90 L 333 90" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="334" y="58" width="144" height="64" rx="8" fill="#fdf0ed" stroke="#c9190b" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="406" y="85" font-size="14.5" fill="#151515" text-anchor="middle">the whole body</text>
+  <text x="406" y="105" font-size="14.5" fill="#151515" text-anchor="middle">in memory</text>
+  <path d="M 478 90 L 499 90" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="500" y="58" width="244" height="64" rx="8" fill="#fdf0ed" stroke="#c9190b" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="622" y="95" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle" font-family="'Red Hat Mono', Menlo, monospace">OutOfMemoryError</text>
+  <path d="M 140 174 L 161 174" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="162" y="142" width="150" height="64" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="237" y="169" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">Spooling</text>
+  <text x="237" y="189" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">to disk</text>
+  <path d="M 312 174 L 333 174" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="334" y="142" width="144" height="64" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="406" y="169" font-size="14.5" fill="#151515" text-anchor="middle">a copy in a</text>
+  <text x="406" y="189" font-size="14.5" fill="#151515" text-anchor="middle">temporary file</text>
+  <path d="M 478 174 L 499 174" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="500" y="142" width="244" height="64" rx="8" fill="#f3faf2" stroke="#3e8635" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="622" y="169" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">It works</text>
+  <text x="622" y="189" font-size="14.5" fill="#6a6e73" text-anchor="middle">the body can be read many times</text>
+  <path d="M 140 258 L 161 258" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="162" y="226" width="150" height="64" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="237" y="253" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">Stream caching</text>
+  <text x="237" y="273" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">off</text>
+  <path d="M 312 258 L 333 258" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="334" y="226" width="144" height="64" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="406" y="253" font-size="14.5" fill="#151515" text-anchor="middle">straight through,</text>
+  <text x="406" y="273" font-size="14.5" fill="#151515" text-anchor="middle">no copy</text>
+  <path d="M 478 258 L 499 258" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="500" y="226" width="244" height="64" rx="8" fill="#f3faf2" stroke="#3e8635" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="622" y="253" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">It works</text>
+  <text x="622" y="273" font-size="14.5" fill="#6a6e73" text-anchor="middle">the body can be read only once</text>
+</svg>

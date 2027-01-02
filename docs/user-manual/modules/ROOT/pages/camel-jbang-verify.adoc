@@ -39,8 +39,12 @@ stop and a restart.
 A property that a route cannot break is not printed: GroupCompletes only for a route with an aggregator, NoDeadlock
 only for a route with a `seda` send that waits.
 
-[summary="Example report with a counterexample; the Route, Models, Assumed, Limits, Other settings lines; which files of a directory are read",summary-hash=e791eab2]
+[summary="Example report with a counterexample; the Route, Models, Assumed, Limits, Other settings lines; which files of a directory are read",summary-hash=da7d6441]
 == Checking routes
+
+In this example, `camel verify` finds how a crash can lose a message:
+
+image::camel-jbang-verify-lost-message.svg["How a message is lost in the example. Before the crash: the file f3 with body B is read, key B is stored, and the JVM crashes before http:costly-api-call is called. After the restart: f3 is read again, key B is stored already, so f3 is skipped as a duplicate, and it is moved to .camel. http:costly-api-call never gets B, and no error is logged."]
 
 [source,bash]
 ----

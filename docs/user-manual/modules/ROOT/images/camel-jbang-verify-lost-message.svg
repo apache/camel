@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="354" viewBox="0 0 760 354" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>How a message is lost in the example. Before the crash: the file f3 with body B is read, key B is stored, and the JVM crashes before http:costly-api-call is called. After the restart: f3 is read again, key B is stored already, so f3 is skipped as a duplicate, and it is moved to .camel. http:costly-api-call never gets B, and no error is logged</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#c9190b"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- canvas -->
+  <rect x="0" y="0" width="760" height="354" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="760" height="40" rx="8" fill="#ffffff"/>
+  <rect x="0" y="32" width="760" height="8" fill="#ffffff"/>
+  <line x1="0" y1="40" x2="760" y2="40" stroke="#d2d2d2"/>
+  <text x="16" y="26" font-size="15" font-weight="600" fill="#151515">How a crash loses a message</text>
+  <text x="16" y="66" font-size="14.5" font-weight="600" fill="#151515">Before the crash</text>
+  <rect x="16" y="78" width="216" height="60" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="124" y="103" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">f3 is read</text>
+  <text x="124" y="123" font-size="14.5" fill="#6a6e73" text-anchor="middle">its body is B</text>
+  <rect x="272" y="78" width="216" height="60" rx="8" fill="#f3faf2" stroke="#3e8635" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="380" y="103" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">Key B is stored</text>
+  <text x="380" y="123" font-size="14.5" fill="#6a6e73" text-anchor="middle">eager=true, the default</text>
+  <path d="M 232 108 L 271 108" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="528" y="78" width="216" height="60" rx="8" fill="#fdf0ed" stroke="#c9190b" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="636" y="103" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">The JVM crashes</text>
+  <text x="636" y="123" font-size="14.5" fill="#6a6e73" text-anchor="middle">before the API is called</text>
+  <path d="M 488 108 L 527 108" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 636 138 L 636 160 L 200 160 L 200 209" fill="none" stroke="#8a8d90" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <rect x="290" y="150" width="180" height="20" fill="#f5f6f7"/>
+  <text x="380" y="165" font-size="14.5" fill="#151515" text-anchor="middle">the application starts again</text>
+  <text x="16" y="198" font-size="14.5" font-weight="600" fill="#151515">After the restart</text>
+  <rect x="16" y="210" width="216" height="60" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="124" y="235" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">f3 is read again</text>
+  <text x="124" y="255" font-size="14.5" fill="#6a6e73" text-anchor="middle">it is still in the inbox</text>
+  <rect x="272" y="210" width="216" height="60" rx="8" fill="#fff4e5" stroke="#f0ab00" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="380" y="235" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">Key B is stored already</text>
+  <text x="380" y="255" font-size="14.5" fill="#6a6e73" text-anchor="middle">f3 is skipped as a duplicate</text>
+  <path d="M 232 240 L 271 240" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="528" y="210" width="216" height="60" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="636" y="235" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">f3 is moved to .camel</text>
+  <text x="636" y="255" font-size="14.5" fill="#6a6e73" text-anchor="middle">so it is not read again</text>
+  <path d="M 488 240 L 527 240" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 636 270 L 636 293" fill="none" stroke="#c9190b" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+  <rect x="16" y="294" width="728" height="42" rx="8" fill="#fdf0ed" stroke="#c9190b" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="380" y="320" font-size="14.5" font-weight="600" fill="#151515" text-anchor="middle">http:costly-api-call never gets B, and no error is logged</text>
+</svg>

@@ -15,10 +15,12 @@ It can have:
 * xref:components:eips:transactional-client.adoc[transacted]
 
 [[_route_configuration_with_endpoint_dsl]]
-[summary="A route configuration without an id for all routes and one with the id retryError for the routes that select it; Java, XML and YAML",summary-hash=011596fc]
+[summary="A route configuration without an id for all routes and one with the id retryError for the routes that select it; Java, XML and YAML",summary-hash=dcc7682a]
 == [[_default_route_configurations]][[_assigning_route_configurations_to_routes]][[_route_configuration_builder_in_java_dsl]][[_route_configuration_in_xml]][[_route_configuration_in_yaml]][[_route_configuration_with_error_handler]][[_adding_route_configurations_to_camelcontext]]Example
 
 The first configuration has no id: it is the _default_, for all routes that do not select one. The second one has the id `retryError`:
+
+image::route-configuration.svg["Two route configurations and two routes. The configuration without an id is the default: the route cheese does not select a configuration, so it gets the default one and logs the error. The configuration with the id retryError is for the routes that select it: the route beer has routeConfigurationId retryError, so it tries five more times and then fails."]
 
 [tabs]
 ====

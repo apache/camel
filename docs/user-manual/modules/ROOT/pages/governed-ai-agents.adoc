@@ -32,6 +32,8 @@ every LLM call
 All of it runs in-process, in the Camel application, with no extra gateway. The components are Preview, so details
 may still change.
 
+image::governed-ai-agents-checks.svg["A tool call passes three checks before the work is done. Who is calling: SPIFFE checks the identity, and a token that is not valid is refused. May they do this: allowedRoles or a policy, and a call that is denied never runs the tool and the model gets a short refusal. Does this action make sense: a guard decision, and your route decides what happens next, such as a human review queue. Below all of it, AI Observability answers what happened: one trace with the request, the agent, each tool call and each model call."]
+
 How the routes are offered to the agents in the first place, over MCP or A2A, is on
 xref:exposing-routes-to-ai-agents.adoc[Exposing Routes to AI Agents]. This page is about the checks on each call.
 
