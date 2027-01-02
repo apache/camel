@@ -3,7 +3,7 @@
 
 xref:ROOT:openai-component.adoc[Back to OpenAI Component]
 
-[summary="baseUrl and apiKey for OpenAI, OpenRouter, Ollama, LM Studio, vLLM; use 127.0.0.1 not localhost for local servers (IPv6 fallback)",summary-hash=843eceea]
+[summary="baseUrl and apiKey for OpenAI, OpenRouter, Ollama, LM Studio, vLLM; use 127.0.0.1 not localhost for local servers (IPv6 fallback)",summary-hash=785fd721]
 == OpenAI-Compatible Providers
 
 Because the component speaks the OpenAI API, you do not need a separate component to use third-party
@@ -18,6 +18,7 @@ Authentication requirements and minor API variations differ between providers.
 | Provider | `baseUrl` | Notes
 
 | OpenAI | `https://api.openai.com/v1` | Default; `baseUrl` can be omitted
+| Azure OpenAI | `https://NAME.openai.azure.com/openai/v1` | The model is the name of your deployment. Set `apiKey`, or `oauthProfile` for Entra ID, see xref:ROOT:openai-component.adoc#_oauth_authentication[OAuth]
 | OpenRouter | `https://openrouter.ai/api/v1` | Multi-model gateway with provider routing and fallbacks
 | Ollama | `http://127.0.0.1:11434/v1` | Local LLM server
 | LM Studio | `http://127.0.0.1:1234/v1` | Local model runner
@@ -171,7 +172,7 @@ On Apple Silicon, the `vllm-mlx` variant uses Apple's MLX framework and runs the
 vllm-mlx serve mlx-community/Qwen2.5-7B-Instruct-4bit --port 8000
 ----
 
-[summary="baseUrl https://openrouter.ai/api/v1, apiKey and a cross-provider model id such as anthropic/claude-sonnet; Java, XML and YAML",summary-hash=e994c152]
+[summary="baseUrl https://openrouter.ai/api/v1, apiKey and a cross-provider model id such as anthropic/claude-sonnet-5.6; Java, XML and YAML",summary-hash=03d391d6]
 === OpenRouter
 
 https://openrouter.ai[OpenRouter] is an OpenAI-compatible gateway that routes requests across many
@@ -186,7 +187,7 @@ Java::
 from("direct:chat")
     .to("openai:chat-completion?baseUrl=https://openrouter.ai/api/v1"
         + "&apiKey={{openrouter.api.key}}"
-        + "&model=anthropic/claude-sonnet-4-20250514");
+        + "&model=anthropic/claude-sonnet-5.6");
 ----
 
 XML::
@@ -195,7 +196,7 @@ XML::
 ----
 <route>
   <from uri="direct:chat"/>
-  <to uri="openai:chat-completion?baseUrl=https://openrouter.ai/api/v1&amp;apiKey={{openrouter.api.key}}&amp;model=anthropic/claude-sonnet-4-20250514"/>
+  <to uri="openai:chat-completion?baseUrl=https://openrouter.ai/api/v1&amp;apiKey={{openrouter.api.key}}&amp;model=anthropic/claude-sonnet-5.6"/>
 </route>
 ----
 
@@ -212,11 +213,11 @@ YAML::
             parameters:
               baseUrl: https://openrouter.ai/api/v1
               apiKey: "{{openrouter.api.key}}"
-              model: anthropic/claude-sonnet-4-20250514
+              model: anthropic/claude-sonnet-5.6
 ----
 ====
 
-[summary="additionalBodyProperty.provider JSON for routing order and allow_fallbacks; HTTP-Referer and X-Title headers cannot be set",summary-hash=62f48acd]
+[summary="additionalBodyProperty.provider JSON for routing order and allow_fallbacks; HTTP-Referer and X-Title headers with additionalHeader",summary-hash=3413846d]
 ==== Provider Routing
 
 OpenRouter accepts a `provider` object in the request body to control routing order and fallbacks.
@@ -231,17 +232,11 @@ steps:
       parameters:
         baseUrl: https://openrouter.ai/api/v1
         apiKey: "{{openrouter.api.key}}"
-        model: anthropic/claude-sonnet-4-20250514
+        model: anthropic/claude-sonnet-5.6
         additionalBodyProperty.provider: '{"order":["anthropic","google"],"allow_fallbacks":false}'
 ----
 
-[NOTE]
-====
-OpenRouter's optional attribution headers (`HTTP-Referer` and `X-Title`, which identify your app on
-the OpenRouter rankings) are sent as HTTP request headers, not body properties. The component does not
-currently expose a way to set custom HTTP request headers, so they cannot be configured today. They
-are optional and do not affect chat completions.
-====
+To show the name of your application in the rankings of OpenRouter, send its optional HTTP headers with `additionalHeader.X-Title=My Application` and `additionalHeader.HTTP-Referer=https://example.com`.
 
 [summary="maxTokens sent as max_completion_tokens; older Ollama reads only max_tokens, so add additionalBodyProperty.max_tokens; CamelOpenAIMaxTokens",summary-hash=61a4819a]
 === Limiting the Answer Length

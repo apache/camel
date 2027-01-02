@@ -36,6 +36,7 @@
 *** xref:openai-component.adoc[OpenAI]
 **** xref:others:openai-batch.adoc[Batch API Operations]
 **** xref:others:openai-providers.adoc[Compatible Providers]
+**** xref:others:openai-decisions.adoc[Decisions]
 **** xref:others:openai-operations.adoc[Embeddings, Moderation, Audio and Image Operations]
 **** xref:others:openai-mcp.adoc[MCP Tool Calling]
 **** xref:others:openai-responses.adoc[Responses API Operation]

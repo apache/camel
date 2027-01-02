@@ -87,6 +87,8 @@ class DocPagesExamplesTest {
             "camel-jbang-launcher-install.adoc", List.of("camel self-update"),
             // an option of the Spring Boot starter only
             "google-secret-manager-component.adoc", List.of("early-resolve-properties"),
+            // the expression is in a file of the reader
+            "openai-component.adoc", List.of("resource:classpath:prompts/reply.txt"),
             // an argument file
             "camel-jbang-tips.adoc", List.of("camel @run.txt"));
 
