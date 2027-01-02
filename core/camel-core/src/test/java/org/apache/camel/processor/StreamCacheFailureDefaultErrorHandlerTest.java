@@ -36,6 +36,7 @@ import org.apache.camel.Route;
 import org.apache.camel.StreamCache;
 import org.apache.camel.StreamCacheException;
 import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.model.RouteDefinition;
 import org.apache.camel.support.RoutePolicySupport;
 import org.apache.camel.support.processor.DelegateAsyncProcessor;
 import org.junit.jupiter.api.Test;
@@ -222,6 +223,104 @@ public class StreamCacheFailureDefaultErrorHandlerTest extends ContextTestSuppor
         assertEquals("callsDlc", out.getProperty(Exchange.FAILURE_ROUTE_ID));
     }
 
+    @Test
+    public void testDoTry() {
+        Exchange out = template.request("direct:doTry", e -> e.getIn().setBody("Hello"));
+
+        assertNull(out.getException());
+        assertEquals(List.of("before", "catch", "finally", "after"), steps);
+    }
+
+    @Test
+    public void testDoTryWithSeveralSteps() {
+        Exchange out = template.request("direct:doTrySteps", e -> e.getIn().setBody("Hello"));
+
+        assertNull(out.getException());
+        assertEquals(List.of("before", "catch"), steps);
+    }
+
+    @Test
+    public void testDoTryFailureInsideTheBlock() {
+        Exchange out = template.request("direct:doTryInside", e -> e.getIn().setBody("Hello"));
+
+        assertNull(out.getException());
+        assertEquals(List.of("one", "catch"), steps);
+    }
+
+    @Test
+    public void testNestedDoTry() {
+        // the inner doTry has no matching doCatch, so its doFinally runs, and then the doCatch of the outer doTry
+        Exchange out = template.request("direct:doTryNested", e -> e.getIn().setBody("Hello"));
+
+        assertNull(out.getException());
+        assertEquals(List.of("before", "innerFinally", "outerCatch"), steps);
+    }
+
+    @Test
+    public void testDoTryWithMulticast() {
+        Exchange out = template.request("direct:doTryMulticast", e -> e.getIn().setBody("Hello"));
+
+        assertNull(out.getException());
+        assertEquals(List.of("before", "catch"), steps);
+    }
+
+    @Test
+    public void testNewFailureInsideDoCatch() {
+        Exchange out = template.request("direct:doCatchFails", e -> e.getIn().setBody("Hello"));
+
+        assertInstanceOf(StreamCacheException.class, out.getException());
+        assertEquals(List.of("one", "catch", "finally"), steps);
+    }
+
+    @Test
+    public void testDoFinallyRunsWhenItsBodyCannotBeCached() {
+        // the failure is at the doFinally itself, as the last step in the doTry sets the body
+        Exchange out = template.request("direct:doFinally", e -> e.getIn().setBody("Hello"));
+
+        assertInstanceOf(StreamCacheException.class, out.getException());
+        assertEquals(List.of("one", "finally"), steps);
+    }
+
+    @Test
+    public void testNoErrorHandler() {
+        Exchange out = template.request("direct:noErrorHandler", e -> e.getIn().setBody("Hello"));
+
+        assertInstanceOf(StreamCacheException.class, out.getException());
+        assertEquals(List.of("before"), steps);
+    }
+
+    @Test
+    public void testNoErrorHandlerOnCompletionStillRunsWhenFirstStepFails() {
+        Exchange out = template.request("direct:noErrorHandlerPolicy", e -> e.getIn().setBody("Hello"));
+
+        assertInstanceOf(StreamCacheException.class, out.getException());
+        assertEquals(List.of("onCompletion"), steps);
+    }
+
+    @Test
+    public void testNoErrorHandlerOnCompletionBeforeConsumerStillRuns() {
+        Exchange out = template.request("direct:noErrorHandlerBeforeConsumer", e -> e.getIn().setBody("Hello"));
+
+        assertInstanceOf(StreamCacheException.class, out.getException());
+        assertEquals(List.of("before", "onCompletion"), steps);
+    }
+
+    @Test
+    public void testNoErrorHandlerLetsTheCallerHandleTheFailure() {
+        Exchange out = template.request("direct:callsNoErrorHandler", e -> e.getIn().setBody("Hello"));
+
+        assertNull(out.getException());
+        assertEquals(List.of("before", "onException"), steps);
+    }
+
+    @Test
+    public void testNotInheritErrorHandler() {
+        Exchange out = template.request("direct:notInherit", e -> e.getIn().setBody("Hello"));
+
+        assertInstanceOf(StreamCacheException.class, out.getException());
+        assertEquals(List.of("before"), steps);
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
@@ -286,8 +385,132 @@ public class StreamCacheFailureDefaultErrorHandlerTest extends ContextTestSuppor
                 from("direct:withDlc").errorHandler(deadLetterChannel("direct:dead"))
                         .process(e -> steps.add("withDlc"));
                 from("direct:dead").process(e -> steps.add("dead"));
+
+                from("direct:doTry")
+                        .process(e -> steps.add("before"))
+                        .process(e -> e.getMessage().setBody(notWellFormed()))
+                        .doTry()
+                            .process(e -> steps.add("try"))
+                        .doCatch(StreamCacheException.class)
+                            .process(e -> recover("catch", e))
+                        .doFinally()
+                            .process(e -> steps.add("finally"))
+                        .end()
+                        .process(e -> steps.add("after"));
+
+                from("direct:doTrySteps")
+                        .process(e -> steps.add("before"))
+                        .process(e -> e.getMessage().setBody(new BrokenInputStream()))
+                        .doTry()
+                            .process(e -> steps.add("try1"))
+                            .process(e -> steps.add("try2"))
+                        .doCatch(StreamCacheException.class)
+                            .process(e -> recover("catch", e))
+                        .end();
+
+                from("direct:doTryInside")
+                        .doTry()
+                        .process(e -> {
+                            steps.add("one");
+                            e.getMessage().setBody(notWellFormed());
+                        })
+                        .process(e -> steps.add("two"))
+                        .doCatch(StreamCacheException.class)
+                        .process(e -> recover("catch", e))
+                        .end();
+
+                from("direct:doTryNested")
+                        .process(e -> steps.add("before"))
+                        .process(e -> e.getMessage().setBody(notWellFormed()))
+                        .doTry()
+                            .doTry()
+                                .process(e -> steps.add("try"))
+                            .doCatch(IllegalStateException.class)
+                                .process(e -> steps.add("innerCatch"))
+                            .doFinally()
+                                .process(e -> steps.add("innerFinally"))
+                            .end()
+                            .process(e -> steps.add("afterInner"))
+                        .endDoTry()
+                        .doCatch(StreamCacheException.class)
+                            .process(e -> recover("outerCatch", e))
+                        .end();
+
+                from("direct:doTryMulticast")
+                        .process(e -> steps.add("before"))
+                        .process(e -> e.getMessage().setBody(notWellFormed()))
+                        .doTry()
+                            .multicast()
+                                .process(e -> steps.add("branch1"))
+                                .process(e -> steps.add("branch2"))
+                            .end()
+                        .endDoTry()
+                        .doCatch(StreamCacheException.class)
+                            .process(e -> recover("catch", e))
+                        .end();
+
+                from("direct:doCatchFails")
+                        .doTry()
+                        .process(e -> steps.add("one"))
+                        .throwException(new IllegalStateException("Forced"))
+                        .doCatch(IllegalStateException.class)
+                        .process(e -> {
+                            steps.add("catch");
+                            e.getMessage().setBody(notWellFormed());
+                        })
+                        .process(e -> steps.add("catch2"))
+                        .doFinally()
+                        .process(e -> steps.add("finally"))
+                        .end();
+
+                from("direct:doFinally")
+                        .doTry()
+                        .process(e -> {
+                            steps.add("one");
+                            e.getMessage().setBody(notWellFormed());
+                        })
+                        .doFinally()
+                        .process(e -> steps.add("finally"))
+                        .end()
+                        .process(e -> steps.add("after"));
+
+                from("direct:noErrorHandler").errorHandler(noErrorHandler())
+                        .process(e -> steps.add("before"))
+                        .process(e -> e.getMessage().setBody(notWellFormed()))
+                        .process(e -> steps.add("after"));
+
+                from("direct:noErrorHandlerPolicy").errorHandler(noErrorHandler())
+                        .routePolicy(notWellFormedBodyPolicy())
+                        .onCompletion().onFailureOnly().process(e -> steps.add("onCompletion")).end()
+                        .process(e -> steps.add("one"));
+
+                from("direct:noErrorHandlerBeforeConsumer").errorHandler(noErrorHandler())
+                        .onCompletion().modeBeforeConsumer().onFailureOnly()
+                            .process(e -> steps.add("onCompletion"))
+                        .end()
+                        .process(e -> steps.add("before"))
+                        .process(e -> e.getMessage().setBody(notWellFormed()))
+                        .process(e -> steps.add("after"));
+
+                from("direct:callsNoErrorHandler")
+                        .onException(StreamCacheException.class).handled(true)
+                            .process(e -> recover("onException", e))
+                        .end()
+                        .to("direct:noErrorHandler");
+
+                RouteDefinition notInherit = from("direct:notInherit")
+                        .process(e -> steps.add("before"))
+                        .process(e -> e.getMessage().setBody(notWellFormed()))
+                        .process(e -> steps.add("after"));
+                notInherit.getOutputs().get(2).setInheritErrorHandler("false");
             }
         };
+    }
+
+    private void recover(String step, Exchange exchange) {
+        steps.add(step);
+        // replace the body that cannot be read
+        exchange.getMessage().setBody("recovered");
     }
 
     private static RoutePolicySupport notWellFormedBodyPolicy() {

@@ -53,7 +53,6 @@ import org.apache.camel.spi.IdAware;
 import org.apache.camel.spi.ReactiveExecutor;
 import org.apache.camel.spi.ShutdownPrepared;
 import org.apache.camel.spi.ShutdownStrategy;
-import org.apache.camel.spi.WrapAwareProcessor;
 import org.apache.camel.support.AsyncCallbackToCompletableFutureAdapter;
 import org.apache.camel.support.AsyncProcessorConverterHelper;
 import org.apache.camel.support.CamelContextHelper;
@@ -62,7 +61,6 @@ import org.apache.camel.support.ExchangeHelper;
 import org.apache.camel.support.MessageHelper;
 import org.apache.camel.support.PluginHelper;
 import org.apache.camel.support.StepHelper;
-import org.apache.camel.support.processor.DelegateAsyncProcessor;
 import org.apache.camel.support.service.ServiceHelper;
 import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.util.StopWatch;
@@ -2637,23 +2635,6 @@ public abstract class RedeliveryErrorHandler extends ErrorHandlerSupport
         LOG.trace("Using TaskFactory: {}", taskFactory);
 
         ServiceHelper.startService(taskFactory, output, outputAsync, deadLetter);
-    }
-
-    /**
-     * The onCompletion that the output is, also when it is wrapped (such as by an interceptor), or null.
-     */
-    private static OnCompletionProcessor findOnCompletion(Processor output) {
-        Processor target = output;
-        while (target != null && !(target instanceof OnCompletionProcessor)) {
-            if (target instanceof WrapAwareProcessor wrap) {
-                target = wrap.getWrapped();
-            } else if (target instanceof DelegateAsyncProcessor delegate) {
-                target = delegate.getProcessor();
-            } else {
-                target = null;
-            }
-        }
-        return (OnCompletionProcessor) target;
     }
 
     @Override

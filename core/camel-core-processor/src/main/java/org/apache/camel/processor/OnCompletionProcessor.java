@@ -339,6 +339,8 @@ public class OnCompletionProcessor extends BaseProcessorSupport
         Exception cause = exchange.getException();
         if (cause != null) {
             exchange.setException(null);
+            // not stored yet when there is no error handler
+            exchange.setProperty(ExchangePropertyKey.EXCEPTION_CAUGHT, cause);
         }
 
         try {
@@ -521,6 +523,8 @@ public class OnCompletionProcessor extends BaseProcessorSupport
                 // must remove exception otherwise onFailure routing will fail as well
                 // the caused exception is stored as a property (Exchange.EXCEPTION_CAUGHT) on the exchange
                 copy.setException(null);
+                // not stored yet when there is no error handler
+                copy.setProperty(ExchangePropertyKey.EXCEPTION_CAUGHT, original);
             }
 
             if (executorService != null) {
