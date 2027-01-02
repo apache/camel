@@ -40,10 +40,14 @@ import org.apache.camel.spi.annotations.RoutesLoader;
 import org.apache.camel.support.RoutesBuilderLoaderSupport;
 import org.apache.camel.xml.in.ModelParser;
 import org.apache.camel.xml.io.XmlPullParserException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /** Parses standalone semantic declarations or declarations alongside XML routes. */
 @RoutesLoader("semantic.xml")
 public class SemanticXmlRoutesBuilderLoader extends RoutesBuilderLoaderSupport {
+    private static final Logger LOG = LoggerFactory.getLogger(SemanticXmlRoutesBuilderLoader.class);
+
     static final String NAMESPACE = "http://camel.apache.org/schema/semantic";
     private static final Set<String> NAMESPACES = Set.of("", NAMESPACE,
             "http://camel.apache.org/schema/xml-io", "http://camel.apache.org/schema/spring");
@@ -80,8 +84,9 @@ public class SemanticXmlRoutesBuilderLoader extends RoutesBuilderLoaderSupport {
         factory.setNamespaceAware(true);
         factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
         factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
-        factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
-        factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
+        // no DOCTYPE is allowed and nothing is validated, so these only add to that: Apache Xerces does not know them
+        trySetAttribute(factory, XMLConstants.ACCESS_EXTERNAL_DTD);
+        trySetAttribute(factory, XMLConstants.ACCESS_EXTERNAL_SCHEMA);
         Element root;
         try (InputStream stream = resource.getInputStream()) {
             root = factory.newDocumentBuilder().parse(stream).getDocumentElement();
@@ -118,6 +123,14 @@ public class SemanticXmlRoutesBuilderLoader extends RoutesBuilderLoaderSupport {
         // Parse the complete document and validate every evaluation before publishing any definitions.
         evaluations.register();
         return routes;
+    }
+
+    private static void trySetAttribute(DocumentBuilderFactory factory, String name) {
+        try {
+            factory.setAttribute(name, "");
+        } catch (IllegalArgumentException e) {
+            LOG.debug("The XML parser {} does not support {}. This is ignored.", factory.getClass().getName(), name);
+        }
     }
 
     private static final class SemanticModelParser extends ModelParser {
