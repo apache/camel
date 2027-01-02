@@ -220,7 +220,8 @@ public class GoogleSecretManagerPropertiesFunction extends ServiceSupport implem
                 JsonNode actualObj = MAPPER.readTree(returnValue);
                 JsonNode field = actualObj.get(subkey);
                 if (ObjectHelper.isNotEmpty(field)) {
-                    returnValue = field.stringValue(null);
+                    // a number or a boolean is read as its text, such as a port, and an object or a list as its JSON
+                    returnValue = field.isString() || field.isNull() ? field.stringValue(null) : field.toString();
                 } else {
                     returnValue = null;
                 }
