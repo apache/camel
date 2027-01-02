@@ -16,7 +16,9 @@
  */
 package org.apache.camel.component.hibernate;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import javax.sql.DataSource;
@@ -26,6 +28,7 @@ import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.annotations.Component;
 import org.apache.camel.support.DefaultComponent;
+import org.apache.camel.support.ObjectHelper;
 import org.hibernate.SessionFactory;
 import org.hibernate.boot.MetadataSources;
 import org.hibernate.boot.registry.StandardServiceRegistry;
@@ -50,7 +53,9 @@ public class HibernateComponent extends DefaultComponent {
                             + " jakarta.persistence.nonJtaDataSource.")
     private Object dataSource;
 
-    private Class<?>[] entityClasses;
+    @Metadata(description = "The entity classes that the component registers when it bootstraps the SessionFactory: the"
+                            + " class names separated by commas, or an array of classes.")
+    private Object entityClasses;
 
     @Metadata(description = "The schema management action (hibernate.hbm2ddl.auto) when the component bootstraps the"
                             + " SessionFactory. The default none leaves the schema as it is.",
@@ -180,8 +185,9 @@ public class HibernateComponent extends DefaultComponent {
             MetadataSources metadataSources = new MetadataSources(serviceRegistry);
 
             // Register explicit entity classes
-            if (entityClasses != null) {
-                for (Class<?> clazz : entityClasses) {
+            Class<?>[] classes = getEntityClasses();
+            if (classes != null) {
+                for (Class<?> clazz : classes) {
                     metadataSources.addAnnotatedClass(clazz);
                 }
             }
@@ -245,13 +251,40 @@ public class HibernateComponent extends DefaultComponent {
         this.dataSource = dataSource;
     }
 
-    @Metadata(skip = true)
     public Class<?>[] getEntityClasses() {
-        return entityClasses;
+        if (entityClasses == null || entityClasses instanceof Class<?>[]) {
+            return (Class<?>[]) entityClasses;
+        }
+        List<Class<?>> answer = new ArrayList<>();
+        // the names are separated by commas, or are the elements of an array or a collection
+        for (Object element : ObjectHelper.createIterable(entityClasses)) {
+            if (element instanceof Class<?> clazz) {
+                answer.add(clazz);
+            } else if (element != null && !element.toString().isBlank()) {
+                try {
+                    answer.add(getCamelContext().getClassResolver().resolveMandatoryClass(element.toString().trim()));
+                } catch (ClassNotFoundException e) {
+                    throw new IllegalArgumentException(
+                            "Entity class '" + element.toString().trim() + "' in entityClasses could not be found.", e);
+                }
+            }
+        }
+        return answer.toArray(new Class<?>[0]);
     }
 
-    @Metadata(skip = true)
+    /**
+     * The entity classes that the component registers when it bootstraps the SessionFactory: the class names separated
+     * by commas, or an array of classes.
+     */
     public void setEntityClasses(Class<?>[] entityClasses) {
+        this.entityClasses = entityClasses;
+    }
+
+    /**
+     * The entity classes that the component registers when it bootstraps the SessionFactory: the class names separated
+     * by commas, or an array of classes.
+     */
+    public void setEntityClasses(Object entityClasses) {
         this.entityClasses = entityClasses;
     }
 
