@@ -10,46 +10,103 @@
 :category: cache,clustering
 //Manually maintained attributes
 :group: Ignite
-:infra: ignite
 
-The Ignite ID Generator endpoint is one of camel-ignite endpoints that allow you to interact with https://apacheignite.readme.io/docs/id-generator[Ignite Atomic Sequences and ID Generators].
-
-`ADD_AND_GET` and `GET_AND_ADD` add the number in the body to the sequence, and fail without a body.
-The other operations do not use the body.
-The operation is the `operation` option, or the `CamelIgniteIdGenOperation` header; without either, the producer fails.
+Count up over all copies of your application with https://ignite.apache.org/docs/ignite2/latest/data-structures/id-generator[Ignite], so that no number comes twice.
 
 include::partial$component-facts.adoc[]
 
-include::partial$component-options-links.adoc[]
+[summary="INCREMENT_AND_GET with initialValue=1000 gives the next number of the sequence orderIds",summary-hash=2308ca3f]
+== [[_usage]]Example
 
-[summary="An Ignite node via ignite-configuration in application.properties, --add-opens; YAML INCREMENT_AND_GET on a sequence with initialValue",summary-hash=8dd39d7d]
-== Usage
+Each order gets a number, and the first one is 1001:
 
-The component needs an Ignite node: xref:ignite-summary.adoc[Ignite] describes the ways to give it one.
-A node of its own with the default configuration takes one line in `application.properties`.
-Ignite also needs the `--add-opens` JVM options that its documentation lists.
-
-[source,properties]
+[tabs]
+====
+Java::
++
+[source,java]
 ----
-camel.component.ignite-idgen.ignite-configuration = #class:org.apache.ignite.configuration.IgniteConfiguration
+from("platform-http:/orders?httpMethodRestrict=POST")
+    .to("ignite-idgen:orderIds?operation=INCREMENT_AND_GET"
+        + "&initialValue=1000")
+    .setBody(simple("Your order has the number ${body}"));
 ----
 
-Each `INCREMENT_AND_GET` returns the next number of the `orderIds` sequence, which starts after its `initialValue`:
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="platform-http:/orders?httpMethodRestrict=POST"/>
+  <to uri="ignite-idgen:orderIds?operation=INCREMENT_AND_GET&amp;
+           initialValue=1000"/>
+  <setBody>
+    <simple>Your order has the number ${body}</simple>
+  </setBody>
+</route>
+----
 
+YAML::
++
 [source,yaml]
 ----
 - route:
     from:
-      uri: direct:nextOrderId
+      uri: platform-http:/orders
+      parameters:
+        httpMethodRestrict: POST
       steps:
         - to:
             uri: ignite-idgen:orderIds
             parameters:
               operation: INCREMENT_AND_GET
               initialValue: 1000
-        - log:
-            message: "Order id: ${body}"
+        - setBody:
+            expression:
+              simple:
+                expression: "Your order has the number ${body}"
 ----
+====
+
+[source,properties]
+----
+camel.component.ignite-idgen.ignite-configuration = #class:org.apache.ignite.configuration.IgniteConfiguration
+----
+
+This starts an Ignite node inside your application. Java needs some options for it, see xref:ignite-summary.adoc#_start_ignite[Start Ignite]. To use several Ignite components, xref:ignite-summary.adoc#_one_node_for_several_components[share one node].
+
+CAUTION: The numbers are not without gaps, and a later number can be lower. Each node takes 1,000 numbers at once, as this is faster. With `batchSize=1`, a node asks for each number. When all nodes have stopped, the sequence begins again, unless Ignite stores its data on disk.
+
+[summary="Table of the operations GET, INCREMENT_AND_GET, GET_AND_INCREMENT, ADD_AND_GET, GET_AND_ADD",summary-hash=1e8b6f6d]
+== Operations
+
+[cols="2,5",options="header"]
+|===
+| operation | What you get
+
+| `INCREMENT_AND_GET`
+| The next number
+
+| `GET_AND_INCREMENT`
+| The number now, and then it goes one up
+
+| `ADD_AND_GET`, `GET_AND_ADD`
+| The same, but it goes up by the number in the body
+
+| `GET`
+| The number now
+|===
+
+The header `CamelIgniteIdGenOperation` can choose the operation for each message. Without it and without the option, the route fails.
+
+[summary="ignite-idgen:name with options; the tables of component and endpoint options and headers",summary-hash=63946768]
+== URI format
+
+----
+ignite-idgen:name[?options]
+----
+
+include::partial$component-options-links.adoc[]
 
 // component options: START
 include::partial$component-configure-options.adoc[]

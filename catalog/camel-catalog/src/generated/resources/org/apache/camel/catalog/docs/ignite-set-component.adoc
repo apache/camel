@@ -10,49 +10,142 @@
 :category: cache,clustering
 //Manually maintained attributes
 :group: Ignite
-:infra: ignite
 
-The Ignite Sets endpoint is one of camel-ignite endpoints that allows you to interact with https://apacheignite.readme.io/docs/queue-and-set[Ignite Set data structures].
-
-`ADD`, `CONTAINS`, `REMOVE` and `RETAIN_ALL` use the body as the element, and fail without a body.
-The operation is the `operation` option, or the `CamelIgniteSetsOperation` header; without either, the producer fails.
+A set that all copies of your application share, in the memory of https://ignite.apache.org/docs/ignite2/latest/data-structures/queue-and-set[Ignite]. Each element is in it only once.
 
 include::partial$component-facts.adoc[]
 
-include::partial$component-options-links.adoc[]
+[summary="ADD gives true when the element is new, false when it was there; filter on the body",summary-hash=f7f9bf78]
+== [[_usage]]Example
 
-[summary="Ignite node via ignite-configuration in application.properties, --add-opens; YAML route with operation ADD then SIZE on a set",summary-hash=a92df3f6]
-== Usage
+Greet each visitor only the first time, no matter which copy of the application they come to:
 
-The component needs an Ignite node: xref:ignite-summary.adoc[Ignite] describes the ways to give it one.
-A node of its own with the default configuration takes one line in `application.properties`.
-Ignite also needs the `--add-opens` JVM options that its documentation lists.
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("platform-http:/hello/{name}")
+    .setBody(simple("${header.name}"))
+    .to("ignite-set:visitors?operation=ADD")
+    .choice()
+        .when(simple("${body} == true"))
+            .setBody(simple("Welcome, ${header.name}"))
+        .otherwise()
+            .setBody(simple("Welcome back, ${header.name}"))
+    .end();
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="platform-http:/hello/{name}"/>
+  <setBody>
+    <simple>${header.name}</simple>
+  </setBody>
+  <to uri="ignite-set:visitors?operation=ADD"/>
+  <choice>
+    <when>
+      <simple>${body} == true</simple>
+      <setBody>
+        <simple>Welcome, ${header.name}</simple>
+      </setBody>
+    </when>
+    <otherwise>
+      <setBody>
+        <simple>Welcome back, ${header.name}</simple>
+      </setBody>
+    </otherwise>
+  </choice>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: platform-http:/hello/{name}
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "${header.name}"
+        - to:
+            uri: ignite-set:visitors
+            parameters:
+              operation: ADD
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${body} == true"
+                steps:
+                  - setBody:
+                      expression:
+                        simple:
+                          expression: "Welcome, ${header.name}"
+            otherwise:
+              steps:
+                - setBody:
+                    expression:
+                      simple:
+                        expression: "Welcome back, ${header.name}"
+----
+====
 
 [source,properties]
 ----
 camel.component.ignite-set.ignite-configuration = #class:org.apache.ignite.configuration.IgniteConfiguration
 ----
 
-`ADD` adds the body to the set, and sets the body to `true` when the item was not in the set yet.
-`SIZE` then sets the number of items as the body:
+This starts an Ignite node inside your application. Java needs some options for it, see xref:ignite-summary.adoc#_start_ignite[Start Ignite]. To use several Ignite components, xref:ignite-summary.adoc#_one_node_for_several_components[share one node].
 
-[source,yaml]
+`ADD` gives `true` when the element is new, and `false` when it was there already.
+
+[summary="Table of the operations ADD, CONTAINS, REMOVE, SIZE, RETAIN_ALL, CLEAR, ARRAY, ITERATOR",summary-hash=788fa5af]
+== Operations
+
+[cols="2,5",options="header"]
+|===
+| operation | What it does
+
+| `ADD`
+| Adds the body
+
+| `CONTAINS`
+| Looks if the body is there
+
+| `REMOVE`
+| Removes the body
+
+| `SIZE`
+| Counts the elements
+
+| `RETAIN_ALL`
+| Removes everything that is not in the body
+
+| `CLEAR`
+| Removes everything
+
+| `ARRAY`, `ITERATOR`
+| Gives all elements
+|===
+
+The header `CamelIgniteSetsOperation` can choose the operation for each message. Without it and without the option, the route fails. `ADD`, `CONTAINS`, `REMOVE` and `RETAIN_ALL` fail without a body.
+
+[summary="ignite-set:name with options; the tables of component and endpoint options and headers",summary-hash=93eb5707]
+== URI format
+
 ----
-- route:
-    from:
-      uri: direct:visit
-      steps:
-        - to:
-            uri: ignite-set:visitedPages
-            parameters:
-              operation: ADD
-        - to:
-            uri: ignite-set:visitedPages
-            parameters:
-              operation: SIZE
-        - log:
-            message: "Pages visited: ${body}"
+ignite-set:name[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 // component options: START
 include::partial$component-configure-options.adoc[]

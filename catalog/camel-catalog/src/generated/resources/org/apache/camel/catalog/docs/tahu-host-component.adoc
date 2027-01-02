@@ -12,46 +12,49 @@
 :group: Tahu
 :infra: hive-mq sparkplug
 
+Receive the values of machines and sensors with https://sparkplug.eclipse.org/[Sparkplug B], a standard for MQTT in industry. To send values, use xref:tahu-edge-component.adoc[Tahu Edge].
+
 include::partial$component-facts.adoc[]
 
-[summary="tahu-host://hostId with the Sparkplug Host Application ID, e.g. tahu-host:BasicHostApp?clientId=HostClient1; the tables of options and headers",summary-hash=5c12f0bf]
-== URI format
+[summary="tahu-host:Office receives the DDATA messages of all devices; the header CamelTahuMetric.temperature is a Tahu Metric with a value",summary-hash=302e3d3b]
+== [[_usage]]Example
 
-.Host Application endpoints, where `hostId` is the Sparkplug Host Application ID
------
-tahu-host://hostId?options
------
+This writes the temperature of each sensor to the log. Start it together with the example of xref:tahu-edge-component.adoc#_example[Tahu Edge]:
 
-include::partial$component-options-links.adoc[]
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("tahu-host:Office")
+    .filter(simple("${header.CamelTahuMessageType} == 'DDATA'"
+        + " && ${header[CamelTahuMetric.temperature]} != null"))
+        .log("${header.CamelTahuEdgeNodeDescriptor} has"
+            + " ${header[CamelTahuMetric.temperature].value} degrees")
+    .end();
+----
 
-.Host Application Consumer for Host App 'BasicHostApp' using MQTT Client ID 'HostClient1'
-[caption="Example: "]
-------
-tahu-host:BasicHostApp?clientId=HostClient1
-------
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="tahu-host:Office"/>
+  <filter>
+    <simple>${header.CamelTahuMessageType} == 'DDATA' &amp;&amp; ${header[CamelTahuMetric.temperature]} != null</simple>
+    <log message="${header.CamelTahuEdgeNodeDescriptor} has ${header[CamelTahuMetric.temperature].value} degrees"/>
+  </filter>
+</route>
+----
 
-[summary="One exchange per message with CamelTahuMessageType and CamelTahuMetric.name headers, one per metric with CamelTahuEdgeNodeDescriptor; YAML filter",summary-hash=2f416902]
-== Usage
-
-A Host Application consumer receives the Sparkplug messages of the Edge Nodes and Devices, and gives one exchange for
-each message, with the `CamelTahuMessageType` header. Each metric of a message is a header named `CamelTahuMetric.`
-followed by the name of the metric, and its value is a Tahu `Metric`.
-
-In addition, the consumer gives an exchange for each metric: each metric of a birth or data message, and each metric
-that turns stale when its Edge Node or Device dies. Such an exchange has the `CamelTahuEdgeNodeDescriptor` header and
-the header of its metric, but no `CamelTahuMessageType` header.
-
-The following route logs the temperature of the device in the xref:tahu-edge-component.adoc[Tahu Edge] example, once
-for each data message:
-
+YAML::
++
 [source,yaml]
 ----
 - route:
     from:
-      uri: tahu-host:BasicHostApp
-      parameters:
-        clientId: HostClient1
-        servers: "Mqtt:tcp://localhost:1883"
+      uri: tahu-host:Office
       steps:
         - filter:
             expression:
@@ -59,11 +62,66 @@ for each data message:
                 expression: "${header.CamelTahuMessageType} == 'DDATA' && ${header[CamelTahuMetric.temperature]} != null"
             steps:
               - log:
-                  message: "Temperature: ${header[CamelTahuMetric.temperature].value}"
+                  message: "${header.CamelTahuEdgeNodeDescriptor} has ${header[CamelTahuMetric.temperature].value} degrees"
+----
+====
+
+[source,properties]
+----
+camel.component.tahu-host.servers = Plant:tcp://localhost:1883
 ----
 
-[summary="Only one tahu-host route per JVM, also across CamelContexts and with autoStartup=false: the shared SequenceReorderManager feeds the last created",summary-hash=37fd628a]
-=== One Host Application consumer per JVM
+It writes `Hall1/Press1/D1 has 23.4 degrees`.
+
+* `Office` is a name that you choose for this application
+* You get the values of all machines of the broker. `CamelTahuEdgeNodeDescriptor` says which one it is
+* A value is an object with the value, the type and the time. So take `.value`
+
+[summary="CamelTahuMessageType NBIRTH, DBIRTH, NDATA, DDATA, NDEATH, DDEATH; exchanges for a single metric have no message type",summary-hash=f15d3bd1]
+== What You Receive
+
+Each message of Sparkplug comes as one message in your route. The header `CamelTahuMessageType` says what it is:
+
+[cols="2,2,4",options="header"]
+|===
+| Machine | Device | What it means
+
+| `NBIRTH`
+| `DBIRTH`
+| It is there now, with a first value for all its metrics
+
+| `NDATA`
+| `DDATA`
+| New values
+
+| `NDEATH`
+| `DDEATH`
+| It is gone
+|===
+
+CAUTION: You get each value a second time, in a message of its own and without the header `CamelTahuMessageType`. So always look at this header, as in the example.
+
+When a machine is gone, its last values come once more in this way, and are marked as old.
+
+[summary="servers, username and password on the component; ssl:// uses the trust store of the JVM",summary-hash=3162a880]
+== Connect and Log In
+
+[source,properties]
+----
+camel.component.tahu-host.servers = Plant:ssl://mqtt.example.com:8883
+camel.component.tahu-host.username = office
+camel.component.tahu-host.password = {{env:MQTT_PASSWORD}}
+----
+
+See xref:tahu-edge-component.adoc#_connect_and_log_in[Tahu Edge] for the details.
+
+[discrete]
+== The exact rules
+
+The rest of the page is for looking up.
+
+[summary="Only one tahu-host route per JVM, also across CamelContexts and with autoStartup=false: the shared SequenceReorderManager feeds the last created",summary-hash=6e9a45fe]
+== One Host Application consumer per JVM
 
 Define only one `tahu-host` route in a JVM, also across CamelContexts, and including routes that are not started
 (`autoStartup=false`): their consumer is created when the route is set up. Eclipse Tahu hands the Sparkplug messages of
@@ -72,6 +130,15 @@ created last. With two consumers, all the Sparkplug messages the two receive go 
 other one gets none of them.
 
 A route that is restarted, reloaded, or removed and added again is fine: its new consumer is the one created last.
+
+[summary="tahu-host:hostId with options; the tables of component and endpoint options and headers",summary-hash=499d129a]
+== URI format
+
+----
+tahu-host:hostId[?options]
+----
+
+include::partial$component-options-links.adoc[]
 
 // component options: START
 include::partial$component-configure-options.adoc[]

@@ -10,36 +10,84 @@
 :category: messaging
 //Manually maintained attributes
 :group: Ignite
-:infra: ignite
 
-The Ignite Messaging endpoint is one of camel-ignite endpoints that allow you to send and consume messages from an https://apacheignite.readme.io/docs/messaging[Ignite topic].
+Send messages to all copies of your application, and receive them, with a topic of https://ignite.apache.org/docs/ignite2/latest/messaging[Ignite]. No message broker is needed.
 
 include::partial$component-facts.adoc[]
 
-include::partial$component-options-links.adoc[]
+[summary="ignite-messaging:orders as producer and consumer of a topic",summary-hash=9d29bf49]
+== [[_usage]]Example
 
-[summary="Needs an Ignite node; publish and consume an orders topic in YAML; CamelIgniteMessagingTopic header, CamelIgniteMessagingReceivedTopic property",summary-hash=ae382920]
-== Usage
+When a price changes, each copy of the application removes its old prices:
 
-The component needs an Ignite node: xref:ignite-summary.adoc[Ignite] describes the ways to give it one.
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:priceChanged")
+    .to("ignite-messaging:prices");
 
-The producer sends the body to the `orders` topic, and the consumer receives the messages of that topic:
+from("ignite-messaging:prices")
+    .log("New price for ${body}")
+    .to("bean:priceCache?method=clear");
+----
 
+XML::
++
+[source,xml]
+----
+<routes>
+  <route>
+    <from uri="direct:priceChanged"/>
+    <to uri="ignite-messaging:prices"/>
+  </route>
+  <route>
+    <from uri="ignite-messaging:prices"/>
+    <log message="New price for ${body}"/>
+    <to uri="bean:priceCache?method=clear"/>
+  </route>
+</routes>
+----
+
+YAML::
++
 [source,yaml]
 ----
 - route:
     from:
-      uri: direct:publish
+      uri: direct:priceChanged
       steps:
         - to:
-            uri: ignite-messaging:orders
+            uri: ignite-messaging:prices
+
 - route:
     from:
-      uri: ignite-messaging:orders
+      uri: ignite-messaging:prices
       steps:
         - log:
-            message: "Received: ${body}"
+            message: "New price for ${body}"
+        - to:
+            uri: bean:priceCache
+            parameters:
+              method: clear
 ----
+====
+
+The route needs an Ignite node that you start yourself. See xref:ignite-summary.adoc#_one_node_for_several_components[One Node for Several Components] for the code.
+
+* Each node that listens gets each message, also the one that has sent it
+* A node that is not running does not get the message later. When no message may be lost, use a xref:manual::choosing.adoc[message broker]
+* Messages can come in another order. With `sendMode=ORDERED`, they come as they were sent
+
+[discrete]
+== The exact rules
+
+The rest of the page is for looking up.
+
+[summary="CamelIgniteMessagingTopic header overrides the topic; CamelIgniteMessagingReceivedTopic property when a route sends a received message back",summary-hash=8b2f2d12]
+== Topic from a Header
 
 The consumer sets the `CamelIgniteMessagingTopic` header to the topic it received a message on. While the header still
 holds that topic, the producer sends to the topic of its endpoint, so a route from one topic to another sends each
@@ -49,6 +97,15 @@ the consumer sets to the received topic) before the producer, such as with
 `.removeProperty(IgniteConstants.IGNITE_MESSAGING_RECEIVED_TOPIC)` in Java. The property name is
 `CamelIgniteMessagingReceivedTopic`, so in YAML it is a `removeProperty` step with
 `name: CamelIgniteMessagingReceivedTopic`, and in XML `<removeProperty name="CamelIgniteMessagingReceivedTopic"/>`.
+
+[summary="ignite-messaging:topic with options; the tables of component and endpoint options and headers",summary-hash=f0dc6d36]
+== URI format
+
+----
+ignite-messaging:topic[?options]
+----
+
+include::partial$component-options-links.adoc[]
 
 // component options: START
 include::partial$component-configure-options.adoc[]
