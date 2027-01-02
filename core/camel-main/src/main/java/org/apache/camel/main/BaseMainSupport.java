@@ -3640,8 +3640,9 @@ public abstract class BaseMainSupport extends BaseService {
                     // force re-creating component on reload
                     camelContext.removeComponent(name);
                 }
-                // its an existing component name
-                Component target = optional ? camelContext.hasComponent(name) : camelContext.getComponent(name);
+                // its an existing component name (a reload starts the component after its options are set)
+                Component target
+                        = optional ? camelContext.hasComponent(name) : camelContext.getComponent(name, true, !reload);
                 if (target == null && !optional) {
                     throw new IllegalArgumentException(
                             "Error configuring property: " + key + " because cannot find component with name " + name
@@ -3680,22 +3681,28 @@ public abstract class BaseMainSupport extends BaseService {
                     total);
         }
 
-        for (Map.Entry<PropertyOptionKey, OrderedLocationProperties> entry : properties.entrySet()) {
-            Object instance = entry.getKey().getInstance();
-            boolean failFast = mainConfigurationProperties.isAutoConfigurationFailFast();
-            // stubbed components do not have the same properties as the original component
-            if ("StubComponent".equals(instance.getClass().getSimpleName())) {
-                failFast = false;
+        try {
+            for (Map.Entry<PropertyOptionKey, OrderedLocationProperties> entry : properties.entrySet()) {
+                Object instance = entry.getKey().getInstance();
+                boolean failFast = mainConfigurationProperties.isAutoConfigurationFailFast();
+                // stubbed components do not have the same properties as the original component
+                if ("StubComponent".equals(instance.getClass().getSimpleName())) {
+                    failFast = false;
+                }
+                setPropertiesOnTarget(
+                        camelContext,
+                        instance,
+                        entry.getValue(),
+                        entry.getKey().getOptionPrefix(),
+                        failFast,
+                        true,
+                        autoConfiguredProperties,
+                        MainHelper.configurerByName(camelContext, entry.getKey().getOptionPrefix(), instance));
             }
-            setPropertiesOnTarget(
-                    camelContext,
-                    instance,
-                    entry.getValue(),
-                    entry.getKey().getOptionPrefix(),
-                    failFast,
-                    true,
-                    autoConfiguredProperties,
-                    MainHelper.configurerByName(camelContext, entry.getKey().getOptionPrefix(), instance));
+        } finally {
+            for (String name : recreated) {
+                ServiceHelper.startService(camelContext.hasComponent(name));
+            }
         }
 
         // log which options was not set

@@ -1020,6 +1020,16 @@ one of them failed the start (unless `camel.main.autoConfigurationFailFast=false
 `camel.opentelemetry2` options on the tracer. Now they are ignored, with a WARN. Remove them from
 `application.properties`.
 
+=== camel-main - component options that were ignored are now in use
+
+[.upgrade-impact-behavior]#Behavior change#
+
+Camel Main, and so the Camel CLI, initialized a component before it set the `camel.component.` options on it. An option that
+the component reads when it is initialized had no effect. They now work, such as `camel.component.amqp.broker-url` (and `host`,
+`port`, `username`, `password` and `useSsl`), `camel.component.google-pubsub.publisher-cache-size` and
+`camel.component.jms.allow-auto-wired-connection-factory=false`. If you have such an option in `application.properties`,
+check that its value is the one you want.
+
 === camel-main - connectionUriString is a sensitive key
 
 [.upgrade-impact-breaking]#Breaking#
