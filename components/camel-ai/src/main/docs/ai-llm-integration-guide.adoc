@@ -39,7 +39,7 @@ Camel ships several AI components. Each documents itself well in isolation, but 
 | Generate embeddings, then store/query via xref:pgvector-component.adoc[PGVector], xref:milvus-component.adoc[Milvus], etc.
 |===
 
-[summary="When to choose OpenAI (MCP, Responses API, memory, URI options) vs LangChain4j Chat (switch providers, RAG with EIPs, prompt templates)",summary-hash=fb6c45d4]
+[summary="When to choose OpenAI (MCP, Responses API, memory, URI options) vs LangChain4j Chat (switch providers, RAG with EIPs, prompt templates)",summary-hash=66a630ac]
 === OpenAI vs LangChain4j Chat — quick comparison
 
 *Choose xref:openai-component.adoc[OpenAI] when:*
@@ -52,7 +52,7 @@ Camel ships several AI components. Each documents itself well in isolation, but 
 
 * You may switch LLM providers (OpenAI today, Anthropic or local Ollama tomorrow) without rewriting routes
 * You orchestrate RAG with Camel EIPs (content enricher, split, aggregate) and LangChain4j `ChatModel` / `EmbeddingModel` beans
-* You use prompt templates with pass:c[`{{variable}}`] substitution (see <<prompt-templates>>)
+* You use prompt templates with pass:c[`{{variable}}`] substitution (see <<prompt-templates,Prompt templates>>)
 
 Both components can call the same underlying models. The difference is abstraction level and which advanced features (MCP, agent guardrails, Spring Boot starters) you need around the chat call.
 
@@ -61,7 +61,7 @@ Both components can call the same underlying models. The difference is abstracti
 
 For tasks like resume parsing, invoice extraction, or classification, **do not hand-roll JSON parsing** in a follow-up processor unless you have a specific reason. The OpenAI and LangChain4j Chat components can request structured JSON responses matching a schema.
 
-[summary="jsonSchema option or CamelOpenAIJsonSchema header with a resource:classpath schema; response is a JSON string, unmarshal with Jackson; YAML",summary-hash=b5c79f3c]
+[summary="jsonSchema option or CamelOpenAIJsonSchema header with a resource:classpath schema; response is a JSON string, unmarshal with Jackson; YAML",summary-hash=5d6cff5c]
 === JSON Schema (works in Java, XML, and YAML routes)
 
 [source,yaml]
@@ -77,8 +77,7 @@ For tasks like resume parsing, invoice extraction, or classification, **do not h
         - to:
             uri: openai:chat-completion
             parameters:
-              model: gpt-4o-mini
-              temperature: 0.1
+              model: gpt-6-luna
               jsonSchema: resource:classpath:schemas/resume.schema.json
         - unmarshal:
             json:
@@ -123,19 +122,18 @@ from("direct:extract-person")
     .unmarshal().json(JsonLibrary.Jackson, Person.class);
 ----
 
-[summary="Low temperature 0.0-0.2, focused schemas, split large documents, JSON Validator, LangChain4j Agent output guardrails",summary-hash=22fc8aa6]
+[summary="Low temperature 0.0-0.2, focused schemas, split large documents, JSON Validator, LangChain4j Agent output guardrails",summary-hash=7e691018]
 === Tips for reliable structured extraction
 
-* Set a **low temperature** (0.0–0.2) — see <<generation-parameters>>
+* When the model accepts it, set a **low temperature** (0.0–0.2) — see <<generation-parameters,Generation parameters>>
 * Keep schemas focused; split large documents into steps (extract sections, then merge)
 * Validate with xref:json-validator-component.adoc[JSON Validator] when compliance matters
 * For LangChain4j agents, see xref:langchain4j-agent-component.adoc[LangChain4j Agent] — structured output guardrails avoid prompt-engineering response formats
 
-[[generation-parameters]]
 [summary="Sampling settings for OpenAI (temperature, topP, additionalBodyProperty) and for LangChain4j Chat on the ChatModel bean",summary-hash=e3b0c442]
-== Generation parameters (temperature and more)
+== [[generation-parameters]]Generation parameters (temperature and more)
 
-[summary="temperature and topP options, CamelOpenAITemperature and CamelOpenAITopP headers per exchange; additionalBodyProperty.seed for other params",summary-hash=9c6978a1]
+[summary="temperature and topP options, CamelOpenAITemperature and CamelOpenAITopP headers per exchange; additionalBodyProperty.seed for other params",summary-hash=dca68fb6]
 === Chat temperature on OpenAI
 
 The OpenAI component exposes `temperature` (0.0–2.0) and `topP` as endpoint options. You can also set them per exchange via headers:
@@ -159,9 +157,12 @@ The OpenAI component exposes `temperature` (0.0–2.0) and `topP` as endpoint op
 - to:
     uri: openai:chat-completion
     parameters:
-      model: gpt-4o-mini
+      baseUrl: http://127.0.0.1:11434/v1
+      model: qwen3
       temperature: 0.1
 ----
+
+NOTE: The reasoning models of OpenAI, such as `gpt-6-luna`, only accept the default of `temperature` and `topP`, and answer another value with HTTP 400. Use these options with other models, such as those on a server of your own.
 
 For provider-specific parameters not exposed as first-class options, use `additionalBodyProperty`:
 
@@ -170,7 +171,7 @@ For provider-specific parameters not exposed as first-class options, use `additi
 - to:
     uri: openai:chat-completion
     parameters:
-      model: gpt-4o-mini
+      model: gpt-6-luna
       additionalBodyProperty.seed: "42"
 ----
 
@@ -186,7 +187,7 @@ Configure temperature on the `ChatModel` bean (Spring Boot properties or program
 
 Prompts can change on every message using Camel's expression languages — no static `userMessage` URI option required.
 
-[summary="The message body is the user prompt for openai:chat-completion when no header overrides it; YAML example",summary-hash=fde0b329]
+[summary="The message body is the user prompt for openai:chat-completion when no header overrides it; YAML example",summary-hash=6c16973e]
 === Body as prompt
 
 The message body is the user prompt when no header overrides it:
@@ -200,12 +201,12 @@ The message body is the user prompt when no header overrides it:
         - to:
             uri: openai:chat-completion
             parameters:
-              model: gpt-4o-mini
+              model: gpt-6-luna
 ----
 
 Send `"Summarize this CV: ..."` as the exchange body.
 
-[summary="CamelOpenAIUserMessage header built with Simple from headers and the body, so the body carries the document; YAML example",summary-hash=e145c099]
+[summary="CamelOpenAIUserMessage header built with Simple from headers and the body, so the body carries the document; YAML example",summary-hash=fe773f44]
 === Header override with Simple
 
 Use `CamelOpenAIUserMessage` to build prompts from exchange data:
@@ -224,15 +225,13 @@ Use `CamelOpenAIUserMessage` to build prompts from exchange data:
         - to:
             uri: openai:chat-completion
             parameters:
-              model: gpt-4o-mini
-              temperature: 0.2
+              model: gpt-6-luna
 ----
 
 This pattern works well when the body carries a document (file, JSON, text) and the header carries instructions.
 
-[[prompt-templates]]
 [summary="Keeping prompts maintainable: external prompt files, property placeholders, LangChain4j template variables, organization tips",summary-hash=0e7a18ba]
-== Prompt templates and management at scale
+== [[prompt-templates]]Prompt templates and management at scale
 
 Inline prompt strings in every route become hard to maintain. Common patterns:
 
@@ -441,7 +440,7 @@ For OpenAI-specific detail see xref:openai-component.adoc#_structured_error_exch
 
 For the per-component detail see xref:openai-component.adoc#_targeting_sdk_exceptions_with_onexception[OpenAI error handling] and xref:langchain4j-chat-component.adoc#_error_handling[LangChain4j Chat error handling].
 
-[summary="YAML resume pipeline: CamelOpenAIUserMessage prompt, openai:chat-completion with jsonSchema and low temperature, json-validator, store",summary-hash=4df9f836]
+[summary="YAML resume pipeline: CamelOpenAIUserMessage prompt, openai:chat-completion with jsonSchema, json-validator, store",summary-hash=a47711e8]
 == End-to-end example: document extraction pipeline
 
 A typical resume-processing pipeline (the use case from community feedback):
@@ -468,8 +467,7 @@ A typical resume-processing pipeline (the use case from community feedback):
         - to:
             uri: openai:chat-completion
             parameters:
-              model: gpt-4o-mini
-              temperature: 0.1
+              model: gpt-6-luna
               jsonSchema: resource:classpath:schemas/resume.schema.json
         # 3. Optional: validate then route to HR system
         - to:

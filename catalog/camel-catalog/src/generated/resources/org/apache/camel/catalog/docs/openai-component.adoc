@@ -64,7 +64,7 @@ add xref:others:semantic-openai.adoc[camel-semantic-openai]. The OpenAI componen
 dependency on `camel-semantic`. See the
 https://developers.openai.com/api/docs/guides/decisions[Decisions guide] for the provider contract.
 
-[summary="llm:operation or openai: alias; operations chat-completion, decisions, responses, batch, embeddings, audio, moderation, image, webhook",summary-hash=b274b3bb]
+[summary="llm:operation or openai: alias; operations chat-completion, decisions, responses, batch, embeddings, audio, moderation, image, webhook",summary-hash=1c0460b2]
 == URI Format
 
 [source]
@@ -96,9 +96,9 @@ See xref:others:openai-batch.adoc[Batch API operations] for usage (building the 
 
 * `embeddings` - Generate vector embeddings from text for semantic search and RAG applications
 * `tool-execution` - Execute MCP tool calls from a stored chat completion response (used in manual tool loops)
-* `audio-transcription` - Transcribe audio files to text using speech-to-text models (e.g., Whisper, GPT-4o Transcribe)
-* `audio-translation` - Transcribe and translate audio files into English text (e.g., Whisper)
-* `audio-speech` - Synthesize spoken audio from text using text-to-speech models (e.g., gpt-4o-mini-tts, tts-1)
+* `audio-transcription` - Transcribe audio files to text (e.g., with gpt-transcribe)
+* `audio-translation` - Transcribe and translate audio files into English text (OpenAI stops this on February 26, 2027)
+* `audio-speech` - Synthesize spoken audio from text (OpenAI stops its models for this on January 6, 2027)
 * `moderation` - Check text or an image against the OpenAI usage policies before it reaches a model
 * `image-generation` - Generate images from a text prompt (e.g., gpt-image-2.6-flare, gpt-image-2.6-sunburst)
 * `image-edit` - Edit an existing image, optionally through a mask, from a text prompt
@@ -129,7 +129,7 @@ Studio: when none of the above is set (and no `oauthProfile`), the requests are 
 A server that needs a key then answers with HTTP 401 (`UnauthorizedException`).
 ====
 
-[summary="oauthProfile with camel-oauth (Client Credentials, e.g. Azure AD) instead of the API key; per MCP server mcpServer.tools.oauthProfile",summary-hash=3dea8742]
+[summary="oauthProfile with camel-oauth (Client Credentials, e.g. Azure AD) instead of the API key; per MCP server mcpServer.tools.oauthProfile",summary-hash=f7cdc721]
 ==== OAuth Authentication
 
 When using an identity provider (e.g., Azure AD for Azure OpenAI), set the `oauthProfile` parameter to acquire an access token via the OAuth 2.0 Client Credentials grant. The token is used in place of the API key. This requires `camel-oauth` on the classpath.
@@ -149,7 +149,7 @@ Java::
 [source,java]
 ----
 from("direct:chat")
-    .to("openai:chat-completion?model=gpt-4&oauthProfile=azure");
+    .to("openai:chat-completion?model=gpt-6-luna&oauthProfile=azure");
 ----
 
 XML::
@@ -158,7 +158,7 @@ XML::
 ----
 <route>
   <from uri="direct:chat"/>
-  <to uri="openai:chat-completion?model=gpt-4&amp;oauthProfile=azure"/>
+  <to uri="openai:chat-completion?model=gpt-6-luna&amp;oauthProfile=azure"/>
 </route>
 ----
 
@@ -173,7 +173,7 @@ YAML::
         - to:
             uri: openai:chat-completion
             parameters:
-              model: gpt-4
+              model: gpt-6-luna
               oauthProfile: azure
 ----
 ====
@@ -187,7 +187,7 @@ Java::
 [source,java]
 ----
 from("direct:chat")
-    .to("openai:chat-completion?model=gpt-4"
+    .to("openai:chat-completion?model=gpt-6-luna"
         + "&oauthProfile=azure"
         + "&mcpServer.tools.transportType=streamableHttp"
         + "&mcpServer.tools.url=https://mcp.internal/mcp"
@@ -200,7 +200,7 @@ XML::
 ----
 <route>
     <from uri="direct:chat"/>
-    <to uri="openai:chat-completion?model=gpt-4&amp;oauthProfile=azure&amp;mcpServer.tools.transportType=streamableHttp&amp;mcpServer.tools.url=https://mcp.internal/mcp&amp;mcpServer.tools.oauthProfile=keycloak"/>
+    <to uri="openai:chat-completion?model=gpt-6-luna&amp;oauthProfile=azure&amp;mcpServer.tools.transportType=streamableHttp&amp;mcpServer.tools.url=https://mcp.internal/mcp&amp;mcpServer.tools.oauthProfile=keycloak"/>
 </route>
 ----
 
@@ -215,7 +215,7 @@ YAML::
         - to:
             uri: openai:chat-completion
             parameters:
-              model: gpt-4
+              model: gpt-6-luna
               oauthProfile: azure
               mcpServer.tools.transportType: streamableHttp
               mcpServer.tools.url: https://mcp.internal/mcp
@@ -271,7 +271,7 @@ YAML::
 ----
 ====
 
-[summary="Prompt from the body or the CamelOpenAIUserMessage header built with Simple, per exchange; Java and YAML examples",summary-hash=a6dcdab7]
+[summary="Prompt from the body or the CamelOpenAIUserMessage header built with Simple, per exchange; Java and YAML examples",summary-hash=b670076b]
 === Dynamic prompts per exchange
 
 The user prompt can change on every exchange. Set the body to the prompt text, or override with the `CamelOpenAIUserMessage` header (Simple expressions work):
@@ -284,7 +284,7 @@ Java::
 ----
 from("direct:score")
     .setHeader("CamelOpenAIUserMessage", simple("Rate 1-10 for ${header.role}: ${body}"))
-    .to("openai:chat-completion?model=gpt-4o-mini&temperature=0.2")
+    .to("openai:chat-completion?model=gpt-6-luna")
     .log("${body}");
 ----
 
@@ -304,15 +304,14 @@ YAML::
         - to:
             uri: openai:chat-completion
             parameters:
-              model: gpt-4o-mini
-              temperature: 0.2
+              model: gpt-6-luna
 ----
 ====
 
-[summary="temperature (0.0-2.0) and topP (0.0-1.0), low temperature for JSON extraction; CamelOpenAITemperature, CamelOpenAITopP; additionalBodyProperty",summary-hash=0dbbf9e3]
+[summary="temperature (0.0-2.0) and topP (0.0-1.0), low temperature for JSON extraction; CamelOpenAITemperature, CamelOpenAITopP; additionalBodyProperty",summary-hash=2871172a]
 === Chat generation parameters
 
-Control randomness for chat completions with `temperature` (0.0–2.0) and `topP` (0.0–1.0). Low temperature (for example `0.1`) is recommended for structured JSON extraction.
+Control randomness for chat completions with `temperature` (0.0–2.0) and `topP` (0.0–1.0). A low temperature, such as `0.1`, helps with structured JSON extraction.
 
 [tabs]
 ====
@@ -324,18 +323,20 @@ steps:
   - to:
       uri: openai:chat-completion
       parameters:
-        model: gpt-4o-mini
+        baseUrl: http://127.0.0.1:11434/v1
+        model: qwen3
         temperature: 0.1
-        topP: 1.0
 ----
 
 Java::
 +
 [source,java]
 ----
-.to("openai:chat-completion?model=gpt-4o-mini&temperature=0.1")
+.to("openai:chat-completion?baseUrl=http://127.0.0.1:11434/v1&model=qwen3&temperature=0.1")
 ----
 ====
+
+NOTE: The reasoning models of OpenAI, such as `gpt-6-luna`, only accept the default of `temperature` and `topP`, and answer another value with HTTP 400. Use these options with other models, such as those on a server of your own.
 
 Per-exchange overrides use headers: `CamelOpenAITemperature`, `CamelOpenAITopP`.
 
@@ -383,7 +384,7 @@ YAML::
 ----
 ====
 
-[summary="Vision input: image files, S3, Azure or FTP bodies (byte[], InputStream, WrappedFile); CamelOpenAIMediaType header; userMessage required",summary-hash=1e7d40bf]
+[summary="Vision input: image files, S3, Azure or FTP bodies (byte[], InputStream, WrappedFile); CamelOpenAIMediaType header; userMessage required",summary-hash=1cd79c64]
 === Image File Input with Vision Model
 
 [tabs]
@@ -393,7 +394,7 @@ Java::
 [source,java]
 ----
 from("file:images?noop=true")
-    .to("openai:chat-completion?model=gpt-4.1-mini&userMessage=Describe what you see in this image")
+    .to("openai:chat-completion?model=gpt-6-luna&userMessage=Describe what you see in this image")
     .log("Response: ${body}");
 ----
 
@@ -403,7 +404,7 @@ XML::
 ----
 <route>
   <from uri="file:images?noop=true"/>
-  <to uri="openai:chat-completion?model=gpt-4.1-mini&amp;userMessage=Describe what you see in this image"/>
+  <to uri="openai:chat-completion?model=gpt-6-luna&amp;userMessage=Describe what you see in this image"/>
   <log message="Response: ${body}"/>
 </route>
 ----
@@ -421,7 +422,7 @@ YAML::
         - to:
             uri: openai:chat-completion
             parameters:
-              model: gpt-4.1-mini
+              model: gpt-6-luna
               userMessage: Describe what you see in this image
         - log:
             message: "Response: ${body}"
@@ -437,7 +438,7 @@ Java::
 [source,java]
 ----
 from("aws2-s3:my-bucket")
-    .to("openai:chat-completion?model=gpt-4.1-mini&userMessage=Describe what you see in this image")
+    .to("openai:chat-completion?model=gpt-6-luna&userMessage=Describe what you see in this image")
     .log("Response: ${body}");
 ----
 
@@ -447,7 +448,7 @@ XML::
 ----
 <route>
   <from uri="aws2-s3:my-bucket"/>
-  <to uri="openai:chat-completion?model=gpt-4.1-mini&amp;userMessage=Describe what you see in this image"/>
+  <to uri="openai:chat-completion?model=gpt-6-luna&amp;userMessage=Describe what you see in this image"/>
   <log message="Response: ${body}"/>
 </route>
 ----
@@ -463,7 +464,7 @@ YAML::
         - to:
             uri: openai:chat-completion
             parameters:
-              model: gpt-4.1-mini
+              model: gpt-6-luna
               userMessage: Describe what you see in this image
         - log:
             message: "Response: ${body}"
@@ -481,7 +482,7 @@ Java::
 from("direct:image")
     .setHeader("CamelOpenAIMediaType", constant("image/png"))
     .setHeader("CamelOpenAIUserMessage", constant("Describe what you see in this image"))
-    .to("openai:chat-completion?model=gpt-4.1-mini")
+    .to("openai:chat-completion?model=gpt-6-luna")
     .log("Response: ${body}");
 ----
 
@@ -497,7 +498,7 @@ XML::
   <setHeader name="CamelOpenAIUserMessage">
     <constant>Describe what you see in this image</constant>
   </setHeader>
-  <to uri="openai:chat-completion?model=gpt-4.1-mini"/>
+  <to uri="openai:chat-completion?model=gpt-6-luna"/>
   <log message="Response: ${body}"/>
 </route>
 ----
@@ -523,7 +524,7 @@ YAML::
         - to:
             uri: openai:chat-completion
             parameters:
-              model: gpt-4.1-mini
+              model: gpt-6-luna
         - log:
             message: "Response: ${body}"
 ----
@@ -534,7 +535,7 @@ YAML::
 When using image input, the userMessage is required. Supported image formats are detected by MIME type (e.g., `image/png`, `image/jpeg`, `image/gif`, `image/webp`).
 ====
 
-[summary="PDF and WAV or MP3 audio bodies for chat-completion with userMessage; MIME type from CamelOpenAIMediaType, Content-Type or file extension",summary-hash=07b07176]
+[summary="PDF and WAV or MP3 audio bodies for chat-completion with userMessage; MIME type from CamelOpenAIMediaType, Content-Type or file extension",summary-hash=2f0abac6]
 === PDF and Audio File Input with Chat Completion
 
 The `chat-completion` operation also accepts PDF documents and short audio clips (WAV or MP3) as the message body. Set `userMessage` to the prompt that accompanies the file, and provide a MIME type through `CamelOpenAIMediaType`, `Content-Type`, or a file name extension when needed:
@@ -544,16 +545,16 @@ The `chat-completion` operation also accepts PDF documents and short audio clips
 from("direct:pdf-summary")
     .setHeader("CamelOpenAIMediaType", constant("application/pdf"))
     .setHeader("CamelOpenAIUserMessage", constant("Summarize this document"))
-    .to("openai:chat-completion?model=gpt-4o")
+    .to("openai:chat-completion?model=gpt-6-luna")
     .log("Response: ${body}");
 ----
 
-For audio input, supported MIME types are `audio/wav` and `audio/mpeg` (MP3).
+For audio input, use a model that accepts it, such as `gpt-audio-1.5`. The supported MIME types are `audio/wav` and `audio/mpeg` (MP3).
 
-[summary="audio-transcription with audioResponseFormat=diarized_json, gpt-4o-transcribe-diarize; audioChunkingStrategy, audioKnownSpeakerNames, audioKeywords",summary-hash=9fbb1237]
+[summary="audio-transcription with audioResponseFormat=diarized_json, gpt-4o-transcribe-diarize; audioChunkingStrategy, audioKnownSpeakerNames, audioKeywords",summary-hash=9457bcc6]
 === Diarized Audio Transcription
 
-Speaker-labelled transcription is available through the `audio-transcription` operation with `audioResponseFormat=diarized_json` and diarization models such as `gpt-4o-transcribe-diarize`. Optional tuning parameters include `audioChunkingStrategy`, `audioKnownSpeakerNames`, `audioKnownSpeakerReferences`, `audioKeywords`, `audioLanguages` and `audioInclude`.
+Speaker-labelled transcription is available through the `audio-transcription` operation with `audioResponseFormat=diarized_json` and a diarization model. At OpenAI, this is `gpt-4o-transcribe-diarize`, which stops on February 26, 2027 and has no replacement for files with speaker labels. Optional tuning parameters include `audioChunkingStrategy`, `audioKnownSpeakerNames`, `audioKnownSpeakerReferences`, `audioKeywords`, `audioLanguages` and `audioInclude`.
 
 [source,java]
 ----
@@ -603,10 +604,10 @@ For Server-Sent Events to web clients (platform-http), structured extraction pip
             streaming: true
 ----
 
-[summary="outputClass makes the model produce JSON for a Java class, but the body stays a raw String to deserialize yourself; Java example",summary-hash=2fefe00c]
+[summary="outputClass makes the model produce JSON for a Java class, but the body stays a raw String to deserialize yourself; Java example",summary-hash=aec38498]
 === Structured Output with outputClass
 
-TIP: For extraction tasks (resumes, invoices, classification), prefer `jsonSchema` or `outputClass` instead of hand-written JSON parsing. Use low `temperature` (0.0–0.2). See xref:ai-llm-integration-guide.adoc#_structured_output_recommended_for_extraction[LLM Integration Guide — Structured output].
+TIP: For extraction tasks (resumes, invoices, classification), prefer `jsonSchema` or `outputClass` instead of hand-written JSON parsing. See xref:ai-llm-integration-guide.adoc#_structured_output_recommended_for_extraction[LLM Integration Guide — Structured output].
 
 .When `outputClass` is set, the model is instructed to produce JSON matching the given class, but the component returns the raw String. Deserialize the body yourself (e.g., with Camel's Jackson) if you need a typed object.
 
@@ -935,7 +936,7 @@ The component supports custom SSL/TLS configuration for connecting to OpenAI or 
 
 When no SSL parameters are set, the default JVM trust store is used.
 
-[summary="sslContextParameters takes precedence over the ssl* options; Java example with a trust store; useGlobalSslContextParameters on the component",summary-hash=1dd495e6]
+[summary="sslContextParameters takes precedence over the ssl* options; Java example with a trust store; useGlobalSslContextParameters on the component",summary-hash=abfd536e]
 === Using SSLContextParameters
 
 The component implements `SSLContextParametersAware` and supports Camel's standard `SSLContextParameters` for SSL configuration. When set, `SSLContextParameters` takes precedence over the individual `ssl*` properties (same pattern as `camel-kafka`).
@@ -954,7 +955,7 @@ SSLContextParameters sslContextParameters = new SSLContextParameters();
 sslContextParameters.setTrustManagers(trustManagers);
 
 from("direct:chat")
-    .to("openai:chat-completion?model=gpt-4"
+    .to("openai:chat-completion?model=gpt-6-luna"
         + "&baseUrl=https://my-llm-server:8443/v1"
         + "&sslContextParameters=#sslContextParameters");
 ----
@@ -968,7 +969,7 @@ OpenAIComponent openai = context.getComponent("openai", OpenAIComponent.class);
 openai.setUseGlobalSslContextParameters(true);
 ----
 
-[summary="sslTruststoreLocation and sslTruststorePassword to trust a server with a self-signed or private CA certificate; Java and YAML examples",summary-hash=5b7bedeb]
+[summary="sslTruststoreLocation and sslTruststorePassword to trust a server with a self-signed or private CA certificate; Java and YAML examples",summary-hash=8525a466]
 === Custom Trust Store
 
 To trust a server using a self-signed or private CA certificate:
@@ -980,7 +981,7 @@ Java::
 [source,java]
 ----
 from("direct:chat")
-    .to("openai:chat-completion?model=gpt-4"
+    .to("openai:chat-completion?model=gpt-6-luna"
         + "&baseUrl=https://my-llm-server:8443/v1"
         + "&sslTruststoreLocation=/path/to/truststore.jks"
         + "&sslTruststorePassword=changeit");
@@ -997,14 +998,14 @@ YAML::
         - to:
             uri: openai:chat-completion
             parameters:
-              model: gpt-4
+              model: gpt-6-luna
               baseUrl: https://my-llm-server:8443/v1
               sslTruststoreLocation: /path/to/truststore.jks
               sslTruststorePassword: changeit
 ----
 ====
 
-[summary="Two-way TLS with sslTruststoreLocation, sslKeystoreLocation, sslKeystorePassword and sslKeyPassword; Java, XML and YAML examples",summary-hash=bd63b37d]
+[summary="Two-way TLS with sslTruststoreLocation, sslKeystoreLocation, sslKeystorePassword and sslKeyPassword; Java, XML and YAML examples",summary-hash=eb724b8e]
 === Mutual TLS (mTLS)
 
 For two-way authentication, configure both trust store and key store:
@@ -1016,7 +1017,7 @@ Java::
 [source,java]
 ----
 from("direct:chat")
-    .to("openai:chat-completion?model=gpt-4"
+    .to("openai:chat-completion?model=gpt-6-luna"
         + "&baseUrl=https://my-llm-server:8443/v1"
         + "&sslTruststoreLocation=/path/to/truststore.jks"
         + "&sslTruststorePassword=changeit"
@@ -1031,7 +1032,7 @@ XML::
 ----
 <route>
   <from uri="direct:chat"/>
-  <to uri="openai:chat-completion?model=gpt-4&amp;baseUrl=https://my-llm-server:8443/v1&amp;sslTruststoreLocation=/path/to/truststore.jks&amp;sslTruststorePassword=changeit&amp;sslKeystoreLocation=/path/to/keystore.jks&amp;sslKeystorePassword=changeit&amp;sslKeyPassword=keypass"/>
+  <to uri="openai:chat-completion?model=gpt-6-luna&amp;baseUrl=https://my-llm-server:8443/v1&amp;sslTruststoreLocation=/path/to/truststore.jks&amp;sslTruststorePassword=changeit&amp;sslKeystoreLocation=/path/to/keystore.jks&amp;sslKeystorePassword=changeit&amp;sslKeyPassword=keypass"/>
 </route>
 ----
 
@@ -1046,7 +1047,7 @@ YAML::
         - to:
             uri: openai:chat-completion
             parameters:
-              model: gpt-4
+              model: gpt-6-luna
               baseUrl: https://my-llm-server:8443/v1
               sslTruststoreLocation: /path/to/truststore.jks
               sslTruststorePassword: changeit
@@ -1056,7 +1057,7 @@ YAML::
 ----
 ====
 
-[summary="sslEndpointAlgorithm empty or none disables hostname verification, for development and test only; Java, XML and YAML examples",summary-hash=5f0c2fe5]
+[summary="sslEndpointAlgorithm empty or none disables hostname verification, for development and test only; Java, XML and YAML examples",summary-hash=f1d9a9dc]
 === Disabling Hostname Verification
 
 In development or test environments, hostname verification can be disabled by setting `sslEndpointAlgorithm` to an empty string or `none`:
@@ -1068,7 +1069,7 @@ Java::
 [source,java]
 ----
 from("direct:chat")
-    .to("openai:chat-completion?model=gpt-4"
+    .to("openai:chat-completion?model=gpt-6-luna"
         + "&baseUrl=https://localhost:8443/v1"
         + "&sslTruststoreLocation=/path/to/truststore.jks"
         + "&sslTruststorePassword=changeit"
@@ -1081,7 +1082,7 @@ XML::
 ----
 <route>
   <from uri="direct:chat"/>
-  <to uri="openai:chat-completion?model=gpt-4&amp;baseUrl=https://localhost:8443/v1&amp;sslTruststoreLocation=/path/to/truststore.jks&amp;sslTruststorePassword=changeit&amp;sslEndpointAlgorithm=none"/>
+  <to uri="openai:chat-completion?model=gpt-6-luna&amp;baseUrl=https://localhost:8443/v1&amp;sslTruststoreLocation=/path/to/truststore.jks&amp;sslTruststorePassword=changeit&amp;sslEndpointAlgorithm=none"/>
 </route>
 ----
 
@@ -1096,7 +1097,7 @@ YAML::
         - to:
             uri: openai:chat-completion
             parameters:
-              model: gpt-4
+              model: gpt-6-luna
               baseUrl: https://localhost:8443/v1
               sslTruststoreLocation: /path/to/truststore.jks
               sslTruststorePassword: changeit
@@ -1246,7 +1247,7 @@ NOTE: This maps fields from the response message's additional properties (fields
 
 This section covers practical advice for production routes. For component selection, streaming to browsers, and prompt management at scale, see the xref:ai-llm-integration-guide.adoc[LLM Integration Guide].
 
-[summary="connectTimeout, readTimeout, writeTimeout, requestTimeout in ms with SDK defaults; which phase is safe to retry; per HTTP request, see maxRetries",summary-hash=50793e9c]
+[summary="connectTimeout, readTimeout, writeTimeout, requestTimeout in ms with SDK defaults; which phase is safe to retry; per HTTP request, see maxRetries",summary-hash=172ec2e7]
 === Timeouts
 
 Four options bound the HTTP call to the API, all in milliseconds and all unset by default so the SDK defaults apply. Which phase times out tells you whether a retry is safe:
@@ -1266,7 +1267,7 @@ Setting only `requestTimeout` behaves exactly as it did before the per-phase opt
 [source,java]
 ----
 from("direct:ask")
-    .to("openai:chat-completion?model=gpt-4o-mini"
+    .to("openai:chat-completion?model=gpt-6-luna"
         + "&connectTimeout=5000&readTimeout=120000&requestTimeout=180000");
 ----
 
@@ -1274,8 +1275,10 @@ A short `connectTimeout` with a long `readTimeout` is the usual shape for chat: 
 
 NOTE: These timeouts bound a single HTTP request, not the exchange. The SDK retries internally, so one exchange can span several of them. See `maxRetries`.
 
-[summary="Low temperature such as 0.1 for structured extraction; CamelOpenAITemperature header, topP and maxTokens; Java and YAML examples",summary-hash=33e003b1]
+[summary="Low temperature such as 0.1 for structured extraction; CamelOpenAITemperature header, topP and maxTokens; Java and YAML examples",summary-hash=6fa033a8]
 === Temperature and Model Parameters
+
+NOTE: The reasoning models of OpenAI, such as `gpt-6-luna`, only accept the default of `temperature` and `topP`, and answer another value with HTTP 400. Use these options with other models, such as those on a server of your own.
 
 The `temperature` endpoint option controls how deterministic the model's output is. Lower values produce more consistent, predictable responses; higher values produce more varied, creative output.
 
@@ -1288,7 +1291,7 @@ Java::
 [source,java]
 ----
 from("direct:extract-skills")
-    .to("openai:chat-completion?temperature=0.1&outputClass=com.example.SkillList")
+    .to("openai:chat-completion?model=qwen3&temperature=0.1&outputClass=com.example.SkillList")
     .log("Extracted: ${body}");
 ----
 
@@ -1303,6 +1306,7 @@ YAML::
         - to:
             uri: openai:chat-completion
             parameters:
+              model: qwen3
               temperature: 0.1
               outputClass: com.example.SkillList
         - log:
@@ -1479,7 +1483,7 @@ The component may throw the following exceptions:
   ** When the image response contains no images, or an image with neither `b64_json` nor `url` (image-generation, image-edit)
 * API-specific exceptions from the OpenAI SDK for network errors, authentication failures, rate limiting, etc. These are propagated unchanged, so routes can match them by type. See <<_targeting_sdk_exceptions_with_onexception>>.
 
-[summary="OpenAIServiceException subclasses by HTTP status (RateLimitException, BadRequestException...), which to retry; onException examples; statusCode",summary-hash=1a0c1a36]
+[summary="OpenAIServiceException subclasses by HTTP status (RateLimitException, BadRequestException...), which to retry; onException examples; statusCode",summary-hash=28c21fd8]
 === Targeting SDK Exceptions with onException
 
 The producer does not wrap or reclassify what the OpenAI SDK throws. The SDK exception reaches the exchange as-is, so `onException` can match the concrete type and treat a transient failure differently from a terminal one.
@@ -1519,7 +1523,7 @@ onException(BadRequestException.class, UnprocessableEntityException.class,
     .to("direct:rejected");
 
 from("direct:ask")
-    .to("openai:chat-completion?model=gpt-4o-mini");
+    .to("openai:chat-completion?model=gpt-6-luna");
 ----
 
 `OpenAIServiceException` carries the details of the failed call, which is what you want for logging or for routing on the provider's own error code:
@@ -1573,7 +1577,7 @@ onException(Exception.class)
 
 The SDK exception is still available as `Exchange.EXCEPTION_CAUGHT`, so you can combine coarse categories with the fine-grained types in <<_targeting_sdk_exceptions_with_onexception>>.
 
-[summary="SDK maxRetries=2 retries 408, 409, 429, 5xx honoring Retry-After; multiplies with Camel redelivery; pick one layer, maxRetries=0 for onException",summary-hash=f5987a0d]
+[summary="SDK maxRetries=2 retries 408, 409, 429, 5xx honoring Retry-After; multiplies with Camel redelivery; pick one layer, maxRetries=0 for onException",summary-hash=78645e9b]
 === SDK Retry vs Camel Redelivery
 
 The SDK client retries on its own before the exception ever reaches Camel. The `maxRetries` option controls this and defaults to `2`, so one exchange already issues up to three HTTP requests. The SDK retries 408, 409, 429 and 5xx responses as well as connection failures, backing off exponentially and honoring the `Retry-After` and `Retry-After-Ms` response headers.
@@ -1588,7 +1592,7 @@ Pick one layer and keep the other out of the way:
 [source,java]
 ----
 from("direct:ask")
-    .to("openai:chat-completion?model=gpt-4o-mini&maxRetries=0");
+    .to("openai:chat-completion?model=gpt-6-luna&maxRetries=0");
 ----
 
 NOTE: `requestTimeout` bounds a single HTTP request, not the whole retry sequence. At the default `maxRetries=2`, worst-case wall time is roughly three times `requestTimeout` plus the backoff between attempts.

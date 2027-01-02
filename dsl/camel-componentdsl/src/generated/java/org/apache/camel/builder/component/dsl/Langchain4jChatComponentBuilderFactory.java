@@ -219,7 +219,7 @@ public interface Langchain4jChatComponentBuilderFactory {
         }
     
         /**
-         * The name of the model at the provider (qwen2.5, gpt-4o-mini, ...),
+         * The name of the model at the provider (qwen2.5, gpt-6-luna, ...),
          * when the model is created from the provider. It is set under the name
          * that the builder of the provider uses for it, such as modelId on
          * Hugging Face.

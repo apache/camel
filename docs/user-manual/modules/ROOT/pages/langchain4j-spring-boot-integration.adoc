@@ -84,7 +84,7 @@ The starters named `spring-boot4` are for Spring Boot 4. These create a chat mod
 
 For any other provider, use the `provider` option of the Camel component, or create the model in a `@Bean` method.
 
-[summary="langchain4j.open-ai.chat-model properties and a route to langchain4j-chat without a chatModel option, in Java, XML and YAML",summary-hash=d09fe8ab]
+[summary="langchain4j.open-ai.chat-model properties and a route to langchain4j-chat without a chatModel option, in Java, XML and YAML",summary-hash=63e88530]
 == Configure the model and use it
 
 Configure the model in `application.properties`. Keep the key in an environment variable:
@@ -92,8 +92,7 @@ Configure the model in `application.properties`. Keep the key in an environment 
 [source,properties]
 ----
 langchain4j.open-ai.chat-model.api-key = ${OPENAI_API_KEY}
-langchain4j.open-ai.chat-model.model-name = gpt-4o-mini
-langchain4j.open-ai.chat-model.temperature = 0.7
+langchain4j.open-ai.chat-model.model-name = gpt-6-luna
 langchain4j.open-ai.chat-model.timeout = 60s
 ----
 
@@ -205,7 +204,7 @@ YAML::
 ----
 ====
 
-[summary="A ChatModel in a Spring @Bean method with OpenAiChatModel.builder(), referenced by its method name",summary-hash=20fd5bcd]
+[summary="A ChatModel in a Spring @Bean method with OpenAiChatModel.builder(), referenced by its method name",summary-hash=611041f9]
 == Create the model yourself
 
 For settings that a starter does not have, create the model in a `@Bean` method. The name of the method is the name of the
@@ -226,8 +225,7 @@ public class ModelConfiguration {
     public ChatModel supportModel() {
         return OpenAiChatModel.builder()
             .apiKey(System.getenv("OPENAI_API_KEY"))
-            .modelName("gpt-4o-mini")
-            .temperature(0.2)
+            .modelName("gpt-6-luna")
             .build();
     }
 }

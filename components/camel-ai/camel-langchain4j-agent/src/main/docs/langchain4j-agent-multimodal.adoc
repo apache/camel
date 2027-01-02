@@ -247,7 +247,7 @@ YAML::
 ----
 ====
 
-[summary="Java bean setup of an OpenAI gpt-4o ChatModel, AgentConfiguration and AgentWithoutMemory, plus a Java, XML and YAML image description route",summary-hash=c86e87d1]
+[summary="Java bean setup of an OpenAI gpt-6-luna ChatModel, AgentConfiguration and AgentWithoutMemory, plus a Java, XML and YAML image description route",summary-hash=8bb51815]
 === Complete Multimodal Route Example
 
 Here's a complete example showing how to process images from a file system and send them to an AI agent for analysis:
@@ -258,7 +258,7 @@ Here's a complete example showing how to process images from a file system and s
 // Create a vision-capable chat model
 ChatModel chatModel = OpenAiChatModel.builder()
     .apiKey(apiKey)
-    .modelName("gpt-4o")  // Vision-capable model
+    .modelName("gpt-6-luna")  // Vision-capable model
     .build();
 
 // Create agent configuration
