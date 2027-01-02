@@ -23,8 +23,7 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.Expression;
 import org.apache.camel.Predicate;
-import org.apache.camel.language.simple.SimpleExpressionParser;
-import org.apache.camel.language.simple.SimplePredicateParser;
+import org.apache.camel.language.simple.SimpleParserFactory;
 import org.apache.camel.language.simple.SimpleSyntaxHints;
 import org.apache.camel.language.simple.types.SimpleIllegalSyntaxException;
 import org.apache.camel.language.simple.types.SimpleParserException;
@@ -75,7 +74,7 @@ public class SimpleFunctionStart extends BaseSimpleNode implements BlockStart {
             }
 
             // a function can either be a simple literal function, or contain nested functions
-            if (block.getChildren().size() == 1 && block.getChildren().get(0) instanceof LiteralNode) {
+            if (block.getChildren().size() == 1 && block.getChildren().getFirst() instanceof LiteralNode) {
                 return doCreateLiteralExpression(camelContext, expression);
             } else {
                 checkArithmetic();
@@ -93,7 +92,7 @@ public class SimpleFunctionStart extends BaseSimpleNode implements BlockStart {
      * created when they are evaluated, so their text is checked here, as it is written, to fail before that.
      */
     private void checkArithmetic() {
-        String written = buildTextFromNodes(block.getChildren(), null);
+        String written = buildTextFromNodes(block.getChildren());
         String arithmetic = SimpleSyntaxHints.arithmeticWritten(written);
         if (arithmetic != null) {
             throw new SimpleParserException("${" + written + "}: " + arithmetic, getToken().getIndex());
@@ -160,16 +159,16 @@ public class SimpleFunctionStart extends BaseSimpleNode implements BlockStart {
         List<SimpleNode> falseNodes = children.subList(colonIdx + 1, children.size());
 
         // Build the condition text
-        String conditionText = buildTextFromNodes(conditionNodes, camelContext);
-        String trueText = buildTextFromNodes(trueNodes, camelContext);
-        String falseText = buildTextFromNodes(falseNodes, camelContext);
+        String conditionText = buildTextFromNodes(conditionNodes);
+        String trueText = buildTextFromNodes(trueNodes);
+        String falseText = buildTextFromNodes(falseNodes);
 
         // Wrap the condition for predicate parsing
         String predicateText = wrapFunctionsInCondition(conditionText.trim());
 
         // Parse the condition as a predicate
-        SimplePredicateParser predicateParser
-                = new SimplePredicateParser(camelContext, predicateText, true, skipFileFunctions, null);
+        SimpleParserFactory.PredicateParser predicateParser
+                = SimpleParserFactory.newPredicateParser(camelContext, predicateText, true, skipFileFunctions, null);
         final Predicate conditionPredicate = predicateParser.parsePredicate();
 
         // Parse the true and false values as expressions
@@ -196,15 +195,15 @@ public class SimpleFunctionStart extends BaseSimpleNode implements BlockStart {
     /**
      * Build a text string from a list of nodes
      */
-    private String buildTextFromNodes(List<SimpleNode> nodes, CamelContext camelContext) {
+    private String buildTextFromNodes(List<SimpleNode> nodes) {
         StringBuilder sb = new StringBuilder();
         for (SimpleNode node : nodes) {
             if (node instanceof LiteralNode literal) {
                 sb.append(literal.getText());
             } else if (node instanceof SingleQuoteStart || node instanceof DoubleQuoteStart) {
-                sb.append(node.toString());
+                sb.append(node);
             } else if (node instanceof SimpleFunctionStart) {
-                sb.append(node.toString());
+                sb.append(node);
             } else if (node instanceof TernaryExpression) {
                 // Include the ternary operator (? or :) in the text
                 sb.append(node.getToken().getText());
@@ -214,7 +213,7 @@ public class SimpleFunctionStart extends BaseSimpleNode implements BlockStart {
     }
 
     private Expression doCreateLiteralExpression(CamelContext camelContext, String expression) {
-        LiteralNode literal = (LiteralNode) block.getChildren().get(0);
+        LiteralNode literal = (LiteralNode) block.getChildren().getFirst();
         String text = literal.getText();
 
         // Check if this is a ternary expression
@@ -260,8 +259,8 @@ public class SimpleFunctionStart extends BaseSimpleNode implements BlockStart {
         String predicateText = wrapFunctionsInCondition(conditionText);
 
         // Parse the condition as a predicate - use null for cache to avoid caching issues
-        SimplePredicateParser predicateParser
-                = new SimplePredicateParser(camelContext, predicateText, true, skipFileFunctions, null);
+        SimpleParserFactory.PredicateParser predicateParser
+                = SimpleParserFactory.newPredicateParser(camelContext, predicateText, true, skipFileFunctions, null);
         final Predicate conditionPredicate = predicateParser.parsePredicate();
 
         // Parse the true and false values as expressions
@@ -343,8 +342,8 @@ public class SimpleFunctionStart extends BaseSimpleNode implements BlockStart {
             expText = "${" + text + "}";
         }
         // use null for cache to avoid caching issues with ternary expressions
-        SimpleExpressionParser parser
-                = new SimpleExpressionParser(camelContext, expText, true, skipFileFunctions, null);
+        SimpleParserFactory.ExpressionParser parser
+                = SimpleParserFactory.newExpressionParser(camelContext, expText, true, skipFileFunctions, null);
         return parser.parseExpression();
     }
 

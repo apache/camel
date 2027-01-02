@@ -1,0 +1,194 @@
+<!--
+
+    Licensed to the Apache Software Foundation (ASF) under one or more
+    contributor license agreements.  See the NOTICE file distributed with
+    this work for additional information regarding copyright ownership.
+    The ASF licenses this file to You under the Apache License, Version 2.0
+    (the "License"); you may not use this file except in compliance with
+    the License.  You may obtain a copy of the License at
+
+         http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+
+-->
+<html>
+<head>
+</head>
+<body>
+
+<p>
+Experimental second parser for the Camel <a href="http://camel.apache.org/simple.html">Simple</a> language: one pass of
+a lexer that reads by position, then a precedence-climbing (Pratt) fold of the operators. It makes the same AST nodes as
+the classic parser.
+</p>
+
+<p>
+It is selected per CamelContext with the global option <code>CamelSimpleParser=pratt</code>, or for the JVM with the
+system property <code>camel.simple.parser=pratt</code>; the option wins. The classic parser is the default. See
+<code>SimpleParserFactory</code>.
+</p>
+
+<p>
+It must behave exactly as the classic parser: same results, side effects, error messages and error indexes. The
+differential test <code>SimplePrattDifferentialTest</code> in <code>camel-core</code> compares the two on a collected
+corpus and on generated inputs, as expression and as predicate, on several exchanges:
+</p>
+
+<pre>
+mvn package -pl core/camel-core -am -Dtest='SimplePrattDifferentialTest' \
+    -Dsurefire.failIfNoSpecifiedTests=false -Dcamel.simple.differential=true
+</pre>
+
+<h2>Grammar</h2>
+
+<p>
+This is the shape of what is accepted. The grammar check itself is flat (the lexer looks at each operator and the value
+after it), and the nesting comes from the binding powers below. <code>ws</code> is one whitespace character.
+</p>
+
+<pre>
+expression  = [ init-block ] template
+predicate   = [ init-block ] { or }                  (several side by side are ANDed)
+
+template    = { text | escape | function [ "++" | "--" ] | " ~&gt; " value | " ?~&gt; " value | " ?: " value }
+
+function    = ( "$&#123;" | "$simple&#123;" ) { character | escape | function } "}"
+
+or          = and { ( "||" | "or" ) and }
+and         = elvis { ( "&amp;&amp;" | "and" ) elvis }
+elvis       = ternary { "?:" ternary }
+ternary     = comparison { "?" comparison ":" comparison }
+comparison  = chain { comparison-op chain }
+chain       = unary { ( "~&gt;" | "?~&gt;" ) unary }
+unary       = operand [ "++" | "--" ] | ( "!" | "not " ) ( function | group )
+
+operand     = function | quoted | "true" | "false" | group | list
+value       = function | quoted | number | "true" | "false" | "null"
+              (the right hand side of an operator; number and null are only allowed there)
+
+comparison-op = "==" | "!=" | "=~" | "!=~" | "!~" | "==~" | "&gt;" | "&gt;=" | "&lt;" | "&lt;=" | "equals" | "!equals"
+              | "equalsIgnoreCase" | "!equalsIgnoreCase" | "contains" | "!contains" | "not contains"
+              | "containsIgnoreCase" | "!containsIgnoreCase" | "startsWith" | "starts with" | "!startsWith"
+              | "endsWith" | "ends with" | "!endsWith" | "regex" | "!regex" | "not regex" | "~~" | "!~~"
+              | "in" | "!in" | "not in" | "range" | "!range" | "not range" | "is" | "!is" | "not is"
+              (each operator limits which kinds of value it takes)
+
+group       = "(" or ")"                             (exactly one predicate)
+list        = ( "(" | "[" ) [ item { "," item } ] ( ")" | "]" )     (only after in, !in, not in)
+item        = [ "-" ] number | quoted | function | "true" | "false" | "null"
+
+quoted      = "'" { character | function } "'" | '"' { character | function } '"'
+              (for an operator that takes no functions in a literal, "$&#123;" in it is text)
+number      = digit { digit | "." | "," }            (also "-" number after a comparison-op that takes it)
+
+init-block  = "$init&#123;" { skipped-text | statement } "}init$"      (only at the start of the text)
+statement   = "$" name ws ( ":=" | "~:=" ) ws { ws } first-value { value-part } [ ";" newline ]
+name        = non-whitespace { non-whitespace }
+first-value = function | quoted | number | "true" | "false"
+value-part  = function | quoted | text | "++" | "--" | " ~&gt; " | " ?~&gt; " | " ?: "     (not checked)
+comment     = "//" up to the end of the line          (in an init block, outside quotes and functions)
+</pre>
+
+<p>
+Before the init block is read, <code>\r\n</code> becomes a line break, comments are blanked, a <code>;</code> followed
+by a space or tab becomes a <code>;</code> at the end of a line, and so does a <code>;</code> that ends the block. In
+the text after the block, <code>$name</code> becomes <code>$&#123;variable.name}</code>, and <code>$name()</code> and
+<code>$&#123;name(</code> of a function become <code>$&#123;function(name)}</code> and
+<code>$&#123;function(name,</code>.
+</p>
+
+<h2>Binding powers, loosest to tightest</h2>
+
+<pre>
+||  or                 left
+&amp;&amp;  and                left
+?:                     left
+? :                    left
+comparisons            left
+~&gt;  ?~&gt;                left, a chain of chains is one list of steps
+++  --                 postfix
+!  not                 prefix, takes the node that follows
+( )                    a group is one operand
+
+In the value of an init block statement:   ?:  (loosest),  ++ --,  ~&gt; ?~&gt;  (tightest)
+</pre>
+
+<h2>Whitespace rules</h2>
+
+<ul>
+<li>An infix operator needs a space (not a tab or line break) on both sides, and something after the second one.</li>
+<li><code>&amp;&amp;</code> and <code>||</code> are found without spaces, but whitespace must follow them.</li>
+<li><code>++</code> and <code>--</code> must follow a <code>}</code> and be followed by a space or by blank text only.</li>
+<li>In a predicate <code>++</code> and <code>--</code> must then have whitespace after them.</li>
+<li><code>!</code> and <code>not</code> are written in front of a function or group, at the start or after whitespace or
+a <code>(</code>.</li>
+<li><code>(</code> and <code>[</code> open a group at the start or after whitespace, <code>(</code> or <code>!</code>.</li>
+<li><code>)</code> and <code>]</code> close one at the end or before whitespace, <code>)</code> or <code>]</code>.</li>
+<li>In an expression, one whitespace on each side of <code>~&gt;</code>, <code>?~&gt;</code> and <code>?:</code> is not
+part of the text.</li>
+<li>In an init block, <code>:=</code> and <code>~:=</code> need exactly one whitespace before and at least one after.</li>
+</ul>
+
+<h2>Which error is reported</h2>
+
+<p>
+A grammar error wins over any later kind of error, and the leftmost one wins. Next come errors in making a node, then a
+quote, function or group without an end, then a node inside a block that cannot hold it, and last the errors of the
+operators, where the tightest binding power wins and then the leftmost. A group is the tightest level, so its errors are
+thrown at once. The errors of an init block come before anything in the rest of the text: their index points into the
+whole text, while the index of a later error points into the text after the block.
+</p>
+
+<h2>Behaviors kept from the classic parser that look like bugs</h2>
+
+<p>For a later decision. Each holds on both parsers.</p>
+
+<p>
+Not in this list, as it is accepted on purpose: text without quotes as the right hand side of a comparison, as in
+<code>$&#123;header.a} == v2</code> (CAMEL-24964). A new parser must keep it.
+</p>
+
+<ul>
+<li>Predicates side by side are ANDed: <code>$&#123;header.one} == 1 'x'</code> is accepted.</li>
+<li>In a chain the second operator is ignored: <code>$&#123;header.a} ~&gt; $&#123;header.b} ?~&gt; 'x'</code> does not stop
+on null at <code>?~&gt;</code>.</li>
+<li><code>?:</code> binds tighter than <code>&amp;&amp;</code> and <code>||</code>, which then reject it:
+<code>$&#123;header.t} &amp;&amp; $&#123;header.f} ?: true</code> is an error. (<code>? :</code> does the same, but the
+documentation says that a ternary must be inside one pair of braces.)</li>
+<li>A lone <code>:</code> reports "Ternary operator ? has no condition": <code>$&#123;body} : 'a'</code>.</li>
+<li>Comparisons chain: <code>$&#123;header.one} == 1 == true</code> is accepted.</li>
+<li>In an expression the token after a chain and its whitespace is never checked: <code>x ~&gt; 'y' $&#123;body</code>
+gives no error.</li>
+<li>In an expression a quoted value after <code>~&gt;</code> keeps its quotes: <code>$&#123;body} ~&gt; 'y'</code> is
+<code>'y'</code>.</li>
+<li><code>$&#123;header.a} =~ 12</code> reports an index past the end of the text.</li>
+<li><code>$&#123;body}++\n</code> increments, but in <code>$&#123;body}++\nmore</code> the <code>++</code> is text.</li>
+<li>A predicate that ends in <code>++</code> is an error (whitespace expected): <code>$&#123;header.one}++</code>.</li>
+<li><code>!$&#123;body}</code> negates, but <code>!$simple&#123;body} == 'a'</code> is an unexpected token.</li>
+<li>Parsing an init block registers its functions in the CamelContext, so a later expression can depend on an earlier
+one: after <code>$init&#123; $g ~:= 'z'; }init$</code>, <code>$&#123;g()}</code> is a known function everywhere.</li>
+<li>A <code>;</code> directly followed by something else does not end a statement: in
+<code>$init&#123; $a := 1;$b := 2; }init$</code> the value of <code>a</code> is <code>1;$b := 2</code>.</li>
+<li>A missing <code>;</code> merges lines: in <code>$a := 1\n$b := 2;</code> the value of <code>a</code> holds both.</li>
+<li>Without a <code>;</code> the value keeps the whitespace in front of <code>}init$</code>: <code>$a := 1 </code>.</li>
+<li>Text that is not a statement is skipped without an error: <code>$init&#123; junk $a := 1; }init$</code>.</li>
+<li>A statement with an unclosed function is dropped without an error: <code>$b := $&#123;body;</code>.</li>
+<li>The block ends at the first <code>}init$</code>, even in a quoted value.</li>
+<li>The names are replaced everywhere in the text after the block, also in quoted text and inside longer words: with
+<code>$a</code> defined, <code>$ax</code> becomes the value of <code>a</code> followed by <code>x</code>.</li>
+<li>A value loses one quote at each end, not a matching pair: <code>'a' 'b'</code> becomes <code>a' 'b</code>.</li>
+<li>A negative number is not accepted as a value: <code>$a := -1;</code>. (<code>null</code> and another variable are
+refused too, which the classic parser does on purpose.)</li>
+<li>Only one whitespace is allowed before <code>:=</code>: <code>$a  := 1;</code> is an error.</li>
+<li><code>++</code> in front of the <code>;</code> of a statement is text: <code>$a := $&#123;header.bar}++;</code>.</li>
+<li>In a value a chain binds tighter than <code>++</code>, so <code>$a := $&#123;header.bar}++ ~&gt; $&#123;uppercase()};</code>
+fails with "left node must be specified on: ++" and index -1, while the same text works outside a block.</li>
+</ul>
+
+</body>
+</html>

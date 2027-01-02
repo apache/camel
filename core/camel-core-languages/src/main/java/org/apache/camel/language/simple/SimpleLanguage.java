@@ -135,8 +135,9 @@ public class SimpleLanguage extends LanguageSupport implements StaticService {
             }
 
             // using the expression cache here with the predicate parser is okay
-            SimplePredicateParser parser
-                    = new SimplePredicateParser(getCamelContext(), expression, allowEscape, skipFileFunctions, cacheExpression);
+            SimpleParserFactory.PredicateParser parser
+                    = SimpleParserFactory.newPredicateParser(
+                            getCamelContext(), expression, allowEscape, skipFileFunctions, cacheExpression);
             answer = parser.parsePredicate();
 
             if (cachePredicate != null && answer != null) {
@@ -197,8 +198,8 @@ public class SimpleLanguage extends LanguageSupport implements StaticService {
             }
 
             // only parse if there are simple functions
-            SimpleExpressionParser parser
-                    = new SimpleExpressionParser(
+            SimpleParserFactory.ExpressionParser parser
+                    = SimpleParserFactory.newExpressionParser(
                             getCamelContext(), expression, allowEscape, skipFileFunctions, cacheExpression);
             answer = parser.parseExpression();
 
