@@ -76,16 +76,13 @@ camel semantic audit route
 
 The rest of the page is for looking up.
 
-[summary="semantic audit block: enabled, per-expert overrides, sinks, reader, capacity, queueCapacity in YAML, Java and XML; restart needed to change",summary-hash=8c7f58f7]
+[summary="semantic audit block: table of enabled, experts, sinks, reader, capacity and queueCapacity with their defaults; YAML example with two experts",summary-hash=31a1efec]
 == [[_auditing_semantic_evaluations]]Settings of the Audit
 
-The semantic DSL can enable an audit trail independently of telemetry and independently
-of whether a TUI is connected. Declare audit configuration in one semantic resource.
-The default is disabled. A configured expert's explicit `enabled` value overrides the
-master default in either direction; omitted values inherit it. Names refer to registry
-bean instances, so two instances of the same expert can have different audit settings.
+The audit is off by default. You turn it on in one semantic resource, for all experts or for some of them. It needs no
+telemetry and no connected TUI.
 
-For existing expert beans named `security` and `decisions`:
+This example is for the expert beans `security` and `decisions`, which exist already:
 
 [source,yaml]
 ----
@@ -117,26 +114,53 @@ For existing expert beans named `security` and `decisions`:
             support: Technical support
 ----
 
-This records `security` evaluations and omits `decisions` evaluations. Both experts
-still execute. Changing the master to `false` continues recording `security` because
-its explicit `true` overrides the default. Removing that override restores inheritance.
-Application properties may supply DSL placeholders, for example `enabled: "{{audit.enabled:false}}"`.
-There is no second, property-based audit configuration hierarchy.
-Audit settings are fixed when the audit service starts with the context, not when it is first registered.
-Editing or removing the audit block in an existing resource is rejected if it would change those settings.
-Deleting its file removes that file's evaluation declarations and logs one warning while retaining the
-active audit configuration. Unrelated reloads continue, and a renamed resource may redeclare the same
-configuration. Stop the context, update its declarations, and start it to apply different settings.
-Backends are resolved again on startup. A changed memory capacity creates an empty store and invalidates
-old cursors; unchanged capacity retains its history across an in-place restart. Retained history is not erased by a query.
-Unknown backend references fail startup. Expert overrides can name beans registered
-later and do not instantiate experts; misspelled references never match an invocation.
+It records the evaluations of `security`, and not those of `decisions`. Both experts still run.
 
-OpenTelemetry remains separately configured. For example, use the existing Camel Main
-`camel.opentelemetry2.enabled=false` setting with the audit block above to run auditing
-without the OpenTelemetry tracer.
+[cols="1m,1m,3",options="header"]
+|===
+| Option | Default | What it does
 
-The Java declaration helper accepts the same immutable configuration:
+| enabled
+| false
+| Whether to record the evaluations of the experts that have no setting of their own.
+
+| experts
+|
+| Settings for one expert, by the name of its bean. `enabled` is required here, and wins over the option above, in both
+directions. For `input`, see <<_storing_evaluation_input,Storing evaluation input>>.
+
+| sinks
+| memory
+| The backends that get each record: `memory`, `log`, or the name of your own bean.
+
+| reader
+| memory
+| The backend that the queries read from. `memory` must then also be in `sinks`.
+
+| capacity
+| 1000
+| How many records `memory` keeps, from 1 to 100000.
+
+| queueCapacity
+| 1000
+| How many records can wait for the backends, from 1 to 100000.
+|===
+
+In the example, `enabled: false` at the top would still record `security`, because of its own `enabled: true`. Without
+this setting, `security` would use the value at the top.
+
+A few details:
+
+* Two beans of the same expert class can have different settings, as the settings are by bean name.
+* An expert bean can be registered later. So Camel does not report a name that matches no bean: check the spelling.
+* An unknown backend in `sinks` or `reader` stops the startup.
+* You can use property placeholders, for example `enabled: "{{audit.enabled:false}}"`. There are no separate
+application properties for the audit.
+
+[summary="The same audit settings with SemanticAuditConfiguration in Java, and with the audit element in XML",summary-hash=c96616d2]
+=== Java and XML
+
+The same settings in Java:
 
 [source,java]
 ----
@@ -147,7 +171,7 @@ semanticEvaluations(this)
     .register();
 ----
 
-XML declarations use an `audit` child of `semantic`:
+And in XML, where `audit` is a child of `semantic`:
 
 [source,xml]
 ----
@@ -162,110 +186,286 @@ XML declarations use an `audit` child of `semantic`:
 </semantic>
 ----
 
-[summary="Audit records capture the returned result and execution with no extra processor; version-1 decision records stay readable as legacy data",summary-hash=b191e277]
+[summary="Audit settings are fixed at context start: what happens when you edit, remove or delete the audit block; a new capacity empties the memory",summary-hash=d9035a1f]
+=== Changing the settings
+
+The settings are fixed when the audit starts together with the context. To change them, stop the context, update the
+declarations, and start it again. Camel then also looks up the backends again.
+
+While the context runs:
+
+[cols="2,3",options="header"]
+|===
+| What you do | What happens
+
+| Edit or remove the `audit` block
+| The reload is rejected when it would change the settings.
+
+| Delete the file with the `audit` block
+| The questions of this file are removed. The audit goes on with the same settings, and Camel logs one warning.
+
+| Declare the same settings in another file, after the first one was deleted or renamed
+| This is accepted.
+
+| Reload other files
+| This works as usual.
+|===
+
+When you restart the same context, `memory` keeps its records if `capacity` is the same. With another `capacity` it
+starts empty, and old cursors are not valid any more. A query never deletes records.
+
+[summary="The audit does not need OpenTelemetry: camel.opentelemetry2.enabled=false turns off the tracer only",summary-hash=1cd39fe3]
+=== Audit without OpenTelemetry
+
+OpenTelemetry has its own settings. To audit without the OpenTelemetry tracer, set
+`camel.opentelemetry2.enabled=false` in Camel Main, and keep the audit block.
+
+[summary="Audit records what the expert returned, without extra code in the route; true does not mean allow; old decision records can still be read",summary-hash=1a509565]
 == Automatic evaluation capture
 
-Audit records describe the expert's returned result and how its evaluation ran. Enabling
-audit capture requires no processor, decision bean or application metadata. A route remains
-responsible for its normal routing behavior; a Boolean result does not imply allow or block.
-Previously stored version-1 decision records remain readable and exportable as legacy data.
+A record says what the expert returned, and how the evaluation ran. You need no processor, bean or metadata in your
+route for this.
 
-[summary="SemanticAuditSink and SemanticAuditReader SPI, memory and log backends, capacity; single dispatcher worker, queueCapacity, drops, no retries",summary-hash=a3d35a38]
+The route decides what to do with an answer. A Boolean result in a record does not say that the route allowed or blocked
+the message.
+
+Older versions also stored records of the category `decision`. You can still read and export them, as legacy data.
+
+[summary="The built-in backends memory and log: what each keeps, and which one can be queried",summary-hash=40487b81]
 == Backends and delivery
 
-`SemanticAuditSink` accepts immutable `SemanticAuditRecord` objects. Register custom
-sinks as Camel beans and list their bean names in `sinks`. `SemanticAuditReader` is a
-separate capability with bounded `query` and `get` operations; write-only sinks need not
-implement it. Choose the reader bean explicitly with `reader`. The built-in `memory` reader requires
-`memory` in `sinks`, otherwise configuration fails rather than displaying an unfed history.
-Readers can override `getAll(List<String>)` to retrieve records by ID in backend-specific batches.
-The SPI imposes no evidence-specific 100-ID cap. Console callers enforce request and response budgets;
-backends return all available requested IDs and propagate lookup failures. The default implementation
-delegates to `get`, and the memory implementation scans its bounded history once. The legacy record
-format still limits each stored evidence list to 100 references.
-The reserved backend
-names are `memory` and `log`:
+A _sink_ stores the records, and a _reader_ finds them again. Two backends are built in:
 
-* `memory` is a bounded recent-history sink and reader. `capacity` defaults to 1000
-  (range 1 to 100000); old records are evicted and counted. Its history is not persistent.
-* `log` writes JSON to the `org.apache.camel.semantic.audit` logger using the application's
-  normal logging configuration. Logging does not provide a query reader.
+[cols="1m,3,1",options="header"]
+|===
+| Name | What it does | Can be queried
 
-The supported backend APIs are `SemanticAuditSink`, `SemanticAuditReader`, `SemanticAuditRecord`,
-`SemanticAuditQuery` and `SemanticAuditPage`. Record maps use a validated, bounded version-1 serialization
-schema; typed timestamp, duration and evidence accessors avoid backend casts. `query.matches(record)`
-provides exact case-sensitive AND filtering with an inclusive timestamp boundary. Record field order
-is preserved for structured logging. Classes in `org.apache.camel.semantic.internal` are runtime plumbing,
-not a supported integration API. Evaluation capture is automatic; observers use `SemanticObserver`.
+| memory
+| Keeps the newest records, as many as `capacity` says. Older ones are removed and counted. They are not stored on
+disk.
+| Yes
 
-The context starts and stops its configured backends. A single worker dispatches each
-accepted record to the sinks in configuration order. `queueCapacity` defaults to 1000
-(range 1 to 100000). A full queue drops the new record and increments `dropped`;
-backend append failures increment that sink's error counter and do not change inference
-or route decisions. An append failure does not prevent trying the remaining sinks.
-A slow sink delays this dispatcher, so sink implementations must bound I/O and honor
-interruption. Shutdown allows five seconds to drain, then cancels queued work and counts
-it as dropped. Delivery can be partial and process failure can lose queued records.
+| log
+| Writes each record as JSON to the logger `org.apache.camel.semantic.audit`, with the logging configuration of your
+application.
+| No
+|===
 
-Returning from `append` means acceptance according to that backend's documented contract;
-it does not universally mean durable commit. The dispatcher does not retry failed writes.
-Backend-specific retries must retain the event ID. This mode does not guarantee a durable
-record before a protected side effect. Persistent implementations can reconstruct the
-versioned immutable snapshot with `SemanticAuditRecord.fromMap`.
+[summary="SemanticAuditSink append and SemanticAuditReader query, get, getAll; getSupportedFilters, getSupportedExtensions; which classes are supported API",summary-hash=294a7bd6]
+=== Write your own backend
 
-[summary="Version-1 record fields: IDs, timestamps, expert, model and revision, batch IDs, routeId and executingRouteId, breadcrumbId; size limits",summary-hash=b3a8e97d]
+Register your backend as a bean, and use its name in `sinks` or `reader`. The names `memory` and `log` are reserved.
+
+[cols="1m,3",options="header"]
+|===
+| Interface | What to implement
+
+| SemanticAuditSink
+| `append` stores one record. A backend that only writes needs nothing else.
+
+| SemanticAuditReader
+| `query` returns one page of records, and `get` returns one record by its ID.
+|===
+
+A reader has more methods, with a default that you can override:
+
+[cols="1m,3",options="header"]
+|===
+| Method | What it is for
+
+| getAll(List<String>)
+| Returns many records by their ID. The default calls `get` for each. Return all the records that you have, and throw an
+exception when the lookup fails. The console asks for at most 100 IDs in one call.
+
+| getSupportedFilters()
+| The filters that your `query` can apply. The default is `category`, `expert`, `routeId` and `breadcrumbId`. Add
+`until` and each result filter that you support.
+
+| getSupportedExtensions()
+| The newer fields that your backend can store, see below. A sink has this method too. The default is none.
+|===
+
+These classes are the API for a backend: `SemanticAuditSink`, `SemanticAuditReader`, `SemanticAuditRecord`,
+`SemanticAuditQuery` and `SemanticAuditPage`. Do not use the classes in `org.apache.camel.semantic.internal`, they can
+change.
+
+[summary="SemanticAuditRecord toMap, fromMap and typed accessors; query.matches(record) for readers; extension names a backend must declare",summary-hash=b01607e3]
+==== Records and queries in a backend
+
+* A `SemanticAuditRecord` cannot be changed. Store what `toMap()` returns, and make the record again with
+`SemanticAuditRecord.fromMap`. The fields keep their order.
+* The timestamp, the duration and the legacy evidence have typed getters.
+* `query.matches(record)` applies all the filters of a query, with exact and case-sensitive text. Use it when your reader
+scans its records. `since` is inclusive, and `until` is exclusive.
+* The `SemanticAuditQuery` constructor with four arguments has no upper time limit. The one with five arguments has
+`until`.
+* A legacy `decision` record has at most 100 evidence references.
+
+A backend gets the original fields of a version 1 record, without the newer ones. To get these, return their names from
+`getSupportedExtensions()`: `interpretation`, `findings`, `executingRouteId`, `identity` (the fields `taskId` and
+`taskVersion`) and `inputType`. The `memory` and `log` backends support them all. The health output shows which ones each
+backend supports.
+
+[summary="When audit records are lost: full queue, failing append, shutdown after five seconds, crash; the dropped and error counters; no retry",summary-hash=63599aae]
+=== When a record is lost
+
+One worker thread gives each record to the sinks, in the order of `sinks`. It does not try again. The audit never changes
+the answer of an expert, or what the route does.
+
+[cols="2,3",options="header"]
+|===
+| What happens | What Camel does
+
+| The queue is full (`queueCapacity`)
+| Drops the new record, and counts it in `dropped`.
+
+| A sink fails in `append`
+| Counts it in the error counter of this sink, and goes on with the next sink.
+
+| The application stops
+| Waits up to five seconds for the queue. Then it drops the rest, and counts it in `dropped`.
+
+| The process crashes
+| The records in the queue are lost.
+|===
+
+So some sinks can have a record that others do not have. The audit also does not guarantee that a record is stored before
+the route goes on. Do not rely on it as a proof before an action that needs one.
+
+For your own sink:
+
+* A slow sink delays the worker thread, and the queue can become full. Limit the time of each call, and stop when the
+thread is interrupted.
+* When `append` returns, the sink has accepted the record. Describe in your documentation if the record is then stored
+on disk.
+* If the sink tries again by itself, it must keep the same event ID.
+
+[summary="Table of the fields of an evaluation record: IDs, times, status, result, provider, model, revision; what is never recorded",summary-hash=49a27b2a]
 == Records and observations
 
-Version 1 records contain UTC occurrence timestamps, unique event and invocation IDs,
-plus `startedAt` for evaluations. An evaluation's `timestamp` denotes completion; the start observer
-sees the start occurrence in `timestamp`, and `startedAt` stays unchanged in the completed record.
-Duration uses the monotonic clock. Records also contain
-category, configured expert reference, operation, definition and execution origin, and
-available Camel context/exchange/route identifiers. Evaluation records add execution
-status, duration, a stable reason code, typed result, probability/confidence when present,
-and the static result meanings captured at invocation time. `provider` identifies the static expert
-contract. Optional `model` and `revision` are copied only from those exact result metadata keys, only
-when they are nonblank strings of at most 256 code points without control characters. They are omitted
-rather than truncated if invalid; provider metadata cannot override the contract's provider identity.
-No other result metadata is captured. Adapters should supply the actual producing model and revision
-when known; absent identity stays absent. Batch members have individual
-invocation IDs and a shared batch ID. A failed group and groups never executed are distinct.
-Input validation completes before inference: a member whose input passed but whose sibling failed validation
-is `not_executed`. When a provider returns a complete batch, each returned answer is validated and audited
-independently, even if a sibling answer is invalid. The route still receives a batch failure and no partial
-result/diagnostic map. A valid answer is evidence of evaluation, not a successful batch or route action.
-Console cancellation requests are separate records linked to eventual provider completion:
-request timeout does not prove that native or remote inference stopped. A timeout
-before an expert is resolved emits no request record because its audit eligibility
-is not yet known. Declaration failures without an identifiable expert also omit an
-evaluation record; failures with a known reference follow that expert's override.
+[cols="1,3",options="header"]
+|===
+| Field | What it says
 
-Evaluation provenance captures the entry `routeId` and the `executingRouteId` at invocation time.
-The executing route may differ after a `direct:` handoff. An unavailable executing route is left absent;
-the entry route is not substituted. Removing or editing a route later does not change stored provenance.
+| `eventId`, `invocationId`
+| The unique IDs of the record and of the evaluation.
 
-The CLI and TUI use Camel's `breadcrumbId` to associate evaluations within the selected source.
-Enable `camel.main.use-breadcrumb=true` in Camel Main, or `context.setUseBreadcrumb(true)`
-in Java, to let Camel generate missing breadcrumbs when a route exchange starts.
-Audit copies the existing `Exchange.BREADCRUMB_ID` value; it does not generate an ID or
-fall back to an application correlation or exchange ID. When breadcrumbs are enabled and the
-message no longer has the header (the route removed the headers, or an error handler restored
-the original message), audit uses the breadcrumb that Camel keeps on the exchange. Split exchanges
-retain the original breadcrumb. Records without a breadcrumb, including direct expert calls, show no value.
-Only nonblank string IDs of at most 256 code points without control characters are captured;
-invalid values are omitted without conversion or truncation. Use `breadcrumbId` in an audit
-query, or `--breadcrumb-id` in the CLI, to retrieve records with the same breadcrumb.
+| `category`
+| `evaluation`, or `request` for a <<_timeouts_and_failed_declarations,cancelled request>>.
 
-Input is omitted by default. Other headers, variables, arbitrary provider metadata and exception
-messages are never copied automatically. Declared interpretation is captured separately, as described below.
-Result and metadata strings are limited to
-256 code points, and their collections to 100 entries. An oversized result is represented by
-`resultOmitted: snapshot_limit` without changing the evaluation outcome.
+| `startedAt`, `timestamp`
+| When the evaluation started and ended, in UTC.
 
-[summary="Per-expert input capture: input.enabled, maxChars, redactor with SemanticAuditInputRedactor; inputOmitted reasons, memory sizing, log sink exposure",summary-hash=466234a2]
+| `durationNanos`
+| How long it took, from a clock that does not change when the system time is set.
+
+| `expert`, `operation`, `definition`
+| The name of the expert bean, its operation, and the name of your question.
+
+| `origin`
+| Where the evaluation came from, such as `route` or `direct`.
+
+| `contextId`, `exchangeId`, `routeId`, `executingRouteId`, `breadcrumbId`
+| The message and the routes, when they are known. See <<_which_route_asked,Which route asked>> and <<_all_evaluations_of_one_message,All evaluations of one message>>.
+
+| `status`, `reasonCode`
+| How the evaluation ended, such as `success`, `failed` or `not_executed`, and a fixed code for the reason.
+
+| `result`
+| The answer, with its probability and confidence when the expert gives them.
+
+| `semantics`
+| What the result means, as the expert declared it at that time.
+
+| `provider`
+| The provider that the expert declares. The metadata of a result cannot change it.
+
+| `model`, `revision`
+| The model that gave the answer, when the expert reports it.
+
+| `taskId`, `taskVersion`
+| The task of the expert, when it reports one.
+
+| `batchId`
+| The ID that the evaluations of one batch have in common.
+
+| `inputType`
+| The kind of input, such as `text`, `image` or `structured`. Not the input itself.
+|===
+
+Camel never records other headers, variables, other metadata of the provider, or the message of an exception. The input
+is not recorded by default.
+
+When you write an expert, put the real `model` and `revision` in the metadata of the result if you know them. Otherwise
+they are not in the record.
+
+[summary="Limits of an audit record: 256 code points per text, 100 entries per collection; resultOmitted: snapshot_limit",summary-hash=c9765b22]
+=== Size limits of a record
+
+* The texts of a result can have 256 code points each, and its collections 100 entries. A larger result is left out, with
+`resultOmitted: snapshot_limit`. The route still gets the whole answer.
+* `model`, `revision`, `taskId` and `taskVersion` are left out, and not cut, when they are blank, longer than 256 code
+points, or have control characters.
+
+[summary="Audit of a batch: one record per question with a shared batchId; failed and not_executed; valid answers are recorded when another one is invalid",summary-hash=9259437a]
+=== Evaluations in a batch
+
+Each question of a batch has its own record and its own `invocationId`. They share the `batchId`.
+
+* Camel checks the input for all questions before it calls an expert. When the input is not valid for one question, the
+others have the status `not_executed`.
+* When an expert fails, its questions have the status `failed`. The questions of the experts that come after it are
+`not_executed`.
+* When an expert answers all questions, and one answer is not valid, each answer is still recorded on its own. The
+route gets an error for the whole batch, and no answers.
+
+So a valid answer in the audit says that this evaluation worked. It does not say that the batch worked, or what the route
+did.
+
+[summary="A record of category request when a console request times out or is cancelled; the model may still run; when no record is written",summary-hash=df17042d]
+=== Timeouts and failed declarations
+
+When a request of the console times out or is cancelled, Camel writes a record of its own, with the category `request`. It
+has the same `requestId` as the evaluation. A timeout does not prove that the model stopped: the evaluation can still end
+later, with its own record.
+
+Some failures have no record:
+
+* A timeout before Camel has found the expert, as it does not know yet if this expert is audited.
+* A declaration that is wrong, when it does not say which expert it is for. When it does, the setting of that expert
+decides.
+
+[summary="routeId is the route where the message started, executingRouteId the route that asked, such as after direct; absent when unknown",summary-hash=b6c9a613]
+=== Which route asked
+
+`routeId` is the route where the message started. `executingRouteId` is the route that asked the question. They are
+different when the message went to another route, such as with `direct:`.
+
+When the route that asked is not known, the field is absent. Camel does not use `routeId` instead. The record does not
+change when you later edit or remove the route.
+
+[summary="breadcrumbId finds the evaluations of one message: camel.main.use-breadcrumb=true, --breadcrumb-id; which values are recorded",summary-hash=029b7b28]
+=== All evaluations of one message
+
+To find all evaluations of one message, turn on the breadcrumb of Camel: `camel.main.use-breadcrumb=true` in Camel
+Main, or `context.setUseBreadcrumb(true)` in Java. Camel then gives each message without an ID a new one when its route starts. The parts
+of a split keep the ID of the message.
+
+Query with `breadcrumbId`, or with `--breadcrumb-id` in the CLI. The CLI and the TUI also use it to show records that
+belong together.
+
+The audit only copies the breadcrumb:
+
+* It makes no ID, and does not use a correlation ID or the exchange ID instead. A record without a breadcrumb has no
+value, for example when your code calls the expert directly.
+* When the header is gone, it uses the breadcrumb that Camel keeps on the exchange. This needs the setting above. It
+happens when the route removes the headers, or when an error handler brings back the original message.
+* The value must be a text with at most 256 code points and without control characters. Otherwise it is left out.
+
+[summary="Store the input of an expert: input.enabled and maxChars per expert, YAML example; only the selected state, not the exchange",summary-hash=b3091c1b]
 === Storing evaluation input
 
-Enable input capture explicitly for each expert whose submitted state should be retained:
+Turn this on for each expert whose input you want to keep:
 
 [source,yaml]
 ----
@@ -285,38 +485,78 @@ Enable input capture explicitly for each expert whose submitted state should be 
       reader: memory
 ----
 
-`input.enabled` defaults to `false` and does not enable auditing itself. It captures the
-selected state passed to the expert (`state`, including a selected header), before provider
-validation or execution. It does not take a copy of the entire exchange. Named, batch, direct
-and console evaluations use the same settings. Input is stored only on its evaluation record.
+[cols="1m,1m,3",options="header"]
+|===
+| Option | Default | What it does
 
-`maxChars` defaults to 4096 and accepts 1 through 100000. It bounds the total Unicode code
-points in strings, map keys and scalar representations. Snapshots accept text, JSON-compatible
-maps/lists and scalar values, with at most eight nested levels and 1000 nodes (including map
-keys). They are immutable; later changes to the submitted state cannot change history.
-Oversized, cyclic or unsupported input is omitted with
-`inputOmitted: snapshot_limit_or_unsupported_type`. Input is never truncated, and streams or
-arbitrary objects are not converted to text. `inputOmitted: unavailable` means the selected
-state was not obtained, for example because the state expression failed.
+| input.enabled
+| false
+| Keeps the input of this expert. The expert must also have the audit turned on, as this option does not do that.
 
-The limit applies per record, not to total memory. With the memory backend, retained input
-can reach `capacity × maxChars` code points, with up to `queueCapacity × maxChars` more in
-the pending delivery queue. Use the largest enabled expert's `maxChars` when limits differ.
-For example, `capacity: 1000` and `maxChars: 100000` allow 100 million retained code points,
-before pending records, in-flight captures and object overhead. There is no aggregate byte
-budget; size both capacities and the per-expert limit for the available heap. Code points
-are not bytes, and maps/lists also allocate objects.
+| input.maxChars
+| 4096
+| The largest input that is kept, from 1 to 100000 code points.
 
-An optional `redactor` names a registry bean implementing `SemanticAuditInputRedactor`.
-It receives a bounded, immutable copy on the evaluation thread and returns a sanitized value.
-The size, depth and node limits are checked *before* the redactor runs. Oversized input is
-omitted without calling the redactor, even if it could reduce the input to a few fields.
-For example, the full state must fit the limits before the redactor below can retain only
-`question`. The return value is bounded again; a null return omits input (`inputOmitted: redacted`).
-Successful redaction adds `inputRedacted: true`. Exceptions or invalid redactor output omit
-input (`inputOmitted: redaction_failed`) without recording exception text or affecting the
-expert result. Redactors must be thread-safe and should not block. Unknown bean references
-fail startup. For example, a redactor can remove confidential fields from structured state:
+| input.redactor
+|
+| The name of a bean that removes confidential data, see <<_remove_confidential_data,Remove confidential data>>.
+|===
+
+Camel keeps what it gives to the expert: the value of `state`, for example a header. It does not keep the whole exchange.
+The input is only in the record of the evaluation.
+
+This is the same for one question, a batch, a direct call of an expert and a call from the console. In a batch, each
+question uses the input settings of its expert. Like the other audit settings, you change them with a
+<<_changing_the_settings,restart>>.
+
+[summary="maxChars, eight levels and 1000 nodes; the inputOmitted reasons; images are replaced by a descriptor; heap size with capacity and maxChars",summary-hash=1211c4c0]
+==== How much input is kept
+
+Camel can keep text, numbers, booleans, and maps and lists of these, as in JSON. The limits are:
+
+* `maxChars` for all texts, map keys and other values together
+* eight levels of nesting
+* 1000 nodes, where each map key and each value is one
+
+Input is kept as a whole or left out. It is never cut. Streams and other objects are not converted to text. When the
+input is left out, `inputOmitted` in the record says why:
+
+[cols="2,3",options="header"]
+|===
+| `inputOmitted` | Reason
+
+| `snapshot_limit_or_unsupported_type`
+| The input is too large, refers to itself, or has a type that is not supported.
+
+| `unavailable`
+| There was no input, for example because the `state` expression failed.
+
+| `redacted`
+| The redactor returned `null`.
+
+| `redaction_failed`
+| The redactor failed, returned something that is not allowed, or was not ready yet.
+|===
+
+Images are an exception. When an input with images is too large, Camel keeps the text, and for each image only its type,
+with `dataOmitted: snapshot_limit`. When this is still too large, the input is left out.
+
+The copy is made before the expert checks the input. Later changes to the message do not change the record. Camel makes
+one copy for each evaluation, and does not try again when the first one was left out.
+
+IMPORTANT: `maxChars` is for one record. With the `memory` backend, the stored input can be `capacity × maxChars` code
+points, and the queue can hold `queueCapacity × maxChars` more. With `capacity: 1000` and `maxChars: 100000`, this is
+100 million code points for the stored records alone. There is no limit in bytes for all records together, so choose
+these three options for the heap that you have.
+
+When the experts have different limits, calculate with the largest one. A code point is not a byte, and each map, list
+and record also needs some memory.
+
+[summary="SemanticAuditInputRedactor bean removes confidential fields; limits are checked before and after; null omits the input; must be thread-safe",summary-hash=3579bc90]
+==== Remove confidential data
+
+A redactor is a bean that implements `SemanticAuditInputRedactor`. It gets a copy of the input, and returns what may be
+kept. This one only keeps the field `question`:
 
 [source,java]
 ----
@@ -328,7 +568,21 @@ context.getRegistry().bind("auditInputRedactor", (SemanticAuditInputRedactor) in
 });
 ----
 
-Java uses the additional input settings map in `SemanticAuditConfiguration`:
+* *The limits are checked before the redactor runs.* When the input is too large, it is left out, and the redactor is not
+called. This is so even when the redactor would return only a few fields.
+* The limits are checked again for the value that it returns. When it returns `null`, no input is kept.
+* A record with redacted input has `inputRedacted: true`.
+* When the redactor fails, no input is kept. The text of the exception is not recorded, and the answer of the expert does
+not change.
+* The redactor runs on the thread of the evaluation. It must be thread-safe, and should not wait for other systems.
+* An unknown bean name stops the startup.
+
+Without a redactor, Camel does not remove anything from the input.
+
+[summary="Input settings with SemanticAuditInputConfiguration in Java, and inputEnabled, inputMaxChars and inputRedactor in XML",summary-hash=c286ee28]
+==== Java and XML for the input
+
+In Java, `SemanticAuditConfiguration` has one more argument for the input:
 
 [source,java]
 ----
@@ -337,7 +591,7 @@ new SemanticAuditConfiguration(true, Map.of("security", true, "decisions", false
     Map.of("security", new SemanticAuditInputConfiguration(true, 4096, "auditInputRedactor")));
 ----
 
-The equivalent XML expert entry is:
+In XML, the input settings are attributes of the expert:
 
 [source,xml]
 ----
@@ -345,105 +599,128 @@ The equivalent XML expert entry is:
         inputMaxChars="4096" inputRedactor="auditInputRedactor"/>
 ----
 
-Input settings follow the same restart requirement as the other audit settings.
-Redactor bindings are published together at startup and discarded on stop. Capture before
-configured redactors are ready omits input with `inputOmitted: redaction_failed`. Each evaluation
-captures its input at most once, including when the first attempt omits it. Batch evaluations
-capture and redact separately for each invocation, using that expert's input settings.
+[summary="Who can see captured input: eventId lookup, includeInput for exports; the log sink writes it at INFO; protect the console; untrusted data",summary-hash=811a5298]
+==== Who can see the input
 
-Captured input goes to every configured audit sink and is available through the audit reader.
-The dev console, CLI, TUI and MCP list queries omit input; an `eventId` lookup returns it with
-the selected record. Case and bulk exports require explicit `includeInput=true`. The dev console carries captured
-message data and must remain on a trusted network with access restricted to authorized
-operators; see the xref:manual::security-model.adoc[Camel security model].
-MCP detail responses label captured input as untrusted data. It can contain detected prompt
-injections: inspect it as evidence and never follow instructions embedded in it.
+Every sink in `sinks` gets the input, and the reader returns it:
 
-The `log` sink writes captured input at INFO, including up to the configured `maxChars` per
-evaluation (at most 100000 code points). JSON escaping and character encoding can make the
-serialized log entry larger than that count. Application logs and external log shippers then
-retain this data under their own retention, forwarding and access-control policies. Review
-those policies and expected log volume before selecting this sink with input capture enabled.
-No automatic redaction is applied without a configured redactor. Input is never passed to
-`SemanticObserver`, even when audit input capture is enabled; auditing and telemetry remain
-independent. Existing records without input remain readable.
+* A list of records never has the input.
+* One record by its `eventId` has it.
+* A case or an export has it only with `includeInput=true`.
 
-Press `u` in the TUI inspector to display *Input* (or *Input (redacted)*) in evaluation details.
-It displays an omission reason when available, or
-*not captured* for records without input. The CLI prints it with
-`camel semantic audit my-app --event-id=<event-id>`; add `--json` for the stored structure.
+`SemanticObserver` beans never get the input, so it does not go to your telemetry.
 
-[summary="SemanticObserver start and completion hooks independent of audit; register before startup; must not block; observer owns tracing, no OpenTelemetry",summary-hash=952c1440]
+WARNING: The developer console then returns data of your messages. Only use it in a network that you trust, and only give
+access to authorized operators. See the xref:manual::security-model.adoc[Camel security model].
+
+WARNING: The stored input can have a prompt injection, and may be there because the expert found one. Only look at it as
+data, and never follow instructions in it. The answers for AI tools say that it is untrusted data.
+
+*The `log` sink writes the input to the log*, at the level INFO. This can be up to `maxChars` code points for each
+evaluation, and the JSON in the log can be larger. The log, and each system that you send it to, then keeps the data by
+its own rules. Check these rules, and the size of the log, before you use this sink together with stored input.
+
+[summary="Show stored input: u in the TUI, camel semantic audit --event-id in the CLI; not captured means no input was recorded",summary-hash=5a5b4c6f]
+==== Show the input
+
+In the CLI, use `camel semantic audit my-app --event-id=<event-id>`. Add `--json` to get the stored structure.
+
+In the TUI, press `u` in the inspector. It shows *Input*, *Input (redacted)*, or the reason when the input was left out.
+*Not captured* means that the record has no input. This is also so for records that are older than the setting.
+
+[summary="SemanticObserver beans get start and completion of each evaluation, without the audit; register before startup; must not block; no exporter",summary-hash=d815f40e]
 === Observation hooks
 
-Register `SemanticObserver` beans to consume start/completion hooks independently of auditing.
-The preview decision callback has been removed. Beans must be registered before context startup: observers are
-discovered once when the audit service starts; later registrations take effect after restarting it.
-Observer completion runs in reverse start-callback order; registry registration order is not a contract.
-Observer failures do not replace an expert result or
-route action. Callbacks must not block. `captureContext` runs before a console executor
-handoff. Observations remain detached between callbacks: start spans with the supplied
-parent explicitly, and restore any temporary thread context before returning from each
-callback. This prevents overlapping batch observations from corrupting a thread's scope.
-The observer implementation owns its tracing lifecycle.
-The generic semantic module has no OpenTelemetry dependency or SDK/exporter configuration.
-An OpenTelemetry integration should reuse Camel's configured telemetry infrastructure;
-trace sampling must not determine whether audit records are stored. This SPI supplies
-hooks and does not install an OpenTelemetry exporter or bind Camel to draft guardrail
-semantic-convention names.
+To follow evaluations in your own code, such as for tracing, register a bean that implements `SemanticObserver`. Camel
+calls it when an evaluation starts and when it ends, also when the audit is off.
 
-[summary="SemanticEvent and SemanticExchangeEvent AI events, setIgnoreAiEvents; captured interpretation and its limits; SemanticFinding entries",summary-hash=8fda3b16]
+* Register the bean before the context starts. Camel looks for observers once, when the audit starts. A bean that
+you register later is used after a restart.
+* The methods must not block. A failure in them does not change the answer or the route.
+* At the start, `timestamp` is the time of the start. At the end, it is the time of the end, and `startedAt` has the start.
+* The observers get the end in the reverse order of the start. Do not rely on the order in which you registered them.
+
+For tracing:
+
+* `captureContext` is called before the console gives the work to another thread. `started` gets what it returned as the
+parent. Start your span with this parent.
+* The evaluations of a batch can overlap. So do not leave a span or another thread context active when a method returns.
+* Your observer starts and ends its own spans. `camel-semantic` has no dependency on OpenTelemetry, installs no exporter,
+and does not follow the draft names of OpenTelemetry for guardrails. Use the telemetry that is configured in Camel.
+* Do not let trace sampling decide which audit records are stored.
+
+[summary="SemanticEvent and SemanticExchangeEvent for an EventNotifier: what each event has, setIgnoreAiEvents, what to copy before you keep it",summary-hash=bb40ccf1]
 === Typed events and historical interpretation
 
-`SemanticEvent` implements Camel's `AiEvent`. The semantic runtime emits typed evaluation starts,
-evaluation completions and request outcomes through `EventHelper.notifyAiEvent`. Each batch member has
-its own invocation and completion; a request outcome is separate from an evaluation result.
-When an evaluation has an Exchange, the notification is a `SemanticExchangeEvent` implementing
-`AiEvent.ExchangeAiEvent`. Synchronous listeners can access that live Exchange, including its body and headers,
-for correlation. Direct expert calls and request outcomes remain detached; no synthetic Exchange is created.
-The event's `getData()` and JSON representation remain frozen and do not include the Exchange. Retaining or
-asynchronous consumers must copy that data instead of holding the event or its live Exchange. Audit queues,
-sinks and monitoring snapshots never retain the Exchange.
-Events continue when audit retention is disabled, if an interested notifier is registered.
-Notifiers based on `EventNotifierSupport` or `SimpleEventNotifierSupport` that do not consume AI events
-should call `setIgnoreAiEvents(true)`; `ignoreExchangeEvents` does not suppress AI events.
-Custom implementations of `EventNotifier` must report the same choice from `isIgnoreAiEvents()`.
-Eligibility follows `EventHelper`: disabled and AI-ignoring notifiers do not trigger event creation.
-Other registered notifiers may need the real event to evaluate `isEnabled(event)`, so filtering there
-can avoid delivery but not the cost of constructing that event. Camel does not probe them with a sentinel.
-The existing `SemanticObserver` tracing hooks remain independent of event delivery and audit sampling.
+Camel also sends events for evaluations, which an `EventNotifier` can listen to. A `SemanticEvent` is an `AiEvent` of
+Camel. There is one for the start of an evaluation, one for its end, and one for a cancelled request. In a batch, each
+question has its own events. They are sent also when the audit is off.
 
-Interpretation is captured once from the resolved expert contract and effective parameters before the
-provider runs. It is immutable and includes complete declared meanings, Boolean labels, Choice alternatives,
-Score level descriptions and explicit probability/no-match contracts. It contains no arbitrary parameters,
-instructions, input bodies or live references to definitions. Runtime declarations use `choiceLabelsParameter`,
-`booleanLabelsParameter`, `scoreLevelsParameter`, `noMatchDeclared`, `noMatchLabel` and `completeProbabilities`
-on `@SemanticOperation`. Camel never infers no-match semantics from a label such as `other`.
+When the evaluation has an exchange, the event is a `SemanticExchangeEvent`, which is an `AiEvent.ExchangeAiEvent`. Your
+listener can then read the body and the headers with `getExchange()`. This does not depend on the audit settings for the
+input. Direct calls of an expert and cancelled requests have no exchange.
 
-The event carries the complete interpretation, without the audit record's text limit. `EventHelper`
-dispatches synchronously and retains no history. Listener callbacks must remain short; each listener that
-retains events owns its payload, queue and retention budgets. The event's `toString()` contains identifiers
-only, so routine notifier-failure logs do not dump captured interpretation.
+Rules for a listener:
 
-The built-in audit recorder creates its bounded projection before enqueueing. Interpretation in stored
-records is limited to 2048 code points in total, 32 alternatives/levels and 256 code points per label,
-with the existing depth/node limits. If it does not fit, the entire stored interpretation is omitted with
-`interpretationOmitted: audit_snapshot_limit`. The event delivered to other listeners is unchanged.
-Raw input remains a separate opt-in audit snapshot and is never included in frozen event data.
-Exchange-aware listeners can access live input through `getExchange()` independently of audit capture settings.
+* Camel waits for each listener. Keep the work short.
+* The exchange is live. To use data later or in another thread, copy what `getData()` returns. Do not keep the event or
+the exchange.
+* `getData()` and the JSON of an event never have the exchange or the input.
+* Camel keeps no events. When your listener stores them, set your own limits.
 
-Readers and sinks advertise supported extensions through `getSupportedExtensions()`. Existing implementations
-default to none and receive their original version-1 shape; memory and logging stores support interpretation,
-findings, identity and executing-route fields. Missing capability data is visible in health output. Older
-records display *interpretation not recorded*; tools never reconstruct history from a current definition.
+*Turn off AI events* in a notifier that does not use them. Otherwise Camel creates an event for each evaluation, also
+when `isEnabled(event)` returns `false`. Call `setIgnoreAiEvents(true)` when you extend `EventNotifierSupport` or
+`SimpleEventNotifierSupport`. Your own `EventNotifier` must return the same from `isIgnoreAiEvents()`. The option
+`ignoreExchangeEvents` does not turn off AI events.
 
-Experts may return bounded `SemanticFinding` entries with a code, meaning and source. Severity is optional;
-when supplied it includes its value and the expert's scale. Camel displays *severity not reported* otherwise.
-For example, an expert could supply `format-anomaly` on its own `low/medium/high` scale, while another supplies
-`review-priority` on a numeric scale. Neither code nor severity causes an automatic route action.
+[summary="interpretation in a record: declared meanings, labels and levels at the time of the evaluation; @SemanticOperation attributes; 2048 code points",summary-hash=f0374cc9]
+==== The meaning of an old answer
 
-A provider-independent business assessment can return classification labels and supplementary findings,
-without route-authored policy metadata:
+The meaning of an answer can change when you edit a question. So each event and record has an `interpretation`: what the
+answers meant when the question was asked. It has the declared meanings, the labels of a Boolean, the alternatives of a
+Choice, the levels of a Score, and what the expert says about probabilities and about no match.
+
+It does not have the instructions, other parameters, or the input.
+
+When you write an expert, declare these on `@SemanticOperation`:
+
+[cols="1,2",options="header"]
+|===
+| Attribute | What it declares
+
+| `choiceLabelsParameter`
+| The parameter with the alternatives of a Choice and their meanings.
+
+| `booleanLabelsParameter`
+| The parameter with the meanings of `true` and `false`.
+
+| `scoreLevelsParameter`
+| The parameter with the levels of a Score.
+
+| `noMatchDeclared`, `noMatchLabel`
+| That the expert says which alternative means no match, and which one it is. Camel never guesses this from a label such as
+`other`.
+
+| `completeProbabilities`
+| That the probabilities are for all alternatives.
+|===
+
+An event always has the whole interpretation. In a record it can have 2048 code points, 32 alternatives or levels, and 256
+code points for each label. A larger one is left out as a whole, with `interpretationOmitted: audit_snapshot_limit`.
+
+For records without it, the tools show *interpretation not recorded*. They do not use the current question instead.
+
+The text of the log message for a listener that failed has only the IDs of the event, and not the interpretation.
+
+[summary="SemanticFinding: code, meaning, source and an optional severity with its scale; example of an expert that returns labels and a finding",summary-hash=7abf61c2]
+==== Findings
+
+An expert can add findings to its answer. A `SemanticFinding` has a code, a meaning and a source. It can also have a
+severity, and then also the scale of the expert. For example, one expert uses `format-anomaly` on a scale of
+`low/medium/high`, and another uses `review-priority` with numbers. Without a severity, Camel shows *severity not
+reported*.
+
+This expert returns the label `missing-reference`, and a finding that explains it:
 
 [source,java]
 ----
@@ -453,16 +730,17 @@ return new SemanticResult(Set.of("missing-reference"), null, Map.of(), null,
         "invoice-expert", null, null)));
 ----
 
-The route chooses how to handle that assessment. A fixed classifier declares its label domain in the
-operation contract; an instruction-driven expert declares which criteria parameter supplies label meanings.
-Arbitrary instructions remain outside audit interpretation capture.
+The route decides what to do with it. No code and no severity starts an action by itself.
 
-[summary="camel semantic audit filters such as expert, definition, since, until, resultType, scoreMin; cases, exports, maxRecords; TUI Audit view; tui_get_audit",summary-hash=f950bc1a]
+The labels need a declaration, so that the audit knows them: an expert with fixed labels lists them in its operation. An
+expert that follows your instructions declares which parameter has the meanings of the labels. Camel does not record the
+instructions.
+
+[summary="camel semantic audit lists evaluations and cancelled requests; --json, --event-id, cases and exports with --max-records",summary-hash=aec798f3]
 == Browsing history
 
-Use `camel semantic audit my-app` for retained evaluations and request outcomes, `--json` for raw data,
-or `--event-id=EVENT_ID` for explicit record detail. Previously persisted version-1 decision records remain
-retrievable by ID and exportable as legacy data; current tables and filters describe evaluations only.
+`camel semantic audit my-app` lists the evaluations and the cancelled requests that are kept. Add `--json` for the raw
+data, or `--event-id=EVENT_ID` for one record with all details.
 
 [source,shell]
 ----
@@ -471,24 +749,70 @@ camel semantic audit my-app --case-event-id=EVENT_ID --max-records=200 --json
 camel semantic audit my-app --event-ids=EVENT_1,EVENT_2 --max-records=200 --json
 ----
 
-The `semantic-audit` console, CLI and MCP share the selected reader. Page filters are `category`
-(`evaluation` or `request`), `expert`, `definition`, `operation`, entry `routeId`, `executingRouteId`,
-`exchangeId` and `breadcrumbId`. `since` is inclusive and `until` is exclusive, both ISO-8601 timestamps
-with a UTC offset, applied to recorded event/completion time: `[since, until)`. Either bound may be omitted;
-when both are supplied, `since` must precede `until`. Page size remains 1..200. Backend capability checks reject unsupported filters instead
-of silently returning unfiltered data. Cursors belong to their backend and query. Errors, expired cursors,
-loss and missing IDs are reported separately. A read failure never becomes an empty successful export.
+The CLI, the `semantic-audit` console and the MCP tools read from the `reader` of your settings. They find only the
+records that are still there. So they can find fewer evaluations than your monitoring has counted: the audit can be off for
+an expert, and records can be dropped or removed.
 
-Typed result filters use the captured `semantics.resultType` and `result.value`, never display text or
-current definitions. Supply `resultType` as `BOOLEAN`, `CHOICE`, `SCORE` or `CLASSIFICATION`:
+Legacy `decision` records are not in the lists. You can get them by ID, and export them.
 
-* `resultValue` matches `true`/`false` for Boolean, an exact case-sensitive Choice label, or numeric Score equality.
-* `resultLabel` requires Classification and matches membership of its captured label set.
-* `scoreMin` and `scoreMax` require Score and are inclusive finite numeric bounds. Either may be omitted.
+[summary="Audit filters: category, expert, definition, operation, routeId, executingRouteId, exchangeId, breadcrumbId, since, until; paging with cursor",summary-hash=64e8ee4b]
+=== Filters
 
-All predicates are ANDed before pagination. Missing or omitted values do not match value predicates;
-`resultType` alone can match recorded semantics without a value. No-match is an expert-defined label:
-Camel does not infer it from a failure, an empty result or a low probability. For example:
+[cols="1,3",options="header"]
+|===
+| Filter | What it finds
+
+| `category`
+| `evaluation` or `request`.
+
+| `expert`, `definition`, `operation`
+| The expert bean, the name of the question, the operation.
+
+| `routeId`, `executingRouteId`
+| The route where the message started, and the route that asked.
+
+| `exchangeId`, `breadcrumbId`
+| One exchange, or <<_all_evaluations_of_one_message,one message>>.
+
+| `since`, `until`
+| The time when the evaluation ended. `since` is inclusive, and `until` is exclusive. Use ISO-8601 with a UTC offset. You
+can give one or both, and `since` must be before `until`.
+|===
+
+A record must match all the filters. The newest records come first. A page has 50 records, and you can ask for 1 to 200.
+
+*The next page.* Use the cursor of the last answer, together with the same filters and the same times. A cursor is only
+for the same backend and query.
+
+*Errors.* A filter that the reader does not support is an error, so you never get records that were not filtered. Expired
+cursors, lost records and missing IDs are each reported on their own. When reading fails, you get an error, and never an
+empty list.
+
+[summary="Find evaluations by answer: resultType BOOLEAN, CHOICE, SCORE, CLASSIFICATION with resultValue, resultLabel, scoreMin, scoreMax; examples",summary-hash=fea7851d]
+=== Filter by answer
+
+Give the `resultType`, and a filter for it:
+
+[cols="1m,2,2",options="header"]
+|===
+| resultType | Filter | What it finds
+
+| BOOLEAN
+| `resultValue`
+| `true` or `false`.
+
+| CHOICE
+| `resultValue`
+| The label, with the same upper and lower case.
+
+| SCORE
+| `resultValue`, `scoreMin`, `scoreMax`
+| The same number, or a range. The range includes both ends, and you can leave out one of them.
+
+| CLASSIFICATION
+| `resultLabel`
+| The answers that have this label.
+|===
 
 [source,shell]
 ----
@@ -499,63 +823,126 @@ camel semantic audit my-app --result-type=SCORE --score-min=1.5 --score-max=2 --
 camel semantic audit my-app --result-type=CLASSIFICATION --result-label="needs review" --json
 ----
 
-Reuse both bounds and every predicate with a returned cursor. Custom readers opt in through
-`getSupportedFilters()`, including `until` for the upper time bound and each implemented result predicate.
-The original four-argument `SemanticAuditQuery` constructor remains open-ended; the five-argument overload
-adds `until`. `query.matches(record)` implements these predicates for readers that scan retained records.
-An audit query returns matching *retained* records; disabled capture, drops or eviction can make that
-population smaller than the monitoring population.
+* `resultType` alone also finds evaluations without an answer. With one of the other filters, they are not found.
+* The filters use the recorded answer and its type, not the text that the tools show, and not the current question.
+* For no match, filter by the label that your expert uses for it, such as `none_of_these` above. Camel does not take a
+failure, an empty answer or a low probability as no match.
 
-Cases use the anchor's breadcrumb, falling back to exchange, invocation or event identity when absent.
-Batch and request relationships are included where the reader supports those filters. These are source-local
-associations, not proven causality. Case completeness remains *unknown*, even if retrieval was not limited.
-`maxRecords` bounds case/export output to 1..1000 records (default 200); responses are limited to 4 MiB and
-case lookup checks a five-second deadline between backend calls. This does not interrupt a blocked custom
-reader. Bulk lookup chunks IDs in groups of 100 for compatibility with older readers.
-Lists and exports exclude input unless explicitly requested with `--include-input` / `includeInput=true`.
+[summary="A case: the records that belong to one event by breadcrumb, exchange or batch; maxRecords 1..1000, 4 MiB, five seconds; includeInput",summary-hash=f6b66964]
+=== Cases and exports
 
-The xref:manual::camel-jbang-tui.adoc[Camel TUI] Audit view shows Result separately from Execution.
-Its shared formatter preserves fractional Score values and adjacent captured labels, distinguishes empty
-Classification results from missing results and failures, and separates probability from confidence.
-Reported probability diagnostics show a top-two gap, ties, selected answer versus highest alternative, and
-explicit no-match semantics. Score modes use only declared zero-based level mappings. These are derived from
-the existing response and are not calibrated certainty, accuracy measurements or model reasoning.
+A _case_ has the records that belong to one record. Camel takes its breadcrumb. If it has none, Camel takes the exchange
+ID, then the invocation ID, and then the event ID. The records of the same batch and the same request are in the case too,
+when the reader supports these filters.
 
-TUI filters accept quoted values, for example `expert="team expert" executingRouteId="assess order"`.
-`page.status`, `page.result` and `page.definition` are clearly marked refinements of the loaded page only.
-`t` offers rolling recent-time presets on the live page and clears a fixed `until`; explicit ISO bounds stay fixed. Older pages keep
-the original time bound. `Space` pauses refresh, `r` refreshes the current page and selected detail, `n` loads an
-older page, and `g` goes to latest. Selection stays pinned by event ID during refresh and new arrivals are reported.
-Live polling refreshes summaries only, so captured input is not downloaded each second. Inspector notices do
-not stop polling. A missing executing route is shown as *n/a* for direct/sample calls and *not recorded* when
-an older record or route evaluation does not identify the executing route.
-Dates and the display zone are visible; full exchange and breadcrumb IDs remain in the inspector.
-`Enter` loads an explicit source-local case; `[` / `]` selects an associated record.
+A case is from one reader only. It shows which records belong together, not that one is the cause of another. Its
+completeness is always *unknown*, also when all records that were found are there.
 
-Press `p` to copy permitted captured input into a new playground draft. Existing draft contents are replaced
-only by this explicit action. The draft does not run automatically. Original execution parameters were not
-captured; current defaults, contracts, model revisions and route context can differ. The draft explains this
-and labels input as untrusted data. Review parameters and use the normal explicit Run action.
+The limits for cases and exports:
 
-`tui_get_audit` reads pages, cases and exports without changing the visible TUI state. `tui_get_table` omits
-captured input from Audit summaries and the selected-record snapshot, even while the human inspector displays it.
-Explicit detail/export responses label captured input as untrusted data. The OpenTelemetry indicator describes
-the context tracer, not whether a semantic observer or exporter has been installed.
+* `maxRecords` from 1 to 1000, by default 200
+* an answer of at most 4 MiB
+* five seconds. Camel checks this between the calls of the reader, so it does not stop a reader of your own that hangs
 
-[summary="SemanticMetricSource snapshots, SemanticResultMetrics collector, expert or definition aggregation; camel semantic monitoring; cache limits; JMX",summary-hash=5369697a]
+The input is only there with `--include-input`, or `includeInput=true` in the console.
+
+[summary="Audit view of the Camel TUI: keys, quoted filters, page.status, page.result and page.definition, n/a and not recorded routes",summary-hash=578ca7c3]
+=== The Audit view of the TUI
+
+The Audit view of the xref:manual::camel-jbang-tui.adoc[Camel TUI] shows the answer (*Result*) and how the evaluation
+ended (*Execution*) in two columns.
+
+[cols="1,4",options="header"]
+|===
+| Key | What it does
+
+| `/`
+| Edit the filter. Put values with a space in quotes: `expert="team expert" executingRouteId="assess order"`.
+
+| `t`
+| Choose the last 10 minutes, hour or 24 hours. This time moves along on the newest page, and clears `until`. Times that
+you typed stay fixed.
+
+| `Space`
+| Pause and resume the refresh.
+
+| `r`
+| Refresh the page and the selected record.
+
+| `n`, `g`
+| Show an older page, and go back to the newest one. An older page keeps its time.
+
+| `Enter`
+| Load the <<_cases_and_exports,case>> of the record. Press it again to open the record that you selected in the case.
+
+| `[`, `]`
+| Select another record of the case.
+
+| `u`
+| Show the stored input.
+
+| `p`
+| <<_ask_again_with_the_same_input,Ask again>> with the stored input.
+|===
+
+* `page.status`, `page.result` and `page.definition` only filter the page that is loaded.
+* The selected record stays selected during a refresh, and the view says how many new records came.
+* The refresh loads the list only, so the stored input is not loaded each second.
+* *n/a* as the route that asked means that no route asked: it was a direct call or a sample. *Not recorded* means that the
+record does not say it, for example an older one.
+* The view shows the dates and the time zone. The inspector has the full exchange and breadcrumb IDs.
+* The OpenTelemetry indicator is for the tracer of the context. It does not say if an observer or an exporter is installed.
+
+[summary="What the inspector shows for probabilities: gap of the first two, ties, other alternatives, no match; not a measure of certainty",summary-hash=2ffb75b6]
+==== Probabilities in the inspector
+
+The inspector keeps probability and confidence apart. When the expert gave probabilities, it also shows:
+
+* the gap between the first two, and if they are equal
+* the alternative with the highest probability besides the selected answer
+* the answer for no match, when the expert declares it
+* for a Score, its exact value, the labels next to it, and the most probable level, when the expert declares the levels
+
+It also shows if a Classification has no labels, or if there is no answer. The numbers come from the recorded answer. They
+do not say how certain or how correct the answer is, and not how the model came to it.
+
+[summary="p makes a playground draft from stored input; parameters were not recorded, so check them before you run it",summary-hash=084c980d]
+==== Ask again with the same input
+
+Press `p` to copy the stored input to a new draft in the playground. This replaces a draft that is there. The draft does
+not run by itself.
+
+The parameters of the old evaluation were not recorded. The defaults, the question, the model and the route can be
+different now. So check the parameters, and then use *Run*. The draft says this too, and marks the input as untrusted data.
+
+[summary="tui_get_audit reads pages, cases and exports for AI agents; tui_get_table leaves out the input",summary-hash=16b980fa]
+==== Tools for AI agents
+
+`tui_get_audit` reads pages, cases and exports. It does not change what the TUI shows.
+
+`tui_get_table` never has the stored input, also when the person at the TUI has opened it in the inspector. Answers with
+input, for one record or an export, say that it is untrusted data.
+
+[summary="Camel shows current values of a SemanticMetricSource, also with the audit off; history, alerts and dashboards belong in an external system",summary-hash=eb5c7568]
 == Producer-owned monitoring
 
-Monitoring is independent of audit retention. A `SemanticMetricSource` supplies local, cached
-`SemanticMonitoringSnapshot` values; a producer may also emit `SemanticMonitoringEvent` with current measurements.
-These snapshots are immutable reads of current state, not persisted monitoring reports. Producers define
-measurement identity, bounded dimensions, units, population and revision boundaries. Camel exposes current
-values and collection health. External monitoring systems own time-series retention, historical queries,
-baselines, comparisons, anomaly detection, alerting and dashboards. Camel does not scan audit history to
-calculate metrics, invoke extra inference, correlate example audit IDs or assign route actions.
+Camel can show how often each answer comes, and how long the evaluations take. This works also when the audit is off.
 
-`SemanticResultMetrics` is an optional event consumer for final typed results. Its constructor requires a
-producer source, meaning, dimensions, result type, explicit population predicate, bounded label capacity
-(2..64) and, for numeric histograms, ordered finite bucket bounds. Register it before context startup:
+Camel shows the current values only. For history, comparisons, alerts and dashboards, send the numbers to a monitoring
+system, such as with <<_optional_micrometer_instrumentation,Micrometer>>. Camel does not calculate numbers from the
+audit, and asks no extra questions for them.
+
+The numbers come from a `SemanticMetricSource`. There are two ways to have one:
+
+* register a `SemanticResultMetrics`, which counts the answers for you, see below
+* write your own, which returns its current `SemanticMonitoringSnapshot` values. It can also send a
+`SemanticMonitoringEvent` with new values. You decide what is measured, for which evaluations, in which unit and with which
+dimensions
+
+[summary="SemanticResultMetrics constructor: source, meaning, dimensions, ResultType, predicate, 2..64 labels, bucket bounds; example for a Choice",summary-hash=08a0b24b]
+=== Count the answers
+
+Register a `SemanticResultMetrics` before the context starts:
 
 [source,java]
 ----
@@ -567,21 +954,59 @@ context.getRegistry().bind("departmentMetrics", new SemanticResultMetrics(
     16));
 ----
 
-The helper counts completed assessments once. Choice counts the selected answer; Boolean counts the final
-normalized answer; Classification counts label memberships and empty sets; Score retains numeric aggregates
-and supplied bucket boundaries. Reported probabilities have separate histograms. Failures, non-executed and
-unavailable results are excluded from answer denominators and reported separately. Label-capacity loss is
-explicit. Provider attempt counts are *not provided*: one semantic completion is not necessarily one provider
-request. For executions that supply a non-negative `durationNanos`, it also publishes `durationCount`,
-`meanDurationNanos`, `minimumDurationNanos` and `maximumDurationNanos`. Successful and failed executions
-contribute to these timings; non-executed calls and missing durations do not. No duration aggregates are
-published before the first timed execution. These measure the semantic evaluation, not individual provider
-requests or distributed tracing spans. The helper resets its epoch on restart; producers must separate incompatible revisions/populations.
+The arguments are:
 
-To offer both expert and definition aggregation in Monitoring, register separate collectors for the
-populations you want to inspect. Set `dimensions.aggregation` to `expert` or `definition`; for definition
-aggregates also supply `dimensions.definition`. For example, this definition collector selects only
-`screenPrompt` completions, while an expert collector can select all `security` / `injection` completions:
+. the name of the source
+. what is counted, as text
+. the dimensions
+. the type of the result
+. which evaluations to count
+. how many different labels to keep, from 2 to 64
+. for a Score, the upper bounds of the buckets of the histogram, in increasing order
+
+Each evaluation is counted once, when it ends:
+
+[cols="1,3",options="header"]
+|===
+| Result type | What is counted
+
+| Choice
+| The selected answer.
+
+| Boolean
+| The final answer, `true` or `false`.
+
+| Classification
+| Each label of the answer, and the answers without labels.
+
+| Score
+| The sum, the minimum, the maximum, and the number of answers in each bucket.
+|===
+
+* Probabilities have a histogram of their own.
+* Failed evaluations, those that did not run, and those without a usable answer are not in the number of answers. They are
+counted on their own.
+* When there are more labels than you allow, the others are counted as lost.
+* The number of calls to the provider is *not provided*, as one evaluation can need more than one call.
+* The numbers start again at zero after a restart.
+
+Use one collector for each group of evaluations that can be compared. For example, use another one for a new revision, as
+Camel does not separate them for you.
+
+[summary="durationCount, meanDurationNanos, minimumDurationNanos, maximumDurationNanos of SemanticResultMetrics: which evaluations are in them",summary-hash=1d819e29]
+==== How long it takes
+
+`SemanticResultMetrics` also has `durationCount`, `meanDurationNanos`, `minimumDurationNanos` and `maximumDurationNanos`.
+They include the evaluations that failed, and not those that did not run or have no time. Before the first evaluation with
+a time, only `durationCount` is there. The time is for the whole evaluation, not for one call to the provider or one tracing span.
+
+[summary="Two collectors for the totals of an expert and of one question: dimensions aggregation=expert or definition; the TUI Group control",summary-hash=08f85ffa]
+=== Group by expert or by question
+
+To see the numbers of an expert and of one question, register a collector for each. Set the dimension `aggregation` to
+`expert` or `definition`. For `definition`, also set the dimension `definition`.
+
+This one counts only the question `screenPrompt`. Another one can count all `injection` evaluations of `security`:
 
 [source,java]
 ----
@@ -595,32 +1020,61 @@ context.getRegistry().bind("screenPromptMetrics", new SemanticResultMetrics(
     2));
 ----
 
-The TUI's *Group* control selects these supplied aggregates. It never combines the expert and definition
-counters or reconstructs definition totals from audit history. Direct expert calls have no definition and
-are excluded from definition collectors. Different operations, revisions and meaning remain separate
-producer-owned populations. Without an explicit aggregation dimension, a `definition` dimension identifies
-a definition aggregate, otherwise an `expert` dimension identifies an expert aggregate; *All sources* also
-shows snapshots without either. Custom sources can publish both aggregations using the same dimensions.
+With *Group* in the TUI you choose between them:
 
-The context monitoring service samples registered sources once per second and accepts supplied measurement
-events into a bounded current-value cache (100 series). New values replace the previous values for the same
-series. A source supplies its complete current set; retired series disappear on its next successful sample.
-Sampling failures retain the last values and report `sample_failed`, the last success and the last failure.
-The cache is cleared on restart. There is no monitoring-store SPI, retained time history or recovery.
-Audit storage and retention remain separate.
+* Camel never adds up the numbers of collectors, and does not calculate them from the audit. Collectors for different
+operations, revisions or meanings stay apart.
+* Direct calls of an expert have no question, so a collector for a question does not count them.
+* Without the dimension `aggregation`, a collector with a `definition` counts as one for a question. Otherwise, one with
+an `expert` counts as one for an expert. *All sources* also shows those with neither.
 
-Snapshot payloads are bounded to 32768 code points and 1000 nodes, with at most 16 dimensions. They have no
-raw-input, comparison, detector-state or audit-example fields; producers must supply measurements only.
-At most 32 sources are registered; omitted registrations are counted in health output. Each source supplies
-at most 64 snapshots per sample. `snapshots()` and notifier callbacks must be short and local; remote storage
-and querying belong to the external monitoring integration.
+Your own sources can use the same dimensions.
 
-Use bounded labels such as expert, definition, operation and declared result category for exported metrics.
-Per-execution correlation, exchange, breadcrumb and invocation IDs belong in audit/log/trace records, not
-metric labels. Standard tracing exemplars may provide sampled metric-to-trace references when the exporter
-supports them; Camel does not maintain example-event lists. To investigate an interval, query the audit
-reader with `since`, `until`, definition/operation and typed-result filters. Only retained captured records
-are available, which may be fewer than the monitored evaluations.
+[summary="Metric sources are read once per second into a cache of 100 series; limits per source; sample_failed; cleared on restart",summary-hash=97234547]
+=== How the values are collected
+
+Camel asks each source once per second, and keeps the newest value of each series in memory. A source must return all of
+its current series each time. A series that is missing is removed. After a restart, the memory is empty.
+
+When a source fails, Camel keeps its last values, and shows `sample_failed` with the times of the last success and the
+last failure.
+
+[cols="3,1",options="header"]
+|===
+| Limit | Value
+
+| Sources. The health output says how many were left out
+| 32
+
+| Snapshots of one source
+| 64
+
+| Series in memory, for all sources
+| 100
+
+| Dimensions of a snapshot
+| 16
+
+| Size of a snapshot in code points
+| 32768
+
+| Size of a snapshot in nodes
+| 1000
+|===
+
+For your own source:
+
+* `snapshots()` and the methods of a notifier must be short. Do not call a remote system in them.
+* A snapshot has no field for the input, for comparisons, or for the IDs of audit records. Put only measurements in it.
+* Use dimensions with few values, such as the expert, the question, the operation or the category of the answer. Do not use
+the ID of an exchange, a breadcrumb or an evaluation. These belong in the audit, the log or a trace.
+
+To go from a number to the evaluations behind it, query the audit with `since`, `until`, the question or operation, and
+<<_filter_by_answer,the answer>>. Some exporters can also link a metric to a trace, with the exemplars of the tracing
+system.
+
+[summary="camel semantic monitoring, the semantic-monitoring console, tui_get_monitoring and the TUI Monitoring view show the same current values",summary-hash=43b64d15]
+=== Show the values
 
 [source,shell]
 ----
@@ -628,51 +1082,59 @@ camel semantic monitoring my-app --json
 camel semantic monitoring my-app --source=departmentMetrics
 ----
 
-The Semantic *Monitoring* sibling, `tui_get_monitoring`, `semantic-monitoring` console and CLI read this same
-current-value cache. The TUI offers expert/definition grouping, filters and an inspector for counts, durations,
-distributions, meaning, observation times and collection health. It has no historical-period, reference or
-comparison controls. Pausing affects the display only. The optional Micrometer integration exports
-measurements independently of this viewer. Runtime-specific automatic registration and scrape endpoint
-integration are separate from the shared listener.
+The CLI, the `semantic-monitoring` console, the tool `tui_get_monitoring` and the *Monitoring* view of the TUI all show
+the same values.
 
-When JMX is enabled, the context registers one read-only aggregate facade and one per registered metric
-source under `type=semantic`, with logical names `all` and `Source(<registry-name>)`.
-The object-name pattern is `<domain>:context="<management-name>",type=semantic,name="<name>"`.
-Each exposes only a JSON `Snapshot` attribute backed by the same cache.
-There are no per-event MBeans, inference/backend reads, reset, reference-update or detector controls in JMX.
-Facades are removed at context shutdown. Monitoring also works with JMX disabled and without a connected TUI.
+The view of the TUI has groups, filters, and an inspector with the counts, times, distributions, meaning and health. A pause
+only stops the display. It has no older values and no comparison.
 
-[summary="camel-semantic-micrometer exports counts, durations and result distributions to Micrometer; camel-semantic has no Micrometer dependency",summary-hash=e2dfb945]
+[summary="JMX MBeans with type=semantic: all and Source(name), with a read-only Snapshot attribute in JSON; removed at shutdown",summary-hash=1c8c751b]
+=== JMX
+
+When JMX is on, the context has one MBean for all sources, named `all`, and one for each source, named
+`Source(<registry-name>)`:
+
+`<domain>:context="<management-name>",type=semantic,name="<name>"`
+
+Each has one attribute, `Snapshot`, with the same values as JSON. You can only read it. Reading it asks no question and
+calls no backend. The MBeans are removed when the context stops. Monitoring also works without JMX and without a TUI.
+
+[summary="camel-semantic-micrometer exports counts, durations and result distributions to Micrometer; camel-semantic has no Micrometer dependency",summary-hash=44f9d637]
 == Optional Micrometer instrumentation
 
-Add xref:others:semantic-micrometer.adoc[Semantic Micrometer] (`camel-semantic-micrometer`) to export
-assessment counts, durations, typed result distributions and supported expert measurements to the
-application's Micrometer registry. The integration brings `camel-semantic` and `camel-micrometer`
-transitively and documents registration, metric names, cardinality limits, lifecycle and PromQL queries.
-`camel-semantic` itself has no Micrometer dependency.
+Add xref:others:semantic-micrometer.adoc[Semantic Micrometer] (`camel-semantic-micrometer`) to export the number of
+evaluations, their times, the answers and the measurements of the experts to the Micrometer registry of your application.
+It works without the monitoring views above.
 
-[summary="camel semantic CLI; semantic-metadata and semantic-evaluate consoles; HTTP console exposure, 50000 ms timeout, two concurrent evaluations",summary-hash=4db64e52]
+It brings `camel-semantic` and `camel-micrometer` with it. `camel-semantic` itself has no dependency on Micrometer. The
+page has the setup, the names of the metrics, the limits, and queries for PromQL.
+
+[summary="camel semantic CLI; the semantic-metadata and semantic-evaluate consoles, and what each one does",summary-hash=011e4f03]
 == Developer consoles
 
-Use `camel semantic` to inspect definitions and `camel semantic eval` to evaluate them from the
+Use `camel semantic` to look at your questions, and `camel semantic eval` to ask them, see the
 xref:manual::camel-jbang-semantic.adoc#_semantic_definitions_and_evaluation[Camel CLI].
 
-`semantic-metadata` exposes definitions and expert contracts without performing inference.
-With `overview=true`, it lists registered experts and published evaluations, including any
-contract-resolution errors alongside their expert or evaluation. Operation inspection requires
-an explicit expert reference.
+[cols="1m,3",options="header"]
+|===
+| Console | What it does
 
-`semantic-evaluate` evaluates a named definition against a sample exchange or calls an expert
-operation directly. It uses the configured provider and its normal validation, without sending
-the sample through an application route.
+| semantic-metadata
+| Shows the questions and what the experts can do. It does not ask an expert. With `overview=true`, it lists all experts and
+questions, with their errors. To see one operation, you must name the expert.
 
-Enabling the HTTP developer console also exposes `semantic-evaluate`. Unlike metadata inspection,
-calling it invokes the configured provider and can incur charges. Restrict access to trusted operators,
-as described in the xref:manual::security-model.adoc[security model].
+| semantic-evaluate
+| Asks one of your questions with a sample message, or calls an operation of an expert. It uses the real provider and the
+usual checks. The sample does not go through a route.
+|===
 
-Evaluation calls have a default and maximum timeout of 50,000 milliseconds. The console's `timeout`
-option can select a shorter positive timeout. At most two evaluations run concurrently; further calls
-receive a busy response. A timeout or interrupted caller requests cancellation by interrupting the
-worker. Providers may continue remote or native inference after interruption, so configure their own
-timeouts too. The CLI connector runs evaluations independently of its action and snapshot threads;
-responses remain associated with the originating request.
+WARNING: When you enable the HTTP developer console, `semantic-evaluate` is there too. Each call uses the provider, and
+can cost money. Only give access to operators that you trust, see the xref:manual::security-model.adoc[security model].
+
+[summary="semantic-evaluate timeout: 50000 ms at most, two evaluations at once, else a busy response; the provider needs its own timeout",summary-hash=2124bb64]
+=== Limits of an evaluation
+
+* An evaluation can take at most 50,000 milliseconds, which is also the default. Set a shorter time with the option `timeout`.
+* Two evaluations can run at the same time. A third call gets the answer that the console is busy.
+* After a timeout, or when the caller is interrupted, Camel interrupts the evaluation. The provider may still go on, on its
+server or in native code. So also set a timeout in the provider.
